@@ -10,13 +10,16 @@ import 'package:rcl_mobile/screens/home.dart' show homeThree, vehicleSection;
 import 'design_test.dart' show ready, phone, net, settle;
 import 'fake_server.dart';
 
+/// a person with pages in all three (the pretend server's usual person has no page of Maintenance and no Diesel Transfer)
+const _all = {'Diesel Issue': 'Edit', 'Diesel Inward': 'Edit', 'Diesel Transfer': 'Edit', 'Dashboard': 'View', 'Log Book': 'Edit', 'Reports': 'View', 'Master': 'View', 'Breakdown': 'Edit', 'Maintenance': 'Edit', 'Vehicle Compliance': 'View', 'Vehicle Expenses': 'View'};
+
 void main() {
   setUp(() => homeThree = true);
   tearDown(() => vehicleSection.value = '');
 
   testWidgets('Vehicle opens on three options – Fuel, Logbook, Maintenance; nothing of the Home of before', (t) async {
     phone(t);
-    final srv = FakeServer();
+    final srv = FakeServer()..perms = Map.of(_all);
     final s = await ready(t, srv);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
@@ -34,7 +37,7 @@ void main() {
 
   testWidgets('Fuel: its dashboard and only fuel pages; Back – the three options again', (t) async {
     phone(t);
-    final srv = FakeServer();
+    final srv = FakeServer()..perms = Map.of(_all);
     final s = await ready(t, srv);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
@@ -61,7 +64,7 @@ void main() {
 
   testWidgets('Logbook and Maintenance: each only its own pages; the phone\'s Back leads to the three options', (t) async {
     phone(t);
-    final srv = FakeServer();
+    final srv = FakeServer()..perms = Map.of(_all);
     final s = await ready(t, srv);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
@@ -96,7 +99,7 @@ void main() {
 
   testWidgets('the + inside Fuel offers only the fuel entries', (t) async {
     phone(t);
-    final srv = FakeServer();
+    final srv = FakeServer()..perms = Map.of(_all);
     final s = await ready(t, srv);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
@@ -109,5 +112,23 @@ void main() {
     expect(find.byKey(const Key('plus-Diesel Issue')), findsOneWidget);
     expect(find.byKey(const Key('plus-Log Book entry')), findsNothing);
     expect(find.byKey(const Key('plus-Breakdown')), findsNothing);
+  });
+
+  testWidgets('each by his own access: no page of Maintenance – no Maintenance option; Diesel Transfer not given – not inside Fuel', (t) async {
+    phone(t);
+    final srv = FakeServer();      // Diesel Issue Edit, Inward View, Transfer None, Log Book View – nothing of Maintenance
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('three-fuel')), findsOneWidget);
+    expect(find.byKey(const Key('three-log')), findsOneWidget);
+    expect(find.byKey(const Key('three-maint')), findsNothing, reason: 'no page of Maintenance is his');
+    await t.ensureVisible(find.byKey(const Key('three-fuel')));
+    await t.tap(find.byKey(const Key('three-fuel')));
+    await settle(t, 900);
+    expect(find.byKey(const Key('work-issue')), findsOneWidget);
+    expect(find.byKey(const Key('work-inward')), findsOneWidget);
+    expect(find.byKey(const Key('work-transfer')), findsNothing, reason: 'Diesel Transfer is not given to him');
   });
 }
