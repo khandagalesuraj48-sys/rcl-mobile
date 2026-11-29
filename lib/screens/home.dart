@@ -52,8 +52,30 @@ import 'engineering.dart';
 import 'attendance.dart';
 import 'purchase.dart';
 import 'masters.dart';
+import 'compliance.dart' show openCompliance;
+import 'maintenance.dart' show MaintScreen;
+import 'slb_admin.dart' show openDriverMaster, openVehicleAllocation, openLiveTracking;
+import 'tank_check.dart' show openTankCheck;
+import 'vehicle_booking.dart' show BookingScreen;
+import 'vehicle_expenses.dart' show VexpScreen;
 import '../ui/t.dart';
 import '../ui/live.dart';
+
+/// (3.175.0, his pictures of 29-11-2026 – "here it should give 3 options 1. Fuel 2. Logbook 3. Maintenance … fuel madhe gelo aat fuel
+/// disel logbook madhe fkt log book maintenance madhe maintenance"; "pratekach swatacha ek dashboard asel nantr je kam aahet te sagle")
+/// VEHICLE'S HOME IN THREE: Fuel · Logbook · Maintenance – each opens its own dashboard and every page of its work, nothing of the
+/// other two. Which of the three is open ('' = the three options) – the gold + reads it (screens/shell.dart): only that work's entries.
+final vehicleSection = ValueNotifier<String>('');
+
+/// Back inside one of the three: to the three options first (screens/shell.dart asks before its own steps).
+bool Function()? homeBack;
+
+/// On for everybody. The screen tests written before 3.175.0 walk the Home of before (still the Home of a person of one work only) –
+/// test/flutter_test_config.dart switches it off for them; test/three_test.dart walks the three.
+bool homeThree = true;
+
+/// One page of work inside Fuel / Logbook / Maintenance: its key, names, picture, colour and what opens.
+typedef VehWork = (String, String, String, String, Color, VoidCallback);
 
 /// A module tile of Home: where it goes and who may see it.
 class ModuleTile {
@@ -162,6 +184,89 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
   Map<String, dynamic>? slb;
   int _slbPage = 0;
 
+  /// (3.175.0) Maintenance's own figures – read only when Maintenance is opened: the machinery in breakdown today, this month's bills
+  /// and their amount (the same calls as the pages Breakdown and Maintenance); null = not read / not his page
+  int? bdOpen, mnCount;
+  num? mnTotal;
+
+  String get _sec => vehicleSection.value;
+  void _open3(String sec) {
+    HapticFeedback.selectionClick();
+    setState(() => vehicleSection.value = sec);
+    if (_sc.hasClients) _sc.jumpTo(0);
+    if (sec == 'maint') _loadMaint();
+  }
+
+  bool _back3() {
+    if (_sec.isEmpty || !mounted) return false;
+    _open3('');
+    return true;
+  }
+
+  Future<void> _loadMaint() async {
+    final s = SessionScope.read(context), day = s.today;
+    int? bd, mc;
+    num? mt;
+    final jobs = <Future<void>>[
+      if (s.canSee('Breakdown'))
+        s.api.call('getBreakdowns', [{'date': day}]).then((r) {
+          bd = ((r as Map)['onDate'] as List? ?? []).whereType<Map>().where((x) => '${x['status']}' == 'Breakdown').length;
+        }).catchError((_) {}),
+      if (s.canSee('Maintenance') && day.length >= 8)
+        s.api.call('getMaint', [{'from': '${day.substring(0, 8)}01', 'to': day, 'no': ''}]).then((r) {
+          if ((r as Map)['missing'] == true) return;
+          mc = asNum(r['count'])?.toInt();
+          mt = asNum(r['total']);
+        }).catchError((_) {}),
+    ];
+    await Future.wait(jobs);
+    if (!mounted) return;
+    setState(() {
+      bdOpen = bd;
+      mnCount = mc;
+      mnTotal = mt;
+    });
+  }
+
+  /// The pages of one of the three that HE may open – each by its own access, exactly as the Entries list and ≡ give them.
+  List<VehWork> _works(Session s, String sec) {
+    void go(Widget w) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w)).then((_) {
+          if (mounted) _load(quiet: true);
+        });
+    Future<void> then(Future<void> f) async {
+      await f;
+      if (mounted) _load(quiet: true);
+    }
+    if (sec == 'fuel') {
+      const names = {'issue': ('Fuel Issue', 'फ्युएल देणे'), 'inward': ('Fuel Inward', 'फ्युएल आले'), 'transfer': ('Fuel Transfer', 'फ्युएल पाठवले')};
+      final l = <VehWork>[
+        for (final k in kKinds.where((k) => s.canSee(k.module) && !(s.cardSite && k.key != 'issue'))) (k.key, names[k.key]!.$1, names[k.key]!.$2, k.pic, k.soft, () => widget.onOpenEntries(k.key)),
+        if (s.cardSite && s.canSee('Fuel Cards')) ('cards', 'Fuel Cards', 'फ्युएल कार्ड', 'ledger', C.amberSoft, () => go(const FuelCardsScreen())),
+        if (!s.cardSite && s.canSee('Log Book')) ('tank', 'Tank Check', 'टँक तपासणी', 'oil_drum', C.blueSoft, () => then(openTankCheck(context))),
+      ];
+      if (l.isNotEmpty && reportsOf(s).isNotEmpty) l.add(('reports', 'Fuel reports', 'फ्युएल रिपोर्ट्स', 'bar_chart', C.slateSoft, widget.onOpenReports));
+      return l;
+    }
+    if (sec == 'log') {
+      final tankers = s.canSee('Log Book') && s.machines.any((m) => m.onSite(s.today) && m.waterTanker);
+      return [
+        if (oldLbFor(s)) ('logbook', 'Log Book', 'लॉग बुक', 'notebook', C.purpleSoft, () => then(openLogBook(context))),
+        if (smartLbFor(s)) ('slb', 'Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', const Color(0xFFEFE7FB), () => then(openSmartLogBook(context))),
+        if (s.canSee('Vehicle Allocation')) ('valloc', 'Vehicle Allocation', 'गाडी वाटप', 'articulated_lorry', C.purpleSoft, () => then(openVehicleAllocation(context))),
+        if (s.canSee('Driver Master')) ('drivers', 'Driver Master', 'ड्रायव्हर मास्टर', 'sport_utility_vehicle', C.greenSoft, () => then(openDriverMaster(context))),
+        if (s.canSee('Live Tracking')) ('vtrack', 'Live Tracking', 'लाइव्ह ट्रॅकिंग', 'round_pushpin', C.blueSoft, () => then(openLiveTracking(context))),
+        if (s.canSee('Vehicle Booking') || s.canSee('Booking Approve')) ('vbook', 'Vehicle Booking', 'गाडी बुकिंग', 'calendar', C.greenSoft, () => go(const BookingScreen())),
+        if (tankers) ('tanker', 'Tanker Trips', 'टँकर फेऱ्या', 'delivery_truck', C.blueSoft, () => go(TankerScreen(date: s.today))),
+      ];
+    }
+    return [
+      if (s.canSee('Maintenance')) ('mnt', 'Maintenance', 'मेंटेनन्स', 'wrench', C.orangeSoft, () => go(const MaintScreen())),
+      if (s.canSee('Breakdown')) ('brk', 'Breakdown', 'ब्रेकडाऊन', 'wrench', C.orangeSoft, () => then(openBreakdown(context))),
+      if (s.canSee('Vehicle Compliance')) ('comp', 'Vehicle Compliance', 'गाडीची कागदपत्रे', 'shield', C.redSoft, () => then(openCompliance(context))),
+      if (s.canSee('Vehicle Expenses')) ('vexp', 'Vehicle Expenses', 'गाडी खर्च', 'receipt', C.blueSoft, () => go(const VexpScreen())),
+    ];
+  }
+
   Session? _ls;
   // (3.1.7) live: something changed on the server (another person, the web) – the figures load again by themselves
   // (update-155) only for what Home shows (diesel and stock, the Log Book, the machinery), and only when Home is seen – else
@@ -185,6 +290,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
   void dispose() {
     _ls?.dataTick.removeListener(_live);
     pushUpdateTick.removeListener(_newVersion);
+    if (homeBack == _back3) homeBack = null;
     _sc.dispose();
     super.dispose();
   }
@@ -215,6 +321,8 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
   @override
   void initState() {
     super.initState();
+    vehicleSection.value = '';      // (3.175.0) Vehicle opens on its three options
+    homeBack = _back3;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _load();
       final s = SessionScope.read(context);
@@ -291,6 +399,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         loading = false;
       });
       if (!quiet) _counts(force: init);
+      if (_sec == 'maint') _loadMaint();
       final ss = me?['session'];
       if (ss is Map) {
         if (AppConsent.ok(s)) VlGps.i.start(s.api, '${ss['id']}', '${ss['no']}');      // (3.132.0) the GPS of the vehicle with him – (20-11-2026) only with the app's location notice allowed
@@ -508,6 +617,11 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
     final total = multi ? byFuel[f0] : s.stockTotal;
     final pct = (!multi && total != null && opening != null && opening! > 0) ? ((total - opening!) / opening! * 100) : null;
     final picH = 236 + top;
+    // (3.175.0) Vehicle in three – Fuel · Logbook · Maintenance: for a person with pages in at least two of them (a person of one
+    // work only – a driver with his Log Book, a diesel clerk – keeps his Home as it was)
+    final w3 = {'fuel': _works(s, 'fuel'), 'log': _works(s, 'log'), 'maint': _works(s, 'maint')};
+    final three = homeThree && w3.values.where((w) => w.isNotEmpty).length >= 2;
+    final sec = three && (w3[_sec]?.isNotEmpty ?? false) ? _sec : '';
     // ---------- the stock card (green) – (3.132.0) its own height when it swipes with "My vehicle" ----------
     Widget stockBox(double? h) => Container(
                   height: h,
@@ -778,6 +892,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
               AdCorner(active: widget.active),
               // ---------- the stock card (green) ----------
               // (3.45.0, Mechanical update-164) a site on fuel cards (HO) keeps no stock: the cards' balances in its place
+              if (three) ..._top3(s, sec, stockBox) else
               if (s.cardSite) ...[
                 _HomeCards(at: at, onRefresh: () => _load(init: true)),
                 if (slb != null) Padding(padding: const EdgeInsets.fromLTRB(Sp.edge, 12, Sp.edge, 0), child: MyVehicleCard(me: slb!, onDone: () => _load(quiet: true))),      // (3.132.0)
@@ -821,7 +936,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                 child: stockBox(null),
               )),
               // ---------- the four tiles ----------
-              if (!ho)
+              if (!ho && !three)
               Padding(
                 padding: const EdgeInsets.fromLTRB(Sp.edge, 12, Sp.edge, 0),
                 child: tiles.length <= 4
@@ -861,6 +976,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
               // (3.1.11, update-118) his entries in verification: waiting / sent back / approved – tap: each, with "Remind"
               const VerifyStrip(days: 1, margin: EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, Sp.block)),
               // ---------- (3.87.0) HO: My Fleet ----------
+              if (three) ..._bottom3(s, sec, w3) else
               if (ho)
                 Padding(padding: const EdgeInsets.fromLTRB(Sp.edge, 4, Sp.edge, 28), child: HoFleet(tick: fleetTick))
               else
@@ -920,6 +1036,133 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         ),
       )),
     );
+  }
+
+  // ---------- (3.175.0) Vehicle in three: the top of one of the three – its name with Back, and its own dashboard ----------
+  static const _names3 = {'fuel': ('Fuel', 'फ्युएल'), 'log': ('Logbook', 'लॉगबुक'), 'maint': ('Maintenance', 'देखभाल')};
+  List<Widget> _top3(Session s, String sec, Widget Function(double? h) stockBox) {
+    if (sec.isEmpty) return const [];
+    Widget row(List<Widget> t) => Padding(
+          padding: const EdgeInsets.fromLTRB(Sp.edge, 12, Sp.edge, 0),
+          child: Row(children: [for (final (i, x) in t.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: x)]]),
+        );
+    num sum(String kind) => acts.where((a) => a.kind.key == kind).fold<num>(0, (t, a) => t + (asNum(a.r['qty']) ?? 0));
+    final unit = s.multiFuel ? '' : ' L';
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 6, Sp.edge, 0),
+        child: Row(children: [
+          IconButton(key: const Key('three-back'), tooltip: tr('Back'), onPressed: _back3, icon: const Icon(Icons.arrow_back_rounded, color: C.greenDark)),
+          Expanded(child: Text(_names3[sec]!.$1, mr: _names3[sec]!.$2, key: Key('three-title-$sec'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800))),
+        ]),
+      ),
+      if (sec == 'fuel') ...[
+        if (s.cardSite) _HomeCards(at: at, onRefresh: () => _load(init: true)) else Padding(padding: const EdgeInsets.fromLTRB(Sp.edge, 6, Sp.edge, 0), child: stockBox(null)),
+        if (!s.cardSite)
+          row([
+            if (s.canSee('Diesel Inward')) _MiniTile(pic: 'inbox_tray', en: 'Inward today', mr: 'आज आले', value: loading && acts.isEmpty ? '–' : '${fmtNum(sum('inward'))}$unit', color: C.blueSoft),
+            if (s.canSee('Diesel Issue')) _MiniTile(pic: 'fuel_pump', en: 'Issue today', mr: 'आज दिले', value: loading && acts.isEmpty ? '–' : '${fmtNum(sum('issue'))}$unit', color: C.greenSoft),
+            if (s.canSee('Diesel Transfer')) _MiniTile(pic: 'left-right_arrow', en: 'Transfer today', mr: 'आज पाठवले', value: loading && acts.isEmpty ? '–' : '${fmtNum(sum('transfer'))}$unit', color: C.purpleSoft),
+          ]),
+      ],
+      if (sec == 'log') ...[
+        if (slb != null) Padding(padding: const EdgeInsets.fromLTRB(Sp.edge, 6, Sp.edge, 0), child: MyVehicleCard(me: slb!, onDone: () => _load(quiet: true))),
+        if (!s.cardSite && s.canSee('Log Book'))
+          row([
+            _MiniTile(pic: 'tractor', en: 'Running', mr: 'चालू यंत्रे', value: running == null ? '–' : '$running / ${s.machines.where((m) => m.onSite(s.today)).length}', color: C.greenSoft),
+            _MiniTile(pic: 'notebook', en: 'Entries today', mr: 'नोंदी (आज)', value: logEntries == null ? '–' : '$logEntries', color: C.purpleSoft),
+            _MiniTile(pic: 'clipboard', en: 'Pending', mr: 'बाकी', value: lbPend == null ? '–' : '$lbPend', color: C.amberSoft),
+          ]),
+      ],
+      if (sec == 'maint')
+        row([
+          if (s.canSee('Breakdown')) _MiniTile(pic: 'wrench', en: 'In breakdown', mr: 'ब्रेकडाऊन मध्ये', value: bdOpen == null ? '–' : '$bdOpen', color: C.orangeSoft),
+          if (s.canSee('Maintenance')) _MiniTile(pic: 'receipt', en: 'Bills this month', mr: 'या महिन्यात bills', value: mnCount == null ? '–' : '$mnCount', color: C.blueSoft),
+          if (s.canSee('Maintenance')) _MiniTile(pic: 'ledger', en: 'Spent this month', mr: 'या महिन्यात खर्च', value: mnTotal == null ? '–' : rupees(mnTotal!), color: C.amberSoft),
+          _MiniTile(pic: 'shield', en: 'Alerts', mr: 'सूचना', value: '${VehAlerts.i.n}', color: C.redSoft),
+        ]),
+    ];
+  }
+
+  // ---------- (3.175.0) Vehicle in three: the three options – or, inside one of them, every page of its work ----------
+  List<Widget> _bottom3(Session s, String sec, Map<String, List<VehWork>> w3) {
+    if (sec.isEmpty) {
+      final total = s.multiFuel ? null : s.stockTotal;
+      final lines = {
+        'fuel': s.cardSite ? ('Fuel cards and fills', 'फ्युएल कार्ड आणि भरणे') : (total == null ? ('Stock, inward, issue, transfer', 'साठा, आले, दिले, पाठवले') : ('Stock ${fmtNum(total)} L', 'साठा ${fmtNum(total)} L')),
+        'log': logEntries == null ? ('Log book of the vehicles', 'गाड्यांची लॉग बुक') : ('Today $logEntries entries${lbPend == null ? '' : ' · $lbPend pending'}', 'आज $logEntries नोंदी${lbPend == null ? '' : ' · $lbPend बाकी'}'),
+        'maint': VehAlerts.i.n > 0 ? ('${VehAlerts.i.n} alerts to look at', '${VehAlerts.i.n} सूचना पाहायच्या') : ('Bills, breakdown, papers', 'Bills, ब्रेकडाऊन, कागदपत्रे'),
+      };
+      const looks = {'fuel': ('fuel_pump', C.greenLight, C.greenEnd), 'log': ('notebook', Color(0xFF8A4FDC), Color(0xFF5E2BAA)), 'maint': ('wrench', Color(0xFFEA6A3C), Color(0xFFC0461A))};
+      return [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, 28),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, k) in ['fuel', 'log', 'maint'].where((k) => w3[k]!.isNotEmpty).indexed)
+              Rise(order: 1 + i, child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _Opt3(key: Key('three-$k'), pic: looks[k]!.$1, a: looks[k]!.$2, b: looks[k]!.$3, en: _names3[k]!.$1, mr: _names3[k]!.$2, line: bi(lines[k]!.$1, lines[k]!.$2), onTap: () => _open3(k)),
+              )),
+          ]),
+        ),
+      ];
+    }
+    final works = w3[sec]!;
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const TwoLang('Work', 'कामे', size: 19, weight: FontWeight.w800),
+          const SizedBox(height: 8),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.05,
+            children: [
+              for (final (i, x) in works.indexed)
+                Rise(order: 1 + i, child: Press(
+                  key: Key('work-${x.$1}'),
+                  onTap: x.$6,
+                  color: x.$5,
+                  border: x.$5,
+                  shadow: false,
+                  radius: 18,
+                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Pic(x.$4, size: 32),
+                    Text(x.$2, mr: x.$3, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, height: 1.15)),
+                  ]),
+                )),
+            ],
+          ),
+          const SizedBox(height: 22),
+          // Fuel: today's fuel entries – as Home's "Today's Activity" before
+          if (sec == 'fuel' && kKinds.any((k) => s.canSee(k.module)))
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.line)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SectionTitle("Today's Activity", mr: 'आजची कामे · ${showDate(s.today)}', action: 'View All', onAction: () => widget.onOpenEntries('')),
+                if (loading && acts.isEmpty)
+                  ...List.generate(3, (_) => const Padding(padding: EdgeInsets.only(bottom: 10), child: Shimmer(height: 70)))
+                else if (acts.isEmpty)
+                  s.cardSite
+                      ? const EmptyState('No fill today yet', 'The fills of today (card or Cash) show here.', pic: 'fuel_pump')
+                      : const EmptyState('No diesel entry today yet', 'Issue, Inward and Transfer of today show here.', pic: 'fuel_pump')
+                else
+                  for (final a in acts.take(6)) _ActRow(a: a, onTap: () => widget.onOpenEntries(a.kind.key)),
+              ]),
+            ),
+          // Logbook at a site of cars (HO): My Fleet – the cars with their photos
+          if (sec == 'log' && s.cardSite) HoFleet(tick: fleetTick),
+          const SizedBox(height: 28),
+        ]),
+      ),
+    ];
   }
 
   /// (3.97.0, his design 3) "Today's work · आज काय बाकी": what waits for him now – approvals, the Log Book entries pending, his
@@ -1530,4 +1773,51 @@ class _HomeCards extends StatelessWidget {
       ),
     );
   }
+}
+
+/// (3.175.0, his pictures of 29-11-2026) one of Vehicle's three options: its picture, its name and one line of today – in its own colour.
+class _Opt3 extends StatelessWidget {
+  const _Opt3({super.key, required this.pic, required this.a, required this.b, required this.en, required this.mr, required this.line, required this.onTap});
+  final String pic, en, mr, line;
+  final Color a, b;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a, b]),
+              boxShadow: [BoxShadow(color: b.withValues(alpha: .28), blurRadius: 20, offset: const Offset(0, 9))],
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 10, 18),
+                child: Row(children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .16), border: Border.all(color: Colors.white.withValues(alpha: .45), width: 1.5)),
+                    alignment: Alignment.center,
+                    child: Pic(pic, size: 32),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                      const SizedBox(height: 3),
+                      Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w500)),
+                    ]),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 30),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
 }
