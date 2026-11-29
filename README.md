@@ -49,6 +49,26 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.175.0 (beta) – Vehicle's Home in three: Fuel · Logbook · Maintenance (29-11-2026 – his pictures and words: "here it should give 3
+options 1. Fuel 2. Logbook 3. Maintenance … fuel madhe gelo aat fuel disel logbook madhe fkt log book maintenance madhe maintenance";
+"pratekach swatacha ek dashboard asel nantr je kam aahet te sagle"; the four pictures for VTR: "ok he kam banwayla ghe"):**
+* **Vehicle opens on three options** (`screens/home.dart` `_bottom3`, `_Opt3`) – each with one line of today. Inside one of them
+  (`_top3`): its name with Back, **its own dashboard**, then **every page of its work** – nothing of the other two:
+  * **Fuel** – the stock card (HO: the cards' balances) and today's Inward · Issue · Transfer; Fuel Issue / Inward / Transfer, Fuel Cards
+    (HO), Tank Check, the reports; today's fuel entries.
+  * **Logbook** – "My vehicle", Running · Entries today · Pending; Log Book, Smart Log Book, Vehicle Allocation, Driver Master, Live
+    Tracking, Vehicle Booking, Tanker Trips; HO: My Fleet.
+  * **Maintenance** – In breakdown · Bills and amount of this month · Alerts (read when it is opened: `getBreakdowns`, `getMaint`);
+    Maintenance, Breakdown, Vehicle Compliance, Vehicle Expenses.
+* Each page by ITS OWN access, as before (`_works`); an option with no page of his is not shown. A person with pages in only ONE of the
+  three (a driver with his Log Book, a diesel clerk) keeps his Home as it was.
+* Back – the phone's, the arrow, **Home** in the bar – leads to the three options (`homeBack`); the **+** inside one of them offers only
+  that work's entries, one entry alone opens at once (`vehicleSection`, `screens/shell.dart`).
+* Machinery, Billing, Reports and Administration stay in ≡ (the Modules grid and "Today's work" are not on this Home; what waits is in
+  the bell). No server action is new or changed; the web is not changed.
+* Tests: `test/three_test.dart`. The screen tests of before walk the Home of before (`test/flutter_test_config.dart`, `homeThree`).
+  Not verified: a real phone, the live servers, HO's and a driver's Home in a test.
+
 **3.174.2 (beta) – the "slow network" line only when the phone's internet is really slow (asked 27-11-2026: "slow network issue sarkhe
 dakhwat aahe wifi la connect aahe … kharach network problem asel tr as error dakhaw vinakaran nko realtime haw"; PR #244 put onto the
 monitor of 3.174.1; Dart only):** the moment a request has waited 5 s the app asks Android's check address (again at most once in 10 s

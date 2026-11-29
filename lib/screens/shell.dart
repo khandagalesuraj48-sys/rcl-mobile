@@ -125,7 +125,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   void _go(String t) {
-    if (t == tab) return;
+    if (t == tab) {
+      if (t == 'home') homeBack?.call();      // (3.175.0) Home pressed inside Fuel / Logbook / Maintenance: back to the three options
+      return;
+    }
     HapticFeedback.selectionClick();
     setState(() => _to(t));
   }
@@ -135,17 +138,25 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final s = SessionScope.read(context);
     HapticFeedback.selectionClick();
     final tankers = s.machines.any((m) => m.onSite(s.today) && m.waterTanker);
-    final items = <(String, String, String, Color, Future<void> Function())>[
+    // (3.175.0, Vehicle in three) inside Fuel / Logbook / Maintenance on Home the + offers only that work's entries (the last word of
+    // each line); one entry only: it opens at once. On the three options and on the other tabs: all of them, as before.
+    final all = <(String, String, String, Color, Future<void> Function(), String)>[
       for (final k in kKinds.where((k) => s.canEdit(k.module)))
         (k.en, k.mr, k.pic, k.soft, () async {
           if (await newEntry(context, k)) _entries(k.key);
-        }),
-      if (s.canEdit('Log Book')) ('Log Book entry', 'लॉग बुक नोंद', 'notebook', C.purpleSoft, () => Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const LogForm()))),
-      if (s.canEdit('Log Book') && tankers) ('Tanker trip', 'टँकर फेरी', 'delivery_truck', C.blueSoft, () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => TankerScreen(date: s.today)))),
-      if (s.canEdit('Breakdown')) ('Breakdown', 'ब्रेकडाऊन', 'wrench', C.orangeSoft, () => openBreakdown(context)),
+        }, 'fuel'),
+      if (s.canEdit('Log Book')) ('Log Book entry', 'लॉग बुक नोंद', 'notebook', C.purpleSoft, () => Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const LogForm())), 'log'),
+      if (s.canEdit('Log Book') && tankers) ('Tanker trip', 'टँकर फेरी', 'delivery_truck', C.blueSoft, () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => TankerScreen(date: s.today))), 'log'),
+      if (s.canEdit('Breakdown')) ('Breakdown', 'ब्रेकडाऊन', 'wrench', C.orangeSoft, () => openBreakdown(context), 'maint'),
       // (3.174.0) where the site home has the Store, Vehicle's + has only vehicle entries
-      if (s.hasModule('store') && !s.siteHome) ('Store', 'स्टोअर', 'package', C.amberSoft, () => openStore(context)),
+      if (s.hasModule('store') && !s.siteHome) ('Store', 'स्टोअर', 'package', C.amberSoft, () => openStore(context), ''),
     ];
+    final sec = tab == 'home' ? vehicleSection.value : '', mine = sec.isEmpty ? all : all.where((x) => x.$6 == sec).toList();
+    final items = mine.isEmpty ? all : mine;
+    if (sec.isNotEmpty && mine.length == 1) {
+      await mine.first.$5();
+      return;
+    }
     if (items.isEmpty) {
       toast(context, bi('You may not add entries. Ask the Admin for access.', 'तुम्हाला एंट्री करायची परवानगी नाही. Admin ला विचारा.'));
       return;
@@ -221,6 +232,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         }
         // (3.31.0) one step back: a diesel page goes back to the Entries list first
         if (cur == 'entries' && (entriesBack?.call() ?? false)) return;
+        if (cur == 'home' && (homeBack?.call() ?? false)) return;      // (3.175.0) inside Fuel / Logbook / Maintenance: the three options first
         while (hist.isNotEmpty) {
           final t = hist.removeLast();
           if (pages.containsKey(t) && t != cur) {
