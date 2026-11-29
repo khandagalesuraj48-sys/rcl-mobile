@@ -10027,6 +10027,26 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(2));
   });
 
+  testWidgets('(3.172.2, "login che ekach option thew band kahi kru nko") the Portal offers no code on the sign-in screen: e-mail and password only – "Forgot password?" still opens the e-mail code', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..otpOn = true
+      ..waOn = true
+      ..codes = false;
+    final s = make(srv);
+    await t.runAsync(s.start);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    expect(srv.calls, contains('portal:options'));
+    expect(find.byKey(const Key('login-otp')), findsNothing, reason: 'no "Email OTP"');
+    expect(find.byKey(const Key('login-wa')), findsNothing, reason: 'no "WhatsApp OTP" – and the sheet does not open on it');
+    expect(find.byKey(const Key('login-go')), findsOneWidget, reason: 'the password way');
+    expect(find.byType(TextField), findsNWidgets(2));
+    await tapK(t, 'login-forgot');
+    await net(t);
+    expect(find.byKey(const Key('login-reset-title')), findsOneWidget, reason: 'nothing is switched off: the forgot card with the e-mail code');
+  });
+
   testWidgets('(3.104.0) switched on: the second button under "Sign in"; it turns the card, "Continue with Password" turns it back; the password way as ever', (t) async {
     phone(t);
     final srv = FakeServer()..otpOn = true;

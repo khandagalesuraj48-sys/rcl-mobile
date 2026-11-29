@@ -1,3 +1,3 @@
-Attendance: the Play Store app and this app on the same phone now count as one phone – IN / OUT works in both.
-हजेरी: एकाच phone वरचे Play Store चे app आणि हे app आता एकच phone मानले जातात – दोन्हीमध्ये IN / OUT चालते.
-हाज़िरी: एक ही phone पर Play Store का app और यह app अब एक ही phone माने जाते हैं – दोनों में IN / OUT चलता है।
+Sign in: the screen now shows e-mail and password only. Forgot password works as before.
+Sign in: आता screen वर फक्त e-mail आणि password. Forgot password आधीसारखेच चालते.
+Sign in: अब screen पर सिर्फ e-mail और password. Forgot password पहले जैसा ही चलता है।

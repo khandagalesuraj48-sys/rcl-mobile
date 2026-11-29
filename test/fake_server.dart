@@ -16,6 +16,7 @@ class FakeServer {
   bool otpOn = false;
   // (3.166.0) the Portal's "Login with WhatsApp OTP": switched on or not, the one mobile number on a user here, where codes went
   bool waOn = false;
+  bool? codes; // (3.172.2) the Portal's `codes` (null: a Portal of before says nothing)
   // (3.167.0) the Portal's WhatsApp assistant: switched on, his mobile on the sign-in, verified until, the codes given, the sessions
   bool waBot = false, waHasMobile = true, waLinked = false;
   int waCodes = 0;
@@ -1739,7 +1740,7 @@ class FakeServer {
         return _j({'ok': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});      // (a fresh sign-in)
       }
       // (3.104.0) the Portal's steps 10 / 11: a code by e-mail, "verify my e-mail", the reminder
-      if (b['action'] == 'options') return _j({'otp': otpOn, 'wa': waOn});
+      if (b['action'] == 'options') return _j({'otp': otpOn, 'wa': waOn, if (codes != null) 'codes': codes});
       if (b['action'] == 'waState') {
         if (!portalSignedIn) return _j({'error': 'SESSION_EXPIRED', 'code': 'session'}, 401);
         if (!waBot) return _j({'on': false});

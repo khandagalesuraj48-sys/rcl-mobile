@@ -70,6 +70,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   // (3.104.0) the second way in: a code by e-mail
   final _code = TextEditingController();
   bool _otpOn = false, _otp = false, _sent = false;
+  bool _codes = true; // (3.172.2) the Portal offers the codes on this screen (false: the password only – Forgot password stays)
+  bool get _mailWay => _otpOn && _codes;
   // (25-11-2026) "Forgot password?": the e-mail code and the new password (the boxes of "Set your own password" – [_new], [_again])
   final _rCode = TextEditingController();
   bool _reset = false, _rSent = false;
@@ -106,8 +108,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       if (!mounted) return;
       setState(() {
         _otpOn = w.otp;
-        _waOn = w.wa;
-        if (w.wa && !_otp && !_busy && _pw.text.isEmpty) _wa = true;
+        _codes = w.codes;
+        _waOn = w.wa && w.codes;
+        if (_waOn && !_otp && !_busy && _pw.text.isEmpty) _wa = true;
       });
     });
     _waCode.addListener(_waTyped);
@@ -944,7 +947,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           _SignInButton(busy: _busy, onTap: _go),
           // (3.104.0) the second way in – only when the Portal has it switched on
           // (3.166.0) and the code by WhatsApp beside it (both on: the two side by side, so the page still fits the screen)
-          if (_otpOn || _waOn) ...[
+          if (_mailWay || _waOn) ...[
             const SizedBox(height: 16),
             Row(children: [
               Expanded(child: Container(height: 1, color: _l.line)),
@@ -952,7 +955,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               Expanded(child: Container(height: 1, color: _l.line)),
             ]),
             const SizedBox(height: 16),
-            if (_otpOn && _waOn)
+            if (_mailWay && _waOn)
               Row(children: [
                 Expanded(child: _wayBtn(const Key('login-wa'), 'WhatsApp OTP', null, () => _waWay(true))),
                 const SizedBox(width: 10),

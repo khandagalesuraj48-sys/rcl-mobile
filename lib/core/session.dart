@@ -753,12 +753,15 @@ class Session extends ChangeNotifier {
 
   /// (3.166.0) The ways in the Portal has switched on beside the password: the code by e-mail ([otp]) and the code by WhatsApp
   /// ([wa]). No answer = neither (the password sign-in as before).
-  Future<({bool otp, bool wa})> signInWays() async {
+  /// (3.172.2, the Portal's decision of 29-11-2026: "login che ekach option thew band kahi kru nko") [codes] false = the sign-in
+  /// screen does not OFFER a code – the password only; [otp] stays what it is (Forgot password uses it). A Portal of before says
+  /// nothing of it: the codes are offered as before.
+  Future<({bool otp, bool wa, bool codes})> signInWays() async {
     try {
       final r = await api.auth({'action': 'options'});
-      return (otp: r['otp'] == true, wa: r['wa'] == true);
+      return (otp: r['otp'] == true, wa: r['wa'] == true, codes: r['codes'] != false);
     } catch (_) {
-      return (otp: false, wa: false);
+      return (otp: false, wa: false, codes: true);
     }
   }
 

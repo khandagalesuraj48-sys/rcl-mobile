@@ -49,6 +49,12 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.172.2 – the sign-in screen: one way in (29-11-2026, his words while Meta had the WhatsApp number down: "otp band nahi re te screen
+war login … login che ekach option thew band kahi kru nko"):** the Portal's `options` now says `codes` (its switch `SIGNIN_CODES`, not
+set today); false → the sign-in sheet shows e-mail and password only – no "WhatsApp OTP", no "Email OTP", and it does not open on the
+WhatsApp card. Nothing is switched off: "Forgot password?" still opens the e-mail code (`otp`), HR's own code is as it was. A Portal
+of before (no `codes`): the codes are offered as before. `core/session.dart` `signInWays`, `screens/login.dart`.
+
 **3.172.1 – one phone, whichever app (27-11-2026, his words: "Aik n ata je user la error aahe in out nahi dakhwat device tr same aahe n
 app play store aso ki apk" → "Kr he fix"; rcl-hr step 22):** Android names the phone for an app by the app's signing key, so the Play
 Store's app and the APK on one phone gave HR two numbers – the second app had no IN / OUT ("tied to another phone"). The app now also
