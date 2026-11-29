@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/home.dart' show homeThree, vehicleSection;
 
-import 'design_test.dart' show ready, phone, net, settle;
+import 'computer_test.dart' show pics;
+import 'design_test.dart' show ready, phone, net, settle, loadFonts;
 import 'fake_server.dart';
 
 /// a person with pages in all three (the pretend server's usual person has no page of Maintenance and no Diesel Transfer)
@@ -131,4 +132,28 @@ void main() {
     expect(find.byKey(const Key('work-inward')), findsOneWidget);
     expect(find.byKey(const Key('work-transfer')), findsNothing, reason: 'Diesel Transfer is not given to him');
   });
+
+  // the pictures of the build (screens/<branch>): the three options, and inside each of them
+  testWidgets('pictures: the three options, Fuel, Logbook, Maintenance', (t) async {
+    await t.runAsync(loadFonts);
+    phone(t);
+    final srv = FakeServer()..perms = Map.of(_all);
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    await pics(t);
+    await settle(t, 600);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/three_0_options.png'));
+    for (final (i, k) in ['fuel', 'log', 'maint'].indexed) {
+      await t.ensureVisible(find.byKey(Key('three-$k')));
+      await t.tap(find.byKey(Key('three-$k')));
+      await net(t);
+      await pics(t);
+      await settle(t, 600);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/three_${i + 1}_$k.png'));
+      await t.tap(find.byKey(const Key('three-back')));
+      await settle(t, 900);
+    }
+  }, tags: ['golden']);
 }
