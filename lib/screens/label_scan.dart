@@ -95,7 +95,12 @@ Future<void> scanMachineLabel(BuildContext context, {VoidCallback? onSaved}) asy
 /// The QR scanner: the back camera's live picture, a square to hold the label in; the first QR code seen is given back (closed:
 /// null). The torch for a dark place. Nothing is pressed to read a code.
 class QrScanScreen extends StatefulWidget {
-  const QrScanScreen({super.key});
+  /// (3.176.0, his words of 30-11-2026: "Scan qr ani photo number plate he 2ni ektr ghe driver jo dakhwel te tyat hoil") [plate]: the
+  /// Smart Log Book's ONE scan – the QR is read by itself as before; for the number plate one button below, which gives [plateAsked]
+  /// back (the caller takes the plate's photo and Lion reads the number).
+  const QrScanScreen({super.key, this.plate = false});
+  final bool plate;
+  static const plateAsked = '\u0000plate';
 
   /// (a test) the camera's place: a test puts its own picture there, which "sees" a code by calling [found].
   static Widget Function(void Function(String code) found)? cameraForTest;
@@ -152,7 +157,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
         appBar: AppBar(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
-          title: const Text('Scan the machinery label', mr: 'मशीनचे QR label स्कॅन करा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+          title: Text(widget.plate ? 'Scan the vehicle' : 'Scan the machinery label', mr: widget.plate ? 'गाडी scan करा' : 'मशीनचे QR label स्कॅन करा', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
           actions: withAsk([
             if (cam != null)
               ValueListenableBuilder<MobileScannerState>(
@@ -182,8 +187,24 @@ class _QrScanScreenState extends State<QrScanScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(16)),
-              child: const Text('Hold the QR label inside the square – it is read by itself.', mr: 'QR label चौकटीत धरा – तो आपोआप वाचला जातो.',
-                  textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600, height: 1.35)),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                const Text('Hold the QR label inside the square – it is read by itself.', mr: 'QR label चौकटीत धरा – तो आपोआप वाचला जातो.',
+                    textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600, height: 1.35)),
+                if (widget.plate) ...[
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    key: const Key('qr-plate'),
+                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, minimumSize: const Size(0, 50)),
+                    onPressed: () {
+                      if (done) return;
+                      done = true;
+                      Navigator.of(context).pop(QrScanScreen.plateAsked);
+                    },
+                    icon: const Icon(Icons.photo_camera_rounded),
+                    label: const Text('No QR? Number plate', mr: 'QR नाही? नंबर प्लेट', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ]),
             ),
           ),
         ]),

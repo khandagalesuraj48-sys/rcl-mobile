@@ -4696,8 +4696,12 @@ void main() {
       expect(srv.carCalls.lastWhere((x) => x['fn'] == 'getCarDetail')['x'], {'no': 'MH-12-HO-1163', 'from': '2026-10-01', 'to': '2026-10-14'});
       expect(find.byKey(const Key('car-pic-MH-12-HO-1163-f')), findsOneWidget, reason: 'its whole photo');
       await tapK(t, 'cdt-fuel');      // (3.87.0) the car opens on its Overview
-      await settle(t, 400);
-      expect(find.textContaining('30 L · ₹ 3,200'), findsOneWidget);
+      await net(t);
+      // (3.176.0) the car's history as the web: ALL its entries asked, under the month's heading with its total
+      expect(srv.carCalls.where((x) => x['fn'] == 'getCarDetail').map((x) => x['x']), contains(equals({'no': 'MH-12-HO-1163', 'all': true})));
+      expect(find.byKey(const Key('ch-m-2026-10')), findsOneWidget, reason: 'October 2026 – its heading');
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.textContaining('30 L · ₹ 3,200'), findsNWidgets(2), reason: 'the month\'s total and the fill');
       expect(find.byKey(const Key('cf-0')), findsOneWidget);
       // (3.131.0, Mechanical update-264) the fill's time sent, who entered it and its photos; a tap – all of them large
       expect(find.text('13-10-2026 · 10:42 AM · Petrol · KM 45,210'), findsOneWidget);
@@ -4716,6 +4720,23 @@ void main() {
       expect(find.textContaining('Gupta'), findsOneWidget);
       await tapK(t, 'cdt-maint');
       await settle(t, 400);
+      expect(find.textContaining('Toyota Service · TS-101'), findsOneWidget);
+      // (3.176.0) Day | Month – by month: one line a month and the total; "Show": This month asks those dates
+      await t.ensureVisible(find.text('Month'));
+      await t.tap(find.text('Month'));
+      await settle(t, 400);
+      expect(find.byKey(const Key('ch-mm-2026-10')), findsOneWidget);
+      expect(find.byKey(const Key('ch-total')), findsOneWidget);
+      expect(find.textContaining('Toyota Service · TS-101'), findsNothing, reason: 'the month\'s line – its bills open on a tap');
+      await tapK(t, 'ch-mm-2026-10');
+      await settle(t, 400);
+      expect(find.textContaining('Toyota Service · TS-101'), findsOneWidget);
+      await t.ensureVisible(find.text('Day'));
+      await t.tap(find.text('Day'));
+      await settle(t, 400);
+      await tapK(t, 'ch-show-month');
+      await net(t);
+      expect(srv.carCalls.lastWhere((x) => x['fn'] == 'getCarDetail')['x'], {'no': 'MH-12-HO-1163', 'from': '2026-10-01', 'to': '2026-10-14'});
       expect(find.textContaining('Toyota Service · TS-101'), findsOneWidget);
       // the Admin: Change photo – the camera; made smaller here (2400 × 1800 → 1600 × 1200), shown first, saved
       final fetched = asked.length;
@@ -4805,7 +4826,7 @@ void main() {
     await net(t);
     expect([find.byKey(const Key('car-photo')).evaluate().length, find.byKey(const Key('car-remove')).evaluate().length], [0, 0]);
     await tapK(t, 'cdt-log');
-    await settle(t, 400);
+    await net(t);
     expect(find.text('You have no access to the Log Book – ask the Admin.'), findsOneWidget);
   });
 
@@ -11210,12 +11231,12 @@ void main() {
     await t.tap(find.text('Smart Log Book').last);
     await net(t);
     expect(find.byKey(const Key('slb-hello')), findsOneWidget, reason: 'the Smart Log Book');
-    await t.scrollUntilVisible(find.byKey(const Key('slb-old')), 250, scrollable: find.descendant(of: find.byKey(const Key('slb-list')), matching: find.byType(Scrollable)).first);
-    await tapK(t, 'slb-old');
-    await net(t);
-    expect(find.byType(LogBookScreen), findsOneWidget, reason: 'the Log Book as before – from the Smart Log Book too');
-    Navigator.of(t.element(find.byType(LogBookScreen))).pop();
-    await net(t);
+    // (3.176.0, 30-11-2026: "old log book entry te khali nko deus") the old Log Book is not offered inside the Smart Log Book
+    expect(find.byKey(const Key('slb-old')), findsNothing);
+    expect(find.byKey(const Key('slb-scan')), findsOneWidget, reason: 'ONE scan – the QR or the number plate');
+    expect(find.byKey(const Key('slb-qr')), findsNothing);
+    expect(find.byKey(const Key('slb-plate')), findsNothing);
+    expect(find.byKey(const Key('slb-pick')), findsOneWidget);
     Navigator.of(t.element(find.byKey(const Key('slb-list')))).pop();
     await net(t);
     // Entries: both, each opens its own

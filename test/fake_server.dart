@@ -3391,7 +3391,7 @@ class FakeServer {
           final x = (a[0] as Map).cast<String, dynamic>(), no = '${x['no']}';
           carCalls.add({'fn': action, 'x': x});
           final one = no == 'MH-12-HO-1163';
-          return _j({'result': {'from': x['from'], 'to': x['to'],
+          return _j({'result': {'from': x['all'] == true ? (one ? '2026-10-13' : '2026-10-12') : x['from'], 'to': x['all'] == true ? '2026-10-14' : x['to'], 'all': x['all'] == true, 'kmBy': {'2026-10': one ? 690 : 300},
             'car': {'no': no, 'name': one ? 'Hycross' : 'Ertiga', 'make': one ? 'Toyota' : 'Maruti Suzuki', 'type': 'Car', 'fuel': one ? 'Petrol' : 'CNG', 'unit': one ? 'Ltr' : 'kg', 'status': 'Active', 'std': 23, 'kmNow': one ? 45210 : 30100, 'kmAt': '2026-10-13', 'photo': carPhotos[no]},
             'sum': {'qty': one ? 30 : 12, 'amount': one ? 3200 : 1100, 'card': one ? 3200 : 0, 'cash': one ? 0 : 1100, 'fills': 1, 'km': one ? 690 : 300, 'avg': one ? 23 : 25},
             // (3.131.0, Mechanical update-264) a person who may see Diesel Issue: each fill's number, time sent, who entered it, its photos
@@ -3401,7 +3401,7 @@ class FakeServer {
                   {'k': 'bill', 'label': 'Pump bill', 'at': '2026-10-13T05:11:00Z', 'lat': 18.52, 'lng': 73.85, 'acc': 6, 'url': ''}]}}
               else {'date': '2026-10-12', 'fuel': 'CNG', 'qty': 12, 'unit': 'kg', 'amount': 1100, 'paidBy': 'Cash', 'cash': true, 'km': 30100,
                 if (perms['Diesel Issue'] != 'None' || superAdmin) ...{'id': 'DI-000398', 'at': '2026-10-13 09:05', 'by': '', 'photos': <dynamic>[]}}],
-            'log': perms['Log Book'] == 'None' && !superAdmin ? null : [{'date': '2026-10-13', 'shift': 'Full Day', 'okm': 44520, 'ckm': 45210, 'km': 690, 'driver': 'Gupta', 'work': ''}],
+            'log': perms['Log Book'] == 'None' && !superAdmin ? null : [{'key': 'LB-CAR-1', 'date': '2026-10-13', 'shift': 'Full Day', 'okm': 44520, 'ckm': 45210, 'km': 690, 'driver': 'Gupta', 'work': ''}],
             'maint': [for (final m in maint) if (m['no'] == no) {'id': m['id'], 'date': m['date'], 'garage': m['garage'], 'billNo': m['billNo'], 'km': m['km'], 'amount': m['total'], 'service': m['service'], 'works': [for (final l in (m['lines'] as List)) (l as Map)['work']], 'files': 1}],
             'may': {'photo': superAdmin, 'log': true, 'maint': true, 'fill': perms['Diesel Issue'] != 'None' || superAdmin}, 'phErr': false}});
         case 'getCarPhotoLinks':
