@@ -96,10 +96,10 @@ class FakeServer {
   final cardCalls = <Map<String, dynamic>>[];
   /// (3.129.0, Mechanical update-258) the fuel accounts (none unless a test adds one) – a card names its account in 'account'
   final accounts = <Map<String, dynamic>>[];
-  /// (3.129.0, Mechanical update-259) what the app asked the AI to read on a fill's photos, and the answer it gets
+  /// (3.129.0, Mechanical update-259) what the app asked Lion to read on a fill's photos, and the answer it gets
   final fillAsked = <Map<String, dynamic>>[];
   Map<String, dynamic>? fillAns;
-  /// (3.129.0) what the AI reads on a dashboard photo (none set: the Hrs as before)
+  /// (3.129.0) what Lion reads on a dashboard photo (none set: the Hrs as before)
   Map<String, dynamic>? dashAns;
   /// (3.86.0, Mechanical update-212) HO's cars: their photos (number → { t, f, exp, v } as the server gives them), the calls about them;
   /// [carLinksEnd]: the links given end at once (the phone must ask for new ones); [carRefuse]: the server refuses a photo (not the Admin)
@@ -128,9 +128,9 @@ class FakeServer {
       'lines': [{'work': 'Engine oil', 'amount': 1200}, {'work': 'Oil filter', 'amount': 300}, {'work': 'Labour', 'amount': 500}, {'work': 'GST 18%', 'amount': 360}],
       'files': [{'sha': 'a1' * 32, 'p': 'log/a1/${'a1' * 32}.pdf', 'mime': 'application/pdf', 'size': 52000, 'name': 'bill.pdf', 'at': '2026-10-05T06:00:00Z', 'by': 'Sujit Mule'}]},
   ];
-  /// (3.53.0, Mechanical update-173, 28-10-2026) what the AI reads of an old log book (readMaintLog – one a call, in order: a Map, or
+  /// (3.53.0, Mechanical update-173, 28-10-2026) what Lion reads of an old log book (readMaintLog – one a call, in order: a Map, or
   /// 'cut' – an answer cut off) and the names it finds written in more than one way (maintImportNames)
-  /// (3.59.0, Mechanical update-183) also: 'busy' – the AI busy (an error, asked again by the app); a Map may carry 'more' / 'last'
+  /// (3.59.0, Mechanical update-183) also: 'busy' – Lion busy (an error, asked again by the app); a Map may carry 'more' / 'last'
   /// (a part of the page – the next part is asked after its last row)
   final mliPages = <Object>[];
   Map<String, dynamic> mliNames = {'fixes': []};
@@ -159,7 +159,7 @@ class FakeServer {
     {'work': 'Labour', 'amount': 500},
     {'work': 'GST 18%', 'amount': 360},
   ];
-  /// what "Read the bill (AI)" answers (readMaintBill)
+  /// what "Read the bill (Lion)" answers (readMaintBill)
   Map<String, dynamic> maintRead = {'date': '2026-10-13', 'billNo': 'MS-77', 'garage': 'Maruti Service', 'vehicle': 'MH12HO1163', 'km': 46100, 'service': true, 'total': 3540, 'check': '',
     'lines': [{'work': 'Service charge', 'amount': 2500}, {'work': 'Coolant', 'amount': 500}, {'work': 'GST 18%', 'amount': 540}]};
   final cardPays = <Map<String, dynamic>>[
@@ -250,7 +250,7 @@ class FakeServer {
   ];
   Map<String, dynamic> get _tankerDay => {'machine': {'id': 'MH-04-J-9844', 'owner': 'Chalke Enterprises', 'type': 'Water Tanker'}, 'date': '2026-10-14', 'trips': _tTrips, 'problem': '', 'other': ''};
   Map<String, dynamic> prefs = {'shift': '', 'loc': '', 'lbMode': '', 'text': 'normal', 'mobile': '', 'photo': ''};
-  // (3.15.0) the assistant: the AI service set up or not, what it was sent, its next steps (scripted), the daily summary
+  // (3.15.0) the assistant: the Lion service set up or not, what it was sent, its next steps (scripted), the daily summary
   bool aiOn = false;
   final aiAsked = <Map<String, dynamic>>[];
   final aiScript = <Map<String, dynamic>>[];
@@ -2172,7 +2172,7 @@ class FakeServer {
       final x = (b['x'] as Map).cast<String, dynamic>();
       aiStreamed.add(x);
       aiAsked.add(x);
-      if (!aiOn) return _j({'error': 'The assistant is not set up yet: the Admin has to put the AI key (ANTHROPIC_API_KEY – Claude) in the server\'s settings.'}, 500);
+      if (!aiOn) return _j({'error': 'The assistant is not set up yet: the Admin has to put the Lion key (ANTHROPIC_API_KEY – Claude) in the server\'s settings.'}, 500);
       final how = aiStreamHow.isNotEmpty ? aiStreamHow.removeAt(0) : 'end';
       final step = how == 'end'
           ? (aiScript.isNotEmpty ? aiScript.removeAt(0) : {'parts': [{'text': 'Nothing more to say.'}], 'model': 'claude-sonnet-5-5'})
@@ -2187,8 +2187,8 @@ class FakeServer {
         }
       }
       if (how == 'end') lines.add(jsonEncode({'t': 'end', 'parts': step['parts'], 'model': step['model'] ?? 'claude-sonnet-5-5', 'used': 100, 'ms': 900}));
-      if (how == 'busy' || how == 'busy0') lines.add(jsonEncode({'t': 'err', 'e': 'The AI service is busy right now (529) – that is on its side, not in the app. It was asked ${how == 'busy' ? 1 : 3} time(s). Please ask again in a minute.', 'cut': how == 'busy'}));
-      if (how == 'credit') lines.add(jsonEncode({'t': 'err', 'e': 'The AI service has no credit left (Claude): the Admin has to add funds in Claude Console → Billing. The rest of the app works as always.', 'cut': false}));
+      if (how == 'busy' || how == 'busy0') lines.add(jsonEncode({'t': 'err', 'e': 'The Lion service is busy right now (529) – that is on its side, not in the app. It was asked ${how == 'busy' ? 1 : 3} time(s). Please ask again in a minute.', 'cut': how == 'busy'}));
+      if (how == 'credit') lines.add(jsonEncode({'t': 'err', 'e': 'The Lion service has no credit left (Claude): the Admin has to add funds in Claude Console → Billing. The rest of the app works as always.', 'cut': false}));
       if (how == 'end') lines.add(jsonEncode({'t': 'd', 'x': 'what the server sends after the end is not read'}));
       return http.Response('${lines.join('\n')}\n', 200, headers: {'content-type': 'application/x-ndjson; charset=utf-8'});
     }
@@ -2847,12 +2847,12 @@ class FakeServer {
           return _j({'result': {'forgotten': true, 'id': id}});
         case 'getAiReply':
           aiAsked.add((a[0] as Map).cast<String, dynamic>());
-          if (!aiOn) return _j({'error': 'The assistant is not set up yet: the Admin has to put the AI key (ANTHROPIC_API_KEY – Claude) in the server\'s settings.'}, 500);
+          if (!aiOn) return _j({'error': 'The assistant is not set up yet: the Admin has to put the Lion key (ANTHROPIC_API_KEY – Claude) in the server\'s settings.'}, 500);
           return _j({'result': aiScript.isNotEmpty ? aiScript.removeAt(0) : {'parts': [{'text': 'Nothing more to say.'}], 'model': 'claude-sonnet-5-5'}});
         case 'getBrief':
           return _j({'result': brief});
         case 'getAiCheck':
-          // (3.48.0, Mechanical update-167) the server's AI is Claude: it says which service, the models and what each said
+          // (3.48.0, Mechanical update-167) the server's Lion is Claude: it says which service, the models and what each said
           return _j({'result': {'key': aiOn, if (aiOn) 'service': 'Claude', 'fixedModel': '', 'listError': '', 'tests': [{'model': 'claude-sonnet-5-5', 'ok': true, 'ms': 1240}, {'model': 'claude-haiku-5-5', 'ok': false, 'code': 529, 'said': 'Overloaded'}]}});
         case 'getMyPrefs':
           return _j({'result': {'prefs': prefs, 'logins': ['2026-10-14T03:35:00Z', '2026-10-13T12:10:00Z'], 'rules': {'backDays': '', 'announce': notice, 'dayFrom': '08:00', 'nightFrom': '20:00'}}});
@@ -3145,7 +3145,7 @@ class FakeServer {
             ids.add(id);
           }
           return _j({'result': {...report, 'added': ids.length, 'first': ids.isEmpty ? '' : ids.first, 'last': ids.isEmpty ? '' : ids.last}});
-        // (28-10-2026) the AI reads the pages of an old log book; the names written in more than one way
+        // (28-10-2026) Lion reads the pages of an old log book; the names written in more than one way
         case 'readMaintLog':
           final x = (a[0] as Map).cast<String, dynamic>();
           maintCalls.add({'fn': action, 'from': x['from'], 'n': x['n'], 'kind': RegExp(r'^data:([^;]+);').firstMatch('${x['data']}')?.group(1) ?? '', if (x.containsKey('max')) 'max': x['max'], if (x.containsKey('fast')) 'fast': x['fast'], if (x['after'] != null) 'after': x['after']});
@@ -3154,7 +3154,7 @@ class FakeServer {
           final pdf = '${x['data']}'.startsWith('data:application/pdf'), from = pdf ? (x['from'] as num).toInt() : 1, n = pdf ? (x['n'] as num).toInt() : 1;
           final p = mliPages.isEmpty ? {'pages': 1, 'tables': []} : mliPages.removeAt(0);
           if (p == 'cut') return _j({'result': {'from': from, 'to': from + n - 1, 'pages': 0, 'tables': [], 'again': true}});
-          if (p == 'busy') return _j({'error': 'The AI service is busy now – the log book – try again in a minute.'}, 500);      // (3.59.0)
+          if (p == 'busy') return _j({'error': 'The Lion service is busy now – the log book – try again in a minute.'}, 500);      // (3.59.0)
           final pm = (p as Map).cast<String, dynamic>(), pages = (pm['pages'] as num? ?? 0).toInt();
           return _j({'result': {'from': from, 'to': pdf ? (pages > 0 && from + n - 1 > pages ? pages : from + n - 1) : 1, 'pages': pdf ? pages : 1, 'tables': pm['tables'] ?? [],
             if (x.containsKey('max')) ...{'more': pm['more'] == true, 'last': pm['last']}}});
@@ -3164,7 +3164,7 @@ class FakeServer {
           if (!aiOn) return _j({'result': {'off': true}});
           if (mliNamesBusy > 0) {      // (3.59.0)
             mliNamesBusy--;
-            return _j({'error': 'The AI is too slow to answer now – the names stay as in the file; try again in a minute.'}, 500);
+            return _j({'error': 'Lion is too slow to answer now – the names stay as in the file; try again in a minute.'}, 500);
           }
           // (as the server: only a name of the file is answered)
           final has = {for (final f in const ['party', 'work', 'uom']) f: {for (final n in (x[f] as List? ?? const [])) '${(n as List).first}'}};

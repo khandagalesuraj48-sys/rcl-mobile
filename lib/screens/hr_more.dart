@@ -387,7 +387,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
         await api.hrFile('${u['url']}', f.$1, f.$2);
         final doc = <String, dynamic>{'kind': 'other', 'path': u['path'], 'number': '', 'issued_on': '', 'expires_on': '', 'bytes': f.$1.length};
         if (useAi && f.$2 != 'application/pdf') {
-          if (mounted) setState(() => said = _t('AI reads ${i + 1} of ${got.length}', 'AI ${got.length} पैकी ${i + 1} वाचत आहे'));
+          if (mounted) setState(() => said = _t('Lion reads ${i + 1} of ${got.length}', 'Lion ${got.length} पैकी ${i + 1} वाचत आहे'));
           try {
             final r = await widget.ask({'action': 'neDocRead', 'id': id, 'path': u['path'], 'kind': ''}), read = (r['read'] as Map?) ?? const {};
             if ('${r['kind'] ?? ''}'.isNotEmpty) doc['kind'] = r['kind'];
@@ -540,7 +540,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
 
   Widget _txt(String k, String en, String mr, {TextInputType? type, int max = 80}) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(key: Key('nef-$k'), controller: c[k], keyboardType: type, maxLength: max, decoration: InputDecoration(labelText: _t(en, mr) + (ai.contains(k) ? '  · AI' : ''), border: const OutlineInputBorder(), counterText: '')),
+        child: TextField(key: Key('nef-$k'), controller: c[k], keyboardType: type, maxLength: max, decoration: InputDecoration(labelText: _t(en, mr) + (ai.contains(k) ? '  · Lion' : ''), border: const OutlineInputBorder(), counterText: '')),
       );
   Widget _pick(String key, String en, String mr, String value, List<(String, String)> items, void Function(String) set) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -559,8 +559,8 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
     switch (step) {
       case 1:
         return [
-          Text(widget.setup['ai'] == true ? 'Take the photos of his papers. AI reads them and fills the form – check it on the next step.' : 'Attach his papers. (AI is not switched on for you: fill the form by hand.)',
-              mr: widget.setup['ai'] == true ? 'त्याच्या कागदांचे photo काढा. AI ते वाचून form भरतो – पुढच्या पायरीवर तपासा.' : 'त्याचे कागद जोडा. (तुमच्यासाठी AI चालू नाही: form हाताने भरा.)', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
+          Text(widget.setup['ai'] == true ? 'Take the photos of his papers. Lion reads them and fills the form – check it on the next step.' : 'Attach his papers. (Lion is not switched on for you: fill the form by hand.)',
+              mr: widget.setup['ai'] == true ? 'त्याच्या कागदांचे photo काढा. Lion ते वाचून form भरतो – पुढच्या पायरीवर तपासा.' : 'त्याचे कागद जोडा. (तुमच्यासाठी Lion चालू नाही: form हाताने भरा.)', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
           const SizedBox(height: 12),
           Text('Papers to attach', mr: 'जोडायचे कागद', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
           const SizedBox(height: 6),
@@ -605,7 +605,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           _txt('name', 'Full name *', 'पूर्ण नाव *'),
           _pick('nef-category', 'Category *', 'Category *', category, const [('staff', 'Staff'), ('operator', 'Operator'), ('driver', 'Driver'), ('labour', 'Labour')], (v) => category = v),
           _pick('nef-gender', 'Gender', 'Gender', gender, const [('male', 'Male'), ('female', 'Female'), ('other', 'Other')], (v) => gender = v),
-          ListTile(key: const Key('nef-dob'), contentPadding: EdgeInsets.zero, leading: const Icon(Icons.cake_outlined), title: Text('Date of birth *${ai.contains('dob') ? '  · AI' : ''}', mr: 'जन्मतारीख *${ai.contains('dob') ? '  · AI' : ''}'), subtitle: m.Text(dob.isEmpty ? '–' : _dmy(dob)), onTap: () => _date(true)),
+          ListTile(key: const Key('nef-dob'), contentPadding: EdgeInsets.zero, leading: const Icon(Icons.cake_outlined), title: Text('Date of birth *${ai.contains('dob') ? '  · Lion' : ''}', mr: 'जन्मतारीख *${ai.contains('dob') ? '  · Lion' : ''}'), subtitle: m.Text(dob.isEmpty ? '–' : _dmy(dob)), onTap: () => _date(true)),
           _txt('mobile', 'Mobile number', 'Mobile number', type: TextInputType.phone, max: 10),
           ListTile(key: const Key('nef-joined'), contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: const Text('Joining date', mr: 'Joining date'), subtitle: m.Text(joined.isEmpty ? '–' : _dmy(joined)), onTap: () => _date(false)),
           _pick('nef-designation', 'Designation', 'Designation', designation, [for (final x in (widget.setup['designations'] as List? ?? const []).whereType<Map>()) ('${x['id']}', '${x['name']}')], (v) => designation = v),
@@ -613,7 +613,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           _txt('address', 'Address', 'पत्ता', max: 300),
           _txt('salary', 'Monthly salary (₹) – proposed', 'महिन्याचा पगार (₹) – प्रस्ताव', type: TextInputType.number, max: 9),
           Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('A proposal only: after he is approved it waits for the HO HR / Super Admin, as every salary does. Leave it empty when it is not decided.', mr: 'फक्त प्रस्ताव: तो approve झाल्यावर पगार HO HR / Super Admin च्या approval ला जातो. ठरला नसेल तर रिकामा ठेवा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-          if (ai.isNotEmpty) Text('Fields marked AI were read from his papers – a suggestion only: look at the paper and check.', mr: 'AI लिहिलेली माहिती कागदावरून वाचलेली आहे – फक्त सूचना: कागद बघून तपासा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          if (ai.isNotEmpty) Text('Fields marked Lion were read from his papers – a suggestion only: look at the paper and check.', mr: 'Lion लिहिलेली माहिती कागदावरून वाचलेली आहे – फक्त सूचना: कागद बघून तपासा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
         ];
       case 3:
         final all = (widget.setup['places'] as List? ?? const []).whereType<Map>().toList();

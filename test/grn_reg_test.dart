@@ -65,7 +65,7 @@ void main() {
     same(grnPlan(rows, info, ch, today), web['p1'] as Map);
   });
 
-  test('the names for the AI; a far date; units, dates, GRN Nos and numbers of the file – as the web', () {
+  test('the names for Lion; a far date; units, dates, GRN Nos and numbers of the file – as the web', () {
     final n = grnNamesOf(rows), wn = web['names'] as Map;
     for (final l in ['party', 'item', 'category']) {
       expect(norm(n[l]), norm(wn[l]), reason: l);

@@ -108,7 +108,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       var max = 25;
       for (final (fast, wait) in const [(0, 0), (1, 0), (1, 8000), (1, 20000)]) {
         if (wait > 0) {
-          tell('The AI service is slow – page $page asked again in ${wait ~/ 1000} s…');
+          tell('The Lion service is slow – page $page asked again in ${wait ~/ 1000} s…');
           await Future<void>.delayed(Duration(milliseconds: wait));
           if (!mounted) throw ApiError('The import was closed.');
         }
@@ -125,7 +125,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       if (err != null) throw err;
       final res = r!;
       if (res['off'] == true) throw _Off();
-      if (res['again'] == true) throw ApiError('The AI could not read page $page of the log book – try again, or give a PDF of fewer pages.');
+      if (res['again'] == true) throw ApiError('Lion could not read page $page of the log book – try again, or give a PDF of fewer pages.');
       return res;
     }
 
@@ -135,7 +135,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       List? after;
       Map r = const {};
       for (var part = 1; part <= 40; part++) {
-        tell(pdf ? 'Reading with the AI… page $page${pages > 0 ? ' of $pages' : ''}${part > 1 ? ' (part $part)' : ''}' : 'Reading with the AI…${part > 1 ? ' (part $part)' : ''}');
+        tell(pdf ? 'Reading with Lion… page $page${pages > 0 ? ' of $pages' : ''}${part > 1 ? ' (part $part)' : ''}' : 'Reading with Lion…${part > 1 ? ' (part $part)' : ''}');
         r = await ask({...args, if (after != null) 'after': after, if (head != null) 'head': head}, page);
         got.addAll((r['tables'] as List? ?? const []).whereType<Map>());
         if (r['head'] is List && (r['head'] as List).isNotEmpty) head = r['head'] as List;
@@ -152,7 +152,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       try {
         x = await readPage({'data': data, 'from': at}, at, pages);
       } on _Off {
-        throw ApiError('The AI is not set up – a PDF or a photo cannot be read now; import the Excel instead.');
+        throw ApiError('Lion is not set up – a PDF or a photo cannot be read now; import the Excel instead.');
       } catch (e) {
         throw _Stop('${errText(e)} – the pages before page $at are read and kept: press "Continue reading" to go on from page $at.', (page: at, tables: [...tables], head: head));
       }
@@ -165,7 +165,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       at = to + 1;
     }
     sheets = mliAiSheets(n, tables, [for (final m in s.machines) m.m], s.today);
-    if (sheets.isEmpty) throw ApiError('The AI found no table of a log book in this file.');
+    if (sheets.isEmpty) throw ApiError('Lion found no table of a log book in this file.');
   }
 
   /// The web's mliNames: every name of the file looked at by the AI – nothing ticked
@@ -394,11 +394,11 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Names written in more than one way (AI)', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-        if (st == 'busy') line('The AI is looking at every name of the file…', C.muted),
-        if (st == 'off') line('The AI is not set up – the names stay as in the file.', C.muted),
+        Text('Names written in more than one way (Lion)', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        if (st == 'busy') line('Lion is looking at every name of the file…', C.muted),
+        if (st == 'off') line('Lion is not set up – the names stay as in the file.', C.muted),
         if (st == 'err') line(fixErr, C.red),
-        if (st == 'done' && fixes.isEmpty) line('✓ The AI found no name written in more than one way.', C.greenDark),
+        if (st == 'done' && fixes.isEmpty) line('✓ Lion found no name written in more than one way.', C.greenDark),
         if (st == 'done' && fixes.isNotEmpty) ...[
           line('Tick what is to be changed (you may type another name in "Becomes") – the bills are checked and imported with the ticked names; the rest stay as in the file.', C.muted),
           for (final (i, z) in fixes.indexed)
@@ -441,7 +441,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
             TextButton(key: const Key('mlf-none'), onPressed: busy ? null : () => tickAll(false), child: Text('Untick all')),
           ]),
         ],
-        if (st != null && st != 'busy') Align(alignment: Alignment.centerLeft, child: TextButton(key: const Key('mlf-again'), onPressed: busy ? null : _names, child: Text('Ask the AI again'))),
+        if (st != null && st != 'busy') Align(alignment: Alignment.centerLeft, child: TextButton(key: const Key('mlf-again'), onPressed: busy ? null : _names, child: Text('Ask Lion again'))),
       ]),
     );
   }

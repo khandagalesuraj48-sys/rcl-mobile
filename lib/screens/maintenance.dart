@@ -169,8 +169,8 @@ class _MaintScreenState extends State<MaintScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: TwoLang('Import the old log book', 'जुनी log book import करा', size: 17, weight: FontWeight.w700)),
           ListTile(key: const Key('mti-excel'), leading: const Icon(Icons.grid_on_rounded, color: C.green), title: Text('Excel file'), subtitle: Text('A sheet a machinery'), onTap: () => Navigator.pop(c, 'excel')),
-          ListTile(key: const Key('mti-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded, color: C.red), title: Text('PDF – read by the AI'), subtitle: Text('Row by row'), onTap: () => Navigator.pop(c, 'pdf')),
-          ListTile(key: const Key('mti-photo'), leading: const Icon(Icons.photo_rounded, color: C.blue), title: Text('Photo of a page – read by the AI'), onTap: () => Navigator.pop(c, 'photo')),
+          ListTile(key: const Key('mti-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded, color: C.red), title: Text('PDF – read by Lion'), subtitle: Text('Row by row'), onTap: () => Navigator.pop(c, 'pdf')),
+          ListTile(key: const Key('mti-photo'), leading: const Icon(Icons.photo_rounded, color: C.blue), title: Text('Photo of a page – read by Lion'), onTap: () => Navigator.pop(c, 'photo')),
           ListTile(key: const Key('mti-fmt'), leading: const Icon(Icons.download_rounded, color: C.muted), title: Text('Download the format (Excel)'), subtitle: Text('A sheet for each Own machinery'), onTap: () => Navigator.pop(c, 'fmt')),
           const SizedBox(height: 8),
         ]),
@@ -251,7 +251,7 @@ class _MaintScreenState extends State<MaintScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('mt-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 100), children: [
-          Text('One bill of a machinery: each work / part with its kind, Qty, Uom, Rate, Discount and ₹. Add the bill (PDF or photo) – the AI can read it for you; check every value, then save.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+          Text('One bill of a machinery: each work / part with its kind, Qty, Uom, Rate, Discount and ₹. Add the bill (PDF or photo) – Lion can read it for you; check every value, then save.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
           if (missing) const Padding(padding: EdgeInsets.only(bottom: 10), child: InfoLine('Maintenance bills cannot be kept yet. This needs one database step first: the Admin runs sql/supabase_step1zi_maintenance.sql once in Supabase → SQL Editor.', bad: true)),
           if (!can) const Padding(padding: EdgeInsets.only(bottom: 10), child: InfoLine('View only – you can see the bills, their files and the car log books here, but you cannot add or change them. Ask Admin for Edit access.', help: false)),
@@ -504,7 +504,7 @@ class _MaintFormState extends State<MaintForm> {
   final insCo = TextEditingController(), insClaim = TextEditingController(), insPaid = TextEditingController();
   final lines = <_Line>[];
   final files = <AttFile>[];
-  final ai = <String>{};      // the boxes the AI filled (blue): date, car, garage, billNo, km, service, insurance
+  final ai = <String>{};      // the boxes Lion filled (blue): date, car, garage, billNo, km, service, insurance
   String date = '', err = '', readMsg = '';
   bool service = false, busy = false, reading = false, dateTyped = false, _started = false;
   bool ins = false;      // (3.49.0) an insurance claim
@@ -599,13 +599,13 @@ class _MaintFormState extends State<MaintForm> {
     final s = SessionScope.read(context);
     setState(() {
       reading = true;
-      readMsg = 'The AI is reading the bill…';
+      readMsg = 'Lion is reading the bill…';
     });
     try {
       final r = (await s.api.call('readMaintBill', [{'data': 'data:${f.mime};base64,${base64Encode(f.bytes!)}'}]) as Map).cast<String, dynamic>();
       if (!mounted) return;
       if (r['off'] == true) {
-        setState(() => readMsg = 'The AI is not set up on this site – type the bill.');
+        setState(() => readMsg = 'Lion is not set up on this site – type the bill.');
         return;
       }
       var n = 0;
@@ -647,7 +647,7 @@ class _MaintFormState extends State<MaintForm> {
       });
       final got = [for (final l in (r['lines'] as List? ?? const []).whereType<Map>()) l];
       final had = _typed;
-      if (got.isNotEmpty && (had.isEmpty || await ask(context, 'Replace the lines?', 'The AI read ${got.length} line(s) on the bill. Replace the ${had.length} line(s) typed with them?', yes: 'Replace'))) {
+      if (got.isNotEmpty && (had.isEmpty || await ask(context, 'Replace the lines?', 'Lion read ${got.length} line(s) on the bill. Replace the ${had.length} line(s) typed with them?', yes: 'Replace'))) {
         if (!mounted) return;
         setState(() {
           final old = [...lines];
@@ -663,7 +663,7 @@ class _MaintFormState extends State<MaintForm> {
       final carNote = v.isNotEmpty && c != null && _key(v) != _key(c.id) ? ' ${tr('The bill says the vehicle $v – check the car.')}'
           : v.isNotEmpty && c == null ? ' ${tr('The bill says the vehicle $v – it is not in the Asset Master: pick the car.')}' : '';
       final check = '${r['check'] ?? ''}';
-      setState(() => readMsg = '${tr(n > 0 ? 'Read by the AI (blue) – check every value before saving.' : 'The AI read nothing new from this bill – type it.')}${check.isNotEmpty ? ' ${tr('Check')}: ${tr(check)}.' : ''}$carNote');
+      setState(() => readMsg = '${tr(n > 0 ? 'Read by Lion (blue) – check every value before saving.' : 'Lion read nothing new from this bill – type it.')}${check.isNotEmpty ? ' ${tr('Check')}: ${tr(check)}.' : ''}$carNote');
     } catch (e) {
       if (mounted) setState(() => readMsg = errText(e));
     } finally {
@@ -897,7 +897,7 @@ class _MaintFormState extends State<MaintForm> {
           key: const Key('mf-read'),
           onPressed: canRead ? _read : null,
           icon: reading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2)) : const Icon(Icons.auto_awesome_rounded),
-          label: Text('📄 Read the bill (AI)'),
+          label: Text('📄 Read the bill (Lion)'),
         ),
         if (readMsg.isNotEmpty)
           Container(
@@ -912,7 +912,7 @@ class _MaintFormState extends State<MaintForm> {
             ]),
           )
         else if (rd != null)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text('Press "Read the bill (AI)" to fill the form from it – then check every value.', style: const TextStyle(fontSize: 12.5, color: C.muted))),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text('Press "Read the bill (Lion)" to fill the form from it – then check every value.', style: const TextStyle(fontSize: 12.5, color: C.muted))),
         FormHead('Work / parts of the bill', sub: 'Amount = Qty × Rate − Discount, before GST. GST % of each item (CGST and SGST half each) – no tax lines; the round-off is a line of its own; a discount on the whole bill is a minus amount. Paid by: RCL (we paid), Insurance (the insurance paid it), Warranty / FOC / Service Plan (not paid, ₹ 0).'),
         for (final (i, l) in lines.indexed) Padding(padding: const EdgeInsets.only(bottom: 10), child: _blue(l.ai, _lineCard(i, l))),
         Row(children: [

@@ -57,7 +57,7 @@ class Srv {
   }
 }
 
-/// The assistant of the phone on a fixed day, the Admin (he sees the model and its times), the AI service set up.
+/// The assistant of the phone on a fixed day, the Admin (he sees the model and its times), the Lion service set up.
 AiChat chatOf(Srv srv, Hook? hook) => AiChat(
       Assistant(
         call: srv.call,
@@ -74,8 +74,8 @@ AiChat chatOf(Srv srv, Hook? hook) => AiChat(
 
 Line d(String x) => {'t': 'd', 'x': x};
 Line endOf(List<Map<String, Object?>> parts, [String model = 'claude-sonnet-5-5']) => {'t': 'end', 'parts': parts, 'model': model, 'used': 100, 'ms': 900};
-const kBusy = 'The AI service is busy right now (529) – that is on its side, not in the app. It was asked 1 time(s). Please ask again in a minute.';
-const kCredit = 'The AI service has no credit left (Claude): the Admin has to add funds in Claude Console → Billing. The rest of the app works as always.';
+const kBusy = 'The Lion service is busy right now (529) – that is on its side, not in the app. It was asked 1 time(s). Please ask again in a minute.';
+const kCredit = 'The Lion service has no credit left (Claude): the Admin has to add funds in Claude Console → Billing. The rest of the app works as always.';
 
 Api apiOf(http.Client c) => Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: c)
   ..mechUrl = 'https://erp.test'
@@ -398,7 +398,7 @@ void main() {
         ..add(AiMsg(AiKind.src, 'Looked up:', chips: const ['Diesel issues 15-10-2026']))
         ..add(AiMsg(AiKind.bot, '**180 L** yesterday. [[open:diesel|Diesel Issue]]'))
         ..add(AiMsg(AiKind.src, 'Kept in memory: x', note: true, keptId: 3))
-        ..add(AiMsg(AiKind.err, 'The AI service did not answer'));
+        ..add(AiMsg(AiKind.err, 'The Lion service did not answer'));
       chat.keepChat();
       expect(srv.of('aiChatSave').single[1], {
         'id': chat.chatId,

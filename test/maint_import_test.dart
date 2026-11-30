@@ -93,7 +93,7 @@ void main() {
     ]);
   });
 
-  test('(28-10-2026) a PDF read by the AI: its tables as sheets – a table without its machinery goes on with the one before; "Line n" = its n-th row – as the web', () {
+  test('(28-10-2026) a PDF read by Lion: its tables as sheets – a table without its machinery goes on with the one before; "Line n" = its n-th row – as the web', () {
     final got = jsonDecode(jsonEncode([for (final x in mliAiSheets('Old log book.pdf', (web['aiTables'] as List).cast<Map>(), master, today)) x.toJson()]));
     final want = [for (final x in web['aiSheets'] as List) Map<String, dynamic>.from(x as Map)..remove('res')..remove('done')];
     expect(differ(got, want), '');

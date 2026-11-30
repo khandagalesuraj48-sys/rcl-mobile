@@ -249,7 +249,7 @@ void main() {
       now: () => DateTime(2026, 10, 16, 9, 30),
     );
     final chat = AiChat(a)..reset();
-    expect(chat.msgs.single.text, contains('AI key'), reason: 'not set up: said in the welcome');
+    expect(chat.msgs.single.text, contains('Lion key'), reason: 'not set up: said in the welcome');
 
     await chat.ask('8511 diesel de');
     expect(chat.msgs.last.text, 'MH-25-AJ-8511 ला किती लिटर?');
@@ -280,9 +280,9 @@ void main() {
     expect(chat.msgs.last.text, startsWith('**सुप्रभात, Sujit.**'));
     expect(chat.msgs[chat.msgs.length - 2].text, '⚡ app कडून थेट, आत्ता');
 
-    await chat.ask('why is EX-200 average bad'); // for the AI – not set up → the app's loose answer, said so
+    await chat.ask('why is EX-200 average bad'); // for Lion – not set up → the app's loose answer, said so
     expect(chat.msgs.last.kind, AiKind.bot);
-    expect(chat.msgs[chat.msgs.length - 2].text, startsWith('⚡ The AI service is not set up – '));
+    expect(chat.msgs[chat.msgs.length - 2].text, startsWith('⚡ The Lion service is not set up – '));
     expect(chat.msgs.last.text, startsWith('**EX-200** – '));
   });
 }

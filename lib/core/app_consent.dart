@@ -19,7 +19,7 @@ class AppConsent {
   static const version = '2026-11-20';
 
   static const _seenKey = 'app_consent_seen'; // the version whose open-notice this phone has already shown (allow or decline)
-  static const _aiKey = 'ai_consent_ok'; // '1' once AI features were allowed on this phone
+  static const _aiKey = 'ai_consent_ok'; // '1' once Lion features were allowed on this phone
 
   /// Consent is in force (the Portal has his acceptance of the current version) – attendance may be marked.
   static bool ok(Session s) => s.consentNeed.isEmpty;

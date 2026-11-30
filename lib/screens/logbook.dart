@@ -1924,8 +1924,11 @@ class _LogFormState extends State<LogForm> {
                 if (p?['first'] == true) ...[_label('Opening diesel (first entry)', 'सुरुवातीचे डिझेल'), _field('odsl', 'Litres in the tank at the start', kb: const TextInputType.numberWithOptions(decimal: true), icon: Icons.local_gas_station_outlined)],
                 _items(),
                 if (!fmt.noCh) ...[
-                  _label('Chainage', 'चेनेज'),
-                  Row(children: [Expanded(child: _field('chFrom', 'From')), const SizedBox(width: 10), Expanded(child: _field('chTo', 'To'))]),
+                  // (3.177.0, 30-11-2026: "old log book madhe pn from to kadhun tak fkt ho sathi") a site of cars (Head Office): no chainage
+                  if (!SessionScope.read(context).cardSite) ...[
+                    _label('Chainage', 'चेनेज'),
+                    Row(children: [Expanded(child: _field('chFrom', 'From')), const SizedBox(width: 10), Expanded(child: _field('chTo', 'To'))]),
+                  ],
                 ],
                 _label('Work done', 'केलेले काम'),
                 _field('work', 'Work done', icon: Icons.construction_rounded),
