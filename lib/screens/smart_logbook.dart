@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 
 import '../core/app_consent.dart';
 import '../core/api.dart';
+import '../core/dictate.dart';
 import '../core/format.dart';
 import '../core/imports.dart' show findMachine;
 import '../core/ml_ready.dart';
@@ -38,9 +39,11 @@ import '../core/vl_gps.dart';
 import '../core/vl_voice.dart';
 import '../core/voice.dart';
 import '../ui/ask_bot.dart';
+import '../ui/dictate_bar.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
+import '../ui/voice_box.dart' show NoVoiceMic;
 import '../ui/widgets.dart';
 import 'forms.dart' show MachinePicker, dieselHistoryOf;
 import 'label_scan.dart' show QrScanScreen;
@@ -904,6 +907,8 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
   Map<String, dynamic>? pre;
   String err = '', aiText = '';
   bool busy = false, listening = false, writing = false;
+  /// (3.178.0) the mic RECORDS (the bar ✕ · waves · ✓ – core/dictate.dart) where the server's speech service is switched on
+  bool recBar = false;
   /// (3.177.0, his words of 30-11-2026: "user boltana thambla nantr bolayla lagla tri te nit asel, bolne zal ki tick dabayla lagel …
   /// user pause zala mhanun auto text feed hoil te nkoy") THE MIC LISTENS UNTIL ✓: a pause does not end it and puts no text in – the
   /// phone listens again by itself; ✓ writes what was said (Lion), ✕ lets it go.
@@ -936,6 +941,7 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
 
   @override
   void dispose() {
+    if (recBar) Dictate.i.cancel();
     rd.removeListener(_changed);
     rd.dispose();
     for (final c in [heard, text, work, trips, chFrom, chTo]) {
@@ -983,8 +989,63 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
     stopListening();      // what he is saying now still comes (the phone gives its last words)
   }
 
+  // (3.178.0, Mechanical update-296 – his picture of 30-11-2026: "first ek bip hot bolat astana auto prt bip aawaj krte band hote … he as
+  // nkoy perfect"; his answer "1") the phone records until ✓ – no beep, a pause ends nothing – and the server's speech service writes it
+  Future<void> _record() async {
+    final ok = await Dictate.i.start();
+    if (!mounted) {
+      await Dictate.i.cancel();
+      return;
+    }
+    if (!ok) {
+      toast(context, bi('The microphone is not allowed – allow it for the app, or type it.', 'Microphone ला परवानगी नाही – app ला परवानगी द्या, किंवा type करा.'), bad: true);
+      return;
+    }
+    Dictate.i.onMax = _recDone;
+    setState(() => listening = recBar = true);
+  }
+
+  Future<void> _recCancel() async {
+    await Dictate.i.cancel();
+    if (mounted) setState(() => listening = recBar = writing = false);
+  }
+
+  Future<void> _recDone() async {
+    if (!recBar || writing) return;
+    final api = SessionScope.read(context).api, lang = const ['mr', 'hi', 'en'].contains(Lang.i.code) ? Lang.i.code : 'mr';
+    setState(() => writing = true);
+    String? said;
+    var why = '';
+    var pieces = const <Uint8List>[];
+    try {
+      pieces = await Dictate.i.stop();
+      said = pieces.isEmpty ? '' : await Dictate.i.words(api, pieces, lang);
+    } on ApiError catch (e) {
+      why = e.message;
+    } catch (_) {/* said below */}
+    if (!mounted) return;
+    setState(() => listening = recBar = writing = false);
+    // the voice of the closing (kept 60 days): the recording itself – its first piece (under a minute)
+    if (pieces.isNotEmpty && pieces.first.length <= 2 * 1024 * 1024) voice = pieces.first;
+    if (said == null) {
+      toast(context, [bi('It could not be written – speak again, or type it.', 'लिहिता आले नाही – पुन्हा बोला, किंवा type करा.'), why].where((x) => x.isNotEmpty).join('\n'), bad: true);
+      return;
+    }
+    if (said.trim().isEmpty) {
+      toast(context, bi('Nothing was heard – press the mic again and say it, or type it.', 'काहीच ऐकू आले नाही – mic पुन्हा दाबा आणि सांगा, किंवा type करा.'), bad: true);
+      return;
+    }
+    heard.text = said.trim();
+    await _write();
+  }
+
   Future<void> _listen() async {
     if (listening) return;
+    if (await Dictate.i.ready(SessionScope.read(context).api)) {
+      if (mounted && !listening) await _record();
+      return;
+    }
+    if (!mounted || listening) return;
     final before = heard.text, end = _micEnd = Completer<void>(), t0 = DateTime.now();
     _micCancel = false;
     setState(() => listening = true);
@@ -1191,7 +1252,9 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
           ),
         Text(_ho ? bi('Description (optional)', 'वर्णन (ऐच्छिक)') : bi("Tell today's work", 'आजचे काम सांगा'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        if (listening)
+        if (recBar)
+          DictateBar(k: 'close-mic', writing: writing, onDone: _recDone, onCancel: _recCancel)
+        else if (listening)
           // (3.177.0) listening until ✓ – a pause does not end it
           Container(
             key: const Key('close-mic-on'),
@@ -1228,9 +1291,9 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
             Expanded(child: Text(_ho ? bi('Press and say where the car went today (Marathi, Hindi or English) – or leave it empty', 'दाबा आणि आज गाडी कुठे गेली ते सांगा (मराठी, हिंदी किंवा English) – किंवा रिकामे ठेवा') : bi('Press and say the work (Marathi, Hindi or English)', 'दाबा आणि काम सांगा (मराठी, हिंदी किंवा English)'), style: const TextStyle(fontSize: 14.5, color: C.muted, height: 1.35))),
           ]),
         if (_ho)
-          _field('close-text', text, writing ? 'Lion is writing it…' : 'Description – change it if needed', lines: 3)
+          NoVoiceMic(child: _field('close-text', text, writing ? 'Lion is writing it…' : 'Description – change it if needed', lines: 3))      // (3.178.0) one mic: the one above
         else ...[
-          _field('close-heard', heard, 'Heard', lines: 2),
+          NoVoiceMic(child: _field('close-heard', heard, 'Heard', lines: 2)),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(key: const Key('close-ai'), onPressed: writing ? null : _write, child: _iconText(writing ? Icons.hourglass_top_rounded : Icons.auto_awesome_rounded, bi('Write it with Lion', 'Lion ने लिहा'), size: 14)),
@@ -1239,7 +1302,7 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             decoration: BoxDecoration(color: _purpleSoft, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field('close-text', text, 'Written by Lion – change it if needed', lines: 2),
+              NoVoiceMic(child: _field('close-text', text, 'Written by Lion – change it if needed', lines: 2)),
               _field('close-work', work, 'Work'),
               // the trips alone, the two chainages side by side – each wide enough for "12+400"
               _field('close-trips', trips, 'Trips', kb: TextInputType.number),

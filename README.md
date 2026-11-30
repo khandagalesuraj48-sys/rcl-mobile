@@ -49,6 +49,19 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.178.0 – The mic records: one bar (✕ · waves · ✓), no beep, a pause ends nothing (30-11-2026 – his words with two pictures of the
+closing and one of the mic he wants: "2 mick disatat ek pn proper work krt nahi first ek bip hot bolat astana auto prt bip aawaj krte
+band hote time khup ghete he as nkoy perfect"; his answer "1" – the recording written by a speech service).** Why it was so: the mic
+used the phone's own listening (speech_to_text), which beeps at its start, ends at a pause and beeps again – 3.177.0 started it again
+after each pause. Now, where Mechanical's speech service is switched on (update-296: `speechText`, `SPEECH_TEXT=on` in Vercel –
+Google Cloud Speech-to-Text), the mic only RECORDS (`lib/core/dictate.dart`: .m4a, pieces of under a minute, at most 5 minutes) and
+shows the bar of his picture (`lib/ui/dictate_bar.dart`); at ✓ the words come back and go into the box as if typed (a number box the
+number, a one-line box without the full stop). The same bar for the 🎙 above the keyboard of every box (`lib/ui/voice_box.dart`) and
+for the closing of the Smart Log Book (there Lion then writes it, and the recording is the closing's voice). The closing's description
+has ONE mic (`NoVoiceMic`). The yellow lines under the words of the 🎙's dark note are gone (it had no Material above it). Not switched
+on, or a sign-in without Mechanical: the phone listens as before. **Not changed:** the talk with the assistant, and the reason of a
+punch from outside (HR) – they still use the phone's listening. **Not verified:** a real phone, Google's real service.
+
 **3.177.0 – Head Office's Log Book in two steps; the mic listens until ✓; "Lion" for "AI" everywhere in the app (30-11-2026 – his
 words: "head office chya jya vehicles aahet tyana from to chainage as kahi naste … fkt 2 step astil opening reading cha photo nantr
 gadi in running nantr closing and handover … closing time la description … mic … edit krta yeil but te compulsory nahi"; "chainage te

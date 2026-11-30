@@ -53,6 +53,11 @@ class FakeServer {
   // (3.132.0, Mechanical update-263) THE SMART LOG BOOK: on (the site's step 1zo run) or not (Unknown action – Home as before); his
   // vehicle now, today's opening, a vehicle handed to him; every vl… call noted
   bool slbOn = false;
+  // (3.178.0, Mechanical update-296) SPEAK TO TYPE by a recording: switched on or not (off: the phone listens as before), what the
+  // speech service writes, its refusal, what was asked
+  bool speechOn = false;
+  String speechSays = 'आज चाकण patch ला मुरूम वाहतूक केली सहा trip.', speechErr = '';
+  final speechCalls = <Map<String, dynamic>>[];
   Map<String, dynamic>? vlSess, vlOpenRow;
   final vlIn = <Map<String, dynamic>>[];
   final vlCalls = <Map<String, dynamic>>[];
@@ -2967,6 +2972,14 @@ class FakeServer {
           return _j({'result': {'sessions': [{...boardOpen[0]}], 'points': [for (var i = 0; i < 40; i++) [18.7400 + i * 0.0006, 73.8500 + (i % 10) * 0.0012 + i * 0.0002, '${(8 + i ~/ 6).toString().padLeft(2, '0')}:${(i * 7 % 60).toString().padLeft(2, '0')}', 6.0]],
             'off': [{'from': '2026-10-14T11:20', 'to': '2026-10-14T11:41', 'lat': 18.7520, 'lng': 73.8610, 'why': 'GPS off'}],
             'closings': [{'at': '2026-10-14T18:02', 'shift': 'Day', 'km': 88300, 'hr': null, 'text': 'Murum transport, 6 trips', 'voice': 'https://db.test/storage/v1/object/sign/erp-files/vl-voice/2026-10-14/x.m4a?token=t', 'voiceGone': false}]}});
+        case 'speechText':
+          final sx = a.isEmpty ? <String, dynamic>{} : (a[0] as Map).cast<String, dynamic>();
+          speechCalls.add(sx);
+          if (sx['ask'] == 1) return _j({'result': {'on': speechOn}});
+          if (!speechOn) return _j({'result': {'off': true}});
+          if (speechErr.isNotEmpty) return _j({'error': speechErr}, 500);
+          if (!'${sx['data'] ?? ''}'.startsWith('data:audio/mp4;base64,')) return _j({'error': 'Speak to type: the voice did not arrive as a recording – press the mic and speak again.'}, 500);
+          return _j({'result': {'text': speechSays}});
         case 'vlMe' || 'vlTake' || 'vlOpen' || 'vlClose' || 'vlAiText' || 'vlHandover' || 'vlHandAnswer' || 'vlGps' || 'vlVoice':
           if (!slbOn) return _j({'error': 'The Smart Log Book cannot be used yet. This needs one database step first.'}, 500);
           final x = a.isEmpty ? <String, dynamic>{} : (a[0] as Map).cast<String, dynamic>();
