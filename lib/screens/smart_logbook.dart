@@ -430,8 +430,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
   Future<void> _act(String a) async {
     final ss = _sess;
     if (ss == null) {
-      if (a == 'qr') return _scanQr();
-      if (a == 'plate') return _plate();
+      if (a == 'qr' || a == 'plate') return _scanQr();
       if (a == 'pick') return _pick();
       return;
     }
@@ -448,12 +447,13 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
   Future<void> _scanQr() async {
     String? text;
     try {
-      text = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const QrScanScreen()));
+      text = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const QrScanScreen(plate: true)));
     } catch (_) {
       if (mounted) toast(context, 'The label could not be read on this phone.', bad: true);
       return;
     }
     if (text == null || text.isEmpty || !mounted) return;
+    if (text == QrScanScreen.plateAsked) return _plate();      // (3.176.0) the one scan: no QR on it – the number plate
     final id = labelMachine(text), m = id.isEmpty ? null : _find(id);
     if (m == null) {
       toast(context, id.isEmpty ? 'This QR code is not a machinery label of the ERP.' : 'The machinery of this label ($id) is not in the Master.', bad: true);
@@ -572,18 +572,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
             ..._openView(ss)
           else
             ..._duty(s, ss, op),
-          // (3.132.1) the Log Book as before: an entry of many machinery at once, the list, what is pending – (3.142.0) for whom it is
-          // given (oldLbFor: not a driver of the Driver Master)
-          if (oldLbFor(s)) ...[
-            const SizedBox(height: 14),
-            Center(
-              child: TextButton(
-                key: const Key('slb-old'),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LogBookScreen())),
-                child: _iconText(Icons.list_alt_rounded, bi('Old Log Book entry (many machinery, the list)', 'जुनी Log Book नोंद (अनेक गाड्या, यादी)'), size: 14),
-              ),
-            ),
-          ],
+          // (3.176.0, 30-11-2026: "old log book entry te khali nko deus") the old Log Book is not offered here – Logbook → Log Book
         ]),
       ),
     );
@@ -618,12 +607,9 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
             ]),
           ]),
         ),
-      _choice('slb-qr', 'Scan the QR on the vehicle', 'गाडीवरचा QR scan करा', Icons.qr_code_scanner_rounded, const [Color(0xFF2F9A66), Color(0xFF1E6B47)], _scanQr),
-      _choice('slb-plate', 'Photo of the number plate', 'नंबर प्लेटचा फोटो काढा', Icons.photo_camera_rounded, const [Color(0xFF2F6FD6), Color(0xFF1E4FA8)], _plate),
-      Align(
-        alignment: Alignment.center,
-        child: TextButton(key: const Key('slb-pick'), onPressed: _pick, child: _iconText(Icons.list_rounded, bi('Pick it from the list', 'यादीतून निवडा'), size: 14)),
-      ),
+      // (3.176.0, his picture of 30-11-2026) ONE scan – the QR or the number plate, whichever the driver shows – and the list as big
+      _choice('slb-scan', 'Scan the vehicle', 'QR किंवा नंबर प्लेट – जे दाखवाल ते', Icons.qr_code_scanner_rounded, const [Color(0xFF2F9A66), Color(0xFF1E6B47)], _scanQr),
+      _choice('slb-pick', 'Pick it from the list', 'यादीतून गाडी निवडा', Icons.list_rounded, const [Color(0xFF2F6FD6), Color(0xFF1E4FA8)], _pick),
       _box(
         color: C.blueSoft,
         Text(bi('The vehicle you take stays with you until you close the shift or hand it over.', 'गाडी तुम्ही shift बंद करेपर्यंत किंवा दुसऱ्याला देईपर्यंत तुमच्याकडे राहते.'), style: const TextStyle(fontSize: 13.5, color: C.blue, height: 1.35)),
@@ -1408,9 +1394,9 @@ class MyVehicleCard extends StatelessWidget {
         const SizedBox(height: 10),
         Row(children: [
           if (ss == null) ...[
-            btn('home-myveh-qr', inn > 0 ? 'Accept' : 'Scan the QR', inn > 0 ? 'स्वीकारा' : 'गाडीवरचा QR', inn > 0 ? Icons.check_rounded : Icons.qr_code_scanner_rounded, inn > 0 ? '' : 'qr', true),
+            btn('home-myveh-qr', inn > 0 ? 'Accept' : 'Scan the vehicle', inn > 0 ? 'स्वीकारा' : 'QR / नंबर प्लेट', inn > 0 ? Icons.check_rounded : Icons.qr_code_scanner_rounded, inn > 0 ? '' : 'qr', true),
             const SizedBox(width: 10),
-            btn('home-myveh-plate', 'Number plate', 'प्लेटचा फोटो', Icons.photo_camera_rounded, 'plate', false),
+            btn('home-myveh-pick', 'From the list', 'यादीतून', Icons.list_rounded, 'pick', false),
           ] else if (op == null) ...[
             btn('home-myveh-open', 'Opening photo', 'आजचा opening', Icons.photo_camera_rounded, '', true),
             const SizedBox(width: 10),

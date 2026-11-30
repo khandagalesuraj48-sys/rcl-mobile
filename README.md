@@ -49,6 +49,23 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.176.0 (beta) – one scan in the Smart Log Book; a car's history as the web (30-11-2026 – his words with the screenshots: "Scan qr
+ani photo number plate he 2ni ektr ghe driver jo dakhwel te tyat hoil … pick form the list he same motha banaw … old log book entry te
+khali nko deus … vehicle war click kel ki tyach zalel maintenance fuel he sagle nit disat nahi web warti apan kal parwa te proper kel
+aahe same app madhe banaw"; the five pictures: "ok aahe he banwayla ghe vehicle image ata jashi diste te disaw ani entry sobat je photo
+yetat te pn disawet"):**
+* **Smart Log Book – taking a vehicle** (`screens/smart_logbook.dart`): ONE button "Scan the vehicle" (`slb-scan`) – the camera reads a
+  QR by itself as before; its button "No QR? Number plate" (`screens/label_scan.dart`, `QrScanScreen(plate: true)`) takes the plate's
+  photo and the number is read on the phone as before. "Pick it from the list" is a button as big. The line "Old Log Book entry" is not
+  there (Logbook → Log Book). Home's "My vehicle" card: Scan the vehicle · From the list.
+* **A car's Fuel · Log Book · Maintenance** (`screens/car_detail.dart` `CarHistory`) as the web's car panel (Mechanical update-283): ALL
+  its entries (`getCarDetail`, `all: true`), the newest first under each month's heading with its total – the two newest months open;
+  Show: All · This month · Last month · This year · Dates…; one switch Day | Month on the three; a fill with its time, who entered it
+  and its photos, as before; Edit / Delete on a fill, a Log Book day and a bill – only with Edit access to that page, by that page's own
+  form and delete (the row read as its list reads it). The car's photo and the Overview are as they were.
+* No server action is new or changed. Tests: `test/screens_test.dart` (the car of HO; the Smart Log Book's buttons).
+  Not verified: a real phone (the camera, the plate read), the live server, Edit / Delete pressed against it.
+
 **3.175.0 (beta) – Vehicle's Home in three: Fuel · Logbook · Maintenance (29-11-2026 – his pictures and words: "here it should give 3
 options 1. Fuel 2. Logbook 3. Maintenance … fuel madhe gelo aat fuel disel logbook madhe fkt log book maintenance madhe maintenance";
 "pratekach swatacha ek dashboard asel nantr je kam aahet te sagle"; the four pictures for VTR: "ok he kam banwayla ghe"):**
