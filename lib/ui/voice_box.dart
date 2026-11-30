@@ -7,17 +7,24 @@
  *     English – the chips while it listens; the one chosen is kept on the phone, else the app's language;
  *   • what was said goes into the box AS IF TYPED – the box's own rules (capitals, digits only, its length) and its screen's reaction
  *     (totals, checks) as for typing: a number box gets the NUMBER ("साडे तीन हजार" → 3500, "बारा पॉइंट पाच" → 12.5 – numwords.dart,
- *     the web's same rules), a phone box the digits said, a text box the words at the cursor. */
+ *     the web's same rules), a phone box the digits said, a text box the words at the cursor.
+ * (3.178.0, Mechanical update-296 – his picture of 30-11-2026 and "first ek bip hot bolat astana auto prt bip aawaj krte band hote … he as
+ * nkoy perfect"; his answer "1") where the server's speech service is switched on, the 🎙 RECORDS instead (core/dictate.dart): the bar
+ * of his picture – ✕, the waves, ✓ – no beep, a pause ends nothing; at ✓ the words are written into the box exactly as above. Not
+ * switched on (or no sign-in of Mechanical): the phone listens as before. A box inside [NoVoiceMic] has its own mic: none here. */
 import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../core/api.dart';
+import '../core/dictate.dart';
 import '../core/lang.dart';
 import '../core/numwords.dart';
 import '../core/sitewords.dart';
 import '../core/voice.dart' as voice;
+import 'dictate_bar.dart';
 import 'scope.dart';
 import 'theme.dart';
 import 't.dart';
@@ -32,7 +39,17 @@ const _say = {
   'cant': {'mr': 'हा device ऐकू शकत नाही.', 'hi': 'यह device सुन नहीं सकता।', 'en': 'This device cannot listen.'},
   'tip': {'mr': 'बोलून लिहा', 'hi': 'बोलकर लिखें', 'en': 'Speak to type'},
   'site': {'mr': 'Site चा शब्द लिहिला', 'hi': 'Site का शब्द लिखा', 'en': 'Written as the site writes it'}, // (3.74.0)
+  'fail': {'mr': 'लिहिता आले नाही – 🎙 दाबून पुन्हा बोला, किंवा type करा.', 'hi': 'लिखा नहीं जा सका – 🎙 दबाकर फिर बोलिए, या type करें।', 'en': 'It could not be written – press 🎙 and speak again, or type it.'}, // (3.178.0)
 };
+
+/// (3.178.0) The boxes inside it get no 🎙 above the keyboard – their screen has its own mic (the closing of a Smart Log Book):
+/// never two mics for one box.
+class NoVoiceMic extends StatelessWidget {
+  const NoVoiceMic({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => child;
+}
 
 /// Over every screen of the app (main.dart's builder).
 class VoiceLayer extends StatefulWidget {
@@ -46,6 +63,10 @@ class _VoiceLayerState extends State<VoiceLayer> {
   EditableTextState? box;
   bool live = false, bad = false;
   String heard = '', msg = '';
+
+  /// (3.178.0) the recording way: [rec] the bar is up (he speaks, then the words are being written – [writing]); into [_recBox]
+  bool rec = false, writing = false;
+  EditableTextState? _recBox;
 
   /// the listening of now – one let go (another language picked) is not put in the box
   int _gen = 0;
@@ -97,12 +118,22 @@ class _VoiceLayerState extends State<VoiceLayer> {
     } catch (_) {
       st = null;
     }
-    final nb = st != null && st.mounted && !st.widget.obscureText && !st.widget.readOnly ? st : null;
+    var own = false; // (3.178.0) a box whose screen has its own mic
+    try {
+      own = st != null && st.mounted && st.context.findAncestorWidgetOfExactType<NoVoiceMic>() != null;
+    } catch (_) {}
+    final nb = st != null && st.mounted && !own && !st.widget.obscureText && !st.widget.readOnly ? st : null;
     if (identical(nb, box)) return;
     _learnFrom(box); // (3.74.0) the box left: a spoken text changed by hand is learned
     void apply() {
       if (!mounted) return;
       if (live && !identical(nb, box)) voice.stopListening();
+      if (rec && !identical(nb, box)) {
+        _gen++; // (the box was left while he spoke: nothing of it is written)
+        Dictate.i.cancel();
+        rec = writing = false;
+        _recBox = null;
+      }
       setState(() {
         box = nb;
         if (nb == null && !live) {
@@ -144,9 +175,18 @@ class _VoiceLayerState extends State<VoiceLayer> {
     }
     await _readLang();
     if (!mounted) return;
+    Api? api;
     try {
       unawaited(SessionScope.read(context).loadVoiceWords()); // (3.74.0) the site's words, again after 30 minutes
+      api = SessionScope.read(context).api;
     } catch (_) {/* (no session here) */}
+    // (3.178.0) the speech service is switched on: the phone records until ✓ (no beep, a pause ends nothing)
+    if (rec) return;
+    if (api != null && await Dictate.i.ready(api)) {
+      if (mounted && identical(box, st)) await _record(st);
+      return;
+    }
+    if (!mounted) return;
     final g = ++_gen;
     setState(() {
       live = true;
@@ -179,6 +219,80 @@ class _VoiceLayerState extends State<VoiceLayer> {
         });
       }
     }
+  }
+
+  Future<void> _record(EditableTextState st) async {
+    final ok = await Dictate.i.start();
+    if (!mounted) {
+      await Dictate.i.cancel();
+      return;
+    }
+    if (!ok) {
+      setState(() {
+        bad = true;
+        msg = _t('mic');
+      });
+      return;
+    }
+    Dictate.i.onMax = _recDone;
+    setState(() {
+      rec = true;
+      writing = false;
+      bad = false;
+      heard = msg = '';
+      _recBox = st;
+    });
+  }
+
+  Future<void> _recCancel() async {
+    _gen++;
+    await Dictate.i.cancel();
+    if (mounted) setState(() => rec = writing = false);
+  }
+
+  // ✓ – the recording ends and its words go into the box
+  Future<void> _recDone() async {
+    final st = _recBox;
+    if (!rec || writing || st == null) return;
+    final g = ++_gen, l = lang;
+    Api api;
+    try {
+      api = SessionScope.read(context).api;
+    } catch (_) {
+      return _recCancel();
+    }
+    setState(() => writing = true);
+    String? words;
+    var why = '';
+    try {
+      final pieces = await Dictate.i.stop();
+      words = pieces.isEmpty ? '' : await Dictate.i.words(api, pieces, l);
+    } on DictateOff {
+      why = _t('fail'); // (switched off meanwhile: the next press listens the way of before)
+    } on ApiError catch (e) {
+      why = '${_t('fail')}\n${e.message}';
+    } catch (_) {
+      why = _t('fail');
+    }
+    if (!mounted || g != _gen) return;
+    setState(() {
+      rec = writing = false;
+      _recBox = null;
+      if (words == null) {
+        bad = true;
+        heard = '';
+        msg = why;
+      }
+    });
+    if (words != null) _put(st, _tidy(st, words));
+  }
+
+  // the service writes a sentence: a number / phone box gets it without the full stop at its end, a one-line box too
+  String _tidy(EditableTextState st, String words) {
+    final kb = st.widget.keyboardType.index;
+    final text = kb != TextInputType.phone.index && kb != TextInputType.number.index;
+    if (text && st.widget.maxLines != 1) return words;
+    return words.trim().replaceFirst(RegExp(r'[.।?!,]+$'), '');
   }
 
   // what was heard → the box, as typed (its formatters, its length, its onChanged)
@@ -239,7 +353,7 @@ class _VoiceLayerState extends State<VoiceLayer> {
   @override
   Widget build(BuildContext context) {
     final kb = MediaQuery.viewInsetsOf(context).bottom;
-    final on = box != null && box!.mounted && kb > 0 && !_cant;
+    final on = box != null && box!.mounted && (kb > 0 || rec) && !_cant;
     return Stack(children: [
       widget.child,
       if (on)
@@ -248,8 +362,11 @@ class _VoiceLayerState extends State<VoiceLayer> {
           bottom: kb + 12,
           left: 12,
           child: TextFieldTapRegion(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-              if (msg.isNotEmpty || live)
+            // (3.178.0) above the pages there is no Material: without one the words were drawn with yellow lines under them
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+              if (msg.isNotEmpty || live || (rec && !writing))
                 Container(
                   key: const Key('voice-tip'),
                   constraints: const BoxConstraints(maxWidth: 360),
@@ -257,7 +374,7 @@ class _VoiceLayerState extends State<VoiceLayer> {
                   padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
                   decoration: BoxDecoration(color: const Color(0xFF101828), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Color(0x40101828), blurRadius: 14, offset: Offset(0, 4))]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(live ? '🎙 ${_t('hear')}' : msg, key: const Key('voice-msg'), style: TextStyle(color: bad ? const Color(0xFFFDA29B) : Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                    Text(live || rec ? '🎙 ${_t('hear')}' : msg, key: const Key('voice-msg'), style: TextStyle(color: bad ? const Color(0xFFFDA29B) : Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
                     if (heard.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text('“$heard”', key: const Key('voice-heard'), style: const TextStyle(color: Color(0xFFE4E7EC), fontSize: 13))),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 6, children: [
@@ -265,6 +382,11 @@ class _VoiceLayerState extends State<VoiceLayer> {
                         GestureDetector(
                           key: Key('voice-l-${l.$1}'),
                           onTap: () async {
+                            if (rec) {
+                              await _keepLang(l.$1); // (the language of the recording is asked at ✓)
+                              if (mounted) setState(() {});
+                              return;
+                            }
                             final was = live;
                             _gen++; // (what the listening of before still hears: not put in)
                             if (was) await voice.stopListening();
@@ -286,6 +408,9 @@ class _VoiceLayerState extends State<VoiceLayer> {
                     ]),
                   ]),
                 ),
+              if (rec)
+                DictateBar(k: 'voice', writing: writing, onDone: _recDone, onCancel: _recCancel)
+              else
               Semantics(
                 button: true,
                 label: _t('tip'),
@@ -307,6 +432,7 @@ class _VoiceLayerState extends State<VoiceLayer> {
                 ),
               ),
             ]),
+            ),
           ),
         ),
     ]);

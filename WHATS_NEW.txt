@@ -1,3 +1,3 @@
-Head Office cars: the Smart Log Book is two steps – the opening photo, then the closing photo with an optional description; no trips or chainage. The mic listens until you press ✓ – a pause does not end it. "Lion" reads and writes – the word AI is not shown.
-Head Office च्या गाड्या: Smart Log Book दोन पायऱ्यांत – opening चा photo, मग closing चा photo आणि ऐच्छिक वर्णन; trips आणि chainage नाही. Mic ✓ दाबेपर्यंत ऐकतो – थांबलात तरी बंद होत नाही. वाचतो आणि लिहितो तो "Lion" – AI हा शब्द दिसत नाही.
-Head Office की गाड़ियाँ: Smart Log Book दो चरणों में – opening की photo, फिर closing की photo और वैकल्पिक विवरण; trips और chainage नहीं. Mic ✓ दबाने तक सुनता है – रुकने पर बंद नहीं होता. पढ़ता और लिखता है "Lion" – AI शब्द नहीं दिखता.
+The mic is new: one bar – ✕, the sound's waves, ✓. No beep, and a pause does not stop it; press ✓ and what you said is written. One mic for the closing's description. (Where the office has switched the speech service on.)
+Mic नवीन: एक पट्टी – ✕, आवाजाच्या लाटा, ✓. Beep नाही, थांबलात तरी बंद होत नाही; ✓ दाबा आणि बोललेले लिहिले जाते. Closing च्या वर्णनासाठी एकच mic. (Office ने speech service चालू केल्यावर.)
+Mic नया: एक पट्टी – ✕, आवाज़ की लहरें, ✓. Beep नहीं, रुकने पर बंद नहीं होता; ✓ दबाएँ और बोला हुआ लिख जाता है. Closing के विवरण के लिए एक ही mic. (Office के speech service चालू करने पर.)

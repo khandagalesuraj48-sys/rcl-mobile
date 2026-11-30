@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/screens/falcon_inside.dart';
+import 'package:rcl_mobile/core/dictate.dart';
 import 'package:rcl_mobile/core/lost_photo.dart';
 import 'package:rcl_mobile/core/app_consent.dart';
 import 'package:rcl_mobile/core/api.dart';
@@ -11222,6 +11223,150 @@ void main() {
     expect(find.textContaining('Nothing was heard'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('(3.178.0 – Mechanical update-296, his picture of the mic he wants: "first ek bip hot bolat astana auto prt bip aawaj krte band hote … he as nkoy perfect"; his answer "1") the server\'s speech service is on: the closing\'s mic RECORDS – the bar ✕ · waves · ✓, the phone\'s own listening never starts; ✕ lets it go; ✓ → the recording\'s words, written by Lion; the description has ONE mic; another box\'s 🎙 above the keyboard records the same way, a refusal is said; the recording is the closing\'s voice', (t) async {
+    phone(t);
+    final srv = await slbStart(t);
+    srv.speechOn = true;
+    final s = await ready(t, srv);
+    final oL = voice.listenOnce;
+    var listened = 0;
+    voice.listenOnce = (lang, h) async {
+      listened++;
+      return '';
+    };
+    Dictate.force = null;      // (the server is asked)
+    Dictate.i.forget();
+    Dictate.fake = () => [Uint8List.fromList([0, 0, 0, 24, ...'ftypM4A '.codeUnits, ...List.filled(3000, 7)])];
+    addTearDown(() {
+      voice.listenOnce = oL;
+      Dictate.fake = null;
+      Dictate.force = false;
+      Dictate.i.forget();
+      t.view.resetViewInsets();
+    });
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await slbOpen(t);
+    await slbTake(t, 15240);
+    await tapK(t, 'slb-close');
+    await net(t);
+    List<Map<String, dynamic>> recs() => srv.speechCalls.where((c) => c['data'] != null).toList();
+    // ✕ – nothing is sent, nothing written
+    await tapK(t, 'close-mic');
+    await net(t);
+    expect(srv.speechCalls.where((c) => c['ask'] == 1).length, 1, reason: 'the server was asked whether it is switched on');
+    expect(find.byKey(const Key('close-mic-bar')), findsOneWidget);
+    expect(find.byKey(const Key('close-mic-waves')), findsOneWidget);
+    expect(find.byKey(const Key('close-mic-on')), findsNothing, reason: 'not the panel of the phone\'s own listening');
+    await tapK(t, 'close-mic-cancel');
+    await net(t);
+    expect(find.byKey(const Key('close-mic-bar')), findsNothing);
+    expect([recs().length, srv.vlCalls.where((c) => c['fn'] == 'vlAiText').length], [0, 0]);
+    // ✓ – the words of the recording, then Lion writes them
+    await tapK(t, 'close-mic');
+    await net(t);
+    expect(find.text('Murum transport'), findsNothing, reason: 'nothing goes into the form before ✓');
+    await tapK(t, 'close-mic-done');
+    await net(t);
+    expect(listened, 0, reason: 'the phone\'s own listening (its beep) never started');
+    expect([recs().length, '${recs()[0]['data']}'.startsWith('data:audio/mp4;base64,'), const ['mr', 'hi', 'en'].contains(recs()[0]['lang'])], [1, true, true]);
+    expect(find.byKey(const Key('close-mic-bar')), findsNothing);
+    expect((srv.vlCalls.lastWhere((c) => c['fn'] == 'vlAiText')['x'] as Map)['heard'], 'आज चाकण patch ला मुरूम वाहतूक केली सहा trip.');
+    expect(find.text('Murum transport'), findsOneWidget, reason: 'the words of the recording, written by Lion');
+    // the keyboard is up: the description has no second mic; the Work box has the app's 🎙 – it records the same way
+    t.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await t.pump();
+    await tapK(t, 'close-text');
+    await settle(t, 400);
+    expect(find.byKey(const Key('voice-mic')), findsNothing, reason: 'one mic for the description: the one of the page');
+    await tapK(t, 'close-work');
+    await settle(t, 400);
+    expect(find.byKey(const Key('voice-mic')), findsOneWidget);
+    srv.speechSays = 'six trips.';
+    await t.tap(find.byKey(const Key('voice-mic')));
+    await net(t);
+    expect(find.byKey(const Key('voice-bar')), findsOneWidget);
+    expect(find.byKey(const Key('voice-mic')), findsNothing, reason: 'the bar is in its place');
+    await t.tap(find.byKey(const Key('voice-done')));
+    await net(t);
+    expect(find.byKey(const Key('voice-bar')), findsNothing);
+    final work = t.widget<TextField>(find.byKey(const Key('close-work'))).controller!.text;
+    expect([work.contains('six trips'), work.contains('six trips.')], [true, false], reason: 'as typed; a one-line box without the full stop – it is: $work');
+    // the service refuses: said, the box as it was
+    srv.speechErr = 'Speak to type: the speech service is busy just now – speak again in a moment, or type it.';
+    await t.tap(find.byKey(const Key('voice-mic')));
+    await net(t);
+    await t.tap(find.byKey(const Key('voice-done')));
+    await net(t);
+    expect(find.textContaining('busy just now'), findsOneWidget);
+    expect(t.widget<TextField>(find.byKey(const Key('close-work'))).controller!.text, work);
+    expect(listened, 0);
+    srv.speechErr = '';
+    t.view.resetViewInsets();
+    await t.pump();
+    // the closing is saved: the recording is its voice
+    await tapK(t, 'close-mic');      // (focus off the box; the list is where the mic is)
+    await net(t);
+    await tapK(t, 'close-mic-cancel');
+    await net(t);
+    await t.scrollUntilVisible(find.byKey(const Key('slb-shoot')), -300, scrollable: find.descendant(of: find.byKey(const Key('close-list')), matching: find.byType(Scrollable)).first);
+    await tapK(t, 'slb-shoot');
+    await net(t);
+    await t.enterText(find.byKey(const Key('slb-km')), '15360');
+    await settle(t, 300);
+    await t.scrollUntilVisible(find.byKey(const Key('close-save')), 300, scrollable: find.descendant(of: find.byKey(const Key('close-list')), matching: find.byType(Scrollable)).first);
+    await tapK(t, 'close-save');
+    await net(t);
+    final close = srv.vlCalls.lastWhere((c) => c['fn'] == 'vlClose')['x'] as Map;
+    expect('${(close['audio'] as Map)['p']}', startsWith('vl-voice/'), reason: 'the recording goes with the closing');
+    expect(srv.vlCalls.where((c) => c['fn'] == 'vlVoice').length, 1);
+    expect(t.takeException(), isNull);
+  });
+
+  // the pictures of the build (screens/<branch>): the mic's bar on the closing, and above the keyboard of a box
+  testWidgets('pictures: the bar of the mic – the closing; a box with the keyboard up', (t) async {
+    await t.runAsync(loadFonts);
+    phone(t);
+    final srv = await slbStart(t);
+    srv.speechOn = true;
+    final s = await ready(t, srv);
+    Dictate.force = true;
+    Dictate.fake = () => [Uint8List.fromList([0, 0, 0, 24, ...'ftypM4A '.codeUnits, ...List.filled(3000, 7)])];
+    addTearDown(() {
+      Dictate.fake = null;
+      Dictate.force = false;
+      t.view.resetViewInsets();
+    });
+    final waves = [for (var i = 0; i < 48; i++) i < 9 ? .04 : (.25 + .7 * ((i * 37) % 11) / 11) * (i % 7 == 0 ? .3 : 1)];
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await slbOpen(t);
+    await slbTake(t, 15240);
+    await tapK(t, 'slb-close');
+    await net(t);
+    await tapK(t, 'close-mic');
+    await net(t);
+    Dictate.i.level.value = waves;
+    Dictate.i.time.value = const Duration(seconds: 14);
+    await pics(t);
+    await settle(t, 400);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/mic_1_closing_bar.png'));
+    await tapK(t, 'close-mic-done');
+    await net(t);
+    t.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await t.pump();
+    await tapK(t, 'close-work');
+    await settle(t, 400);
+    await t.tap(find.byKey(const Key('voice-mic')));
+    await net(t);
+    Dictate.i.level.value = waves;
+    Dictate.i.time.value = const Duration(seconds: 6);
+    await settle(t, 300);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/mic_2_box_bar.png'));
+    await t.tap(find.byKey(const Key('voice-cancel')));
+    await net(t);
+  }, tags: ['golden']);
 
   testWidgets('(3.142.0, asked 18-11-2026: "app madhe 2 log book entry type astil") a person given Log Book (Edit) at a site where the Smart Log Book is on: Home has BOTH – "Logbook" opens the Log Book as before, "Smart Log Book" the new one (its "Old Log Book entry" too); Entries lists both', (t) async {
     phone(t);
