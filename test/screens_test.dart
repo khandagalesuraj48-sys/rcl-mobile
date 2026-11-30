@@ -11199,6 +11199,7 @@ void main() {
     await net(t);
     expect(find.byKey(const Key('close-mic-on')), findsNothing);
     expect(find.text('Murum transport'), findsOneWidget, reason: 'heard, then written by Lion');
+    await t.scrollUntilVisible(find.byKey(const Key('slb-shoot')), -300, scrollable: find.descendant(of: find.byKey(const Key('close-list')), matching: find.byType(Scrollable)).first);      // (the list was moved down to ✓)
     await tapK(t, 'slb-shoot');
     await net(t);
     await t.enterText(find.byKey(const Key('slb-km')), '15360');
