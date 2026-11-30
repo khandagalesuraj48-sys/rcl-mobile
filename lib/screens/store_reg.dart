@@ -132,7 +132,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
     var stop = '';
     void show() {
       if (!mounted) return;
-      setState(() => aiRun = 'The AI is reading the names – part ${jobs.length - nOf(a['left']).toInt()} of ${jobs.length}');
+      setState(() => aiRun = 'Lion is reading the names – part ${jobs.length - nOf(a['left']).toInt()} of ${jobs.length}');
     }
 
     show();
@@ -174,7 +174,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
       a['err'] = stop.isNotEmpty ? stop : (aiStop ? 'Stopped – press Go on for the rest' : '');
       _regMem[_mem] = (ch, ai);
     });
-    if (stop.isEmpty && !aiStop) toast(context, 'The AI found ${_regAil.keys.fold<int>(0, (s, l) => s + (a[l] as List).length)} name(s) written differently – tick what is the same.');
+    if (stop.isEmpty && !aiStop) toast(context, 'Lion found ${_regAil.keys.fold<int>(0, (s, l) => s + (a[l] as List).length)} name(s) written differently – tick what is the same.');
   }
 
   /* ---------- IMPORT: suppliers (500 a part), items (1,000), then the GRNs (150 or 3,000 lines a part) – each part whole or not at all ---------- */
@@ -272,7 +272,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
       XSheet('New suppliers', [row(['Supplier', 'Rows']), for (final s in _l('newSup')) row([s['name'], s['rows']])], head: 1),
       XSheet('New items', [row(['Item', 'Unit', 'Category', 'GST %', 'Rows']), for (final i in _l('newItems')) row([i['name'], i['unit'], i['category'], i['gst'], i['rows']])], head: 1),
       if (ai != null)
-        XSheet('Names (AI)', [
+        XSheet('Names (Lion)', [
           row(['List', 'In the file', 'Right spelling', 'Rows', 'Ticked']),
           for (final l in _regAil.keys)
             for (final z in (ai![l] as List? ?? const []).whereType<List>()) row([_regAil[l]!.$2, z[0], z[1], z[2], ch.fix[l]![z[0]] == z[1] ? 'Yes' : '']),
@@ -505,11 +505,11 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
           ]);
         }),
       ], open: dups.isNotEmpty),
-      _sec('rg-s-ai', 'Names written in more than one way (the AI) – tick what is the same', aiN, [
+      _sec('rg-s-ai', 'Names written in more than one way (Lion) – tick what is the same', aiN, [
         if (inf['ai'] != true)
-          InfoLine('The AI is not set up for the Store (ANTHROPIC_API_KEY in Vercel → rcl-store → Environment Variables) – the names stay as in the file (a name with the same letters – "Oil-Filter", "OIL FILTER" – is one already).')
+          InfoLine('Lion is not set up for the Store (ANTHROPIC_API_KEY in Vercel → rcl-store → Environment Variables) – the names stay as in the file (a name with the same letters – "Oil-Filter", "OIL FILTER" – is one already).')
         else ...[
-          Text('The AI reads the suppliers, items and categories of the file and lists the ones written differently. Tick (✓) what is the same thing – it is then saved with the right spelling. What is not ticked stays as in the file.${aiN > 0 ? ' $ticked ticked.' : ''}', style: _muted),
+          Text('Lion reads the suppliers, items and categories of the file and lists the ones written differently. Tick (✓) what is the same thing – it is then saved with the right spelling. What is not ticked stays as in the file.${aiN > 0 ? ' $ticked ticked.' : ''}', style: _muted),
           const SizedBox(height: 6),
           if (aiRun.isNotEmpty)
             Row(children: [Expanded(child: Text(aiRun, key: const Key('rg-airun'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.amber))), _act('rg-aistop', 'Stop', () => aiStop = true, color: C.red)])
@@ -519,7 +519,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
                 child: FilledButton(
                     key: const Key('rg-ai'),
                     onPressed: (run?.busy ?? false) ? null : _ai,
-                    child: Text(a != null && nOf(a['parts']) > 0 ? (nOf(a['left']) > 0 ? 'Go on with the AI (${a['left']} parts left)' : 'Ask the AI again') : 'Find them with the AI'))),
+                    child: Text(a != null && nOf(a['parts']) > 0 ? (nOf(a['left']) > 0 ? 'Go on with Lion (${a['left']} parts left)' : 'Ask Lion again') : 'Find them with Lion'))),
           if ('${a?['err'] ?? ''}'.isNotEmpty) InfoLine('${a!['err']}', bad: true),
           for (final l in _regAil.keys)
             if (a != null && (a[l] as List? ?? const []).isNotEmpty) ...[

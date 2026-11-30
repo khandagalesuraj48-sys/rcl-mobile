@@ -106,7 +106,7 @@ class _EntryFormState extends State<EntryForm> {
 
   // what the AI read on the photos (dashboard → the reading, dispenser → the litres), as on the web (update-85 / 87)
   final ai = <String, Map<String, dynamic>>{}; // dash / pump → its answer ({wait: true} while reading)
-  final aiPut = <TextEditingController>{}; // boxes the AI filled (typing over one makes it the person's)
+  final aiPut = <TextEditingController>{}; // boxes Lion filled (typing over one makes it the person's)
   int aiTok = 0;
 
   // (3.28.0) what the phone read on the bill copies of an inward: {wait: true} while reading, else {no, qty, rate} or {none: true}
@@ -757,7 +757,7 @@ class _EntryFormState extends State<EntryForm> {
     if (!mounted || machine?.id != no || tok < aiTok - 4) return;
     setState(() {
       if (r['off'] == true) {
-        ai.remove(kind); // the AI is not set up on this site
+        ai.remove(kind); // Lion is not set up on this site
         return;
       }
       _putRead(kind, r);
@@ -1709,7 +1709,7 @@ class _EntryFormState extends State<EntryForm> {
     final f = s.fuelProblem(m, source);
     if (f.isNotEmpty) return f;
     if (!m.debit && m.dieselWay.isNotEmpty && way != kNoReading) {
-      if (hasKm(way) && asNum(km.text) == null) return bi('Type the KM reading – or take the dashboard photo, the AI reads it.', 'KM रीडिंग टाका – किंवा dashboard चा फोटो काढा, AI वाचेल.');
+      if (hasKm(way) && asNum(km.text) == null) return bi('Type the KM reading – or take the dashboard photo, Lion reads it.', 'KM रीडिंग टाका – किंवा dashboard चा फोटो काढा, Lion वाचेल.');
       if (hasHr(way) && asNum(hr.text) == null) return bi('Type the hour meter reading.', 'तास मीटर रीडिंग टाका.');
     }
     return '';
@@ -2107,7 +2107,7 @@ class _EntryFormState extends State<EntryForm> {
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
         style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
         onChanged: (_) => setState(() => aiPut.remove(c)),
-        decoration: InputDecoration(hintText: hint, prefixIcon: Icon(icon), fillColor: aiPut.contains(c) ? C.blueSoft : Colors.white, helperText: aiPut.contains(c) ? tr('Read by the AI from the photo – check it') : null),
+        decoration: InputDecoration(hintText: hint, prefixIcon: Icon(icon), fillColor: aiPut.contains(c) ? C.blueSoft : Colors.white, helperText: aiPut.contains(c) ? tr('Read by Lion from the photo – check it') : null),
       );
 
   /// A number of the fill (litres, rate, amount): blue while it holds what the AI read; typing makes it his
@@ -2142,7 +2142,7 @@ class _EntryFormState extends State<EntryForm> {
   String get _dashNote {
     final d = ai['dash'];
     if (d == null) return '';
-    if (d['wait'] == true) return bi('The AI is reading the meter…', 'AI मीटर वाचत आहे…');
+    if (d['wait'] == true) return bi('Lion is reading the meter…', 'Lion मीटर वाचत आहे…');
     if (d['error'] != null) return bi('The meter could not be read now – type the reading.', 'मीटर आता वाचता आले नाही – रीडिंग टाका.');
     final v = [if (asNum(d['km']) != null) '${fmtNum(asNum(d['km']))} km', if (asNum(d['hr']) != null) '${fmtNum(asNum(d['hr']))} hr'];
     if (v.isEmpty) {
@@ -2163,7 +2163,7 @@ class _EntryFormState extends State<EntryForm> {
       if (m != null && s.fuelProblem(m, source).isNotEmpty) InfoLine(s.fuelProblem(m, source), bad: true, help: false),
       if (m != null && m.fuel != 'Electric') ...[
         const SizedBox(height: 12),
-        _bigShot('dash', 'Dashboard photo – the AI reads the KM', 'Dashboard चा फोटो – AI KM वाचेल'),
+        _bigShot('dash', 'Dashboard photo – Lion reads the KM', 'Dashboard चा फोटो – Lion KM वाचेल'),
         if (!m.debit && m.dieselWay.isNotEmpty) ...[
           if (hasKm(way)) ...[_label('KM reading', 'KM रीडिंग'), _readBox(km, 'ho-km', _mchHint('lastKm', tr('Odometer km')), Icons.speed_rounded)],
           if (hasHr(way)) ...[_label('Hour meter', 'तास मीटर'), _readBox(hr, 'ho-hr', _mchHint('lastHr', tr('Hours')), Icons.timer_outlined)],
@@ -2332,14 +2332,14 @@ class _EntryFormState extends State<EntryForm> {
   String get _fillWords {
     final f = fillAi;
     if (f == null) return '';
-    if (f['wait'] == true) return bi('The AI is reading the photos…', 'AI फोटो वाचत आहे…');
+    if (f['wait'] == true) return bi('Lion is reading the photos…', 'Lion फोटो वाचत आहे…');
     if (f['none'] == true || f['error'] != null) return bi('The photos could not be read now – type the litres, rate and amount from the photos.', 'फोटो आता वाचता आले नाहीत – फोटो बघून लिटर, दर आणि रक्कम टाका.');
     final u = _unit == 'kg' ? 'kg' : 'L';
     final put = [if (asNum(f['litres']) != null) '${fmtNum(asNum(f['litres']))} $u', if (asNum(f['rate']) != null) '₹ ${fmtNum(asNum(f['rate']))} / $u', if (asNum(f['amount']) != null) '₹ ${fmtNum(asNum(f['amount']))}'];
     if (put.isEmpty) return bi('Nothing could be read clearly on the photos – type the litres, rate and amount, or take the photos again, closer.', 'फोटोवर स्पष्ट काही वाचता आले नाही – लिटर, दर आणि रक्कम टाका, किंवा जवळून पुन्हा फोटो काढा.');
     return f['phone'] == true
-        ? bi('Read on this phone (the AI could not be reached): ${put.join(' · ')} – check with the photos; type over a box if it is wrong.', 'फोनवर वाचले (AI मिळाले नाही): ${put.join(' · ')} – फोटोशी तपासा; चुकले तर बदला.')
-        : bi('Filled by the AI from the photos: ${put.join(' · ')} – check them; type over a box if it is wrong.', 'AI ने फोटोवरून भरले: ${put.join(' · ')} – तपासा; चुकले तर बदला.');
+        ? bi('Read on this phone (Lion could not be reached): ${put.join(' · ')} – check with the photos; type over a box if it is wrong.', 'फोनवर वाचले (Lion मिळाले नाही): ${put.join(' · ')} – फोटोशी तपासा; चुकले तर बदला.')
+        : bi('Filled by Lion from the photos: ${put.join(' · ')} – check them; type over a box if it is wrong.', 'Lion ने फोटोवरून भरले: ${put.join(' · ')} – तपासा; चुकले तर बदला.');
   }
 
   List<Widget> _hoPhotos(Session s) {

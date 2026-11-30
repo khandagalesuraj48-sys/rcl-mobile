@@ -727,7 +727,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('answers from this app\'s data only', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
                         Text(
-                            '⚡ questions are answered by the app itself. A typed question and the figures it needs go to the AI service. The assistant saves nothing by itself – an entry it prepares is saved only when you press Save.',
+                            '⚡ questions are answered by the app itself. A typed question and the figures it needs go to the Lion service. The assistant saves nothing by itself – an entry it prepares is saved only when you press Save.',
                             style: const TextStyle(fontSize: 12, color: C.faint)),
                       ]),
                     )
@@ -816,7 +816,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               if (s.admin && c.aiOn)
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(key: const Key('ai-test'), onPressed: c.busy ? null : c.test, child: const Text('Test the AI service', style: TextStyle(fontSize: 13))),
+                  child: TextButton(key: const Key('ai-test'), onPressed: c.busy ? null : c.test, child: const Text('Test the Lion service', style: TextStyle(fontSize: 13))),
                 ),
             ]),
           ),

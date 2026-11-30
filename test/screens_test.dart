@@ -136,7 +136,7 @@ Future<void> toSiteHome(WidgetTester t) async {
 }
 
 Session make(FakeServer srv) => Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: srv.client))
-  ..api.keep.write('ai_consent_ok', '1') // (20-11-2026) the assistant's one-time "Allow" (before a typed question goes to the AI service) is given already
+  ..api.keep.write('ai_consent_ok', '1') // (20-11-2026) the assistant's one-time "Allow" (before a typed question goes to the Lion service) is given already
   ..api.keep.write(Session.kCompany, 'RCL') // (3.173.0) the company code typed on this phone already (its own tests start without it)
   ..companyCode = 'RCL'
   ..clock = () => DateTime(2026, 10, 14, 10, 30); // (a Day-shift time: the screens are the same every run)
@@ -224,7 +224,7 @@ Future<void> seen(WidgetTester t, Finder f) async {
   }
 }
 
-/// (3.129.0) the camera of a diesel photo in a test (no phone camera here): a small picture of its own colour each time; the AI's
+/// (3.129.0) the camera of a diesel photo in a test (no phone camera here): a small picture of its own colour each time; Lion's
 /// smaller copy made at once
 void hoCamera() {
   final c0 = cameraShot, p0 = photoCompute;
@@ -3392,7 +3392,7 @@ void main() {
     expect(find.byKey(const Key('pof-step5')), findsOneWidget);
   });
 
-  testWidgets('(3.57.0) Store – Inward (GRN): his inward register – the check (a row corrected, a duplicate deleted, the AI\'s names ticked), Import in parts; the list in his columns', (t) async {
+  testWidgets('(3.57.0) Store – Inward (GRN): his inward register – the check (a row corrected, a duplicate deleted, Lion\'s names ticked), Import in parts; the list in his columns', (t) async {
     final srv = await openStoreWork(t);
     final bytes = File('test/fixtures/sheets/grn_reg.xlsx').readAsBytesSync(), was = pickSheetFile;
     pickSheetFile = () async => (name: 'INWARD_test.xlsx', bytes: bytes);
@@ -3459,9 +3459,9 @@ void main() {
     await settle(t, 600);
     await top();
     expect(find.textContaining('${(p0['dups'] as List).length - 1} kept (imported) · 1 deleted'), findsOneWidget);
-    // the AI (its part opened): the names written differently, none ticked until he ticks; "✓ all" – the items written in two ways one item
+    // Lion (its part opened): the names written differently, none ticked until he ticks; "✓ all" – the items written in two ways one item
     final aiPart = find.byKey(const PageStorageKey<String>('rg-s-ai'));
-    await downTo(aiPart, 'the AI\'s part');
+    await downTo(aiPart, 'Lion\'s part');
     await t.tap(aiPart);
     await settle(t, 600);
     await down('rg-ai');
@@ -4871,7 +4871,7 @@ void main() {
     // a clean header – no site picture; the cards' balances; no tiles, no Modules, no Today's Activity
     expect(find.byKey(const Key('home-ho-head')), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/brand/site_home.jpg'), findsNothing);
-    expect([find.byKey(const Key('home-menu')), find.byKey(const Key('home-search')), find.byKey(const Key('home-bell')), find.byKey(const Key('home-ask'))].every((f) => f.evaluate().length == 1), true, reason: 'menu, search, bell, AI');
+    expect([find.byKey(const Key('home-menu')), find.byKey(const Key('home-search')), find.byKey(const Key('home-bell')), find.byKey(const Key('home-ask'))].every((f) => f.evaluate().length == 1), true, reason: 'menu, search, bell, Lion');
     expect(find.byKey(const Key('home-cards')), findsOneWidget);
     expect(find.byKey(const Key('home-all')), findsNothing, reason: 'no Modules grid – the modules stay in ≡');
     expect(find.text('Running'), findsNothing, reason: 'no tiles');
@@ -5253,7 +5253,7 @@ void main() {
     expect([x['was'], x['name'], x['last4'], x['issuer'], x['holder'], x['expiry'], x['custId']], ['HDFC FUEL', 'HDFC FUEL', '4321', 'HDFC Bank', 'Sujit Mule', '08/2029', 'CUST 778899'], reason: 'the server checks and keeps them (yyyy-MM)');
   });
 
-  testWidgets('(3.46.0 – Mechanical update-165) Maintenance at a site on fuel cards (HO): the bills of the month; a bill with a PDF – "Read the bill (AI)" fills the empty boxes (blue), a line typed over, the file sent with maintFile, then saveMaint; the same bill again asks first; its files; Delete; the car\'s Maintenance Log Book (no fuel choice)', (t) async {
+  testWidgets('(3.46.0 – Mechanical update-165) Maintenance at a site on fuel cards (HO): the bills of the month; a bill with a PDF – "Read the bill (Lion)" fills the empty boxes (blue), a line typed over, the file sent with maintFile, then saveMaint; the same bill again asks first; its files; Delete; the car\'s Maintenance Log Book (no fuel choice)', (t) async {
     phone(t);
     final p0 = pickAttFiles, c0 = attCompute;
     attCompute = <M, R>(ComputeCallback<M, R> cb, M m, {String? debugLabel}) async => await cb(m);
@@ -5283,7 +5283,7 @@ void main() {
     expect(find.byKey(const Key('mt-r-MT-000001')), findsOneWidget);
     expect(find.textContaining('· 2 · ₹ 8,660'), findsOneWidget);
     expect(find.byKey(const Key('mt-import')), findsOneWidget, reason: '(3.53.0, "user la pn disu de") everyone with Maintenance Edit imports the old log book');
-    // a new bill: the car, a PDF, "Read the bill (AI)"
+    // a new bill: the car, a PDF, "Read the bill (Lion)"
     await t.tap(find.byKey(const Key('mt-add')));
     await net(t);
     expect((t.widget(find.byKey(const Key('mf-read'))) as OutlinedButton).onPressed, isNull, reason: 'no file yet');
@@ -5303,7 +5303,7 @@ void main() {
     expect((t.widget(find.byKey(const Key('mf-service'))) as SwitchListTile).value, true);
     expect([for (var i = 0; i < 3; i++) (t.widget(find.byKey(Key('mf-w-$i'))) as TextBox).controller.text], ['Service charge', 'Coolant', 'GST 18%']);
     expect(find.byWidgetPredicate((w) => w is AiBox && w.on), findsNWidgets(8), reason: 'the date, garage, bill no., KM, Service and the 3 lines – blue');
-    expect(find.textContaining('Read by the AI (blue) – check every value before saving.'), findsOneWidget);
+    expect(find.textContaining('Read by Lion (blue) – check every value before saving.'), findsOneWidget);
     expect(find.textContaining('check the car'), findsNothing, reason: 'the bill\'s vehicle is this car');
     expect((t.widget(find.byKey(const Key('mf-total'))) as dynamic).data, '₹ 3,540');
     await t.enterText(find.byKey(const Key('mf-a-1')), '600');
@@ -5380,7 +5380,7 @@ void main() {
   });
 
   /// (3.53.0) the Admin at the page Maintenance, his old log book's file ready to be picked (RL-173 "Roller No.03" and MH-12-XW-0169
-  /// Own, JCB-173 rented); the AI on – the names it finds: Ganesh Motors (GANESH MOTORS), FUEL WATER SEPRETOR
+  /// Own, JCB-173 rented); Lion on – the names it finds: Ganesh Motors (GANESH MOTORS), FUEL WATER SEPRETOR
   Future<FakeServer> mliOpen(WidgetTester t) async {
     phone(t);
     final srv = FakeServer()
@@ -5430,7 +5430,7 @@ void main() {
     await net(t);
   }
 
-  testWidgets('(3.53.0 – Mechanical update-173) the Admin imports the old maintenance log book (Excel) as it is: a card a sheet – its machinery found among the Own ones on the site (a rented one not); the names the AI finds written in more than one way, nothing ticked – a ticked one goes with the bills; the lines that do not add up; Check (nothing saved) – a sheet with a mistake is not imported; Import asks first; the same file again – the bill already there is left out and listed', (t) async {
+  testWidgets('(3.53.0 – Mechanical update-173) the Admin imports the old maintenance log book (Excel) as it is: a card a sheet – its machinery found among the Own ones on the site (a rented one not); the names Lion finds written in more than one way, nothing ticked – a ticked one goes with the bills; the lines that do not add up; Check (nothing saved) – a sheet with a mistake is not imported; Import asks first; the same file again – the bill already there is left out and listed', (t) async {
     final srv = await mliOpen(t);
     Future<String> st(int i) async {
       await mliSee(t, 'mli-st-$i');
@@ -5446,13 +5446,13 @@ void main() {
     expect((t.widget(find.byKey(const Key('mli-no-0'))) as PickField).items, unorderedEquals(['Sany 210 (No.1)', 'RL-173', 'MH-12-XW-0169', 'OLD-9']), reason: '(update-175) every Own machinery – on the site now or not (OLD-9, Inactive); not the rented ones');
     expect((t.widget(find.byKey(const Key('mli-no-0'))) as PickField).labels['OLD-9'], 'OLD-9 (not on the site now)');
     expect(find.text('Name in the file: ROLLER NO-03'), findsOneWidget);
-    // the names (AI): every name of the file with its rows asked once; its list – only names of the file – nothing ticked
+    // the names (Lion): every name of the file with its rows asked once; its list – only names of the file – nothing ticked
     final nq = srv.maintCalls.where((x) => x['fn'] == 'maintImportNames').toList();
     expect(nq.length, 1);
     expect((nq.first['x'] as Map)['party'], [['Store', 7], ['Ganesh Motors', 2], ['Navnit Motors', 3]]);
     expect((nq.first['x'] as Map)['uom'], [['Ltr', 4], ['Nos', 6], ['Kg', 2]]);
     await mliSee(t, 'mlf-0');
-    expect(find.text('Names written in more than one way (AI)'), findsOneWidget);
+    expect(find.text('Names written in more than one way (Lion)'), findsOneWidget);
     expect(['${(t.widget(find.byKey(const Key('mlf-from-0'))) as dynamic).data}', '${(t.widget(find.byKey(const Key('mlf-from-1'))) as dynamic).data}'], ['Party Name: Ganesh Motors', 'Particulars: FUEL WATER SEPRETOR']);
     expect([(t.widget(find.byKey(const Key('mlf-0'))) as Checkbox).value, (t.widget(find.byKey(const Key('mlf-1'))) as Checkbox).value], [false, false], reason: 'he ticks what is to be changed');
     expect((t.widget(find.byKey(const Key('mlt-0'))) as TextField).controller!.text, 'GANESH MOTORS');
@@ -5506,7 +5506,7 @@ void main() {
     expect(srv.maintCalls.last, {'fn': 'importMaint', 'no': 'MH-12-XW-0169', 'bills': 1, 'garages': ['Navnit Motors']});
     expect(find.text('1 bill(s) imported.'), findsOneWidget);
     expect(await st(1), '✓ 1 bill(s) imported (MT-000003)');
-    expect(find.text('Names written in more than one way (AI)'), findsNothing, reason: '(update-175) nothing left to import: the names\' list is gone');
+    expect(find.text('Names written in more than one way (Lion)'), findsNothing, reason: '(update-175) nothing left to import: the names\' list is gone');
     final b = srv.maint.firstWhere((r) => r['id'] == 'MT-000003');
     expect([b['no'], b['date'], b['garage'], b['km'], (b['lines'] as List).length, b['total']], ['MH-12-XW-0169', '2026-02-10', 'Navnit Motors', 13153, 3, 2312.8]);
     expect([on('mli-check'), on('mli-go')], [false, false], reason: 'imported – nothing left to do');
@@ -5530,7 +5530,7 @@ void main() {
     expect(srv.maint.length, n0 + 1);
   });
 
-  testWidgets('(3.53.0 – 28-10-2026; 3.59.0) the old log book as a PDF, read by the AI a page a call in parts of 25 rows (a cut answer: asked again of the quicker model in fewer rows) – each machinery\'s table a sheet; without the AI it says so; "Download the format (Excel)": a sheet for each Own machinery on the site, its number in row 3, the heading', (t) async {
+  testWidgets('(3.53.0 – 28-10-2026; 3.59.0) the old log book as a PDF, read by Lion a page a call in parts of 25 rows (a cut answer: asked again of the quicker model in fewer rows) – each machinery\'s table a sheet; without Lion it says so; "Download the format (Excel)": a sheet for each Own machinery on the site, its number in row 3, the heading', (t) async {
     final srv = await mliOpen(t);
     final p0 = pickAttFiles;
     addTearDown(() => pickAttFiles = p0);
@@ -5554,18 +5554,18 @@ void main() {
     await mliSee(t, 'mli-no-1');
     expect((t.widget(find.byKey(const Key('mli-no-1'))) as PickField).value, 'MH-12-XW-0169');
     await mliSee(t, 'mlf-state');
-    expect('${(t.widget(find.byKey(const Key('mlf-state'))) as dynamic).data}', '✓ The AI found no name written in more than one way.');
+    expect('${(t.widget(find.byKey(const Key('mlf-state'))) as dynamic).data}', '✓ Lion found no name written in more than one way.');
     expect(find.byKey(const Key('mli-warn-0')), findsNothing, reason: '(3.59.0) BULB keeps its GST ₹10 as in the file – no "odd GST %" any more');
     await tapK(t, 'mli-check');
     await net(t);
     expect([for (final x in srv.maintCalls.where((x) => x['fn'] == 'checkMaintImport')) '${x['no']}:${x['bills']}'], ['RL-173:2', 'MH-12-XW-0169:1']);
-    // the AI not set up: said so – nothing read
+    // Lion not set up: said so – nothing read
     await t.pageBack();
     await net(t);
     srv.aiOn = false;
     await mliChoose(t, 'pdf');
     await net(t);
-    expect('${(t.widget(find.byKey(const Key('mli-read-err'))) as dynamic).data}', 'The AI is not set up – a PDF or a photo cannot be read now; import the Excel instead.');
+    expect('${(t.widget(find.byKey(const Key('mli-read-err'))) as dynamic).data}', 'Lion is not set up – a PDF or a photo cannot be read now; import the Excel instead.');
     expect(find.byKey(const Key('mli-retry')), findsOneWidget);
     await t.pageBack();
     await net(t);
@@ -5662,7 +5662,7 @@ void main() {
     expect(find.textContaining('Start to end'), findsWidgets, reason: 'the report says it is start to end');
   });
 
-  testWidgets('(3.53.0) Picture: the old log book\'s import after Check – the names (AI), a sheet with a mistake, one to import, one rented (not imported)', (t) async {
+  testWidgets('(3.53.0) Picture: the old log book\'s import after Check – the names (Lion), a sheet with a mistake, one to import, one rented (not imported)', (t) async {
     await mliOpen(t);
     await mliChoose(t, 'excel');
     await tapK(t, 'mli-check');
@@ -5688,7 +5688,7 @@ void main() {
       ..perms.addAll({'Fuel Cards': 'Edit', 'Maintenance': 'Edit'})
       ..card = true
       ..aiOn = true
-      // what the server gives from the AI's short lines (maintAnswer_): every line with its kind; the insurance = the bill less what we paid
+      // what the server gives from Lion's short lines (maintAnswer_): every line with its kind; the insurance = the bill less what we paid
       ..maintRead = {'date': '2026-10-13', 'billNo': '07668, 02040', 'garage': 'Test Toyota', 'vehicle': 'MH12HO2163', 'km': 61234, 'service': true, 'total': 2761, 'check': '',
         'lines': [
           {'work': 'Periodic maintenance labour', 'type': 'Paid', 'amount': 1800, 'qty': 1, 'rate': 1800, 'disc': 0},
@@ -5732,7 +5732,7 @@ void main() {
     expect([box('mf-insco'), box('mf-insclaim'), box('mf-inspaid')], [ins, 'CLM-168', '2000']);
     expect(find.byWidgetPredicate((w) => w is AiBox && w.on), findsNWidgets(17), reason: 'the car, garage, bill no., KM, Service, the 8 lines and the insurance (its switch, company, claim no., ₹) – blue; '
         'the date not: a user\'s bill is dated today (3.62.1, update-188 – the bill says 13-10-2026)');
-    expect(find.textContaining('Read by the AI (blue) – check every value before saving.'), findsOneWidget);
+    expect(find.textContaining('Read by Lion (blue) – check every value before saving.'), findsOneWidget);
     expect(find.textContaining('check the car'), findsNothing);
     await seen(t, find.byKey(const Key('mf-a-1')));
     await settle(t, 300);
@@ -6171,7 +6171,7 @@ void main() {
     expect(srv.prefs['brief'], false);
   }, tags: ['golden']);
 
-  testWidgets('(3.15.0) Ask the app – the AI service: the snapshot goes with the question, its look-up runs with his sign-in, "Looked up", a page button; the service fails → the app\'s own answer; Admin: Test the AI service', (t) async {
+  testWidgets('(3.15.0) Ask the app – the Lion service: the snapshot goes with the question, its look-up runs with his sign-in, "Looked up", a page button; the service fails → the app\'s own answer; Admin: Test the Lion service', (t) async {
     phone(t);
     forgetChat();
     final srv = FakeServer()
@@ -6185,7 +6185,7 @@ void main() {
     expect(s.briefDue.value, false, reason: 'his settings: no daily summary');
     await tapK(t, 'home-ask');
     await net(t);
-    expect(find.textContaining('AI key'), findsNothing, reason: 'the AI service is set up');
+    expect(find.textContaining('Lion key'), findsNothing, reason: 'the Lion service is set up');
     srv.aiScript.addAll([
       {'parts': [{'functionCall': {'name': 'diesel_issues', 'args': {'from': '2026-10-14', 'to': '2026-10-14'}}}], 'model': 'claude-sonnet-5-5'},
       {'parts': [{'text': 'Kobelco Sk 220 and MH-25-AJ-2169 took the most today: **80 L** each. [[open:diesel|Diesel Issue]]'}], 'model': 'claude-sonnet-5-5'},
@@ -6216,12 +6216,12 @@ void main() {
     await tapK(t, 'home-ask');
     await net(t);
     expect(find.text('Looked up:'), findsOneWidget, reason: 'the conversation is kept');
-    // the AI service fails: the app answers as well as it can, and says so
+    // the Lion service fails: the app answers as well as it can, and says so
     srv.aiOn = false;
     await t.enterText(find.byKey(const Key('ai-in')), 'why so much diesel today');
     await tapK(t, 'ai-send');
     await net(t);
-    expect(find.text('⚡ The AI service is not set up – from the app itself, now'), findsOneWidget);
+    expect(find.text('⚡ The Lion service is not set up – from the app itself, now'), findsOneWidget);
     expect(find.textContaining('14-10-2026: 240 L in 4 entries.'), findsOneWidget);
     // Admin: which model answers – (3.48.0) no key on the server: it names the Claude key
     await tapK(t, 'ai-test');
@@ -6230,7 +6230,7 @@ void main() {
     srv.aiOn = true;
     await tapK(t, 'ai-test');
     await net(t);
-    // (3.48.0, Mechanical update-167) the server's AI is Claude: the service named, each model with its time or what it said
+    // (3.48.0, Mechanical update-167) the server's Lion is Claude: the service named, each model with its time or what it said
     expect(find.textContaining('Service: Claude'), findsOneWidget);
     expect(find.textContaining('✓ claude-sonnet-5-5 – answered in 1.2 s'), findsOneWidget);
     expect(find.textContaining('✗ claude-haiku-5-5 – 529: Overloaded'), findsOneWidget);
@@ -6314,7 +6314,7 @@ void main() {
     await t.tap(find.byKey(const Key('help-lang-en')));
     await settle(t, 400);
     expect(find.textContaining('What is wrong: This machinery number / name is not in the Asset Master'), findsOneWidget);
-    // Ask the assistant about this: the message and the page go to the AI service
+    // Ask the assistant about this: the message and the page go to the Lion service
     srv.aiScript.add({'parts': [{'text': 'Pick the machinery from the list – type part of its number.'}], 'model': 'claude-sonnet-5-5'});
     await tapK(t, 'fix-ai');
     await net(t);
@@ -8027,7 +8027,7 @@ void main() {
     expect(find.byKey(const Key('rep-go')), findsOneWidget);
   });
 
-  testWidgets('(3.59.0 – Mechanical update-183, "kadhi kadhi ai service slow asa pn error ywto te pn fix krun de") a PDF page read in parts (25 rows, then after the last row given); the AI busy – asked again by itself (the quicker model, after 8 s and 20 s); still busy: stopped – "Continue reading (from page 2)" goes on there, the pages before kept; the names asked again by itself', (t) async {
+  testWidgets('(3.59.0 – Mechanical update-183, "kadhi kadhi ai service slow asa pn error ywto te pn fix krun de") a PDF page read in parts (25 rows, then after the last row given); Lion busy – asked again by itself (the quicker model, after 8 s and 20 s); still busy: stopped – "Continue reading (from page 2)" goes on there, the pages before kept; the names asked again by itself', (t) async {
     final srv = await mliOpen(t);
     final p0 = pickAttFiles;
     addTearDown(() => pickAttFiles = p0);
@@ -8045,17 +8045,17 @@ void main() {
     String txt(String k) => '${(t.widget(find.byKey(Key(k))) as dynamic).data}';
     await mliChoose(t, 'pdf');
     await net(t);
-    expect(txt('mli-reading'), 'The AI service is slow – page 2 asked again in 8 s…');
+    expect(txt('mli-reading'), 'The Lion service is slow – page 2 asked again in 8 s…');
     await settle(t, 8500);
     await net(t);
-    expect(txt('mli-reading'), 'The AI service is slow – page 2 asked again in 20 s…');
+    expect(txt('mli-reading'), 'The Lion service is slow – page 2 asked again in 20 s…');
     await settle(t, 20500);
     await net(t);
     final rc = srv.maintCalls.where((x) => x['fn'] == 'readMaintLog').toList();
     expect([for (final x in rc) '${x['from']}/${x['max']}/${x['fast']}/${x['after'] != null}'], ['1/25/0/false', '1/25/0/true', '2/25/0/false', '2/25/1/false', '2/25/1/false', '2/25/1/false'],
         reason: 'page 1 in two parts (the second after the last row given); page 2 busy: asked again of the quicker model, then after 8 s and 20 s');
     expect(rc[1]['after'], last);
-    expect(txt('mli-read-err'), 'The AI service is busy now – the log book – try again in a minute. – the pages before page 2 are read and kept: press "Continue reading" to go on from page 2.');
+    expect(txt('mli-read-err'), 'The Lion service is busy now – the log book – try again in a minute. – the pages before page 2 are read and kept: press "Continue reading" to go on from page 2.');
     expect(find.text('Continue reading (from page 2)'), findsOneWidget);
     expect(find.byKey(const Key('mli-retry')), findsNothing);
     expect(srv.maintCalls.where((x) => x['fn'] == 'maintImportNames'), isEmpty, reason: 'not read yet – no names asked');
@@ -8070,7 +8070,7 @@ void main() {
     expect([nq.length, (nq.last['x'] as Map)['fast']], [2, true]);
     expect(find.text('Old log book.pdf – 2 sheet(s)'), findsOneWidget, reason: 'the roller (page 1, two parts) and the car (page 2)');
     await mliSee(t, 'mlf-state');
-    expect(txt('mlf-state'), '✓ The AI found no name written in more than one way.');
+    expect(txt('mlf-state'), '✓ Lion found no name written in more than one way.');
   });
 
   testWidgets('(3.59.0 – Mechanical update-183, "konte vichle / asset ch maintanace log book add aahe kadhi prynt updeted aahe konte ch baki aahe") Log book status: every Own machinery – not added yet first, the others up to their last bill (a rented one without bills not listed); Show: Not added yet / Added; a machinery opens its log book Start to end', (t) async {
@@ -8188,7 +8188,7 @@ void main() {
     expect(find.text('• 2 machinery left out – not Own (papers are kept only for Own machinery): MH-04-J-9844, JCB-173'), findsOneWidget);
   });
 
-  testWidgets('(3.59.0 – Mechanical update-185) Ask: a look-up the app does not run itself (maintenance bills …) goes to the server (aiLookup) and its answer back to the AI; a refusal goes back as its error; "Looked up" says what, with the machinery / vendor', (t) async {
+  testWidgets('(3.59.0 – Mechanical update-185) Ask: a look-up the app does not run itself (maintenance bills …) goes to the server (aiLookup) and its answer back to Lion; a refusal goes back as its error; "Looked up" says what, with the machinery / vendor', (t) async {
     phone(t);
     forgetChat();
     final srv = FakeServer()
@@ -8257,7 +8257,7 @@ void main() {
     expect((rs[1]['response'] as Map).containsKey('ok'), false);
     expect(find.text('Store – stock'), findsOneWidget);
     expect(find.text('Engineering – dashboard 13-10-2026'), findsOneWidget);
-    // no Engineering for him at this site: said so (nothing asked of Engineering) – what the AI is sent back as its error
+    // no Engineering for him at this site: said so (nothing asked of Engineering) – what Lion is sent back as its error
     srv.engSite = false;
     final n = srv.engSent.length;
     final s2 = await ready(t, srv);
@@ -8412,9 +8412,9 @@ void main() {
     expect(find.textContaining('In one piece after the cut.'), findsOneWidget);
     expect(find.textContaining('The first words of'), findsNothing);
     await ask('why so much diesel today');
-    expect(find.textContaining('The AI service has no credit left (Claude'), findsWidgets);
+    expect(find.textContaining('The Lion service has no credit left (Claude'), findsWidgets);
     await ask('why so much diesel yesterday');
-    expect(find.textContaining('The AI service is busy right now (529) – that is on its side'), findsWidgets);
+    expect(find.textContaining('The Lion service is busy right now (529) – that is on its side'), findsWidgets);
     expect(srv.calls.where((c) => c == 'mech:getAiReply').length, 1, reason: 'the service\'s own answer is not asked twice');
     expect(srv.aiStreamed.length, 3);
   });
@@ -10827,7 +10827,7 @@ void main() {
 
   String hoBox(WidgetTester t, String key) => (t.widget(find.byKey(Key(key))) as TextField).controller!.text;
 
-  testWidgets('(3.129.0 – Mechanical update-259) HO: a new fill in four steps – the vehicle and its dashboard (the AI reads the KM), Card or Cash (the cards he used last on top, then all with their vehicles; the account\'s ONE balance), the pump dispenser, bill and payment slip needed and read by the AI together (its checks shown), Other photos; Back keeps everything; the save as before with its photos; Home: the account\'s balance, never its cards added up', (t) async {
+  testWidgets('(3.129.0 – Mechanical update-259) HO: a new fill in four steps – the vehicle and its dashboard (Lion reads the KM), Card or Cash (the cards he used last on top, then all with their vehicles; the account\'s ONE balance), the pump dispenser, bill and payment slip needed and read by Lion together (its checks shown), Other photos; Back keeps everything; the save as before with its photos; Home: the account\'s balance, never its cards added up', (t) async {
     phone(t);
     final srv = hoServer();
     hoCamera();
@@ -10854,7 +10854,7 @@ void main() {
     await net(t);
     await tapK(t, 'ho-photo-dash');
     await net(t);
-    expect(hoBox(t, 'ho-km'), '45900', reason: 'the AI read the KM');
+    expect(hoBox(t, 'ho-km'), '45900', reason: 'Lion read the KM');
     expect(find.byKey(const Key('ho-dash-note')), findsOneWidget);
     await tapK(t, 'ho-next');
     await net(t);
@@ -10874,7 +10874,7 @@ void main() {
     expect(find.textContaining('Pick how it was paid'), findsOneWidget);
     await tapK(t, 'ho-card-HDFC FUEL');
     await net(t);
-    // 3 – the photos: the three needed; the AI reads them together; its check shown; the balance after
+    // 3 – the photos: the three needed; Lion reads them together; its check shown; the balance after
     expect(find.byKey(const Key('ho-paid')), findsOneWidget);
     await tapK(t, 'ho-next');
     await settle(t, 300);
@@ -10961,7 +10961,7 @@ void main() {
     expect(find.textContaining('Take the photo of the pump dispenser'), findsOneWidget, reason: 'Cash too: the photos are needed');
   });
 
-  testWidgets('(3.130.0, asked 16-11-2026: "asa error nahi ala pahije ocr enable rahude") HO: the AI sees no total reading on the dashboard photo – the box stays empty and the note says what to do (ODO, not TRIP); the phone reads it too where it can (an Android / iPhone; not on this test computer)', (t) async {
+  testWidgets('(3.130.0, asked 16-11-2026: "asa error nahi ala pahije ocr enable rahude") HO: Lion sees no total reading on the dashboard photo – the box stays empty and the note says what to do (ODO, not TRIP); the phone reads it too where it can (an Android / iPhone; not on this test computer)', (t) async {
     phone(t);
     final srv = hoServer()..dashAns = {'km': null, 'hr': null, 'check': ''};
     hoCamera();
@@ -11066,7 +11066,7 @@ void main() {
     await net(t);
   }
 
-  testWidgets('(3.132.0 – Mechanical update-263) the Smart Log Book: Home swipes from the Diesel card to "My vehicle"; a vehicle picked and taken, its ONE opening (photo + reading), on duty with the GPS, the closing (photo, the work said aloud → written by the AI) = the usual Log Book entry, then the closing; a handover (the reading, a free driver); a vehicle handed to him accepted', (t) async {
+  testWidgets('(3.132.0 – Mechanical update-263) the Smart Log Book: Home swipes from the Diesel card to "My vehicle"; a vehicle picked and taken, its ONE opening (photo + reading), on duty with the GPS, the closing (photo, the work said aloud → written by Lion) = the usual Log Book entry, then the closing; a handover (the reading, a free driver); a vehicle handed to him accepted', (t) async {
     phone(t);
     // a screen's error (a row too wide …) is written down with the widget that made it – its place in the code – for the reason below
     final errs = <String>[];
@@ -11091,7 +11091,7 @@ void main() {
     expect([open['session'], open['km'], open['hr'], (open['photo'] as Map)['sha'].toString().length], ['VS-1', 15240, null, 64], reason: 'the reading and its photo kept in the store');
     expect(find.byKey(const Key('slb-duty')), findsOneWidget);
     expect(find.textContaining('GPS on – live'), findsOneWidget);
-    // ---- close the shift: the photo, the reading, the work said → the AI writes it → the Log Book entry, then the closing
+    // ---- close the shift: the photo, the reading, the work said → Lion writes it → the Log Book entry, then the closing
     await tapK(t, 'slb-close');
     await net(t);
     await tapK(t, 'slb-shoot');
@@ -11188,8 +11188,17 @@ void main() {
     await tapK(t, 'slb-close');
     await net(t);
     await tapK(t, 'close-mic');
+    await settle(t, 400);
+    // (3.177.0, 30-11-2026: "bolne zal ki tick dabayla lagel … pause zala mhanun auto text feed hoil te nkoy") the mic listens until ✓:
+    // what was heard is shown, nothing is written into the form yet
+    expect(find.byKey(const Key('close-mic-on')), findsOneWidget);
+    expect(find.byKey(const Key('close-mic-words')), findsOneWidget);
+    expect(find.text('Murum transport'), findsNothing, reason: 'nothing goes into the form before ✓');
+    expect(srv.vlCalls.where((c) => c['fn'] == 'vlAiText'), isEmpty);
+    await tapK(t, 'close-mic-done');
     await net(t);
-    expect(find.text('Murum transport'), findsOneWidget, reason: 'heard, then written by the AI');
+    expect(find.byKey(const Key('close-mic-on')), findsNothing);
+    expect(find.text('Murum transport'), findsOneWidget, reason: 'heard, then written by Lion');
     await tapK(t, 'slb-shoot');
     await net(t);
     await t.enterText(find.byKey(const Key('slb-km')), '15360');

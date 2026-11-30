@@ -145,7 +145,7 @@ class _ConsentViewState extends State<_ConsentView> {
                   _point(Icons.photo_camera_front_rounded,
                       tr('Camera and face: a photo is taken with each attendance entry, and where your site uses it, your face is checked to confirm it is you.')),
                   _point(Icons.smart_toy_rounded,
-                      tr('Helper (AI): when you use the assistant or ask it to read a document, what you send is passed to an AI service only to produce the result.')),
+                      tr('Helper (Lion): when you use the assistant or ask it to read a document, what you send is passed to the Lion service only to produce the result.')),
                   const SizedBox(height: 4),
                   Wrap(spacing: 18, runSpacing: 6, children: [
                     GestureDetector(
@@ -206,8 +206,8 @@ Future<bool> aiConsent(BuildContext context, Session s) async {
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      title: Text(tr('Use the helper (AI)?')),
-      content: Text(tr('To help you, what you type or the document you choose is sent to an AI service and is not used for anything else. You can use the rest of the app without it.'),
+      title: Text(tr('Use the helper (Lion)?')),
+      content: Text(tr('To help you, what you type or the document you choose is sent to the Lion service and is not used for anything else. You can use the rest of the app without it.'),
           style: const TextStyle(fontSize: 14.5, height: 1.4)),
       actions: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('Not now'))),

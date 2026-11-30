@@ -49,6 +49,23 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.177.0 – Head Office's Log Book in two steps; the mic listens until ✓; "Lion" for "AI" everywhere in the app (30-11-2026 – his
+words: "head office chya jya vehicles aahet tyana from to chainage as kahi naste … fkt 2 step astil opening reading cha photo nantr
+gadi in running nantr closing and handover … closing time la description … mic … edit krta yeil but te compulsory nahi"; "chainage te
+fkt HO sathi kadhaych baki site la hat nko laus old log book madhe pn from to kadhun tak fkt ho sathi"; "user boltana thambla nantr
+bolayla lagla tri te nit asel … bolne zal ki tick dabayla lagel … pause zala mhanun auto text feed hoil te nkoy"; "ai word purn erp
+madhun kadhun lion haway app and web madhe sudha"; the three pictures; "beta nahi he pn main war yeil"):**
+* **A site of cars (Head Office, `cardSite`)** – `screens/smart_logbook.dart` `CloseShiftScreen`: the closing is the meter's photo and
+  ONE optional field "Description" with the mic; Work, Trips, Chainage from / to are not shown (and nothing of them is taken from what
+  Lion writes). `screens/logbook.dart` `LogForm`: no Chainage From / To. Every other site: both exactly as before.
+* **The mic of the closing listens until ✓** (every site): the phone's listening ends at a pause – it is started again and the words go
+  on; nothing goes into the form before **✓ Done** (then Lion writes it – `vlAiText`, as before); **✕ Cancel** lets it go; at most 5
+  minutes. The voice is recorded with it as before. No server action is new: Lion (Claude) reads words, not sound – the phone listens.
+* **"AI" is not shown** – "Lion": every text of the app (11 screens), its Marathi / Hindi tables (`assets/i18n/app_*.json`), the help
+  and the words taken from the web (`assets/help/web_help.json`, `assets/i18n/web_*.json` – with the web's newer words of update-284 on).
+* Tests: the closing's mic (shown, nothing written before ✓, written after). Not verified: a real phone (the listening started again
+  after a pause; some phones may beep at each start), Head Office's closing in a test of its own, the live server.
+
 **3.176.0 (beta) – one scan in the Smart Log Book; a car's history as the web (30-11-2026 – his words with the screenshots: "Scan qr
 ani photo number plate he 2ni ektr ghe driver jo dakhwel te tyat hoil … pick form the list he same motha banaw … old log book entry te
 khali nko deus … vehicle war click kel ki tyach zalel maintenance fuel he sagle nit disat nahi web warti apan kal parwa te proper kel

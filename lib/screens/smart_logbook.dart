@@ -254,7 +254,7 @@ class _Reading extends ChangeNotifier {
             check = r.check;
             said = bi('Read on the phone', 'फोनने वाचले');
           }
-        } catch (_) {/* the AI tries */}
+        } catch (_) {/* Lion tries */}
       }
       notifyListeners();
       // the phone is not sure (or cannot read here): the AI – once
@@ -265,7 +265,7 @@ class _Reading extends ChangeNotifier {
             if (wantKm) _put(asNum(r['km']), 'ai');
             if (wantHr && (wantKm || hr.text.trim().isEmpty)) _put(asNum(r['hr']), 'ai', hours: true);
             if ('${r['check'] ?? ''}'.isNotEmpty) check = '${r['check']}';
-            if ((wantKm ? km.text : hr.text).trim().isNotEmpty) said = bi('Read by the AI – check it', 'AI ने वाचले – तपासा');
+            if ((wantKm ? km.text : hr.text).trim().isNotEmpty) said = bi('Read by Lion – check it', 'Lion ने वाचले – तपासा');
           }
         } catch (_) {/* typed by him */}
       }
@@ -680,7 +680,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
       if (rd == null) InfoLine('${ss['no']} is not in the Asset Master of this phone – pull down to read it again.', bad: true)
       else ...[
         _ReadingView(rd: rd, label: 'Opening', mr: 'सुरुवातीचे रीडिंग'),
-        Text(bi('One photo a day: the phone reads it first; the AI only when the phone is not sure.', 'दिवसात एकच फोटो: आधी फोन वाचतो; खात्री नसेल तरच AI.'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text(bi('One photo a day: the phone reads it first; Lion only when the phone is not sure.', 'दिवसात एकच फोटो: आधी फोन वाचतो; खात्री नसेल तरच Lion.'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
         if (openErr.isNotEmpty) InfoLine(openErr, bad: true),
         const SizedBox(height: 16),
         _bigBtn('slb-confirm', 'Confirm the opening', 'Opening नक्की करा', Icons.check_rounded, opening ? null : _confirmOpening),
@@ -904,6 +904,14 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
   Map<String, dynamic>? pre;
   String err = '', aiText = '';
   bool busy = false, listening = false, writing = false;
+  /// (3.177.0, his words of 30-11-2026: "user boltana thambla nantr bolayla lagla tri te nit asel, bolne zal ki tick dabayla lagel …
+  /// user pause zala mhanun auto text feed hoil te nkoy") THE MIC LISTENS UNTIL ✓: a pause does not end it and puts no text in – the
+  /// phone listens again by itself; ✓ writes what was said (Lion), ✕ lets it go.
+  Completer<void>? _micEnd;
+  bool _micCancel = false;
+  /// (3.177.0, "chainage te fkt HO sathi kadhaych") a site of cars (Head Office): the closing is the meter's photo and an optional
+  /// description – no Work, Trips, Chainage. Every other site: as before.
+  bool get _ho => SessionScope.read(context).cardSite;
   /// (3.162.0, asked 21-11-2026: "diesel sathi meter change option dilay, ata log book entry madhe pn de – smart log book ani normal
   /// log book madhe pn") THE VEHICLE GOT A NEW METER: ticked, the Start of this shift is the opening he read today on the new meter (not
   /// the old meter's last Close) and the entry is saved as the Log Book's own "new meter" (meter: new, with its reason) – the same
@@ -967,35 +975,57 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
     return k || h;
   }
 
+  void _micDone({bool cancel = false}) {
+    final e = _micEnd;
+    if (e == null || e.isCompleted) return;
+    _micCancel = cancel;
+    e.complete();
+    stopListening();      // what he is saying now still comes (the phone gives its last words)
+  }
+
   Future<void> _listen() async {
-    if (listening) {
-      await stopListening();
-      return;
-    }
+    if (listening) return;
+    final before = heard.text, end = _micEnd = Completer<void>(), t0 = DateTime.now();
+    _micCancel = false;
     setState(() => listening = true);
     final keep = SessionScope.read(context).api.keep, rec = await VlVoice.i.allowed(keep);
     if (rec) await VlVoice.i.start();      // (the same words recorded while the phone listens – where the phone gives both the microphone)
+    var said = '', failed = false;
     try {
       final lang = const ['mr', 'hi', 'en'].contains(Lang.i.code) ? Lang.i.code : 'mr';
-      final w = await listenOnce(lang, (x) {
-        if (mounted) setState(() => heard.text = x);
-      });
-      final v = rec ? await VlVoice.i.stop() : null;
-      if (v != null) voice = v;
-      if (!mounted) return;
-      if (w.trim().isNotEmpty) {
-        heard.text = w.trim();
-        await _write();
-      } else if (v != null && heard.text.trim().isEmpty) {
-        // this phone gave the microphone only to the recording: the voice is kept; from now on it only listens
-        await VlVoice.i.notBoth(keep);
-        if (mounted) toast(context, bi('Nothing was heard – press the mic again and say the work, or type it.', 'काहीच ऐकू आले नाही – mic पुन्हा दाबा आणि काम सांगा, किंवा टाइप करा.'));
+      // the phone's listening ends at a pause: it is started again, the words go on – until ✓ / ✕ (at most 5 minutes)
+      while (!end.isCompleted && mounted && DateTime.now().difference(t0) < const Duration(minutes: 5)) {
+        final s0 = DateTime.now();
+        final w = (await listenOnce(lang, (x) {
+          if (mounted && !end.isCompleted) setState(() => heard.text = [said, x.trim()].where((v) => v.isNotEmpty).join(' '));
+        })).trim();
+        if (w.isNotEmpty) said = [said, w].where((v) => v.isNotEmpty).join(' ');
+        if (mounted && !end.isCompleted) setState(() => heard.text = said);
+        if (DateTime.now().difference(s0) < const Duration(seconds: 1)) break;      // it ended at once – never a loop that spins
       }
     } catch (e) {
-      if (rec) await VlVoice.i.stop();
-      if (mounted) toast(context, bi('The phone could not listen – type the work.', 'फोन ऐकू शकला नाही – काम टाइप करा.'), bad: true);
-    } finally {
-      if (mounted) setState(() => listening = false);
+      failed = true;
+    }
+    // something was said: nothing goes into the form until he presses ✓ (or ✕)
+    if (!failed && said.isNotEmpty && !end.isCompleted && mounted) await end.future;
+    final v = rec ? await VlVoice.i.stop() : null;
+    if (!end.isCompleted) end.complete();
+    if (!mounted) return;
+    setState(() => listening = false);
+    if (_micCancel) {
+      heard.text = before;
+      return;
+    }
+    if (v != null) voice = v;
+    if (said.isNotEmpty) {
+      heard.text = said;
+      await _write();
+    } else if (failed) {
+      toast(context, bi('The phone could not listen – type the work.', 'फोन ऐकू शकला नाही – काम टाइप करा.'), bad: true);
+    } else if (v != null && heard.text.trim().isEmpty) {
+      // this phone gave the microphone only to the recording: the voice is kept; from now on it only listens
+      await VlVoice.i.notBoth(keep);
+      if (mounted) toast(context, bi('Nothing was heard – press the mic again and say the work, or type it.', 'काहीच ऐकू आले नाही – mic पुन्हा दाबा आणि काम सांगा, किंवा टाइप करा.'), bad: true);
     }
   }
 
@@ -1014,6 +1044,7 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
       setState(() {
         aiText = '${r['text'] ?? ''}';
         text.text = aiText.isEmpty ? said : aiText;
+        if (_ho) return;      // (3.177.0) Head Office: the description alone
         if ('${r['work'] ?? ''}'.isNotEmpty) work.text = '${r['work']}';
         if (asNum(r['trips']) != null) trips.text = fmtNum(asNum(r['trips']));
         final ch = '${r['chainage'] ?? ''}'.split(RegExp(r'\s+(?:to|–|-)\s+'));
@@ -1158,42 +1189,68 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
                   style: const TextStyle(fontSize: 12.5, height: 1.3)),
             ),
           ),
-        Text(bi("Tell today's work", 'आजचे काम सांगा'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(_ho ? bi('Description (optional)', 'वर्णन (ऐच्छिक)') : bi("Tell today's work", 'आजचे काम सांगा'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        Row(children: [
-          GestureDetector(
-            key: const Key('close-mic'),
-            onTap: _listen,
-            child: Container(
-              width: 74,
-              height: 74,
-              decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: listening ? const [Color(0xFFEF4444), Color(0xFFB91C1C)] : const [Color(0xFFF97316), Color(0xFFDC2626)]), boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: .3), blurRadius: listening ? 18 : 8, spreadRadius: listening ? 4 : 0)]),
-              child: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded, color: Colors.white, size: 36),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(child: Text(listening ? bi('Listening… say the work, the trips, the chainage', 'ऐकत आहे… काम, trips, chainage सांगा') : bi('Press and say the work (Marathi, Hindi or English)', 'दाबा आणि काम सांगा (मराठी, हिंदी किंवा इंग्रजी)'), style: const TextStyle(fontSize: 13.5, color: C.muted))),
-        ]),
-        _field('close-heard', heard, 'Heard', lines: 2),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(key: const Key('close-ai'), onPressed: writing ? null : _write, child: _iconText(writing ? Icons.hourglass_top_rounded : Icons.auto_awesome_rounded, bi('Write it with AI', 'AI ने लिहा'), size: 14)),
-        ),
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          decoration: BoxDecoration(color: _purpleSoft, borderRadius: BorderRadius.circular(18)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _field('close-text', text, 'Written by the AI – change it if needed', lines: 2),
-            _field('close-work', work, 'Work'),
-            // the trips alone, the two chainages side by side – each wide enough for "12+400"
-            _field('close-trips', trips, 'Trips', kb: TextInputType.number),
-            Row(children: [
-              Expanded(child: _field('close-chfrom', chFrom, 'Chainage from')),
-              const SizedBox(width: 8),
-              Expanded(child: _field('close-chto', chTo, 'Chainage to')),
+        if (listening)
+          // (3.177.0) listening until ✓ – a pause does not end it
+          Container(
+            key: const Key('close-mic-on'),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(color: C.greenDark, borderRadius: BorderRadius.circular(18)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                const Icon(Icons.mic_rounded, color: Colors.white, size: 22),
+                const SizedBox(width: 8),
+                Expanded(child: Text(bi('Listening… a pause is fine – press ✓ when you have finished', 'ऐकत आहे… थांबलात तरी चालते – बोलून झाले की ✓ दाबा'), style: const TextStyle(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w700, height: 1.3))),
+              ]),
+              if (heard.text.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(heard.text, key: const Key('close-mic-words'), style: const TextStyle(fontSize: 14, color: Color(0xE6FFFFFF), height: 1.35))),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: OutlinedButton.icon(key: const Key('close-mic-cancel'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54), minimumSize: const Size(0, 46)), onPressed: () => _micDone(cancel: true), icon: const Icon(Icons.close_rounded), label: Text(bi('Cancel', 'रद्द')))),
+                const SizedBox(width: 10),
+                Expanded(flex: 2, child: FilledButton.icon(key: const Key('close-mic-done'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.greenDark, minimumSize: const Size(0, 46)), onPressed: _micDone, icon: const Icon(Icons.check_rounded), label: Text(bi('Done', 'झाले'), style: const TextStyle(fontWeight: FontWeight.w800)))),
+              ]),
             ]),
+          )
+        else
+          Row(children: [
+            GestureDetector(
+              key: const Key('close-mic'),
+              onTap: _listen,
+              child: Container(
+                width: 74,
+                height: 74,
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFDC2626)]), boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 6))]),
+                child: const Icon(Icons.mic_rounded, color: Colors.white, size: 36),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Text(_ho ? bi('Press and say where the car went today (Marathi, Hindi or English) – or leave it empty', 'दाबा आणि आज गाडी कुठे गेली ते सांगा (मराठी, हिंदी किंवा English) – किंवा रिकामे ठेवा') : bi('Press and say the work (Marathi, Hindi or English)', 'दाबा आणि काम सांगा (मराठी, हिंदी किंवा English)'), style: const TextStyle(fontSize: 14.5, color: C.muted, height: 1.35))),
           ]),
-        ),
+        if (_ho)
+          _field('close-text', text, writing ? 'Lion is writing it…' : 'Description – change it if needed', lines: 3)
+        else ...[
+          _field('close-heard', heard, 'Heard', lines: 2),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(key: const Key('close-ai'), onPressed: writing ? null : _write, child: _iconText(writing ? Icons.hourglass_top_rounded : Icons.auto_awesome_rounded, bi('Write it with Lion', 'Lion ने लिहा'), size: 14)),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            decoration: BoxDecoration(color: _purpleSoft, borderRadius: BorderRadius.circular(18)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _field('close-text', text, 'Written by Lion – change it if needed', lines: 2),
+              _field('close-work', work, 'Work'),
+              // the trips alone, the two chainages side by side – each wide enough for "12+400"
+              _field('close-trips', trips, 'Trips', kb: TextInputType.number),
+              Row(children: [
+                Expanded(child: _field('close-chfrom', chFrom, 'Chainage from')),
+                const SizedBox(width: 8),
+                Expanded(child: _field('close-chto', chTo, 'Chainage to')),
+              ]),
+            ]),
+          ),
+        ],
         if (!const ['KM', 'Hrs', 'KM + Hrs', 'Trip'].contains(way) && pre != null)
           InfoLine(bi('This vehicle\'s Log Book is by $way – after closing, make its entry in Log Book.', 'या गाडीची Log Book $way ने आहे – closing नंतर Log Book मध्ये नोंद करा.'), help: false),
         if (err.isNotEmpty) InfoLine(err, bad: true),

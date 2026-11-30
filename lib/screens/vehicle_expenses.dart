@@ -296,7 +296,7 @@ class _StatementScreenState extends State<StatementScreen> {
     setState(() {
       busy = true;
       err = '';
-      msg = tr('Reading {0} – the AI reads each toll (up to a minute)…').replaceAll('{0}', f.name);
+      msg = tr('Reading {0} – Lion reads each toll (up to a minute)…').replaceAll('{0}', f.name);
       lines = [];
       ticked.clear();
     });
@@ -315,7 +315,7 @@ class _StatementScreenState extends State<StatementScreen> {
       if (d['off'] == true) {
         setState(() {
           busy = false;
-          msg = tr('The AI is not set up for this site – type the expenses by hand.');
+          msg = tr('Lion is not set up for this site – type the expenses by hand.');
         });
         return;
       }
@@ -374,7 +374,7 @@ class _StatementScreenState extends State<StatementScreen> {
       backgroundColor: C.bg,
       appBar: AppBar(title: Text('FASTag statement', style: const TextStyle(fontWeight: FontWeight.w700))),
       body: ListView(key: const Key('vxs'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
-        Text('The bank\'s statement – a PDF, a photo or the Excel file. The AI reads each toll; each goes on the vehicle of its number. You see them first; only the lines ticked are saved, a line already saved is left out.', style: const TextStyle(color: C.muted)),
+        Text('The bank\'s statement – a PDF, a photo or the Excel file. Lion reads each toll; each goes on the vehicle of its number. You see them first; only the lines ticked are saved, a line already saved is left out.', style: const TextStyle(color: C.muted)),
         const SizedBox(height: 10),
         OutlinedButton.icon(key: const Key('vxs-pick'), onPressed: busy ? null : _pick, icon: const Icon(Icons.upload_file_rounded), label: Text('Choose the statement')),
         if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600))),

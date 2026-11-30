@@ -138,9 +138,9 @@ class AiChat extends ChangeNotifier {
             (aiOn
                 ? ''
                 : ' ${a.aiL(const {
-                    'en': '(Typed questions need the AI key – not set up yet.)',
-                    'mr': '(टाइप केलेल्या प्रश्नांसाठी AI key लागते; ती अजून दिलेली नाही.)',
-                    'hi': '(टाइप किए सवालों के लिए AI key चाहिए; वह अभी नहीं दी गई।)',
+                    'en': '(Typed questions need the Lion key – not set up yet.)',
+                    'mr': '(टाइप केलेल्या प्रश्नांसाठी Lion key लागते; ती अजून दिलेली नाही.)',
+                    'hi': '(टाइप किए सवालों के लिए Lion key चाहिए; वह अभी नहीं दी गई।)',
                   })}')));
   }
 
@@ -331,7 +331,7 @@ class AiChat extends ChangeNotifier {
         return;
       }
       // 2. the AI service
-      if (!aiOn) throw AiStop('The assistant is not set up yet: the Admin has to put the AI key (ANTHROPIC_API_KEY – Claude) in the server\'s settings.');
+      if (!aiOn) throw AiStop('The assistant is not set up yet: the Admin has to put the Lion key (ANTHROPIC_API_KEY – Claude) in the server\'s settings.');
       _waitSays(wait, '…'); // (3.61.0, update-186) no "Thinking…": its words come as they are written
       Map<String, Object?>? snap;
       try {
@@ -412,8 +412,8 @@ class AiChat extends ChangeNotifier {
       }
       final why = aiErr(e), notSet = RegExp('not set up', caseSensitive: false).hasMatch(why);
       final short = notSet
-          ? a.aiL(const {'en': 'The AI service is not set up', 'mr': 'AI सेवा अजून सुरू केलेली नाही', 'hi': 'AI सेवा अभी शुरू नहीं है'})
-          : a.aiL(const {'en': 'The AI service did not answer', 'mr': 'AI सेवेने उत्तर दिले नाही', 'hi': 'AI सेवा ने जवाब नहीं दिया'});
+          ? a.aiL(const {'en': 'The Lion service is not set up', 'mr': 'Lion सेवा अजून सुरू केलेली नाही', 'hi': 'Lion सेवा अभी शुरू नहीं है'})
+          : a.aiL(const {'en': 'The Lion service did not answer', 'mr': 'Lion सेवेने उत्तर दिले नाही', 'hi': 'Lion सेवा ने जवाब नहीं दिया'});
       var done = false;
       try {
         final loose = a.aiLocal(text, true);
@@ -642,7 +642,7 @@ class AiChat extends ChangeNotifier {
   Future<void> test() async {
     if (busy) return;
     busy = true;
-    final wait = _add(AiMsg(AiKind.wait, 'Testing the AI service – a tiny question to each model…'));
+    final wait = _add(AiMsg(AiKind.wait, 'Testing the Lion service – a tiny question to each model…'));
     try {
       final d0 = await a.call('getAiCheck', const []), d = d0 is Map ? d0 : const {};
       _drop(wait);
@@ -657,7 +657,7 @@ class AiChat extends ChangeNotifier {
                   '${'${d['fixedModel'] ?? ''}'.isNotEmpty ? 'Model fixed in the settings: ${d['fixedModel']}\n' : 'Models offered to this key, in the order they are asked:\n'}'
                   '${tests.map((t) => '${t['ok'] == true ? '✓ ' : '✗ '}${t['model']} – ${t['ok'] == true ? 'answered in ${js((jsN(t['ms']) / 100).round() / 10)} s' : '${jsTrueS(t['code']) ? t['code'] : 'no connection'}: ${t['said'] ?? ''}'}').join('\n')}\n'
                   '${tests.any((t) => t['ok'] == true) ? 'At least one model answers: typed questions can work now.' : service == 'Claude' ? 'No model answered. Check in Claude Console that the key is active and the account has credit (Billing).' : 'No model answered. If they all say "high demand" / 503 or 429, the free limit of this key is the cause: turn on billing in Google AI Studio.'}';
-      _add(AiMsg(AiKind.bot, '**AI service test**\n$body'));
+      _add(AiMsg(AiKind.bot, '**Lion service test**\n$body'));
     } catch (e) {
       _drop(wait);
       _add(AiMsg(AiKind.err, aiErr(e)));
