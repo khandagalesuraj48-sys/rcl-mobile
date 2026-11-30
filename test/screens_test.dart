@@ -11324,6 +11324,50 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  // the pictures of the build (screens/<branch>): the mic's bar on the closing, and above the keyboard of a box
+  testWidgets('pictures: the bar of the mic – the closing; a box with the keyboard up', (t) async {
+    await t.runAsync(loadFonts);
+    phone(t);
+    final srv = await slbStart(t);
+    srv.speechOn = true;
+    final s = await ready(t, srv);
+    Dictate.force = true;
+    Dictate.fake = () => [Uint8List.fromList([0, 0, 0, 24, ...'ftypM4A '.codeUnits, ...List.filled(3000, 7)])];
+    addTearDown(() {
+      Dictate.fake = null;
+      Dictate.force = false;
+      t.view.resetViewInsets();
+    });
+    final waves = [for (var i = 0; i < 48; i++) i < 9 ? .04 : (.25 + .7 * ((i * 37) % 11) / 11) * (i % 7 == 0 ? .3 : 1)];
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await slbOpen(t);
+    await slbTake(t, 15240);
+    await tapK(t, 'slb-close');
+    await net(t);
+    await tapK(t, 'close-mic');
+    await net(t);
+    Dictate.i.level.value = waves;
+    Dictate.i.time.value = const Duration(seconds: 14);
+    await pics(t);
+    await settle(t, 400);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/mic_1_closing_bar.png'));
+    await tapK(t, 'close-mic-done');
+    await net(t);
+    t.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await t.pump();
+    await tapK(t, 'close-work');
+    await settle(t, 400);
+    await t.tap(find.byKey(const Key('voice-mic')));
+    await net(t);
+    Dictate.i.level.value = waves;
+    Dictate.i.time.value = const Duration(seconds: 6);
+    await settle(t, 300);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/mic_2_box_bar.png'));
+    await t.tap(find.byKey(const Key('voice-cancel')));
+    await net(t);
+  }, tags: ['golden']);
+
   testWidgets('(3.142.0, asked 18-11-2026: "app madhe 2 log book entry type astil") a person given Log Book (Edit) at a site where the Smart Log Book is on: Home has BOTH – "Logbook" opens the Log Book as before, "Smart Log Book" the new one (its "Old Log Book entry" too); Entries lists both', (t) async {
     phone(t);
     final srv = await slbStart(t);
