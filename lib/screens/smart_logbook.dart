@@ -22,6 +22,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import '../core/app_consent.dart';
+import '../core/bg_allow.dart';
 import '../core/api.dart';
 import '../core/format.dart';
 import '../core/imports.dart' show findMachine;
@@ -816,6 +817,18 @@ class _TakeVehicleScreenState extends State<TakeVehicleScreen> {
       busy = true;
       err = '';
     });
+    // (3.178.0, 30-11-2026: "allow magaych, mgach allow krayclach lagel") the phone's own question – the vehicle is taken only when
+    // the app may run in the background (else the phone closes it and its place stops coming)
+    if (!await bgAllowed()) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          err = bi('Allow Sketchline to run in the background (press Allow on the phone\'s question; or Settings › Apps › Sketchline › Battery › No restrictions) – then take the vehicle.',
+              'Sketchline ला मागे चालू राहण्याची परवानगी द्या (phone च्या प्रश्नावर Allow दाबा; किंवा Settings › Apps › Sketchline › Battery › No restrictions) – मग गाडी घ्या.');
+        });
+      }
+      return;
+    }
     try {
       final r = ((await s.api.call('vlTake', [{'no': widget.m.id, 'how': widget.how}])) as Map).cast<String, dynamic>();
       final ss = _map(r['session']);

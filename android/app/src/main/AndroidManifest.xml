@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- (3.178.0) the vehicle's place while the app is in the background: Android's own question "always run in the background" (lib/core/bg_allow.dart) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- (3.27.0) the app lock: the phone's fingerprint / face -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- (3.26.0) calls with the web: the notification "Call is on" (microphone, camera, the phone's screen), the network's state -->
