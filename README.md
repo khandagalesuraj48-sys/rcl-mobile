@@ -49,6 +49,22 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.179.0 – Fuel average: action on a Bad machinery, the daily mail's settings, the owners without an e-mail (01-12-2026 – Mechanical
+update-302; his words: "jya machine ch bad ahe … tyache owner la system auto mail send krel daily … vendor master madhe email compulsory
+lagtil … app web swata pratek login la pop up deil ki email ya lokanche update kra ani te close pn krta yeil … ya war remark pn deta yawet
+head office or jyana assign asel tyana"; "ho sagle ekdach ghe").** The app's own screens of what the web has in its Monthly Fuel & Average
+report (`lib/screens/avg_actions.dart`):
+* Reports → Monthly Diesel & Average → **"Fuel average – action"**: every machinery over its standard in the last 30 days up to yesterday
+  (Bad first) with what is being done; one machinery – its figures, the actions (a remark, checked – what was found, the standard is
+  wrong; the Head Office also: give to a person, stop the mail for some days / start it again, send the mail now, close, open again) and
+  the history; the Head Office's **Mail settings** (one time, Bad / Bad and More diesel, the addresses for our own machinery, a copy,
+  trial). Server: `avgBoard`, `avgAct`, `avgMailSet` – it decides who may do what.
+* **The owners without an e-mail**: once at a sign-in, for a person who may change Vendor Master – "Fill now" (the e-mails written
+  there: `vendorEmailsSave`) or "Later". A **new vendor needs its e-mail** (the form says so; the server refuses it too).
+* Checked here: `flutter analyze` (no error, no warning in the changed files), `test/avg_actions_test.dart` (5 tests, with pictures of
+  the five screens) and the whole test run. **Not checked:** a real phone; the live server (it needs Mechanical's update-302 first – until
+  then the button says the action is not known and the sign-in asks nothing); iPhone.
+
 **3.178.0 – The mic records: one bar (✕ · waves · ✓), no beep, a pause ends nothing (30-11-2026 – his words with two pictures of the
 closing and one of the mic he wants: "2 mick disatat ek pn proper work krt nahi first ek bip hot bolat astana auto prt bip aawaj krte
 band hote time khup ghete he as nkoy perfect"; his answer "1" – the recording written by a speech service).** Why it was so: the mic

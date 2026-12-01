@@ -4,6 +4,7 @@
  * (3.31.7, Mechanical update-149) The Log Book Debit Statement: its party / machinery filters; the rates changed (one, or one for all
  * shown) and the party + rate of saved entries imported from Excel – the server's saveLogDebits, all or nothing, as on the web. */
 
+import 'avg_actions.dart' show openAvgActions;
 import 'package:flutter/material.dart' hide Text;
 
 import '../core/format.dart';
@@ -466,6 +467,12 @@ class _ReportScreenState extends State<ReportScreen> {
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
         Text(def.note, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 10),
+        // (3.179.0, Mechanical update-302) the machinery over their standard and what is being done about each – the web's strip and window
+        if (def.key == 'ravg')
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: OutlinedButton.icon(key: const Key('avg-actions'), onPressed: () => openAvgActions(context), icon: const Icon(Icons.fact_check_outlined), label: const Text('Fuel average – action')),
+          ),
         Container(
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line)),
           child: Material(

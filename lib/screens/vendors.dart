@@ -440,6 +440,11 @@ class _VendorFormScreenState extends State<VendorFormScreen> {
     final s = SessionScope.read(context);
     String g(String k) => t[k]!.text.trim();
     final was = !isNew ? '${v!['name'] ?? ''}' : '', renaming = was.isNotEmpty && g('name') != was;
+    // (3.179.0, Mechanical update-302) a NEW vendor needs its e-mail – the letter about a low fuel average goes to it (the server refuses it too)
+    if (!saved && g('name').isNotEmpty && g('email').isEmpty) {
+      setState(() => err = 'Enter the Email of the vendor – a new vendor needs it (the letter about a low fuel average goes to it).');
+      return;
+    }
     if (renaming) {
       if (g('name').isEmpty) {
         setState(() => err = "Enter the Company Name (the vendor's name).");
@@ -521,7 +526,7 @@ class _VendorFormScreenState extends State<VendorFormScreen> {
         ],
         TextBox(key: const Key('vf-phone'), label: 'Mobile Number', controller: t['phone']!, kb: TextInputType.phone),
         gap(),
-        TextBox(key: const Key('vf-email'), label: 'Email', controller: t['email']!, kb: TextInputType.emailAddress),
+        TextBox(key: const Key('vf-email'), label: 'Email', hint: saved ? '' : 'Needed for a new vendor', controller: t['email']!, kb: TextInputType.emailAddress),
         gap(),
         TextBox(key: const Key('vf-aadhaar'), label: 'Aadhaar Number', controller: t['aadhaar']!, kb: TextInputType.number, hint: '12 digits'),
         gap(),
