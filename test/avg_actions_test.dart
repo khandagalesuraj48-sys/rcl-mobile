@@ -135,6 +135,13 @@ void main() {
     expect(find.text('1 no e-mail'), findsOneWidget);
     expect(find.text('Daily mail: ON · 08:00 · trial'), findsOneWidget);
     expect(find.byKey(const Key('avg-set')), findsOneWidget, reason: 'the Head Office: the mail\'s settings');
+    // (3.180.0) "Send all now": asked first, then the day's mail at once
+    await t.tap(find.byKey(const Key('avg-send-all')));
+    await settle(t, 600);
+    expect(find.text('Send the mail now for all?'), findsOneWidget);
+    await t.tap(find.text('Send'));
+    await net(t);
+    expect(srv.avgNowCalls, 1);
     expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-03')), matching: find.text('no e-mail')), findsOneWidget);
     await t.tap(find.byKey(const Key('avg-row-DM-TIP-01')));
     await net(t);
@@ -200,6 +207,7 @@ void main() {
     openAvgActions(t.element(find.byType(Scaffold).first)).ignore();
     await net(t);
     expect(find.byKey(const Key('avg-set')), findsNothing);
+    expect(find.byKey(const Key('avg-send-all')), findsNothing);
     await t.tap(find.byKey(const Key('avg-row-DM-TIP-01')));
     await net(t);
     expect(find.byKey(const Key('avg-do-remark')), findsNothing);

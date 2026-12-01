@@ -49,6 +49,11 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.180.0 – Fuel average: "Send all now" (01-12-2026 – Mechanical update-303; his words: "mala ek option de send now email cha jene krun
+timing base ani ata send kra mhanle tri jayla hawa pratek machinery sathi").** On "Fuel average – action" the Head Office has **Send all now**:
+asked first, then the day's mail at once for every machinery it is for (`avgMailNow`); the timed mail stays. Checked: analyze,
+`test/avg_actions_test.dart`. Not checked: a real phone, the live server.
+
 **3.179.0 – Fuel average: action on a Bad machinery, the daily mail's settings, the owners without an e-mail (01-12-2026 – Mechanical
 update-302; his words: "jya machine ch bad ahe … tyache owner la system auto mail send krel daily … vendor master madhe email compulsory
 lagtil … app web swata pratek login la pop up deil ki email ya lokanche update kra ani te close pn krta yeil … ya war remark pn deta yawet

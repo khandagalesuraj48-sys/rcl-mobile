@@ -1,3 +1,3 @@
-Fuel average: in Reports → Monthly Diesel & Average, "Fuel average – action" shows every machinery that takes more fuel than its standard – write a remark, what was found, give it to a person; the Head Office sets the daily mail to the owners. Vendors without an e-mail are asked for at sign-in; a new vendor needs its e-mail.
-Fuel average: Reports → Monthly Diesel & Average मध्ये "Fuel average – action" – standard पेक्षा जास्त fuel घेणारी प्रत्येक मशीन दिसते: remark लिहा, काय सापडले ते लिहा, कोणाला द्या; owners ना जाणारी रोजची mail Head Office ठरवते. E-mail नसलेल्या vendors ची आठवण sign-in ला येते; नवीन vendor ला e-mail आवश्यक.
-Fuel average: Reports → Monthly Diesel & Average में "Fuel average – action" – standard से ज़्यादा fuel लेने वाली हर मशीन दिखती है: remark लिखें, क्या मिला वह लिखें, किसी को दें; owners को जाने वाली रोज़ की mail Head Office तय करता है. बिना e-mail वाले vendors की याद sign-in पर आती है; नए vendor को e-mail ज़रूरी.
+Fuel average – action: "Send all now" – the Head Office sends the mail at once for every machinery, besides the daily mail at its time.
+Fuel average – action: "Send all now" – रोजच्या वेळेच्या mail शिवाय, Head Office सगळ्या मशीनची mail लगेच पाठवू शकते.
+Fuel average – action: "Send all now" – रोज़ के समय की mail के अलावा, Head Office सभी मशीनों की mail तुरंत भेज सकता है.

@@ -2402,5 +2402,7 @@
 "Fill now": "अभी भरें",
 "Write at least one e-mail, or go back.": "कम से कम एक e-mail लिखें, या वापस जाएँ।",
 "Needed for a new vendor": "नए vendor के लिए ज़रूरी",
-"Enter the Email of the vendor – a new vendor needs it (the letter about a low fuel average goes to it).": "Vendor की Email लिखें – नए vendor को यह चाहिए (fuel average कम होने का पत्र उसी पर जाता है)।"
+"Enter the Email of the vendor – a new vendor needs it (the letter about a low fuel average goes to it).": "Vendor की Email लिखें – नए vendor को यह चाहिए (fuel average कम होने का पत्र उसी पर जाता है)।",
+"Send all now": "सबको अभी भेजें",
+"Send the mail now for all?": "सबकी mail अभी भेजनी है?"
 }
