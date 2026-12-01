@@ -1,3 +1,3 @@
-Fuel average – action: "Send all now" – the Head Office sends the mail at once for every machinery, besides the daily mail at its time.
-Fuel average – action: "Send all now" – रोजच्या वेळेच्या mail शिवाय, Head Office सगळ्या मशीनची mail लगेच पाठवू शकते.
-Fuel average – action: "Send all now" – रोज़ के समय की mail के अलावा, Head Office सभी मशीनों की mail तुरंत भेज सकता है.
+Average Control (new name, its own entry in Reports): machinery that take more fuel than their standard – actual and standard average, readings with dates, fuel, day by day; Send now / Send all now with your own remark. For those given the page.
+Average Control (नवीन नाव, Reports मध्ये स्वतंत्र): standard पेक्षा जास्त fuel घेणाऱ्या मशीन – actual आणि standard average, तारखेसह readings, fuel, दिवसवार तपशील; Send now / Send all now तुमच्या remark सह. ज्यांना page दिले आहे त्यांच्यासाठी.
+Average Control (नया नाम, Reports में अलग): standard से ज़्यादा fuel लेने वाली मशीनें – actual और standard average, तारीख़ के साथ readings, fuel, दिन-वार ब्योरा; Send now / Send all now आपके remark के साथ. जिन्हें page दिया गया है उनके लिए.

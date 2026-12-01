@@ -468,10 +468,10 @@ class _ReportScreenState extends State<ReportScreen> {
         Text(def.note, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 10),
         // (3.179.0, Mechanical update-302) the machinery over their standard and what is being done about each – the web's strip and window
-        if (def.key == 'ravg')
+        if (def.key == 'ravg' && s.canSee('Average Control'))
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: OutlinedButton.icon(key: const Key('avg-actions'), onPressed: () => openAvgActions(context), icon: const Icon(Icons.fact_check_outlined), label: const Text('Fuel average – action')),
+            child: OutlinedButton.icon(key: const Key('avg-actions'), onPressed: () => openAvgActions(context), icon: const Icon(Icons.fact_check_outlined), label: const Text('Average Control')),
           ),
         Container(
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line)),

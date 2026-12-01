@@ -120,6 +120,8 @@ class FakeServer {
   final avgActs = <Map<String, dynamic>>[], avgMailSets = <Map<String, dynamic>>[], vendorEmailsSaved = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> vendorGaps = [];
   int gapCalls = 0, avgNowCalls = 0;
+  Map<String, dynamic>? avgDays;      // (3.181.0) one machinery day by day; the owner's e-mails changed from Average Control; the remarks of "Send all now"
+  final avgOwnerMails = <Map<String, dynamic>>[], avgNowNotes = <String>[];
   int vaCalls = 0;
   // (3.91.0, Mechanical update-216) Vehicle Booking and Vehicle Expenses, as the server keeps them
   final bookings = <Map<String, dynamic>>[];
@@ -3451,8 +3453,16 @@ class FakeServer {
           it['ev'] = ev;
           acts[key] = it;
           return _j({'result': {'ok': true, 'key': key, 'act': it, if (k == 'send') 'sent': 1, if (k == 'send') 'note': '1 letter for 1 machinery (trial – to our own addresses only)'}});
+        case 'avgDays':
+          return _j({'result': avgDays ?? {'ok': true, 'no': (a[0] as Map)['no'], 'unit': 'KM', 'period': {'from': '2026-09-14', 'to': '2026-10-13'}, 'days': <dynamic>[], 'logs': <dynamic>[], 'fills': <dynamic>[], 'total': {'km': 0, 'hr': 0, 'fuel': 0}}});
+        case 'avgOwnerMail':
+          final x = (a[0] as Map).cast<String, dynamic>();
+          if (!'${x['email']}'.contains('@')) return _j({'error': 'Vendor e-mail: "${x['email']}" (${x['owner']}) does not look like an e-mail address.'}, 400);
+          avgOwnerMails.add(x);
+          return _j({'result': {'ok': true, 'owner': x['owner'], 'email': '${x['email']}'.toLowerCase()}});
         case 'avgMailNow':
           avgNowCalls++;
+          avgNowNotes.add('${(a.isNotEmpty && a[0] is Map ? (a[0] as Map)['text'] : null) ?? ''}');
           return _j({'result': {'ok': true, 'sent': 2, 'machines': 2, 'noEmail': <dynamic>[], 'failed': 0, 'note': '2 letters for 2 machinery (trial – to our own addresses only)'}});
         case 'avgMailSet':
           final x = (a[0] as Map).cast<String, dynamic>();

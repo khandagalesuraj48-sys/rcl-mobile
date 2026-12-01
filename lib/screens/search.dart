@@ -4,6 +4,7 @@
  * items (the Store's own search). The same matcher as the web (core/gsearch.dart): every word must be found; a spelling mistake
  * is allowed only when nothing is found, and "Did you mean …" says the word it was taken for. A result opens the app's own
  * screen with the web's filter (the machinery, the ID, the date …); its buttons ("Log Book", "Ledger", "Edit" …) as on the web. */
+import 'avg_actions.dart' show openAvgActions;
 import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
@@ -145,7 +146,9 @@ class _SearchScreenState extends State<SearchScreen> {
         GsItem('page', r.$1, 'Reports', () async {
           const bill = {'breg': 'Bill Summary', 'vled': 'Vendor Ledger', 'vout': 'Vendor Outstanding'};
           final d = reportOfPage(r.$3);
-          if (bill[r.$3] != null) {
+          if (r.$3 == 'avgctl') {
+            await openAvgActions(context); // (3.181.0) Average Control
+          } else if (bill[r.$3] != null) {
             openBillPage(context, bill[r.$3]!);
           } else if (d != null) {
             await openReport(context, d);
