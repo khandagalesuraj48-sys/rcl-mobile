@@ -119,7 +119,7 @@ class FakeServer {
   Map<String, dynamic>? avgBoard;
   final avgActs = <Map<String, dynamic>>[], avgMailSets = <Map<String, dynamic>>[], vendorEmailsSaved = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> vendorGaps = [];
-  int gapCalls = 0;
+  int gapCalls = 0, avgNowCalls = 0;
   int vaCalls = 0;
   // (3.91.0, Mechanical update-216) Vehicle Booking and Vehicle Expenses, as the server keeps them
   final bookings = <Map<String, dynamic>>[];
@@ -3451,6 +3451,9 @@ class FakeServer {
           it['ev'] = ev;
           acts[key] = it;
           return _j({'result': {'ok': true, 'key': key, 'act': it, if (k == 'send') 'sent': 1, if (k == 'send') 'note': '1 letter for 1 machinery (trial – to our own addresses only)'}});
+        case 'avgMailNow':
+          avgNowCalls++;
+          return _j({'result': {'ok': true, 'sent': 2, 'machines': 2, 'noEmail': <dynamic>[], 'failed': 0, 'note': '2 letters for 2 machinery (trial – to our own addresses only)'}});
         case 'avgMailSet':
           final x = (a[0] as Map).cast<String, dynamic>();
           if (!RegExp(r'^\d\d:\d\d$').hasMatch('${x['at']}')) return _j({'error': 'Fuel average: the time of the mail is written as HH:MM, e.g. 08:00.'}, 400);

@@ -53,7 +53,7 @@ class AvgActionsScreen extends StatefulWidget {
 class _AvgActionsScreenState extends State<AvgActionsScreen> {
   Map<String, dynamic>? d;
   String err = '';
-  bool loading = true;
+  bool loading = true, sending = false;
 
   @override
   void initState() {
@@ -81,6 +81,28 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
   Future<void> _open(Map<String, dynamic> row) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgMachineScreen(board: d!, row: row)));
     if (mounted) _load();
+  }
+
+  // (3.180.0, Mechanical update-303) "Send all now": the day's mail at once, for every machinery it is for
+  Future<void> _sendAll() async {
+    final s = SessionScope.read(context), trial = _map(d?['set'])['trial'] == true;
+    final yes = await ask(context, 'Send the mail now for all?',
+        'One mail to each owner, for every machinery the daily mail is for – not one that is closed, stopped or whose standard is said to be wrong. ${trial ? 'Trial: only to our own addresses.' : 'The mails go to the owners.'}', yes: 'Send');
+    if (!yes || !mounted) return;
+    setState(() {
+      sending = true;
+      err = '';
+    });
+    try {
+      final r = _map(await s.api.call('avgMailNow', const []));
+      if (!mounted) return;
+      toast(context, 'Mail sent: ${r['note'] ?? ''}');
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => err = errText(e));
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
   }
 
   Future<void> _settings() async {
@@ -118,6 +140,11 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
             const SizedBox(height: 8),
             Text(cfg['on'] == true ? 'Daily mail: ON · ${cfg['at'] ?? ''}${cfg['trial'] == true ? ' · trial' : ''}' : 'Daily mail: OFF',
                 key: const Key('avg-mail-state'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: cfg['on'] == true ? C.greenDark : C.muted)),
+            if (b['head'] == true && rows.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: OutlinedButton.icon(key: const Key('avg-send-all'), onPressed: sending ? null : _sendAll, icon: const Icon(Icons.send_rounded), label: Text(sending ? 'Sending…' : 'Send all now')),
+              ),
             if (rows.isEmpty) const EmptyState('No machinery over its standard', 'In the last 30 days every machinery is within its standard average.', pic: 'shield'),
             for (final r in rows) _card(r, _map(acts[r['key']])),
           ],
