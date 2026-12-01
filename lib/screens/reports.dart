@@ -6,6 +6,7 @@
  *   Machinery Running = machinery that worked (logDashboard kpi.worked), Breakdowns = breakdowns that began (getBreakdowns);
  *   each against the same number of days just before (↑ / ↓ %); the diesel issued month by month (the last 7 months); the quick
  *   reports. The other tabs: his reports, one under the other. */
+import 'avg_actions.dart' show openAvgActions;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
@@ -25,14 +26,16 @@ import 'home.dart';
 import 'report_screen.dart';
 import '../ui/t.dart';
 
-const _diesel = {'dash', 'rdaily', 'rmonthly', 'ravg', 'rp-average', 'rp-ledger', 'rp-stock', 'rp-purchase', 'rp-watch', 'rp-tank', 'rp-compare'};
+const _diesel = {'dash', 'rdaily', 'rmonthly', 'ravg', 'avgctl', 'rp-average', 'rp-ledger', 'rp-stock', 'rp-purchase', 'rp-watch', 'rp-tank', 'rp-compare'};
 const _machinery = {'rp-mcost', 'rp-driver', 'rp-owner', 'rp-type'};      // (3.89.0) the Driver-wise Report
 
 /// Opens one report of the list (its own screen).
 void openReportOf(BuildContext context, String page) {
   final def = reportOfPage(page);
   const bill = {'breg': 'Bill Summary', 'vled': 'Vendor Ledger', 'vout': 'Vendor Outstanding'};
-  if (page == 'dash') {
+  if (page == 'avgctl') {
+    openAvgActions(context); // (3.181.0) Average Control
+  } else if (page == 'dash') {
     openDashboard(context); // (3.5.0) the app's own Dashboard
   } else if (bill[page] != null) {
     openBillPage(context, bill[page]!); // (3.8.0) the app's own billing screens

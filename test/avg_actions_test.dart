@@ -52,9 +52,10 @@ Map<String, dynamic> board({bool head = true}) => {
       'ok': true, 'today': '2026-10-14', 'period': {'from': '2026-09-14', 'to': '2026-10-13'}, 'head': head, 'me': 'sujit@rcl.test', 'pauseMax': 30,
       'found': ['Leakage', 'Injector / pump', 'Meter not working', 'Wrong entry', 'Operator', 'Other'],
       'set': {'on': true, 'at': '08:00', 'when': 'bad', 'own': ['mech@rcl.test'], 'copy': <dynamic>[], 'trial': true},
-      'mailMissing': '', 'people': [{'email': 'mech@rcl.test', 'name': 'Site Mechanical'}, {'email': 'ws@rcl.test', 'name': 'Workshop'}],
+      'mailMissing': '', 'people': [{'email': 'mech@rcl.test', 'name': 'Site Mechanical'}, {'email': 'ws@rcl.test', 'name': 'Workshop'}], 'staff': [{'email': 'mech@rcl.test', 'name': 'Site Mechanical'}, {'email': 'ws@rcl.test', 'name': 'Workshop'}],
       'rows': [
-        {'no': 'DM-TIP-01', 'key': 'DMTIP01', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'actual': '0.93 km/L', 'standard': '2 km/L', 'pct': 115, 'diff': 516, 'code': 'bad', 'mailTo': 'owner'},
+        {'no': 'DM-TIP-01', 'key': 'DMTIP01', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'actual': '0.93 km/L', 'standard': '2 km/L', 'pct': 115, 'diff': 516, 'code': 'bad', 'mailTo': 'owner', 'email': 'owner@demo.test',
+          'oKm': 12410, 'cKm': 13301.5, 'oHr': '', 'cHr': '', 'oDate': '2026-09-14', 'cDate': '2026-10-13', 'km': 891.5, 'hr': '', 'fuel': 962, 'fills': 12, 'last': {'date': '2026-10-12', 'qty': 75, 'km': 13262, 'hr': ''}},
         {'no': 'DM-TIP-03', 'key': 'DMTIP03', 'type': 'Tipper', 'owner': 'Demo Earthmovers', 'ownership': 'Hired', 'actual': '1.34 km/L', 'standard': '2 km/L', 'pct': 49, 'diff': 180, 'code': 'bad', 'mailTo': 'none'},
       ],
       'acts': <String, dynamic>{
@@ -125,6 +126,12 @@ void main() {
     phone(t);
     final srv = FakeServer()..superAdmin = true;
     srv.avgBoard = board();
+    srv.avgDays = {
+      'ok': true, 'no': 'DM-TIP-01', 'unit': 'KM', 'period': {'from': '2026-09-14', 'to': '2026-10-13'}, 'total': {'km': 42, 'hr': 0, 'fuel': 150},
+      'days': [{'date': '2026-10-02', 'km': 42, 'hr': 0, 'fuel': 80, 'logs': 1, 'fills': 1, 'flag': ''}, {'date': '2026-10-03', 'km': 0, 'hr': 0, 'fuel': 70, 'logs': 0, 'fills': 1, 'flag': 'nolog'}],
+      'logs': [{'date': '2026-10-02', 'shift': 'Full Day', 'oKm': 12410, 'cKm': 12452, 'km': 42, 'oHr': '', 'cHr': '', 'hr': 0, 'driver': 'Demo Driver'}],
+      'fills': [{'date': '2026-10-02', 'shift': 'Day', 'qty': 80, 'source': 'Dispenser', 'km': 12415, 'hr': '', 'id': 'DI-1'}],
+    };
     final s = await ready(t, srv);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
@@ -138,15 +145,38 @@ void main() {
     // (3.180.0) "Send all now": asked first, then the day's mail at once
     await t.tap(find.byKey(const Key('avg-send-all')));
     await settle(t, 600);
-    expect(find.text('Send the mail now for all?'), findsOneWidget);
-    await t.tap(find.text('Send'));
+    expect(find.text('Send all now'), findsWidgets);
+    await t.enterText(find.byKey(const Key('note-box')), 'See it this week');
+    await t.tap(find.byKey(const Key('note-ok')));
     await net(t);
-    expect(srv.avgNowCalls, 1);
+    expect([srv.avgNowCalls, srv.avgNowNotes], [1, ['See it this week']], reason: 'his own remark goes with the mail (empty = the usual words)');
+    expect(find.text('This report: 14-09-2026 to 13-10-2026 (30 days, up to yesterday)'), findsOneWidget);
+    expect(find.text('Actual 0.93 km/L  ·  Standard 2 km/L'), findsOneWidget, reason: 'actual and standard, both');
+    expect(find.text('Reading 12,410 (14-09-2026) → 13,301.5 (13-10-2026)'), findsOneWidget);
+    expect(find.text('Run 891.5 KM · Fuel 962 L (12 fills)'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-03')), matching: find.text('no e-mail')), findsOneWidget);
     await t.tap(find.byKey(const Key('avg-row-DM-TIP-01')));
     await net(t);
     expect(find.byKey(const Key('avg-one')), findsOneWidget);
     expect(find.text('0.93 km/L'), findsOneWidget);
+    expect(find.text('Mail goes to: owner@demo.test'), findsOneWidget);
+    // (3.181.0) the owner's e-mail changed from here
+    await t.tap(find.byKey(const Key('avg-owner-mail')));
+    await settle(t, 600);
+    await t.enterText(find.byKey(const Key('note-box')), 'New@Demo.test');
+    await t.tap(find.byKey(const Key('note-ok')));
+    await net(t);
+    expect(srv.avgOwnerMails, [{'owner': 'Demo Transport', 'email': 'New@Demo.test'}]);
+    expect(find.text('Mail goes to: new@demo.test'), findsOneWidget);
+    // day by day
+    await t.tap(find.byKey(const Key('avg-days')));
+    await net(t);
+    expect(find.descendant(of: find.byKey(const Key('avg-day-2026-10-03')), matching: find.text('Fuel taken – no Log Book entry')), findsOneWidget);
+    await t.tap(find.byKey(const Key('avg-part-fills')));
+    await settle(t, 400);
+    expect(find.descendant(of: find.byKey(const Key('avg-fill-0')), matching: find.text('80 L · Dispenser · Day')), findsOneWidget);
+    await t.pageBack();
+    await net(t);
     expect(find.text('9 days'), findsOneWidget);
     expect(find.textContaining('Became Bad – 0.98 km/L against 2 km/L'), findsOneWidget);
     // a remark
@@ -211,7 +241,7 @@ void main() {
     await t.tap(find.byKey(const Key('avg-row-DM-TIP-01')));
     await net(t);
     expect(find.byKey(const Key('avg-do-remark')), findsNothing);
-    expect(find.textContaining('Only the Head Office'), findsOneWidget);
+    expect(find.textContaining('Only a person with Edit on Average Control'), findsOneWidget);
   });
 
   testWidgets('the mail\'s settings: saved as typed – one time, the addresses for our own machinery, trial', (t) async {
@@ -227,10 +257,15 @@ void main() {
     await net(t);
     expect(find.byKey(const Key('avg-mail')), findsOneWidget);
     await t.enterText(find.descendant(of: find.byKey(const Key('avgm-own')), matching: find.byType(TextField)), 'mech@rcl.test, plant@rcl.test');
+    // (3.181.0) an employee picked into the copy addresses
+    await t.tap(find.byKey(const Key('avgm-copy-add')));
+    await settle(t, 600);
+    await t.tap(find.byKey(const Key('avgm-staff-ws@rcl.test')));
+    await settle(t, 600);
     await t.ensureVisible(find.byKey(const Key('avgm-save')));
     await t.tap(find.byKey(const Key('avgm-save')));
     await net(t);
-    expect(srv.avgMailSets.last, {'on': true, 'at': '08:00', 'when': 'bad', 'own': 'mech@rcl.test, plant@rcl.test', 'copy': '', 'trial': true});
+    expect(srv.avgMailSets.last, {'on': true, 'at': '08:00', 'when': 'bad', 'own': 'mech@rcl.test, plant@rcl.test', 'copy': 'ws@rcl.test', 'trial': true, 'text': ''});
     expect(find.byKey(const Key('avg-list')), findsOneWidget, reason: 'back on the list');
   });
 

@@ -49,6 +49,18 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.181.0 – Average Control (01-12-2026 – Mechanical update-304; his words: "mala ha report wegli kadhe karuya … fuel average he name nko
+… pratek machinery la send now … email madhe custom remark … jyana mi access deil tyana … diesel kiti ghetley period kay aahe opening
+reading … gadich day wise … standard pn dakhaw an actual pn").** What was "Fuel average – action" is **Average Control**:
+* its own entry in Reports (and the search), for a person who has the page **Average Control** (given in the Portal; Edit = everything);
+* the list: the days it is of, Bad / More diesel / All, each machinery with actual and standard average, run, fuel and fills, opening →
+  closing reading with their dates;
+* one machinery: the same figures and the last fill, whom the mail goes to (Change / Fill – `avgOwnerMail`), **Day by day** (`avgDays`:
+  the days, the fuel entries, the Log Book entries), **Send now** with his own remark; **Send all now** with a remark;
+* Mail settings: an employee picked into the addresses, his own words for every daily mail.
+* Checked here: analyze on the changed files (no error, no warning), `test/avg_actions_test.dart`, the whole test run. **Not checked:**
+  a real phone, iPhone, the live server (it needs Mechanical's update-304 and its step 1zr).
+
 **3.180.0 – Fuel average: "Send all now" (01-12-2026 – Mechanical update-303; his words: "mala ek option de send now email cha jene krun
 timing base ani ata send kra mhanle tri jayla hawa pratek machinery sathi").** On "Fuel average – action" the Head Office has **Send all now**:
 asked first, then the day's mail at once for every machinery it is for (`avgMailNow`); the timed mail stays. Checked: analyze,
