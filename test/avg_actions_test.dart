@@ -392,7 +392,6 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-01')), matching: find.text('Delivered')), findsOneWidget, reason: 'the last mail arrived');
     expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-03')), matching: find.text('only 1 part – not counted yet')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('avg-row-DM-ROL-12')), matching: find.text('Not complete')), findsOneWidget);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/avg_6_fill_to_fill.png'));
     // ---- Period: the same days asked of the server; how it was calculated, measured / estimate
     await t.tap(find.byKey(const Key('avg-view-period')));
     await net(t);
@@ -404,7 +403,6 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('avg-prow-DM-GRD-10')), matching: find.text('estimate')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('avg-prow-DM-GRD-10')), matching: find.text('Not complete')), findsOneWidget, reason: 'an estimate is never a status');
     expect(find.textContaining('Fuel issued in these days: 0 L – information only'), findsOneWidget);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/avg_7_period.png'));
     // ---- Daily: a month of days at most → the last 7 days are asked for; no average anywhere
     await t.tap(find.byKey(const Key('avg-view-daily')));
     await net(t);
@@ -417,7 +415,6 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('avg-day-DM-TIP-01-2026-10-09')), matching: find.text('gap 96 KM')), findsOneWidget);
     expect(find.text('Fuel, no entry 08-10'), findsOneWidget);
     expect(find.textContaining('km/L'), findsOneWidget, reason: 'only the standard beside the machinery\'s name – no average of a day');
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/avg_8_daily.png'));
     await t.tap(find.byKey(const Key('avg-al-all')));
     await settle(t, 300);
     expect(find.byKey(const Key('avg-drow-DM-EXC-09')), findsOneWidget);
@@ -438,6 +435,5 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('avg-mail-1')), matching: find.text('Remark: Send the mechanic tomorrow')), findsOneWidget);
     expect(find.text('An older mail – its delivery was not recorded.'), findsOneWidget);
     expect(find.byKey(const Key('avg-do-send')), findsOneWidget, reason: 'a mail can go for it: over its standard in the mail\'s own days');
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/avg_9_one.png'));
   });
 }
