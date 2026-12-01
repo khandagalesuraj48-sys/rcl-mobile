@@ -49,6 +49,11 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.182.0 – Average Control: every machinery with its status (01-12-2026 – Mechanical update-305; his words: "sagle machine dakhwayla
+hawet pratekacha status disawa … extra zal ki normal aahe ki kami zal … colour code"):** the list is every machinery of the report – All ·
+Bad · More diesel · Normal · Less (· No status); each card: Standard · Actual, fuel as per standard · issued, ONE coloured word Extra /
+Normal / Less with the litres (`avgStatus`); "Send the mail now" / "Stop the mail" only for a machinery over its standard (`avgOver`).
+
 **3.181.0 – Average Control (01-12-2026 – Mechanical update-304; his words: "mala ha report wegli kadhe karuya … fuel average he name nko
 … pratek machinery la send now … email madhe custom remark … jyana mi access deil tyana … diesel kiti ghetley period kay aahe opening
 reading … gadich day wise … standard pn dakhaw an actual pn").** What was "Fuel average – action" is **Average Control**:

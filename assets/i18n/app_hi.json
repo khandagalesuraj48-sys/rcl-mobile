@@ -2426,5 +2426,9 @@
 "E-mail saved.": "E-mail save हुई।",
 "Write the e-mail.": "E-mail लिखें।",
 "Fill": "भरें",
-"Only a person with Edit on Average Control (or the Admin) or the person this machinery is given to can act on it.": "कार्रवाई सिर्फ़ Average Control पर Edit वाला (या Admin) या जिसे यह मशीन दी गई है वही कर सकता है।"
+"Only a person with Edit on Average Control (or the Admin) or the person this machinery is given to can act on it.": "कार्रवाई सिर्फ़ Average Control पर Edit वाला (या Admin) या जिसे यह मशीन दी गई है वही कर सकता है।",
+"Fuel as per standard": "Standard के अनुसार लगने वाला fuel",
+"Status": "स्थिति",
+"No machinery in these days": "इन दिनों में मशीन नहीं",
+"No machinery took fuel in the last 30 days.": "पिछले 30 दिनों में किसी मशीन ने fuel नहीं लिया."
 }

@@ -1746,6 +1746,8 @@ void main() {
     expect(find.textContaining('State Bank of India – Nashik Road, Nashik, Maharashtra'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/21_vendor_form.png'));
+    await t.enterText(box('vf-email'), 'v@rcl.test');      // (3.179.0) a new vendor needs its e-mail
+    await settle(t, 200);
     await tapK(t, 'vf-save');
     await net(t);
     final c = srv.masterCalls.last;
