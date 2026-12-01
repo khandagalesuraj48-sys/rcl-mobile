@@ -54,9 +54,12 @@ Map<String, dynamic> board({bool head = true}) => {
       'set': {'on': true, 'at': '08:00', 'when': 'bad', 'own': ['mech@rcl.test'], 'copy': <dynamic>[], 'trial': true},
       'mailMissing': '', 'people': [{'email': 'mech@rcl.test', 'name': 'Site Mechanical'}, {'email': 'ws@rcl.test', 'name': 'Workshop'}], 'staff': [{'email': 'mech@rcl.test', 'name': 'Site Mechanical'}, {'email': 'ws@rcl.test', 'name': 'Workshop'}],
       'rows': [
-        {'no': 'DM-TIP-01', 'key': 'DMTIP01', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'actual': '0.93 km/L', 'standard': '2 km/L', 'pct': 115, 'diff': 516, 'code': 'bad', 'mailTo': 'owner', 'email': 'owner@demo.test',
+        {'no': 'DM-TIP-01', 'key': 'DMTIP01', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'actual': '0.93 km/L', 'standard': '2 km/L', 'pct': 115, 'diff': 516, 'need': 446, 'code': 'bad', 'mailTo': 'owner', 'email': 'owner@demo.test',
           'oKm': 12410, 'cKm': 13301.5, 'oHr': '', 'cHr': '', 'oDate': '2026-09-14', 'cDate': '2026-10-13', 'km': 891.5, 'hr': '', 'fuel': 962, 'fills': 12, 'last': {'date': '2026-10-12', 'qty': 75, 'km': 13262, 'hr': ''}},
         {'no': 'DM-TIP-03', 'key': 'DMTIP03', 'type': 'Tipper', 'owner': 'Demo Earthmovers', 'ownership': 'Hired', 'actual': '1.34 km/L', 'standard': '2 km/L', 'pct': 49, 'diff': 180, 'code': 'bad', 'mailTo': 'none'},
+        // (3.182.0) every machinery of the report: one within its standard, one under it
+        {'no': 'DM-TIP-08', 'key': 'DMTIP08', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'actual': '1.94 km/L', 'standard': '2 km/L', 'pct': 3, 'diff': 20, 'need': 620, 'fuel': 640, 'fills': 10, 'code': 'ok', 'mailTo': 'owner', 'email': 'owner@demo.test', 'km': 1240, 'hr': ''},
+        {'no': 'DM-GRD-10', 'key': 'DMGRD10', 'type': 'Motor Grader', 'owner': 'Demo Earthmovers', 'ownership': 'Hired', 'actual': '8.17 L/hr', 'standard': '10 L/hr', 'pct': -18, 'diff': -340, 'need': 1860, 'fuel': 1520, 'fills': 11, 'code': 'less', 'mailTo': 'none', 'km': '', 'hr': 186},
       ],
       'acts': <String, dynamic>{
         'DMTIP01': {'st': 'open', 'since': '2026-10-06', 'days': 9, 'to': '', 'toName': '', 'pause': '', 'mails': 2, 'lastMail': '2026-10-14', 'ev': [{'at': '2026-10-06T03:00:00Z', 'k': 'bad', 't': '0.98 km/L against 2 km/L – 104% more fuel', 'by': ''}]},
@@ -151,9 +154,28 @@ void main() {
     await net(t);
     expect([srv.avgNowCalls, srv.avgNowNotes], [1, ['See it this week']], reason: 'his own remark goes with the mail (empty = the usual words)');
     expect(find.text('This report: 14-09-2026 to 13-10-2026 (30 days, up to yesterday)'), findsOneWidget);
-    expect(find.text('Actual 0.93 km/L  ·  Standard 2 km/L'), findsOneWidget, reason: 'actual and standard, both');
+    expect(find.text('Standard 2 km/L  ·  Actual 0.93 km/L'), findsOneWidget, reason: 'standard, then actual');
+    // (3.182.0) every machinery with its status: extra, normal or less – with the litres
+    expect(find.text('All (4)'), findsOneWidget);
+    expect(find.text('Normal (1)'), findsOneWidget);
+    expect(find.text('Less (1)'), findsOneWidget);
+    expect(find.text('Fuel as per standard 446 L · issued 962 L'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-01')), matching: find.text('Extra 516 L')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-08')), matching: find.text('Normal')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-GRD-10')), matching: find.text('Less 340 L')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-GRD-10')), matching: find.text('no e-mail')), findsNothing, reason: 'no mail goes for it – nothing to say about its address');
+    await t.tap(find.byKey(const Key('avg-tab-ok')));
+    await settle(t, 300);
+    expect([find.byKey(const Key('avg-row-DM-TIP-08')).evaluate().length, find.byKey(const Key('avg-row-DM-TIP-01')).evaluate().length], [1, 0]);
+    await t.tap(find.byKey(const Key('avg-row-DM-TIP-08')));
+    await net(t);
+    expect([find.byKey(const Key('avg-do-send')).evaluate().length, find.byKey(const Key('avg-do-pause')).evaluate().length, find.byKey(const Key('avg-do-remark')).evaluate().length], [0, 0, 1], reason: 'a machinery within its standard: no mail to send or stop');
+    await t.pageBack();
+    await net(t);
+    await t.tap(find.byKey(const Key('avg-tab-all')));
+    await settle(t, 300);
     expect(find.text('Reading 12,410 (14-09-2026) → 13,301.5 (13-10-2026)'), findsOneWidget);
-    expect(find.text('Run 891.5 KM · Fuel 962 L (12 fills)'), findsOneWidget);
+    expect(find.text('Run 891.5 KM · 12 fills'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-03')), matching: find.text('no e-mail')), findsOneWidget);
     await t.tap(find.byKey(const Key('avg-row-DM-TIP-01')));
     await net(t);

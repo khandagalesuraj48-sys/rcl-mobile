@@ -40,6 +40,22 @@ String _when(Object? iso) {
 String avgRun(Map r) => [if ((asNum(r['km']) ?? 0) > 0) '${fmtNum(asNum(r['km']))} KM', if ((asNum(r['hr']) ?? 0) > 0) '${fmtNum(asNum(r['hr']))} Hrs'].join(' + ').ifEmpty('–');
 
 /// a reading (KM and / or Hrs)
+/// (3.182.0, Mechanical update-305 – "sagle machine dakhwayla hawet pratekacha status disawa … extra zal ki normal aahe ki kami zal")
+/// One word for every machinery: Extra (red: Bad, amber: More diesel), Normal (green), Less (blue) – with the litres.
+bool avgOver(Map r) => r['code'] == 'bad' || r['code'] == 'more';
+({String t, String s, Color fg, Color bg}) avgStatus(Map r) {
+  final d = (asNum(r['diff']) ?? 0).round(), l = '${fmtNum(d.abs())} L', p = '${fmtNum((asNum(r['pct']) ?? 0).abs(), maxDecimals: 0)}%';
+  switch ('${r['code'] ?? ''}') {
+    case 'bad': return (t: 'Extra $l', s: '$p more – Bad', fg: C.red, bg: C.redSoft);
+    case 'more': return (t: 'Extra $l', s: '$p more', fg: C.amber, bg: C.amberSoft);
+    case 'ok': return (t: 'Normal', s: d > 0 ? '$l more' : d < 0 ? '$l less' : 'as the standard', fg: C.greenDark, bg: C.greenSoft);
+    case 'less': return (t: 'Less $l', s: '$p less', fg: C.blue, bg: C.blueSoft);
+    case 'check': return (t: 'Less $l', s: '$p less – check the reading', fg: C.amber, bg: C.amberSoft);
+  }
+  return (t: 'No status', s: '${r['note'] ?? ''}', fg: C.muted, bg: C.bg);
+}
+String avgLitres(Object? v) => asNum(v) == null ? '–' : '${fmtNum(asNum(v))} L';
+
 String avgReading(Object? km, Object? hr) => [if (asNum(km) != null) fmtNum(asNum(km)), if (asNum(hr) != null) fmtNum(asNum(hr))].join(' / ').ifEmpty('–');
 
 extension _Or on String {
@@ -64,7 +80,7 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
   Map<String, dynamic>? d;
   String err = '';
   bool loading = true, sending = false;
-  String show = 'bad';      // (3.181.0) Bad · More diesel · All
+  String show = 'all';      // (3.182.0) every machinery: All · Bad · More diesel · Normal · Less
 
   @override
   void initState() {
@@ -128,6 +144,7 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
     final b = d, rows = _list(b?['rows']), acts = _map(b?['acts']), cfg = _map(b?['set']), per = _map(b?['period']);
     String st(Map<String, dynamic> r) => '${_map(acts[r['key']])['st'] ?? 'open'}';
     final bad = [for (final r in rows) if (r['code'] == 'bad') r];
+    int n(String k) => rows.where((r) => _kind(r) == k).length;
     final counts = <(String, Color, Color)>[
       ('${bad.length} Bad', C.red, C.redSoft),
       ('${bad.where((r) => st(r) == 'checking').length} being checked', C.ink, Colors.white),
@@ -158,33 +175,36 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
             const SizedBox(height: 8),
             Text(cfg['on'] == true ? 'Daily mail: ON · ${cfg['at'] ?? ''}${cfg['trial'] == true ? ' · trial' : ''}' : 'Daily mail: OFF',
                 key: const Key('avg-mail-state'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: cfg['on'] == true ? C.greenDark : C.muted)),
-            if (b['head'] == true && rows.isNotEmpty)
+            if (b['head'] == true && rows.any(avgOver))
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: OutlinedButton.icon(key: const Key('avg-send-all'), onPressed: sending ? null : _sendAll, icon: const Icon(Icons.send_rounded), label: Text(sending ? 'Sending…' : 'Send all now')),
               ),
-            if (rows.isEmpty) const EmptyState('No machinery over its standard', 'In the last 30 days every machinery is within its standard average.', pic: 'shield'),
+            if (rows.isEmpty) const EmptyState('No machinery in these days', 'No machinery took fuel in the last 30 days.', pic: 'shield'),
             if (rows.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Wrap(spacing: 8, children: [
-                  for (final t in [('bad', 'Bad (${bad.length})'), ('more', 'More diesel (${rows.length - bad.length})'), ('all', 'All (${rows.length})')])
+                child: Wrap(spacing: 8, runSpacing: 4, children: [
+                  for (final t in [('all', 'All (${rows.length})'), ('bad', 'Bad (${bad.length})'), ('more', 'More diesel (${n('more')})'), ('ok', 'Normal (${n('ok')})'), ('less', 'Less (${n('less')})'), if (n('na') > 0) ('na', 'No status (${n('na')})')])
                     ChoiceChip(key: Key('avg-tab-${t.$1}'), label: Text(t.$2), selected: show == t.$1, onSelected: (_) => setState(() => show = t.$1)),
                 ]),
               ),
-            for (final r in rows.where((r) => show == 'all' || r['code'] == show)) _card(r, _map(acts[r['key']])),
+            for (final r in rows.where((r) => show == 'all' || _kind(r) == show)) _card(r, _map(acts[r['key']])),
           ],
         ]),
       ),
     );
   }
 
+  // the tab a machinery is under: "check the reading" is with Less; one the report gives no status is 'na'
+  String _kind(Map r) { final c = '${r['code'] ?? ''}'; return c == 'check' ? 'less' : const ['bad', 'more', 'ok', 'less'].contains(c) ? c : 'na'; }
+
   Widget _card(Map<String, dynamic> r, Map<String, dynamic> a) {
-    final st = '${a['st'] ?? 'open'}', col = _stateColor(st), isBad = r['code'] == 'bad';
+    final st = '${a['st'] ?? 'open'}', col = _stateColor(st), over = avgOver(r), sx = avgStatus(r);
     final words = [
       if ('${a['toName'] ?? ''}'.isNotEmpty) '${a['toName']}',
       if ('${a['pause'] ?? ''}'.isNotEmpty) 'mail stopped up to ${showDate('${a['pause']}')}',
-      if (r['mailTo'] == 'none' && st != 'closed') 'no e-mail',
+      if (over && r['mailTo'] == 'none' && st != 'closed') 'no e-mail',
     ];
     return Container(
       key: Key('avg-row-${r['no']}'),
@@ -201,15 +221,18 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
                 Text('${r['no']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
                 Text(['${r['type'] ?? ''}', '${r['owner'] ?? ''}', '${r['ownership'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
                 const SizedBox(height: 6),
-                Text('Actual ${r['actual'] ?? '–'}  ·  Standard ${r['standard'] ?? '–'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text('Standard ${'${r['standard'] ?? ''}'.ifEmpty('–')}  ·  Actual ${'${r['actual'] ?? ''}'.ifEmpty('–')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
-                Text('Run ${avgRun(r)} · Fuel ${fmtNum(asNum(r['fuel']))} L (${r['fills'] ?? 0} fills)', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text('Fuel as per standard ${avgLitres(r['need'])} · issued ${avgLitres(r['fuel'])}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 3),
+                Text('Run ${avgRun(r)} · ${r['fills'] ?? 0} fills', style: const TextStyle(fontSize: 12.5, color: C.muted)),
                 Text('Reading ${avgReading(r['oKm'], r['oHr'])} (${showDate('${r['oDate'] ?? ''}')}) → ${avgReading(r['cKm'], r['cHr'])} (${showDate('${r['cDate'] ?? ''}')})', style: const TextStyle(fontSize: 12.5, color: C.muted)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
-                  Pill('${isBad ? 'Bad' : 'More diesel'} – ${fmtNum(asNum(r['pct']), maxDecimals: 0)}% more', color: isBad ? C.red : C.amber, bg: isBad ? C.redSoft : C.amberSoft),
-                  if (a.isNotEmpty || isBad) Pill(kAvgStates[st] ?? 'Open', color: col.$1, bg: col.$2),
+                  Pill(sx.t, color: sx.fg, bg: sx.bg),
+                  if (over || (a.isNotEmpty && st != 'good')) Pill(kAvgStates[st] ?? 'Open', color: col.$1, bg: col.$2),
                 ]),
+                if (sx.s.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(sx.s, style: TextStyle(fontSize: 12.5, color: sx.fg, fontWeight: FontWeight.w600))),
                 if (words.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text(words.join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600))),
               ]),
             ),
@@ -366,11 +389,11 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
           kp('Total run', avgRun(r)),
           kp('Fuel taken', '${fmtNum(asNum(r['fuel']))} L\n${r['fills'] ?? 0} fills'),
           if (r['last'] is Map) kp('Last fill', '${fmtNum(asNum((r['last'] as Map)['qty']))} L\n${showDate('${(r['last'] as Map)['date'] ?? ''}')}'),
-          kp('Actual average', '${r['actual'] ?? '–'}', bad: true),
-          kp('Standard average', '${r['standard'] ?? '–'}'),
-          kp('Extra fuel', 'about ${fmtNum(asNum(r['diff']), maxDecimals: 0)} L', bad: true),
-          kp('More than standard', '${fmtNum(asNum(r['pct']), maxDecimals: 0)}%', bad: true),
-          kp('Bad for', days > 0 ? '$days day${days == 1 ? '' : 's'}' : '–'),
+          kp('Standard average', '${r['standard'] ?? ''}'.ifEmpty('–')),
+          kp('Actual average', '${r['actual'] ?? ''}'.ifEmpty('–'), bad: avgOver(r)),
+          kp('Fuel as per standard', avgLitres(r['need'])),
+          kp('Status', '${avgStatus(r).t}\n${avgStatus(r).s}', bad: avgOver(r)),
+          if (avgOver(r)) kp('Bad for', days > 0 ? '$days day${days == 1 ? '' : 's'}' : '–'),
         ]),
         const SizedBox(height: 8),
         Text('Period: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
@@ -382,10 +405,10 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
         OutlinedButton.icon(key: const Key('avg-days'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgDaysScreen(no: no))), icon: const Icon(Icons.calendar_month_rounded), label: const Text('Day by day – Log Book and fuel')),
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Pill(kAvgStates[st] ?? 'Open', key: const Key('avg-state'), color: col.$1, bg: col.$2),
+          if (avgOver(r) || act.isNotEmpty) Pill(kAvgStates[st] ?? 'Open', key: const Key('avg-state'), color: col.$1, bg: col.$2),
           Text(facts.join(' · '), style: const TextStyle(fontSize: 13.5, height: 1.4)),
         ]),
-        if (r['mailTo'] == 'none')
+        if (avgOver(r) && r['mailTo'] == 'none')
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(r['ownership'] == 'Own' ? 'No address is set for our own machinery (Mail settings).' : 'The owner has no e-mail in Vendor Master.', style: const TextStyle(fontSize: 13.5, color: C.red, fontWeight: FontWeight.w600)),
@@ -398,9 +421,9 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
             btn('checked', 'Checked – what was found', _checked),
             btn('std', 'Standard is wrong', () => _note('std', 'Standard is wrong', 'Why the standard is wrong / what it should be')),
             if (head) btn('assign', 'Give to…', _assign),
-            if (head && !paused) btn('pause', 'Stop the mail for … days', _pause),
+            if (head && !paused && avgOver(r)) btn('pause', 'Stop the mail for … days', _pause),
             if (head && paused) btn('resume', 'Start the mail again', () => _do('resume')),
-            if (head) btn('send', 'Send the mail now', _send),
+            if (head && avgOver(r)) btn('send', 'Send the mail now', _send),
             if (head && (st == 'closed' || st == 'std')) btn('reopen', 'Open again', () => _note('reopen', 'Open again', 'Why', needed: false)),
             if (head && st != 'closed') btn('close', 'Close – set right', () => _note('close', 'Close – set right', 'What was set right')),
           ]),
