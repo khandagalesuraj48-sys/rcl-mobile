@@ -19,6 +19,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'avg_views.dart';
 
 Future<void> openAvgActions(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AvgActionsScreen()));
 
@@ -42,7 +43,7 @@ String avgRun(Map r) => [if ((asNum(r['km']) ?? 0) > 0) '${fmtNum(asNum(r['km'])
 /// a reading (KM and / or Hrs)
 /// (3.182.0, Mechanical update-305 – "sagle machine dakhwayla hawet pratekacha status disawa … extra zal ki normal aahe ki kami zal")
 /// One word for every machinery: Extra (red: Bad, amber: More diesel), Normal (green), Less (blue) – with the litres.
-bool avgOver(Map r) => r['code'] == 'bad' || r['code'] == 'more';
+bool avgOver(Map r) => (r['code'] == 'bad' || r['code'] == 'more') && r['one'] != true && r['est'] != true && r['little'] != true;      // (3.183.0: a mail only on a measured figure of two parts or more)
 ({String t, String s, Color fg, Color bg}) avgStatus(Map r) {
   final d = (asNum(r['diff']) ?? 0).round(), l = '${fmtNum(d.abs())} L', p = '${fmtNum((asNum(r['pct']) ?? 0).abs(), maxDecimals: 0)}%';
   switch ('${r['code'] ?? ''}') {
@@ -81,6 +82,10 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
   String err = '';
   bool loading = true, sending = false;
   String show = 'all';      // (3.182.0) every machinery: All · Bad · More diesel · Normal · Less
+  // (3.183.0, Mechanical update-306) the three views, the days, the Daily filter; the views' own answers
+  String view = 'fill', from = '', to = '', pre = '30', al = 'alert', vErr = '';
+  Map<String, dynamic>? pv, dv;
+  bool get views => d?['views'] == true;
 
   @override
   void initState() {
@@ -92,12 +97,18 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
     final s = SessionScope.read(context);
     setState(() => loading = true);
     try {
-      final r = await s.api.call('avgBoard', const []);
+      final r = await s.api.call('avgBoard', from.isEmpty ? const [] : [
+        {'from': from, 'to': to}
+      ]);
       if (!mounted) return;
       setState(() {
         d = _map(r);
         err = '';
+        pv = null;
+        dv = null;
+        vErr = '';
       });
+      if (views && view != 'fill') await _loadView();
     } catch (e) {
       if (mounted) setState(() => err = errText(e));
     } finally {
@@ -105,8 +116,60 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
     }
   }
 
+  // the view Period / Daily of the same days as the list
+  Future<void> _loadView() async {
+    final s = SessionScope.read(context), v = view, p = _map(d?['period']);
+    try {
+      final r = _map(await s.api.call(v == 'period' ? 'avgPeriodView' : 'avgDaily', [
+        {'from': p['from'], 'to': p['to']}
+      ]));
+      if (!mounted) return;
+      setState(() {
+        if (v == 'period') {
+          pv = r;
+        } else {
+          dv = r;
+        }
+        vErr = '';
+      });
+    } catch (e) {
+      if (mounted) setState(() => vErr = errText(e));
+    }
+  }
+
+  void _preset(String n) {
+    final t = parseKey('${d?['today'] ?? dateKey(DateTime.now())}');
+    setState(() {
+      pre = n;
+      to = dateKey(t.subtract(const Duration(days: 1)));
+      from = dateKey(t.subtract(Duration(days: int.parse(n))));
+    });
+    _load();
+  }
+
+  void _goView(String v) {
+    if (v == view) return;
+    final p = _map(d?['period']), n = p['from'] == null ? 0 : parseKey('${p['to']}').difference(parseKey('${p['from']}')).inDays + 1;
+    setState(() {
+      view = v;
+      show = 'all';
+    });
+    if (v == 'daily' && (n > 31 || from.isEmpty)) return _preset('7');      // (Daily opens on the last 7 days; a month of days at most)
+    if (v != 'fill' && (v == 'period' ? pv : dv) == null) _loadView();
+  }
+
+  void _dates(String a, String b) {
+    setState(() {
+      from = a;
+      to = b;
+      pre = '';
+    });
+    if (a.isNotEmpty && b.isNotEmpty) _load();
+  }
+
   Future<void> _open(Map<String, dynamic> row) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgMachineScreen(board: d!, row: row)));
+    final fr = _list(d?['rows']).where((r) => r['key'] == row['key']).firstOrNull ?? row;      // (the window is of the machinery's Fill to Fill line)
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgMachineScreen(board: d!, row: fr)));
     if (mounted) _load();
   }
 
@@ -144,13 +207,17 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
     final b = d, rows = _list(b?['rows']), acts = _map(b?['acts']), cfg = _map(b?['set']), per = _map(b?['period']);
     String st(Map<String, dynamic> r) => '${_map(acts[r['key']])['st'] ?? 'open'}';
     final bad = [for (final r in rows) if (r['code'] == 'bad') r];
-    int n(String k) => rows.where((r) => _kind(r) == k).length;
+    int nk(List<Map<String, dynamic>> l, String k) => l.where((r) => _kind(r) == k).length;
+    final c0 = _map(b?['counts']);
     final counts = <(String, Color, Color)>[
-      ('${bad.length} Bad', C.red, C.redSoft),
-      ('${bad.where((r) => st(r) == 'checking').length} being checked', C.ink, Colors.white),
-      ('${bad.where((r) => r['mailTo'] == 'none').length} no e-mail', C.amber, C.amberSoft),
-      ('${bad.where((r) => st(r) == 'closed').length} closed', C.ink, Colors.white),
+      ('${views ? c0['bad'] ?? 0 : bad.length} Bad', C.red, C.redSoft),
+      ('${views ? c0['checking'] ?? 0 : bad.where((r) => st(r) == 'checking').length} being checked', C.ink, Colors.white),
+      ('${views ? c0['noemail'] ?? 0 : bad.where((r) => r['mailTo'] == 'none').length} no e-mail', C.amber, C.amberSoft),
+      ('${views ? c0['closed'] ?? 0 : bad.where((r) => st(r) == 'closed').length} closed', C.ink, Colors.white),
     ];
+    final src = views && view == 'period' ? _list(pv?['rows']) : rows, per2 = _map(b?['period']);
+    final dRows = _list(dv?['rows']).where((r) => al == 'all' || (al == 'alert' ? _list(r['alerts']).isNotEmpty : _list(r['alerts']).any((a) => a['k'] == al))).toList();
+    Widget chip(String k, String label, bool on, VoidCallback tap, String key) => ChoiceChip(key: Key(key), label: Text(label), selected: on, onSelected: (_) => tap());
     return Scaffold(
       backgroundColor: C.bg,
       appBar: AppBar(
@@ -164,6 +231,26 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
           if (b == null && loading) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (b != null) ...[
+            if (views) ...[
+              Wrap(spacing: 8, children: [for (final v in kAvgViews.entries) chip(v.key, v.value, view == v.key, () => _goView(v.key), 'avg-view-${v.key}')]),
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 4, children: [
+                for (final n in view == 'daily' ? const ['1', '7', '15'] : view == 'period' ? const ['1', '7', '15', '30'] : const ['7', '15', '30'])
+                  chip(n, n == '1' ? 'Yesterday' : '$n days', from.isEmpty ? n == '30' : pre == n, () => _preset(n), 'avg-pre-$n'),
+              ]),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(child: DateField(key: const Key('avg-from'), label: 'From', value: '${per2['from'] ?? ''}', clear: false, last: parseKey('${b['today'] ?? dateKey(DateTime.now())}'), onChanged: (v) => _dates(v, '${per2['to'] ?? ''}'))),
+                const SizedBox(width: 8),
+                Expanded(child: DateField(key: const Key('avg-to'), label: 'To', value: '${per2['to'] ?? ''}', clear: false, last: parseKey('${b['today'] ?? dateKey(DateTime.now())}'), onChanged: (v) => _dates('${per2['from'] ?? ''}', v))),
+              ]),
+              const SizedBox(height: 8),
+              AvgHowLine(view),
+              const SizedBox(height: 8),
+              const Text('Last 30 days (what the mail looks at):', style: TextStyle(fontSize: 12.5, color: C.muted)),
+              const SizedBox(height: 4),
+            ],
+            if (!views)
             Container(
               key: const Key('avg-period'),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -175,21 +262,39 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
             const SizedBox(height: 8),
             Text(cfg['on'] == true ? 'Daily mail: ON · ${cfg['at'] ?? ''}${cfg['trial'] == true ? ' · trial' : ''}' : 'Daily mail: OFF',
                 key: const Key('avg-mail-state'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: cfg['on'] == true ? C.greenDark : C.muted)),
-            if (b['head'] == true && rows.any(avgOver))
+            if (b['head'] == true && (views ? _map(b['over']).isNotEmpty : rows.any(avgOver)))
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: OutlinedButton.icon(key: const Key('avg-send-all'), onPressed: sending ? null : _sendAll, icon: const Icon(Icons.send_rounded), label: Text(sending ? 'Sending…' : 'Send all now')),
               ),
-            if (rows.isEmpty) const EmptyState('No machinery in these days', 'No machinery took fuel in the last 30 days.', pic: 'shield'),
-            if (rows.isNotEmpty)
+            if (views && view != 'fill' && vErr.isNotEmpty) InfoLine(vErr, bad: true),
+            if (views && view == 'daily') ...[
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Wrap(spacing: 8, runSpacing: 4, children: [
-                  for (final t in [('all', 'All (${rows.length})'), ('bad', 'Bad (${bad.length})'), ('more', 'More diesel (${n('more')})'), ('ok', 'Normal (${n('ok')})'), ('less', 'Less (${n('less')})'), if (n('na') > 0) ('na', 'No status (${n('na')})')])
+                  chip('all', 'All machinery (${_list(dv?['rows']).length})', al == 'all', () => setState(() => al = 'all'), 'avg-al-all'),
+                  chip('alert', 'Only with an alert (${_list(dv?['rows']).where((r) => _list(r['alerts']).isNotEmpty).length})', al == 'alert', () => setState(() => al = 'alert'), 'avg-al-alert'),
+                  for (final k in kAvgAlerts.entries) chip(k.key, '${k.value} (${_map(dv?['counts'])[k.key] ?? 0})', al == k.key, () => setState(() => al = k.key), 'avg-al-${k.key}'),
+                ]),
+              ),
+              if (dv == null && vErr.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+              if (dv != null && dRows.isEmpty) const EmptyState('Nothing to look at', 'No machinery for this selection in these days.', pic: 'shield'),
+              for (final r in dRows) AvgDailyCard(r: r, onTap: () => _open(r)),
+            ],
+            if (!(views && view == 'daily')) ...[
+            if (src.isEmpty && !(views && view == 'period' && pv == null)) const EmptyState('No machinery in these days', 'No machinery took fuel or worked in these days.', pic: 'shield'),
+            if (views && view == 'period' && pv == null && vErr.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+            if (src.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Wrap(spacing: 8, runSpacing: 4, children: [
+                  for (final t in [('all', 'All (${src.length})'), ('bad', 'Bad (${nk(src, 'bad')})'), ('more', 'More diesel (${nk(src, 'more')})'), ('ok', 'Normal (${nk(src, 'ok')})'), ('less', 'Less (${nk(src, 'less')})'), if (views) ('nc', 'Not complete (${nk(src, 'nc')})') else if (nk(src, 'na') > 0) ('na', 'No status (${nk(src, 'na')})')])
                     ChoiceChip(key: Key('avg-tab-${t.$1}'), label: Text(t.$2), selected: show == t.$1, onSelected: (_) => setState(() => show = t.$1)),
                 ]),
               ),
-            for (final r in rows.where((r) => show == 'all' || _kind(r) == show)) _card(r, _map(acts[r['key']])),
+            for (final r in src.where((r) => show == 'all' || _kind(r) == show))
+              if (views && view == 'period') AvgPeriodCard(r: r, status: avgStatus2(r, avgStatus(r)), onTap: () => _open(r)) else _card(r, _map(acts[r['key']])),
+            ],
           ],
         ]),
       ),
@@ -197,10 +302,11 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
   }
 
   // the tab a machinery is under: "check the reading" is with Less; one the report gives no status is 'na'
-  String _kind(Map r) { final c = '${r['code'] ?? ''}'; return c == 'check' ? 'less' : const ['bad', 'more', 'ok', 'less'].contains(c) ? c : 'na'; }
+  String _kind(Map r) { if (r['tab'] != null) return '${r['tab']}'; final c = '${r['code'] ?? ''}'; return c == 'check' ? 'less' : const ['bad', 'more', 'ok', 'less'].contains(c) ? c : 'na'; }
 
   Widget _card(Map<String, dynamic> r, Map<String, dynamic> a) {
-    final st = '${a['st'] ?? 'open'}', col = _stateColor(st), over = avgOver(r), sx = avgStatus(r);
+    final st = '${a['st'] ?? 'open'}', col = _stateColor(st), over = views ? _map(d?['over']).containsKey(r['key']) : avgOver(r), sx = views ? avgStatus2(r, avgStatus(r)) : avgStatus(r);
+    final why = [for (final w in (r['why'] is List ? r['why'] as List : const [])) '$w'], parts = (asNum(r['parts']) ?? 0).round();
     final words = [
       if ('${a['toName'] ?? ''}'.isNotEmpty) '${a['toName']}',
       if ('${a['pause'] ?? ''}'.isNotEmpty) 'mail stopped up to ${showDate('${a['pause']}')}',
@@ -223,9 +329,11 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
                 const SizedBox(height: 6),
                 Text('Standard ${'${r['standard'] ?? ''}'.ifEmpty('–')}  ·  Actual ${'${r['actual'] ?? ''}'.ifEmpty('–')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
-                Text('Fuel as per standard ${avgLitres(r['need'])} · issued ${avgLitres(r['fuel'])}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text('Fuel as per standard ${avgLitres(r['need'])} · ${views ? 'used' : 'issued'} ${avgLitres(r['fuel'])}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
                 Text('Run ${avgRun(r)} · ${r['fills'] ?? 0} fills', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                if (views) Text(parts > 0 ? 'Measured on ${showDate('${r['from'] ?? ''}')} to ${showDate('${r['to'] ?? ''}')} · $parts part${parts == 1 ? '' : 's'}' : 'No part to measure', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                if (!views)
                 Text('Reading ${avgReading(r['oKm'], r['oHr'])} (${showDate('${r['oDate'] ?? ''}')}) → ${avgReading(r['cKm'], r['cHr'])} (${showDate('${r['cDate'] ?? ''}')})', style: const TextStyle(fontSize: 12.5, color: C.muted)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
@@ -233,6 +341,12 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
                   if (over || (a.isNotEmpty && st != 'good')) Pill(kAvgStates[st] ?? 'Open', color: col.$1, bg: col.$2),
                 ]),
                 if (sx.s.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(sx.s, style: TextStyle(fontSize: 12.5, color: sx.fg, fontWeight: FontWeight.w600))),
+                if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('Why: ${why.join(' · ')}', style: const TextStyle(fontSize: 12.5, color: C.red, height: 1.35))),
+                if ((asNum(a['mails']) ?? 0) > 0)
+                  Padding(padding: const EdgeInsets.only(top: 5), child: Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text('${a['mails']} mail${a['mails'] == 1 ? '' : 's'} · last ${showDate('${a['lastMail'] ?? ''}')}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    if ('${a['lastDel'] ?? ''}'.isNotEmpty) avgDelPill(a['lastDel']),
+                  ])),
                 if (words.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text(words.join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600))),
               ]),
             ),
@@ -256,6 +370,29 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
   late Map<String, dynamic> act = _map(_map(widget.board['acts'])[widget.row['key']]);
   bool busy = false;
   String err = '';
+  // (3.183.0) why, the parts, the mails – asked for when the screen opens (avgOne)
+  Map<String, dynamic>? one;
+  String oneErr = '';
+  bool get views => widget.board['views'] == true;
+  bool get sends => views ? _map(widget.board['over']).containsKey(widget.row['key']) : avgOver(widget.row);
+
+  @override
+  void initState() {
+    super.initState();
+    if (views) WidgetsBinding.instance.addPostFrameCallback((_) => _one());
+  }
+
+  Future<void> _one() async {
+    final s = SessionScope.read(context), p = _map(widget.board['period']);
+    try {
+      final r = _map(await s.api.call('avgOne', [
+        {'no': no, 'from': p['from'], 'to': p['to']}
+      ]));
+      if (mounted) setState(() { one = r; oneErr = ''; });
+    } catch (e) {
+      if (mounted) setState(() => oneErr = errText(e));
+    }
+  }
 
   String get no => '${widget.row['no']}';
   bool get head => widget.board['head'] == true;
@@ -392,7 +529,7 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
           kp('Standard average', '${r['standard'] ?? ''}'.ifEmpty('–')),
           kp('Actual average', '${r['actual'] ?? ''}'.ifEmpty('–'), bad: avgOver(r)),
           kp('Fuel as per standard', avgLitres(r['need'])),
-          kp('Status', '${avgStatus(r).t}\n${avgStatus(r).s}', bad: avgOver(r)),
+          kp('Status', '${(views ? avgStatus2(r, avgStatus(r)) : avgStatus(r)).t}\n${(views ? avgStatus2(r, avgStatus(r)) : avgStatus(r)).s}', bad: avgOver(r)),
           if (avgOver(r)) kp('Bad for', days > 0 ? '$days day${days == 1 ? '' : 's'}' : '–'),
         ]),
         const SizedBox(height: 8),
@@ -402,7 +539,7 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
           Expanded(child: Text('Mail goes to: ${'${r['email'] ?? ''}'.isEmpty ? '–' : r['email']}', key: const Key('avg-mailto'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
           if (head && r['ownership'] != 'Own') TextButton(key: const Key('avg-owner-mail'), onPressed: busy ? null : _ownerMail, child: Text('${r['email'] ?? ''}'.isEmpty ? 'Fill' : 'Change')),
         ]),
-        OutlinedButton.icon(key: const Key('avg-days'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgDaysScreen(no: no))), icon: const Icon(Icons.calendar_month_rounded), label: const Text('Day by day – Log Book and fuel')),
+        OutlinedButton.icon(key: const Key('avg-days'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgDaysScreen(no: no, from: views ? '${per['from'] ?? ''}' : '', to: views ? '${per['to'] ?? ''}' : ''))), icon: const Icon(Icons.calendar_month_rounded), label: const Text('Day by day – Log Book and fuel')),
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
           if (avgOver(r) || act.isNotEmpty) Pill(kAvgStates[st] ?? 'Open', key: const Key('avg-state'), color: col.$1, bg: col.$2),
@@ -421,15 +558,17 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
             btn('checked', 'Checked – what was found', _checked),
             btn('std', 'Standard is wrong', () => _note('std', 'Standard is wrong', 'Why the standard is wrong / what it should be')),
             if (head) btn('assign', 'Give to…', _assign),
-            if (head && !paused && avgOver(r)) btn('pause', 'Stop the mail for … days', _pause),
+            if (head && !paused && sends) btn('pause', 'Stop the mail for … days', _pause),
             if (head && paused) btn('resume', 'Start the mail again', () => _do('resume')),
-            if (head && avgOver(r)) btn('send', 'Send the mail now', _send),
+            if (head && sends) btn('send', 'Send the mail now', _send),
             if (head && (st == 'closed' || st == 'std')) btn('reopen', 'Open again', () => _note('reopen', 'Open again', 'Why', needed: false)),
             if (head && st != 'closed') btn('close', 'Close – set right', () => _note('close', 'Close – set right', 'What was set right')),
           ]),
         if (busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator(color: C.green)),
         if (err.isNotEmpty) InfoLine(err, bad: true),
         const SizedBox(height: 18),
+        if (views) AvgOnePanel(one: one, err: oneErr, status: (q) => avgStatus(q)),
+        if (views) const SizedBox(height: 18),
         const Text('History', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.muted)),
         const SizedBox(height: 6),
         if (ev.isEmpty) const Text('Nothing done yet.', style: TextStyle(fontSize: 13.5, color: C.muted)),
@@ -561,8 +700,8 @@ class _AvgMailScreenState extends State<AvgMailScreen> {
 
 /// (3.181.0, Mechanical update-304) One machinery day by day, for the days of the list: the days, every fill, every Log Book entry (avgDays).
 class AvgDaysScreen extends StatefulWidget {
-  const AvgDaysScreen({super.key, required this.no});
-  final String no;
+  const AvgDaysScreen({super.key, required this.no, this.from = '', this.to = ''});
+  final String no, from, to;      // (3.183.0) the days of the list ('' = the server's own 30 days)
   @override
   State<AvgDaysScreen> createState() => _AvgDaysScreenState();
 }
@@ -581,7 +720,7 @@ class _AvgDaysScreenState extends State<AvgDaysScreen> {
     final s = SessionScope.read(context);
     try {
       final r = _map(await s.api.call('avgDays', [
-        {'no': widget.no}
+        {'no': widget.no, if (widget.from.isNotEmpty) 'from': widget.from, if (widget.to.isNotEmpty) 'to': widget.to}
       ]));
       if (mounted) setState(() => d = r);
     } catch (e) {

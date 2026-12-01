@@ -327,4 +327,113 @@ void main() {
     expect(find.byKey(const Key('ve-row-Demo Earthmovers')), findsNothing, reason: 'filled: it leaves the list');
     expect(find.byKey(const Key('ve-row-Demo Cranes')), findsOneWidget);
   });
+  // (3.183.0, Mechanical update-306) his brief: three views with different purposes; why a machinery is Bad; every reminder and whether it arrived
+  testWidgets('the three views: Fill to Fill (one line a machinery, measured on its own fills), Period (how it was calculated, an estimate after the last fill), Daily (work, fuel, alerts – no average); one machinery: why, its parts, the mails and their delivery', (t) async {
+    phone(t);
+    final srv = FakeServer()..superAdmin = true;
+    final b = board();
+    b['views'] = true;
+    b['mailPeriod'] = {'from': '2026-09-14', 'to': '2026-10-13'};
+    b['over'] = {'DMTIP01': 'bad'};
+    b['counts'] = {'bad': 1, 'checking': 0, 'noemail': 0, 'closed': 0, 'mine': 0};
+    (b['acts'] as Map)['DMTIP01']['lastDel'] = 'delivered';
+    b['rows'] = [
+      {'no': 'DM-TIP-01', 'key': 'DMTIP01', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'unit': 'KM', 'standard': '2 km/L', 'actual': '0.98 km/L', 'pct': 104, 'diff': 422, 'need': 406, 'fuel': 828, 'km': 812, 'hr': 0, 'code': 'bad', 'tab': 'bad',
+        'parts': 4, 'from': '2026-09-17', 'to': '2026-10-11', 'fills': 5, 'issued': 903, 'one': false, 'est': false, 'mailTo': 'owner', 'email': 'owner@demo.test', 'why': ['Fuel on 2 days without a Log Book entry – 528 L', 'Reading gap – 96 KM not written'], 'whyN': 3},
+      {'no': 'DM-TIP-03', 'key': 'DMTIP03', 'type': 'Tipper', 'owner': 'Demo Earthmovers', 'ownership': 'Hired', 'unit': 'KM', 'standard': '2 km/L', 'actual': '1.34 km/L', 'pct': 49, 'diff': 59, 'need': 120, 'fuel': 179, 'km': 240, 'hr': 0, 'code': 'bad', 'tab': 'nc',
+        'parts': 1, 'from': '2026-10-02', 'to': '2026-10-10', 'fills': 2, 'issued': 239, 'one': true, 'est': false, 'mailTo': 'none', 'note': 'Only 1 part'},
+      {'no': 'DM-ROL-12', 'key': 'DMROL12', 'type': 'Tandem Roller', 'owner': 'Demo Company', 'ownership': 'Own', 'unit': 'Hrs', 'standard': '8 L/hr', 'actual': '', 'pct': '', 'diff': '', 'need': '', 'fuel': '', 'km': '', 'hr': '', 'code': 'na', 'tab': 'nc',
+        'parts': 0, 'from': '', 'to': '', 'fills': 1, 'issued': 70, 'one': false, 'est': false, 'mailTo': 'own', 'note': 'Only one fill – no part to measure yet'},
+    ];
+    srv.avgBoard = b;
+    srv.avgPeriodRows = {'ok': true, 'period': b['period'], 'rows': [
+      {'no': 'DM-TIP-01', 'key': 'DMTIP01', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'unit': 'KM', 'standard': '2 km/L', 'actual': '0.61 km/L', 'pct': 228.7, 'diff': 148.65, 'need': 65, 'fuel': 213.65, 'km': 130, 'hr': 0, 'code': 'bad', 'tab': 'bad',
+        'measured': 100, 'est': false, 'one': false, 'issued': 0, 'fills': 0, 'how': ['Part 28-09 → 05-10: 378 L for 230 KM; 130 KM of it in these days → 213.65 L (the fill of 05-10 is outside the period – it closes the part)']},
+      {'no': 'DM-GRD-10', 'key': 'DMGRD10', 'type': 'Motor Grader', 'owner': 'Demo Earthmovers', 'ownership': 'Hired', 'unit': 'Hrs', 'standard': '10 L/hr', 'actual': '8.9 L/hr', 'pct': -11, 'diff': -30, 'need': 280, 'fuel': 250, 'km': 0, 'hr': 28, 'code': 'less', 'tab': 'nc',
+        'measured': 43, 'est': true, 'one': false, 'issued': 300, 'fills': 1, 'note': 'Status after the next fill', 'how': ['16 Hrs on 2 days after the fill of 01-10 – there is no next fill yet: taken at its own last 3 parts\' average → about 146 L (estimate)']},
+    ]};
+    srv.avgDailyRows = {'ok': true, 'period': {'from': '2026-10-07', 'to': '2026-10-13'}, 'counts': {'nolog': 1, 'big': 1}, 'rows': [
+      {'no': 'DM-TIP-01', 'key': 'DMTIP01', 'type': 'Tipper', 'owner': 'Demo Transport', 'ownership': 'Hired', 'unit': 'KM', 'standard': '2 km/L', 'km': 60, 'hr': 0, 'fuel': 378, 'need': 30,
+        'days': [
+          {'date': '2026-10-07', 'km': 38, 'hr': 0, 'logs': 1, 'fuel': 0, 'fills': 0, 'need': 19, 'flags': <dynamic>[]},
+          {'date': '2026-10-08', 'km': 0, 'hr': 0, 'logs': 0, 'fuel': 378, 'fills': 1, 'need': '', 'flags': ['nolog', 'big']},
+          {'date': '2026-10-09', 'km': 22, 'hr': 0, 'logs': 1, 'fuel': 0, 'fills': 0, 'need': 11, 'flags': ['gap'], 'gap': '96 KM'},
+        ],
+        'alerts': [{'k': 'nolog', 'lvl': 'bad', 'd': '2026-10-08', 't': 'Fuel, no entry 08-10', 'x': '378 L issued – no Log Book entry of this day'}, {'k': 'big', 'lvl': 'warn', 'd': '2026-10-08', 't': 'Big fill 378 L', 'x': '08-10 – its usual fill is about 75 L'}]},
+      {'no': 'DM-EXC-09', 'key': 'DMEXC09', 'type': 'Excavator', 'owner': 'Demo Company', 'ownership': 'Own', 'unit': 'Hrs', 'standard': '10 L/hr', 'km': 0, 'hr': 17, 'fuel': 170, 'need': 170, 'days': [{'date': '2026-10-07', 'km': 0, 'hr': 9, 'logs': 1, 'fuel': 170, 'fills': 1, 'need': 90, 'flags': <dynamic>[]}], 'alerts': <dynamic>[]},
+    ]};
+    srv.avgOneAnswer = {'ok': true, 'no': 'DM-TIP-01', 'period': b['period'], 'row': (b['rows'] as List)[0],
+      'parts': [
+        {'from': '2026-09-17', 'to': '2026-09-22', 'days': 5, 'fuel': 120, 'km': 212, 'hr': 0, 'need': 106, 'diff': 14, 'pct': 13.2, 'actual': '1.77 km/L', 'code': 'more', 'src': 'fill', 'odd': ''},
+        {'from': '2026-09-28', 'to': '2026-10-05', 'days': 7, 'fuel': 378, 'km': 230, 'hr': 0, 'need': 115, 'diff': 263, 'pct': 228.7, 'actual': '0.61 km/L', 'code': 'bad', 'src': 'log', 'odd': 'A fill has no reading (or it went back)'},
+      ],
+      'why': [{'k': 'nolog', 'lvl': 'bad', 't': 'Fuel on 2 days without a Log Book entry – 528 L', 'd': '28-09 (378 L) · 05-10 (150 L). The work of these days is not written.'}, {'k': 'before', 'lvl': 'info', 't': 'Also over its standard in the 30 days before (1.1 km/L)', 'd': 'Not sudden.'}],
+      'checked': ['the meter moves'],
+      'mails': [
+        {'at': '2026-10-14T02:30:00Z', 'by': '', 't': '', 'to': ['owner@demo.test'], 'kind': 'daily', 'trial': false, 'note': '', 'del': 'delivered', 'why': ''},
+        {'at': '2026-10-13T11:12:00Z', 'by': 'Sujit Mule', 't': '', 'to': ['owner@demo.test'], 'kind': 'now', 'trial': false, 'note': 'Send the mechanic tomorrow', 'del': 'bounced', 'why': 'the address did not take the letter'},
+        {'at': '2026-10-12T02:30:00Z', 'by': '', 't': 'Trial – to our own addresses only: mech@rcl.test', 'to': <dynamic>[], 'kind': '', 'trial': true, 'note': '', 'del': 'old', 'why': ''},
+      ]};
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    openAvgActions(t.element(find.byType(Scaffold).first)).ignore();
+    await net(t);
+    // ---- Fill to Fill: the first view; the numbers above are of the mail's own days
+    expect(srv.avgBoardAsks.last, <String, dynamic>{}, reason: 'nothing chosen: the server\'s own last 30 days');
+    expect(find.byKey(const Key('avg-how-fill')), findsOneWidget);
+    expect(find.text('MEASURED'), findsOneWidget);
+    expect(find.text('1 Bad'), findsOneWidget);
+    expect(find.text('Not complete (2)'), findsOneWidget);
+    expect(find.text('Measured on 17-09-2026 to 11-10-2026 · 4 parts'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-01')), matching: find.text('Extra 422 L')), findsOneWidget);
+    expect(find.text('Fuel as per standard 406 L · used 828 L'), findsOneWidget, reason: 'the fuel USED between the fills – not what was issued');
+    expect(find.textContaining('Why: Fuel on 2 days without a Log Book entry – 528 L · Reading gap – 96 KM not written'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-01')), matching: find.text('Delivered')), findsOneWidget, reason: 'the last mail arrived');
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-TIP-03')), matching: find.text('only 1 part – not counted yet')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-row-DM-ROL-12')), matching: find.text('Not complete')), findsOneWidget);
+    // ---- Period: the same days asked of the server; how it was calculated, measured / estimate
+    await t.tap(find.byKey(const Key('avg-view-period')));
+    await net(t);
+    expect(srv.avgViewAsks.last, {'fn': 'avgPeriodView', 'from': '2026-09-14', 'to': '2026-10-13'});
+    expect(find.byKey(const Key('avg-how-period')), findsOneWidget);
+    expect(find.text('Fuel as per standard 65 L · used 213.65 L'), findsOneWidget);
+    expect(find.textContaining('Part 28-09 → 05-10: 378 L for 230 KM; 130 KM of it in these days → 213.65 L'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-prow-DM-TIP-01')), matching: find.text('measured')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-prow-DM-GRD-10')), matching: find.text('estimate')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-prow-DM-GRD-10')), matching: find.text('Not complete')), findsOneWidget, reason: 'an estimate is never a status');
+    expect(find.textContaining('Fuel issued in these days: 0 L – information only'), findsOneWidget);
+    // ---- Daily: a month of days at most → the last 7 days are asked for; no average anywhere
+    await t.tap(find.byKey(const Key('avg-view-daily')));
+    await net(t);
+    expect(srv.avgBoardAsks.last, {'from': '2026-10-07', 'to': '2026-10-13'}, reason: '30 days are too many for Daily: 7 days');
+    expect(srv.avgViewAsks.last['fn'], 'avgDaily');
+    expect(find.text('MONITORING ONLY'), findsOneWidget);
+    expect(find.byKey(const Key('avg-drow-DM-TIP-01')), findsOneWidget);
+    expect(find.byKey(const Key('avg-drow-DM-EXC-09')), findsNothing, reason: 'it opens on the machinery with an alert');
+    expect(find.descendant(of: find.byKey(const Key('avg-day-DM-TIP-01-2026-10-08')), matching: find.text('no entry')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-day-DM-TIP-01-2026-10-09')), matching: find.text('gap 96 KM')), findsOneWidget);
+    expect(find.text('Fuel, no entry 08-10'), findsOneWidget);
+    expect(find.textContaining('km/L'), findsOneWidget, reason: 'only the standard beside the machinery\'s name – no average of a day');
+    await t.tap(find.byKey(const Key('avg-al-all')));
+    await settle(t, 300);
+    expect(find.byKey(const Key('avg-drow-DM-EXC-09')), findsOneWidget);
+    // ---- one machinery: why, its parts, the mails
+    await t.tap(find.byKey(const Key('avg-view-fill')));
+    await net(t);
+    await t.tap(find.byKey(const Key('avg-row-DM-TIP-01')));
+    await net(t);
+    expect(srv.avgViewAsks.last, {'fn': 'avgOne', 'no': 'DM-TIP-01', 'from': '2026-09-14', 'to': '2026-10-13'});
+    expect(find.text('Why (1)'), findsOneWidget);
+    expect(find.byKey(const Key('avg-why-nolog')), findsOneWidget);
+    expect(find.text('Checked and found in order'), findsOneWidget);
+    expect(find.text('Fill to fill (2)'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-part-2026-09-28')), matching: find.textContaining('run from the Log Book – a fill has no reading')), findsOneWidget);
+    expect(find.text('Reminders (3)'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-mail-0')), matching: find.text('Delivered')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-mail-1')), matching: find.text('Not delivered')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('avg-mail-1')), matching: find.text('Remark: Send the mechanic tomorrow')), findsOneWidget);
+    expect(find.text('An older mail – its delivery was not recorded.'), findsOneWidget);
+    expect(find.byKey(const Key('avg-do-send')), findsOneWidget, reason: 'a mail can go for it: over its standard in the mail\'s own days');
+  });
 }

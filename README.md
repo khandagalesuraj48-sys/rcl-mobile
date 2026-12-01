@@ -49,6 +49,14 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.183.0 – Average Control in three views (01-12-2026 – Mechanical update-306; his brief: "3 different views … Fill-to-Fill: actual measured
+… Period-wise: … clearly explain how consumption/average is calculated … Daily: … without falsely claiming exact tank consumption"; "kiti
+wela yana reminder kel … deliver ala ki nahi … average bad ka aahe"):** the list has Fill to Fill · Period · Daily with the same days
+(7 / 15 / 30 days, Yesterday, two dates); each view says what its figure is (`AvgHowLine`). Period: `AvgPeriodCard` (how it was
+calculated, measured / estimate); Daily: `AvgDailyCard` (a strip of days – work, fuel, alert; no average). One machinery: `AvgOnePanel`
+– why, its parts, the mails and their delivery (`avgOne`). Every calculation is the server's; a site on fuel cards keeps the list of
+3.182.0 (the server sends no `views`).
+
 **3.182.0 – Average Control: every machinery with its status (01-12-2026 – Mechanical update-305; his words: "sagle machine dakhwayla
 hawet pratekacha status disawa … extra zal ki normal aahe ki kami zal … colour code"):** the list is every machinery of the report – All ·
 Bad · More diesel · Normal · Less (· No status); each card: Standard · Actual, fuel as per standard · issued, ONE coloured word Extra /
