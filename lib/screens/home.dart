@@ -6,6 +6,7 @@
  * mark and RCL ERP, search, the bell (approvals, missed calls, entries kept on the phone, a new version), the robot (Ask); his
  * site's photo with "Good Morning, Sujit 👋"; the site and Scan; the green stock card – the change since the start of the day and
  * the stock of each place in one bar; the four tiles; Modules (View All); no Rachana logo at the bottom any more. */
+import 'avg_actions.dart' show offerVendorEmails;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
@@ -346,6 +347,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       final got = <_Act>[];
       final ho = s.cardSite;      // (3.87.0) HO's Home shows no tiles and no Today's Activity – nothing of them is read there
       VehAlerts.i.load(s);      // (3.88.0, Mechanical update-213) the vehicle alerts – the bell, the Dashboard, HO's cars
+      if (mounted) offerVendorEmails(context, s).ignore();      // (3.179.0, Mechanical update-302) the owners without an e-mail – once at a sign-in, for a person who may change Vendor Master
       for (final k in kKinds.where((k) => !ho && s.canSee(k.module))) {
         jobs.add(s.api.call(k.list, [{'from': day, 'to': day, 'all': true}]).then((r) {
           for (final x in ((r as Map)['rows'] as List? ?? []).whereType<Map>()) {

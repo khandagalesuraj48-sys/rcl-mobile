@@ -114,6 +114,12 @@ class FakeServer {
   final carCalls = <Map<String, dynamic>>[];
   // (3.88.0, Mechanical update-213) the vehicle alerts it gives (none unless a test sets them) and how often they were asked
   Map<String, dynamic>? vehAlerts;
+  // (3.179.0, Mechanical update-302) the fuel average's list (null: nothing over its standard), what was done, the mail's settings saved;
+  // the owners without an e-mail and the e-mails written for them
+  Map<String, dynamic>? avgBoard;
+  final avgActs = <Map<String, dynamic>>[], avgMailSets = <Map<String, dynamic>>[], vendorEmailsSaved = <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> vendorGaps = [];
+  int gapCalls = 0;
   int vaCalls = 0;
   // (3.91.0, Mechanical update-216) Vehicle Booking and Vehicle Expenses, as the server keeps them
   final bookings = <Map<String, dynamic>>[];
@@ -3397,6 +3403,59 @@ class FakeServer {
             vexp.add({'id': 'VX-${(vexp.length + 1).toString().padLeft(6, '0')}', 'date': r['date'], 'no': r['no'], 'kind': 'Toll', 'place': r['place'], 'amount': r['amount'], 'paidBy': 'FASTag', 'ref': '', 'txn': r['txn'], 'source': 'Statement', 'remark': ''});
           }
           return _j({'result': {'ok': true, 'added': rs.length, 'skipped': 0}});
+        // (3.179.0, Mechanical update-302) the fuel average's actions and the owners without an e-mail
+        case 'vendorEmailGaps':
+          gapCalls++;
+          return _j({'result': {'list': vendorGaps}});
+        case 'vendorEmailsSave':
+          final l = [for (final x in (a[0] as List).whereType<Map>()) x.cast<String, dynamic>()];
+          for (final x in l) {
+            if (!'${x['email']}'.contains('@')) return _j({'error': 'Vendor e-mail: "${x['email']}" (${x['name']}) does not look like an e-mail address.'}, 400);
+          }
+          vendorEmailsSaved.addAll(l);
+          vendorGaps = [for (final v in vendorGaps) if (!l.any((x) => x['name'] == v['name'])) v];
+          return _j({'result': {'ok': true, 'count': l.length, 'names': [for (final x in l) x['name']], 'list': vendorGaps}});
+        case 'avgBoard':
+          return _j({'result': avgBoard ?? {'ok': true, 'today': '2026-10-14', 'period': {'from': '2026-09-14', 'to': '2026-10-13'}, 'rows': <dynamic>[], 'acts': <String, dynamic>{}, 'head': superAdmin, 'me': 'sujit@rcl.test', 'found': <dynamic>[], 'pauseMax': 30, 'set': {'on': false, 'at': '08:00', 'when': 'bad', 'trial': true}}});
+        case 'avgAct':
+          final x = (a[0] as Map).cast<String, dynamic>(), k = '${x['k']}', key = '${x['no']}'.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+          avgActs.add(x);
+          if (k == 'remark' && '${x['text'] ?? ''}'.trim().length < 3) return _j({'error': 'Fuel average: write the remark (at least 3 letters).'}, 400);
+          final acts = ((avgBoard ?? const {})['acts'] as Map?) ?? {}, it = Map<String, dynamic>.from((acts[key] as Map?) ?? {'st': 'open', 'since': '', 'days': 0, 'to': '', 'toName': '', 'pause': '', 'mails': 0, 'lastMail': '', 'ev': <dynamic>[]});
+          final ev = [...(it['ev'] as List? ?? const [])];
+          String who(String e) => {'mech@rcl.test': 'Site Mechanical', 'ws@rcl.test': 'Workshop'}[e] ?? e;
+          switch (k) {
+            case 'assign':
+              it['to'] = x['to'];
+              it['toName'] = who('${x['to']}');
+              it['st'] = 'checking';
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'assign', 't': it['toName'], 'by': 'Sujit Mule'});
+            case 'checked':
+              it['st'] = 'checking';
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'checked', 't': '${x['found']}${'${x['text'] ?? ''}'.isEmpty ? '' : ' – ${x['text']}'}', 'by': 'Sujit Mule'});
+            case 'pause':
+              it['pause'] = '2026-10-20';
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'pause', 't': '${x['days']} days – ${x['text']}', 'by': 'Sujit Mule'});
+            case 'resume':
+              it['pause'] = '';
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'resume', 't': '', 'by': 'Sujit Mule'});
+            case 'close':
+              it['st'] = 'closed';
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'close', 't': x['text'], 'by': 'Sujit Mule'});
+            case 'send':
+              it['mails'] = ((it['mails'] as num?) ?? 0) + 1;
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'mail', 't': 'Trial – to our own addresses only', 'by': 'Sujit Mule'});
+            default:
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': k, 't': x['text'] ?? '', 'by': 'Sujit Mule'});
+          }
+          it['ev'] = ev;
+          acts[key] = it;
+          return _j({'result': {'ok': true, 'key': key, 'act': it, if (k == 'send') 'sent': 1, if (k == 'send') 'note': '1 letter for 1 machinery (trial – to our own addresses only)'}});
+        case 'avgMailSet':
+          final x = (a[0] as Map).cast<String, dynamic>();
+          if (!RegExp(r'^\d\d:\d\d$').hasMatch('${x['at']}')) return _j({'error': 'Fuel average: the time of the mail is written as HH:MM, e.g. 08:00.'}, 400);
+          avgMailSets.add(x);
+          return _j({'result': {'ok': true, 'set': x, 'mailMissing': ''}});
         case 'getVehAlerts':
           vaCalls++;
           return _j({'result': vehAlerts ?? {'today': '2026-10-14', 'cars': <String, dynamic>{}, 'cards': <dynamic>[], 'n': 0, 'count': {'paper': 0, 'svc': 0, 'avg': 0, 'card': 0}}});
