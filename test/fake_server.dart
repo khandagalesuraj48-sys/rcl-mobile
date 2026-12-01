@@ -122,6 +122,8 @@ class FakeServer {
   int gapCalls = 0, avgNowCalls = 0;
   Map<String, dynamic>? avgDays;      // (3.181.0) one machinery day by day; the owner's e-mails changed from Average Control; the remarks of "Send all now"
   final avgOwnerMails = <Map<String, dynamic>>[], avgNowNotes = <String>[];
+  Map<String, dynamic>? avgPeriodRows, avgDailyRows, avgOneAnswer;      // (3.183.0) the three views
+  final avgViewAsks = <Map<String, dynamic>>[], avgBoardAsks = <Map<String, dynamic>>[];
   int vaCalls = 0;
   // (3.91.0, Mechanical update-216) Vehicle Booking and Vehicle Expenses, as the server keeps them
   final bookings = <Map<String, dynamic>>[];
@@ -3418,7 +3420,18 @@ class FakeServer {
           vendorGaps = [for (final v in vendorGaps) if (!l.any((x) => x['name'] == v['name'])) v];
           return _j({'result': {'ok': true, 'count': l.length, 'names': [for (final x in l) x['name']], 'list': vendorGaps}});
         case 'avgBoard':
+          avgBoardAsks.add(a.isEmpty ? <String, dynamic>{} : (a[0] as Map).cast<String, dynamic>());
           return _j({'result': avgBoard ?? {'ok': true, 'today': '2026-10-14', 'period': {'from': '2026-09-14', 'to': '2026-10-13'}, 'rows': <dynamic>[], 'acts': <String, dynamic>{}, 'head': superAdmin, 'me': 'sujit@rcl.test', 'found': <dynamic>[], 'pauseMax': 30, 'set': {'on': false, 'at': '08:00', 'when': 'bad', 'trial': true}}});
+        // (3.183.0, Mechanical update-306) the three views: what the test set for them – and what was asked
+        case 'avgPeriodView':
+          avgViewAsks.add({'fn': 'avgPeriodView', ...(a.isEmpty ? <String, dynamic>{} : (a[0] as Map).cast<String, dynamic>())});
+          return _j({'result': avgPeriodRows ?? {'ok': true, 'period': (avgBoard ?? const {})['period'], 'rows': <dynamic>[]}});
+        case 'avgDaily':
+          avgViewAsks.add({'fn': 'avgDaily', ...(a.isEmpty ? <String, dynamic>{} : (a[0] as Map).cast<String, dynamic>())});
+          return _j({'result': avgDailyRows ?? {'ok': true, 'period': (avgBoard ?? const {})['period'], 'rows': <dynamic>[], 'counts': <String, dynamic>{}}});
+        case 'avgOne':
+          avgViewAsks.add({'fn': 'avgOne', ...(a.isEmpty ? <String, dynamic>{} : (a[0] as Map).cast<String, dynamic>())});
+          return _j({'result': avgOneAnswer ?? {'ok': true, 'no': (a[0] as Map)['no'], 'period': (avgBoard ?? const {})['period'], 'row': <String, dynamic>{}, 'parts': <dynamic>[], 'why': <dynamic>[], 'checked': <dynamic>[], 'mails': <dynamic>[]}});
         case 'avgAct':
           final x = (a[0] as Map).cast<String, dynamic>(), k = '${x['k']}', key = '${x['no']}'.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
           avgActs.add(x);
