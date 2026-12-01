@@ -8124,6 +8124,7 @@ void main() {
     expect(find.textContaining('sql/supabase_step1zj_vendor_papers.sql'), findsOneWidget);
     expect([find.byKey(const Key('vfd-PAN')).evaluate().length, find.byKey(const Key('vfd-a-PAN')).evaluate().length], [1, 0]);
     await t.enterText(box('vf-name'), 'Before 1zj Traders');
+    await t.enterText(box('vf-email'), 'v@rcl.test');      // (3.179.0) a new vendor needs its e-mail
     await settle(t, 600);      // (the box's "show the caret" scroll done first)
     await tapK(t, 'vf-save');
     await net(t);
@@ -8138,6 +8139,7 @@ void main() {
     await t.tap(find.byKey(const Key('v-new')));
     await net(t);
     await t.enterText(box('vf-name'), 'Test Earthmovers');
+    await t.enterText(box('vf-email'), 'v@rcl.test');
     await t.enterText(box('vf-owner'), 'Ramesh Patil');
     await settle(t, 600);
     await tapK(t, 'vfd-a-PAN');
