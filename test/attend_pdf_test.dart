@@ -6,13 +6,10 @@ import 'package:image/image.dart' as img;
 import 'package:rcl_mobile/core/attend_pdf.dart';
 
 void main() {
-  test('the words the PDF can write; the hours of a day; the month and its period; a long line broken between words', () {
+  test('the words the PDF can write; the month and its period; a long line broken between words', () {
     expect(pdfWords('Site office – VTR · NH 848'), 'Site office - VTR - NH 848');
     expect(pdfWords('सुजित Mule'), 'Mule', reason: 'a letter the PDF has no type for is left out – the page is always made');
     expect(pdfWords(null), '');
-    expect(pdfHours('08:24', '17:35'), '9 h 11 m');
-    expect(pdfHours('22:00', '06:05'), '8 h 05 m', reason: 'a night: OUT on the next day');
-    expect(pdfHours('08:24', ''), '');
     expect(pdfMonth('2026-11'), ('November-2026', '01/11/2026 to 30/11/2026'));
     expect(pdfMonth('2028-02'), ('February-2028', '01/02/2028 to 29/02/2028'));
     expect(pdfFit('A very long remark that cannot fit', 60, 9).endsWith('..'), true);

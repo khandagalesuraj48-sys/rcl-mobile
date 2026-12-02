@@ -8780,7 +8780,7 @@ void main() {
     expect(find.byKey(const Key('att-m-pct')), findsOneWidget);
     expect(find.byKey(const Key('att-i-late')), findsOneWidget);
     expect(find.byKey(const Key('att-i-in')), findsOneWidget);
-    expect(find.byKey(const Key('att-i-hours')), findsOneWidget);
+    expect(find.byKey(const Key('att-i-hours')), findsNothing, reason: '(3.184.0) no hours worked anywhere – his word of 02-12-2026');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_att_month.png'));
     // the same days as a list, with a filter; back to the calendar
@@ -9198,6 +9198,8 @@ void main() {
     expect(srv.hrSent.lastWhere((x) => x['action'] == 'punch')['accuracy_m'], 12, reason: 'the new reading went with the punch, not the 400 m one');
     expect(t.widget<Text>(find.byKey(const Key('hh-big'))).data, 'On duty since 10:30');
     expect(t.widget<Text>(find.byKey(const Key('hh-in'))).data, '10:30');
+    expect(find.byKey(const Key('hh-hours')), findsNothing, reason: '(3.184.0) Check in · Check out only – no "Total working hours"');
+    expect(find.text('Total working hours'), findsNothing);
     expect(find.descendant(of: find.byKey(const Key('hh-slide')), matching: find.text('PUNCH OUT')), findsOneWidget, reason: 'OUT is next');
     expect(t.widget<HomeDial>(find.byType(HomeDial)).tone, 'out', reason: '(3.158.0) on duty – a touch signs him out: the red disc');
     await pics(t);

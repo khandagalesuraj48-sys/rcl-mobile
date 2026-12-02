@@ -2,8 +2,8 @@
  * company name … site … heading madhe month … period … sr no date eka khali ek … khali ek mast design madhe kiti diwas present
  * absent late mark … kontya hi month chi"): one month of one person on one A4 page – the company and the site in the head, the
  * month and its period, every day in a row (Sr · Date · Day · Status · IN · OUT · Hours · Remark) and, under it, the month's
- * count in boxes. Made on the phone from what the HR server said for the month (myMonth) – nothing is counted here except the
- * hours between a day's IN and OUT.
+ * count in boxes. Made on the phone from what the HR server said for the month (myMonth) – nothing is counted here.
+ * (3.184.0, his word of 02-12-2026: "total hours kuth nko dakhau" – the column "Total Hrs" is not on the sheet.)
  * (3.118.0, his own sheet as the pattern – "attendnce pdf as asaw … company name bold warti centre la … employee name … site
  * employee id … tyachi khali ek dark line … company logo pn … saglyat adhi date nantr day nantr work place … late asel tr late
  * as lihun … kiti minute … sign la thodi space … niyam hawe aahet je rules apan set kelet te"): the logo and the company's
@@ -27,18 +27,7 @@ String pdfWords(Object? v) => String.fromCharCodes('${v ?? ''}'.replaceAll('–'
 
 String _dmy(String day) => day.length >= 10 ? '${day.substring(8, 10)}/${day.substring(5, 7)}/${day.substring(0, 4)}' : day;
 
-int? _min(Object? v) {
-  final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch('${v ?? ''}');
-  return m == null ? null : int.parse(m.group(1)!) * 60 + int.parse(m.group(2)!);
-}
 
-/// "8 h 05 m" between a day's IN and OUT (past midnight when OUT is before IN); '' when one of them is not there.
-String pdfHours(Object? a, Object? b) {
-  final x = _min(a), y = _min(b);
-  if (x == null || y == null) return '';
-  final d = y >= x ? y - x : y + 1440 - x;
-  return '${d ~/ 60} h ${(d % 60).toString().padLeft(2, '0')} m';
-}
 
 /// The month's name and its period: ("November-2026", "01/11/2026 to 30/11/2026").
 (String, String) pdfMonth(String month) {
@@ -196,9 +185,10 @@ Future<Uint8List> attendancePdf({required String company, required String site, 
   p.text('Period :', 330, 100, 9.5, ink, bold: true);
   p.text(period, 396, 100, 9.5, ink);
   p.across(l, 108, r, navy, 1.8);
-  // ---- the days, ruled: Date · Day · Work place · In Time · Out Time · Total Hrs · Status · Late
-  const cols = <double>[30, 92, 150, 250, 302, 354, 418, 488, 565];
-  const heads = ['Date', 'Day', 'Work place', 'In Time', 'Out Time', 'Total Hrs', 'Status', 'Late'];
+  // ---- the days, ruled: Date · Day · Work place · In Time · Out Time · Status · Late (3.184.0: no "Total Hrs" – his word of 02-12-2026:
+  //      "total hours kuth nko dakhau")
+  const cols = <double>[30, 92, 150, 290, 348, 406, 488, 565];
+  const heads = ['Date', 'Day', 'Work place', 'In Time', 'Out Time', 'Status', 'Late'];
   double c(int i) => (cols[i] + cols[i + 1]) / 2;
   const top = 116.0, headH = 20.0, rowH = 14.6;
   p.box(l, top, r - l, headH, grey);
@@ -215,9 +205,8 @@ Future<Uint8List> attendancePdf({required String company, required String site, 
     p.text(pdfFit(pdfWords(d['place']), cols[3] - cols[2] - 9, 8.5), cols[2] + 5, base, 8.5, ink);
     p.text('${d['in'] ?? ''}', c(3), base, 8.5, ink, mid: true);
     p.text('${d['out'] ?? ''}', c(4), base, 8.5, ink, mid: true);
-    p.text(pdfHours(d['in'], d['out']), c(5), base, 8.5, ink, mid: true);
-    p.text(pdfFit(_status[code0] ?? code0, cols[7] - cols[6] - 6, 8.5, bold: true), c(6), base, 8.5, hue(code0), bold: true, mid: true);
-    p.text(late > 0 ? 'Late $late min' : d['auto'] == true ? 'No OUT' : '', c(7), base, 8.5, red, bold: true, mid: true);
+    p.text(pdfFit(_status[code0] ?? code0, cols[6] - cols[5] - 6, 8.5, bold: true), c(5), base, 8.5, hue(code0), bold: true, mid: true);
+    p.text(late > 0 ? 'Late $late min' : d['auto'] == true ? 'No OUT' : '', c(6), base, 8.5, red, bold: true, mid: true);
     y += rowH;
     p.across(l, y, r, rule, .4);
   }
