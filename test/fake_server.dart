@@ -2990,7 +2990,7 @@ class FakeServer {
           if (speechErr.isNotEmpty) return _j({'error': speechErr}, 500);
           if (!'${sx['data'] ?? ''}'.startsWith('data:audio/mp4;base64,')) return _j({'error': 'Speak to type: the voice did not arrive as a recording – press the mic and speak again.'}, 500);
           return _j({'result': {'text': speechSays}});
-        case 'vlMe' || 'vlTake' || 'vlOpen' || 'vlClose' || 'vlAiText' || 'vlHandover' || 'vlHandAnswer' || 'vlGps' || 'vlVoice':
+        case 'vlMe' || 'vlTake' || 'vlOpen' || 'vlClose' || 'vlAiText' || 'vlHandover' || 'vlHandAnswer' || 'vlGps' || 'vlVoice' || 'vlLeave':
           if (!slbOn) return _j({'error': 'The Smart Log Book cannot be used yet. This needs one database step first.'}, 500);
           final x = a.isEmpty ? <String, dynamic>{} : (a[0] as Map).cast<String, dynamic>();
           vlCalls.add({'fn': action, 'x': x});
@@ -3003,6 +3003,12 @@ class FakeServer {
           if (action == 'vlOpen') {
             vlOpenRow = {'date': '2026-10-14', 'km': x['km'], 'hr': x['hr'], 'at': '2026-10-14T08:03', 'by': 'sujit@rcl.test', 'how': x['how'], 'check': ''};
             return _j({'result': {'ok': true, 'opening': vlOpenRow, 'check': ''}});
+          }
+          if (action == 'vlLeave') {
+            if (vlOpenRow != null) return _j({'error': 'Smart Log Book: you have written the opening reading of ${vlSess?['no']} – it cannot be left now. Close its shift, hand it over, or ask the supervisor to release it.'}, 500);
+            final no = vlSess?['no'];
+            vlSess = null;
+            return _j({'result': {'ok': true, 'no': no}});
           }
           if (action == 'vlClose') {
             vlSess = null;

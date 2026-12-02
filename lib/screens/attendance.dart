@@ -1230,15 +1230,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     return h == null || mi == null ? null : h * 60 + mi;
   }
 
-  /// the minutes worked on a day: its IN to its OUT (an OUT of the next morning counts on)
-  static int? _worked(Map d) {
-    final a = _hm(d['in']), b = _hm(d['out']);
-    if (a == null || b == null) return null;
-    final x = b - a + (d['next_day'] == true ? 1440 : 0);
-    return x <= 0 ? null : x; // (an OUT before the IN that is not said to be of the next day: not counted)
-  }
 
-  static String _span(int mins) => '${mins ~/ 60} h ${(mins % 60).toString().padLeft(2, '0')} m';
 
   /// (3.156.0, his choice of 21-11-2026 from the pictures: "ok he attendance che design approved ahe") THE MONTH: a navy card –
   /// how much of the month he was there (a gold ring), his days for pay "13.5 days · of 17 working days so far", Present · Half
@@ -1257,8 +1249,8 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     final paid = total['paid'] is num ? total['paid'] as num : null;
     final pct = paid == null || work <= 0 ? null : (paid / work).clamp(0.0, 1.0).toDouble();
     bool late(Map d) => d['late_min'] is num && (d['late_min'] as num) > 0;
-    final lates = days.where(late).length, ins = [for (final d in days) if (_hm(d['in']) != null) _hm(d['in'])!], hrs = [for (final d in days) if (_worked(d) != null) _worked(d)!];
-    final avgIn = ins.isEmpty ? null : (ins.reduce((x, z) => x + z) / ins.length).round(), sum = hrs.isEmpty ? 0 : hrs.reduce((x, z) => x + z);
+    final lates = days.where(late).length, ins = [for (final d in days) if (_hm(d['in']) != null) _hm(d['in'])!];
+    final avgIn = ins.isEmpty ? null : (ins.reduce((x, z) => x + z) / ins.length).round();
     const gold = Color(0xFFDDAD40);
 
     Widget stat(String key, String en, String mr, Object? v, Color c) => Expanded(
@@ -1385,7 +1377,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     final open = sel.isEmpty ? null : byDay[sel];
     // THE DAY OPENED: everything the server says of it
     Widget dayCard(Map open) {
-      final oc = '${open['code'] ?? ''}', oin = '${open['in'] ?? ''}', oout = '${open['out'] ?? ''}', mins = _worked(open), place = '${open['place'] ?? ''}', shift = open['shift'] is String ? '${open['shift']}' : '';
+      final oc = '${open['code'] ?? ''}', oin = '${open['in'] ?? ''}', oout = '${open['out'] ?? ''}', place = '${open['place'] ?? ''}', shift = open['shift'] is String ? '${open['shift']}' : '';
       final d = DateTime.tryParse('${sel}T00:00:00Z'), lk = _look(oc);
       const amber = Color(0xFFE6A417);
       return Container(
@@ -1414,9 +1406,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
             Row(children: [
               three(Icons.login_rounded, _or(open['in']), 'Check in', 'Check in'),
               const SizedBox(width: 8),
-              three(Icons.logout_rounded, _or(open['out']), 'Check out', 'Check out'),
-              const SizedBox(width: 8),
-              three(Icons.schedule_rounded, mins == null ? '–' : _span(mins), 'Total hours', 'एकूण तास'),
+              three(Icons.logout_rounded, _or(open['out']), 'Check out', 'Check out'),      // (3.184.0: no total hours – his word of 02-12-2026)
             ]),
             if (place.isNotEmpty) ...[
               const SizedBox(height: 10),
@@ -1475,7 +1465,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           ),
         );
     Widget row(Map d, bool last) {
-      final day = '${d['day']}', code = '${d['code'] ?? ''}', lk = _look(code), mins = _worked(d), has = '${d['in'] ?? ''}'.isNotEmpty || '${d['out'] ?? ''}'.isNotEmpty;
+      final day = '${d['day']}', code = '${d['code'] ?? ''}', lk = _look(code), has = '${d['in'] ?? ''}'.isNotEmpty || '${d['out'] ?? ''}'.isNotEmpty;
       return GestureDetector(
         key: Key('att-r-$day'),
         behavior: HitTestBehavior.opaque,
@@ -1489,7 +1479,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 m.Text(has ? '${_or(d['in'])} – ${_or(d['out'])}' : tr(_names[code] ?? code), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-                m.Text([if (mins != null) _span(mins), if (late(d)) _t('late ${d['late_min']} min', 'उशीर ${d['late_min']} मि'), if ('${d['place'] ?? ''}'.isNotEmpty) '${d['place']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+                m.Text([if (late(d)) _t('late ${d['late_min']} min', 'उशीर ${d['late_min']} मि'), if ('${d['place'] ?? ''}'.isNotEmpty) '${d['place']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
               ]),
             ),
             if (code.isNotEmpty) chip(tr(_names[code] ?? code), lk.$1, lk.$2),
@@ -1580,8 +1570,6 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
               tile('late', Icons.timer_outlined, '$lates', 'Late days', 'उशिराचे दिवस'),
               const SizedBox(width: 10),
               tile('in', Icons.login_rounded, avgIn == null ? '–' : '${(avgIn ~/ 60).toString().padLeft(2, '0')}:${(avgIn % 60).toString().padLeft(2, '0')}', 'Average in', 'सरासरी IN'),
-              const SizedBox(width: 10),
-              tile('hours', Icons.schedule_rounded, '${sum ~/ 60} h', 'Worked', 'काम केले'),
             ]),
           ],
           Container(

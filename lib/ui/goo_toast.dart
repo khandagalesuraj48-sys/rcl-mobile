@@ -13,6 +13,9 @@ import 't.dart';
 
 OverlayEntry? _gooEntry;
 
+/// (3.184.0) true while a message is on the screen – what hangs at the top of a page (the "Server" chip) steps aside for it.
+final ValueNotifier<bool> gooOn = ValueNotifier<bool>(false);
+
 /// Shows [text] as a gooey drop at the top for [stay] (then it goes, in about half a second). [action] – a word to press
 /// ("Help") that calls [onAction] and takes the message away.
 void gooToast(BuildContext context, String text,
@@ -46,12 +49,16 @@ void gooToast(BuildContext context, String text,
       actionColor: actionColor,
       onAction: onAction,
       onDone: () {
-        if (identical(_gooEntry, e)) _gooEntry = null;
+        if (identical(_gooEntry, e)) {
+          _gooEntry = null;
+          gooOn.value = false;
+        }
         if (e.mounted) e.remove();
       },
     ),
   );
   _gooEntry = e;
+  gooOn.value = true;
   ov.insert(e);
 }
 
@@ -59,6 +66,7 @@ void gooToast(BuildContext context, String text,
 void gooClear() {
   final e = _gooEntry;
   _gooEntry = null;
+  gooOn.value = false;
   if (e != null && e.mounted) e.remove();
 }
 
@@ -113,7 +121,12 @@ class _GooState extends State<_Goo> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context), top = mq.padding.top + 10, still = mq.disableAnimations;
-    final label = Semantics(
+    // (3.184.0, his picture of 02-12-2026: a long red message drawn in a typewriter face with yellow lines under every word, the
+    // "Server" chip over it) the message is drawn over the pages, outside their Material – its own see-through Material gives the
+    // words the app's type; a long message is cut at 6 lines ("Help" says the rest)
+    final label = Material(
+      type: MaterialType.transparency,
+      child: Semantics(
       liveRegion: true,
       container: true,
       child: ConstrainedBox(
@@ -123,7 +136,7 @@ class _GooState extends State<_Goo> with SingleTickerProviderStateMixin {
           padding: const EdgeInsets.fromLTRB(20, 11, 20, 11),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             // the words let a tap through to the screen under them (only the action is pressed)
-            Flexible(child: IgnorePointer(child: Text(widget.text, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, height: 1.3)))),
+            Flexible(child: IgnorePointer(child: Text(widget.text, maxLines: 6, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, height: 1.3, decoration: TextDecoration.none)))),
             if (widget.action != null) ...[
               const SizedBox(width: 12),
               GestureDetector(
@@ -140,6 +153,7 @@ class _GooState extends State<_Goo> with SingleTickerProviderStateMixin {
             ],
           ]),
         ),
+      ),
       ),
     );
     return Positioned.fill(

@@ -371,6 +371,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
   bool loading = true, _started = false;
   _Reading? open;
   bool opening = false;
+  bool leaving = false;
   String openErr = '';
 
   @override
@@ -539,6 +540,28 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
     if (ok == true && mounted) await _load();
   }
 
+  /// (3.184.0, asked: "chukun dusri zali tr user change kashi karnar … change krayche adhi ek confirmation asaw") the vehicle taken by
+  /// mistake is left – asked first; only while its opening is not written (the server's rule too). Then he takes the right one.
+  Future<void> _leave() async {
+    final ss = _sess, s = SessionScope.read(context);
+    if (ss == null || leaving) return;
+    final no = '${ss['no']}';
+    if (!await ask(context, bi('Leave $no?', '$no सोडायची?'), bi('$no will not be with you any more. Nothing was written with it. Then take the right vehicle.', '$no तुमच्याकडे राहणार नाही. तिच्यात काहीही लिहिलेले नाही. मग बरोबर गाडी घ्या.'), yes: bi('Yes, leave it', 'हो, सोडा'), danger: true)) return;
+    if (!mounted) return;
+    setState(() => leaving = true);
+    try {
+      await s.api.call('vlLeave', [{'session': '${ss['id']}'}]);
+      if (!mounted) return;
+      toast(context, bi('$no is left – take the right vehicle.', '$no सोडली – आता बरोबर गाडी घ्या.'));
+      open = null;
+      await _load();
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    } finally {
+      if (mounted) setState(() => leaving = false);
+    }
+  }
+
   Future<void> _answer(String id, bool yes, String no, {bool back = false}) async {
     final s = SessionScope.read(context);
     if (!yes && !await ask(context, back ? 'Take $no back?' : 'Refuse $no?', back ? bi('The handover is cancelled – the vehicle stays with you.', 'Handover रद्द – गाडी तुमच्याकडेच.') : bi('The vehicle stays with the driver who gave it.', 'गाडी देणाऱ्याकडेच राहील.'), yes: back ? 'Take back' : 'Refuse')) return;
@@ -690,6 +713,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
       ],
       const SizedBox(height: 10),
       Center(child: TextButton(key: const Key('slb-hand0'), onPressed: _hand, child: _iconText(Icons.swap_horiz_rounded, bi('Hand over to another driver', 'दुसऱ्याला द्या'), size: 14))),
+      Center(child: TextButton(key: const Key('slb-leave'), onPressed: leaving ? null : _leave, style: TextButton.styleFrom(foregroundColor: C.red), child: _iconText(Icons.undo_rounded, bi('Wrong vehicle? Leave it', 'चुकीची गाडी? सोडा'), size: 14))),
     ];
   }
 

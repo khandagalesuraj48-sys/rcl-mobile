@@ -8780,7 +8780,7 @@ void main() {
     expect(find.byKey(const Key('att-m-pct')), findsOneWidget);
     expect(find.byKey(const Key('att-i-late')), findsOneWidget);
     expect(find.byKey(const Key('att-i-in')), findsOneWidget);
-    expect(find.byKey(const Key('att-i-hours')), findsOneWidget);
+    expect(find.byKey(const Key('att-i-hours')), findsNothing, reason: '(3.184.0) no hours worked anywhere – his word of 02-12-2026');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_att_month.png'));
     // the same days as a list, with a filter; back to the calendar
@@ -9198,6 +9198,8 @@ void main() {
     expect(srv.hrSent.lastWhere((x) => x['action'] == 'punch')['accuracy_m'], 12, reason: 'the new reading went with the punch, not the 400 m one');
     expect(t.widget<Text>(find.byKey(const Key('hh-big'))).data, 'On duty since 10:30');
     expect(t.widget<Text>(find.byKey(const Key('hh-in'))).data, '10:30');
+    expect(find.byKey(const Key('hh-hours')), findsNothing, reason: '(3.184.0) Check in · Check out only – no "Total working hours"');
+    expect(find.text('Total working hours'), findsNothing);
     expect(find.descendant(of: find.byKey(const Key('hh-slide')), matching: find.text('PUNCH OUT')), findsOneWidget, reason: 'OUT is next');
     expect(t.widget<HomeDial>(find.byType(HomeDial)).tone, 'out', reason: '(3.158.0) on duty – a touch signs him out: the red disc');
     await pics(t);
@@ -11071,6 +11073,39 @@ void main() {
     await net(t);
   }
 
+
+  testWidgets('Smart Log Book: a vehicle taken by mistake is left – asked first, then the right one is taken (3.184.0)', (t) async {
+    final srv = await slbStart(t);
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await slbOpen(t);
+    await tapK(t, 'slb-pick');
+    await settle(t, 800);
+    await t.tap(find.text('MH-25-AJ-2169').last);
+    await settle(t, 800);
+    await tapK(t, 'take-go');
+    await net(t);
+    expect(find.byKey(const Key('slb-steps')), findsOneWidget, reason: 'taken: its opening is asked');
+    expect(find.byKey(const Key('slb-leave')), findsOneWidget, reason: 'while nothing is written he can leave it');
+    await tapK(t, 'slb-leave');
+    await settle(t, 600);
+    expect(find.textContaining('Leave MH-25-AJ-2169?'), findsOneWidget, reason: 'asked before anything changes');
+    await t.tap(find.text('Cancel').last);
+    await net(t);
+    expect(srv.vlCalls.where((c) => c['fn'] == 'vlLeave'), isEmpty, reason: 'Cancel: nothing is sent');
+    expect(find.byKey(const Key('slb-steps')), findsOneWidget);
+    await tapK(t, 'slb-leave');
+    await settle(t, 600);
+    await t.tap(find.textContaining('Yes, leave it').last);
+    await net(t);
+    expect((srv.vlCalls.lastWhere((c) => c['fn'] == 'vlLeave')['x'] as Map)['session'], 'VS-1');
+    expect(find.byKey(const Key('slb-steps')), findsNothing);
+    expect(find.byKey(const Key('slb-pick')), findsOneWidget, reason: 'free again: he takes the right vehicle');
+    await slbTake(t, 15240);
+    expect(find.byKey(const Key('slb-duty')), findsOneWidget);
+    expect(find.byKey(const Key('slb-leave')), findsNothing, reason: 'the opening is written: close or hand over only');
+  });
   testWidgets('(3.132.0 – Mechanical update-263) the Smart Log Book: Home swipes from the Diesel card to "My vehicle"; a vehicle picked and taken, its ONE opening (photo + reading), on duty with the GPS, the closing (photo, the work said aloud → written by Lion) = the usual Log Book entry, then the closing; a handover (the reading, a free driver); a vehicle handed to him accepted', (t) async {
     phone(t);
     // a screen's error (a row too wide …) is written down with the widget that made it – its place in the code – for the reason below

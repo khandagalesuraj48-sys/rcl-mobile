@@ -13,6 +13,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/net.dart';
+import 'goo_toast.dart' show gooOn;
 import 'scope.dart';
 import 'theme.dart';
 
@@ -426,14 +427,21 @@ class _NetHangState extends State<_NetHang> {
   void initState() {
     super.initState();
     _NetPins.i.addListener(_look);
+    gooOn.addListener(_goo);
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
   }
 
   @override
   void dispose() {
     _NetPins.i.removeListener(_look);
+    gooOn.removeListener(_goo);
     _t?.cancel();
     super.dispose();
+  }
+
+  // (3.184.0) a message at the top of the screen: the chip steps aside while it is there (it stood over the message's words)
+  void _goo() {
+    if (mounted) setState(() {});
   }
 
   void _look() {
@@ -453,7 +461,7 @@ class _NetHangState extends State<_NetHang> {
   @override
   Widget build(BuildContext context) {
     final w = _at;
-    if (w == null) return const SizedBox.shrink();
+    if (w == null || gooOn.value) return const SizedBox.shrink();
     final full = MediaQuery.sizeOf(context).width;
     // (over the pages, outside their Material: its own see-through Material gives the words their style)
     return Positioned(right: full - w.right + 16, top: w.bottom - 13, child: const Material(type: MaterialType.transparency, child: NetChip(dark: false, pad: false)));

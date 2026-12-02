@@ -133,13 +133,6 @@ int? _hm(Object? v) {
   return h < 24 && n < 60 ? h * 60 + n : null;
 }
 
-/// "8 h 05 m" from [a] to [b] (HH:mm; past midnight when b is before a); '' when it cannot be said.
-String _span(String a, String b) {
-  final x = _hm(a), y = _hm(b);
-  if (x == null || y == null) return '';
-  final d = y >= x ? y - x : y + 1440 - x;
-  return '${d ~/ 60} h ${(d % 60).toString().padLeft(2, '0')} m';
-}
 
 class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// (3.171.0 patch 4 – SNI picture 5) Home shown from what the phone read last: 'saved' / 'live' / 'stale' / ''.
@@ -623,7 +616,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   }
 
   // ---- THE DIAL: his shift as a ring with the hours on it, the disc that marks (the server's live clock, SIGN IN / SIGN OUT);
-  //      Check in · Check out · Total working hours
+  //      Check in · Check out
   Widget _hero(Session s) {
     final punches = _punches, next = _next;
     // ('done' – the site's rule "once a day": nothing more today – reads as the day done)
@@ -645,7 +638,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       return ((x - a) / (b - a)).clamp(0.0, 1.0).toDouble();
     }
 
-    final since = sky == Sky.day ? sinceText(lastIn, DateTime.fromMillisecondsSinceEpoch(nowMs)) : '';
     final closed = '${day?['closed'] ?? ''}'.isNotEmpty;
     final (String state, String big, String under) = switch (sky) {
       Sky.day => (_t('On duty since $lastIn', '$lastIn पासून कामावर'), 'PUNCH OUT', _t('Tap to mark', 'दाबा')), // (3.159.0, asked 21-11-2026: "sign in and sign out diste – tyache jagi punch in and punch out as banaw")
@@ -655,7 +647,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       Sky.grey => (_t('Cannot be marked', 'लावता येत नाही'), '–', _t('Open Attendance', 'Attendance उघडा')),
       _ => (_t('Not marked yet', 'अजून लावलेली नाही'), 'PUNCH IN', _t('Tap to mark', 'दाबा')),
     };
-    final hours = sky == Sky.day ? since : _span(tin, tout);
     // the day done or stopped: the Attendance page says it all; else the marking page
     final VoidCallback go = sky == Sky.dusk || sky == Sky.grey ? () => _go(1) : _mark;
     Widget stat(String key, String v, String en, String mr, {int flex = 10}) => Expanded(
@@ -695,7 +686,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         ),
         if (a != null && b0 != null) m.Text('${shift['name'] ?? ''}', key: const Key('hh-shift'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: sk.faint)),
         const SizedBox(height: 8),
-        Row(children: [stat('hh-in', tin, 'Check in', 'Check in'), const SizedBox(width: 8), stat('hh-out', tout, 'Check out', 'Check out'), const SizedBox(width: 8), stat('hh-hours', hours, 'Total working hours', 'एकूण कामाचे तास', flex: 13)]),
+        // (3.184.0, his words of 02-12-2026 with the picture of this card: "app madhe total hours remove kr, total hours kuth nko dakhau") Check in · Check out – no hours worked
+        Row(children: [stat('hh-in', tin, 'Check in', 'Check in'), const SizedBox(width: 8), stat('hh-out', tout, 'Check out', 'Check out')]),
       ]),
     );
   }

@@ -49,6 +49,13 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.184.0 – no total hours; a long message readable (02-12-2026 – his words with two pictures: "app madhe total hours remove kr, total
+hours kuth nko dakhau"; "smart log book mic madhe voice bolun submit kel ki te hot nahi fix kr"):** HR shows no hours worked anywhere –
+Home's card is Check in · Check out; Attendance: a day's box, the day list's line and the month's tile "Worked" are without it; the
+attendance PDF has no column "Total Hrs" (`pdfHours` is gone). The message at the top (`ui/goo_toast.dart`) has a Material of its own
+(a long one was drawn in a typewriter face with yellow lines), six lines at most, and the hanging "Server" chip steps aside while it
+shows (`gooOn`). The mic's refusal itself is a setting of Google Cloud – Mechanical update-308 makes the message say which one.
+
 **3.183.0 – Average Control in three views (01-12-2026 – Mechanical update-306; his brief: "3 different views … Fill-to-Fill: actual measured
 … Period-wise: … clearly explain how consumption/average is calculated … Daily: … without falsely claiming exact tank consumption"; "kiti
 wela yana reminder kel … deliver ala ki nahi … average bad ka aahe"):** the list has Fill to Fill · Period · Daily with the same days

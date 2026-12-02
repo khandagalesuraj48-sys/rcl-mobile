@@ -54,6 +54,30 @@ void main() {
     expect(find.text('KM reading is lower than the last one.'), findsNothing, reason: 'gooClear takes it away at once');
   });
 
+  // (3.184.0, his picture of 02-12-2026: a long red message in a typewriter face with yellow lines under the words, the "Server" chip over it)
+  testWidgets('a long message: the app\'s own type (a Material of its own, no line under the words), six lines at most; gooOn says a message is on the screen', (t) async {
+    const long = 'It could not be written – speak again, or type it.\nSpeak to type: "Cloud Speech-to-Text API" is not turned on in the Google Cloud project "demo-project" – the Admin turns it on there (APIs & Services → Enable APIs and services → Cloud Speech-to-Text API → Enable). It works a few minutes later. Until then: type it.';
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(host(say: (c) => gooToast(c, long, color: const Color(0xFFC62828), stay: const Duration(seconds: 6), action: 'Help', onAction: () {}), underTap: () {}));
+    expect(gooOn.value, false);
+    await t.tap(find.byKey(const Key('say')));
+    await t.pump();
+    expect(gooOn.value, true, reason: 'what hangs at the top of a page steps aside for it');
+    final words = find.text(long);
+    expect(words, findsOneWidget);
+    expect(find.ancestor(of: words, matching: find.byWidgetPredicate((w) => w is Material && w.type == MaterialType.transparency)), findsWidgets, reason: 'over the pages, outside their Material: its own gives the words the app\'s type');
+    final rich = t.widget<RichText>(find.descendant(of: words, matching: find.byType(RichText)).first);
+    expect(rich.text.style?.decoration, TextDecoration.none, reason: 'no line under the words');
+    expect(rich.maxLines, 6);
+    await settle(t, 1200);
+    expect(t.getSize(words).width <= 360 - 40, true, reason: 'inside the screen');
+    gooClear();
+    await t.pump();
+    expect(gooOn.value, false);
+  });
+
   testWidgets('one at a time; it goes by itself; "reduce motion": no drop, only the message', (t) async {
     var n = 0;
     await t.pumpWidget(host(say: (c) => gooToast(c, 'Saved ${++n}', stay: const Duration(seconds: 3)), underTap: () {}));
