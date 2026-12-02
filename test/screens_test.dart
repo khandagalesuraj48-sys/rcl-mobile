@@ -11073,6 +11073,39 @@ void main() {
     await net(t);
   }
 
+
+  testWidgets('Smart Log Book: a vehicle taken by mistake is left – asked first, then the right one is taken (3.184.0)', (t) async {
+    final srv = await slbStart(t);
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await slbOpen(t);
+    await tapK(t, 'slb-pick');
+    await settle(t, 800);
+    await t.tap(find.text('MH-25-AJ-2169').last);
+    await settle(t, 800);
+    await tapK(t, 'take-go');
+    await net(t);
+    expect(find.byKey(const Key('slb-steps')), findsOneWidget, reason: 'taken: its opening is asked');
+    expect(find.byKey(const Key('slb-leave')), findsOneWidget, reason: 'while nothing is written he can leave it');
+    await tapK(t, 'slb-leave');
+    await settle(t, 600);
+    expect(find.textContaining('Leave MH-25-AJ-2169?'), findsOneWidget, reason: 'asked before anything changes');
+    await t.tap(find.text('Cancel').last);
+    await net(t);
+    expect(srv.vlCalls.where((c) => c['fn'] == 'vlLeave'), isEmpty, reason: 'Cancel: nothing is sent');
+    expect(find.byKey(const Key('slb-steps')), findsOneWidget);
+    await tapK(t, 'slb-leave');
+    await settle(t, 600);
+    await t.tap(find.textContaining('Yes, leave it').last);
+    await net(t);
+    expect((srv.vlCalls.lastWhere((c) => c['fn'] == 'vlLeave')['x'] as Map)['session'], 'VS-1');
+    expect(find.byKey(const Key('slb-steps')), findsNothing);
+    expect(find.byKey(const Key('slb-pick')), findsOneWidget, reason: 'free again: he takes the right vehicle');
+    await slbTake(t, 15240);
+    expect(find.byKey(const Key('slb-duty')), findsOneWidget);
+    expect(find.byKey(const Key('slb-leave')), findsNothing, reason: 'the opening is written: close or hand over only');
+  });
   testWidgets('(3.132.0 – Mechanical update-263) the Smart Log Book: Home swipes from the Diesel card to "My vehicle"; a vehicle picked and taken, its ONE opening (photo + reading), on duty with the GPS, the closing (photo, the work said aloud → written by Lion) = the usual Log Book entry, then the closing; a handover (the reading, a free driver); a vehicle handed to him accepted', (t) async {
     phone(t);
     // a screen's error (a row too wide …) is written down with the widget that made it – its place in the code – for the reason below
