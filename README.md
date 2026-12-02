@@ -49,6 +49,11 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.185.0 – a day absent by order of the management (02-12-2026, HR's step 23 – his words: "forcely absent lagli tr tya day ch tyala n
+salary milel n tya same day sathi leave pn use krta yenar nahi"; "employee la reason pn disaw"):** HR → Attendance → a day the HO HR marked
+absent by order shows who ordered it and why, that it is not paid and that leave cannot be used for it; "Regularize" is not offered for
+that day (the server refuses it anyway). Nothing else changed. Not run here (no Flutter on this computer) – the build checks it.
+
 **3.184.0 – no total hours; a long message readable (02-12-2026 – his words with two pictures: "app madhe total hours remove kr, total
 hours kuth nko dakhau"; "smart log book mic madhe voice bolun submit kel ki te hot nahi fix kr"):** HR shows no hours worked anywhere –
 Home's card is Check in · Check out; Attendance: a day's box, the day list's line and the month's tile "Worked" are without it; the

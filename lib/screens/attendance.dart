@@ -1437,7 +1437,21 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           // (3.110.0) why the day counts so: closed by itself (OUT forgotten), or a half day by the late rule
           if (open['auto'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('OUT was not marked – the day was closed by itself: absent.', 'OUT लावले नाही – दिवस आपोआप बंद झाला: गैरहजर.'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
           if (open['late_half'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('Late – counted as a half day (the late rule of your site).', 'उशीर – अर्धा दिवस धरला (तुमच्या site चा उशिराचा नियम).'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-          if (_canAsk(sel)) ...[
+          // (3.185.0, HR's step 23 – his words of 02-12-2026: "forcely absent lagli tr … leave pn use krta yenar nahi"; "employee la reason pn
+          // disaw") ABSENT BY ORDER of the management: who ordered it and why; this day is not set right by a request
+          if (open['order'] is Map)
+            Container(
+              key: const Key('att-day-order'),
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: const Color(0xFFD2001A).withValues(alpha: sk.dark ? .18 : .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFD2001A).withValues(alpha: .35))),
+              child: Text(
+                _t('Absent – by order of the management (${(open['order'] as Map)['by'] ?? ''}). Reason: ${(open['order'] as Map)['reason'] ?? ''}. This day is not paid, and leave cannot be used for it.',
+                    'गैरहजर – व्यवस्थापनाच्या आदेशाने (${(open['order'] as Map)['by'] ?? ''}). कारण: ${(open['order'] as Map)['reason'] ?? ''}. या दिवसाचा पगार नाही आणि या दिवसासाठी रजा वापरता येत नाही.'),
+                style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.dark ? const Color(0xFFFF9AA5) : const Color(0xFFA80015)),
+              ),
+            ),
+          if (_canAsk(sel) && open['order'] is! Map) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
               key: const Key('att-ask'),
