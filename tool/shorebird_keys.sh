@@ -14,13 +14,20 @@ put() { curl -sS -o "$D/put.json" -w "%{http_code}" -X POST "$SB_URL/storage/v1/
 has_pub() { [ -s "$D/patch-public.pem" ] && grep -q "BEGIN PUBLIC KEY" "$D/patch-public.pem"; }
 has_priv() { [ -s "$D/patch-private.pem" ] && grep -q "PRIVATE KEY" "$D/patch-private.pem"; }
 
-if [ "$(get shorebird-patch-public.pem "$D/patch-public.pem")" = "200" ] && has_pub; then
+# (04-12-2026, security audit M-09) a key is made ONLY when the bucket says "not there" for both halves – never because a download
+# failed (a network fault, a wrong secret): then the run stops and nothing is made.
+gone() { [ "$1" = "404" ] || { [ "$1" = "400" ] && grep -qiE 'not.?found|"404"' "$2"; }; }
+PUBC=$(get shorebird-patch-public.pem "$D/patch-public.pem"); PRIC=""
+if [ "$PUBC" = "200" ] && has_pub; then
   echo "the patch-signing key is there"
-elif [ "$(get shorebird-patch-private.pem "$D/patch-private.pem")" = "200" ] && has_priv; then
+elif PRIC=$(get shorebird-patch-private.pem "$D/patch-private.pem"); [ "$PRIC" = "200" ] && has_priv; then
   # the private one is kept but its public one is not (a run stopped in between): made again from it, never a new pair
   openssl pkey -in "$D/patch-private.pem" -pubout -out "$D/patch-public.pem"
   [ "$(put shorebird-patch-public.pem "$D/patch-public.pem")" = "200" ] || { echo "::error::Could not keep shorebird-patch-public.pem: $(head -c 200 "$D/put.json")"; exit 1; }
   echo "::notice::The public patch-signing key was made again from the private one."
+elif ! gone "$PUBC" "$D/patch-public.pem" || ! gone "$PRIC" "$D/patch-private.pem"; then
+  rm -f "$D/patch-public.pem" "$D/patch-private.pem"
+  echo "::error::The patch-signing key could not be fetched from the private bucket app-keys (public: $PUBC, private: $PRIC). NO new key is made. Check PORTAL_SUPABASE_URL / PORTAL_SUPABASE_KEY of the Environment release and the bucket, then run again."; exit 1
 else
   if [ -n "$WANT_PRIVATE" ]; then echo "::error::There is no patch-signing key yet – it is made by the first Shorebird release (release.yml / beta.yml)."; exit 1; fi
   rm -f "$D/patch-public.pem" "$D/patch-private.pem"

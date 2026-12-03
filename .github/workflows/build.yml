@@ -18,13 +18,15 @@
 #     / beta before any release. Job "plan" decides and says why.
 # release.yml, beta.yml, play.yml and patch.yml are not changed by this.
 name: build
+# (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
   push:
     branches-ignore: ['screens/**', 'screens-win/**']
   pull_request:
   workflow_dispatch:
+# (04-12-2026, security audit M-10) read only by default – only the two jobs that push the pictures of the screens may write
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -37,7 +39,7 @@ jobs:
     outputs:
       heavy: ${{ steps.what.outputs.heavy }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: What this run builds
         id: what
         run: |
@@ -53,6 +55,8 @@ jobs:
           echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
           if [ "$heavy" = "1" ]; then echo "::notice::Android files and iPhone build: YES – $why"; else echo "::notice::Android files and iPhone build: left out – $why (analyze, every test and every screen run; the app files are built on main / beta)"; fi
   build:
+    permissions:
+      contents: write
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -63,12 +67,12 @@ jobs:
       FALCON_SUPABASE_KEY: ${{ vars.FALCON_SUPABASE_KEY || secrets.FALCON_SUPABASE_KEY }}
       FALCON_SERVER: ${{ vars.FALCON_SERVER || secrets.FALCON_SERVER }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -203,7 +207,7 @@ jobs:
           exit $st
       # (18-11-2026) the check's own file is kept 3 days (GitHub's storage for these files was full: 90 days × every run); a full
       # storage does not make the check red – the app was built, analysed and tested above
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: needs.plan.outputs.heavy == '1'
         continue-on-error: true
         with:
@@ -248,13 +252,15 @@ jobs:
 
   # (3.19.0) THE WINDOWS APP: built on Windows, the Visual C++ files put next to it, its setup made (windows/installer.iss)
   windows:
+    permissions:
+      contents: write
     # (3.37.0, asked 25-10-2026: "app fkt android ios sathi asel window sathi app banwaychi nahi") no Windows app any more
     if: false
     runs-on: windows-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -293,7 +299,7 @@ jobs:
           git init -q && git config user.name "rcl-build" && git config user.email "rcl-build@users.noreply.github.com"
           git add . && git commit -qm "Windows pictures of ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/screens-win/${GITHUB_REF_NAME}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-setup
           path: build/installer/*.exe
@@ -307,8 +313,8 @@ jobs:
     env:
       MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true

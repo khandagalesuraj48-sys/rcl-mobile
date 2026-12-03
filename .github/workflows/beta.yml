@@ -10,6 +10,7 @@
 #   – the testers' phones are told (the topic rcl-app-update-beta) when there is an app in it.
 # The same GitHub secrets as release.yml (never in a file). RCL_REPOS_TOKEN (read-only) only if the web repositories become private.
 name: beta
+# (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
   workflow_dispatch:
     inputs:
@@ -24,12 +25,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   beta:
+    # (04-12-2026, security audit M-01) the signing keys and the Portal's key are given only to GitHub's Environment "release":
+    # the owner approves each run there, and only main / beta may use it (Settings → Environments – docs/SECURITY_GITHUB.md).
+    environment: release
     if: github.ref == 'refs/heads/beta'
     runs-on: ubuntu-latest
     timeout-minutes: 75      # (25-11-2026) Shorebird builds the app bundle and the app file
     env:
       SB_URL: ${{ secrets.PORTAL_SUPABASE_URL }}
-      SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}   # (25-11-2026) Shorebird – the service account lion-github-build
       MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}   # (20-11-2026) the Google Maps key; empty = the OpenStreetMap map
@@ -37,7 +40,7 @@ jobs:
       FALCON_SUPABASE_KEY: ${{ vars.FALCON_SUPABASE_KEY || secrets.FALCON_SUPABASE_KEY }}
       FALCON_SERVER: ${{ vars.FALCON_SERVER || secrets.FALCON_SERVER }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: What this version is – the web's beta commits, the app built or not, its number
         env:
           READ_TOKEN: ${{ secrets.RCL_REPOS_TOKEN }}
@@ -63,21 +66,25 @@ jobs:
 
       # ---------- the app (only when it changed) – the very steps of release.yml ----------
       - name: The two settings
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         if: env.APP == '1'
         run: |
           if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then echo "::error::Add PORTAL_SUPABASE_URL and PORTAL_SUPABASE_KEY in GitHub → this repository → Settings → Secrets and variables → Actions."; exit 1; fi
           SB_URL="${SB_URL%/}"; echo "SB_URL=$SB_URL" >> "$GITHUB_ENV"
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         if: env.APP == '1'
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         if: env.APP == '1'
         with:
           channel: stable
           cache: true
       - name: Signing key (the one of the stable app – kept only in the private bucket app-keys; never made here)
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         if: env.APP == '1'
         run: |
           set -e
@@ -105,13 +112,15 @@ jobs:
       - name: Tests (a beta only when they pass)
         if: env.APP == '1'
         run: flutter test --exclude-tags golden
-      - uses: shorebirdtech/setup-shorebird@v1
+      - uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867 # v1.5.0
         if: env.APP == '1'
         with:
           cache: true
       # (25-11-2026, Shorebird – his decision: the app's updates without the store) the patch-signing key: made once, kept only in the
       # private bucket app-keys; a release carries only its PUBLIC part (tool/shorebird_keys.sh)
       - name: Shorebird – its key and the patch-signing key
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         if: env.APP == '1'
         run: |
           if [ -z "$SHOREBIRD_TOKEN" ]; then echo "::error::Add SHOREBIRD_TOKEN (Shorebird → Settings → Service accounts → lion-github-build → API keys) in GitHub → this repository → Settings → Secrets and variables → Actions."; exit 1; fi

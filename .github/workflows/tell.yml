@@ -3,6 +3,7 @@
 # topic: rcl-app-update (every phone) or rcl-app-update-beta (the testers' phones). The key: the GitHub secret
 # FCM_SERVICE_ACCOUNT_JSON (never in a file). Nothing else is done.
 name: tell
+# (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
   workflow_dispatch:
     inputs:
@@ -23,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Tell the phones
         env:
           FCM_SA: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
