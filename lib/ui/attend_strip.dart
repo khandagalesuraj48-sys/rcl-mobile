@@ -77,7 +77,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
       // (3.149.0, rcl-hr step 20) on duty by what this phone knows (the app opened again): his location for HR goes on if it was
       // on when the app was closed – nothing is asked of the server here
       final s = SessionScope.read(context);
-      if (!HrTrack.i.on) unawaited(HrTrack.i.resume((b) => hrAsk(s, b)));
+      if (!HrTrack.i.on) unawaited(HrTrack.i.resume((b) => hrAsk(s, b), who: w));
       minute = Timer.periodic(const Duration(minutes: 1), (_) {
         if (mounted) setState(() {});
       });

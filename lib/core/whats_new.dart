@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(4, '04-12-2026', [
+    'Security: the app lock stays closed when its setting cannot be read – your Sketchline password opens it.',
+    'Security: wrong PIN tries are remembered when the app is closed and opened.',
+    'Security: HR information kept on this phone is encrypted, and is removed when you sign out. A punch not sent yet is never removed.',
+  ], [
+    'सुरक्षा: App lock ची setting वाचता आली नाही तर app बंदच राहते – तुमच्या Sketchline password ने उघडते.',
+    'सुरक्षा: चुकीच्या PIN चे प्रयत्न app बंद करून उघडले तरी लक्षात राहतात.',
+    'सुरक्षा: या phone वर ठेवलेली HR माहिती encrypted आहे आणि sign out केल्यावर काढली जाते. न पाठवलेला punch कधीच काढला जात नाही.',
+  ]),
   News(3, '04-12-2026', [
     'Leave and "Regularize a day": you see every step of the approval and WHO it waits for, by name.',
     'HR → Approvals: the requests whose step waits for you – approve or refuse right there.',

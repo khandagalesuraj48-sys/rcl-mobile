@@ -14,6 +14,7 @@ import 'config.dart';
 import 'core/alerts.dart';
 import 'core/api.dart';
 import 'core/applock.dart';
+import 'core/hr_vault.dart';
 import 'core/device.dart';
 import 'core/lang.dart' show Lang, bi;
 import 'core/lock_gate.dart';
@@ -144,6 +145,7 @@ void main() {
   };
   // (3.27.0) the app lock – (3.127.0) only for a person who turned it on (My settings → App lock): his PIN, his password, or only his
   // fingerprint / face; asked again after a minute away (applock.dart). His choice is read before the first screen.
+  HrVault.keep = keep; // (3.187.0 – security audit M-02) HR's files on the phone are sealed; the key is in the phone's safe
   final lock = AppLock(PhoneLockGate(), keep: keep)..open();
   session.freshSignIn = lock.signedIn;
   // (3.42.0) the notifications through Firebase (core/push_fcm.dart): a notification pressed opens what it is about (at its site)

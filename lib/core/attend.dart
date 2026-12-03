@@ -21,6 +21,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'api.dart' show Keep;
 import 'gps_fast.dart';
+import 'hr_vault.dart';
 
 const _rad = math.pi / 180, _earth = 6371008.8;
 
@@ -457,9 +458,21 @@ class AttendStore {
 
   String get _tag => who.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_');
 
+  /* (3.187.0 – the security audit of 04-12-2026, M-02) WHAT IS KEPT HERE IS SEALED (core/hr_vault.dart – AES-256-GCM, the key in
+   * the phone's safe; each file sealed with its own name). A file of an app of before (plain) is read as it is and sealed when it is
+   * next written – a punch not sent yet at its next reading. NOTHING OF A PUNCH IS EVER REMOVED HERE but by remove() – after the
+   * server has it. The phone's safe gives a fault: kept as before (plain), sealed later – a punch must never be lost.
+   * A punch carries inside it WHOSE it is: one that is not exactly this person's and site's is left where it is, for its owner. */
+  Future<String?> _text(String name) async {
+    final raw = await AttendKit.kit.readText(name);
+    return raw == null ? null : HrVault.openText(name, raw);
+  }
+
+  Future<void> _put(String name, String plain) async => AttendKit.kit.writeText(name, (await HrVault.sealText(name, plain, must: true))!);
+
   Future<Map<String, dynamic>?> last() async {
     try {
-      final t = await AttendKit.kit.readText('${_tag}_last.json');
+      final t = await _text('${_tag}_last.json');
       if (t == null) return null;
       final j = jsonDecode(t);
       return j is Map ? j.cast<String, dynamic>() : null;
@@ -469,13 +482,12 @@ class AttendStore {
   }
 
   /// The server's answer (myAttend) with the phone's counter at that moment – the anchor of a punch taken without a network.
-  Future<void> keep(Map<String, dynamic> answer, int? elapsed) =>
-      AttendKit.kit.writeText('${_tag}_last.json', jsonEncode({...answer, 'anchor_elapsed': elapsed, 'read_at': AttendKit.kit.now()}));
+  Future<void> keep(Map<String, dynamic> answer, int? elapsed) => _put('${_tag}_last.json', jsonEncode({...answer, 'anchor_elapsed': elapsed, 'read_at': AttendKit.kit.now()}));
 
   /// After a punch the server took: its list of today and what comes next are kept too (the anchor stays as it was read).
   Future<void> patch(Map<String, dynamic> changes) async {
     final l = await last();
-    if (l != null) await AttendKit.kit.writeText('${_tag}_last.json', jsonEncode({...l, ...changes}));
+    if (l != null) await _put('${_tag}_last.json', jsonEncode({...l, ...changes}));
   }
 
   Future<List<KeptPunch>> kept() async {
@@ -483,25 +495,60 @@ class AttendStore {
     for (final n in await AttendKit.kit.names()) {
       if (!n.startsWith('${_tag}_q_') || !n.endsWith('.json')) continue;
       try {
-        final k = KeptPunch.fromJson(jsonDecode(await AttendKit.kit.readText(n) ?? ''));
-        if (k != null) out.add(k);
+        final raw = await AttendKit.kit.readText(n) ?? '', t = await HrVault.openText(n, raw);
+        if (t == null) continue; // (sealed and not to be opened now: it stays where it is, for the next time)
+        final j = jsonDecode(t);
+        if (j is Map && j['owner'] != null && '${j['owner']}' != who) continue; // (another person's: his, left where it is)
+        final k = KeptPunch.fromJson(j);
+        if (k == null) continue;
+        out.add(k);
+        // one kept by an app of before (plain): sealed now, with whose it is – the same punch, nothing changed
+        if (!HrVault.sealedText(raw) && await HrVault.ready()) await _put(n, jsonEncode({...k.toJson(), 'owner': who}));
       } catch (_) {/* a broken file is left where it is */}
     }
     out.sort((a, b) => a.atDevice.compareTo(b.atDevice));
     return out;
   }
 
-  Future<Uint8List?> photo(String cid) => AttendKit.kit.readBytes('${_tag}_q_$cid.jpg');
+  Future<Uint8List?> photo(String cid) async {
+    final n = '${_tag}_q_$cid.jpg', raw = await AttendKit.kit.readBytes(n);
+    if (raw == null) return null;
+    final b = await HrVault.openBytes(n, raw);
+    if (b != null && !HrVault.sealedBytes(raw)) {
+      final sealed = await HrVault.sealBytes(n, b); // (a photo of before: sealed now)
+      if (sealed != null && HrVault.sealedBytes(sealed)) await AttendKit.kit.writeBytes(n, sealed);
+    }
+    return b;
+  }
 
   /// Written BEFORE anything is sent: whatever happens to the network, the punch as taken is on the phone.
   Future<void> add(KeptPunch p, Uint8List jpg) async {
-    await AttendKit.kit.writeBytes('${_tag}_q_${p.cid}.jpg', jpg);
-    await AttendKit.kit.writeText('${_tag}_q_${p.cid}.json', jsonEncode(p.toJson()));
+    final n = '${_tag}_q_${p.cid}.jpg';
+    await AttendKit.kit.writeBytes(n, (await HrVault.sealBytes(n, jpg, must: true))!);
+    await _put('${_tag}_q_${p.cid}.json', jsonEncode({...p.toJson(), 'owner': who}));
   }
 
   Future<void> remove(String cid) async {
     await AttendKit.kit.delete('${_tag}_q_$cid.json');
     await AttendKit.kit.delete('${_tag}_q_$cid.jpg');
+  }
+
+  /// (3.187.0) SIGNED OUT: what was READ last for [email] (his places, today's state – "…_last.json") is removed, every site of his.
+  /// His punches not sent yet ("…_q_…") are NEVER removed: they wait, sealed, and go when he signs in again.
+  static Future<int> forgetRead(String email) async {
+    final e = email.trim();
+    if (e.isEmpty) return 0;
+    final pre = '$e|'.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_');
+    var n = 0;
+    try {
+      for (final f in await AttendKit.kit.names()) {
+        if (f.startsWith(pre) && f.endsWith('_last.json') && !f.contains('_q_')) {
+          await AttendKit.kit.delete(f);
+          n++;
+        }
+      }
+    } catch (_) {/* read again from the server at the next sign-in anyway */}
+    return n;
   }
 }
 

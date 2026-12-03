@@ -52,6 +52,8 @@ void main() {
   });
 
   testWidgets('"Last update": the newest entry on top, every earlier one below', (t) async {
+    await t.binding.setSurfaceSize(const Size(800, 4000)); // (the whole list at once – the list is longer with every update)
+    addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpWidget(const MaterialApp(home: NewsScreen()));
     await t.pumpAndSettle();
     expect(find.textContaining('Last update · ${kNews.first.day}'), findsOneWidget);

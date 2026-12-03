@@ -1,7 +1,7 @@
 name: rcl_mobile
 description: RCL ERP – the mobile app (Android and iPhone). Its own phone screens on the same servers; one sign-in through the Portal.
 publish_to: none
-version: 3.186.0+1
+version: 3.187.0+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -55,6 +55,7 @@ dependencies:
     git:
       url: https://github.com/khandagalesuraj48-sys/FALCONAPK.git
       ref: 54871755cedead1ee28f7b62c224e72baf21dde0
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:

@@ -21,7 +21,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+    <!-- (3.187.0 – the security audit of 04-12-2026, M-05; his decision: "disable Android backup and device-transfer backup") nothing of
+         the app leaves the phone with Google's backup or a phone-to-phone copy: allowBackup off (Android up to 11) and the rules of
+         res/xml/data_extraction_rules.xml (Android 12 on – cloud backup AND device transfer: nothing). On a new phone he signs in again. -->
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="Sketchline"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

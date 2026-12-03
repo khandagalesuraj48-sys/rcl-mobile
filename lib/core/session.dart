@@ -16,6 +16,7 @@ import 'code_words.dart';
 import 'rtc.dart';
 import 'format.dart';
 import 'fuel.dart';
+import 'attend.dart' show AttendStore;
 import 'hr_cache.dart';
 import 'hr_track.dart';
 import 'lang.dart';
@@ -1757,6 +1758,13 @@ class Session extends ChangeNotifier {
     } catch (_) {/* signing out never waits for it */}
     api.stamp = '';
     HrCache.clear(); // (3.154.0) what the HR pages kept in memory
+    // (3.187.0 – security audit M-02) what was only READ for him is removed from the phone too; his punches and places NOT SENT YET
+    // stay (sealed) under his name and go when he signs in again
+    final was = email;
+    try {
+      await HrCache.forget(was).timeout(const Duration(seconds: 3));
+      await AttendStore.forgetRead(was).timeout(const Duration(seconds: 3));
+    } catch (_) {/* signing out never waits for it – the 30 days remove what is left */}
     await api.signOut();
     site = null;
     machines = [];
