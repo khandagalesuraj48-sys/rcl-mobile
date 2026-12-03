@@ -18,6 +18,7 @@ import '../core/kinds.dart';
 import '../core/push.dart' show pushUpdateTick;
 import '../core/session.dart';
 import '../core/update.dart';
+import '../core/whats_new.dart' show offerNews;
 import '../ui/advert.dart';
 import '../ui/mess_card.dart';
 import '../ui/brand.dart' show ClientMark, ProductBlock;
@@ -304,10 +305,14 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       offerMove(context); // (27-11-2026) the app given by its file: the Play Store's app instead – no file of ours any more
       return;
     }
-    checkUpdate(s.api, beta: s.tester).then((u) {
-      if (!mounted || u == null) return;
-      setState(() => update = u);
-      offerUpdate(context, u);
+    // (3.185.0) first what came with the update he already has (once, information only) – then a newer one is offered as before
+    offerNews(context, s.api.keep).whenComplete(() {
+      if (!mounted) return;
+      checkUpdate(s.api, beta: s.tester).then((u) {
+        if (!mounted || u == null) return;
+        setState(() => update = u);
+        offerUpdate(context, u);
+      });
     });
   }
 

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../core/play_update.dart' show onPlay;
 import '../core/update.dart';
+import '../core/whats_new.dart' show NewsScreen, kNews;
 import 'play_rows.dart';
 import '../ui/ask_bot.dart';
 import '../ui/brand.dart' show Product;
@@ -234,6 +235,8 @@ class _MeTabState extends State<MeTab> {
                   child: checking ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Text('Check Update'),
                 ),
               ),
+              // (3.185.0) what came with the last update, and every earlier one
+              _row(key: const Key('me-news'), pic: 'mobile_phone', en: 'Last update', mr: 'शेवटचे update', sub: kNews.first.day, color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewsScreen()))),
               // (3.165.0) the Play Store's app: how its auto-update is switched on (the Play Store's own setting)
               if (onPlay()) _row(key: const Key('me-auto'), pic: 'mobile_phone', en: 'Auto update', mr: 'Auto update', sub: 'Switch it on once in the Play Store', color: C.blueSoft, onTap: () => playAutoHelp(context)),
               // (3.104.0) his e-mail at the Portal: "Verify my e-mail" – he types his own, a code goes to it; afterwards the e-mail he signs in with

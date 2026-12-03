@@ -58,6 +58,11 @@ then "timing che ek slide de – AM PM select krta yaw, time hrs and minute wale
 IN / OUT opens a sheet from below with three wheels (hour 01–12, every minute, AM / PM), the chosen time above, Clear and Done
 (`pickHm`, `hm12`, `lib/screens/attend_reqs.dart`). The form sends HH:MM of 24 hours as always. The same on the web. Dart only –
 it can go to the phones as a patch.
+Also in 3.185.0 (03-12-2026, his words: "patch madhun jri update ale tri user la ek pop up yeude ki ha ha update ala aahe … fkt
+information sathi … app madhech 'last update' as ek section … tyach khali sagli list"): **what is new** (`lib/core/whats_new.dart`) –
+the list is CODE (`kNews`, the newest first), so a patch brings its own lines; at an opening the newest entry this phone has not shown
+comes once as a pop-up (OK closes it – information only, the update already happened by itself); My profile → **"Last update"** (ERP
+and HR): the newest on top, every earlier one below. **Every release / patch that changes what a person sees adds an entry to `kNews`.**
 
 **3.184.0 – no total hours; a long message readable (02-12-2026 – his words with two pictures: "app madhe total hours remove kr, total
 hours kuth nko dakhau"; "smart log book mic madhe voice bolun submit kel ki te hot nahi fix kr"):** HR shows no hours worked anywhere –
