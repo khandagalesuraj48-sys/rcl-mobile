@@ -84,6 +84,7 @@ jobs:
               [ -n "$RUN" ] || { echo "::error::No bundle of play.yml yet – make one first (Actions → play)."; exit 1; }
               PV=$(gh api "repos/$GITHUB_REPOSITORY/contents/pubspec.yaml?ref=${RUN#* }" --jq .content | base64 -d | sed -n 's/^version: *\([0-9][0-9.]*\).*/\1/p')
               REL="$PV+$(( 100000 + ${RUN%% *} ))"
+              echo "REL_SHA=${RUN#* }" >> "$GITHUB_ENV"   # (03-12-2026) the commit the bundle was built from – for the pre-check
             fi
           else
             echo "PKG=in.rachana.rcl.rcl_mobile" >> "$GITHUB_ENV"
@@ -99,6 +100,18 @@ jobs:
           [[ "$REL" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]] || { echo "::error::\"$REL\" is not a release – give it as <version>+<build>, e.g. 3.171.0+251."; exit 1; }
           echo "REL=$REL" >> "$GITHUB_ENV"; echo "VER=${REL%%+*}" >> "$GITHUB_ENV"; echo "BN=${REL##*+}" >> "$GITHUB_ENV"
           echo "::notice::Patching the release $REL ($APP) with the code of $GITHUB_REF_NAME ($GITHUB_SHA)"
+      # (03-12-2026, asked: "pratek weli mi 30 minutes wat bghu nahi shakat") BEFORE the long build: a patch carries only Dart code –
+      # a file of the app that differs from the release (native folders, an asset, a package's version) or a NEW icon (it changes the
+      # app's icon font) makes Shorebird refuse the patch at the very end, 17 to 30 minutes later. tool/patch_precheck.sh says so in
+      # seconds. What the release was built from: the file's app – its tag v<version>-<build>; the Play Store's app – the commit of
+      # the bundle's run (a release given by hand for Play: not known here – the check is left out, Shorebird decides as before).
+      - name: Pre-check – can this go as a patch? (seconds, before the long build)
+        run: |
+          BASE=""
+          if [ "${{ matrix.app }}" = "play" ]; then BASE="${REL_SHA:-}"; else BASE="v$VER-$BN"; fi
+          if [ -z "$BASE" ]; then echo "::notice::Pre-check left out: what this release was built from is not known here."; exit 0; fi
+          if ! git fetch -q --depth=1 origin "$BASE" 2>/dev/null; then echo "::notice::Pre-check left out: $BASE could not be fetched."; exit 0; fi
+          bash tool/patch_precheck.sh FETCH_HEAD
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
