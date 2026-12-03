@@ -76,6 +76,10 @@ jobs:
         with:
           channel: stable
           cache: true
+      # (04-12-2026, the security audit) every package of pubspec.lock asked of the OSV database of known vulnerabilities; a finding is
+      # a warning on the run – the build is not stopped by it
+      - name: Dependency scan (osv.dev)
+        run: python3 tool/deps_audit.py pubspec.lock | tee deps.txt; grep -h "Dependency scan" deps.txt >> "$GITHUB_STEP_SUMMARY" || true
       - name: Flutter version
         run: |
           flutter --version | tee fv.txt
