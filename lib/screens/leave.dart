@@ -786,6 +786,25 @@ class LeaveRoad {
   }
 }
 
+/// (3.186.0 – HR's Approval Workflow, his words: "user la disayla hav konakade pending aahe with name") A REQUEST ON ITS APPROVAL
+/// WORKFLOW: every step with its person's NAME – done, the one it waits at, the ones still to come; "Step 2 of 4 – with (name)".
+/// null = not on a workflow (a request of before, a server of before): the road of before.
+LeaveRoad? flowRoad(Map q, ({String name, String who, String state, String when}) sent) {
+  final f = q['flow'];
+  if ('${q['status']}' != 'pending' || f is! Map) return null;
+  final chain = [for (final c in (f['chain'] as List? ?? const []).whereType<Map>()) c];
+  if (chain.isEmpty) return null;
+  final at = chain.indexWhere((c) => c['here'] == true), who = at < 0 ? '' : '${chain[at]['name'] ?? ''}';
+  String nm(Map c) => switch ('${c['what']}') { 'Verification' => 'Verification', 'Head Office' => 'Head Office', _ => _t('Approval', 'मंजुरी') };
+  return LeaveRoad(
+    [sent, for (final c in chain) (name: nm(c), who: '${c['name'] ?? ''}', state: c['done'] == true ? 'done' : c['here'] == true ? 'now' : 'todo', when: c['done'] == true ? _t('Done', 'झाले') : c['here'] == true ? _t('Waiting', 'प्रलंबित') : '')],
+    _t('Step ${at + 1} of ${chain.length}', 'Step ${at + 1} / ${chain.length}'),
+    who.isEmpty ? '' : _t('with $who', '$who कडे'),
+    'w',
+    who,
+  );
+}
+
 LeaveRoad leaveRoad(Map q) {
   final st = '${q['status']}', w = q['waits'] is Map ? q['waits'] as Map : null;
   final asked = _lastOf(q, 'asked'), ver = _lastOf(q, 'verified');
@@ -802,6 +821,8 @@ LeaveRoad leaveRoad(Map q) {
   final verDone = ver == null ? null : step('v', '${ver['by'] ?? ''}', 'done', '${_t('Verified', 'Verify केली')} · ${_when(ver['at'])}');
   switch (st) {
     case 'pending':
+      final onFlow = flowRoad(q, sent);
+      if (onFlow != null) return onFlow;
       final stage = w != null ? '${w['stage']}' : (q['level'] == 1 ? 'verify' : 'approve');
       final who = w != null ? names(w) : (q['level'] == 1 ? _t('Reporting person', 'Reporting person') : _t('HR office', 'HR office'));
       // (a server of before names no person: "with the HR office")

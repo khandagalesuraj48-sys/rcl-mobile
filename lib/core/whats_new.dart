@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(3, '04-12-2026', [
+    'Leave and "Regularize a day": you see every step of the approval and WHO it waits for, by name.',
+    'HR → Approvals: the requests whose step waits for you – approve or refuse right there.',
+    'An alert in the app at every step: when it reaches you, when it moves on, when it is approved or refused.',
+  ], [
+    'रजा आणि "दिवस Regularize": मंजुरीची प्रत्येक step आणि ती कोणाकडे थांबली आहे ते नावासह दिसते.',
+    'HR → Approvals: तुमच्याकडे थांबलेल्या requests – तिथेच मंजूर किंवा नकार.',
+    'प्रत्येक step ला app मध्ये alert: तुमच्याकडे आली, पुढे गेली, मंजूर झाली किंवा नाकारली.',
+  ]),
   News(2, '03-12-2026', [
     'Regularize a day: IN and OUT are chosen on a slide – hour, minute, AM / PM. No clock to tap.',
     'A day marked "Absent by order" shows who ordered it and why.',

@@ -49,6 +49,14 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.186.0 – HR's Approval Workflow in the app (04-12-2026, HR's steps 28 / 29 – his words: "user la disayla hav konakade pending
+aahe with name app madhech"; "app madhun approval krta yaw"):** a leave and a day to set right that are on an Approval Workflow show
+EVERY step with its person's name – done, the one it waits at, the ones to come – and "Step 2 of 4 · with (name)"
+(`screens/leave.dart` `flowRoad`, used by `leaveRoad` and `regRoad`; the request's `flow` from the server – none = the road of
+before). HR → **Approvals** (the "Waiting" part) also lists the requests whose STEP waits for him – every kind (`wfMine`): Approve /
+Refuse with the reason there (`wfDecide`); a punch from outside and a new employee stay the cards of before. No server of its own;
+a server of before answers nothing for `wfMine` and the screen is as it was.
+
 **3.185.0 – a day absent by order of the management (02-12-2026, HR's step 23 – his words: "forcely absent lagli tr tya day ch tyala n
 salary milel n tya same day sathi leave pn use krta yenar nahi"; "employee la reason pn disaw"):** HR → Attendance → a day the HO HR marked
 absent by order shows who ordered it and why, that it is not paid and that leave cannot be used for it; "Regularize" is not offered for

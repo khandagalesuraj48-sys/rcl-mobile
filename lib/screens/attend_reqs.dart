@@ -22,7 +22,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
-import 'leave.dart' show LeaveRoad, leaveHero, leaveTrack, roadFace, roadTone;
+import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leaveTrack, roadFace, roadTone;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -50,6 +50,8 @@ String _note(Map q) {
   if (st == 'approved') return (_t('Approved', 'मंजूर'), 'a', [if (reason.isNotEmpty) reason, _t('approved by HR office', 'HR office ने मंजूर केले')].join(' · '));
   if (st == 'refused') return (_t('Refused', 'नाकारले'), 'x', '${_t('Refused', 'नाकारले')}: ${_note(q)}');
   if (st == 'cancelled') return (_t('Taken back', 'मागे घेतले'), 's', reason);
+  final wf = q['flow'] is Map ? '${(q['flow'] as Map)['waits'] ?? ''}' : ''; // (3.186.0) on its Approval Workflow: "Approval – (name)"
+  if (wf.isNotEmpty) return (_t('Waiting', 'प्रलंबित'), 'w', [if (reason.isNotEmpty) reason, _t('waits for $wf', '$wf कडे थांबले आहे')].join(' · '));
   return (_t('Waiting', 'प्रलंबित'), 'w', [if (reason.isNotEmpty) reason, q['level'] == 1 ? _t('waits for reporting person', 'reporting person कडे') : _t('waits for HR office', 'HR office कडे')].join(' · '));
 }
 
@@ -628,6 +630,8 @@ LeaveRoad regRoad(Map q, {String? boss}) {
     case 'cancelled':
       return LeaveRoad([sent, step(false, hr, 'todo', '')], _t('Taken back', 'मागे घेतले'), '', 's', '');
     default:
+      final onFlow = flowRoad(q, sent); // (3.186.0) on its Approval Workflow: every step with its person's name
+      if (onFlow != null) return onFlow;
       if (q['level'] == 1) {
         return LeaveRoad([sent, step(true, rp, 'now', _t('Waiting', 'प्रलंबित')), step(false, hr, 'todo', _t('After verification', 'Verification नंतर'))], _t('In verification', 'Verification मध्ये'), _t('with ${the(rp)}', '$rp कडे'), 'w', rp);
       }
