@@ -49,6 +49,17 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.187.0 – security hardening (04-12-2026, the audit `architecture/RCL_Mobile_Security_Audit_2026-12-04.md` of the Project – his
+approval of the same day):** **App lock** (`core/applock.dart`): not readable = CLOSED with "Sign in again" (never the open app; read
+again in the background), the wrong tries kept on the phone per person, the PIN / password as Argon2id (OWASP: 19 MiB, 2 passes) –
+one kept the old way opens the app once and is kept the new way. **HR's files on the phone** (`core/hr_vault.dart` – AES-256-GCM by
+`package:cryptography`, the key in the phone's safe, each file sealed with its name): the HR cache (`hr_cache.dart` – the person,
+company and site inside; 30 days; removed at sign-out), the last attendance answer and the punches not sent yet with their photo
+(`attend.dart` – a punch is never removed but after the server has it), the places not sent yet (`hr_track.dart` – another person's
+are put aside under his name). A plain file of the app of before is read and sealed – nothing is lost. **Android backup and
+phone-to-phone copy off** (`AndroidManifest.xml`, `res/xml/data_extraction_rules.xml`). **Workflows:** `docs/SECURITY_GITHUB.md`.
+Not changed (checked – not a weakness): an update without a fingerprint is never offered (`parseRelease`).
+
 **3.186.0 – HR's Approval Workflow in the app (04-12-2026, HR's steps 28 / 29 – his words: "user la disayla hav konakade pending
 aahe with name app madhech"; "app madhun approval krta yaw"):** a leave and a day to set right that are on an Approval Workflow show
 EVERY step with its person's name – done, the one it waits at, the ones to come – and "Step 2 of 4 · with (name)"
