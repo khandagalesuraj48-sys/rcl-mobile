@@ -53,9 +53,11 @@ LION is not changed.
 salary milel n tya same day sathi leave pn use krta yenar nahi"; "employee la reason pn disaw"):** HR → Attendance → a day the HO HR marked
 absent by order shows who ordered it and why, that it is not paid and that leave cannot be used for it; "Regularize" is not offered for
 that day (the server refuses it anyway). Nothing else changed. Not run here (no Flutter on this computer) – the build checks it.
-Also in 3.185.0 (03-12-2026, his words: "regularization cha time format change kr – pratek weli tya watch war click krayla lagte"):
-"Regularize a day" – IN and OUT are TYPED: four digits and the time is there (0930 → 09:30, 1815 → 18:15; 930 → 09:30 when sent);
-the number keyboard opens; the clock stays as a second way (`HmTyped`, `lib/screens/attend_reqs.dart`). The same on the web.
+Also in 3.185.0 (03-12-2026, his words: "regularization cha time format change kr – pratek weli tya watch war click krayla lagte";
+then "timing che ek slide de – AM PM select krta yaw, time hrs and minute wale" – the picture approved): "Regularize a day" – a tap on
+IN / OUT opens a sheet from below with three wheels (hour 01–12, every minute, AM / PM), the chosen time above, Clear and Done
+(`pickHm`, `hm12`, `lib/screens/attend_reqs.dart`). The form sends HH:MM of 24 hours as always. The same on the web. Dart only –
+it can go to the phones as a patch.
 
 **3.184.0 – no total hours; a long message readable (02-12-2026 – his words with two pictures: "app madhe total hours remove kr, total
 hours kuth nko dakhau"; "smart log book mic madhe voice bolun submit kel ki te hot nahi fix kr"):** HR shows no hours worked anywhere –

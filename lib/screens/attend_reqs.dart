@@ -10,7 +10,7 @@
  * lib/act_leave.js) – it checks everything again. */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
-import 'package:flutter/services.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPicker;
 
 import '../core/api.dart' show ApiError;
 import '../core/attend.dart';
@@ -69,45 +69,101 @@ class RegAskScreen extends StatefulWidget {
   State<RegAskScreen> createState() => _RegAskScreenState();
 }
 
-/// (3.185.0, his words: "regularization cha time format change kr – pratek weli tya watch war click krayla lagte") A TIME IS TYPED:
-/// four digits and it is there – 0930 → 09:30, 1815 → 18:15 (24 hours); 9 → 09:00 and 930 → 09:30 when it is sent. The clock stays
-/// as a second way, never the only one.
-class HmTyped extends TextInputFormatter {
-  const HmTyped();
+/// (3.185.0, his words: "regularization cha time format change kr – pratek weli tya watch war click krayla lagte"; then "timing che ek
+/// slide de – AM PM select krta yaw, time hrs and minute wale"; the picture approved) A TIME IS CHOSEN ON A SLIDE: three wheels – hour
+/// 01–12, every minute, AM / PM. The form keeps and sends HH:MM of 24 hours as always; [hm12] is how it is shown.
+String hm12(String hm) {
+  final x = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(hm.trim());
+  if (x == null) return '';
+  final h = int.parse(x.group(1)!) % 24, h12 = h % 12 == 0 ? 12 : h % 12;
+  return '${h12.toString().padLeft(2, '0')}:${x.group(2)} ${h < 12 ? 'AM' : 'PM'}';
+}
 
-  /// what was typed as HH:MM; what is no time stays as typed (the server says so)
-  static String norm(String typed) {
-    final v = typed.trim();
-    if (v.isEmpty) return '';
-    final m = RegExp(r'^(\d{1,2})[:.\s](\d{1,2})$').firstMatch(v), d = v.replaceAll(RegExp(r'\D'), '');
-    int hh, mm;
-    if (m != null) {
-      hh = int.parse(m.group(1)!);
-      mm = int.parse(m.group(2)!);
-    } else if (d.isNotEmpty && d.length <= 2) {
-      hh = int.parse(d);
-      mm = 0;
-    } else if (d.length == 3) {
-      hh = int.parse(d.substring(0, 1));
-      mm = int.parse(d.substring(1));
-    } else if (d.length == 4) {
-      hh = int.parse(d.substring(0, 2));
-      mm = int.parse(d.substring(2));
-    } else {
-      return v;
-    }
-    if (hh > 23 || mm > 59) return v;
-    return '${hh.toString().padLeft(2, '0')}:${mm.toString().padLeft(2, '0')}';
-  }
-
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    var t = newValue.text.replaceAll(RegExp(r'[^\d:.]'), '');
-    if (t.length > 5) t = t.substring(0, 5);
-    if (RegExp(r'^\d{4}$').hasMatch(t)) t = norm(t);
-    if (t == newValue.text) return newValue;
-    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
-  }
+/// The slide itself, from below: `null` = left as it was, '' = cleared, else HH:MM of 24 hours.
+Future<String?> pickHm(BuildContext context, {required String title, required String now, required String start}) {
+  final x = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch((now.trim().isEmpty ? start : now).trim());
+  final h0 = x == null ? 9 : int.parse(x.group(1)!) % 24, m0 = x == null ? 0 : int.parse(x.group(2)!) % 60;
+  var hour = (h0 % 12 == 0 ? 12 : h0 % 12) - 1, minute = m0, pm = h0 >= 12 ? 1 : 0;
+  final ch = FixedExtentScrollController(initialItem: hour), cm = FixedExtentScrollController(initialItem: minute), ca = FixedExtentScrollController(initialItem: pm);
+  String two(int n) => n.toString().padLeft(2, '0');
+  String value() => '${two(pm == 1 ? (hour + 1) % 12 + 12 : (hour + 1) % 12)}:${two(minute)}';
+  return showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: sk.card,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+    builder: (_) => StatefulBuilder(builder: (c, set) {
+      Widget wheel(String key, FixedExtentScrollController ctl, List<String> items, int sel, ValueChanged<int> on, {int flex = 10}) => Expanded(
+            flex: flex,
+            child: CupertinoPicker(
+              key: Key(key),
+              scrollController: ctl,
+              itemExtent: 44,
+              diameterRatio: 1.6,
+              squeeze: 1,
+              useMagnifier: false,
+              selectionOverlay: const SizedBox.shrink(),
+              onSelectedItemChanged: (k) => set(() => on(k)),
+              children: [
+                for (var k = 0; k < items.length; k++)
+                  Center(child: m.Text(items[k], style: TextStyle(fontSize: k == sel ? 26 : 21, fontWeight: k == sel ? FontWeight.w800 : FontWeight.w600, color: k == sel ? sk.ink : sk.faint))),
+              ],
+            ),
+          );
+      Widget cap(String en, String mr, {int flex = 10}) => Expanded(flex: flex, child: Text(en, mr: mr, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted)));
+      return SafeArea(
+        child: Padding(
+          key: const Key('tm-sheet'),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 44, height: 5, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(9))),
+            const SizedBox(height: 12),
+            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Expanded(child: m.Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink))),
+              m.Text(hm12(value()), key: const Key('tm-big'), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: sk.link)),
+            ]),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 220,
+              child: Stack(children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 88,
+                  height: 44,
+                  child: IgnorePointer(
+                    child: Container(decoration: BoxDecoration(color: sk.link.withValues(alpha: .06), borderRadius: BorderRadius.circular(8), border: Border(top: BorderSide(color: sk.link, width: 2), bottom: BorderSide(color: sk.link, width: 2)))),
+                  ),
+                ),
+                Row(children: [
+                  wheel('tm-h', ch, [for (var k = 1; k <= 12; k++) two(k)], hour, (k) => hour = k),
+                  wheel('tm-m', cm, [for (var k = 0; k < 60; k++) two(k)], minute, (k) => minute = k),
+                  wheel('tm-ap', ca, const ['AM', 'PM'], pm, (k) => pm = k, flex: 8),
+                ]),
+              ]),
+            ),
+            Row(children: [cap('Hour', 'तास'), cap('Minute', 'मिनिट'), cap('AM / PM', 'AM / PM', flex: 8)]),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton(
+                  key: const Key('tm-clear'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                  onPressed: () => Navigator.pop(c, ''),
+                  child: Text('Clear', mr: 'रिकामे करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: hrButton('Done', 'ठीक', key: const Key('tm-done'), onTap: () => Navigator.pop(c, value()))),
+            ]),
+          ]),
+        ),
+      );
+    }),
+  ).whenComplete(() {
+    ch.dispose();
+    cm.dispose();
+    ca.dispose();
+  });
 }
 
 class _RegAskScreenState extends State<RegAskScreen> {
@@ -126,10 +182,9 @@ class _RegAskScreenState extends State<RegAskScreen> {
     super.dispose();
   }
 
-  Future<void> _time(TextEditingController c) async {
-    final x = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(c.text.trim());
-    final t = await showTimePicker(context: context, initialTime: x == null ? const TimeOfDay(hour: 9, minute: 0) : TimeOfDay(hour: int.parse(x.group(1)!) % 24, minute: int.parse(x.group(2)!) % 60));
-    if (t != null && mounted) setState(() => c.text = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
+  Future<void> _time(TextEditingController c, String title, String start) async {
+    final t = await pickHm(context, title: title, now: c.text, start: start);
+    if (t != null && mounted) setState(() => c.text = t);
   }
 
   // the day is chosen here (opened by "+ New"): a day gone, not today – how far back is the server's
@@ -172,7 +227,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
       err = '';
     });
     try {
-      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': HmTyped.norm(tin.text), 'out_time': HmTyped.norm(tout.text), 'out_next_day': next, 'reason': why.text.trim()});
+      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': tin.text.trim(), 'out_time': tout.text.trim(), 'out_next_day': next, 'reason': why.text.trim()});
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -193,17 +248,19 @@ class _RegAskScreenState extends State<RegAskScreen> {
   @override
   Widget build(BuildContext context) {
     final d = DateTime.tryParse('${day}T00:00:00Z');
-    Widget time(String key, TextEditingController c) => TextField(
+    Widget time(String key, TextEditingController c, String title, String start) => GestureDetector(
           key: Key(key),
-          controller: c,
-          keyboardType: TextInputType.number,
-          inputFormatters: const [HmTyped()],
-          onEditingComplete: () {
-            setState(() => c.text = HmTyped.norm(c.text));
-            FocusScope.of(context).unfocus();
-          },
-          style: const TextStyle(fontSize: 15),
-          decoration: hrInput(hint: '09:00', suffix: IconButton(icon: Icon(Icons.schedule_rounded, size: 20, color: sk.faint), onPressed: () => _time(c))),
+          behavior: HitTestBehavior.opaque,
+          onTap: busy ? null : () => _time(c, title, start),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
+            child: Row(children: [
+              Expanded(child: c.text.trim().isEmpty ? Text('Select', mr: 'निवडा', style: TextStyle(fontSize: 15, color: sk.faint)) : m.Text(hm12(c.text), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
+              Icon(Icons.expand_more_rounded, size: 22, color: sk.faint),
+            ]),
+          ),
         );
     return Scaffold(
       appBar: hrHead(context, sky: kAskSky, title: 'Regularize a day', mr: 'दिवस Regularize करा', height: 64),
@@ -232,9 +289,9 @@ class _RegAskScreenState extends State<RegAskScreen> {
           if (known && day.isNotEmpty) ...[const SizedBox(height: 12), hrNote(_t('What counts now: $_now', 'आता धरलेले: $_now'), warm: false, key: const Key('reg-now'))],
           const SizedBox(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: hrField('IN', '', time('reg-in', tin))),
+            Expanded(child: hrField('IN', '', time('reg-in', tin, _t('IN time', 'IN ची वेळ'), '09:00'))),
             const SizedBox(width: 10),
-            Expanded(child: hrField('OUT', '', time('reg-out', tout))),
+            Expanded(child: hrField('OUT', '', time('reg-out', tout, _t('OUT time', 'OUT ची वेळ'), '18:00'))),
           ]),
           GestureDetector(
             key: const Key('reg-next'),
