@@ -10,6 +10,7 @@
  * lib/act_leave.js) – it checks everything again. */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
+import 'package:flutter/services.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/attend.dart';
@@ -66,6 +67,47 @@ class RegAskScreen extends StatefulWidget {
   final bool known;
   @override
   State<RegAskScreen> createState() => _RegAskScreenState();
+}
+
+/// (3.185.0, his words: "regularization cha time format change kr – pratek weli tya watch war click krayla lagte") A TIME IS TYPED:
+/// four digits and it is there – 0930 → 09:30, 1815 → 18:15 (24 hours); 9 → 09:00 and 930 → 09:30 when it is sent. The clock stays
+/// as a second way, never the only one.
+class HmTyped extends TextInputFormatter {
+  const HmTyped();
+
+  /// what was typed as HH:MM; what is no time stays as typed (the server says so)
+  static String norm(String typed) {
+    final v = typed.trim();
+    if (v.isEmpty) return '';
+    final m = RegExp(r'^(\d{1,2})[:.\s](\d{1,2})$').firstMatch(v), d = v.replaceAll(RegExp(r'\D'), '');
+    int hh, mm;
+    if (m != null) {
+      hh = int.parse(m.group(1)!);
+      mm = int.parse(m.group(2)!);
+    } else if (d.isNotEmpty && d.length <= 2) {
+      hh = int.parse(d);
+      mm = 0;
+    } else if (d.length == 3) {
+      hh = int.parse(d.substring(0, 1));
+      mm = int.parse(d.substring(1));
+    } else if (d.length == 4) {
+      hh = int.parse(d.substring(0, 2));
+      mm = int.parse(d.substring(2));
+    } else {
+      return v;
+    }
+    if (hh > 23 || mm > 59) return v;
+    return '${hh.toString().padLeft(2, '0')}:${mm.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var t = newValue.text.replaceAll(RegExp(r'[^\d:.]'), '');
+    if (t.length > 5) t = t.substring(0, 5);
+    if (RegExp(r'^\d{4}$').hasMatch(t)) t = norm(t);
+    if (t == newValue.text) return newValue;
+    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+  }
 }
 
 class _RegAskScreenState extends State<RegAskScreen> {
@@ -130,7 +172,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
       err = '';
     });
     try {
-      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': tin.text.trim(), 'out_time': tout.text.trim(), 'out_next_day': next, 'reason': why.text.trim()});
+      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': HmTyped.norm(tin.text), 'out_time': HmTyped.norm(tout.text), 'out_next_day': next, 'reason': why.text.trim()});
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -154,7 +196,9 @@ class _RegAskScreenState extends State<RegAskScreen> {
     Widget time(String key, TextEditingController c) => TextField(
           key: Key(key),
           controller: c,
-          keyboardType: TextInputType.datetime,
+          keyboardType: TextInputType.number,
+          inputFormatters: const [HmTyped()],
+          onEditingComplete: () => setState(() => c.text = HmTyped.norm(c.text)),
           style: const TextStyle(fontSize: 15),
           decoration: hrInput(hint: '09:00', suffix: IconButton(icon: Icon(Icons.schedule_rounded, size: 20, color: sk.faint), onPressed: () => _time(c))),
         );

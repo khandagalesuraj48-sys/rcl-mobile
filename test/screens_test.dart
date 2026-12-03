@@ -17,6 +17,7 @@ import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendKit, AttendWhere;
 import 'package:rcl_mobile/core/falcon_link.dart' show FalconMess;
 import 'package:rcl_mobile/core/attend_remind.dart' show AttendRemind;
+import 'package:rcl_mobile/screens/attend_reqs.dart' show HmTyped;
 import 'package:rcl_mobile/screens/app_lock.dart';
 import 'package:rcl_mobile/screens/attendance.dart' show AttendanceScreen, attendPdfLogo, attendPdfOut, attendSelfieForTest, hrSite, hrModule;
 import 'package:rcl_mobile/screens/face_screens.dart' show FaceKit, FaceCamScreen;
@@ -8808,8 +8809,12 @@ void main() {
     expect(find.byKey(const Key('reg-send')), findsOneWidget);
     expect(find.textContaining('12-10-2026 · Monday'), findsOneWidget);
     expect(find.textContaining('no punch – absent'), findsOneWidget);
-    await t.enterText(find.byKey(const Key('reg-in')), '09:05');
-    await t.enterText(find.byKey(const Key('reg-out')), '18:10');
+    // (3.185.0) the time is TYPED – four digits and it is there; no clock to tap
+    await t.enterText(find.byKey(const Key('reg-in')), '0905');
+    expect(t.widget<TextField>(find.byKey(const Key('reg-in'))).controller!.text, '09:05', reason: '0905 becomes 09:05 by itself');
+    await t.enterText(find.byKey(const Key('reg-out')), '1810');
+    expect(t.widget<TextField>(find.byKey(const Key('reg-out'))).controller!.text, '18:10');
+    expect([HmTyped.norm('930'), HmTyped.norm('9'), HmTyped.norm('18:5'), HmTyped.norm('2575'), HmTyped.norm('')], ['09:30', '09:00', '18:05', '2575', '']);
     await t.enterText(find.byKey(const Key('reg-why')), 'x');
     await t.ensureVisible(find.byKey(const Key('reg-send')));
     await settle(t, 300);
