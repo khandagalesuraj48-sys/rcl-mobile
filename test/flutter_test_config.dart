@@ -2,8 +2,12 @@
 // Maintenance) walk the Home of before – still the Home of a person of one work only – so it is kept for them here;
 // three_test.dart switches the three on again for itself.
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rcl_mobile/core/applock.dart';
 import 'package:rcl_mobile/core/dictate.dart';
 import 'package:rcl_mobile/screens/home.dart' show homeThree, vehicleSection;
 
@@ -15,6 +19,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     Dictate.force = false;
     Dictate.fake = null;
     vehicleSection.value = '';
+    // (3.187.0) the app lock's PIN / password is Argon2id – worked out off the screen's thread, which never ends inside a widget
+    // test's own clock: the screen tests take a quick stand-in; lock_secure_test.dart / lock_test.dart put the real one back
+    AppLock.kdf = (salt, code) async => base64Url.encode(sha256.convert(utf8.encode('test|$salt|$code')).bytes);
   });
   await testMain();
 }

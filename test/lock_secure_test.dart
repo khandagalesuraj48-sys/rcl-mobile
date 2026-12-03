@@ -37,6 +37,7 @@ String _oldHash(String salt, String code) {
 }
 
 void main() {
+  setUp(() => AppLock.kdf = AppLock.argon2id); // (the real Argon2id – the screen tests take a stand-in, flutter_test_config.dart)
   test('M-03 fail-secure: the kept lock cannot be read → the app stays closed (never open by itself); read again later → what he chose', () async {
     final good = MemoryKeep(), a = AppLock(_Gate(), keep: good);
     await a.open();

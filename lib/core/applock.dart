@@ -250,6 +250,10 @@ class AppLock extends ChangeNotifier {
   /// Worked out off the screen's thread (about half a second on a phone); a test may put its own in its place.
   static Future<String> Function(String salt, String code) kdf = (salt, code) => Isolate.run(() => _argon(salt, code));
 
+  /// (the tests) Argon2id itself, worked out in place
+  @visibleForTesting
+  static Future<String> argon2id(String salt, String code) => _argon(salt, code);
+
   /// The same in every case, however many letters are right (no timing to learn from).
   static bool _same(String a, String b) {
     final x = utf8.encode(a), y = utf8.encode(b);

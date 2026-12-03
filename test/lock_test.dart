@@ -26,6 +26,7 @@ class FakeGate implements LockGate {
 }
 
 void main() {
+  setUp(() => AppLock.kdf = AppLock.argon2id); // (the real Argon2id – the screen tests take a stand-in, flutter_test_config.dart)
   test('off by itself: nothing chosen → the lock never closes the app (also after a long time away)', () async {
     final l = AppLock(FakeGate(), keep: MemoryKeep());
     await l.open();
