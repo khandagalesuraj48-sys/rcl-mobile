@@ -12,6 +12,7 @@
 # update only when it carries the same key – it must never change). Needs two GitHub secrets (never in a file, never in chat):
 #   PORTAL_SUPABASE_URL – the Portal's Supabase address      PORTAL_SUPABASE_KEY – a secret key of that project
 name: release
+# (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
   workflow_dispatch:
     inputs:
@@ -37,19 +38,30 @@ on:
         type: boolean
         required: false
         default: true
+      # (04-12-2026, security audit M-09) A SIGNING KEY IS NEVER MADE BY ITSELF. Before: whenever the key could not be fetched (also a
+      # network fault) the run made a new one. Now: the run stops and says why. Ticked – and only when the bucket answers "not there"
+      # for BOTH files – the very first key of a new set-up is made. The app of today has its key: never tick this for it.
+      make_key:
+        description: 'FIRST SET-UP ONLY: make the signing key (only when none exists – never for the app of today)'
+        type: boolean
+        required: false
+        default: false
+# (04-12-2026, security audit M-10) read only by default – only the job that publishes the release may write
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: release
   cancel-in-progress: false
 jobs:
   android:
+    # (04-12-2026, security audit M-01) the signing keys and the Portal's key are given only to GitHub's Environment "release":
+    # the owner approves each run there, and only main / beta may use it (Settings → Environments – docs/SECURITY_GITHUB.md).
+    environment: release
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 75      # (25-11-2026) Shorebird builds the app bundle and the app file
     env:
       SB_URL: ${{ secrets.PORTAL_SUPABASE_URL }}
-      SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}
       SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}   # (25-11-2026) Shorebird – the service account lion-github-build
       MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}   # (20-11-2026) the Google Maps key; empty = the OpenStreetMap map
       FALCON_SUPABASE_URL: ${{ vars.FALCON_SUPABASE_URL || secrets.FALCON_SUPABASE_URL }}   # (3.171.0) FALCON inside the app (tool/falcon_defines.sh)
@@ -57,32 +69,44 @@ jobs:
       FALCON_SERVER: ${{ vars.FALCON_SERVER || secrets.FALCON_SERVER }}
     steps:
       - name: The two settings
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         run: |
           if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then echo "::error::Add PORTAL_SUPABASE_URL and PORTAL_SUPABASE_KEY in GitHub → this repository → Settings → Secrets and variables → Actions."; exit 1; fi
           SB_URL="${SB_URL%/}"; echo "SB_URL=$SB_URL" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
       - name: Private bucket for the signing key (made once)
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         run: |
           for b in app-keys; do
             c=$(curl -sS -o /tmp/b.json -w "%{http_code}" -X POST "$SB_URL/storage/v1/bucket" -H "apikey: $SB_KEY" -H "Content-Type: application/json" -d "{\"id\":\"$b\",\"name\":\"$b\",\"public\":false}")
             if [ "$c" = "200" ]; then echo "::notice::Bucket $b made (private)."; elif grep -qiE "exist|duplicate" /tmp/b.json; then echo "bucket $b is there"; else echo "::error::Bucket $b: $c $(head -c 200 /tmp/b.json)"; exit 1; fi
           done
       - name: Signing key (made once; kept only in the private bucket app-keys)
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         run: |
           set -e
           cd android
           get() { curl -sS -o "$2" -w "%{http_code}" "$SB_URL/storage/v1/object/app-keys/$1" -H "apikey: $SB_KEY"; }
           put() { curl -sS -o /tmp/put.json -w "%{http_code}" -X POST "$SB_URL/storage/v1/object/app-keys/$1" -H "apikey: $SB_KEY" -H "Content-Type: $3" -H "x-upsert: false" --data-binary "@$2"; }
-          if [ "$(get upload-keystore.jks upload-keystore.jks)" = "200" ] && [ "$(get key.properties key.properties)" = "200" ]; then
+          K=$(get upload-keystore.jks upload-keystore.jks); P=$(get key.properties key.properties)
+          gone() { [ "$1" = "404" ] || { [ "$1" = "400" ] && grep -qiE 'not.?found|"404"' "$2"; }; }   # (the store says "not there" as 404, or as 400 with "not found" in its answer)
+          if [ "$K" = "200" ] && [ "$P" = "200" ]; then
             echo "the signing key is there"
+          elif [ "${{ inputs.make_key }}" != "true" ] || ! gone "$K" upload-keystore.jks || ! gone "$P" key.properties; then
+            rm -f upload-keystore.jks key.properties
+            echo "::error::The signing key could not be fetched from the private bucket app-keys (upload-keystore.jks: $K, key.properties: $P). Nothing is built and NO new key is made – a new key could never update the app on the phones. Check PORTAL_SUPABASE_URL / PORTAL_SUPABASE_KEY of the Environment release and the bucket, then run again."
+            exit 1
           else
             rm -f upload-keystore.jks key.properties
             PW=$(openssl rand -hex 24); echo "::add-mask::$PW"
@@ -131,12 +155,14 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules/@angular "$AGENT_TOOLSDIRECTORY/CodeQL" || true
           sudo fallocate -l 8G /rcl-swap && sudo chmod 600 /rcl-swap && sudo mkswap /rcl-swap >/dev/null && sudo swapon /rcl-swap || true
           free -m; df -h / | tail -1
-      - uses: shorebirdtech/setup-shorebird@v1
+      - uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867 # v1.5.0
         with:
           cache: true
       # (25-11-2026, Shorebird – his decision: the app's updates without the store) the patch-signing key: made once, kept only in the
       # private bucket app-keys; a release carries only its PUBLIC part (tool/shorebird_keys.sh)
       - name: Shorebird – its key and the patch-signing key
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         run: |
           if [ -z "$SHOREBIRD_TOKEN" ]; then echo "::error::Add SHOREBIRD_TOKEN (Shorebird → Settings → Service accounts → lion-github-build → API keys) in GitHub → this repository → Settings → Secrets and variables → Actions."; exit 1; fi
           bash tool/shorebird_keys.sh "$RUNNER_TEMP/sbkeys"
@@ -172,18 +198,20 @@ jobs:
             "${AS}aapt2" dump resources "$f" 2>/dev/null | grep -q "string/google_app_id" || { echo "::error::$f has no Firebase settings (google_app_id) – not released."; exit 1; }
           done
       - name: One place for the app – the Portal's store entry of before (14-10-2026, build 102) is taken out
+        env:
+          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
         run: |
           curl -sS -o /dev/null -w "old store entry: %{http_code}\n" -X DELETE "$SB_URL/storage/v1/object/app-releases" -H "apikey: $SB_KEY" -H "Content-Type: application/json" -d '{"prefixes":["android/latest.json"]}' || true
       # (18-11-2026) only for the publish job of the same run (minutes later) – kept 7 days, not 90 (GitHub's storage for these
       # files was full); the released app itself is in the Supabase bucket and the GitHub release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: apk
           path: rcl-erp-*.apk
           retention-days: 7
       # (3.100.0) the symbol files of this build are kept 90 days: with them the lines of a fault the app reports ("Faults of the
       # app" – only addresses in a release build) can be read
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: symbols
           path: build/symbols
@@ -197,8 +225,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -218,18 +246,20 @@ jobs:
       - name: The setup (Inno Setup)
         shell: pwsh
         run: ./tool/windows_setup.ps1 -Step setup -Ver $env:VER -Build $env:BN
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: setup
           path: build/installer/*.exe
 
   publish:
+    permissions:
+      contents: write
     needs: [android, windows]
     if: always() && needs.android.result == 'success' && inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 40      # (3.126.0) the small updates are made here (about a minute each)
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Version
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -237,11 +267,11 @@ jobs:
           VER=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
           BN=$(bash tool/next_build.sh)
           echo "VER=$VER" >> "$GITHUB_ENV"; echo "BN=$BN" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: apk
           path: out
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         if: needs.windows.result == 'success'
         with:
           name: setup

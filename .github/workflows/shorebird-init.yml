@@ -4,27 +4,31 @@
 # committed, built, signed, released or sent to a phone. The two files then come as a pull request of their own.
 # Key: the repository secret SHOREBIRD_TOKEN (a key of the Shorebird service account "lion-github-build", set by him) – never printed.
 name: Shorebird – add the app (once)
+# (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   init:
+    # (04-12-2026, security audit M-01) the signing keys and the Portal's key are given only to GitHub's Environment "release":
+    # the owner approves each run there, and only main / beta may use it (Settings → Environments – docs/SECURITY_GITHUB.md).
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: The key is there
         run: |
           if [ -z "$SHOREBIRD_TOKEN" ]; then echo "::error::The repository secret SHOREBIRD_TOKEN is not set (Settings → Secrets and variables → Actions)."; exit 1; fi
           if [ -f shorebird.yaml ]; then echo "::notice::shorebird.yaml is already in the repository – the app was added before, nothing to do."; cat shorebird.yaml; fi
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -34,7 +38,7 @@ jobs:
       # writes it with the other Gradle files; nothing is built here.
       - name: Gradle files only (no build)
         run: flutter build apk --config-only
-      - uses: shorebirdtech/setup-shorebird@v1
+      - uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867 # v1.5.0
         with:
           cache: true
       - name: shorebird init
@@ -45,7 +49,7 @@ jobs:
           echo "----- what changed"; git --no-pager status --short; git --no-pager diff -- . ':!pubspec.lock' | tee init.diff
       - name: Keep the result (Artifacts → shorebird-init)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: shorebird-init
           path: |

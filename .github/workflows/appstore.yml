@@ -25,6 +25,7 @@
 # The same GitHub secrets as play.yml (PORTAL_SUPABASE_URL / PORTAL_SUPABASE_KEY for the bucket, MAPS_API_KEY, FALCON_*, SHOREBIRD_TOKEN)
 # plus ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. Never in a file, never in chat.
 name: appstore
+# (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
   workflow_dispatch:
     inputs:
@@ -39,6 +40,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   appstore:
+    # (04-12-2026, security audit M-01) the signing keys and the Portal's key are given only to GitHub's Environment "release":
+    # the owner approves each run there, and only main / beta may use it (Settings → Environments – docs/SECURITY_GITHUB.md).
+    environment: release
     runs-on: macos-latest
     timeout-minutes: 90
     env:
@@ -60,7 +64,7 @@ jobs:
       FASTLANE_DISABLE_COLORS: "1"
       FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: The version and its number
         run: |
           set -e
@@ -79,7 +83,7 @@ jobs:
           if [ -n "$miss" ]; then echo "::error::Add in GitHub → this repository → Settings → Secrets and variables → Actions:$miss (ASC_* = App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys; SHOREBIRD_TOKEN = Shorebird → Settings → Service accounts → lion-github-build → API keys)."; exit 1; fi
           SB_URL="${SB_URL%/}"; echo "SB_URL=$SB_URL" >> "$GITHUB_ENV"
           echo "::add-mask::$ASC_KEY_ID"; echo "::add-mask::$ASC_ISSUER_ID"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -105,7 +109,7 @@ jobs:
           [ "$(put ios-dist.p12 "$new")" = "200" ] || { echo "::error::Could not keep ios-dist.p12 in the bucket app-keys: $(head -c 200 "$IOS_SIGN_DIR/put.json"). The certificate of this run would be lost – it is NOT used; fix the bucket and run again."; exit 1; }
           cer=$(ls "$IOS_SIGN_DIR"/cert/*.cer 2>/dev/null | head -1 || true); [ -n "$cer" ] && put ios-dist.cer "$cer" >/dev/null || true
           echo "::notice::A new Apple Distribution certificate was made and kept in the bucket app-keys (ios-dist.p12). Keep a copy of it offline, like the Android key."
-      - uses: shorebirdtech/setup-shorebird@v1
+      - uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867 # v1.5.0
         with:
           cache: true
       # (27-11-2026) the patch-signing key of the app (only its PUBLIC part goes into the app) – the same as the Android releases
@@ -135,7 +139,7 @@ jobs:
       - name: Not sent (the box was unticked)
         if: ${{ !inputs.send }}
         run: echo "::notice::Built and checked only – nothing went to Apple or Shorebird. The .ipa is with this run (Artifacts → ios-ipa)."
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: ios-ipa
@@ -143,7 +147,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       # the symbol files of this release, 90 days (the lines of a fault the app reports can be read with them)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: ios-symbols
