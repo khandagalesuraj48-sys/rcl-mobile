@@ -5,6 +5,18 @@
 # (3.19.0) the windows/ folder the same way (flutter create --platforms=windows + tool/patch_platforms.py --windows).
 # What went wrong is written as annotations (readable through the GitHub API); the screen pictures are saved in the branch
 # "screens/<branch>". No secret is needed here; the signed release is release.yml.
+# (03-12-2026, asked: "pratek weli mi 30 minutes wat bghu nahi shakat" – the audit of that day: a branch's push took 30 minutes, the
+# same commit was built twice in 32 of 100 runs) FASTER, with every check kept:
+#   – ONE run a commit: a branch with an open pull request was built by "push" AND by "pull_request". The pull request's run is now
+#     left out when it comes from this repository (the push's run checks the same commit and shows on the pull request). A pull
+#     request from another repository has no push here – it is built as before.
+#   – Tests and Screens AT THE SAME TIME (they took 6.5 + 6.5 minutes one after the other): the screens are drawn in a copy of the
+#     project while the tests run. The same two commands, the same number of tests.
+#   – The three Android files and the iPhone build ("heavy") only where they can differ: on main and beta, when run by hand, or when
+#     the branch changes something outside the Dart code (android/, ios/, windows/, assets/, fonts/, tool/, the workflows, a
+#     package's version). A branch that changes only Dart code: analyze, every test, every screen – its app files are built on main
+#     / beta before any release. Job "plan" decides and says why.
+# release.yml, beta.yml, play.yml and patch.yml are not changed by this.
 name: build
 on:
   push:
@@ -17,7 +29,31 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  plan:
+    # one run a commit: this repository's own pull request is already built by its push
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      heavy: ${{ steps.what.outputs.heavy }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: What this run builds
+        id: what
+        run: |
+          heavy=1; why="main / beta / run by hand"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "main" ] && [ "$GITHUB_REF_NAME" != "beta" ]; then
+            why="main could not be read – everything is built"
+            if git fetch -q --depth=1 origin main 2>/dev/null; then
+              ch=$(git diff --name-only FETCH_HEAD HEAD -- android ios windows assets fonts tool .github pubspec.lock shorebird.yaml | head -12 | tr '\n' ' ')
+              diff -q <(git show FETCH_HEAD:pubspec.yaml | grep -v '^version:') <(grep -v '^version:' pubspec.yaml) >/dev/null 2>&1 || ch="$ch pubspec.yaml"
+              if [ -z "${ch// /}" ]; then heavy=0; why="only Dart code differs from main"; else why="differs from main outside the Dart code: $ch"; fi
+            fi
+          fi
+          echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
+          if [ "$heavy" = "1" ]; then echo "::notice::Android files and iPhone build: YES – $why"; else echo "::notice::Android files and iPhone build: left out – $why (analyze, every test and every screen run; the app files are built on main / beta)"; fi
   build:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 55
     # (20-11-2026) the Google Maps key (the GitHub secret MAPS_API_KEY) reaches the Android build here; empty = the OpenStreetMap map
@@ -107,6 +143,10 @@ jobs:
       - name: Tests
         run: |
           set +e
+          # (03-12-2026) the screens are drawn AT THE SAME TIME in a copy of the project (two test runs in one folder would write the
+          # same build files); the next step waits for them and reports them exactly as before
+          rm -rf "$RUNNER_TEMP/shots" && mkdir -p "$RUNNER_TEMP/shots" && cp -a . "$RUNNER_TEMP/shots/p" && rm -rf "$RUNNER_TEMP/shots/p/build"
+          nohup bash -c 'cd "$RUNNER_TEMP/shots/p" && flutter test --tags golden --update-goldens --reporter expanded > "$RUNNER_TEMP/shots/shots.txt" 2>&1; echo $? > "$RUNNER_TEMP/shots/st"' > /dev/null 2>&1 &
           flutter test --exclude-tags golden --reporter expanded > test.txt 2>&1; st=$?
           cat test.txt
           if [ $st -ne 0 ]; then
@@ -119,7 +159,11 @@ jobs:
       - name: Screens (pictures)
         run: |
           set +e
-          flutter test --tags golden --update-goldens --reporter expanded > shots.txt 2>&1; st=$?
+          # drawn beside the tests (the step above): wait for them, take their pictures and their words
+          n=0; while [ ! -f "$RUNNER_TEMP/shots/st" ] && [ $n -lt 1500 ]; do sleep 2; n=$((n + 2)); done
+          st=$(cat "$RUNNER_TEMP/shots/st" 2>/dev/null || echo 124)
+          cp "$RUNNER_TEMP/shots/shots.txt" shots.txt 2>/dev/null || echo "The screens did not finish in 25 minutes." > shots.txt
+          mkdir -p test/goldens && cp -a "$RUNNER_TEMP/shots/p/test/goldens/." test/goldens/ 2>/dev/null
           cat shots.txt
           if [ $st -ne 0 ]; then
             awk '/EXCEPTION CAUGHT/{n=14} n>0{print; n--; next} /Expected:|Actual:|Which:|\[E\]|file:\/\/\/.*\/lib\//{print}' shots.txt | grep -v "◢◤" | awk '!seen[$0]++' > shots_short.txt
@@ -144,11 +188,13 @@ jobs:
       # the native face-detection parts compile beside it). More room for it: 8 GB of swap and the runner's unused tools removed.
       # Nothing of the app changes.
       - name: Room for the Android build (swap, free disk)
+        if: needs.plan.outputs.heavy == '1'
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules/@angular "$AGENT_TOOLSDIRECTORY/CodeQL" || true
           sudo fallocate -l 8G /rcl-swap && sudo chmod 600 /rcl-swap && sudo mkswap /rcl-swap >/dev/null && sudo swapon /rcl-swap || true
           free -m; df -h / | tail -1
       - name: Android app (debug-signed – for checking only)
+        if: needs.plan.outputs.heavy == '1'
         run: |
           GM=""; [ -n "$MAPS_API_KEY" ] && GM="--dart-define=GMAPS=true"   # (20-11-2026) Google map only when the key is set, else OpenStreetMap
           FD=$(bash tool/falcon_defines.sh) || exit 1; GM="$GM $FD"   # (3.171.0) FALCON inside the app
@@ -158,12 +204,14 @@ jobs:
       # (18-11-2026) the check's own file is kept 3 days (GitHub's storage for these files was full: 90 days × every run); a full
       # storage does not make the check red – the app was built, analysed and tested above
       - uses: actions/upload-artifact@v4
+        if: needs.plan.outputs.heavy == '1'
         continue-on-error: true
         with:
           name: android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 3
       - name: The sizes – the file for every phone, and one processor's file (3.19.1 – what a 64-bit phone's update downloads)
+        if: needs.plan.outputs.heavy == '1'
         run: |
           set -e
           cp build/app/outputs/flutter-apk/app-release.apk all.apk
@@ -179,6 +227,7 @@ jobs:
       # with RCL_STORE=play and PLAY=true, it must be the package si.sketchline.lion, named Sketchline Lion, WITHOUT the permission to install
       # a file (Google Play's rule). Until Firebase knows the new package this check builds it without Firebase (said in a warning).
       - name: The Play Store's app (check only) – its package, its name, no "install a file" permission
+        if: needs.plan.outputs.heavy == '1'
         run: |
           set -e
           G=android/app/google-services.json
@@ -251,7 +300,8 @@ jobs:
 
   # (3.19.0) THE IPHONE APP: built without signing – the check that it builds (signing and TestFlight: the Apple account)
   ios:
-    if: github.event_name != 'pull_request'
+    needs: plan
+    if: github.event_name != 'pull_request' && needs.plan.outputs.heavy == '1'
     runs-on: macos-latest
     timeout-minutes: 60
     env:
