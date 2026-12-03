@@ -281,6 +281,67 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   List<Map> rows = const [];
   bool loading = true;
 
+  /// (3.186.0 – HR's Approval Workflow) the requests whose STEP waits for him – leave, a day to set right, overtime, comp-off, extra
+  /// leave, a salary, a bank change, a joining link, a transfer, full & final: approved / refused right here.
+  List<Map> steps = const [];
+  String busy = '';
+
+  Future<void> _stepDecide(Map q, bool ok) async {
+    var note = '';
+    if (!ok) {
+      final r = await _askReason(context, 'Why is it refused?', 'नकार का?', yesEn: 'Refuse', yesMr: 'नकार');
+      if (r == null) return;
+      note = r;
+    }
+    if (!mounted) return;
+    setState(() => busy = '${q['kind']}:${q['ref']}');
+    try {
+      final r = await widget.ask({'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], 'ok': ok, 'note': note});
+      if (!mounted) return;
+      toast(context, r['rejected'] == true ? _t('Refused.', 'नाकारले.') : r['final'] == true ? _t('Approved – final.', 'मंजूर – final.') : _t('Approved – it went on to the next step.', 'मंजूर – पुढच्या step कडे गेले.'));
+      setState(() {
+        busy = '';
+        err = '';
+        steps = [for (final x in (r['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] != true) x];
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = '';
+          err = errText(e);
+        });
+      }
+    }
+  }
+
+  Widget _stepCard(Map q) {
+    final id = '${q['kind']}:${q['ref']}', n = (q['step'] as num? ?? 0).toInt() + 1, of = q['of'] ?? 1;
+    final chain = [for (final c in (q['chain'] as List? ?? const []).whereType<Map>()) '${c['done'] == true ? '✓' : c['here'] == true ? '●' : '○'} ${c['name'] ?? ''}'].join('  →  ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: hrCard(key: Key('wf-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text('${q['what'] ?? ''}: ${q['text'] ?? ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
+              if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+              if (chain.isNotEmpty) m.Text(chain, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.4)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          stateChip(_t('Step $n of $of', 'Step $n / $of'), 'w'),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: OutlinedButton(key: Key('wf-no-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, false), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
+          const SizedBox(width: 10),
+          Expanded(child: FilledButton(key: Key('wf-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, true), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : n == of ? _t('Approve (final)', 'मंजूर (final)') : _t('Approve', 'मंजूर')))),
+        ]),
+      ]),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -289,9 +350,12 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 
   Future<void> _load() async {
     try {
+      // (3.186.0) the steps of HR's Approval Workflow that wait for him – a server of before does not know it: nothing of it then
+      final w = tab == 'waiting' ? await widget.ask({'action': 'wfMine'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
       final r = await widget.ask({'action': 'flowList', 'tab': tab});
       if (!mounted) return;
       setState(() {
+        steps = [for (final x in (w['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] != true) x];
         rows = (r['rows'] as List? ?? const []).whereType<Map>().toList();
         loading = false;
         err = '';
@@ -329,7 +393,9 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             const SizedBox(height: 12),
             if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('appr-err')),
             if (loading) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
-            if (!loading && rows.isEmpty && err.isEmpty)
+            if (!loading && tab == 'waiting')
+              for (final q in steps) _stepCard(q),
+            if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' || steps.isEmpty))
               InfoLine(tab == 'waiting' ? _t('Nothing waits for you.', 'तुमच्याकडे काही थांबलेले नाही.') : _t('Nothing here yet.', 'इथे अजून काही नाही.'), help: false, key: const Key('appr-none')),
             if (!loading)
               for (final f in rows)
