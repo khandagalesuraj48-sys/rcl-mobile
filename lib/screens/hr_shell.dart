@@ -357,7 +357,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final s = SessionScope.read(context);
     // (3.154.0, asked 21-11-2026: "cache data dakhwel … new lagech disel") the first time: what was read the last time is shown
     // at once – his day only when it is TODAY's (never yesterday's IN / OUT as today's) – while the server is asked
-    HrCache.who = '${s.email}|${hrSite(s)?.code ?? ''}';
+    // (3.187.0 – security audit M-02) the person, the COMPANY and the site: an answer kept for another company's site is never his
+    HrCache.who = '${s.email}|${hrSite(s)?.companyId ?? ''}|${hrSite(s)?.code ?? ''}';
+    unawaited(HrCache.sweep()); // once an opening: what is older than 30 days goes
     if (day == null) {
       final now = indiaDay(AttendKit.kit.now());
       final k = await HrCache.read('myAttend'), parts = [await HrCache.read('myMonth:${now.substring(0, 7)}'), for (final a in _kept.skip(1)) await HrCache.read(a)];
@@ -390,7 +392,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       _byHand = false;
       // (3.149.0, rcl-hr step 20) his place shared with HR while on duty (IN → OUT) – HR's server says when; after every IN / OUT
       // and whenever Home is opened. Nothing is shown in the app (his decision of 20-11-2026): the start is silent.
-      if (AppConsent.ok(s)) unawaited(HrTrack.i.sync((b) => hrAsk(s, b)));      // (20-11-2026) only with the app's location notice allowed
+      if (AppConsent.ok(s)) unawaited(HrTrack.i.sync((b) => hrAsk(s, b), who: '${s.email}|${hrSite(s)?.code ?? ''}'));      // (20-11-2026) only with the app's location notice allowed
     } catch (e) {
       if (!mounted) return;
       // (3.157.0) his day is on the page (what was read before) and only the network did not answer: nothing red is shown – it

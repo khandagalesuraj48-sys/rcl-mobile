@@ -23,6 +23,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'api.dart';
+import 'hr_vault.dart';
 import 'vl_gps.dart';
 
 /// The HR call of his sign-in (hr_shell's hrCall): { action, … } → the answer.
@@ -43,6 +44,32 @@ Map<String, dynamic> trackPoint(Position p) => {
 bool trackKeep(DateTime? lastKept, DateTime now, {Duration every = const Duration(minutes: 5)}) =>
     lastKept == null || now.difference(lastKept) >= every - const Duration(seconds: 15);
 
+/// (3.187.0 – the security audit of 04-12-2026, M-07; his words: "preserve every pending … location record under its original
+/// owner") WHOSE ARE THE PLACES NOT SENT YET? [file]: what the phone kept ({who, points}); [parked]: places put aside for their
+/// owners ({who: [points]}); [who]: the person and site starting now. His own (and those of an app of before, which says nobody)
+/// are his to send; ANOTHER person's are put aside under his name – never sent as this person's, never removed – and what was put
+/// aside for THIS person before comes back to him.
+({List<Map<String, dynamic>> mine, Map<String, dynamic> parked, bool changed}) trackSplit(Map file, Map parked, String who) {
+  final pts = [for (final p in (file['points'] as List? ?? const [])) if (p is Map) p.cast<String, dynamic>()];
+  final was = '${file['who'] ?? ''}', out = <String, dynamic>{for (final e in parked.entries) '${e.key}': e.value};
+  var mine = pts, changed = false;
+  if (was.isNotEmpty && who.isNotEmpty && was != who && pts.isNotEmpty) {
+    final had = [for (final p in (out[was] as List? ?? const [])) if (p is Map) p.cast<String, dynamic>()];
+    final all = [...had, ...pts];
+    out[was] = all.length > 2000 ? all.sublist(all.length - 2000) : all;
+    mine = [];
+    changed = true;
+  } else if (was.isNotEmpty && who.isNotEmpty && was != who) {
+    mine = [];
+  }
+  if (who.isNotEmpty && out[who] is List) {
+    mine = [for (final p in (out[who] as List)) if (p is Map) p.cast<String, dynamic>(), ...mine];
+    out.remove(who);
+    changed = true;
+  }
+  return (mine: mine, parked: out, changed: changed);
+}
+
 class HrTrack extends ChangeNotifier {
   HrTrack._();
   static final i = HrTrack._();
@@ -52,6 +79,9 @@ class HrTrack extends ChangeNotifier {
   static bool off = false;
 
   HrAsk? _ask;
+
+  /// (3.187.0) the person and the site ("e-mail|site") whose places these are – written into the file with them
+  String who = '';
   StreamSubscription<Position>? _sub;
   Timer? _send, _tick;
   DateTime? _lastKept;
@@ -81,7 +111,8 @@ class HrTrack extends ChangeNotifier {
     final f = await _file();
     if (f == null) return;
     try {
-      await f.writeAsString(jsonEncode({'on': on, 'every_min': every.inMinutes, 'points': _q}));
+      // (3.187.0 – M-02 / M-07) sealed, and with whose they are; the phone's safe gives a fault: as before (plain) – never lost
+      await f.writeAsString((await HrVault.sealText(_name, jsonEncode({'on': on, 'every_min': every.inMinutes, 'who': who, 'points': _q}), must: true))!);
     } catch (_) {/* the points stay in memory */}
   }
 
@@ -89,28 +120,52 @@ class HrTrack extends ChangeNotifier {
     final f = await _file();
     if (f == null || !await f.exists()) return const {};
     try {
-      return jsonDecode(await f.readAsString()) as Map;
+      final t = await HrVault.openText(_name, await f.readAsString());
+      return t == null ? const {} : jsonDecode(t) as Map; // (sealed and not to be opened now: left as it is)
     } catch (_) {
       return const {};
     }
   }
 
+  static const _name = 'hr_track_queue.json', _parkName = 'hr_track_parked.json';
+  Future<File?> _parkFile() async {
+    final f = await _file();
+    return f == null ? null : File('${f.parent.path}/$_parkName');
+  }
+
   Future<void> _load() async {
-    for (final p in ((await _read())['points'] as List? ?? const [])) {
-      if (p is Map) _q.add(p.cast<String, dynamic>());
+    final j = await _read(), pf = await _parkFile();
+    Map parked = const {};
+    try {
+      if (pf != null && await pf.exists()) {
+        final t = await HrVault.openText(_parkName, await pf.readAsString());
+        if (t != null) parked = jsonDecode(t) as Map;
+      }
+    } catch (_) {/* nothing put aside is readable now: left as it is */}
+    final r = trackSplit(j, parked, who);
+    _q.addAll(r.mine);
+    if (r.changed && pf != null) {
+      try {
+        await pf.writeAsString((await HrVault.sealText(_parkName, jsonEncode(r.parked), must: true))!);
+      } catch (_) {
+        // could not be put aside: another person's places are NOT taken over and NOT written over – this start keeps nothing new on file
+      }
     }
   }
 
   /// The app opened again on the ERP's Home while he is on duty (by what this phone knows – ui/attend_strip.dart): sharing that
   /// was on when the app was closed goes on – no question to the server here (Home asks nothing); the first send's answer
   /// stops it if he is not on duty any more.
-  Future<void> resume(HrAsk ask) async {
+  Future<void> resume(HrAsk ask, {String who = ''}) async {
     if (on) {
       _ask = ask;
       return;
     }
     final j = await _read();
     if (j['on'] != true || on) return;
+    // (3.187.0) it was ANOTHER person's sharing that was on when the app was closed: not his to go on with
+    if (who.isNotEmpty && '${j['who'] ?? ''}'.isNotEmpty && '${j['who']}' != who) return;
+    if (who.isNotEmpty) this.who = who;
     _ask = ask;
     final m = j['every_min'];
     if (m is num && m >= 1) every = Duration(minutes: m.toInt());
@@ -119,8 +174,12 @@ class HrTrack extends ChangeNotifier {
 
   /// Asks HR whether his place is to be shared now (on duty, not switched off for him today) – and starts or stops.
   /// No network: as it was (a phone already sharing goes on keeping the points; they go when the network is back).
-  Future<void> sync(HrAsk ask) async {
+  Future<void> sync(HrAsk ask, {String who = ''}) async {
     _ask = ask;
+    if (who.isNotEmpty && who != this.who) {
+      if (on) await stop(send: false); // (another person's sharing still on in memory: ended – his places stay on file under his name)
+      this.who = who;
+    }
     Map<String, dynamic> r;
     try {
       r = await ask({'action': 'myTrack'});
