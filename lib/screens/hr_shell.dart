@@ -33,6 +33,7 @@ import '../core/hr_cache.dart';
 import '../core/hr_track.dart';
 import '../core/session.dart';
 import '../core/update.dart' show checkUpdate, offerUpdate, updateOfferAgain, movePlay, offerMove;
+import '../core/whats_new.dart' show offerNews;
 import '../ui/attend_look.dart';
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
@@ -180,8 +181,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           return;
         }
         final s = SessionScope.read(context);
-        checkUpdate(s.api, beta: s.tester).then((u) {
-          if (mounted) unawaited(offerUpdate(context, u));
+        // (3.185.0) first what came with the update he already has (once, information only) – then a newer one is offered as before
+        offerNews(context, s.api.keep).whenComplete(() {
+          if (!mounted) return;
+          checkUpdate(s.api, beta: s.tester).then((u) {
+            if (mounted) unawaited(offerUpdate(context, u));
+          });
         });
       }
 

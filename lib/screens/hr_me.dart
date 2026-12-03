@@ -25,6 +25,7 @@ import '../core/hr_cache.dart';
 import '../core/lost_photo.dart';
 import '../core/play_update.dart' show onPlay;
 import '../core/update.dart';
+import '../core/whats_new.dart' show NewsScreen, kNews;
 import 'play_rows.dart';
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
@@ -168,6 +169,8 @@ class HrMeTab extends StatelessWidget {
       if (!inErp && s.siteHome) _pill(key: const Key('me-mods'), icon: Icons.apps_rounded, en: 'Your modules', mr: 'तुमचे modules', sub: 'Vehicle · HR', onTap: () => s.pickModule(null)), // (3.173.0) back to the site home
       if (!inErp && s.sites.length > 1) _pill(key: const Key('me-site'), icon: Icons.swap_horiz_rounded, en: 'Change site', mr: 'Site बदला', sub: s.siteName, onTap: s.pickAnotherSite),
       _UpdateRow(look: sk.name), // (3.161.0, asked: "HR madhech update check ch te pn button de") also for a person who has the ERP too
+      // (3.185.0) what came with the last update, and every earlier one
+      _pill(key: const Key('me-news'), icon: Icons.new_releases_outlined, en: 'Last update', mr: 'शेवटचे update', sub: kNews.first.day, onTap: () => open(const NewsScreen())),
       if (onPlay()) _pill(key: const Key('me-auto'), icon: Icons.autorenew_rounded, en: 'Auto update', mr: 'Auto update', sub: _t('Switch it on once in the Play Store', 'Play Store मध्ये एकदा चालू करा'), onTap: () => playAutoHelp(context)), // (3.165.0)
     ];
     return Container(

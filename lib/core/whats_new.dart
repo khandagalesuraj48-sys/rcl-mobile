@@ -1,0 +1,123 @@
+/* WHAT IS NEW – told to the user when an update has come, and kept as a list in the app (3.185.0, asked 03-12-2026: "patch madhun jri
+ * update ale tri user la ek pop up yeude ki ha ha update ala aahe, user ok bolel te close hoil – fkt information sathi … patch tyach kam
+ * auto krt rahil … app madhech 'last update' as ek section – update madhe kay kay aahe – ani tyach khali sagli list").
+ *   – The list is CODE (kNews, the newest first), not a file of the app: so a patch – which changes only the code – brings its own
+ *     lines with it, and the phone needs to ask nobody what came.
+ *   – At an opening: the newest entry this phone has not shown yet comes ONCE as a pop-up – OK closes it. Information only: nothing
+ *     is downloaded, asked or stopped by it; the update itself has already happened by itself.
+ *   – "Last update" (My profile, in the ERP and in HR): the newest entry on top, every earlier one below it.
+ * A NEW ENTRY for every release / patch that changes what a person sees: a new id (one more than the newest), the day, short lines in
+ * English and Marathi. */
+import 'package:flutter/material.dart';
+
+import 'api.dart' show Keep, apiAppTag;
+import 'lang.dart';
+
+class News {
+  const News(this.id, this.day, this.en, this.mr);
+  final int id;
+  final String day;
+  final List<String> en, mr;
+}
+
+/// The newest first.
+const kNews = <News>[
+  News(2, '03-12-2026', [
+    'Regularize a day: IN and OUT are chosen on a slide – hour, minute, AM / PM. No clock to tap.',
+    'A day marked "Absent by order" shows who ordered it and why.',
+    '"Last update" in My profile: what came with each update.',
+  ], [
+    'दिवस Regularize: IN आणि OUT ची वेळ slide वर निवडा – तास, मिनिट, AM / PM. घड्याळावर tap नाही.',
+    '"Absent by order" लावलेल्या दिवशी कोणी आणि का सांगितले ते दिसते.',
+    'My profile मध्ये "शेवटचे update": प्रत्येक update मध्ये काय आले.',
+  ]),
+  News(1, '02-12-2026', [
+    'Smart Log Book: a vehicle taken by mistake can be left (it asks first).',
+    'HR: total hours are no longer shown.',
+  ], [
+    'Smart Log Book: चुकून घेतलेले वाहन सोडता येते (आधी विचारते).',
+    'HR: एकूण तास आता दाखवले जात नाहीत.',
+  ]),
+];
+
+const kNewsSeen = 'news_seen';
+bool _newsAsked = false;
+String _t(String en, String mr) => Lang.i.pair(en, mr);
+List<String> _lines(News n) => Lang.i.code == 'mr' ? n.mr : n.en;
+
+/// At an opening: the newest entry not shown on this phone yet, once. [force]: the tests.
+Future<void> offerNews(BuildContext context, Keep keep, {bool force = false}) async {
+  if (_newsAsked && !force) return;
+  _newsAsked = true;
+  try {
+    final seen = int.tryParse(await keep.read(kNewsSeen) ?? '');
+    final top = kNews.first;
+    if (seen != null && seen >= top.id) return;
+    await keep.write(kNewsSeen, '${top.id}');
+    // where the app does not know its own version (the tests) nothing is shown
+    if (apiAppTag.isEmpty && !force) return;
+    if (!context.mounted) return;
+    await showNews(context, top);
+  } catch (_) {/* told another time */}
+}
+
+Widget _points(BuildContext context, News n) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      for (final line in _lines(n))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(padding: const EdgeInsets.only(top: 7, right: 10), child: Container(width: 6, height: 6, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle))),
+            Expanded(child: Text(line, style: const TextStyle(fontSize: 14.5, height: 1.35))),
+          ]),
+        ),
+    ]);
+
+/// The pop-up: what came – OK closes it.
+Future<void> showNews(BuildContext context, News n) => showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        key: const Key('news-pop'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(_t('The app was updated', 'App update झाले'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text(_t('What is new · ${n.day}', 'नवीन काय · ${n.day}'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Theme.of(c).hintColor)),
+        ]),
+        content: SingleChildScrollView(child: _points(c, n)),
+        actions: [
+          FilledButton(key: const Key('news-ok'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46)), onPressed: () => Navigator.pop(c), child: const Text('OK')),
+        ],
+      ),
+    );
+
+/// "Last update": the newest entry on top, every earlier one below.
+class NewsScreen extends StatelessWidget {
+  const NewsScreen({super.key});
+
+  Widget _card(BuildContext context, News n, {required bool top}) => Container(
+        key: Key('news-${n.id}'),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: top ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerColor, width: top ? 1.6 : 1),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(top ? _t('Last update · ${n.day}', 'शेवटचे update · ${n.day}') : n.day, style: TextStyle(fontSize: top ? 16 : 14, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          _points(context, n),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(_t('Last update', 'शेवटचे update'))),
+        body: ListView(key: const Key('news-list'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
+          _card(context, kNews.first, top: true),
+          if (kNews.length > 1) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text(_t('Earlier updates', 'आधीचे updates'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).hintColor))),
+          for (final n in kNews.skip(1)) _card(context, n, top: false),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 0), child: Text(_t('Updates come by themselves – nothing to install.', 'Updates आपोआप येतात – काही install करावे लागत नाही.'), style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor))),
+        ]),
+      );
+}
