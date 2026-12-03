@@ -198,7 +198,10 @@ class _RegAskScreenState extends State<RegAskScreen> {
           controller: c,
           keyboardType: TextInputType.number,
           inputFormatters: const [HmTyped()],
-          onEditingComplete: () => setState(() => c.text = HmTyped.norm(c.text)),
+          onEditingComplete: () {
+            setState(() => c.text = HmTyped.norm(c.text));
+            FocusScope.of(context).unfocus();
+          },
           style: const TextStyle(fontSize: 15),
           decoration: hrInput(hint: '09:00', suffix: IconButton(icon: Icon(Icons.schedule_rounded, size: 20, color: sk.faint), onPressed: () => _time(c))),
         );
