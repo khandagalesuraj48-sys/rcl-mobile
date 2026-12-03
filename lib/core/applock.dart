@@ -13,11 +13,25 @@
  *     new one). Fingerprint / face not working: "Use password instead" – the same sign-in (his choice stays). 5 wrong PINs /
  *     passwords: signed out – the sign-in with his Sketchline password opens it.
  *   – A sign-in typed just now (the password) is not asked again. Locked again after more than [away] in the background.
- * Nothing goes to the server: the fingerprint / face never leaves the phone (the phone only answers "it is him" or not). */
+ * Nothing goes to the server: the fingerprint / face never leaves the phone (the phone only answers "it is him" or not).
+ * (3.187.0 – the security audit of 04-12-2026, M-03 / M-04 / M-08; his words: "implement fail-secure App Lock with safe account
+ * recovery … persist failed PIN attempts across app restarts … current OWASP KDF recommendations … backward compatibility")
+ *   – FAIL-SECURE: the kept choices could not be READ (a fault of the phone's safe, not "nothing kept") → the app does NOT open by
+ *     itself any more: the lock screen says so and offers the one way in that always works – "Sign in again" with his Sketchline
+ *     password. It is read again in the background; when it can be read, the screen is what he chose (or open, when he has no lock).
+ *   – THE WRONG TRIES ARE KEPT on the phone, per person: closing the app and opening it gives no new tries. 5 in a row → he signs
+ *     in again (as before); the right PIN / password or a fresh sign-in sets them to 0.
+ *   – THE PIN / PASSWORD is kept as Argon2id (OWASP's first choice: 19 MiB, 2 passes, 1 lane – package:cryptography, worked out
+ *     off the screen's thread), compared in constant time. One kept the old way (SHA-256 × 20,000) still opens the app and is kept
+ *     the new way at that moment – nobody sets his lock again. */
+import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/dart.dart' show DartArgon2id;
+import 'package:cryptography/cryptography.dart' show SecretKey;
 import 'package:flutter/foundation.dart';
 
 import 'api.dart' show Keep;
@@ -44,15 +58,18 @@ class LockAnswer {
 
 /// (3.127.0) what a person chose: [how] 'pin' | 'password' | 'finger' | 'face'; for a PIN / password its salted fingerprint.
 class LockChoice {
-  const LockChoice(this.how, {this.salt = '', this.hash = ''});
+  const LockChoice(this.how, {this.salt = '', this.hash = '', this.kdf = ''});
   final String how, salt, hash;
+
+  /// (3.187.0) how [hash] was made: '' = the way of before (SHA-256 × 20,000), [AppLock.kKdf] = Argon2id
+  final String kdf;
   bool get code => how == 'pin' || how == 'password';
-  Map<String, String> toJson() => {'how': how, if (code) 'salt': salt, if (code) 'hash': hash};
+  Map<String, String> toJson() => {'how': how, if (code) 'salt': salt, if (code) 'hash': hash, if (code && kdf.isNotEmpty) 'kdf': kdf};
   static LockChoice? fromJson(Object? j) {
     if (j is! Map) return null;
     final how = '${j['how'] ?? ''}';
     if (!const ['pin', 'password', 'finger', 'face'].contains(how)) return null;
-    final c = LockChoice(how, salt: '${j['salt'] ?? ''}', hash: '${j['hash'] ?? ''}');
+    final c = LockChoice(how, salt: '${j['salt'] ?? ''}', hash: '${j['hash'] ?? ''}', kdf: '${j['kdf'] ?? ''}');
     return c.code && (c.salt.isEmpty || c.hash.isEmpty) ? null : c;
   }
 }
@@ -78,23 +95,56 @@ class AppLock extends ChangeNotifier {
 
   /// The choices are read (until then a signed-in app shows the lock's ground – nothing of the ERP).
   bool loaded;
-  /// The person signed in now (the lock layer says it).
-  String user = '';
+  /// The person signed in now (the lock layer says it). (3.187.0) A password typed just now (signedIn) sets HIS wrong tries to 0 –
+  /// also when the layer names him a moment after the sign-in.
+  String _user = '';
+  bool _fresh = false;
+  String get user => _user;
+  set user(String v) {
+    if (v == _user) return;
+    _user = v;
+    if (_fresh && _u.isNotEmpty) {
+      _fresh = false;
+      _setWrong(0);
+    }
+  }
   /// Locked until he opens it (the app has just been opened, or was away too long).
   bool locked = true;
   /// Asking the phone right now.
   bool asking = false;
   /// The last "no" / problem, for the lock screen.
   String said = '';
-  /// Wrong PINs / passwords in a row.
-  int wrong = 0;
+  /// (3.187.0) the kept choices could not be read (a fault – not "nothing kept"): closed until it can be read or he signs in again
+  bool unreadable = false;
+  /// (3.187.0) wrong PINs / passwords in a row – of each person, KEPT on the phone (closing the app gives no new tries)
+  final _wrong = <String, int>{};
+  static const kWrongKey = 'applock_wrong';
+  String get _u => user.trim().toLowerCase();
+  int get wrong => _wrong[_u] ?? 0;
+  Future<void> _setWrong(int n) async {
+    if (_u.isEmpty) return;
+    if (n <= 0) {
+      if (_wrong.remove(_u) == null) return;
+    } else {
+      _wrong[_u] = n;
+    }
+    try {
+      await _keep?.write(kWrongKey, _wrong.isEmpty ? null : jsonEncode(_wrong));
+    } catch (_) {/* kept in memory for now */}
+  }
+
+  /// How often the phone's safe is asked again in the background after it could not be read, and how long between.
+  int retries = 6;
+  Duration retryEvery = const Duration(seconds: 5);
+  Timer? _retry;
+  bool _broken = false;
   DateTime? _left;
   bool _leftForPicker = false;
 
   /// What the person signed in now chose; null = the lock is off for him.
   LockChoice? get choice => _choices[user.trim().toLowerCase()];
   /// The lock screen is over the app now.
-  bool get closed => user.isNotEmpty && (!loaded || (locked && choice != null));
+  bool get closed => user.isNotEmpty && (!loaded || (locked && (choice != null || unreadable)));
   bool get tooMany => wrong >= maxWrong;
 
   /// (3.41.0, asked 25-10-2026: "complete process zal shiway madhech cut hou naye") the app's OWN camera, gallery or file box is open
@@ -113,20 +163,66 @@ class AppLock extends ChangeNotifier {
     }
   }
 
-  /// Reads the choices kept on this phone (main.dart, at the start; not readable in 5 s: the lock stays off – never a stuck screen).
-  Future<void> open() async {
+  /// What is kept, read once: true = read (also "nothing kept"), false = the phone's safe did not answer / gave a fault.
+  Future<bool> _read() async {
     try {
-      final raw = await _keep?.read(kKey).timeout(const Duration(seconds: 5));
-      final j = raw == null || raw.isEmpty ? null : jsonDecode(raw);
+      final k = _keep;
+      if (k == null) return true;
+      final raw = await k.read(kKey).timeout(const Duration(seconds: 5));
+      final w = await k.read(kWrongKey).timeout(const Duration(seconds: 5));
+      Object? j;
+      try {
+        j = raw == null || raw.isEmpty ? null : jsonDecode(raw);
+      } catch (_) {
+        _broken = true; // what is kept is damaged: closed until he signs in again – then it is put away (signedIn)
+        return false;
+      }
+      _choices.clear();
       if (j is Map) {
         j.forEach((k, v) {
           final c = LockChoice.fromJson(v);
           if (c != null) _choices['$k'] = c;
         });
       }
-    } catch (_) {/* nothing readable: the lock is off */}
+      Object? wj;
+      try {
+        wj = w == null || w.isEmpty ? null : jsonDecode(w);
+      } catch (_) {/* a damaged count: the count in memory stays */}
+      if (wj is Map) {
+        wj.forEach((k, v) {
+          if (v is num && v > 0) _wrong['$k'] = max(_wrong['$k'] ?? 0, v.toInt());
+        });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Reads the choices kept on this phone (main.dart, at the start). (3.187.0) Not readable: the lock screen stays – with "Sign in
+  /// again" – and the phone's safe is asked again every [retryEvery], [retries] times; never the open app, never a stuck screen.
+  Future<void> open() async {
+    final ok = await _read();
+    unreadable = !ok;
     loaded = true;
     notifyListeners();
+    if (ok) return;
+    var left = retries;
+    _retry?.cancel();
+    _retry = Timer.periodic(retryEvery, (t) async {
+      if (!unreadable || --left < 0) return t.cancel();
+      if (await _read()) {
+        unreadable = false;
+        t.cancel();
+        notifyListeners();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
   }
 
   Future<void> _save() async {
@@ -135,12 +231,33 @@ class AppLock extends ChangeNotifier {
     } catch (_) {/* kept in memory for now */}
   }
 
-  static String _hash(String salt, String code) {
+  /// The way of before 3.187.0 – only to open a lock kept that way (it is kept the new way at that moment).
+  static String _hashOld(String salt, String code) {
     List<int> d = utf8.encode('$salt|$code');
     for (var i = 0; i < 20000; i++) {
       d = sha256.convert(d).bytes;
     }
     return base64Url.encode(d);
+  }
+
+  /// (3.187.0) Argon2id with OWASP's numbers (the Password Storage Cheat Sheet: m = 19 MiB, t = 2, p = 1), 32 bytes.
+  static const kKdf = 'argon2id-19456-2-1';
+  static Future<String> _argon(String salt, String code) async {
+    final k = await const DartArgon2id(parallelism: 1, memory: 19456, iterations: 2, hashLength: 32).deriveKey(secretKey: SecretKey(utf8.encode(code)), nonce: base64Url.decode(salt));
+    return base64Url.encode(await k.extractBytes());
+  }
+
+  /// Worked out off the screen's thread (about half a second on a phone); a test may put its own in its place.
+  static Future<String> Function(String salt, String code) kdf = (salt, code) => Isolate.run(() => _argon(salt, code));
+
+  /// The same in every case, however many letters are right (no timing to learn from).
+  static bool _same(String a, String b) {
+    final x = utf8.encode(a), y = utf8.encode(b);
+    var d = x.length ^ y.length;
+    for (var i = 0; i < x.length && i < y.length; i++) {
+      d |= x[i] ^ y[i];
+    }
+    return d == 0;
   }
 
   /// He turns the lock on (or changes how it opens): [code] is the PIN / password for 'pin' / 'password'.
@@ -149,13 +266,14 @@ class AppLock extends ChangeNotifier {
     if (u.isEmpty) return;
     if (how == 'pin' || how == 'password') {
       final r = Random.secure(), salt = base64Url.encode(List<int>.generate(16, (_) => r.nextInt(256)));
-      _choices[u] = LockChoice(how, salt: salt, hash: _hash(salt, code));
+      _choices[u] = LockChoice(how, salt: salt, hash: await kdf(salt, code), kdf: kKdf);
     } else {
       _choices[u] = LockChoice(how);
     }
     locked = false; // (he is in the app now)
-    wrong = 0;
+    unreadable = false;
     said = '';
+    await _setWrong(0);
     await _save();
     notifyListeners();
   }
@@ -198,7 +316,16 @@ class AppLock extends ChangeNotifier {
   /// A password typed just now (a fresh sign-in): not asked again.
   void signedIn() {
     _left = null;
-    wrong = 0;
+    unreadable = false; // (he typed his password just now: it is him – what could not be read is read again in the background)
+    if (_broken) {
+      _broken = false;
+      _save(); // what was damaged is put away: from the next opening "nothing kept" – he sets his lock again in My settings
+    }
+    if (_u.isEmpty) {
+      _fresh = true;
+    } else {
+      _setWrong(0);
+    }
     if (!locked && said.isEmpty) return;
     locked = false;
     said = '';
@@ -209,14 +336,22 @@ class AppLock extends ChangeNotifier {
   Future<bool> tryCode(String code) async {
     final c = choice;
     if (c == null || !c.code || !locked) return true;
-    if (_hash(c.salt, code) == c.hash) {
+    if (tooMany) return false; // (he signs in again – no more tries, also after the app was closed and opened)
+    final old = c.kdf != kKdf, right = old ? _same(_hashOld(c.salt, code), c.hash) : _same(await kdf(c.salt, code), c.hash);
+    if (right) {
       locked = false;
-      wrong = 0;
       said = '';
+      await _setWrong(0);
+      if (old) {
+        // kept the way of before: kept the new way now, with a new salt – he notices nothing
+        final r = Random.secure(), salt = base64Url.encode(List<int>.generate(16, (_) => r.nextInt(256)));
+        _choices[_u] = LockChoice(c.how, salt: salt, hash: await kdf(salt, code), kdf: kKdf);
+        await _save();
+      }
       notifyListeners();
       return true;
     }
-    wrong++;
+    await _setWrong(wrong + 1);
     said = c.how == 'pin' ? 'Wrong PIN.' : 'Wrong password.';
     notifyListeners();
     return false;
@@ -238,7 +373,7 @@ class AppLock extends ChangeNotifier {
     switch (a.outcome) {
       case LockOutcome.ok:
         locked = false;
-        wrong = 0;
+        _setWrong(0);
       case LockOutcome.noLock:
         said = 'No fingerprint or face is set on this phone – use your password.';
       case LockOutcome.no:

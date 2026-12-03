@@ -101,6 +101,11 @@ class _LockLayerState extends State<LockLayer> with WidgetsBindingObserver {
     final l = widget.lock, s = SessionScope.of(context);
     _s = s;
     if (l != null) l.user = _signedIn.contains(s.stage) ? s.email : '';
+    // (3.187.0) the wrong tries are kept on the phone: 5 already when the app is opened → he signs in again at once
+    if (l != null && l.loaded && l.user.isNotEmpty && l.tooMany && !_out) {
+      _out = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _s?.signOut('Too many wrong tries – sign in again with your password.'));
+    }
     final show = l != null && l.closed;
     final how = l?.choice?.how ?? '';
     if (l != null && show && (how == 'finger' || how == 'face') && l.loaded && l.locked && !l.asking && !_asked) {
@@ -223,6 +228,15 @@ class _LockBodyState extends State<_LockBody> {
                       head,
                       const Spacer(),
                       if (how == 'finger' || how == 'face') ..._bioBottom(),
+                      // (3.187.0) the lock's setting could not be read on this phone: never the open app – the one way in that always works
+                      if (l.loaded && l.unreadable && c == null) ...[
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(28, 0, 28, 12),
+                          child: Text('The app lock could not be read on this phone. Sign in again with your Sketchline password.', key: Key('lock-unreadable'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: C.ink)),
+                        ),
+                        _GreenButton(key: const Key('lock-signin'), label: 'Sign in again', onTap: () => widget.out(false)),
+                        const SizedBox(height: 28),
+                      ],
                     ]),
                   );
                 });

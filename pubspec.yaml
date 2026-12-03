@@ -55,6 +55,7 @@ dependencies:
     git:
       url: https://github.com/khandagalesuraj48-sys/FALCONAPK.git
       ref: 54871755cedead1ee28f7b62c224e72baf21dde0
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:

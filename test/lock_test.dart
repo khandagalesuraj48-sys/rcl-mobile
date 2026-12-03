@@ -162,13 +162,14 @@ void main() {
     expect(l.locked, true, reason: 'away in another app: as before');
   });
 
-  test('what is kept on the phone is read safely: something broken → off; the words of each way', () async {
+  test('what is kept on the phone is read safely: something broken → nothing of it is used (3.187.0: and the app stays closed until he signs in – lock_secure_test.dart); the words of each way', () async {
     final keep = MemoryKeep()..data[AppLock.kKey] = '{"a@b.c":{"how":"pin"},"d@e.f":{"how":"x"},"g@h.i":{"how":"finger"}';
     final l = AppLock(FakeGate(), keep: keep);
     await l.open();
     expect(l.loaded, true);
     l.user = 'g@h.i';
     expect(l.choice, null, reason: 'not readable at all: nothing');
+    expect([l.unreadable, l.closed], [true, true], reason: '(3.187.0) damaged: closed – never the open app');
     keep.data[AppLock.kKey] = '{"a@b.c":{"how":"pin"},"d@e.f":{"how":"x"},"g@h.i":{"how":"finger"}}';
     final l2 = AppLock(FakeGate(), keep: keep);
     await l2.open();
