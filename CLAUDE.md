@@ -31,3 +31,16 @@ Store; the short version:
 * No server of its own: the Portal (sign-in, sites, a ticket for Mechanical) and Mechanical's `/api/rpc` (the same actions,
   checks and access as the web page). See `lib/core/api.dart`.
 * This computer (the assistant's) cannot download Flutter: the app is built and tested by `.github/workflows/build.yml`.
+
+## The ERP Design System (04-12-2026, his brief: "One ERP. One Design System … every existing and future module, every page and every supported device")
+* `lib/core/ds.dart` (`DS`) holds the app's side of the ERP's tokens – the same numbers as the web's `erp-design.css`: the spacing
+  scale 4 · 8 · 12 · 16 · 20 · 24 · 32 (`DS.s1` … `DS.s8`), the page's padding (`DS.page(width)`: 14 phone / 18 tablet and unfolded
+  phone / 22 computer), a card's padding (`DS.card`: 13 / 15 / 18), the gap (`DS.gap`), a control's height (`DS.ctl()`: 44 for a
+  finger, 38 with a mouse – the Windows app), corners (`DS.rCard` 14, `DS.rCtl` 10), text sizes, `DS.columns(width)` and
+  `DS.pageInsets(context)` (the safe area added). `test/ds_test.dart` holds them to the web's numbers.
+* **A NEW screen** takes its spacing, paddings and heights from `DS` – never a number of its own; lays itself out by the width
+  there is (`LayoutBuilder` / `MediaQuery`), not by a device's name; works from 280 (a folded phone's cover) to a wide window;
+  keeps what was typed and where the person was when the phone is folded or unfolded; `SafeArea`; the keyboard never hides the
+  box typed in; the person's text size is respected.
+* **The screens of before keep their look** (the build draws and compares them – 113 screen tests); a screen moves to `DS` when
+  it is next worked on, with its pictures drawn again in the same piece of work.
