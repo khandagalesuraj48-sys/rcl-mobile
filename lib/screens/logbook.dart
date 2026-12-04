@@ -877,9 +877,13 @@ Future<bool> moveLogEntries(BuildContext context, List<Map<String, dynamic>> row
   ].join('\n\n');
   if (!await ask(context, tr(list.length == 1 ? 'Move this entry to ${to.id}?' : 'Move ${list.length} entries to ${to.id}?'), body, yes: tr('Move'))) return false;
   try {
-    final res = ((await s.api.call('moveLogRows', [
-      {'to': to.id, 'rows': [for (final r in list) {'key': '${r['key'] ?? ''}', 'no': '${r['no'] ?? ''}', 'date': '${r['date'] ?? ''}', 'shift': '${r['shift'] ?? ''}', 'ver': '${r['ver'] ?? ''}'}]},
-    ], true)) as Map).cast<String, dynamic>();
+    // (Mechanical update-317) the Start readings the move would leave different from the Close before them (old and new machinery):
+    // listed, the reason asked, moved only with it
+    final body2 = <String, dynamic>{'to': to.id, 'startAware': true, 'rows': [for (final r in list) {'key': '${r['key'] ?? ''}', 'no': '${r['no'] ?? ''}', 'date': '${r['date'] ?? ''}', 'shift': '${r['shift'] ?? ''}', 'ver': '${r['ver'] ?? ''}'}]};
+    if (!context.mounted) return false;
+    final res0 = await startSave(context, () async => ((await s.api.call('moveLogRows', [body2], true)) as Map).cast<String, dynamic>(), (o, need) => body2.addAll(o));
+    if (res0 == null) return false;
+    final res = res0;
     if (!context.mounted) return false;
     if (res['ok'] == false) {
       final errs = [for (final e in (res['errors'] as List? ?? const []).whereType<Map>()) '${list.length > 1 && (asNum(e['row']) ?? 0) > 0 ? 'Entry ${e['row']}: ' : ''}${'${e['msg'] ?? ''}'.replaceFirst(RegExp(r'^Error:\s*'), '')}'];
