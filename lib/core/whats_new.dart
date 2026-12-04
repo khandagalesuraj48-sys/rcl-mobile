@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(5, '04-12-2026', [
+    'Your company\'s logo is shown whole on Home and on the site screen – sized for every phone, a folded phone, a tablet and a computer.',
+    'Home: the module tiles fit a small or folded phone, and do not stretch on a wide screen.',
+    'Monthly Diesel & Average report: a reading to be looked at is shown under its Total, with a "Reading check" table.',
+  ], [
+    'तुमच्या company चा logo Home आणि site च्या screen वर पूर्ण दिसतो – प्रत्येक phone, folded phone, tablet आणि computer च्या size नुसार.',
+    'Home: modules च्या tiles लहान किंवा folded phone वर बसतात, आणि मोठ्या screen वर ताणल्या जात नाहीत.',
+    'Monthly Diesel & Average report: तपासायचे reading त्याच्या Total खाली दिसते, "Reading check" table सह.',
+  ]),
   News(4, '04-12-2026', [
     'Security: the app lock stays closed when its setting cannot be read – your Sketchline password opens it.',
     'Security: wrong PIN tries are remembered when the app is closed and opened.',

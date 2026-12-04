@@ -49,6 +49,15 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.188.0 – the client's logo; narrow and wide screens; what came since 3.187.0 (04-12-2026 – his words: "durust kr app release kr
+logo fix and other changes all app release kahi pending nko theu"):** the client's FULL logo (`ui/brand.dart` `ClientLogo` – every
+size in one place) on Home, Home's scrolled bar and the site screen, sized by the width (280 → a computer); `assets/brand/rachana_logo.png`
+is his artwork (1200 × 307). Home's module tiles: as tall as their width asks, never under 76 (a folded phone's cover overflowed) and
+never over 112 (a computer); the tab bar a little closer under 320. Also in this release (merged earlier, "no release"): the ERP Design
+System's tokens (`core/ds.dart`), the Monthly Diesel & Average report's reading check (Mechanical update-313 / 314) and the Log Book's
+reading rule (Mechanical update-315 – 318: the reason for a Start that is not the Close before it). **The reading rule asks nothing until
+Mechanical's `START_REASON` is set to on** – that is his separate word (the coordinated rollout); until then the Log Book is as before.
+
 **3.187.0 – security hardening (04-12-2026, the audit `architecture/RCL_Mobile_Security_Audit_2026-12-04.md` of the Project – his
 approval of the same day):** **App lock** (`core/applock.dart`): not readable = CLOSED with "Sign in again" (never the open app; read
 again in the background), the wrong tries kept on the phone per person, the PIN / password as Argon2id (OWASP: 19 MiB, 2 passes) –
