@@ -20,6 +20,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/start_gap_ask.dart';
 import 'forms.dart' show MachinePicker;
 import 'log_print.dart';
 import 'logbook.dart' show needsOf, kLogShifts;
@@ -292,8 +293,15 @@ class _LogEditScreenState extends State<LogEditScreen> {
     if (!mounted) return;
     setState(() => busy = true);
     try {
-      final res = ((await s.api.call('saveLogBulk', [plan.body], true)) as Map).cast<String, dynamic>();
+      // (Mechanical update-315) the grid's one reason for a Start changed above the Close before it; the entry after the grid: confirmed first
+      final body = <String, dynamic>{...plan.body, 'startAware': true};
+      final res0 = await startSave(context, () async => ((await s.api.call('saveLogBulk', [body], true)) as Map).cast<String, dynamic>(), (o, need) => body.addAll(o));
       if (!mounted) return;
+      if (res0 == null) {
+        setState(() => busy = false);
+        return;
+      }
+      final res = res0;
       if (res['ok'] == false) {
         setState(() => busy = false);
         final msgs = (res['errors'] as List? ?? const []).map((x) => x is Map ? '${x['msg'] ?? ''}' : '$x').join(' | ');

@@ -26,6 +26,8 @@ import 'forms.dart' show MachinePicker, DraftLine;
 import '../core/attach.dart';
 import 'attach_box.dart';
 import '../core/draft.dart';
+import '../core/start_gap.dart';
+import '../ui/start_gap_ask.dart';
 import 'log_edit.dart';
 import 'log_more.dart';
 import 'log_print.dart';
@@ -1486,16 +1488,59 @@ class _LogFormState extends State<LogForm> {
         return;
       }
     }
+    Map<String, dynamic>? keepBody;
     try {
+      if (!mounted) return;
       if (editing) {
-        await s.api.call('updateLogRow', [widget.editKey, _change()], true);
+        // (Mechanical update-315) a Start changed above the Close before it: its reason; a later entry's Start: confirmed first
+        final ch = _change()..['startAware'] = true;
+        final rs = await startSave(context, () async {
+          final r = await s.api.call('updateLogRow', [widget.editKey, ch], true);
+          return r is Map ? r.cast<String, dynamic>() : <String, dynamic>{'ok': true};
+        }, (o, need) => ch.addAll(o));
         if (!mounted) return;
+        if (rs == null || rs['ok'] == false) {
+          setState(() {
+            busy = false;
+            err = rs == null ? 'Not saved.' : '${rs['msg'] ?? 'Not saved.'}';
+          });
+          return;
+        }
         toast(context, bi(tr('Log Book of ${machine?.id} (${showDate(date)}) updated.'), 'बदल जतन झाला.'));
         Navigator.pop(context, true);
         return;
       }
-      final res = ((await s.api.call('saveLogRows', [{'rows': [_row()]}], true)) as Map).cast<String, dynamic>();
+      // (Mechanical update-315) the Start typed above the Close the form was opened with: its reason first – the entry carries it
+      // (also when it is kept on the phone); then the server's own questions, if it has any
+      final row = _row();
+      final body = <String, dynamic>{'rows': [row], 'startAware': true};
+      final gp = addTo != null
+          ? const <Map<String, dynamic>>[]
+          : startGapOf(newMeter: newMeter, lastKm: hasKm(way) ? asNum(p?['openingKm']) : null, startKm: hasKm(way) ? _num('okm') : null, lastHr: hasHr(way) ? asNum(p?['openingHr']) : null, startHr: hasHr(way) ? _num('ohr') : null,
+              prevDate: p?['first'] == true ? '' : '${p?['lastDate'] ?? ''}', prevShift: p?['first'] == true ? '' : '${p?['lastShift'] ?? ''}');
+      if (gp.isNotEmpty) {
+        final a = await askStartReason(context, gp);
+        if (!mounted) return;
+        if (a == null) {
+          setState(() => busy = false);
+          return;
+        }
+        row.addAll(a);
+      }
+      keepBody = body;
+      final res0 = await startSave(context, () async => ((await s.api.call('saveLogRows', [body], true)) as Map).cast<String, dynamic>(), (o, need) {
+        if (o['moveNext'] == true) {
+          body['moveNext'] = true;
+        } else {
+          row.addAll(o);
+        }
+      });
       if (!mounted) return;
+      if (res0 == null) {
+        setState(() => busy = false);
+        return;
+      }
+      final res = res0;
       if (res['ok'] == false) {
         final errs = (res['errors'] as List? ?? []).whereType<Map>().map((x) => '${x['msg'] ?? ''}'.replaceFirst(RegExp(r'^Error:\s*'), '')).where((x) => x.isNotEmpty).toList();
         setState(() {
@@ -1516,7 +1561,7 @@ class _LogFormState extends State<LogForm> {
       // (3.1.7) no network: a NEW entry may be kept on the phone and sent by itself later (with the same save number)
       if (mounted && !editing && e is ApiError && await offerKeep(context, e)) {
         _draft?.clear();
-        await s.keepEntry('saveLogRows', [{'rows': [_row()]}], e.rid, '${tr('Log Book')} · ${showDate(date)} · ${machine?.id ?? ''} · ${tr(shift)}');
+        await s.keepEntry('saveLogRows', [keepBody ?? {'rows': [_row()]}], e.rid, '${tr('Log Book')} · ${showDate(date)} · ${machine?.id ?? ''} · ${tr(shift)}');
         if (!mounted) return;
         toast(context, Api.keptMsg);
         Navigator.pop(context, true);

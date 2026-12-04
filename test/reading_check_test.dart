@@ -6,7 +6,7 @@ import 'package:rcl_mobile/core/rdoc.dart';
 
 void main() {
   final recon = {
-    'unit': 'Hrs', 'open': 5807.41, 'close': 6136.45, 'total': 329.04, 'rec': 323.04, 'diff': 6, 'missing': '', 'manual': [], 'notes': [],
+    'unit': 'Hrs', 'open': 5807.41, 'close': 6136.45, 'total': 329.04, 'rec': 323.04, 'diff': 6, 'unex': 6, 'ext': 0, 'told': 0, 'missing': '', 'manual': [], 'notes': [],
     'gaps': [
       {'prevDate': '2026-11-07', 'prevShift': 'Day', 'prevClose': 5873.3, 'nextDate': '2026-11-10', 'nextShift': 'Day', 'nextOpen': 5879.3, 'diff': 6, 'newMeter': false, 'by': '', 'noEntry': [],
         'between': [{'date': '2026-11-08', 'shift': 'Day', 'what': 'Holiday'}, {'date': '2026-11-09', 'shift': 'Day', 'what': 'Holiday'}]},
@@ -17,7 +17,7 @@ void main() {
 
   test('the lines of the real case – as on the web', () {
     expect(readingCheckLines({'recon': [recon]}), [
-      'Hrs – Opening 5,807.41 · Closing 6,136.45 · Meter total (Closing − Opening) 329.04 Hrs · Log Book work 323.04 Hrs · Difference +6 Hrs',
+      'Hrs – Opening 5,807.41 · Closing 6,136.45 · Meter total (Closing − Opening) 329.04 Hrs · Log Book work 323.04 Hrs · Difference +6 Hrs · Unexplained +6 Hrs',
       'Previous Close: 07-11-2026 Day — 5,873.3 Hrs',
       'In between: 08-11-2026 Day — Holiday ; 09-11-2026 Day — Holiday',
       'Next Start: 10-11-2026 Day — 5,879.3 Hrs',
@@ -40,5 +40,19 @@ void main() {
     expect(m.rows[1].cells[6].text, '–\n⚠ Reading missing');
     expect(monthlyDoc(doc([row({})]), true).blocks.whereType<RTable>().length, 1);
     expect(monthlyDoc(doc([row({'mm': 'verify', 'mmText': 'x', 'recon': [recon]})]), false).blocks.whereType<RTable>().length, 1, reason: 'Monthly Diesel Issue has no readings');
+  });
+
+  test('update-315: a step with its reason – external work, another reason and unexplained are said apart; the site-only average', () {
+    final k = {
+      'unit': 'Hrs', 'open': 0, 'close': 30, 'total': 30, 'rec': 20, 'diff': 10, 'ext': 6, 'told': 1, 'unex': 3, 'missing': '', 'manual': [], 'notes': [],
+      'gaps': [
+        {'prevDate': '2026-06-01', 'prevShift': 'Full Day', 'prevClose': 10, 'nextDate': '2026-06-02', 'nextShift': 'Full Day', 'nextOpen': 16, 'diff': 6, 'newMeter': false, 'by': '', 'noEntry': [], 'between': [], 'reason': 'worked at the neighbour plant', 'external': true},
+        {'prevDate': '2026-06-02', 'prevShift': 'Full Day', 'prevClose': 20, 'nextDate': '2026-06-03', 'nextShift': 'Full Day', 'nextOpen': 21, 'diff': 1, 'newMeter': false, 'by': '', 'noEntry': [], 'between': [], 'reason': 'engine tested', 'external': false},
+      ],
+    };
+    final l = readingCheckLines({'recon': [k], 'siteAvg': '5 L/hr', 'actual': '3.33 L/hr'});
+    expect(l.first, 'Hrs – Opening 0 · Closing 30 · Meter total (Closing − Opening) 30 Hrs · Log Book work 20 Hrs · Difference +10 Hrs · Declared external work +6 Hrs · With another reason +1 Hrs · Unexplained +3 Hrs');
+    expect(l, containsAll(['Difference: +6 Hrs — external work (declared – not this site\'s work)', 'Reason: worked at the neighbour plant', 'Difference: +1 Hrs — reason written', 'Reason: engine tested']));
+    expect(l.last, 'Average on the meter\'s total: 3.33 L/hr · Site-only average (this site\'s recorded work, declared external work left out): 5 L/hr — bills and debits are not changed by either');
   });
 }
