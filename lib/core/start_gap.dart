@@ -32,6 +32,19 @@ List<Map<String, dynamic>> startConfirm(Map res) {
 
 String _sign(num v) => '${v > 0 ? '+' : ''}${fmtNum(v)}';
 
+/// (update-316) A Start BELOW the Close before it, as the server names it – of the answer itself or of its rows' errors. It is never saved.
+List<Map<String, dynamic>> startLow(Map res) {
+  final top = _maps(res['lowStart']);
+  if (top.isNotEmpty) return top;
+  return [
+    for (final e in _maps(res['errors']))
+      for (final g in _maps(e['lowStart'])) {...g, 'row': e['row']},
+  ];
+}
+
+/// The reason typed at an attempt that could not be saved – kept until the reading is put right, offered again.
+String startDraft = '';
+
 /// What differs, one line a reading: "Hrs: previous Close 108 (02-06-2026 Full Day) → Start 109 · difference +1 Hrs".
 List<String> startGapLines(List<Map<String, dynamic>> need) => [
       for (final g in need)
@@ -42,8 +55,15 @@ List<String> startGapLines(List<Map<String, dynamic>> need) => [
 List<String> moveLines(List<Map<String, dynamic>> conf) => [
       for (final c in conf)
         for (final a in _maps(c['affected']))
-          '${'${c['no'] ?? ''}'.isEmpty ? '' : '${c['no']} – '}${a['name'] ?? 'Start'} of ${showDate('${a['date'] ?? ''}')} ${a['shift'] ?? ''}: ${fmtNum(asNum(a['was']))} → ${fmtNum(asNum(a['now']))} (${a['linked'] == true ? 'linked to the old Close' : 'the new Close passes it'})',
+          '${'${a['no'] ?? c['no'] ?? ''}'.isEmpty ? '' : '${a['no'] ?? c['no']} – '}${a['name'] ?? 'Start'} of ${showDate('${a['date'] ?? ''}')} ${a['shift'] ?? ''}: ${fmtNum(asNum(a['was']))} → ${fmtNum(asNum(a['now']))} (${a['linked'] == true ? 'linked to the old Close' : 'the new Close passes it'})',
+      // (update-316) an entry that is NOT changed, but would no longer follow the reading before it
+      for (final c in conf)
+        for (final g in _maps(c['gaps']))
+          '${'${g['no'] ?? c['no'] ?? ''}'.isEmpty ? '' : '${g['no'] ?? c['no']} – '}Start ${g['name'] ?? ''} ${fmtNum(asNum(g['v']))} of ${showDate('${g['date'] ?? ''}')} ${g['shift'] ?? ''} is not changed, but the reading before it would be ${fmtNum(asNum(g['last']))} (difference ${_sign(asNum(g['diff']) ?? 0)})',
     ];
+
+/// Is the confirmation about a delete? (its title and button say so)
+bool confirmIsDelete(List<Map<String, dynamic>> conf) => conf.any((c) => c['del'] == true);
 
 /// A reason is 3 letters or digits (Latin or Devanagari) or more – blanks and dots are not one (the server's own rule).
 bool startReasonOk(String s) => s.replaceAll(RegExp(r'[^A-Za-z0-9ऀ-ॿ]'), '').length >= 3;

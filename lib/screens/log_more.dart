@@ -414,6 +414,17 @@ class _LogImportScreenState extends State<LogImportScreen> {
       final tchk = trips.isNotEmpty ? (await s.api.call('checkTankerImport', [{'rows': trips}]) as Map).cast<String, dynamic>() : <String, dynamic>{'ok': true, 'errors': [], 'added': 0, 'same': 0, 'tankers': 0};
       if (!mounted) return;
       List<Map> l(Object? v) => [for (final x in (v as List? ?? const []).whereType<Map>()) x];
+      // (Mechanical update-316) a new line whose Start is above the Close before it: its reason is written in the file first
+      final needR = l(chk['needReason']);
+      if (chk['ok'] == true && needR.isNotEmpty) {
+        await tellLines(context, 'Write the reason in the file first', [
+          'Opening reading does not match the previous closing reading. Please verify the previous Log Book entry and correct the incorrect reading before proceeding. Nothing was imported.',
+          for (final g in needR)
+            'Line ${g['line']} · ${g['no']} · ${showDate('${g['date']}')}: previous Close ${fmt(g['last'])} ${g['w']} (${showDate('${g['pd']}')} ${g['ps']}) → Start ${fmt(g['v'])} · difference +${fmt(g['diff'])}',
+          'Correct the reading, or write why in the column "Start reason" of that line ("External work" = Yes when the machinery ran for others), then import the file again.',
+        ]);
+        return;
+      }
       if (chk['ok'] != true || tchk['ok'] != true) {
         await tellLines(context, 'Fix the file first', [
           'Nothing was imported.',
@@ -452,6 +463,9 @@ class _LogImportScreenState extends State<LogImportScreen> {
       }
       final nm = {for (final r in rows) r['no']}.length;
       final ow = overwrite ? changed.length : 0;
+      // (Mechanical update-316) the saved entries the import would change / that would no longer follow: listed, done only when confirmed
+      final eff = overwrite || chk['keep'] is! Map ? chk : (chk['keep'] as Map);
+      final effA = l(eff['affected']), effG = l(eff['gaps']);
       final ok = await askLines(context, 'Import into the Log Book?', [
         if (rows.isNotEmpty) ...[
           '$fresh new entr${fresh == 1 ? 'y' : 'ies'} will be added',
@@ -463,15 +477,18 @@ class _LogImportScreenState extends State<LogImportScreen> {
           '$tSame water tanker trip${tSame == 1 ? '' : 's'} already saved – skipped',
         ],
         if (note.isNotEmpty) note,
+        for (final a in effA) 'WOULD CHANGE a saved entry – ${a['no']} ${a['name']} of ${showDate('${a['date']}')} ${a['shift']}: ${fmt(a['was'])} → ${fmt(a['now'])}',
+        for (final g in effG) 'A saved entry would no longer follow – ${g['no']} Start ${g['name']} ${fmt(g['v'])} of ${showDate('${g['date']}')} ${g['shift']} against ${fmt(g['last'])} (+${fmt(g['diff'])}); it is not changed',
       ], note: [
         if (rows.isNotEmpty) '$nm machinery. Start of each row = the Close before it. Diesel is taken from Diesel Issue. All rows are saved together, or none.',
         if (trips.isNotEmpty) 'Water tanker: one line = one trip; the trips of a date and shift go into that entry. All trips are saved together, or none.',
-      ].join('\n'), yes: 'Import');
+        if (effA.isNotEmpty || effG.isNotEmpty) 'An entry that is approved, in a submitted bill or in a closed period is never changed – the import is then refused as a whole.',
+      ].join('\n'), yes: effA.isNotEmpty || effG.isNotEmpty ? 'Confirm and import' : 'Import');
       if (!ok || !mounted) return;
       final doLog = fresh > 0 || (overwrite && changed.isNotEmpty);
       var res = <String, dynamic>{'ok': true, 'added': 0, 'overwritten': 0, 'same': same, 'changed': changed};
       if (doLog) {
-        res = (await s.api.call('importLogBook', [{'rows': _send, 'overwrite': overwrite}], true) as Map).cast<String, dynamic>();
+        res = (await s.api.call('importLogBook', [{'rows': _send, 'overwrite': overwrite, 'startAware': true, 'moveNext': effA.isNotEmpty || effG.isNotEmpty}], true) as Map).cast<String, dynamic>();
         if (!mounted) return;
         if (res['ok'] != true) {
           await tellLines(context, 'Nothing imported', [for (final x in l(res['errors'])) 'Line ${x['row']}: ${x['msg']}']);

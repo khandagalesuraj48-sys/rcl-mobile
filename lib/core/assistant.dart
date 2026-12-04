@@ -974,7 +974,7 @@ class Assistant {
   Future<Map> saveDraft(AiDraft d, {bool force = false}) async {
     final r = d.kind == 'diesel'
         ? await call('saveDieselIssue', [{...d.data, if (force) 'force': true}], save: true)
-        : await call('saveLogRows', [{'rows': [d.data]}], save: true);
+        : await call('saveLogRows', [{'rows': [d.data], 'startAware': true}], save: true);      // (Mechanical update-316) held to the reading rule like the form
     return r is Map ? r : {};
   }
 

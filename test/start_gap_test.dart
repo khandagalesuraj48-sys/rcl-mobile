@@ -36,4 +36,15 @@ void main() {
     expect(startGapOf(newMeter: false, lastKm: null, startKm: 500), isEmpty, reason: 'a first entry has no Close before it');
     expect(startGapOf(newMeter: false, lastKm: 10, startKm: 12, lastHr: 5, startHr: 5.5).map((x) => '${x['w']} ${x['diff']}').toList(), ['KM 2.0', 'Hrs 0.5']);
   });
+
+  test('update-316: a lower Start is named with its difference; a delete and a difference that stays are said in the confirmation', () {
+    final low = startLow({'ok': false, 'errors': [{'row': 1, 'msg': 'x', 'lowStart': [{'w': 'KM', 'last': 150, 'v': 149, 'diff': -1, 'pd': '2026-06-02'}]}]});
+    expect(startGapLines(low), ['KM: previous Close 150 (02-06-2026) → Start 149 · difference −1 KM']);
+    expect(startLow({'ok': false, 'lowStart': [{'w': 'Hrs', 'last': 10, 'v': 9, 'diff': -1, 'pd': '2026-06-01', 'ps': 'Day'}]}).single['w'], 'Hrs');
+    final c = startConfirm({'ok': false, 'needConfirm': {'no': 'T-1', 'del': true, 'affected': [{'name': 'Start KM', 'date': '2026-06-03', 'shift': 'Full Day', 'was': 130, 'now': 100, 'linked': true}],
+      'gaps': [{'name': 'KM', 'date': '2026-06-05', 'shift': 'Full Day', 'last': 150, 'v': 175, 'diff': 25}]}});
+    expect(confirmIsDelete(c), true);
+    expect(moveLines(c), ['T-1 – Start KM of 03-06-2026 Full Day: 130 → 100 (linked to the old Close)', 'T-1 – Start KM 175 of 05-06-2026 Full Day is not changed, but the reading before it would be 150 (difference +25)']);
+    expect(confirmIsDelete(startConfirm({'ok': false, 'needConfirm': {'affected': []}})), false);
+  });
 }

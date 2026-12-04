@@ -13,6 +13,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'assistant.dart';
+import 'start_gap.dart';
 import 'web_help.dart';
 
 enum AiKind { me, bot, err, src, wait, card, warn }
@@ -231,6 +232,19 @@ class AiChat extends ChangeNotifier {
       }
       // (the app) a Log Book line the server refused ({ok: false, errors}) was NOT saved – it is never called "Saved"
       if (r['ok'] == false) {
+        // (Mechanical update-316) the reading does not follow the one before it, or a later entry would change: what differs is said,
+        // and the entry goes to the form – the reason / the confirmation is given there, and only then is it saved
+        final gapL = [...startGapLines(startNeed(r)), ...startGapLines(startLow(r)), ...moveLines(startConfirm(r))];
+        if (gapL.isNotEmpty && onForm != null) {
+          pending = null;
+          off();
+          final t = '${a.aiL(const {'en': 'Not saved yet – the reading needs a look:', 'mr': 'अजून save नाही; reading तपासा:', 'hi': 'अभी save नहीं; reading जाँचें:'})}\n${gapL.join('\n')}\n${a.aiL(const {'en': 'I have opened the form – write the reason or correct the reading there, then Save.', 'mr': 'Form उघडला आहे; तिथे कारण लिहा किंवा reading दुरुस्त करा, मग Save.', 'hi': 'Form खोल दिया है; वहाँ कारण लिखें या reading ठीक करें, फिर Save.'})}';
+          _add(AiMsg(AiKind.bot, t));
+          lastAnswer = t.split('\n').first;
+          notifyListeners();
+          onForm?.call(d);
+          return;
+        }
         final errs = [for (final x in (r['errors'] is List ? r['errors'] as List : const [])) x is Map ? '${x['msg'] ?? ''}' : '$x'].where((x) => x.isNotEmpty).toList();
         throw AiStop(errs.isEmpty ? 'The entry was not saved.' : errs.join('\n'));
       }
