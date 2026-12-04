@@ -25,6 +25,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/start_gap_ask.dart';
 import 'log_print.dart';
 import 'logbook.dart' show LogCard, tripsOfRow;
 import '../ui/help.dart' show GuideButton;
@@ -488,8 +489,15 @@ class _LogImportScreenState extends State<LogImportScreen> {
       final doLog = fresh > 0 || (overwrite && changed.isNotEmpty);
       var res = <String, dynamic>{'ok': true, 'added': 0, 'overwritten': 0, 'same': same, 'changed': changed};
       if (doLog) {
-        res = (await s.api.call('importLogBook', [{'rows': _send, 'overwrite': overwrite, 'startAware': true, 'moveNext': effA.isNotEmpty || effG.isNotEmpty}], true) as Map).cast<String, dynamic>();
+        final ib = <String, dynamic>{'rows': _send, 'overwrite': overwrite, 'startAware': true, 'moveNext': effA.isNotEmpty || effG.isNotEmpty};
+        // (Mechanical update-318) a saved entry that would no longer follow: its reason is asked – confirming alone imports nothing
+        final ir = await startSave(context, () async => (await s.api.call('importLogBook', [ib], true) as Map).cast<String, dynamic>(), (o, need) => ib.addAll(o));
         if (!mounted) return;
+        if (ir == null) {
+          toast(context, 'Nothing imported.');
+          return;
+        }
+        res = ir;
         if (res['ok'] != true) {
           await tellLines(context, 'Nothing imported', [for (final x in l(res['errors'])) 'Line ${x['row']}: ${x['msg']}']);
           return;

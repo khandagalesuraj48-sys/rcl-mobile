@@ -1545,7 +1545,7 @@ class _LogFormState extends State<LogForm> {
       keepBody = body;
       final res0 = await startSave(context, () async => ((await s.api.call('saveLogRows', [body], true)) as Map).cast<String, dynamic>(), (o, need) {
         if (o['moveNext'] == true) {
-          body['moveNext'] = true;
+          body.addAll(o);
         } else {
           row.addAll(o);
         }

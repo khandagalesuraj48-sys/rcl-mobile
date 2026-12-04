@@ -52,4 +52,9 @@ void main() {
     final need = startNeed({'ok': false, 'errors': [{'row': 1, 'msg': 'x'}], 'needReason': [{'no': 'A-1', 'date': '2026-06-03', 'shift': 'Full Day', 'w': 'KM', 'last': 100, 'v': 130, 'diff': 30, 'pd': '2026-06-01', 'ps': 'Full Day'}]});
     expect(startGapLines(need), ['A-1 03-06-2026 – KM: previous Close 100 (01-06-2026 Full Day) → Start 130 · difference +30 KM']);
   });
+
+  test('update-318: a confirmation that leaves a difference on a later entry asks its reason', () {
+    expect(confirmNeedsWhy(startConfirm({'ok': false, 'needConfirm': {'affected': [], 'needWhy': true, 'gaps': [{'name': 'KM', 'date': '2026-06-05', 'shift': 'Full Day', 'last': 150, 'v': 175, 'diff': 25}]}})), true);
+    expect(confirmNeedsWhy(startConfirm({'ok': false, 'needConfirm': {'affected': [{'name': 'Start KM', 'date': '2026-06-03', 'shift': 'Full Day', 'was': 100, 'now': 120, 'linked': true}]}})), false);
+  });
 }

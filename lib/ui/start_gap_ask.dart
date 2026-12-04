@@ -68,6 +68,26 @@ Future<void> tellStartLow(BuildContext context, List<Map<String, dynamic>> low) 
   }
 }
 
+/// (Mechanical update-318) The reason of a difference left on a LATER entry → { gapReason, gapKind } – null when the person goes back.
+Future<Map<String, dynamic>?> askGapReason(BuildContext context) async {
+  for (var n = 0; n < 5; n++) {
+    if (!context.mounted) return null;
+    final why = await askNote(context, 'Why does that later Start differ?',
+        body: const [Text('The later entry is not changed, but its Start would no longer be the reading before it. Its reason is kept with that entry and shown in the Monthly Fuel & Average reading check.', style: TextStyle(fontSize: 14, height: 1.4))],
+        label: 'Reason of the difference (must be written)', ok: 'Next', neededMsg: 'Write the reason first.', max: 200);
+    if (why == null) return null;
+    final text = why.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (!startReasonOk(text)) {
+      if (context.mounted) toast(context, 'Write the reason (3 letters or more).', bad: true);
+      continue;
+    }
+    if (!context.mounted) return null;
+    final ext = await ask(context, 'Was it external work?', 'External work = the machinery ran for others, not for this site\'s work.\n\nReason: $text', yes: 'External work', no: 'Another reason');
+    return {'gapReason': text, 'gapKind': ext ? 'external' : 'other'};
+  }
+  return null;
+}
+
 /// One save, asked again with what the server needs. [call] sends it; [set] puts the answer into what is sent
 /// ({startReason, startKind} with the readings asked, or {moveNext: true}). Null = the person went back – nothing was saved.
 Future<Map<String, dynamic>?> startSave(BuildContext context, Future<Map<String, dynamic>> Function() call, void Function(Map<String, dynamic> o, List<Map<String, dynamic>> need) set) async {
@@ -93,7 +113,15 @@ Future<Map<String, dynamic>?> startSave(BuildContext context, Future<Map<String,
       final yes = await askLines(context, del ? 'Deleting changes a later entry' : 'A later entry would change', moveLines(conf),
           note: 'A later entry is never changed by itself. An entry that is approved, in a submitted bill or in a closed period is not changed at all – then nothing is ${del ? 'deleted' : 'saved'}.', yes: del ? 'Confirm and delete' : 'Confirm and save', danger: del);
       if (!yes) return null;
-      set({'moveNext': true}, const []);
+      final o = <String, dynamic>{'moveNext': true};
+      // (Mechanical update-318) a difference the change leaves on a later entry: its reason – without it the server saves nothing
+      if (confirmNeedsWhy(conf)) {
+        if (!context.mounted) return res;
+        final a = await askGapReason(context);
+        if (a == null) return null;
+        o.addAll(a);
+      }
+      set(o, const []);
       continue;
     }
     return res;
