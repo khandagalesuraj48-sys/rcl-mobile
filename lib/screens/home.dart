@@ -832,7 +832,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                         builder: (_, box) => Semantics(
                           key: const Key('home-company'),
                           label: s.company.isEmpty ? 'Rachana Construction Limited' : s.company,
-                          child: ClientLogo(key: const Key('home-client'), companyId: s.site?.companyId ?? '', height: ClientLogo.fit(math.min(box.maxWidth, box.maxWidth >= 560 ? 340 : 260), min: 46, max: 98)),
+                          child: ClientLogo(key: const Key('home-client'), companyId: s.site?.companyId ?? '', height: ClientLogo.sized(box.maxWidth, ClientLogo.homePhone, ClientLogo.homeWide, min: 46)),
                         ),
                       ),
                     ),
@@ -1341,7 +1341,7 @@ class _MiniBarState extends State<_MiniBar> {
                           Widget logo(double max) => LayoutBuilder(
                                 builder: (_, box) => Align(
                                   alignment: Alignment.centerLeft,
-                                  child: ClientLogo(key: const Key('home-mini-client'), companyId: SessionScope.of(context).site?.companyId ?? '', height: ClientLogo.fit(math.min(box.maxWidth, 300), min: 40, max: max), radius: 11),
+                                  child: ClientLogo(key: const Key('home-mini-client'), companyId: SessionScope.of(context).site?.companyId ?? '', height: ClientLogo.fit(math.min(box.maxWidth, 280), min: 40, max: max), radius: 11),
                                 ),
                               );
                           final siteLine = Text('$site ▾', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xF2FFFFFF)));
@@ -1349,7 +1349,7 @@ class _MiniBarState extends State<_MiniBar> {
                           final bellBtn = Badge(isLabelVisible: bell() > 0, label: Text('${bell()}'), child: IconButton(tooltip: tr('For you'), onPressed: onBell, icon: const Icon(Icons.notifications_none_rounded, color: Colors.white)));
                           if (narrow) {
                             return Column(mainAxisSize: MainAxisSize.min, children: [
-                              Row(children: [Expanded(child: InkWell(onTap: onSite, child: logo(70))), const SizedBox(width: 6), const AskBot(size: 36)]),
+                              Row(children: [Expanded(child: InkWell(onTap: onSite, child: logo(ClientLogo.barNarrowMax))), const SizedBox(width: 6), const AskBot(size: 36)]),
                               Row(children: [Expanded(child: InkWell(onTap: onSite, child: siteLine)), search, bellBtn]),
                             ]);
                           }
@@ -1357,7 +1357,7 @@ class _MiniBarState extends State<_MiniBar> {
                             Expanded(
                               child: InkWell(
                                 onTap: onSite,
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [logo(62), const SizedBox(height: 3), siteLine]),
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [logo(ClientLogo.barMax), const SizedBox(height: 3), siteLine]),
                               ),
                             ),
                             search,

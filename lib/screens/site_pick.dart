@@ -63,7 +63,7 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                 child: LayoutBuilder(
                   builder: (_, box) => Align(
                     alignment: Alignment.centerLeft,
-                    child: ClientLogo(key: const Key('sites-client'), companyId: '', height: ClientLogo.fit(math.min(box.maxWidth, box.maxWidth >= 560 ? 360 : 290), min: 46, max: 104)),
+                    child: ClientLogo(key: const Key('sites-client'), companyId: '', height: ClientLogo.sized(box.maxWidth, ClientLogo.sitesPhone, ClientLogo.sitesWide, min: 46)),
                   ),
                 ),
               ),
