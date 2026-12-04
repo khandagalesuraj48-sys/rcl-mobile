@@ -11438,6 +11438,8 @@ void main() {
     await net(t);
     expect(slbSiteOn, true);
     // the old one: its own tile, the Log Book as before – many machinery, the list, pending
+    // (04-12-2026) the client's full logo has its own line on Home: the tile is brought onto the screen first
+    await seen(t, find.text('Logbook').last);
     await t.tap(find.text('Logbook').last);
     await net(t);
     expect(find.byType(LogBookScreen), findsOneWidget, reason: 'the Log Book as before');
@@ -11445,6 +11447,7 @@ void main() {
     Navigator.of(t.element(find.byType(LogBookScreen))).pop();
     await net(t);
     // the new one: its own tile (beside the old one)
+    await seen(t, find.text('Smart Log Book').last);
     await t.tap(find.text('Smart Log Book').last);
     await net(t);
     expect(find.byKey(const Key('slb-hello')), findsOneWidget, reason: 'the Smart Log Book');
