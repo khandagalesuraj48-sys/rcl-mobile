@@ -527,6 +527,9 @@ final Cols kLogCols = [
   ('workType', RegExp(r'^(work type)$')),
   ('debitTo', RegExp(r'^(debit to|debit party)$')),
   ('debitRate', RegExp(r'^(debit rate)$')),
+  // (Mechanical update-316) why a Start is above the Close before it
+  ('startReason', RegExp(r'^(start reason|reason of start|reason for start|mismatch reason)$')),
+  ('startExt', RegExp(r'^(external work|external working)$')),
 ];
 
 String _hhmm(Object? v) {
@@ -608,6 +611,7 @@ Map<String, Object>? _itemsOf(Map x) {
       'remark': s(x['remark']),
       'debitTo': s(x['debitTo']),
       'debitRate': numv(x['debitRate']),
+      if (s(x['startReason']).isNotEmpty) ...{'startReason': s(x['startReason']), 'startKind': RegExp(r'^(y|yes|external|1|true)', caseSensitive: false).hasMatch(s(x['startExt'])) ? 'external' : 'other'},
       if (items != null) 'items': items,
       'needWork': has.containsKey('workType'),
     });

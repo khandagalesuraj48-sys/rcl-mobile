@@ -37,6 +37,37 @@ Future<Map<String, dynamic>?> askStartReason(BuildContext context, List<Map<Stri
   return null;
 }
 
+/// (update-316) The Start is BELOW the Close before it: the difference, the previous entry, the reason asked – and it is not saved
+/// (a reason does not open a lower Start). The reason stays (startDraft) until the reading is put right.
+Future<void> tellStartLow(BuildContext context, List<Map<String, dynamic>> low) async {
+  for (var n = 0; n < 5; n++) {
+    if (!context.mounted) return;
+    final why = await askNote(
+      context,
+      'Opening reading is below the previous closing',
+      body: [
+        const Text(startGapMsg, style: TextStyle(fontSize: 14.5, height: 1.4, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 10),
+        for (final l in startGapLines(low)) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $l', style: const TextStyle(fontSize: 14.5, height: 1.35))),
+        const SizedBox(height: 6),
+        const Text('A meter never runs backwards, so a reason alone does not save this entry. Correct the previous entry\'s Close (Edit Log Book), or this Start – or, when the meter was replaced, mark "New meter" with why.', style: TextStyle(fontSize: 13.5, height: 1.4, color: C.muted)),
+      ],
+      label: 'Why is the Start lower? (must be written)',
+      ok: 'Go back and correct',
+      neededMsg: 'Write the reason first.',
+      max: 200,
+    );
+    if (why == null) return;
+    final text = why.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (!startReasonOk(text)) {
+      if (context.mounted) toast(context, 'Write the reason (3 letters or more).', bad: true);
+      continue;
+    }
+    startDraft = text;
+    return;
+  }
+}
+
 /// One save, asked again with what the server needs. [call] sends it; [set] puts the answer into what is sent
 /// ({startReason, startKind} with the readings asked, or {moveNext: true}). Null = the person went back – nothing was saved.
 Future<Map<String, dynamic>?> startSave(BuildContext context, Future<Map<String, dynamic>> Function() call, void Function(Map<String, dynamic> o, List<Map<String, dynamic>> need) set) async {
@@ -44,7 +75,11 @@ Future<Map<String, dynamic>?> startSave(BuildContext context, Future<Map<String,
   for (var n = 0; n < 4; n++) {
     res = await call();
     if (res['ok'] != false) return res;
-    final need = startNeed(res), conf = startConfirm(res);
+    final need = startNeed(res), conf = startConfirm(res), low = startLow(res);
+    if (low.isNotEmpty) {
+      if (context.mounted) await tellStartLow(context, low);
+      return res;      // never saved: the server's own words are shown by the screen
+    }
     if (need.isNotEmpty) {
       if (!context.mounted) return res;
       final a = await askStartReason(context, need);
@@ -54,8 +89,9 @@ Future<Map<String, dynamic>?> startSave(BuildContext context, Future<Map<String,
     }
     if (conf.isNotEmpty) {
       if (!context.mounted) return res;
-      final yes = await askLines(context, 'A later entry would change', moveLines(conf),
-          note: 'A later entry is never changed by itself. An entry that is approved, in a submitted bill or in a closed period is not changed at all.', yes: 'Confirm and save');
+      final del = confirmIsDelete(conf);
+      final yes = await askLines(context, del ? 'Deleting changes a later entry' : 'A later entry would change', moveLines(conf),
+          note: 'A later entry is never changed by itself. An entry that is approved, in a submitted bill or in a closed period is not changed at all – then nothing is ${del ? 'deleted' : 'saved'}.', yes: del ? 'Confirm and delete' : 'Confirm and save', danger: del);
       if (!yes) return null;
       set({'moveNext': true}, const []);
       continue;

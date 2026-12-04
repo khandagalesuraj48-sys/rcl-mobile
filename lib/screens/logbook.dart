@@ -955,7 +955,18 @@ Future<bool> deleteLog(BuildContext context, String key) async {
       bi('This cannot be undone.', 'हे परत आणता येणार नाही.'),
     ].join('\n\n');
     if (!await ask(context, 'Delete Log Book entry?', body, yes: 'Delete', danger: true)) return false;
-    await s.api.call('deleteLogRow', [key, '${e['ver'] ?? ''}'], true); // (Mechanical update-145: changed by someone else since it was opened → refused)
+    // (Mechanical update-316) a later entry the delete would change: shown and confirmed first – or nothing is deleted
+    final opt = <String, dynamic>{'startAware': true};
+    if (!context.mounted) return false;
+    final rs = await startSave(context, () async {
+      final r = await s.api.call('deleteLogRow', [key, '${e['ver'] ?? ''}', opt], true); // (Mechanical update-145: changed by someone else since it was opened → refused)
+      return r is Map ? r.cast<String, dynamic>() : <String, dynamic>{'ok': true};
+    }, (o, need) => opt.addAll(o));
+    if (rs == null) return false;
+    if (rs['ok'] == false) {
+      if (context.mounted) toast(context, '${rs['msg'] ?? 'Not deleted.'}', bad: true);
+      return false;
+    }
     if (context.mounted) toast(context, 'Log Book entry deleted${next != null ? ' – later entries updated' : ''}.');
     return true;
   } catch (e) {
@@ -1517,7 +1528,7 @@ class _LogFormState extends State<LogForm> {
       final gp = addTo != null
           ? const <Map<String, dynamic>>[]
           : startGapOf(newMeter: newMeter, lastKm: hasKm(way) ? asNum(p?['openingKm']) : null, startKm: hasKm(way) ? _num('okm') : null, lastHr: hasHr(way) ? asNum(p?['openingHr']) : null, startHr: hasHr(way) ? _num('ohr') : null,
-              prevDate: p?['first'] == true ? '' : '${p?['lastDate'] ?? ''}', prevShift: p?['first'] == true ? '' : '${p?['lastShift'] ?? ''}');
+              prevDate: '${p?['prevDate'] ?? ''}', prevShift: '${p?['prevShift'] ?? ''}');
       if (gp.isNotEmpty) {
         final a = await askStartReason(context, gp);
         if (!mounted) return;
