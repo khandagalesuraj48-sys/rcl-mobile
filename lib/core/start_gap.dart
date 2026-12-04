@@ -62,6 +62,9 @@ List<String> moveLines(List<Map<String, dynamic>> conf) => [
           '${'${g['no'] ?? c['no'] ?? ''}'.isEmpty ? '' : '${g['no'] ?? c['no']} – '}Start ${g['name'] ?? ''} ${fmtNum(asNum(g['v']))} of ${showDate('${g['date'] ?? ''}')} ${g['shift'] ?? ''} is not changed, but the reading before it would be ${fmtNum(asNum(g['last']))} (difference ${_sign(asNum(g['diff']) ?? 0)})',
     ];
 
+/// (update-318) Does the confirmation leave a difference on a later entry? Then its reason is asked – "Confirm" alone is not enough.
+bool confirmNeedsWhy(List<Map<String, dynamic>> conf) => conf.any((c) => c['needWhy'] == true || _maps(c['gaps']).isNotEmpty);
+
 /// Is the confirmation about a delete? (its title and button say so)
 bool confirmIsDelete(List<Map<String, dynamic>> conf) => conf.any((c) => c['del'] == true);
 
