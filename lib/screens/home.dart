@@ -23,7 +23,7 @@ import '../core/update.dart';
 import '../core/whats_new.dart' show offerNews;
 import '../ui/advert.dart';
 import '../ui/mess_card.dart';
-import '../ui/brand.dart' show ClientMark, ProductBlock;
+import '../ui/brand.dart' show ClientLogo, ProductBlock;
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show NetChip;
 import '../ui/mail_strip.dart';
