@@ -89,7 +89,7 @@ void main() {
       expect(src, isNot(contains("'RCL " "ERP'")), reason: 'the old name');
     }
     expect('ProductMark('.allMatches(home).length, 0, reason: '(3.127.0) "home screen la only client name and logo"');
-    expect('ClientMark('.allMatches(home).length, 2, reason: 'the client: the top of Home and its bar when scrolled');
+    expect('ClientLogo('.allMatches(home).length, 2, reason: 'the client\'s full logo (04-12-2026): the top of Home and its bar when scrolled');
     expect('ProductBlock('.allMatches(home).length, 1, reason: 'the ≡ menu: the lion, the name, its line');
     expect(login, contains('CrestLion('), reason: '(3.154.0) the lion in its gold ring');
     expect(splash, contains('Product.first.toUpperCase()'));

@@ -123,6 +123,43 @@ class ClientMark extends StatelessWidget {
       );
 }
 
+/// (04-12-2026, his words: "purn logo haway … pratek thikani … small pn nahi disla pahije … screen size nusar perfect … foldable phones,
+/// mothi screen, small screen mobile sagle sathi perfect ani visible") THE CLIENT'S FULL LOGO, SHOWN WHOLE – never the small "R" alone,
+/// never cut, never stretched (BoxFit.contain), on a white tile so it reads on a photo, the green bar and the navy screen alike.
+/// [height] is the tile's height; the width follows the picture (the Rachana artwork is 1200 × 307, as he gave it – the same file as
+/// the web's) and never passes the room it is given. The logo the Portal keeps for the company ([companyId]) comes first.
+class ClientLogo extends StatelessWidget {
+  const ClientLogo({super.key, required this.companyId, required this.height, this.radius = 12});
+  final String companyId;
+  final double height, radius;
+
+  /// The Rachana artwork's shape (width ÷ height).
+  static const ratio = 1200 / 307;
+
+  /// The tile's height for the room there is: as tall as the whole logo fits in [room] (the width left for it), between [min] and [max].
+  static double fit(double room, {double min = 40, double max = 60}) => (((room - 2 * _padX) / ratio) + 2 * _padY).clamp(min, max).toDouble();
+  static const double _padX = 9, _padY = 6;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: ProductBrand.i,
+        builder: (_, __) {
+          final b = ProductBrand.i.client(companyId);
+          const own = 'assets/brand/rachana_logo.png';
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: _padX, vertical: _padY),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(radius), border: Border.all(color: const Color(0xFFECE6D9))),
+            child: SizedBox(
+              height: height - 2 * _padY,
+              child: b == null
+                  ? Image.asset(own, fit: BoxFit.contain, filterQuality: FilterQuality.medium, semanticLabel: 'Rachana Construction Limited')
+                  : Image.memory(b, fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true, errorBuilder: (_, __, ___) => Image.asset(own, fit: BoxFit.contain)),
+            ),
+          );
+        },
+      );
+}
+
 /// The Rachana "R" on a white tile (the client company's own mark).
 class Mark extends StatelessWidget {
   const Mark({super.key, this.size = 84});
