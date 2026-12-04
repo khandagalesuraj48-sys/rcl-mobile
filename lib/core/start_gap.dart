@@ -48,7 +48,7 @@ String startDraft = '';
 /// What differs, one line a reading: "Hrs: previous Close 108 (02-06-2026 Full Day) → Start 109 · difference +1 Hrs".
 List<String> startGapLines(List<Map<String, dynamic>> need) => [
       for (final g in need)
-        '${g['w'] ?? ''}: previous Close ${fmtNum(asNum(g['last']))}${'${g['pd'] ?? ''}'.isEmpty ? '' : ' (${showDate('${g['pd']}')} ${g['ps'] ?? ''})'.replaceAll(' )', ')')} → Start ${fmtNum(asNum(g['v']))} · difference ${_sign(asNum(g['diff']) ?? 0)} ${g['w'] ?? ''}',
+        '${'${g['no'] ?? ''}'.isEmpty || '${g['date'] ?? ''}'.isEmpty ? '' : '${g['no']} ${showDate('${g['date']}')} – '}${g['w'] ?? ''}: previous Close ${fmtNum(asNum(g['last']))}${'${g['pd'] ?? ''}'.isEmpty ? '' : ' (${showDate('${g['pd']}')} ${g['ps'] ?? ''})'.replaceAll(' )', ')')} → Start ${fmtNum(asNum(g['v']))} · difference ${_sign(asNum(g['diff']) ?? 0)} ${g['w'] ?? ''}',
     ];
 
 /// The later entries that would change: "Start KM of 03-06-2026 Full Day: 100 → 120 (linked to the old Close)".

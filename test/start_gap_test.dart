@@ -47,4 +47,9 @@ void main() {
     expect(moveLines(c), ['T-1 – Start KM of 03-06-2026 Full Day: 130 → 100 (linked to the old Close)', 'T-1 – Start KM 175 of 05-06-2026 Full Day is not changed, but the reading before it would be 150 (difference +25)']);
     expect(confirmIsDelete(startConfirm({'ok': false, 'needConfirm': {'affected': []}})), false);
   });
+
+  test('update-317: a move names the machinery and the entry of each difference it would leave', () {
+    final need = startNeed({'ok': false, 'errors': [{'row': 1, 'msg': 'x'}], 'needReason': [{'no': 'A-1', 'date': '2026-06-03', 'shift': 'Full Day', 'w': 'KM', 'last': 100, 'v': 130, 'diff': 30, 'pd': '2026-06-01', 'ps': 'Full Day'}]});
+    expect(startGapLines(need), ['A-1 03-06-2026 – KM: previous Close 100 (01-06-2026 Full Day) → Start 130 · difference +30 KM']);
+  });
 }
