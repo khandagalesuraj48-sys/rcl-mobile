@@ -1013,15 +1013,21 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                     ),
                   ]),
                   const SizedBox(height: 8),
-                  GridView.count(
-                    crossAxisCount: 4,
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    childAspectRatio: .95,
-                    children: [for (final (i, m) in mods.indexed) Rise(order: 2 + i, child: _ModuleCard(m: m, badge: _badge(m), onTap: () => _module(m)))], // (3.122.0) one after the other
+                  // (04-12-2026, "durust kr") a tile is as tall as its width asks (as before: width ÷ .95), but never shorter than its
+                  // picture and name need (a folded phone's cover, a small phone – they overflowed) and never a tall empty box (a computer)
+                  LayoutBuilder(
+                    builder: (_, box) => GridView(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 4,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        mainAxisExtent: (((box.maxWidth - 3 * 8) / 4) / .95).clamp(76.0, 112.0).toDouble(),
+                      ),
+                      children: [for (final (i, m) in mods.indexed) Rise(order: 2 + i, child: _ModuleCard(m: m, badge: _badge(m), onTap: () => _module(m)))], // (3.122.0) one after the other
+                    ),
                   ),
                   // ---------- (3.97.0, his design 3) "Today's work · आज काय बाकी" – what waits for him, in one card. Under the tiles: the
                   // tiles never move under the finger when the other modules' figures come a moment later ----------

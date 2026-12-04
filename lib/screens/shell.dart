@@ -296,7 +296,7 @@ class _Bar extends StatelessWidget {
     'me': ('Me', Icons.person_outline_rounded, Icons.person_rounded),
   };
 
-  Widget _item(String k) {
+  Widget _item(String k, {bool narrow = false}) {
     final on = k == tab, i = _info[k]!;
     Widget icon = AnimatedScale(scale: on ? 1.12 : 1, duration: const Duration(milliseconds: 320), curve: Curves.easeOutBack, child: Icon(on ? i.$3 : i.$2, size: 25, color: on ? C.greenDark : C.faint)); // (3.122.0) the chosen tab's picture pops
     if (k == 'me' && meCount > 0) icon = Badge(label: Text('$meCount'), child: icon);
@@ -316,7 +316,7 @@ class _Bar extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             onTap: () => onTab(k),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: on ? 12 : 8),      // (room for the longest name – "Entries", "Reports" – on a narrow phone)
+              padding: EdgeInsets.symmetric(horizontal: on ? (narrow ? 8 : 12) : (narrow ? 5 : 8)),      // (room for the longest name – "Entries", "Reports" – on a narrow phone; 04-12-2026: a folded phone's cover (under 320) – a little closer, nothing cut)
               child: AnimatedSize(
                 duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
@@ -355,7 +355,7 @@ class _Bar extends StatelessWidget {
                 border: Border.all(color: C.line),
                 boxShadow: [BoxShadow(color: C.greenDeep.withValues(alpha: .16), blurRadius: 22, offset: const Offset(0, 8))],
               ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final k in tabs) _item(k)]),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final k in tabs) _item(k, narrow: MediaQuery.sizeOf(context).width < 320)]),
             ),
           ),
           const SizedBox(width: 10),
