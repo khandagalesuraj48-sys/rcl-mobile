@@ -809,7 +809,8 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg) {
         if (withAvg) tc(r['unit']),
         if (withAvg) tc('${two(r['oKm'], r['oHr'], r['unit'])}${(!blankV(r['oKm']) || !blankV(r['oHr'])) ? rdd(r['oDate']) : ''}'),
         if (withAvg) tc('${two(r['cKm'], r['cHr'], r['unit'])}${(!blankV(r['cKm']) || !blankV(r['cHr'])) ? rdd(r['cDate']) : ''}'),
-        if (withAvg) tc(two(r['tKm'], r['tHr'], r['unit']), bold: true),
+        // (Mechanical update-313 / 314) the Total is the METER's (Closing − Opening); a reading to be looked at is said under it
+        if (withAvg) tc('${two(r['tKm'], r['tHr'], r['unit']).isEmpty && !blankV(r['mm']) ? '–' : two(r['tKm'], r['tHr'], r['unit'])}${blankV(r['mm']) ? '' : '\n${r['mm'] == 'verify' ? '⚠ ' : ''}${blankV(r['mmText']) ? 'Check reading' : r['mmText']}'}', bold: true),
         for (final v in ds) RCell(nOf(v) != 0 ? fmt(v) : '', n: true, value: nOf(v) != 0 ? nOf(v) : null),
         nc(r['total'], bold: true),
         if (withAvg) tc(blankV(r['actual']) ? '–' : r['actual'], bold: true),
@@ -822,6 +823,7 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg) {
   }
   final all = [for (final g in gs) ...listOf(g['rows'])];
   int cnt(String c) => all.where((r) => r['statusCode'] == c).length;
+  final mm = withAvg ? [for (final r in all) if (!blankV(r['mm'])) r] : const <Map<String, dynamic>>[];
   final dt = (d['dayTotals'] is List ? d['dayTotals'] as List : const []);
   return RDoc(
     title: '$title – ${d['monthName'] ?? ''}',
@@ -838,8 +840,42 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg) {
       RTable(sheet: withAvg ? 'Diesel & Average' : 'Monthly Diesel', head: head, numCols: {for (var i = lead.length; i < lead.length + days.length + 1; i++) i}, empty: 'No diesel issued for this selection in ${d['monthName'] ?? ''}.', rows: rows, foot: [
         if (gs.isNotEmpty) RRow([const RCell('Day total – all machinery', bold: true, span: 3), if (blankLead > 0) RCell('', span: blankLead), for (final v in dt) RCell(nOf(v) != 0 ? fmt(v) : '', n: true, value: nOf(v) != 0 ? nOf(v) : null), nc(d['total'], bold: true), if (withAvg) const RCell('', span: 3)], kind: RKind.grand),
       ]),
+      // (Mechanical update-313 / 314) where each reading needs a look – the same lines as the web's box, its print and its Excel sheet
+      if (mm.isNotEmpty)
+        RTable(sheet: 'Reading check', title: 'Reading check – Total KM / Hrs is Closing − Opening; where the Log Book\'s recorded work differs, look here (no reading is changed)', head: const ['Machinery', 'Owner', 'Detail'], rows: [
+          for (final r in mm) RRow([RCell('${r['id']}', bold: true), tc(r['owner']), tc(readingCheckLines(r).join('\n'))]),
+        ]),
     ],
   );
+}
+
+/// (Mechanical update-313 / 314) the lines of one machinery's reading check – word for word the web's (App.html `mmLines`).
+List<String> readingCheckLines(Map r) {
+  final out = <String>[];
+  String sign(dynamic v) => '${nOf(v) > 0 ? '+' : ''}${fmt(v)}';
+  String day(dynamic k) => blankV(k) ? '' : dmy(k);
+  for (final k in listOf(r['recon'])) {
+    final u = ' ${k['unit']}';
+    out.add('${k['unit']} – Opening ${blankV(k['open']) ? '–' : fmt(k['open'])} · Closing ${blankV(k['close']) ? '–' : fmt(k['close'])} · Meter total (Closing − Opening) ${blankV(k['total']) ? '–' : '${fmt(k['total'])}$u'} · Log Book work ${fmt(k['rec'])}$u · Difference ${blankV(k['diff']) ? '–' : '${sign(k['diff'])}$u'}');
+    if (!blankV(k['missing'])) out.add('${k['missing']} – no meter total and no average are worked out. Check the readings.');
+    for (final g in listOf(k['gaps'])) {
+      out.add('Previous Close: ${day(g['prevDate'])} ${g['prevShift']} — ${fmt(g['prevClose'])}$u');
+      final mid = [
+        for (final x in listOf(g['between'])) '${day(x['date'])}${!blankV(x['shift']) && x['shift'] != 'Full Day' ? ' ${x['shift']}' : ''} — ${x['what']}',
+        for (final x in (g['noEntry'] is List ? g['noEntry'] as List : const [])) '${day(x)} — no Log Book entry',
+      ];
+      if (mid.isNotEmpty) out.add('In between: ${mid.join(' ; ')}');
+      out.add('Next Start: ${day(g['nextDate'])} ${g['nextShift']} — ${fmt(g['nextOpen'])}$u');
+      final why = g['newMeter'] == true
+          ? '${g['by'] == 'entry' ? ' — this entry is marked "New meter"' : ' — a fill is marked "Meter changed"'}: the new meter\'s reading (not counted as work)'
+          : nOf(g['diff']) < 0 ? ' — the Start is BELOW the Close before it: Reading mismatch — verification required' : ' — Reading mismatch — verification required';
+      out.add('Difference: ${sign(g['diff'])}$u$why');
+    }
+    final man = listOf(k['manual']);
+    if (man.isNotEmpty) out.add('Work written without a reading: ${[for (final x in man) '${day(x['date'])} ${x['mode']} ${fmt(x['work'])}$u'].join(' ; ')}');
+    for (final n in listOf(k['notes'])) { out.add('${day(n['date'])} ${n['shift']} — ${n['what']}'.replaceAll('  ', ' ')); }
+  }
+  return out;
 }
 
 final kMonthlyReport = ReportDef(
