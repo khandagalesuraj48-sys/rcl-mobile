@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' as m show Text;
 
 import '../core/api.dart' show ApiError;
 import '../core/code_words.dart';
+import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) where its code (S1) was shown
 import '../ui/design.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
@@ -621,7 +622,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           Row(children: [
             Icon(Icons.apartment_rounded, size: 20, color: sk.ink),
             const SizedBox(width: 8),
-            Expanded(child: m.Text('${widget.setup['site_name'] ?? widget.setup['site'] ?? ''}', key: const Key('nef-site'), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
+            Expanded(child: m.Text('${widget.setup['site_name'] ?? siteShow(widget.setup['site'])}', key: const Key('nef-site'), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
           ]),
           Padding(padding: const EdgeInsets.only(top: 2, left: 28), child: Text('He joins this site. For another site, open that site first.', mr: 'तो या site वर येतो. दुसऱ्या site साठी आधी ती site उघडा.', style: TextStyle(fontSize: 12.5, color: sk.muted))),
           const SizedBox(height: 14),
@@ -695,7 +696,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
                   });
                 },
               ),
-              Flexible(child: ListView(shrinkWrap: true, children: [for (final x in found) ListTile(key: Key('nef-rep-${x['id']}'), dense: true, title: m.Text('${x['name']}'), subtitle: m.Text('${x['code']} · ${x['site']}'), onTap: () => Navigator.pop(b, x))])),
+              Flexible(child: ListView(shrinkWrap: true, children: [for (final x in found) ListTile(key: Key('nef-rep-${x['id']}'), dense: true, title: m.Text('${x['name']}'), subtitle: m.Text('${x['code']} · ${siteShow(x['site'])}'), onTap: () => Navigator.pop(b, x))])),
             ]),
           ),
         ),

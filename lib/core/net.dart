@@ -36,6 +36,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'lang.dart';
+import 'site_show.dart';      // (3.189.0) the site's short name (VTR) in the server's name, not its code (S1)
 
 enum NetEnd { ok, serverError, timeout, noConnection }
 
@@ -439,7 +440,7 @@ class NetClient extends http.BaseClient {
 /// The name of a server in the sheet.
 String serverName(String key, String site) => switch (key) {
       'portal' => w3('Portal (sign-in)', 'Portal (साइन-इन)', 'Portal (साइन-इन)'),
-      'mech' => site.isEmpty ? 'Mechanical' : '$site – Mechanical',
+      'mech' => site.isEmpty ? 'Mechanical' : '${siteShow(site)} – Mechanical',
       'hr' => 'HR',
       'store' => 'Store',
       'eng' => 'Engineering',

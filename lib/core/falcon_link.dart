@@ -38,7 +38,7 @@ class FalconMess {
       final r = await ask({'action': 'falconCard'});
       final list = (r['messes'] as List? ?? const []).whereType<Map>().toList();
       _card = list.isEmpty ? null : r;
-      why = list.isEmpty ? 'FALCON is connected – no mess of ${r['site'] ?? 'this site'} is in FALCON yet (FALCON web → Mess and contractors).' : '';
+      why = list.isEmpty ? 'FALCON is connected – no mess of ${r['site'] == null ? 'this site' : siteShow(r['site'])} is in FALCON yet (FALCON web → Mess and contractors).' : '';
     } catch (e) {
       _card = null;
       final m = '$e'.replaceFirst(RegExp(r'^[A-Za-z]*(Exception|Error): ?'), '');

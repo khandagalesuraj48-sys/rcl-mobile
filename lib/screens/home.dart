@@ -867,7 +867,8 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                                  Text(s.sites.length > 1 ? bi('Change site', 'साइट बदला') : (s.site?.code ?? ''), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
+                                  Text(s.sites.length > 1 ? bi('Change site', 'साइट बदला') : (s.site?.show ?? ''),      // (3.189.0) its short name (VTR), not its code (S1)
+                                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
                                 ]),
                               ),
                               if (s.sites.length > 1) const Icon(Icons.chevron_right_rounded, color: C.faint, size: 20),

@@ -20,6 +20,7 @@ import '../core/rdoc.dart';
 import '../core/sheet_read.dart' show readSheets, SheetError, SheetTab;
 import '../core/store_papers.dart';
 import '../core/xlsx.dart';
+import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) where its code (S1) was shown
 import '../ui/ask_bot.dart';
 import '../ui/fields.dart';
 import '../ui/outputs.dart';
@@ -1701,7 +1702,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
   Widget _site(Map<String, dynamic> st) {
     final site = '${st['site']}', reqs = listOf(st['reqs']);
     return _card(key: Key('pu-$site'), children: [
-      Text('${st['name']} ($site)', style: _bold),
+      Text('${st['name']} (${siteShow(site)})', style: _bold),
       if ('${st['error'] ?? ''}'.isNotEmpty)
         Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('${st['error']}', style: _muted))
       // (3.71.0) a site that buys itself (the Portal → Workflow: its requirements do not go to Head Office)
@@ -1744,7 +1745,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
             key: Key('pu-mk-$site'),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
             onPressed: () => _make(st),
-            child: Text(reqs.isEmpty ? 'Make a PO for $site' : 'Make a PO for $site (the ticked lines)', textAlign: TextAlign.center),
+            child: Text(reqs.isEmpty ? 'Make a PO for ${siteShow(site)}' : 'Make a PO for ${siteShow(site)} (the ticked lines)', textAlign: TextAlign.center),
           ),
         ),
       ],
@@ -1755,7 +1756,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
   List<Widget> _ho(String kind, Map<String, dynamic> d) {
     final done = kind == 'grn' ? doneG : doneI, rows = <Widget>[], sent = [for (final s in listOf(d['sites'])) if (s['ho'] == true || listOf(s['rows']).isNotEmpty) s];
     Future<void> check(String site, String wk, Map x, String name) async {
-      final note = await askNote(context, 'Checked: $name of $site?', label: 'A note (if you want – e.g. what was told to the site):', ok: '✓ Checked', needed: false);
+      final note = await askNote(context, 'Checked: $name of ${siteShow(site)}?', label: 'A note (if you want – e.g. what was told to the site):', ok: '✓ Checked', needed: false);
       if (note == null) return;
       try {
         await k.call('hoCheck', {'site': site, 'kind': wk, 'no': x['no'], 'note': note});
@@ -1768,7 +1769,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
 
     for (final s in sent) {
       final site = '${s['site']}';
-      rows.add(Padding(padding: const EdgeInsets.only(top: 8, bottom: 4), child: Text('${s['name']} ($site)', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800))));
+      rows.add(Padding(padding: const EdgeInsets.only(top: 8, bottom: 4), child: Text('${s['name']} (${siteShow(site)})', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800))));
       if ('${s['error'] ?? ''}'.isNotEmpty) rows.add(Text('${s['error']}', style: _muted));
       final list = <(String, Map, String, String)>[]; // (kind, paper, what, items)
       for (final x in listOf(s['rows'])) {
@@ -1865,7 +1866,7 @@ class PoCard extends StatelessWidget {
 
     return _card(key: Key('po-$site-$no'), status: '${p['state'] ?? p['status']}', color: may ? C.amberSoft.withValues(alpha: .35) : Colors.white, children: [
       Row(children: [
-        Expanded(child: Text('${sites ? '$site · ' : ''}PO $no · ${dmy(p['date'])}', style: _bold)),
+        Expanded(child: Text('${sites ? '${siteShow(site)} · ' : ''}PO $no · ${dmy(p['date'])}', style: _bold)),
         statePill('${p['state'] ?? p['status']}'),
       ]),
       Text('${p['vendor'] ?? ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
@@ -2146,7 +2147,7 @@ class _PoFormScreenState extends State<PoFormScreen> {
       };
       final r = await storeSaveAsk(context, widget.k.call, 'poSave', x);
       if (r == null || !mounted) return;
-      toast(context, '${r['note'] ?? ''}'.isNotEmpty ? '${r['note']}' : 'PO ${r['no']} of ${r['site']} saved – ${rs(r['total'])}${r['appr'] == 'Waiting' ? (r['step'] == 'verify' ? ' – it waits for its verification.' : ' – it waits for its approval.') : '.'}', bad: '${r['note'] ?? ''}'.isNotEmpty);      // (3.71.0) its verification first
+      toast(context, '${r['note'] ?? ''}'.isNotEmpty ? '${r['note']}' : 'PO ${r['no']} of ${siteShow(r['site'])} saved – ${rs(r['total'])}${r['appr'] == 'Waiting' ? (r['step'] == 'verify' ? ' – it waits for its verification.' : ' – it waits for its approval.') : '.'}', bad: '${r['note'] ?? ''}'.isNotEmpty);      // (3.71.0) its verification first
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) toast(context, errText(e), bad: true);
@@ -2159,7 +2160,7 @@ class _PoFormScreenState extends State<PoFormScreen> {
   Widget build(BuildContext context) {
     final m = linesMoney(lines), fr = step5 ? r2(_d(freight.text)) : 0.0, lu = step5 ? r2(_d(loadUnload.text)) : 0.0;
     return Scaffold(
-      appBar: toneBar(Tone.store, actions: withAsk(), title: Text(widget.po != null ? 'Change PO ${widget.po!['no']} – ${widget.site}' : 'New purchase order – ${widget.site}')),
+      appBar: toneBar(Tone.store, actions: withAsk(), title: Text(widget.po != null ? 'Change PO ${widget.po!['no']} – ${siteShow(widget.site)}' : 'New purchase order – ${siteShow(widget.site)}')),
       bottomNavigationBar: loading ? null : _saveBar('po-save', 'Save PO', busy, _save),
       body: loading
           ? _loading()

@@ -49,6 +49,14 @@ app `si.sketchline.elephant` → the new google-services.json into the secret `G
 package; Play Console → Create app. **Next:** its logo (pictures first – the lion is shown until then), its patches in `patch.yml`.
 LION is not changed.
 
+**3.189.0 – a site's short name, not its code (04-12-2026 – his words: "application madhe s1 as dakhwat aahe fix kr tith vtr disu
+de"; the Portal's step 19 of 01-12-2026, his pick "a"):** the Portal's `siteShort` (Sites → Short name – S1 → "VTR") is kept with each
+site (`SiteChoice.short`, also on the phone for opening with no network) and SHOWN wherever the app showed the code: the site screen,
+Home's one-site line, the server's name in the network chip, HR (people, punches from outside, transfers), Purchase, the Store's PO
+lines, the Super Admin's console (`core/site_show.dart` – `siteShow(code)`). The code itself never changes: every call, key and kept
+list uses it. A site that is not the person's own, or has no short name: its code, as before. Words written by a server (a toast of
+Mechanical, the Store or Purchase) come as the server writes them.
+
 **3.188.0 – the client's logo; narrow and wide screens; what came since 3.187.0 (04-12-2026 – his words: "durust kr app release kr
 logo fix and other changes all app release kahi pending nko theu"):** the client's FULL logo (`ui/brand.dart` `ClientLogo` – every
 size in one place) on Home, Home's scrolled bar and the site screen, sized by the width (280 → a computer); `assets/brand/rachana_logo.png`

@@ -21,6 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/photo.dart';
 import '../core/vl_voice.dart';
 import '../core/voice.dart';
+import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) where its code (S1) was shown
 import '../ui/design.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
@@ -226,7 +227,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                               m.Text('${b['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-                              m.Text(['${b['designation'] ?? ''}', '${b['site'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                              m.Text(['${b['designation'] ?? ''}', siteShow(b['site'])].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
                             ]),
                           ),
                           stateChip(b['today'] == true ? _t('Today', 'आज') : '${b['day'] ?? ''}', b['today'] == true ? 'a' : ''),
@@ -247,7 +248,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                             m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
                             m.Text(['${p['designation'] ?? ''}', _cats['${p['category']}'] ?? ''].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            m.Text(['${p['site'] ?? ''}', '${p['department'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
+                            m.Text([siteShow(p['site']), '${p['department'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
                             if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                             if ('${p['email'] ?? ''}'.isNotEmpty) m.Text('${p['email']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                             if ('${p['birthday'] ?? ''}'.isNotEmpty)
@@ -517,7 +518,7 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       m.Text('${f['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-                      m.Text(outside ? '${f['punch'] == 'out' ? 'PUNCH OUT' : 'PUNCH IN'} · ${_dmy(f['day'])} ${_hm(f['at'])} · ${f['site'] ?? ''}' : _t('Added by ${f['asked_by'] ?? ''} · ${f['site'] ?? ''}', '${f['asked_by'] ?? ''} ने जोडला · ${f['site'] ?? ''}'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                      m.Text(outside ? '${f['punch'] == 'out' ? 'PUNCH OUT' : 'PUNCH IN'} · ${_dmy(f['day'])} ${_hm(f['at'])} · ${siteShow(f['site'])}' : _t('Added by ${f['asked_by'] ?? ''} · ${siteShow(f['site'])}', '${f['asked_by'] ?? ''} ने जोडला · ${siteShow(f['site'])}'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                     ]),
                   ),
                 ]),
@@ -949,7 +950,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                             m.Text('${(t['employee'] as Map?)?['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-                            m.Text('${t['from_site']} › ${t['to_site']} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : _t('permanent', 'permanent')} · ${_dmy(t['from_day'])}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                            m.Text('${siteShow(t['from_site'])} › ${siteShow(t['to_site'])} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : _t('permanent', 'permanent')} · ${_dmy(t['from_day'])}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                             if (t['status'] == 'sent' && t['travel'] == true) Text('On his way – may punch at any site', mr: 'वाटेत आहे – कुठल्याही site वर punch करू शकतो', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                             if ('${t['reject_reason'] ?? ''}'.isNotEmpty) m.Text('${t['reject_reason']}', style: const TextStyle(fontSize: 12.5, color: Color(0xFFC22A1B), height: 1.35)),
                           ]),
@@ -997,7 +998,7 @@ Future<Map?> _pickPerson(BuildContext context, HrAsk ask, {bool here = false}) =
                 const SizedBox(height: 6),
                 Flexible(
                   child: ListView(shrinkWrap: true, children: [
-                    for (final p in found) ListTile(key: Key('pick-${p['id']}'), dense: true, title: m.Text('${p['name']}'), subtitle: m.Text('${p['code']} · ${p['site']}'), onTap: () => Navigator.pop(c, p)),
+                    for (final p in found) ListTile(key: Key('pick-${p['id']}'), dense: true, title: m.Text('${p['name']}'), subtitle: m.Text('${p['code']} · ${siteShow(p['site'])}'), onTap: () => Navigator.pop(c, p)),
                   ]),
                 ),
               ]),
@@ -1063,7 +1064,7 @@ class _TransferSendScreenState extends State<TransferSendScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.person_outline_rounded),
             title: who == null ? const Text('Choose the employee', mr: 'Employee निवडा') : m.Text('${who!['name']}'),
-            subtitle: who == null ? null : m.Text('${who!['code']} · ${widget.setup['site'] ?? ''}'),
+            subtitle: who == null ? null : m.Text('${who!['code']} · ${siteShow(widget.setup['site'])}'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () async {
               final p = await _pickPerson(context, widget.ask, here: true);
@@ -1191,7 +1192,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
                       m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', _cats['${p['category']}'] ?? ''].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                      m.Text('${t['from_site']} › ${t['to_site']} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : 'permanent'}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
+                      m.Text('${siteShow(t['from_site'])} › ${siteShow(t['to_site'])} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : 'permanent'}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
                       m.Text(_t('Left ${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} · sent by ${t['sent_by'] ?? ''}', '${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} ला निघाला · ${t['sent_by'] ?? ''} ने पाठवला'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                       if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                     ]),
@@ -1214,7 +1215,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                     key: const Key('tro-start'),
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.event_outlined),
-                    title: Text('At ${t['to_site']} from', mr: '${t['to_site']} वर कधीपासून'),
+                    title: Text('At ${siteShow(t['to_site'])} from', mr: '${siteShow(t['to_site'])} वर कधीपासून'),
                     subtitle: m.Text(start.isEmpty ? _t('Today', 'आज') : _dmy(start)),
                     onTap: () async {
                       final now = DateTime.now(), d = await showDatePicker(context: context, initialDate: now, firstDate: now.subtract(const Duration(days: 3)), lastDate: now.add(const Duration(days: 30)));
@@ -1223,7 +1224,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                   ),
                   Text('Where may he punch?', mr: 'तो कुठे punch करू शकतो?', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
                   const SizedBox(height: 6),
-                  _tabs([('all', 'All places of ${t['to_site']}', '${t['to_site']} ची सगळी ठिकाणं'), ('sel', 'Selected', 'निवडलेली')], selected ? 'sel' : 'all', (v) => setState(() => selected = v == 'sel')),
+                  _tabs([('all', 'All places of ${siteShow(t['to_site'])}', '${siteShow(t['to_site'])} ची सगळी ठिकाणं'), ('sel', 'Selected', 'निवडलेली')], selected ? 'sel' : 'all', (v) => setState(() => selected = v == 'sel')),
                   if (selected)
                     for (final x in places)
                       CheckboxListTile(key: Key('tro-place-${x['id']}'), dense: true, contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: picked.contains('${x['id']}'), title: m.Text('${x['name']}'), onChanged: (v) => setState(() => v == true ? picked.add('${x['id']}') : picked.remove('${x['id']}'))),
@@ -1239,7 +1240,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                   ]),
                 ]),
                 const SizedBox(height: 10),
-                InfoLine(_t('On "Accept" he is ${t['to_site']}\'s employee from that day and the HO HR is told.', '"Accept" केल्यावर तो त्या दिवसापासून ${t['to_site']} चा employee होतो आणि HO HR ला कळवले जाते.'), help: false),
+                InfoLine(_t('On "Accept" he is ${siteShow(t['to_site'])}\'s employee from that day and the HO HR is told.', '"Accept" केल्यावर तो त्या दिवसापासून ${siteShow(t['to_site'])} चा employee होतो आणि HO HR ला कळवले जाते.'), help: false),
                 const SizedBox(height: 12),
                 Row(children: [
                   Expanded(

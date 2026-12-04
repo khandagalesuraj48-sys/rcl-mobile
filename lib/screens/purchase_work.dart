@@ -9,6 +9,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/format.dart';
+import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) where its code (S1) was shown
 import '../ui/ask_bot.dart';
 import '../ui/fields.dart';
 import '../ui/scope.dart';
@@ -201,7 +202,7 @@ class _PurInboxScreenState extends State<PurInboxScreen> {
           if (!loading && r != null && r['link'] == true) ...[
             if (sites.isEmpty) const EmptyState('No site', 'You have Purchase on no site with a Store.', pic: 'package'),
             for (final st in sites) ...[
-              Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Text('${_s(st['name'])} · ${_s(st['site'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+              Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Text('${_s(st['name'])} · ${siteShow(st['site'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
               if (st['own'] == true) _small(tr('This site buys its requirements itself – none of them comes here.')),
               if (_s(st['error']).isNotEmpty) InfoLine(_s(st['error']), bad: !_s(st['error']).startsWith('No Store'), help: false),
               if (st['own'] != true && _s(st['error']).isEmpty && _list(st['reqs']).every((q) => _list(q['lines']).isEmpty)) _small(tr('Nothing to order – every approved requirement is ordered.')),
@@ -287,7 +288,7 @@ class _PurRfqListScreenState extends State<PurRfqListScreen> {
           ]),
           const SizedBox(height: 6),
           Text(_s(q['items']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5), maxLines: 2, overflow: TextOverflow.ellipsis),
-          _small('${_n(q['nlines'])} ${tr('lines')} · ${(q['sites'] as List? ?? const []).join(', ')}'),
+          _small('${_n(q['nlines'])} ${tr('lines')} · ${(q['sites'] as List? ?? const []).map(siteShow).join(', ')}'),
           _small('${tr('Quotations')}: ${_n(q['quotes'])} ${tr('of')} ${vs.length} · ${vs.map((v) => _s(v['name'])).join(', ')}'),
           if (cs != null) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Text('${_s(cs['ref'])}  ', style: const TextStyle(fontWeight: FontWeight.w700)), purPill(_s(cs['status'])), const SizedBox(width: 8), Text(purMoney(cs['total']), style: const TextStyle(fontWeight: FontWeight.w700))])),
         ]),
@@ -449,7 +450,7 @@ class _PurRfqViewState extends State<PurRfqView> {
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(q['status']))]),
               const SizedBox(height: 4),
-              _small('${tr('Date')} ${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('need by')} ${_day(q['need_by'])}' : ''} · ${tr('made by')} ${_s(q['created_name'])} · ${tr('site')} ${_s(q['site'])}${_s(q['sent_at']).isNotEmpty ? ' · ${tr('sent')} ${_at(q['sent_at'])}' : ''}'),
+              _small('${tr('Date')} ${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('need by')} ${_day(q['need_by'])}' : ''} · ${tr('made by')} ${_s(q['created_name'])} · ${tr('site')} ${siteShow(q['site'])}${_s(q['sent_at']).isNotEmpty ? ' · ${tr('sent')} ${_at(q['sent_at'])}' : ''}'),
               if (_s(q['status_note']).isNotEmpty) _small(_s(q['status_note']), color: C.red),
               if (_s(q['remark']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Remark')}: ${q['remark']}', style: const TextStyle(fontSize: 13.5))),
               const SizedBox(height: 10),
@@ -468,7 +469,7 @@ class _PurRfqViewState extends State<PurRfqView> {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   Text('${purQty(l['qty'])} ${_s(l['unit'])}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  _small('${_s(l['ref'])} · ${_s(l['site'])}${[_s(l['brand']), _s(l['spec'])].any((x) => x.isNotEmpty) ? ' · ${[_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ')}' : ''}'),
+                  _small('${_s(l['ref'])} · ${siteShow(l['site'])}${[_s(l['brand']), _s(l['spec'])].any((x) => x.isNotEmpty) ? ' · ${[_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ')}' : ''}'),
                 ]),
               ),
             const SectionTitle('Suppliers asked', mr: 'विचारलेले पुरवठादार'),
@@ -619,7 +620,7 @@ class _PurRfqFormState extends State<PurRfqForm> {
                       qty.removeAt(i);
                     }), icon: const Icon(Icons.close_rounded, color: C.red)),
               ]),
-              _small('${_s(l['ref'])} · ${_s(l['site'])}${_s(l['brand']).isNotEmpty ? ' · ${l['brand']}' : ''}'),
+              _small('${_s(l['ref'])} · ${siteShow(l['site'])}${_s(l['brand']).isNotEmpty ? ' · ${l['brand']}' : ''}'),
               const SizedBox(height: 6),
               TextBox(key: Key('prf-qty-$i'), label: '${tr('Quantity')} (${_s(l['unit'])})', controller: qty[i], kb: const TextInputType.numberWithOptions(decimal: true)),
               if (l['left'] != null) _small('${tr('at most')} ${purQty(l['left'])}'),
@@ -1031,7 +1032,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
           key: Key('pcs-po-${g['vendor']}-${g['site']}'),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('${_s(g['vendor_name'])} · ${_s(g['site'])}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+              Expanded(child: Text('${_s(g['vendor_name'])} · ${siteShow(g['site'])}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
               if (g['po'] != null) purPill(_s(_map(g['po'])['state'])),
             ]),
             _small('${_n(g['lines'])} ${tr('lines')} · ${_s(g['items'])}'),
@@ -1069,7 +1070,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
     final open = c['status'] == 'Draft' || c['status'] == 'Sent back';
     final (tot, gst, prob) = ed ? _live(c) : (_n(c['total']), _n(c['gst']), <String>[]);
     final lim = open ? c['limit'] : c['cs_limit'], need = ed ? (lim == null ? 'super' : tot <= _n(lim) ? 'admin' : 'super') : _s(c['need']);
-    final needText = purNeedText(need, _s(c['site']), lim), anyFew = lines.any((l) => _n(l['n']) < 2);
+    final needText = purNeedText(need, siteShow(c['site']), lim), anyFew = lines.any((l) => _n(l['n']) < 2);
     Widget tile(String label, String v, {Key? key}) => Expanded(
           child: Container(
             key: key,
@@ -1093,7 +1094,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
           key: Key('pcs-line-${l['line']}'),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            _small('${purQty(l['qty'])} ${_s(l['unit'])} · ${_s(l['ref'])} · ${_s(l['site'])}'),
+            _small('${purQty(l['qty'])} ${_s(l['unit'])} · ${_s(l['ref'])} · ${siteShow(l['site'])}'),
             if (_n(l['n']) < 2) Padding(padding: const EdgeInsets.only(top: 4), child: Pill(_n(l['n']) > 0 ? tr('1 quotation') : tr('no quotation'), color: C.amber, bg: C.amberSoft)),
             for (final v in vs) _vendorCell(c, l, v, ed),
             Builder(builder: (_) {
@@ -1225,13 +1226,13 @@ class _PurApproveScreenState extends State<PurApproveScreen> {
                   },
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [Expanded(child: Text('${_s(c['ref'])} · ${_s(c['rfq_ref'])} · ${_s(c['site'])}', style: const TextStyle(fontWeight: FontWeight.w800))), Text(purMoney(c['total']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))]),
+                    Row(children: [Expanded(child: Text('${_s(c['ref'])} · ${_s(c['rfq_ref'])} · ${siteShow(c['site'])}', style: const TextStyle(fontWeight: FontWeight.w800))), Text(purMoney(c['total']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))]),
                     Text(_s(c['items']), maxLines: 2, overflow: TextOverflow.ellipsis),
                     _small('${tr('GST')} ${purMoney(c['gst'])} · ${tr('sent by')} ${_s(c['sent_name'])} ${_at(c['sent_at'])}'),
                   ]),
                 )),
               ),
-          if (far.isNotEmpty) _small(tr('Waiting for a Purchase Admin of another of your sites: {0} – open Purchase on that site (Change site) to decide it.').replaceAll('{0}', far.map((c) => '${c['ref']} (${c['site']})').join(', '))),
+          if (far.isNotEmpty) _small(tr('Waiting for a Purchase Admin of another of your sites: {0} – open Purchase on that site (Change site) to decide it.').replaceAll('{0}', far.map((c) => '${c['ref']} (${siteShow(c['site'])})').join(', '))),
         ]),
       ),
     );
@@ -1624,7 +1625,7 @@ class _PurPoListScreenState extends State<PurPoListScreen> {
                       Row(children: [
                         Text(_s(p['ref']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
                         const SizedBox(width: 8),
-                        Expanded(child: _small('${_day(p['date'])} · ${_s(p['site'])}${p['store_no'] != null ? ' · ${tr('its PO')} ${p['store_no']}' : ''}')),
+                        Expanded(child: _small('${_day(p['date'])} · ${siteShow(p['site'])}${p['store_no'] != null ? ' · ${tr('its PO')} ${p['store_no']}' : ''}')),
                         purPill(_s(p['state'])),
                       ]),
                       const SizedBox(height: 4),
@@ -1747,7 +1748,7 @@ class _PurPoViewState extends State<PurPoView> {
           if (!loading && r != null) ...[
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(q['state']))]),
-              _small('${tr('Date')} ${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('delivery by')} ${_day(q['need_by'])}' : ''} · ${_s(r['site_name'])} (${_s(q['site'])}) · ${tr('from')} ${_s(q['cs_ref'])} (${_s(q['rfq_ref'])})'),
+              _small('${tr('Date')} ${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('delivery by')} ${_day(q['need_by'])}' : ''} · ${_s(r['site_name'])} (${siteShow(q['site'])}) · ${tr('from')} ${_s(q['cs_ref'])} (${_s(q['rfq_ref'])})'),
               if (_s(_map(q['approved'])['name']).isNotEmpty) _small('${tr('Approved by')} ${_map(q['approved'])['name']} ${_at(_map(q['approved'])['at'])} – ${tr('with the CS')}'),
               const SizedBox(height: 6),
               if (q['status'] == 'Cancelled')
@@ -1798,7 +1799,7 @@ class _PurPoViewState extends State<PurPoView> {
                   final c = came[_s(l['line'])];
                   return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                    _small('${_s(l['ref'])} · ${_s(l['site'])}${[_s(l['brand']), _s(l['spec'])].any((x) => x.isNotEmpty) ? ' · ${[_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ')}' : ''}'),
+                    _small('${_s(l['ref'])} · ${siteShow(l['site'])}${[_s(l['brand']), _s(l['spec'])].any((x) => x.isNotEmpty) ? ' · ${[_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ')}' : ''}'),
                     Text('${purQty(l['qty'])} ${_s(l['unit'])} @ ${purMoney(l['rate'])}${_n(l['disc_pct']) > 0 ? ' − ${l['disc_pct']}%' : ''} · GST ${_n(l['gst_pct'])}%', style: const TextStyle(fontSize: 13.5)),
                     _small('${tr('Amount')} ${purMoney(l['taxable'])} + GST ${purMoney(l['gst'])} = ${purMoney(l['total'])}'),
                     if (c != null)
@@ -1942,7 +1943,7 @@ class _PurPoFormState extends State<PurPoForm> {
         if (err.isNotEmpty) InfoLine(err, bad: true),
         if (loading) _wait(),
         if (!loading && d != null) ...[
-          _small('${_s(d['site_name'])} (${_s(d['site'])}) · ${tr('from')} ${_s(cs['ref'])} (${_s(_map(d['rfq'])['ref'])}), ${tr('approved by')} ${_s(cs['approved_name'])} ${_at(cs['approved_at'])} – ${tr('the PO is approved with it.')}'),
+          _small('${_s(d['site_name'])} (${siteShow(d['site'])}) · ${tr('from')} ${_s(cs['ref'])} (${_s(_map(d['rfq'])['ref'])}), ${tr('approved by')} ${_s(cs['approved_name'])} ${_at(cs['approved_at'])} – ${tr('the PO is approved with it.')}'),
           if (_s(d['papers_error']).isNotEmpty) _small(tr('The site\'s shipping address and terms could not be read from its Store – type them.'), color: C.red),
           const SizedBox(height: 8),
           DateField(key: const Key('ppf-date'), label: 'PO date', value: date, clear: false, last: DateTime.now(), onChanged: (x) => setState(() => date = x)),
@@ -1962,7 +1963,7 @@ class _PurPoFormState extends State<PurPoForm> {
                 final x = _line(l);
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                  _small('${_s(l['ref'])} · ${_s(l['site'])}'),
+                  _small('${_s(l['ref'])} · ${siteShow(l['site'])}'),
                   Text('${purQty(l['qty'])} ${_s(l['unit'])} @ ${purMoney(l['rate'])}${_n(l['disc_pct']) > 0 ? ' − ${l['disc_pct']}%' : ''}${l['gst_pct'] != null ? ' · GST ${_n(l['gst_pct'])}%' : ''}', style: const TextStyle(fontSize: 13.5)),
                   if (l['gst_pct'] == null)
                     TextBox(
