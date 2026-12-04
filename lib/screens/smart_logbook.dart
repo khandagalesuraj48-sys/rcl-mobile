@@ -45,6 +45,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/voice_box.dart' show NoVoiceMic;
 import '../ui/widgets.dart';
+import '../ui/start_gap_ask.dart';
 import 'forms.dart' show MachinePicker, dieselHistoryOf;
 import 'label_scan.dart' show QrScanScreen;
 import 'logbook.dart' show LogBookScreen;
@@ -1179,11 +1180,25 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
       if (newMeter) ...{'meter': 'new', 'meterNote': 'Meter changed'},
       if (rd.photo != null && '${rd.photo!['sha']}'.isNotEmpty) 'attachments': [{'sha': rd.photo!['sha']}],
     };
+    final body = <String, dynamic>{'rows': [row], 'startAware': true};
     var logRow = '', kept = false;
     try {
       if (logOk) {
         try {
-          final res = ((await s.api.call('saveLogRows', [{'rows': [row]}], true)) as Map).cast<String, dynamic>();
+          // (Mechanical update-315) the server's questions: the reason of a Start above the Close before it; a later entry to confirm
+          if (!mounted) return;
+          final res0 = await startSave(context, () async => ((await s.api.call('saveLogRows', [body], true)) as Map).cast<String, dynamic>(), (o, need) {
+            if (o['moveNext'] == true) {
+              body['moveNext'] = true;
+            } else {
+              row.addAll(o);
+            }
+          });
+          if (res0 == null) {
+            if (mounted) setState(() => busy = false);
+            return;
+          }
+          final res = res0;
           if (res['ok'] == false) {
             final errs = (res['errors'] as List? ?? []).whereType<Map>().map((x) => '${x['msg'] ?? ''}'.replaceFirst(RegExp(r'^Error:\s*'), '')).where((x) => x.isNotEmpty).toList();
             if (mounted) {
@@ -1199,7 +1214,7 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
           if (isSent(e)) {
             logRow = 'sent for approval';
           } else if (mounted && e is ApiError && await offerKeep(context, e)) {
-            await s.keepEntry('saveLogRows', [{'rows': [row]}], e.rid, '${tr('Log Book')} · ${showDate(shiftDate)} · ${m.id} · ${tr(shift)}');
+            await s.keepEntry('saveLogRows', [body], e.rid, '${tr('Log Book')} · ${showDate(shiftDate)} · ${m.id} · ${tr(shift)}');
             logRow = 'kept on the phone';
             kept = true;
           } else {

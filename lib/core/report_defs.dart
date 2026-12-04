@@ -856,7 +856,7 @@ List<String> readingCheckLines(Map r) {
   String day(dynamic k) => blankV(k) ? '' : dmy(k);
   for (final k in listOf(r['recon'])) {
     final u = ' ${k['unit']}';
-    out.add('${k['unit']} – Opening ${blankV(k['open']) ? '–' : fmt(k['open'])} · Closing ${blankV(k['close']) ? '–' : fmt(k['close'])} · Meter total (Closing − Opening) ${blankV(k['total']) ? '–' : '${fmt(k['total'])}$u'} · Log Book work ${fmt(k['rec'])}$u · Difference ${blankV(k['diff']) ? '–' : '${sign(k['diff'])}$u'}');
+    out.add('${k['unit']} – Opening ${blankV(k['open']) ? '–' : fmt(k['open'])} · Closing ${blankV(k['close']) ? '–' : fmt(k['close'])} · Meter total (Closing − Opening) ${blankV(k['total']) ? '–' : '${fmt(k['total'])}$u'} · Log Book work ${fmt(k['rec'])}$u · Difference ${blankV(k['diff']) ? '–' : '${sign(k['diff'])}$u'}${nOf(k['ext']) != 0 ? ' · Declared external work ${sign(k['ext'])}$u' : ''}${nOf(k['told']) != 0 ? ' · With another reason ${sign(k['told'])}$u' : ''}${listOf(k['gaps']).isNotEmpty ? ' · Unexplained ${sign(blankV(k['unex']) ? 0 : k['unex'])}$u' : ''}');
     if (!blankV(k['missing'])) out.add('${k['missing']} – no meter total and no average are worked out. Check the readings.');
     for (final g in listOf(k['gaps'])) {
       out.add('Previous Close: ${day(g['prevDate'])} ${g['prevShift']} — ${fmt(g['prevClose'])}$u');
@@ -868,13 +868,15 @@ List<String> readingCheckLines(Map r) {
       out.add('Next Start: ${day(g['nextDate'])} ${g['nextShift']} — ${fmt(g['nextOpen'])}$u');
       final why = g['newMeter'] == true
           ? '${g['by'] == 'entry' ? ' — this entry is marked "New meter"' : ' — a fill is marked "Meter changed"'}: the new meter\'s reading (not counted as work)'
-          : nOf(g['diff']) < 0 ? ' — the Start is BELOW the Close before it: Reading mismatch — verification required' : ' — Reading mismatch — verification required';
+          : nOf(g['diff']) < 0 ? ' — the Start is BELOW the Close before it: Reading mismatch — verification required' : !blankV(g['reason']) ? (g['external'] == true ? ' — external work (declared – not this site\'s work)' : ' — reason written') : ' — Reading mismatch — verification required';
       out.add('Difference: ${sign(g['diff'])}$u$why');
+      if (!blankV(g['reason'])) out.add('Reason: ${g['reason']}');      // (update-315)
     }
     final man = listOf(k['manual']);
     if (man.isNotEmpty) out.add('Work written without a reading: ${[for (final x in man) '${day(x['date'])} ${x['mode']} ${fmt(x['work'])}$u'].join(' ; ')}');
     for (final n in listOf(k['notes'])) { out.add('${day(n['date'])} ${n['shift']} — ${n['what']}'.replaceAll('  ', ' ')); }
   }
+  if (!blankV(r['siteAvg'])) out.add('Average on the meter\'s total: ${blankV(r['actual']) ? '–' : r['actual']} · Site-only average (this site\'s recorded work, declared external work left out): ${r['siteAvg']} — bills and debits are not changed by either');
   return out;
 }
 
