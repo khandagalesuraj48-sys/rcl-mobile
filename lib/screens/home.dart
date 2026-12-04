@@ -1332,27 +1332,40 @@ class _MiniBarState extends State<_MiniBar> {
                           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
                           boxShadow: [BoxShadow(color: C.greenDeep.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 5))],
                         ),
-                        child: Row(children: [
-                          // (3.127.0) only the client – his mark and his name
-                          // (04-12-2026, "purn logo … pratek thikani") his FULL logo, as wide as the bar lets it be beside its three buttons;
-                          // the site's name under it (a tap changes the site, as before)
-                          Expanded(
-                            child: InkWell(
-                              onTap: onSite,
-                              child: LayoutBuilder(
-                                builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                                  ClientLogo(key: const Key('home-mini-client'), companyId: SessionScope.of(context).site?.companyId ?? '', height: ClientLogo.fit(math.min(box.maxWidth, 300), min: 40, max: 62), radius: 11),
-                                  const SizedBox(height: 3),
-                                  Text('${SessionScope.of(context).siteName} ▾', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xF2FFFFFF))),
-                                ]),
+                        // (04-12-2026, "purn logo … pratek thikani … small pn nahi") his FULL logo, as wide as the bar lets it be; the site's
+                        // name under it (a tap changes the site, as before). A narrow screen (a folded phone's cover, a small phone): the logo
+                        // has its own line beside the assistant, the site with search and the bell under it – the logo is never squeezed small.
+                        child: Builder(builder: (context) {
+                          final narrow = MediaQuery.sizeOf(context).width < 340;
+                          final site = SessionScope.of(context).siteName;
+                          Widget logo(double max) => LayoutBuilder(
+                                builder: (_, box) => Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: ClientLogo(key: const Key('home-mini-client'), companyId: SessionScope.of(context).site?.companyId ?? '', height: ClientLogo.fit(math.min(box.maxWidth, 300), min: 40, max: max), radius: 11),
+                                ),
+                              );
+                          final siteLine = Text('$site ▾', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xF2FFFFFF)));
+                          final search = IconButton(tooltip: tr('Search'), onPressed: onSearch, icon: const Icon(Icons.search_rounded, color: Colors.white));
+                          final bellBtn = Badge(isLabelVisible: bell() > 0, label: Text('${bell()}'), child: IconButton(tooltip: tr('For you'), onPressed: onBell, icon: const Icon(Icons.notifications_none_rounded, color: Colors.white)));
+                          if (narrow) {
+                            return Column(mainAxisSize: MainAxisSize.min, children: [
+                              Row(children: [Expanded(child: InkWell(onTap: onSite, child: logo(70))), const SizedBox(width: 6), const AskBot(size: 36)]),
+                              Row(children: [Expanded(child: InkWell(onTap: onSite, child: siteLine)), search, bellBtn]),
+                            ]);
+                          }
+                          return Row(children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: onSite,
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [logo(62), const SizedBox(height: 3), siteLine]),
                               ),
                             ),
-                          ),
-                          IconButton(tooltip: tr('Search'), onPressed: onSearch, icon: const Icon(Icons.search_rounded, color: Colors.white)),
-                          Badge(isLabelVisible: bell() > 0, label: Text('${bell()}'), child: IconButton(tooltip: tr('For you'), onPressed: onBell, icon: const Icon(Icons.notifications_none_rounded, color: Colors.white))),
-                          const SizedBox(width: 2),
-                          const AskBot(size: 36),
-                        ]),
+                            search,
+                            bellBtn,
+                            const SizedBox(width: 2),
+                            const AskBot(size: 36),
+                          ]);
+                        }),
                       ),
                     ),
             );
