@@ -6,6 +6,8 @@
  * mark and RCL ERP, search, the bell (approvals, missed calls, entries kept on the phone, a new version), the robot (Ask); his
  * site's photo with "Good Morning, Sujit 👋"; the site and Scan; the green stock card – the change since the start of the day and
  * the stock of each place in one bar; the four tiles; Modules (View All); no Rachana logo at the bottom any more. */
+import 'dart:math' as math;
+
 import 'avg_actions.dart' show offerVendorEmails;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
@@ -21,7 +23,7 @@ import '../core/update.dart';
 import '../core/whats_new.dart' show offerNews;
 import '../ui/advert.dart';
 import '../ui/mess_card.dart';
-import '../ui/brand.dart' show ClientMark, ProductBlock;
+import '../ui/brand.dart' show ClientLogo, ProductBlock;
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show NetChip;
 import '../ui/mail_strip.dart';
@@ -802,12 +804,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                       IconButton(key: const Key('home-menu'), tooltip: tr('Menu'), visualDensity: VisualDensity.compact, onPressed: () => pb == null ? Scaffold.of(context).openDrawer() : pb.open(menu()), icon: const Icon(Icons.menu_rounded, size: 26, color: C.ink)),
                       // (3.127.0, asked 15-11-2026: "home screen la … only client name and logo asel") only the client: his own mark and
                       // his name (the Portal's "Company & site") – the product's lion and name are in the ≡ menu
-                      ClientMark(key: const Key('home-client'), companyId: s.site?.companyId ?? '', size: 42),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(s.company.isEmpty ? 'Rachana Construction Limited' : s.company,
-                            key: const Key('home-company'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: C.greenDark, height: 1.15)),
-                      ),
+                      const Spacer(),
                       // (3.14.0) the search of the whole app (the web's Ctrl + K)
                       _RoundBtn(key: const Key('home-search'), icon: Icons.search_rounded, tip: 'Search', onTap: () => openSearch(context, entries: widget.onOpenEntries, reports: widget.onOpenReports)),
                       const SizedBox(width: 6),
@@ -825,6 +822,20 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                       const SizedBox(width: 6),
                       const AskBot(key: Key('home-ask'), size: 38),
                     ]),
+                    // (04-12-2026, his words: "purn logo haway … pratek thikani … small pn nahi disla pahije … screen size nusar perfect")
+                    // the client's FULL logo on its own line under the buttons – as wide as the screen lets it be (a phone: up to 260, an
+                    // unfolded phone / tablet / computer: up to 340), never cut or stretched. It carries the company's name, so the name
+                    // is not written a second time.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 0, 0),
+                      child: LayoutBuilder(
+                        builder: (_, box) => Semantics(
+                          key: const Key('home-company'),
+                          label: s.company.isEmpty ? 'Rachana Construction Limited' : s.company,
+                          child: ClientLogo(key: const Key('home-client'), companyId: s.site?.companyId ?? '', height: ClientLogo.sized(box.maxWidth, ClientLogo.homePhone, ClientLogo.homeWide, min: 46)),
+                        ),
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(10, 14, 0, 0),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1321,29 +1332,40 @@ class _MiniBarState extends State<_MiniBar> {
                           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
                           boxShadow: [BoxShadow(color: C.greenDeep.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 5))],
                         ),
-                        child: Row(children: [
-                          // (3.127.0) only the client – his mark and his name
-                          ClientMark(companyId: SessionScope.of(context).site?.companyId ?? '', size: 38, radius: 11, pad: 5, border: false),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: InkWell(
-                              onTap: onSite,
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
+                        // (04-12-2026, "purn logo … pratek thikani … small pn nahi") his FULL logo, as wide as the bar lets it be; the site's
+                        // name under it (a tap changes the site, as before). A narrow screen (a folded phone's cover, a small phone): the logo
+                        // has its own line beside the assistant, the site with search and the bell under it – the logo is never squeezed small.
+                        child: Builder(builder: (context) {
+                          final narrow = MediaQuery.sizeOf(context).width < 340;
+                          final site = SessionScope.of(context).siteName;
+                          Widget logo(double max) => LayoutBuilder(
+                                builder: (_, box) => Align(
                                   alignment: Alignment.centerLeft,
-                                  child: Text(SessionScope.of(context).company.isEmpty ? 'Rachana Construction Limited' : SessionScope.of(context).company,
-                                      maxLines: 1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                                  child: ClientLogo(key: const Key('home-mini-client'), companyId: SessionScope.of(context).site?.companyId ?? '', height: ClientLogo.fit(math.min(box.maxWidth, 280), min: 40, max: max), radius: 11),
                                 ),
-                                Text('${SessionScope.of(context).siteName} ▾', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xE6FFFFFF))),
-                              ]),
+                              );
+                          final siteLine = Text('$site ▾', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xF2FFFFFF)));
+                          final search = IconButton(tooltip: tr('Search'), onPressed: onSearch, icon: const Icon(Icons.search_rounded, color: Colors.white));
+                          final bellBtn = Badge(isLabelVisible: bell() > 0, label: Text('${bell()}'), child: IconButton(tooltip: tr('For you'), onPressed: onBell, icon: const Icon(Icons.notifications_none_rounded, color: Colors.white)));
+                          if (narrow) {
+                            return Column(mainAxisSize: MainAxisSize.min, children: [
+                              Row(children: [Expanded(child: InkWell(onTap: onSite, child: logo(ClientLogo.barNarrowMax))), const SizedBox(width: 6), const AskBot(size: 36)]),
+                              Row(children: [Expanded(child: InkWell(onTap: onSite, child: siteLine)), search, bellBtn]),
+                            ]);
+                          }
+                          return Row(children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: onSite,
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [logo(ClientLogo.barMax), const SizedBox(height: 3), siteLine]),
+                              ),
                             ),
-                          ),
-                          IconButton(tooltip: tr('Search'), onPressed: onSearch, icon: const Icon(Icons.search_rounded, color: Colors.white)),
-                          Badge(isLabelVisible: bell() > 0, label: Text('${bell()}'), child: IconButton(tooltip: tr('For you'), onPressed: onBell, icon: const Icon(Icons.notifications_none_rounded, color: Colors.white))),
-                          const SizedBox(width: 2),
-                          const AskBot(size: 36),
-                        ]),
+                            search,
+                            bellBtn,
+                            const SizedBox(width: 2),
+                            const AskBot(size: 36),
+                          ]);
+                        }),
                       ),
                     ),
             );

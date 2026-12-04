@@ -48,7 +48,6 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
               Row(children: [
-                const Mark(size: 46),
                 const Spacer(),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: Colors.white),
@@ -57,6 +56,17 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                   label: const Text('Sign out'),
                 ),
               ]),
+              // (04-12-2026, his words: "purn logo haway … pratek thikani … small pn nahi disla pahije") the client's FULL logo on its own
+              // line – as wide as the screen lets it be (a phone: up to 290, wider: up to 360), never cut or stretched
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: LayoutBuilder(
+                  builder: (_, box) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: ClientLogo(key: const Key('sites-client'), companyId: '', height: ClientLogo.sized(box.maxWidth, ClientLogo.sitesPhone, ClientLogo.sitesWide, min: 46)),
+                  ),
+                ),
+              ),
               const SizedBox(height: 26),
               Arrive(anim: _open, at: 0, child: Text('Namaskar${first.isNotEmpty ? ', $first' : ''}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white))),
               const SizedBox(height: 4),
