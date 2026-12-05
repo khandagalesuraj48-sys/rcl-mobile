@@ -53,6 +53,7 @@ import '../ui/crest.dart';
 import '../ui/scope.dart';
 import '../ui/theme.dart';
 import '../ui/t.dart';
+import '../ui/mobile_ten.dart';
 import '../ui/motion.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -947,6 +948,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             key: const Key('login-reset-mail'),
             controller: _mail,
             keyboardType: _otpOn ? TextInputType.emailAddress : TextInputType.phone,
+            inputFormatters: const [MobileTen(mixed: true)], // (05-12-2026) a mobile number: 10 digits
             autofillHints: const [AutofillHints.email, AutofillHints.username],
             textInputAction: TextInputAction.done,
             autocorrect: false,
@@ -1019,6 +1021,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email, AutofillHints.username],
             textInputAction: TextInputAction.next,
+            inputFormatters: const [MobileTen(mixed: true)], // (05-12-2026) a mobile number: 10 digits
             autocorrect: false,
             style: _typed,
             onSubmitted: (_) => _pwFocus.requestFocus(),
@@ -1140,7 +1143,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           controller: _mob,
           keyboardType: TextInputType.phone,
           autofillHints: const [AutofillHints.telephoneNumberNational],
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(12)],
+          inputFormatters: const [MobileTen()], // (05-12-2026) 10 digits – the 11th is not taken
           textInputAction: TextInputAction.go,
           autocorrect: false,
           style: _typed.copyWith(letterSpacing: 1),

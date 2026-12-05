@@ -43,10 +43,15 @@ class _Tone {
 }
 
 class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key, required this.progress});
+  const SplashScreen({super.key, required this.progress, this.slow, this.onBack});
 
   /// How far the opening is (0 – 1), from Session.boot.
   final double progress;
+
+  /// (3.194.0, his words: "site change krtana … landing wali ani tikde adkte screen") the site whose opening takes longer than 8 s
+  /// (Session.openingSlow): said above the gold wave, with [onBack] – "Back to sites" (he has more than one site).
+  final ValueNotifier<String?>? slow;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +61,14 @@ class SplashScreen extends StatelessWidget {
       value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         backgroundColor: dark ? SplashC.navy : SplashC.cream,
-        body: SplashScene(dark: dark, bottom: (s) => _Progress(s: s, value: progress, tone: _Tone(dark))),
+        body: SplashScene(
+            dark: dark,
+            bottom: (s) => _Progress(s: s, value: progress, tone: _Tone(dark)),
+            above: slow == null
+                ? null
+                : (s) => ValueListenableBuilder<String?>(
+                    valueListenable: slow!,
+                    builder: (context, site, _) => site == null ? const SizedBox.shrink() : _SlowNote(s: s, site: site, tone: _Tone(dark), onBack: onBack))),
       ),
     );
   }
@@ -69,8 +81,11 @@ class SplashScreen extends StatelessWidget {
 /// button (at its foot) always on the screen. [side]: its margin left and right (of the design's width). [dark]: a card's
 /// scene is always the dark one (its card is dark glass).
 class SplashScene extends StatelessWidget {
-  const SplashScene({super.key, required this.bottom, this.room = 0, this.side = .12, this.dark = true});
+  const SplashScene({super.key, required this.bottom, this.room = 0, this.side = .12, this.dark = true, this.above});
   final Widget Function(double s) bottom;
+
+  /// (3.194.0) with the bar: what stands just above the gold wave (the bar keeps its place) – "taking longer … Back to sites".
+  final Widget Function(double s)? above;
   final double room, side;
   final bool dark;
 
@@ -106,6 +121,7 @@ class SplashScene extends StatelessWidget {
               if (brand) Positioned(top: logoTop, left: 0, right: 0, child: _Brand(s: s, lion: lion, tone: tone, full: bar)),
             ]),
           ),
+          if (bar && above != null) Positioned(left: s * side + x, right: s * (side + .002) + x, bottom: below + s * .4, child: above!(s)),
           if (bar)
             Positioned(left: s * side + x, right: s * (side + .002) + x, bottom: below, child: bottom(s))
           else
@@ -294,6 +310,32 @@ class _Progress extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// (3.194.0, his words: "site change krtana … landing wali ani tikde adkte screen") a site taking longer than 8 s to open: said above the
+/// wave – the server's answer is late, the opening goes on by itself – with "Back to sites" (he has more than one site).
+class _SlowNote extends StatelessWidget {
+  const _SlowNote({required this.s, required this.site, required this.tone, this.onBack});
+  final double s;
+  final String site;
+  final _Tone tone;
+  final VoidCallback? onBack;
+  @override
+  Widget build(BuildContext context) {
+    final fs = (s * .0305).clamp(11.0, 17.0);
+    final style = TextStyle(fontFamily: 'Rubik', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.3, color: tone.soft, fontWeight: FontWeight.w500);
+    return Column(key: const Key('splash-slow'), mainAxisSize: MainAxisSize.min, children: [
+      Text('Opening $site is taking longer than usual – the server is slow. It goes on by itself.',
+          mr: '$site उघडायला नेहमीपेक्षा जास्त वेळ लागत आहे – server हळू आहे. ते आपोआप चालू राहील.', textAlign: TextAlign.center, style: style),
+      if (onBack != null)
+        TextButton(
+          key: const Key('splash-back'),
+          onPressed: onBack,
+          style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: tone.label),
+          child: Text('Back to sites', mr: 'Sites ची यादी', style: style.copyWith(color: tone.label, fontWeight: FontWeight.w600, decoration: TextDecoration.underline)),
+        ),
+    ]);
   }
 }
 

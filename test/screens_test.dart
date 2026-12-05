@@ -10098,6 +10098,44 @@ void main() {
     expect([s.site?.code, s.hrOnly], ['S1', false], reason: 'back to his ERP site');
   });
 
+  testWidgets('(3.194.0, "site change krtana … landing wali ani tikde adkte screen") a site slow to open: after 8 s the opening screen says so with "Back to sites"; back – his sites; the late answer changes nothing; chosen again it opens', (t) async {
+    phone(t);
+    final srv = FakeServer();
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    srv
+      ..ssoHold = Completer<void>()
+      ..ssoHoldSite = 'T2';
+    s.pickAnotherSite();
+    await settle(t, 800);
+    expect(s.stage, Stage.pickSite);
+    unawaited(s.chooseSite('T2')); // (as a tap on 18B in the list)
+    await net(t);
+    expect(s.stage, Stage.opening, reason: 'its sign-in waits');
+    expect(find.byKey(const Key('splash-slow')), findsNothing, reason: 'nothing said in the first 8 seconds');
+    await t.pump(const Duration(seconds: 9));
+    await settle(t, 600);
+    expect(find.byKey(const Key('splash-slow')), findsOneWidget);
+    expect(find.textContaining('Opening 18B Kolhapur is taking longer than usual'), findsOneWidget);
+    expect(find.byKey(const Key('splash-back')), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/00_splash_slow.png'));
+    await tapK(t, 'splash-back');
+    await settle(t, 800);
+    expect(s.stage, Stage.pickSite, reason: 'his sites – never the opening screen forever');
+    expect(find.byKey(const Key('splash-slow')), findsNothing);
+    srv.ssoHold!.complete();
+    await net(t);
+    expect(s.stage, Stage.pickSite, reason: 'the answer that came late changes nothing');
+    expect(s.api.token, isNull, reason: 'its sign-in is not written');
+    srv.ssoHold = null;
+    await t.runAsync(() => s.chooseSite('T2'));
+    await net(t);
+    expect([s.stage, s.site?.code, s.api.site], [Stage.ready, 'T2', 'T2'], reason: 'chosen again: it opens');
+    expect(s.api.token, startsWith('tok-'));
+  }, tags: ['golden']);
+
   testWidgets('(3.141.0) his attendance from his ERP site itself: the HR of Head Office, without changing site; HR of this site wins; none – none', (t) async {
     phone(t);
     final srv = FakeServer()..hoMyHr = true;
@@ -10526,6 +10564,10 @@ void main() {
     expect(find.byKey(const Key('login-wa-mobile')), findsOneWidget, reason: '(3.193.0) the sheet opens on the mobile number');
     expect(find.text('Login with mobile number'), findsOneWidget);
     await t.enterText(find.byKey(const Key('login-wa-mobile')), '9876543210');
+    // (05-12-2026, "11 digit or jast digit takta yeu naye") the 11th digit is not taken
+    await t.enterText(find.byKey(const Key('login-wa-mobile')), '98765432101');
+    await t.pump();
+    expect(t.widget<TextField>(find.byKey(const Key('login-wa-mobile'))).controller!.text, '9876543210', reason: '10 digits – the 11th typed is not taken');
     await tapK(t, 'login-go');
     await net(t);
     await t.enterText(find.byKey(const Key('login-wa-code')), '111111');
@@ -10563,7 +10605,7 @@ void main() {
     await tapK(t, 'login-forgot');
     await settle(t, 600);
     expect(find.byKey(const Key('login-reset-title')), findsOneWidget);
-    expect(t.widget<TextField>(find.byKey(const Key('login-reset-mail'))).controller!.text, '98765 43210', reason: 'the number typed is carried over');
+    expect(t.widget<TextField>(find.byKey(const Key('login-reset-mail'))).controller!.text, '9876543210', reason: 'the number typed is carried over (its 10 digits – 05-12-2026)');
     expect(find.text('Email or mobile number'), findsOneWidget);
     expect(find.byKey(const Key('login-reset-sent')), findsNothing);
     await tapK(t, 'login-go');
@@ -10725,7 +10767,7 @@ void main() {
     await tapK(t, 'wa-mob-save');
     await net(t);
     expect(find.byKey(const Key('wa-get')), findsOneWidget);
-    expect(sa.portalAdminSent.where((x) => x['action'] == 'waMyMobile').last['mobile'], '+91 98765 43210');
+    expect(sa.portalAdminSent.where((x) => x['action'] == 'waMyMobile').last['mobile'], '9876543210', reason: '(05-12-2026) the box keeps the 10 digits of a number typed with +91');
   });
 
   testWidgets('(3.104.0) e-mail not verified: the strip on Home, "Verify my e-mail" on Me – his own e-mail, the code, verified; then no strip', (t) async {

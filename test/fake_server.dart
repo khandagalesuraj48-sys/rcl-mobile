@@ -9,6 +9,9 @@ import 'package:http/testing.dart';
 import 'package:rcl_mobile/core/grn_reg.dart' show grnDocKey;
 
 class FakeServer {
+  /// (3.194.0) the Mechanical sign-in of [ssoHoldSite] waits until [ssoHold] is completed (a site slow to open)
+  Completer<void>? ssoHold;
+  String ssoHoldSite = '';
   final calls = <String>[];
   int tickets = 0;
   bool portalSignedIn = false, superAdmin = false, mustChange = false;
@@ -2273,6 +2276,7 @@ class FakeServer {
       final fn = b['fn'] as String, args = b['args'] as List;
       if (fn == 'ssoLogin') {
         calls.add('mech:ssoLogin:${args[0]}');
+        if (ssoHold != null && b['site'] == ssoHoldSite) await ssoHold!.future; // (3.194.0) a site slow to open
         return _j({'result': {'token': 'tok-${args[0]}', 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'admin': superAdmin, 'super': superAdmin, 'perms': perms}, 'site': b['site'], 'siteName': b['site'] == 'S1' ? 'VTR Site – NH 848' : '18B Kolhapur'}});
       }
       if (fn == 'logout') {

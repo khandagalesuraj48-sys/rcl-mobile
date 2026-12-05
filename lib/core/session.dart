@@ -340,6 +340,33 @@ class Session extends ChangeNotifier {
     boot = v;
     notifyListeners();
   }
+
+  /* (3.194.0, 05-12-2026 – his words: "nehmi site change krtana main screen yete landing wali ani tikde adkte screen"; "change site kel ki
+   * load ghetey site alwakr change hot nahi adkun baste screen") A SITE THAT IS BEING OPENED NEVER HOLDS THE SCREEN: each opening has its
+   * own number ([_openNo]); after [slowAfter] the opening screen says the site is taking longer and offers "Back to sites" ([openingSlow],
+   * [backToSites]); an opening left that way – or overtaken by another site – changes nothing when its answers come later (Api.keepSite's
+   * own count keeps its sign-in out); a fault of any kind takes him back to his sites with the reason – never the opening screen forever. */
+  int _openNo = 0;
+  Timer? _slowT;
+  static const slowAfter = Duration(seconds: 8);
+
+  /// The site whose opening takes longer than [slowAfter] (its name) – null: none (the opening screen shows its bar only).
+  final openingSlow = ValueNotifier<String?>(null);
+
+  /// "Back to sites" on the opening screen: the opening of now is left (its answers change nothing), the list of his sites.
+  void backToSites() {
+    if (stage != Stage.opening || sites.length < 2) return;
+    _openNo++;
+    _slowEnd();
+    api.leaveOpening();
+    _go(Stage.pickSite);
+  }
+
+  void _slowEnd() {
+    _slowT?.cancel();
+    _slowT = null;
+    openingSlow.value = null;
+  }
   String name = '', email = '';
   bool admin = false;
   /// (14-10-2026) the Super Admin (his Portal ticket says so): he changes entries of a submitted bill; others send them for approval.
@@ -1100,7 +1127,11 @@ class Session extends ChangeNotifier {
 
   /// [early]: the site's first lists already asked (Session.start) – used when they came; else they are asked here.
   Future<void> chooseSite(String code, {Future<dynamic>? early}) async {
-    final s = sites.firstWhere((x) => x.code == code);
+    final s = sites.where((x) => x.code == code).firstOrNull;
+    if (s == null) return _go(sites.length > 1 ? Stage.pickSite : Stage.signedOut, bi('This site is not given to you any more.', 'ही site आता तुम्हाला दिलेली नाही.'));
+    final no = ++_openNo; // (3.194.0) this opening's own number
+    bool still() => no == _openNo;
+    _slowEnd();
     if (site?.code != code) clearMemory(); // (update-155) another site: nothing the screens kept of the one before
     modPick = null; // (3.173.0) every site opens on its site home (where he has two modules)
     hrPaused.value = null;
@@ -1118,22 +1149,36 @@ class Session extends ChangeNotifier {
     }
     api.mechUrl = s.module('mechanical')!.url;
     await api.keepSite(code);
+    if (!still()) return;
     boot = .5; // (3.37.0) signed in, his sites known: the site is opened now
     _go(Stage.opening);
+    // (3.194.0) taking longer than 8 seconds: the opening screen says so and offers "Back to sites" (he has more than one)
+    _slowT = Timer(slowAfter, () {
+      if (still() && stage == Stage.opening) openingSlow.value = s.name.isNotEmpty ? s.name : code;
+    });
     try {
-      if ((api.token ?? '').isEmpty) _user(await api.openSite(code));
+      if ((api.token ?? '').isEmpty) {
+        final r = await api.openSite(code);
+        if (!still()) return;
+        _user(r);
+      }
       if (_keptMech != api.mechUrl) {
         await api.keep.write(kMechUrl, api.mechUrl);      // (3.1.8) for the notifications with the app closed
         _keptMech = api.mechUrl;
       }
+      if (!still()) return;
       _boot(.7);
-      await loadInit(early);
+      await loadInit(early, still);
+      if (!still()) return;
+      _slowEnd();
       versions = {};
       boot = 1;
       _go(Stage.ready);
       prefsReady = loadPrefs(); // his settings – the screens use them as soon as they come
       await loadKept();
     } on ApiError catch (e) {
+      if (!still() || e.code == 'left') return; // (3.194.0) an opening left or overtaken: nothing of it is shown
+      _slowEnd();
       if (e.needsSignIn) {
         await api.forget();
         await api.keep.write(kSnap, null); // (3.85.0)
@@ -1144,6 +1189,12 @@ class Session extends ChangeNotifier {
         return _wait(e.toString(), () => chooseSite(code)); // (3.20.1) no network: still signed in
       }
       _go(sites.length > 1 ? Stage.pickSite : Stage.signedOut, e.toString());
+    } catch (e) {
+      // (3.194.0) any other fault (an answer of another shape …): never the opening screen forever – his sites, with the reason
+      if (!still()) return;
+      _slowEnd();
+      if (stage == Stage.ready) return; // (the site is open – what failed after it is the screens' own)
+      _go(sites.length > 1 ? Stage.pickSite : Stage.signedOut, bi('The site could not be opened – try again.', 'Site उघडली नाही – पुन्हा प्रयत्न करा.'));
     }
   }
 
@@ -1170,7 +1221,7 @@ class Session extends ChangeNotifier {
   }
 
   /// [early]: getInit already asked (Session.start); if it failed, it is asked again the normal way.
-  Future<void> loadInit([Future<dynamic>? early]) async {
+  Future<void> loadInit([Future<dynamic>? early, bool Function()? still]) async {
     dynamic got;
     if (early != null) {
       try {
@@ -1180,6 +1231,7 @@ class Session extends ChangeNotifier {
       }
     }
     final d = ((got is Map ? got : await api.call('getInit')) as Map).cast<String, dynamic>();
+    if (still != null && !still()) return; // (3.194.0) an opening left or overtaken: its lists are not put in
     _applyInit(d);
     unawaited(_keepSnap(d)); // (3.85.0) kept on the phone: the app opens from it with no network
   }
@@ -1810,6 +1862,8 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> signOut([String msg = '']) async {
+    _openNo++; // (3.194.0) an opening on its way changes nothing any more
+    _slowEnd();
     final off = onSignOut;
     if (off != null) {
       try {

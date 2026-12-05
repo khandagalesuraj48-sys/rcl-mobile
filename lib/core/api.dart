@@ -125,8 +125,14 @@ class Api {
 
   bool get hasPortal => (_cookie ?? '').isNotEmpty;
 
+  /// (3.194.0) counts every change of site and every opening left ("Back to sites"): a sign-in still on its way for the site before
+  /// is not written when it comes (it would put that site's sign-in under the site open now).
+  int _siteNo = 0;
+  void leaveOpening() => _siteNo++;
+
   Future<void> keepSite(String code) async {
     if (site == code) return; // (3.39.0) the same site as kept: nothing written again at every opening
+    _siteNo++;
     token = null;
     answers.clear(); // (update-155) another site: nothing kept of this one
     await keep.write(kToken, null);
@@ -135,6 +141,7 @@ class Api {
   }
 
   Future<void> forget() async {
+    _siteNo++; // (3.194.0) signed out: an opening on its way writes nothing
     _cookie = null;
     token = null;
     site = null;
@@ -352,9 +359,12 @@ class Api {
 
   /// The Portal's ticket → a Mechanical sign-in on [siteCode]. Returns { token, user, site, siteName, portal }.
   Future<Map<String, dynamic>> openSite(String siteCode) async {
+    final no = _siteNo; // (3.194.0) another site chosen meanwhile / the opening left: this sign-in is not written
     final t = await ticket(siteCode);
+    if (no != _siteNo) throw ApiError('The opening of this site was left.', code: 'left');
     site = siteCode;
     final res = await _rpc('ssoLogin', [t]);
+    if (no != _siteNo) throw ApiError('The opening of this site was left.', code: 'left');
     final m = (res as Map).cast<String, dynamic>();
     answers.clear(); // (update-155) a new sign-in: nothing kept of the one before
     token = m['token']?.toString();
