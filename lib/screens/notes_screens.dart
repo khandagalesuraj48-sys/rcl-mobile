@@ -622,11 +622,19 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
         const SizedBox(height: DS.s2),
         Text(sayEn, mr: sayMr, style: const TextStyle(color: C.muted, height: 1.45)),
         const SizedBox(height: DS.s2),
+        // (the words take what is left – a narrow phone wraps them; the button keeps its own width)
         Row(children: [
-          if (done == true) Text(said ? 'You said it is on' : 'Verified on this phone', mr: said ? 'तुम्ही चालू आहे म्हणालात' : 'या phone वर तपासले', style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w700)),
-          if (done == null) Text('Android does not let the app check this', mr: 'हे app ला तपासता येत नाही', style: const TextStyle(color: C.faint, fontSize: DS.fsSm)),
-          const Spacer(),
-          if (done != true) FilledButton(key: Key('ns-go-$key'), onPressed: () async => go().then((_) => _check()), child: Text(doEn, mr: doMr)),
+          Expanded(
+            child: done == true
+                ? Text(said ? 'You said it is on' : 'Verified on this phone', mr: said ? 'तुम्ही चालू आहे म्हणालात' : 'या phone वर तपासले', style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w700))
+                : done == null
+                    ? Text('Android does not let the app check this', mr: 'हे app ला तपासता येत नाही', style: const TextStyle(color: C.faint, fontSize: DS.fsSm))
+                    : const SizedBox.shrink(),
+          ),
+          if (done != true) ...[
+            const SizedBox(width: DS.s2),
+            FilledButton(key: Key('ns-go-$key'), style: FilledButton.styleFrom(minimumSize: Size(0, DS.ctl())), onPressed: () async => go().then((_) => _check()), child: Text(doEn, mr: doMr)),
+          ],
         ]),
       ]),
     );

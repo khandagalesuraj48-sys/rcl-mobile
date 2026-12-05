@@ -150,9 +150,13 @@ class PushPhone {
     try {
       final t = await token();
       if (t == null || t.isEmpty || who.isEmpty) return;
-      final mark = '$who|$t|${_day()}';
+      /* (3.196.0 – Mechanical update-321) approvals / the log book come from the Portal's one engine ONLY while the Portal really sends to
+       * phones (core/notes.dart writes note_central from its answer): then Mechanical skips its own (never twice); not – Mechanical's own
+       * as before (never none). A change of it gives the phone again (Notes.onCentral). */
+      final central = await api.keep.read('note_central') == '1';
+      final mark = '$who|$t|${_day()}|${central ? 1 : 0}';
       if (await api.keep.read(kPushSent) == mark) return;
-      final r = await api.call('fcmSave', [{'token': t, 'central': true}]); // (3.196.0 – Mechanical update-321) approvals / log book: from the Portal
+      final r = await api.call('fcmSave', [{'token': t, 'central': central}]);
       if (r is Map && r['ok'] == true) await api.keep.write(kPushSent, mark);
     } catch (e) {
       debugPrint('notifications: $e'); // (a server before update-161, no network: the next time)

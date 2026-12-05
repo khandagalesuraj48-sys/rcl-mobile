@@ -54,6 +54,8 @@ String noteModule(String m) => const {'hr': 'HR', 'mechanical': 'Vehicle', 'stor
 class Notes extends ChangeNotifier {
   Notes._();
   static final Notes i = Notes._();
+  /// (3.196.0) the Portal began / stopped sending to this phone – Mechanical is told again (core/push_fcm.dart sets it)
+  static void Function()? onCentral;
 
   Api? api;
   String email = '';
@@ -126,7 +128,9 @@ class Notes extends ChangeNotifier {
       there = true;
       push = r['push'] == true;
       lastRegister = now;
+      final was = await a.keep.read(kNoteCentral) == '1';
       await a.keep.write(kNoteCentral, push ? '1' : null); // the 15-minute check of before stays quiet when the engine sends (alerts.dart)
+      if (was != push) onCentral?.call(); // Mechanical told again whether to send its own (core/push.dart PushPhone.give)
       _counts(r['counts']);
       _liveInfo = r['live'] is Map ? (r['live'] as Map).cast<String, dynamic>() : null;
       liveStart();

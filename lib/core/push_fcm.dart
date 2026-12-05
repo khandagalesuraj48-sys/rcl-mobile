@@ -52,6 +52,9 @@ class Fcm {
   /// The session's two moments (session.dart onReady / onSignOut) and the messages while the app is open.
   static void listen(Session s) {
     Notes.i.token = token; // (3.196.0) the one engine: this phone's Firebase address goes to the Portal with the phone
+    Notes.onCentral = () {
+      if (s.stage == Stage.ready) unawaited(phone.give(s.api, s.email)); // Mechanical: skip its own only while the Portal sends
+    };
     Session.onReady = (x) async {
       unawaited(channel(x.tester)); // (02-11-2026) the beta versions told only to a tester's phone
       await phone.give(x.api, x.email);

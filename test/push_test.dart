@@ -131,4 +131,28 @@ void main() {
     await none.give(s.api, 'sujit@rcl.test');
     expect(srv.fcm.length, n0);
   });
+
+  test('(3.196.0) Mechanical skips its own approvals push ONLY while the Portal really sends to this phone – never none, never twice', () async {
+    final srv = FakeServer(), keep = MemoryKeep();
+    final phone = PushPhone(() async => 'tok-C${'z' * 120}');
+    phone.clock = () => DateTime(2026, 12, 6, 9);
+    final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: keep, client: srv.client));
+    await s.signIn('sujit@rcl.test', 'Nashik#Road848!');
+    await s.chooseSite('T2');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    srv.fcm.clear();
+    srv.fcmCentral.clear();
+    await keep.write(kPushSent, null);
+    await keep.write('note_central', null); // (the Portal has not said it sends to this phone)
+    await phone.give(s.api, s.email);
+    expect(srv.fcmCentral, [false], reason: 'the Portal does not send yet: Mechanical sends its own, as before');
+    await keep.write('note_central', '1'); // (core/notes.dart: the Portal answered push: true)
+    await phone.give(s.api, s.email);
+    expect(srv.fcmCentral, [false, true], reason: 'the same day, but now the Portal sends: Mechanical is told at once');
+    await phone.give(s.api, s.email);
+    expect(srv.fcmCentral.length, 2, reason: 'not again');
+    await keep.write('note_central', null);
+    await phone.give(s.api, s.email);
+    expect(srv.fcmCentral.last, false, reason: 'the Portal stopped: Mechanical sends its own again');
+  });
 }

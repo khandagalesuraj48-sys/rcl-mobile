@@ -12776,6 +12776,9 @@ void main() {
     expect(reg.length, 1, reason: 'the phone registered once at the sign-in');
     expect(RegExp(r'^[A-Za-z0-9_-]{16,80}$').hasMatch('${reg.first['install_id']}'), isTrue, reason: 'its own install id');
     expect([Notes.i.there, Notes.i.unread, Notes.i.pending], [true, 3, 2]);
+    // (the card is below the site's header: built, but out of sight until scrolled to)
+    await t.ensureVisible(find.byKey(const Key('note-wait'), skipOffstage: false));
+    await t.pump(const Duration(milliseconds: 300));
     await seen(t, find.byKey(const Key('note-wait')));
     expect(find.byKey(const Key('note-wait')), findsOneWidget, reason: 'the Pending Action Centre: 2 waiting');
     expect(find.textContaining('Waiting for you · 2'), findsOneWidget);
@@ -12790,7 +12793,7 @@ void main() {
     // the list
     Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
     await net(t);
-    expect(find.byKey(const Key('note-n4')), findsOneWidget);
+    expect(find.byKey(const Key('note-n4'), skipOffstage: false), findsOneWidget, reason: 'all four in the list (the last below the fold)');
     await tapK(t, 'notes-f-action');
     await net(t);
     expect([find.byKey(const Key('note-n2')).evaluate().length, find.byKey(const Key('note-n3')).evaluate().length], [1, 0], reason: 'Action required: only the work that waits');
@@ -12848,7 +12851,7 @@ void main() {
     await net(t);
     expect(find.descendant(of: find.byKey(const Key('nh-perm')), matching: find.textContaining('Verified')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('nh-battery')), matching: find.textContaining('Needs attention')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('nh-maker')), matching: find.textContaining('does not let the app check')), findsOneWidget, reason: 'the maker\'s auto start is never shown as fine');
+    expect(find.descendant(of: find.byKey(const Key('nh-maker'), skipOffstage: false), matching: find.textContaining('does not let the app check', skipOffstage: false), skipOffstage: false), findsOneWidget, reason: 'the maker\'s auto start is never shown as fine (below the fold)');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_note_health.png'));
     await tapK(t, 'nh-test');

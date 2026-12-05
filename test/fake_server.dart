@@ -218,6 +218,8 @@ class FakeServer {
   final capAdds = <Map<String, dynamic>>[];
   // (3.42.0, Mechanical update-161) the phone given for the notifications (fcmSave) / taken off (fcmOff): [action, token, site]
   final fcm = <List<String>>[];
+  // (3.196.0) fcmSave's "central": the Portal sends this phone's approvals (Mechanical then skips its own)
+  final fcmCentral = <Object?>[];
   int capHave = 0;
   bool billLock = false; // (14-10-2026) the entries are in a submitted bill: Mechanical refuses a change (not the Super Admin's)
   bool apLock = false; // (3.33.0, Mechanical update-152) the entry was approved in verification: refused the same way (not the Super Admin's)
@@ -2413,6 +2415,7 @@ class FakeServer {
         case 'fcmSave':
         case 'fcmOff':
           fcm.add([action, '${(a[0] as Map)['token']}', '${b['site'] ?? ''}']);
+          if (action == 'fcmSave') fcmCentral.add((a[0] as Map)['central']);
           return _j({'result': {'ok': true, 'phones': 1, 'sending': true}});
         case 'rtcSend':
           rtcSent.add((a[0] as Map).cast<String, dynamic>());

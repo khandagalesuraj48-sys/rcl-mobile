@@ -38,7 +38,7 @@ class NoteLayer extends StatefulWidget {
 
 class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   String _who = '';
-  bool _busy = false, _required = false, _waitSaid = false;
+  bool _busy = false, _required = false, _waitSaid = false, _applying = false;
   Session? _s;
 
   @override
@@ -128,7 +128,18 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) => _applyRule(c, s));
   }
 
+  // one at a time: the rule is told again while a box of it is open (Notes notifies) – never a second box over the first
   Future<void> _applyRule(Map<String, dynamic> c, Session s) async {
+    if (_applying) return;
+    _applying = true;
+    try {
+      await _applyRule1(c, s);
+    } finally {
+      _applying = false;
+    }
+  }
+
+  Future<void> _applyRule1(Map<String, dynamic> c, Session s) async {
     final nav = widget.nav.currentState, ctx = widget.nav.currentContext;
     if (nav == null || ctx == null) return;
     final keep = s.api.keep, update = '${c['update'] ?? 'none'}';

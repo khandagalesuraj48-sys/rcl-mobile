@@ -44,3 +44,17 @@ Store; the short version:
   box typed in; the person's text size is respected.
 * **The screens of before keep their look** (the build draws and compares them – 113 screen tests); a screen moves to `DS` when
   it is next worked on, with its pictures drawn again in the same piece of work.
+
+## Notifications and Google Play (3.196.0 – his brief "SKETCHLINE LION – FINAL PRODUCTION UPGRADE", 05-12-2026)
+* **One notification engine – the Portal's** (step 24): `lib/core/notes.dart` (`Notes` – the phone registered with its install id,
+  his list kept for offline, pending, counts, read only when its place OPENED – never on a tap alone; the live channel), `lib/core/note_kit.dart`
+  + `android/…/NoteKit.kt` (what Android lets the app READ – verified or "Android does not let the app check this", never shown as fine;
+  Android's own settings pages; where the app came from), `lib/screens/notes_screens.dart` (Notification Centre, the Pending Action
+  Centre on Home, the Health Centre, the set-up), `lib/screens/note_layer.dart` (over every screen: register, set-up once, the version
+  rule), `lib/screens/scan_link_layer.dart` `_note` (a pressed notification → its module's exact screen at its site, after the sign-in).
+  Six Android channels (`sl_urgent` … `sl_announce`); one tag per notification (`n<id>`) – Firebase and the live channel never show it
+  twice; the old 15-minute alarm is quiet while the Portal's push is on. No fake call, no full-screen intent for a notification.
+* **Google Play** (`lib/core/play_update.dart`): Google's own in-app update – flexible when offered; IMMEDIATE only when the Portal says
+  "required" AND Google Play offers it to this phone (never a lock-out while a build is in review). **The move from the APK to Google
+  Play** is the Portal's switch (`app_config.migration`) and is OFF until he says so; an APK of 3.194 or before cannot show it.
+* **The Play Store's file is the AAB only** (`play.yml`, his part 20): no new APK, no APK link, no APK announcement for it.
