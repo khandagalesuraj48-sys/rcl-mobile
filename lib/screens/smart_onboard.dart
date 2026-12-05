@@ -16,6 +16,7 @@ import '../core/ds.dart';
 import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/rejoin.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart' show errText;
@@ -892,13 +893,14 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
     super.dispose();
   }
 
-  Future<void> _go() async {
+  /// [rejoin]: "Rejoin him?" answered yes – a relieved employee's id (05-12-2026)
+  Future<void> _go([String rejoin = '']) async {
     setState(() {
       busy = true;
       err = '';
     });
     try {
-      final r = await widget.ask({'action': 'onbStart', 'name': name.text, 'mobile': mobile.text.replaceAll(RegExp(r'\D'), ''), 'email': email.text.trim()});
+      final r = await widget.ask({'action': 'onbStart', 'name': name.text, 'mobile': mobile.text.replaceAll(RegExp(r'\D'), ''), 'email': email.text.trim(), if (rejoin.isNotEmpty) 'rejoin': rejoin});
       if (!mounted) return;
       final p = await smartPortal(context, widget.ask, '${r['id']}', (r['portal'] as Map?) ?? const {});
       if (!mounted) return;
@@ -916,6 +918,9 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
           _t('His sign-in was made, but the e-mail did not go${p.why.isNotEmpty ? ': ${p.why}' : '.'} Open him in the list and press "Send the welcome again".', 'त्याचे sign-in झाले, पण e-mail गेला नाही${p.why.isNotEmpty ? ': ${p.why}' : '.'} यादीत त्याला उघडा आणि "Welcome परत पाठवा" दाबा.'));
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
+      // (05-12-2026) a relieved employee's mobile / e-mail: "Rejoin him?" – yes: started again as his rejoining
+      final rj = mounted ? await askRejoin(context, e) : null;
+      if (rj != null && rj.isNotEmpty && mounted) return _go(rj);
       if (mounted) setState(() => err = errText(e));
     } finally {
       if (mounted) setState(() => busy = false);

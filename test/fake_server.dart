@@ -9,6 +9,8 @@ import 'package:http/testing.dart';
 import 'package:rcl_mobile/core/grn_reg.dart' show grnDocKey;
 
 class FakeServer {
+  /// (05-12-2026) HR's phone binding as devList says it ({on, may}); null = an HR server of before (nothing said)
+  Map<String, dynamic>? hrBind;
   /// (3.194.0) the Mechanical sign-in of [ssoHoldSite] waits until [ssoHold] is completed (a site slow to open)
   Completer<void>? ssoHold;
   String ssoHoldSite = '';
@@ -516,7 +518,13 @@ class FakeServer {
         fd['note'] = '${b['note'] ?? ''}';
         return _j({'ok': true, 'ready': true, 'flow': fd});
       case 'devList':
-        return _j({'ok': true, 'devices': [{'id': 'd1', 'employee_id': 'p1', 'code': 'E00031', 'name': 'Rahul Jadhav', 'model': 'Samsung A15', 'os': 'Android 15', 'active': true, 'bound_at': '2026-10-02T04:00:00.000Z', 'mark': 'abc123'}], 'tries': []});
+        return _j({'ok': true, 'devices': [{'id': 'd1', 'employee_id': 'p1', 'code': 'E00031', 'name': 'Rahul Jadhav', 'model': 'Samsung A15', 'os': 'Android 15', 'active': true, 'bound_at': '2026-10-02T04:00:00.000Z', 'mark': 'abc123'}], 'tries': [],
+          if (hrBind != null) 'bind': hrBind});
+      case 'phoneBindSet':      // (05-12-2026) the Super Admin's switch
+        if (hrBind == null || hrBind!['may'] != true) return _j({'error': 'Only the Super Admin switches phone binding on or off.', 'code': 'owner'}, 403);
+        if ('${b['reason'] ?? ''}'.length < 3) return _j({'error': 'Reason: write why phone binding is switched.', 'code': 'reason'}, 400);
+        hrBind = {...hrBind!, 'on': b['on'] == true};
+        return _j({'ok': true, 'devices': [], 'tries': [], 'bind': hrBind});
       case 'devRelease':
         if ('${b['reason'] ?? ''}'.length < 3) return _j({'error': 'Reason: write why this phone is released.', 'code': 'reason'}, 400);
         return _j({'ok': true});

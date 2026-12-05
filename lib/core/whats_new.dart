@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(14, '05-12-2026', [
+    'HR: a relieved employee can rejoin – adding him again (Smart Onboarding or a new employee) asks "Rejoin him?" and brings back his own record with the new joining date.',
+    'HR: phone binding can be switched ON or OFF for everybody by the Super Admin (Release phone shows which).',
+  ], [
+    'HR: relieve झालेला employee परत join करू शकतो – त्याला पुन्हा जोडताना (Smart Onboarding किंवा नवीन employee) "परत join करायचे?" विचारले जाते आणि नवीन joining date सह त्याचाच record परत येतो.',
+    'HR: phone binding सगळ्यांसाठी ON / OFF – Super Admin करू शकतो (Phone release मध्ये दिसते).',
+  ]),
   News(13, '05-12-2026', [
     'Changing site: if a site takes longer than 8 seconds to open, the screen says so and "Back to sites" takes you back – the app never stays stuck on the opening screen.',
     'A mobile number box takes 10 digits – an 11th digit is not taken.',
