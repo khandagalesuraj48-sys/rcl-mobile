@@ -114,7 +114,7 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(x.name, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: C.ink)),
                                 const SizedBox(height: 2),
-                                Text([x.code, x.company].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
+                                Text([x.show, x.company].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),      // (3.189.0) the site's short name (VTR), not its code (S1)
                                 const SizedBox(height: 8),
                                 Wrap(spacing: 6, runSpacing: 6, children: [
                                   for (final m in x.modules)

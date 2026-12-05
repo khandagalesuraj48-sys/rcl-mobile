@@ -644,6 +644,9 @@ class FakeServer {
 
   // (3.72.0) Purchase (rcl-purchase) at S1 when [purSite]: its sign-in (a Portal ticket); what was sent; his role there
   bool purSite = false;
+
+  /// (3.189.0) S1's short name of the Portal (Sites → Short name – his "VTR"); '' = none set (as every test before)
+  String s1Short = '';
   String purRole = 'admin';
   final purSent = <Map<String, dynamic>>[];
   /// (3.94.0, Purchase Phase 1) what Purchase's server keeps: suppliers, enquiries, quotations, comparative statements, the CS limit
@@ -1724,15 +1727,15 @@ class FakeServer {
         if (mustChange) return _j({'signedIn': true, 'mustChange': true, if (byCode) 'byCode': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule'}, 'items': []});
         if (hrOnlyUser) {
           return _j({'signedIn': true, 'start': '', 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule'}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
-            {'site': 'S1', 'siteName': 'VTR Site – NH 848', 'company': 'RCL', 'module': hrOnlyOffice ? 'hr' : 'hrme', 'moduleName': hrOnlyOffice ? 'RCL HR' : 'My HR', 'url': 'https://erp.test/hr'},
+            {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': hrOnlyOffice ? 'hr' : 'hrme', 'moduleName': hrOnlyOffice ? 'RCL HR' : 'My HR', 'url': 'https://erp.test/hr'},
           ]});
         }
         return _j({'signedIn': true, 'start': start, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': superAdmin, if (tester) 'tester': true}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
-          {'site': 'S1', 'siteName': 'VTR Site – NH 848', 'company': 'RCL', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'https://erp.test', 'pages': mechDriver ? {'driver': 'Yes'} : null},
-          {'site': 'S1', 'siteName': 'VTR Site – NH 848', 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
-          if (engSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', 'company': 'RCL', 'module': 'engineering', 'moduleName': 'Engineering', 'url': 'https://erp.test/engineering'},      // (3.59.0)
-          if (purSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', 'company': 'RCL', 'module': 'purchase', 'moduleName': 'Purchase', 'url': 'https://erp.test/purchase'},      // (3.72.0)
-          if (hrSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', 'company': 'RCL', 'module': hrKey, 'moduleName': hrKey == 'hr' ? 'RCL HR' : 'My HR', 'url': 'https://erp.test/hr'},      // (3.103.0)
+          {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'https://erp.test', 'pages': mechDriver ? {'driver': 'Yes'} : null},
+          {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
+          if (engSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'engineering', 'moduleName': 'Engineering', 'url': 'https://erp.test/engineering'},      // (3.59.0)
+          if (purSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'purchase', 'moduleName': 'Purchase', 'url': 'https://erp.test/purchase'},      // (3.72.0)
+          if (hrSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': hrKey, 'moduleName': hrKey == 'hr' ? 'RCL HR' : 'My HR', 'url': 'https://erp.test/hr'},      // (3.103.0)
           {'site': 'T2', 'siteName': '18B Kolhapur', 'company': 'RCL', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'https://erp.test'},
           {'site': 'X9', 'siteName': 'Bad', 'company': '', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'javascript:alert(1)'},
           {'site': 'Z5', 'siteName': 'Store only', 'company': '', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},

@@ -20,7 +20,9 @@ import 'attend.dart' show AttendStore;
 import 'hr_cache.dart';
 import 'hr_track.dart';
 import 'lang.dart';
+import 'site_show.dart';
 import 'sitewords.dart';
+export 'site_show.dart';      // (3.189.0) siteShow – a site's short name where its code was shown
 export 'fuel.dart';      // (3.44.0) kFuels, fuelUnit, fuelText – for every screen that has the session
 
 enum Stage { starting, signedOut, setPassword, pickSite, opening, ready, waiting }
@@ -36,19 +38,23 @@ class Module {
 }
 
 class SiteChoice {
-  SiteChoice(this.code, this.name, this.company, this.modules, {this.companyId = ''});
+  SiteChoice(this.code, this.name, this.company, this.modules, {this.companyId = '', this.short = ''});
   final String code, name, company;
+
+  /// (3.189.0) the site's short name of the Portal (S1 → "VTR") – SHOWN in place of [code]; the code stays inside
+  final String short;
+  String get show => short.trim().isNotEmpty ? short.trim() : code;
 
   /// (3.124.0) the company's id in the Portal – its own logo is asked for with it (ui/brand.dart ClientMark)
   final String companyId;
   final List<Module> modules;
-  Map<String, Object> toJson() => {'code': code, 'name': name, 'company': company, 'companyId': companyId, 'modules': [for (final m in modules) m.toJson()]};
+  Map<String, Object> toJson() => {'code': code, 'name': name, 'company': company, 'companyId': companyId, if (short.isNotEmpty) 'short': short, 'modules': [for (final m in modules) m.toJson()]};
   static SiteChoice? fromJson(Object? j) {
     if (j is! Map || '${j['code'] ?? ''}'.isEmpty) return null;
     return SiteChoice('${j['code']}', '${j['name'] ?? j['code']}', '${j['company'] ?? ''}', [
       for (final m in (j['modules'] as List? ?? const []).whereType<Map>())
         if ('${m['url'] ?? ''}'.startsWith('https://')) Module('${m['key'] ?? ''}', '${m['name'] ?? ''}', '${m['url']}', driver: m['driver'] == true)
-    ], companyId: '${j['companyId'] ?? ''}');
+    ], companyId: '${j['companyId'] ?? ''}', short: '${j['short'] ?? ''}');
   }
   Module? module(String key) {
     for (final m in modules) {
@@ -349,7 +355,14 @@ class Session extends ChangeNotifier {
 
   /// (3.64.0, Mechanical update-189) the pages where he is Admin (a page with a date): Edit, and their entries of an earlier day
   List<String> pageAdmin = [];
-  List<SiteChoice> sites = [];
+  /// (3.189.0) his sites; setting them also tells [SiteShow] their short names (what is shown in place of a code)
+  List<SiteChoice> get sites => _sites;
+  set sites(List<SiteChoice> v) {
+    _sites = v;
+    SiteShow.take([for (final x in v) (code: x.code, short: x.short)]);
+  }
+
+  List<SiteChoice> _sites = [];
   SiteChoice? site;
   String siteName = '';
 
@@ -764,7 +777,7 @@ class Session extends ChangeNotifier {
     for (final x in (me['items'] as List? ?? []).whereType<Map>()) {
       final code = (x['site'] ?? '').toString(), url = (x['url'] ?? '').toString().replaceAll(RegExp(r'/+$'), '');
       if (code.isEmpty || !url.startsWith('https://')) continue;
-      by.putIfAbsent(code, () => SiteChoice(code, (x['siteName'] ?? code).toString(), (x['company'] ?? '').toString(), [], companyId: (x['companyId'] ?? '').toString())).modules.add(Module((x['module'] ?? '').toString(), (x['moduleName'] ?? '').toString(), url,
+      by.putIfAbsent(code, () => SiteChoice(code, (x['siteName'] ?? code).toString(), (x['company'] ?? '').toString(), [], companyId: (x['companyId'] ?? '').toString(), short: (x['siteShort'] ?? '').toString())).modules.add(Module((x['module'] ?? '').toString(), (x['moduleName'] ?? '').toString(), url,
           driver: x['pages'] is Map && '${(x['pages'] as Map)['driver'] ?? ''}' == 'Yes'));      // (3.142.0) a driver of the Driver Master
     }
     /* (3.141.0, his problem of 18-11-2026: "HO madhe aahet but ERP use nahit krt HO chi … HO cha access dyawa lagto mg tyana te

@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(6, '04-12-2026', [
+    'A site is shown by its short name (VTR) wherever the app showed its code (S1) – the name the Super Admin sets in the Portal.',
+  ], [
+    'App मध्ये जिथे site चा code (S1) दिसत होता तिथे आता तिचे छोटे नाव (VTR) दिसते – Super Admin ने Portal मध्ये ठेवलेले नाव.',
+  ]),
   News(5, '04-12-2026', [
     'Your company\'s logo is shown whole on Home and on the site screen – sized for every phone, a folded phone, a tablet and a computer.',
     'Home: the module tiles fit a small or folded phone, and do not stretch on a wide screen.',

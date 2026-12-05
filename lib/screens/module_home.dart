@@ -853,7 +853,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 14),
                 _box(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   const Text('Users counted', mr: 'मोजलेले users', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ModC.navy)),
-                  for (final r in (a['bySite'] as List).whereType<Map>()) _line('${r['name'] ?? r['site'] ?? ''}', '${r['n'] ?? 0}'),
+                  for (final r in (a['bySite'] as List).whereType<Map>()) _line('${r['name'] ?? siteShow(r['site'])}', '${r['n'] ?? 0}'),
                   const SizedBox(height: 8),
                   const Text('Counted on the bill date: every user with HR access who is active. A user at two sites is counted once.',
                       style: TextStyle(fontSize: 12.5, height: 1.4, color: ModC.muted)),
