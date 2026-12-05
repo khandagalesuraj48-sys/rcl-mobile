@@ -10617,6 +10617,68 @@ void main() {
     expect(find.byKey(const Key('login-otp-code')), findsOneWidget);
   });
 
+  // (05-12-2026, his words: "je tu vedio and images banau dakhawal te app madhe kas asel te hi sang") FRAMES OF THE APP'S MOBILE NUMBER + OTP
+  // SIGN-IN for a video – this branch only (not merged): the number, "Send OTP", a wrong code (red, emptied), the right one (green ✓, in).
+  testWidgets('(video) the app\'s mobile number + OTP sign-in, frame by frame', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..smsOn = true
+      ..otpOn = true;
+    final s = make(srv);
+    await t.runAsync(s.start);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await pics(t);
+    var n = 0;
+    Future<void> shot([int hold = 1]) async {
+      for (var i = 0; i < hold; i++) {
+        n++;
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/zv_${n.toString().padLeft(3, '0')}.png'));
+      }
+    }
+    Future<void> frames(int count, int ms) async {
+      for (var i = 0; i < count; i++) {
+        await t.pump(Duration(milliseconds: ms));
+        await shot();
+      }
+    }
+    await shot(6);
+    const num = '9876543210';
+    for (var i = 1; i <= num.length; i++) {
+      await t.enterText(find.byKey(const Key('login-wa-mobile')), num.substring(0, i));
+      await t.pump(const Duration(milliseconds: 90));
+      await shot();
+    }
+    await shot(4);
+    await tapK(t, 'login-go');
+    await net(t);
+    await shot(8);
+    const bad = '111111';
+    for (var i = 1; i <= 5; i++) {
+      await t.enterText(find.byKey(const Key('login-wa-code')), bad.substring(0, i));
+      await frames(3, 90);
+    }
+    await t.enterText(find.byKey(const Key('login-wa-code')), bad);
+    await frames(3, 80);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await frames(34, 80);
+    await shot(4);
+    const good = '482913';
+    for (var i = 1; i <= 5; i++) {
+      await t.enterText(find.byKey(const Key('login-wa-code')), good.substring(0, i));
+      await frames(3, 90);
+    }
+    await t.enterText(find.byKey(const Key('login-wa-code')), good);
+    await frames(3, 80);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await frames(26, 80);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await frames(4, 120);
+    await net(t);
+    await pics(t);
+    await shot(10);
+  }, tags: ['golden']);
+
   /* (3.167.0) THE WHATSAPP ASSISTANT – the Portal's step 15: "Connect WhatsApp" (a code sent from his own WhatsApp verifies it for 10
    * days) on Me and in "My HR"; the console's "WhatsApp" (who is verified now, "End"). */
   testWidgets('(3.167.0) Connect WhatsApp: only when the Portal has it on; the code, "Open WhatsApp" with it typed; verified by itself', (t) async {
