@@ -43,10 +43,15 @@ class _Tone {
 }
 
 class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key, required this.progress});
+  const SplashScreen({super.key, required this.progress, this.slow, this.onBack});
 
   /// How far the opening is (0 – 1), from Session.boot.
   final double progress;
+
+  /// (3.194.0, his words: "site change krtana … landing wali ani tikde adkte screen") the site whose opening takes longer than 8 s
+  /// (Session.openingSlow): said under the bar, with [onBack] – "Back to sites" (he has more than one site).
+  final ValueListenable<String?>? slow;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +61,13 @@ class SplashScreen extends StatelessWidget {
       value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         backgroundColor: dark ? SplashC.navy : SplashC.cream,
-        body: SplashScene(dark: dark, bottom: (s) => _Progress(s: s, value: progress, tone: _Tone(dark))),
+        body: SplashScene(
+            dark: dark,
+            bottom: (s) => slow == null
+                ? _Progress(s: s, value: progress, tone: _Tone(dark))
+                : ValueListenableBuilder<String?>(
+                    valueListenable: slow!,
+                    builder: (context, site, _) => _Progress(s: s, value: progress, tone: _Tone(dark), slowSite: site, onBack: onBack))),
       ),
     );
   }
@@ -270,9 +281,11 @@ class _VersionState extends State<_Version> {
 
 /// "Preparing your workspace..." with how far the opening is, and the bar – moving smoothly to each real step.
 class _Progress extends StatelessWidget {
-  const _Progress({required this.s, required this.value, required this.tone});
+  const _Progress({required this.s, required this.value, required this.tone, this.slowSite, this.onBack});
   final double s, value;
   final _Tone tone;
+  final String? slowSite;
+  final VoidCallback? onBack;
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.of(context).disableAnimations;
@@ -291,6 +304,24 @@ class _Progress extends StatelessWidget {
           ]),
           SizedBox(height: s * .024),
           SizedBox(height: math.max(5.0, s * .0153), child: CustomPaint(painter: _Bar(v, tone.track))),
+          // (3.194.0) the site takes longer than 8 s: said – the server's answer is late, the opening goes on – and "Back to sites"
+          if (slowSite != null) ...[
+            SizedBox(height: s * .03),
+            Text('Opening $slowSite is taking longer than usual – the server is slow. It goes on by itself.',
+                mr: '$slowSite उघडायला नेहमीपेक्षा जास्त वेळ लागत आहे – server हळू आहे. ते आपोआप चालू राहील.',
+                key: const Key('splash-slow'),
+                textAlign: TextAlign.center,
+                style: style.copyWith(fontWeight: FontWeight.w500, color: tone.soft, height: 1.3)),
+            if (onBack != null)
+              Center(
+                child: TextButton(
+                  key: const Key('splash-back'),
+                  onPressed: onBack,
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: tone.label),
+                  child: Text('Back to sites', mr: 'Sites ची यादी', style: style.copyWith(decoration: TextDecoration.underline)),
+                ),
+              ),
+          ],
         ]),
       ),
     );

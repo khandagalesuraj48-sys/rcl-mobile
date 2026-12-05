@@ -10098,6 +10098,44 @@ void main() {
     expect([s.site?.code, s.hrOnly], ['S1', false], reason: 'back to his ERP site');
   });
 
+  testWidgets('(3.194.0, "site change krtana … landing wali ani tikde adkte screen") a site slow to open: after 8 s the opening screen says so with "Back to sites"; back – his sites; the late answer changes nothing; chosen again it opens', (t) async {
+    phone(t);
+    final srv = FakeServer();
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    srv
+      ..ssoHold = Completer<void>()
+      ..ssoHoldSite = 'T2';
+    s.pickAnotherSite();
+    await settle(t, 800);
+    expect(s.stage, Stage.pickSite);
+    unawaited(s.chooseSite('T2')); // (as a tap on 18B in the list)
+    await net(t);
+    expect(s.stage, Stage.opening, reason: 'its sign-in waits');
+    expect(find.byKey(const Key('splash-slow')), findsNothing, reason: 'nothing said in the first 8 seconds');
+    await t.pump(const Duration(seconds: 9));
+    await settle(t, 600);
+    expect(find.byKey(const Key('splash-slow')), findsOneWidget);
+    expect(find.textContaining('Opening 18B Kolhapur is taking longer than usual'), findsOneWidget);
+    expect(find.byKey(const Key('splash-back')), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/00_splash_slow.png'));
+    await tapK(t, 'splash-back');
+    await settle(t, 800);
+    expect(s.stage, Stage.pickSite, reason: 'his sites – never the opening screen forever');
+    expect(find.byKey(const Key('splash-slow')), findsNothing);
+    srv.ssoHold!.complete();
+    await net(t);
+    expect(s.stage, Stage.pickSite, reason: 'the answer that came late changes nothing');
+    expect(s.api.token, isNull, reason: 'its sign-in is not written');
+    srv.ssoHold = null;
+    await t.runAsync(() => s.chooseSite('T2'));
+    await net(t);
+    expect([s.stage, s.site?.code, s.api.site], [Stage.ready, 'T2', 'T2'], reason: 'chosen again: it opens');
+    expect(s.api.token, startsWith('tok-'));
+  });
+
   testWidgets('(3.141.0) his attendance from his ERP site itself: the HR of Head Office, without changing site; HR of this site wins; none – none', (t) async {
     phone(t);
     final srv = FakeServer()..hoMyHr = true;

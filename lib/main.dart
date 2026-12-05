@@ -334,7 +334,12 @@ class Gate extends StatelessWidget {
       switchInCurve: Curves.easeOut,
       child: switch (s.stage) {
         // (3.37.0) the start screen – one screen while the kept sign-in is checked and the site is opened: its bar goes on
-        Stage.starting || Stage.opening => SplashScreen(key: const ValueKey('opening'), progress: s.boot),
+        Stage.starting || Stage.opening => SplashScreen(
+            key: const ValueKey('opening'),
+            progress: s.boot,
+            // (3.194.0) a site taking longer than 8 s: said, with "Back to sites" (never the opening screen forever)
+            slow: s.stage == Stage.opening ? s.openingSlow : null,
+            onBack: s.stage == Stage.opening && s.sites.length > 1 ? s.backToSites : null),
         // (3.173.0) the company code first – the sign-in of that company after it (screens/login.dart)
         Stage.signedOut => LoginScreen(key: const ValueKey('login'), askCompany: !isElephant && s.companyCode.isEmpty),
         Stage.setPassword => const LoginScreen(key: ValueKey('setpw'), setPassword: true),

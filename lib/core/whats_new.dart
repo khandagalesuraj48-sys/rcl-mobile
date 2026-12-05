@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(13, '05-12-2026', [
+    'Changing site: if a site takes longer than 8 seconds to open, the screen says so and "Back to sites" takes you back – the app never stays stuck on the opening screen.',
+    'A mobile number box takes 10 digits – an 11th digit is not taken.',
+    'You stay signed in until you sign out – at most 30 days, then sign in once again.',
+  ], [
+    'Site बदलताना: site उघडायला 8 सेकंदांपेक्षा जास्त वेळ लागला तर screen तसे सांगते आणि "Sites ची यादी" ने परत जाता येते – app उघडण्याच्या screen वर अडकून राहत नाही.',
+    'मोबाइल नंबरमध्ये 10 अंकच – 11 वा अंक घेतला जात नाही.',
+    'Sign out करेपर्यंत sign in राहते – जास्तीत जास्त 30 दिवस, मग पुन्हा एकदा sign in.',
+  ]),
   News(12, '05-12-2026', [
     'Sign in with your mobile number and the one-time code by SMS – it is now the first way in. "Use email and password" is one tap away (password or e-mail code). Forgot your password? Your mobile number works there too.',
   ], [
