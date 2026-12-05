@@ -8690,8 +8690,8 @@ void main() {
 
     // (what was asked of HR – without the quiet look for his team's requests after every reading, and – 20-11-2026 – without the
     // documents gate's one check when the app opens: its own test is "(3.151.0) documents gate")
-    // ((23-11-2026) the Mess card's own question – falconCard – is not one of the attendance's)
-    List<String> acts() => [for (final x in srv.hrSent) if (x['action'] != 'teamRegs' && x['action'] != 'teamLeaves' && x['action'] != 'myGate' && x['action'] != 'falconCard') '${x['fn'] ?? x['action']}'];
+    // ((23-11-2026) the Mess card's own question – falconCard – is not one of the attendance's; (3.191.0) nor Lion's quiet look – myDocCheck)
+    List<String> acts() => [for (final x in srv.hrSent) if (x['action'] != 'teamRegs' && x['action'] != 'teamLeaves' && x['action'] != 'myGate' && x['action'] != 'falconCard' && x['action'] != 'myDocCheck') '${x['fn'] ?? x['action']}'];
     await openHr();
     expect(srv.hrSent.where((x) => x['action'] == 'myGate').length, 1, reason: 'the documents gate asks once, when the app opens');
     expect(acts(), ['sso', 'myAttend']);
