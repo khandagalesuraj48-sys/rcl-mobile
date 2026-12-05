@@ -9960,9 +9960,10 @@ void main() {
       await t.tap(find.byKey(Key(key)));
       await net(t);
     }
+    await tapKey('nav-me');
     await tapKey('me-phones');
     expect(find.byKey(const Key('phones-bind')), findsOneWidget);
-    expect(find.textContaining('Phone binding is ON'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('phones-bind')), matching: find.textContaining('Phone binding is ON')), findsOneWidget);
     expect(find.byKey(const Key('phones-bind-switch')), findsOneWidget, reason: 'the Super Admin may switch it');
     await tapKey('phones-bind-switch');
     await t.enterText(find.byKey(const Key('reason-box')), 'Everybody on any phone this week');
@@ -9970,7 +9971,7 @@ void main() {
     await net(t);
     final sw = srv.hrSent.where((x) => x['action'] == 'phoneBindSet').toList();
     expect([sw.length, sw.first['on'], sw.first['reason']], [1, false, 'Everybody on any phone this week']);
-    expect(find.textContaining('Phone binding is OFF for everybody'), findsOneWidget, reason: 'read again: OFF');
+    expect(find.descendant(of: find.byKey(const Key('phones-bind')), matching: find.textContaining('Phone binding is OFF for everybody')), findsOneWidget, reason: 'read again: OFF');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_phone_binding_off.png'));
   }, tags: ['golden']);
