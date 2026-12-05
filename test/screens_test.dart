@@ -8956,6 +8956,27 @@ void main() {
     expect(find.byKey(const Key('att-onleave')), findsNothing, reason: 'read again: today is no leave day');
     expect(find.text('Your leave is changed – mark IN now.'), findsOneWidget);
     srv.hrPaper = false;
+    // ---- (3.191.0, rcl-hr step 31) LION: his PAN card is not there and he had his one warning – the card says why in English,
+    // मराठी and हिंदी with "Upload documents" → My documents; back with every paper right: the card is gone
+    srv.hrLion = {'ready': true, 'checked': true, 'held': true, 'warned': true, 'words': {'en': 'LION: your IN / OUT is stopped – PAN card (not uploaded). Upload them first (My HR → Documents), then mark IN / OUT.', 'mr': 'LION: तुमचे IN / OUT थांबवले आहे – PAN कार्ड (upload केलेले नाही). आधी ते upload करा (My HR → Documents), मग IN / OUT करा.', 'hi': 'LION: आपका IN / OUT रोका गया है – PAN कार्ड (upload नहीं किया). पहले इन्हें upload करें (My HR → Documents), फिर IN / OUT करें।'}, 'papers': [{'kind': 'aadhaar', 'name': {'en': 'Aadhaar card', 'mr': 'आधार कार्ड', 'hi': 'आधार कार्ड'}, 'state': 'ok', 'reason': null}, {'kind': 'pan', 'name': {'en': 'PAN card', 'mr': 'PAN कार्ड', 'hi': 'PAN कार्ड'}, 'state': 'missing', 'reason': {'en': 'not uploaded', 'mr': 'upload केलेले नाही', 'hi': 'upload नहीं किया'}}, {'kind': 'bank_passbook', 'name': {'en': 'bank passbook / cancelled cheque', 'mr': 'बँक पासबुक / रद्द केलेला चेक', 'hi': 'बैंक पासबुक / रद्द चेक'}, 'state': 'ok', 'reason': null}]};
+    await t.tap(find.byTooltip('Refresh'));
+    await net(t);
+    expect(find.byKey(const Key('att-docs')), findsOneWidget);
+    expect(find.textContaining('LION: your IN / OUT is stopped – PAN card'), findsOneWidget);
+    expect(find.textContaining('तुमचे IN / OUT थांबवले आहे'), findsOneWidget);
+    expect(find.textContaining('आपका IN / OUT रोका गया है'), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_att_lion.png'));
+    await t.ensureVisible(find.byKey(const Key('lion-upload')));
+    await tapKey('lion-upload');
+    expect(find.byKey(const Key('docs-page')), findsOneWidget, reason: '"Upload documents" opens My documents');
+    expect(find.byKey(const Key('lion-papers')), findsOneWidget, reason: 'where his three papers stand');
+    expect(find.byKey(const Key('docs-lion')), findsOneWidget);
+    srv.hrLion = {'ready': true, 'checked': true, 'held': false, 'warned': true, 'words': null, 'papers': [{'kind': 'aadhaar', 'name': {'en': 'Aadhaar card', 'mr': 'आधार कार्ड', 'hi': 'आधार कार्ड'}, 'state': 'ok', 'reason': null}, {'kind': 'pan', 'name': {'en': 'PAN card', 'mr': 'PAN कार्ड', 'hi': 'PAN कार्ड'}, 'state': 'ok', 'reason': {'en': 'not uploaded', 'mr': 'upload केलेले नाही', 'hi': 'upload नहीं किया'}}, {'kind': 'bank_passbook', 'name': {'en': 'bank passbook / cancelled cheque', 'mr': 'बँक पासबुक / रद्द केलेला चेक', 'hi': 'बैंक पासबुक / रद्द चेक'}, 'state': 'ok', 'reason': null}]};
+    await t.pageBack();
+    await net(t);
+    expect(find.byKey(const Key('att-docs')), findsNothing, reason: 'his papers are right: IN / OUT is open again');
+    srv.hrLion = null;
     await t.pageBack();
     await net(t);
     // ---- a person others report to: their requests wait for him first – passed on to the HR office, or refused with the reason
@@ -9280,9 +9301,12 @@ void main() {
     expect(find.byKey(const Key('docs-page')), findsOneWidget);
     // (3.154.0) the papers in groups: four are needed from him
     expect(t.widget<Text>(find.byKey(const Key('docs-need-n'))).data, '4');
+    srv.hrLionAdd = {'state': 'ok', 'why': '', 'name': {'en': 'PAN card', 'mr': 'PAN कार्ड', 'hi': 'PAN कार्ड'}, 'reason': null, 'held': true}; // (3.191.0) Lion reads it at once
     await tapKey('doc-add-pan');
     await t.tap(find.byKey(const Key('doc-gallery')));
     await net(t);
+    srv.hrLionAdd = null;
+    expect(find.text('LION: PAN card is right ✓ – the other papers are still needed.'), findsOneWidget, reason: '(3.191.0) what Lion said of the paper just attached');
     expect(asked, ['gallery:1']);
     expect(srv.hrDocFiles.values.toList(), ['image/jpeg']);
     final da = srv.hrSent.lastWhere((x) => x['action'] == 'myDocAdd');

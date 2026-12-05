@@ -46,6 +46,7 @@ import 'wa_connect.dart';
 import 'hr_more.dart';
 import 'hr_office.dart';
 import 'hr_shell.dart' show initials;
+import 'lion_check.dart';
 import 'smart_onboard.dart' show SmartOfficeScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -446,6 +447,12 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   String err = '', busy = ''; // busy: the kind being sent
   bool loading = true;
 
+  /// (3.191.0, rcl-hr step 31) Lion's check of his Aadhaar, PAN and bank paper (myDocCheck; null = none / a server of before) and
+  /// what Lion said of the paper just attached ([_saidOk] false = not right)
+  Map<String, dynamic>? _lion;
+  String _said = '';
+  bool _saidOk = true;
+
   /// (3.171.0 patch 4 – SNI picture 5) 'saved' / 'live' / 'stale' / '' – the line under the header.
   String _src = '';
 
@@ -511,6 +518,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
         err = '';
         _src = afterAnswer(_src);
       });
+      await _lionLoad();
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -521,6 +529,14 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
         });
       }
     }
+  }
+
+  /// (3.191.0) Lion's check – shown only when the server has it and has checked him (an HR server of before: nothing)
+  Future<void> _lionLoad() async {
+    try {
+      final r = await widget.ask({'action': 'myDocCheck'});
+      if (mounted) setState(() => _lion = r['ready'] == true && r['checked'] == true ? r : null);
+    } catch (_) {/* a server of before / no network: the page as before */}
   }
 
   static (Uint8List, String)? _ready(String name, Uint8List raw) => docReady(name, raw);
@@ -565,9 +581,17 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
     final u = await widget.ask({'action': 'myDocUploadUrl', 'kind': kind['key'], 'type': f.$2, 'bytes': f.$1.length});
     if (!mounted) return;
     await SessionScope.read(context).api.hrFile('${u['url']}', f.$1, f.$2);
-    await widget.ask({'action': 'myDocAdd', 'kind': kind['key'], 'path': u['path'], 'bytes': f.$1.length, if (replaces.isNotEmpty) 'replaces': replaces});
+    final a = await widget.ask({'action': 'myDocAdd', 'kind': kind['key'], 'path': u['path'], 'bytes': f.$1.length, if (replaces.isNotEmpty) 'replaces': replaces});
+    // (3.191.0) an Aadhaar / PAN / bank paper is read by Lion at once: what it said stays on top of the page
+    final said = lionSaid(a['lion']);
+    if (mounted) {
+      setState(() {
+        _said = said.$1;
+        _saidOk = said.$2;
+      });
+    }
     await _load();
-    if (mounted) donePop(context, _t('Document attached', 'कागदपत्र जोडले'));
+    if (mounted) donePop(context, said.$1.isNotEmpty && !said.$2 ? _t('Attached – see what LION says', 'जोडले – LION काय म्हणतो ते पाहा') : _t('Document attached', 'कागदपत्र जोडले'));
   }
 
   /// (3.159.0) his own paper: what he can do with it
@@ -821,6 +845,10 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
               onRefresh: _load,
               child: ListView(key: const Key('docs-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('docs-err')),
+                // (3.191.0, rcl-hr step 31) Lion: what it said of the paper just attached; why his IN / OUT waits; where the three stand
+                if (_said.isNotEmpty) InfoLine(_said, bad: !_saidOk, help: false, icon: _saidOk ? Icons.verified_rounded : null, key: const Key('docs-lion-said')),
+                if (_lion != null && _lion!['held'] == true && _lion!['words'] is Map) LionCard(words: _lion!['words'] as Map, stop: _lion!['warned'] == true, key: const Key('docs-lion')),
+                if (_lion != null) LionPapers(check: _lion!),
                 if (data != null && total > 0)
                   // how many are there: navy and gold in both modes
                   Container(

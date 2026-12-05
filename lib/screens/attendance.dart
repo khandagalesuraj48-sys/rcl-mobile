@@ -39,8 +39,10 @@ import 'consent_gate.dart' show showConsent;
 import 'face_screens.dart';
 import 'hr_office.dart' show OutsideProof, OutsideReasonScreen, sendOutsideProof;
 import 'hr_places.dart' show PlacesMap;
+import 'hr_me.dart' show MyDocsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
+import 'lion_check.dart';
 
 Future<void> openAttendance(BuildContext context) => Navigator.of(context).push(hrRoute<void>(const HrShell(inErp: true))); // (3.115.0) the attendance app itself
 
@@ -113,6 +115,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   double slide = 0; // how far the punch bar's sun is pulled
   bool _autoDone = false, _autoOn = false; // (auto) tried once; going on now
   Map? _leaveErr; // (3.147.0) the server refused IN: today is a day of his leave (the leave it named)
+  /// (3.191.0, rcl-hr step 31) Lion: the server refused his IN / OUT – his papers (the words in three languages) …
+  Map? _docsStop;
+  /// … and where his papers stand (myDocCheck – null: none / a server of before)
+  Map<String, dynamic>? _lion;
   AttendStore? store;
 
   @override
@@ -230,6 +236,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         err = '';
       });
       _team();
+      _lionLoad();
       _auto();
     } catch (e) {
       final last = e is ApiError && e.code == 'net' ? await store!.last() : null;
@@ -249,6 +256,28 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         }
       });
     }
+  }
+
+  /// (3.191.0, rcl-hr step 31) Lion's check of his papers – asked quietly: a server of before shows nothing
+  Future<void> _lionLoad() async {
+    try {
+      final r = await _hr({'action': 'myDocCheck'});
+      if (!mounted) return;
+      setState(() {
+        _lion = r['ready'] == true ? r : null;
+        if (_lion?['held'] != true) _docsStop = null; // his papers are right now: IN / OUT is open again
+      });
+    } catch (_) {/* nothing to show */}
+  }
+
+  /// his IN / OUT waits for his papers: the server refused it, or Lion says so and he had his one warning already
+  bool get _docsHeld => _docsStop != null || (_lion?['held'] == true && _lion?['warned'] == true);
+
+  /// "Upload documents": My HR → My documents (a paper attached there is read by Lion at once); back – read again
+  Future<void> _uploadDocs() async {
+    await Navigator.of(context).push(hrRoute<void>(MyDocsScreen(ask: _hr)));
+    if (!mounted) return;
+    await _lionLoad();
   }
 
   // the requests of his team that wait for him – asked quietly: a server without them (before its step 5) simply shows nothing
@@ -413,7 +442,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   void _auto() {
     if (!widget.auto || _autoDone || me == null) return;
     _autoDone = true;
-    if (me?['may'] == false || dev || '${me?['phone'] ?? ''}' == 'other' || _places.isEmpty || _dayDone || _onLeave != null || (widget.want.isNotEmpty && _next != widget.want)) {
+    if (me?['may'] == false || dev || '${me?['phone'] ?? ''}' == 'other' || _places.isEmpty || _dayDone || _onLeave != null || _docsHeld || (widget.want.isNotEmpty && _next != widget.want)) {
       setState(() {});
       return;
     }
@@ -494,14 +523,22 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
             offline = false;
             done = _t('${kind == 'in' ? 'IN' : 'OUT'} from outside is sent – pending. ${r['waits'] ?? ''}', 'बाहेरून ${kind == 'in' ? 'IN' : 'OUT'} पाठवले – Pending. ${r['waits'] ?? ''}');
           });
+          // (3.191.0) taken with his ONE warning of Lion (his papers)
+          final dw = r['docs'];
+          if (dw is Map && dw['warn'] == true && mounted) {
+            unawaited(_lionLoad());
+            if (await lionWarnDialog(context, dw) && mounted) await _uploadDocs();
+          }
         } finally {
           await store!.remove(p.cid);
         }
         return;
       }
       var okTime = '';
+      Map? warn; // (3.191.0) taken with his ONE warning of Lion (his papers)
       try {
         final r = await _send(p, live: true);
+        if (r['docs'] is Map && (r['docs'] as Map)['warn'] == true) warn = r['docs'] as Map;
         await store!.remove(p.cid);
         await store!.patch({'punches': r['punches'], 'next': r['next'], 'phone': 'this'});
         unawaited(AttendRemind.set({...?me, 'punches': r['punches'], 'next': r['next']})); // (the reminder of what was just marked goes; OUT's is set after IN)
@@ -524,6 +561,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         if (mounted) setState(() => offline = true);
         throw AttendProblem('No network: attendance is marked only with the network on. Switch on mobile data or Wi-Fi and mark again.', 'Network नाही: हजेरी फक्त network चालू असताना लागते. Mobile data किंवा Wi-Fi चालू करून पुन्हा mark करा.', 'net');
       }
+      // (3.191.0, rcl-hr step 31) marked – with his ONE warning: his papers are not right; from the next IN / OUT it stops
+      if (warn != null && mounted) {
+        unawaited(_lionLoad());
+        if (await lionWarnDialog(context, warn) && mounted) await _uploadDocs();
+      }
       // (3.105.0) from Home's strip: the punch the server took is said big, once – then Home again (its strip has turned)
       if (okTime.isNotEmpty && widget.quick && mounted) {
         await Navigator.of(context).push(hrRoute<void>(AttendDone(kind: kind, time: okTime, place: h.place.name)));
@@ -542,6 +584,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         setState(() {
           if (e.code == 'onleave' && e.data['leave'] is Map) {
             _leaveErr = e.data['leave'] as Map;
+          } else if (e.code == 'docs' && e.data['docs'] is Map) {
+            _docsStop = e.data['docs'] as Map; // (3.191.0) Lion: his papers – the card says why, in three languages, with "Upload documents"
           } else {
             err = e.message;
           }
@@ -559,7 +603,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     final s = SessionScope.of(context), emp = (me?['employee'] as Map?) ?? const {};
     final punches = [for (final x in (me?['punches'] as List? ?? const []).whereType<Map>()) x];
     final next = _next, phone = '${me?['phone'] ?? ''}', may = me?['may'] != false;
-    final blocked = me == null || !may || dev || phone == 'other' || _places.isEmpty || _onLeave != null;
+    final blocked = me == null || !may || dev || phone == 'other' || _places.isEmpty || _onLeave != null || _docsHeld;
     // (3.105.0) the sky says where his day stands: dawn – not marked; day – on duty; dusk – done; grey – it cannot be marked here / now
     final sky = skyOf(any: punches.isNotEmpty || kept.isNotEmpty, next: next, stopped: blocked || (hit != null && !hit!.inside));
     // (3.116.0) one press: while his place is read and the selfie is taken – only the round sign and what is going on
@@ -603,6 +647,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     InfoLine(_t('Your attendance is tied to another phone (${me?['phone_model'] ?? ''}). Only the HR Admin can release it – then this phone will work.', 'तुमची हजेरी दुसऱ्या phone ला बांधलेली आहे (${me?['phone_model'] ?? ''}). फक्त HR Admin तो सोडू शकतो – मग हा phone चालेल.'), bad: true, help: false, key: const Key('att-other')),
                   if (_places.isEmpty) InfoLine(_t('No work place is set for you yet – ask the HR office.', 'तुमच्यासाठी अजून work place ठरवलेले नाही – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-noplace')),
                   if (_onLeave != null) _leaveCard(_onLeave!),
+                  // (3.191.0, rcl-hr step 31) Lion: his papers – why IN / OUT stops (or his one warning), in three languages; "Upload documents"
+                  if (_docsStop != null)
+                    LionCard(words: _docsStop!, onUpload: _uploadDocs, key: const Key('att-docs'))
+                  else if (_lion?['held'] == true && _lion?['words'] is Map)
+                    LionCard(words: _lion!['words'] as Map, stop: _lion!['warned'] == true, onUpload: _uploadDocs, key: const Key('att-docs')),
                   // (3.110.0) once a day / closed by itself – said plainly, with what he can do
                   if (_closed.isNotEmpty)
                     InfoLine(_t('OUT was not marked: today was closed by itself at $_closed and counts as absent. Regularize the day (Regularization).', 'OUT लावले नाही: आजचा दिवस $_closed ला आपोआप बंद झाला आणि गैरहजर धरला आहे. दुरुस्तीसाठी विनंती करा (Requests).'), bad: true, help: false, key: const Key('att-closed'))

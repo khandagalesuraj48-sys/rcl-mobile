@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(10, '05-12-2026', [
+    'LION checks your Aadhaar, PAN and bank papers. If one is missing or not right you get ONE warning; after that IN / OUT stops until they are right. Tap "Upload documents" – LION reads a paper as soon as you attach it.',
+  ], [
+    'LION तुमचे आधार, PAN आणि बँकेचे कागद तपासतो. एखादा नसेल किंवा बरोबर नसेल तर एकदाच सूचना मिळेल; नंतर ते बरोबर होईपर्यंत IN / OUT बंद राहील. "कागदपत्रे upload करा" दाबा – कागद जोडताच LION तो वाचतो.',
+  ]),
   News(9, '05-12-2026', [
     'A module the Super Admin takes offline leaves the app when you come back to it; made live again, it comes back.',
   ], [
