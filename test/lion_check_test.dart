@@ -55,8 +55,8 @@ void main() {
   test('(3.191.0) what Lion said of the paper just attached', () {
     const pan = {'en': 'PAN card', 'mr': 'PAN कार्ड', 'hi': 'PAN कार्ड'};
     expect(lionSaid(null), ('', true), reason: 'a server of before / not one of the three papers: nothing to say');
-    expect(lionSaid({'state': 'ok', 'name': pan, 'held': false}), ('LION: PAN card is right ✓ – your IN / OUT is open.', true));
-    expect(lionSaid({'state': 'ok', 'name': pan, 'held': true}), ('LION: PAN card is right ✓ – the other papers are still needed.', true));
+    expect(lionSaid({'state': 'ok', 'name': pan, 'held': false}), ('LION: PAN card is right – your IN / OUT is open.', true));
+    expect(lionSaid({'state': 'ok', 'name': pan, 'held': true}), ('LION: PAN card is right – the other papers are still needed.', true));
     expect(lionSaid({'state': 'wrong', 'name': pan, 'reason': {'en': 'its number is not right', 'mr': 'त्याचा नंबर बरोबर नाही', 'hi': 'इसका नंबर सही नहीं है'}}), ('LION: PAN card – its number is not right', false));
   });
 

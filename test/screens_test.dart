@@ -9306,7 +9306,7 @@ void main() {
     await t.tap(find.byKey(const Key('doc-gallery')));
     await net(t);
     srv.hrLionAdd = null;
-    expect(find.text('LION: PAN card is right ✓ – the other papers are still needed.'), findsOneWidget, reason: '(3.191.0) what Lion said of the paper just attached');
+    expect(find.text('LION: PAN card is right – the other papers are still needed.'), findsOneWidget, reason: '(3.191.0) what Lion said of the paper just attached');
     expect(asked, ['gallery:1']);
     expect(srv.hrDocFiles.values.toList(), ['image/jpeg']);
     final da = srv.hrSent.lastWhere((x) => x['action'] == 'myDocAdd');

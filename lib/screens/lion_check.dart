@@ -97,7 +97,7 @@ Future<bool> lionWarnDialog(BuildContext context, Map words) async {
   if (lion is! Map || '${lion['state'] ?? ''}'.isEmpty) return ('', true);
   final name = lionWord(lion['name']);
   if (lion['state'] == 'ok') {
-    return (lion['held'] == true ? Lang.i.pair('LION: $name is right ✓ – the other papers are still needed.', 'LION: $name बरोबर आहे ✓ – बाकीची कागदपत्रे अजून हवी आहेत.') : Lang.i.pair('LION: $name is right ✓ – your IN / OUT is open.', 'LION: $name बरोबर आहे ✓ – तुमचे IN / OUT चालू आहे.'), true);
+    return (lion['held'] == true ? Lang.i.pair('LION: $name is right – the other papers are still needed.', 'LION: $name बरोबर आहे – बाकीची कागदपत्रे अजून हवी आहेत.') : Lang.i.pair('LION: $name is right – your IN / OUT is open.', 'LION: $name बरोबर आहे – तुमचे IN / OUT चालू आहे.'), true);
   }
   return ('LION: $name – ${lionWord(lion['reason'])}', false);
 }
