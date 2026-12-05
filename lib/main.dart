@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'config.dart';
 import 'core/alerts.dart';
 import 'core/api.dart';
+import 'core/notes.dart' show kNoteInstall;
 import 'core/applock.dart';
 import 'core/hr_vault.dart';
 import 'core/device.dart';
@@ -36,6 +37,7 @@ import 'screens/call.dart';
 import 'screens/lock.dart';
 import 'screens/login.dart';
 import 'screens/module_home.dart';
+import 'screens/note_layer.dart' show NoteLayer;
 import 'screens/scan_link_layer.dart';
 import 'screens/hr_shell.dart';
 import 'screens/shell.dart';
@@ -83,6 +85,17 @@ Future<void> pushInBackground(RemoteMessage m) async {
   Alerts.onBackgroundTap = pushActionInBackground;
   try {
     final keep = SecureKeep();
+    // (3.196.0) the one engine: Android shows it by itself (its own shown part) – here only "arrived" is told to the Portal; its work
+    // over: taken from the shade
+    final t = '${m.data['t'] ?? ''}', nid = '${m.data['nid'] ?? ''}';
+    if (t == 'n-off') return await Alerts.noteCancel(nid);
+    if (t == 'n') {
+      final api = Api(portalUrl: kPortalUrl, keep: keep);
+      await api.load();
+      final iid = await keep.read(kNoteInstall) ?? '';
+      if (api.hasPortal && nid.isNotEmpty) await api.notify({'action': 'ack', 'ids': [nid], 'install_id': iid}).timeout(const Duration(seconds: 8));
+      return;
+    }
     await Lang.i.set(await keep.read(Session.kLang) ?? '');
     await Fcm.show(m.data, keep);
   } catch (_) {/* never in the way */}
@@ -308,7 +321,7 @@ class RclApp extends StatelessWidget {
               // (3.41.0) a "Scan with Mobile" QR code waiting: opened as soon as he is signed in, unlocked and at its site
               // (3.171.0 patch 4 – SNI) NetHost: the network's rhythm while the app is in front, its line under the header (picture 4) and the
               // chip hanging on a full header (picture 2) – under the lock and the call's layers
-              child: LockLayer(lock: lock, nav: appNav, child: ScanLinkLayer(nav: appNav, lock: lock, child: CallLayer(nav: appNav, child: VoiceLayer(child: NetHost(child: child!))))),
+              child: LockLayer(lock: lock, nav: appNav, child: ScanLinkLayer(nav: appNav, lock: lock, child: NoteLayer(nav: appNav, child: CallLayer(nav: appNav, child: VoiceLayer(child: NetHost(child: child!)))))),      // (3.196.0) NoteLayer: the one notification engine, the set-up, the version rule
             );
             return k == 1.0 ? app : MediaQuery(data: m.copyWith(textScaler: TextScaler.linear(m.textScaler.scale(1) * k)), child: app);
           },

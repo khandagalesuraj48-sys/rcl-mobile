@@ -14,6 +14,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'api.dart';
 import 'lang.dart' show tr;
+import 'note_kit.dart' show kNoteChannels;
 import 'push.dart' show PushNote;
 
 /// What to tell now, from Mechanical's Approvals answer [d]. [seen]: what was told and when (ms) – changed in place.
@@ -73,8 +74,49 @@ class Alerts {
         ), onDidReceiveNotificationResponse: (r) => onTap?.call(r), onDidReceiveBackgroundNotificationResponse: onBackgroundTap);
         _ready = true;
       }
+      await noteChannels();
       if (ask) await _n.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
     } catch (_) {/* no notifications on this phone (or in the tests) – the app works without them */}
+  }
+
+  /* (3.196.0, the Portal's step 24) THE SIX CHANNELS OF THE ONE ENGINE (core/note_kit.dart kNoteChannels): urgent and approvals come
+   * high (sound, vibration, on top as a banner where the person allows it), reminders and updates normal, announcements quiet. On the
+   * lock screen: "private" – Android shows the words only where the person allowed it; pay and bank say there only that something came
+   * (the Portal sends them so). The person may change each one in Android's settings; the app never changes them back. */
+  static Future<void> noteChannels() async {
+    final a = _n.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (a == null) return;
+    const imp = {'sl_urgent': Importance.max, 'sl_approvals': Importance.high, 'sl_tasks': Importance.high, 'sl_reminders': Importance.defaultImportance, 'sl_general': Importance.defaultImportance, 'sl_announce': Importance.low};
+    for (final c in kNoteChannels) {
+      await a.createNotificationChannel(AndroidNotificationChannel(c.$1, c.$2, description: c.$3, importance: imp[c.$1] ?? Importance.defaultImportance, playSound: c.$1 != 'sl_announce', enableVibration: c.$1 != 'sl_announce', showBadge: true));
+    }
+  }
+
+  static const _pri = {'urgent': 'sl_urgent', 'approval': 'sl_approvals', 'task': 'sl_tasks', 'reminder': 'sl_reminders', 'general': 'sl_general', 'announce': 'sl_announce'};
+
+  /// (3.196.0) a notification of the one engine shown by the app (it is open): its tag is its id and its number 0 – the same as the
+  /// one Android shows by itself from Firebase – so shown again it REPLACES itself; never two.
+  static Future<void> noteShow({required String nid, required String title, required String body, String priority = 'general', String module = '', String payload = ''}) async {
+    try {
+      await init();
+      final ch = _pri[priority] ?? 'sl_general', name = kNoteChannels.firstWhere((c) => c.$1 == ch).$2;
+      await _n.show(0, title, body,
+          NotificationDetails(
+              android: AndroidNotificationDetails(ch, name,
+                  tag: 'n$nid', importance: priority == 'urgent' ? Importance.max : (priority == 'approval' || priority == 'task') ? Importance.high : Importance.defaultImportance,
+                  priority: priority == 'urgent' ? Priority.max : (priority == 'approval' || priority == 'task') ? Priority.high : Priority.defaultPriority,
+                  visibility: NotificationVisibility.private, groupKey: module.isEmpty ? null : 'sl.$module', styleInformation: BigTextStyleInformation(body), category: AndroidNotificationCategory.reminder),
+              iOS: const DarwinNotificationDetails()),
+          payload: payload);
+    } catch (_) {/* see init */}
+  }
+
+  /// (3.196.0) its work is over / read on another device: the shown one goes from the shade (its history stays in the list)
+  static Future<void> noteCancel(String nid) async {
+    try {
+      await init();
+      await _n.cancel(0, tag: 'n$nid');
+    } catch (_) {/* see init */}
   }
 
   static Future<void> show(int id, String title, String body) async {
@@ -135,6 +177,8 @@ Future<void> tellAlerts(Map d, Keep keep) async {
   } catch (_) {}
   final list = alertsFrom(d, seen, DateTime.now().millisecondsSinceEpoch);
   await keep.write(kAlertsSeen, jsonEncode(seen));
+  // (3.196.0) the one engine of the Portal sends Mechanical's approvals to this phone (Notes.register: push) – the check only keeps count
+  if (await keep.read('note_central') == '1') return;
   for (final a in list.take(5)) {
     await Alerts.show(a.$1, a.$2, a.$3);
   }

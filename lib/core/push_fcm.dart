@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 
 import 'alerts.dart';
 import 'api.dart';
+import 'notes.dart';
 import 'push.dart';
 import 'scan_link.dart';
 import 'session.dart';
@@ -50,16 +51,45 @@ class Fcm {
 
   /// The session's two moments (session.dart onReady / onSignOut) and the messages while the app is open.
   static void listen(Session s) {
+    Notes.i.token = token; // (3.196.0) the one engine: this phone's Firebase address goes to the Portal with the phone
     Session.onReady = (x) async {
       unawaited(channel(x.tester)); // (02-11-2026) the beta versions told only to a tester's phone
       await phone.give(x.api, x.email);
     };
-    Session.onSignOut = (x) => phone.takeOff(x.api);
+    Session.onSignOut = (x) async {
+      await phone.takeOff(x.api);
+      await Notes.i.signOut(); // (3.196.0) nothing more of his to this phone (while the sign-in still works)
+    };
     if (s.stage == Stage.ready) unawaited(phone.give(s.api, s.email)); // (the site opened before Firebase was there)
-    FirebaseMessaging.onMessage.listen((m) => foreground(s, m.data));
+    FirebaseMessaging.onMessage.listen((m) => '${m.data['t'] ?? ''}' == 'n' || '${m.data['t'] ?? ''}' == 'n-off' ? note(s, m) : foreground(s, m.data));
     FirebaseMessaging.instance.onTokenRefresh.listen((_) {
       if (s.stage == Stage.ready) unawaited(phone.give(s.api, s.email));
+      if (s.email.isNotEmpty) unawaited(Notes.i.register(s.api, s.email, force: true)); // (3.196.0) the new address to the Portal
     });
+    // (3.196.0) a notification of the one engine pressed in Android's shade (Android showed it – the app was in the background or closed)
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => tapped(s, PushTap.ofData(m.data)));
+    FirebaseMessaging.instance.getInitialMessage().then((m) {
+      if (m != null) tapped(s, PushTap.ofData(m.data));
+    }).catchError((Object _) {});
+  }
+
+  /// (3.196.0) a notification of the one engine while the app is open: shown by the app itself (its tag = its id – once), the counts
+  /// and the open lists read again, "arrived" told to the Portal. 'n-off': its work is over – taken from the shade.
+  static Future<void> note(Session s, RemoteMessage m) async {
+    final d = m.data, nid = '${d['nid'] ?? ''}';
+    if ('${d['t']}' == 'n-off') {
+      await Alerts.noteCancel(nid);
+      Notes.i.changed.value++;
+      unawaited(Notes.i.refresh());
+      return;
+    }
+    if (Notes.i.firstTime(nid)) {
+      await Alerts.noteShow(nid: nid, title: m.notification?.title ?? '', body: m.notification?.body ?? '', priority: '${d['pr'] ?? 'general'}', module: '${d['m'] ?? ''}', payload: PushTap.payloadOf(d));
+    }
+    Notes.i.changed.value++;
+    unawaited(Notes.i.refresh());
+    unawaited(Notes.i.ack([nid]));
+    if ('${d['m'] ?? ''}' == 'mechanical' && s.stage == Stage.ready) unawaited(s.liveTick()); // (Approvals' lists – fresh)
   }
 
   /// (02-11-2026) a tester's phone listens to the beta versions too; not a tester (any more): taken off

@@ -159,6 +159,18 @@ class MainActivity : FlutterFragmentActivity() {
                 result.success(false)
             }
         }
+        // (3.196.0) the notification set-up and the Health Centre – what Android lets the app read; its own settings pages (NoteKit.kt)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/notes").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "health" -> result.success(NoteKit.health(this))
+                    "open" -> result.success(NoteKit.open(this, call.argument<String>("what") ?: ""))
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("notes", e.message ?: e.toString(), null)
+            }
+        }
         // (3.31.4) the update in the background – Android's Download Manager (UpdateKit.kt)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rcl/update").setMethodCallHandler { call, result ->
             try {

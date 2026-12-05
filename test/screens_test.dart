@@ -32,6 +32,10 @@ import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/masters.dart' show gstCheckLetter;
 import 'package:rcl_mobile/core/scan_link.dart';
 import 'package:rcl_mobile/core/push.dart' show PushTap;
+import 'package:rcl_mobile/core/notes.dart';
+import 'package:rcl_mobile/core/note_kit.dart';
+import 'package:rcl_mobile/core/play_update.dart' as pu;
+import 'package:rcl_mobile/screens/notes_screens.dart' show NotesScreen, NoteHealthScreen, NoteSetupScreen, kNoteSetupDone;
 import 'package:rcl_mobile/screens/approvals.dart' show ApprovalsScreen;
 import 'package:rcl_mobile/screens/call.dart' show CallPickScreen;
 import 'package:rcl_mobile/core/session.dart';
@@ -12752,6 +12756,187 @@ void main() {
     expect(s.hrPaused.value, isNull);
     expect(find.byKey(const Key('pay-gate')), findsNothing);
   });
+  /* ---------------- (3.196.0, the Portal's step 24) the one notification engine ---------------- */
+  List<Map<String, dynamic>> notesOf() => [
+        {'id': 'n1', 'module': 'mechanical', 'event': 'approval_waiting', 'priority': 'approval', 'title': 'Verification – Diesel Issue by Ravi Patil', 'body': 'MH12 AB 1234 · 40 L', 'route': {'m': 'mechanical', 'p': 'approvals', 'id': 'VF-9', 'site': 'S1'}, 'site': 'S1', 'action': 'pending', 'created_at': '2026-10-14T04:40:00.000Z', 'read_at': null, 'archived_at': null},
+        {'id': 'n2', 'module': 'hr', 'event': 'wf_leave', 'priority': 'urgent', 'title': 'Leave request – Rahul Jadhav (2 days) waits too long', 'body': 'From 15-10-2026 · step 1 of 2', 'route': {'m': 'hr', 'p': 'approvals', 'id': '41', 'site': 'S1'}, 'site': 'S1', 'action': 'pending', 'created_at': '2026-10-14T04:30:00.000Z', 'read_at': null, 'archived_at': null},
+        {'id': 'n3', 'module': 'hr', 'event': 'doc_expiry', 'priority': 'reminder', 'title': 'Driving licence runs out on 20-12-2026', 'body': 'Attach the new one in Me → My documents.', 'route': {'m': 'hr', 'p': 'documents', 'site': 'S1'}, 'site': 'S1', 'action': null, 'created_at': '2026-10-13T09:10:00.000Z', 'read_at': '2026-10-13T10:00:00.000Z', 'archived_at': null},
+        {'id': 'n4', 'module': 'portal', 'event': 'announcement', 'priority': 'announce', 'title': 'Safety week starts on Monday', 'body': 'Every site: toolbox talk at 9 AM.', 'route': {'m': 'portal', 'p': 'notifications'}, 'site': '', 'action': null, 'created_at': '2026-10-12T06:00:00.000Z', 'read_at': null, 'archived_at': null},
+      ];
+
+  testWidgets('(3.196.0, the one engine) registered at the sign-in; the Pending Action Centre on Home; a tap opens its exact place and only then it is read; the list: filters, search, read all, clear read keeps the work', (t) async {
+    addTearDown(Notes.i.reset);
+    final srv = FakeServer()..notes = notesOf();
+    final s = await ready(t, srv);
+    await s.api.keep.write(kNoteSetupDone, '1');
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    final reg = srv.noteSent.where((x) => x['action'] == 'register').toList();
+    expect(reg.length, 1, reason: 'the phone registered once at the sign-in');
+    expect(RegExp(r'^[A-Za-z0-9_-]{16,80}$').hasMatch('${reg.first['install_id']}'), isTrue, reason: 'its own install id');
+    expect([Notes.i.there, Notes.i.unread, Notes.i.pending], [true, 3, 2]);
+    await seen(t, find.byKey(const Key('note-wait')));
+    expect(find.byKey(const Key('note-wait')), findsOneWidget, reason: 'the Pending Action Centre: 2 waiting');
+    expect(find.textContaining('Waiting for you · 2'), findsOneWidget);
+    // the urgent one first (HR, then Vehicle)
+    final first = t.getTopLeft(find.byKey(const Key('note-wait-n2'))).dy, second = t.getTopLeft(find.byKey(const Key('note-wait-n1'))).dy;
+    expect(first < second, isTrue, reason: 'urgent first');
+    await tapK(t, 'note-wait-n1');
+    await net(t);
+    expect(find.byType(ApprovalsScreen), findsOneWidget, reason: 'Vehicle\'s Approvals at its site');
+    final op = srv.noteSent.where((x) => x['action'] == 'opened').toList();
+    expect([op.length, op.first['id']], [1, 'n1'], reason: 'read only after its place opened');
+    // the list
+    Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
+    await net(t);
+    expect(find.byKey(const Key('note-n4')), findsOneWidget);
+    await tapK(t, 'notes-f-action');
+    await net(t);
+    expect([find.byKey(const Key('note-n2')).evaluate().length, find.byKey(const Key('note-n3')).evaluate().length], [1, 0], reason: 'Action required: only the work that waits');
+    await tapK(t, 'notes-f-all');
+    await net(t);
+    await t.enterText(find.byKey(const Key('notes-q')), 'safety');
+    await t.pump(const Duration(milliseconds: 500));
+    await net(t);
+    expect([find.byKey(const Key('note-n4')).evaluate().length, find.byKey(const Key('note-n2')).evaluate().length], [1, 0], reason: 'search');
+    await t.enterText(find.byKey(const Key('notes-q')), '');
+    await t.pump(const Duration(milliseconds: 500));
+    await net(t);
+    await t.tap(find.byKey(const Key('notes-menu')));
+    await settle(t, 600);
+    await t.tap(find.byKey(const Key('notes-readall')));
+    await net(t);
+    expect(Notes.i.unread, 0, reason: 'read all: the count is zero');
+    await t.tap(find.byKey(const Key('notes-menu')));
+    await settle(t, 600);
+    await t.tap(find.byKey(const Key('notes-clearread')));
+    await settle(t, 600);
+    await t.tap(find.text('Yes'));
+    await net(t);
+    expect(srv.notes!.where((n) => n['cleared_at'] == null).map((n) => n['id']).toList(), ['n1', 'n2'], reason: 'clear read: the work that still waits stays');
+  });
+
+  testWidgets('(3.196.0) the Notification Health Centre: verified or "Android does not let the app check this" – never shown as fine when not read; Send test; the set-up once after the sign-in', (t) async {
+    phone(t);
+    addTearDown(Notes.i.reset);
+    final kit = _NoteKitFake();
+    final was = NoteKit.kit;
+    NoteKit.kit = kit;
+    Notes.i.kit = kit;
+    addTearDown(() {
+      NoteKit.kit = was;
+      Notes.i.kit = was;
+    });
+    final srv = FakeServer()..notes = notesOf();
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('ns-page')), findsOneWidget, reason: 'the set-up comes once after the sign-in');
+    expect(find.byKey(const Key('ns-go-perm')), findsNothing, reason: 'notifications allowed: verified');
+    expect(find.byKey(const Key('ns-go-battery')), findsOneWidget, reason: 'the battery saver limits the app: its button');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_note_setup.png'));
+    await tapK(t, 'ns-go-battery');
+    await settle(t, 600);
+    expect(kit.opened, ['battery'], reason: 'Android\'s own battery page – nothing switched by the app');
+    await tapK(t, 'ns-done');
+    await net(t);
+    expect(await s.api.keep.read(kNoteSetupDone), '1');
+    Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NoteHealthScreen())).ignore();
+    await net(t);
+    expect(find.descendant(of: find.byKey(const Key('nh-perm')), matching: find.textContaining('Verified')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('nh-battery')), matching: find.textContaining('Needs attention')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('nh-maker')), matching: find.textContaining('does not let the app check')), findsOneWidget, reason: 'the maker\'s auto start is never shown as fine');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_note_health.png'));
+    await tapK(t, 'nh-test');
+    await net(t);
+    expect(srv.noteSent.where((x) => x['action'] == 'test').length, 1);
+  }, tags: ['golden']);
+
+  testWidgets('(3.196.0) the Notification Centre – a picture', (t) async {
+    phone(t);
+    addTearDown(Notes.i.reset);
+    final srv = FakeServer()..notes = notesOf();
+    final s = await ready(t, srv);
+    await s.api.keep.write(kNoteSetupDone, '1');
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
+    await net(t);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_notes_center.png'));
+  }, tags: ['golden']);
+
+  testWidgets('(3.196.0) the version rule: required and offered by Google Play → "Update required" (Back does not leave it); required but not on Google Play yet → never locked; the move to Google Play only when switched on, at most once in its hours', (t) async {
+    addTearDown(Notes.i.reset);
+    final play = _NotePlay(), wasKit = pu.PlayKit.kit, wasOn = pu.onPlay;
+    pu.PlayKit.kit = play;
+    pu.onPlay = () => true;
+    addTearDown(() {
+      pu.PlayKit.kit = wasKit;
+      pu.onPlay = wasOn;
+    });
+    final srv = FakeServer()
+      ..notes = []
+      ..noteConfig = {'update': 'required', 'latest_code': 100012, 'message': ''};
+    var s = await ready(t, srv);
+    await s.api.keep.write(kNoteSetupDone, '1');
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('update-required')), findsOneWidget, reason: 'Google Play offers it to this phone: Update required');
+    expect(play.asked, greaterThanOrEqualTo(1), reason: 'Google\'s own immediate flow was started');
+    await t.binding.handlePopRoute();
+    await settle(t, 600);
+    expect(find.byKey(const Key('update-required')), findsOneWidget, reason: 'Back does not leave it');
+    // not on Google Play for this phone yet: never locked
+    Notes.i.reset();
+    play.there = false;
+    final srv2 = FakeServer()
+      ..notes = []
+      ..noteConfig = {'update': 'required', 'latest_code': 100012};
+    s = await ready(t, srv2);
+    await s.api.keep.write(kNoteSetupDone, '1');
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('update-required')), findsNothing, reason: 'in review / not in his country yet: nobody is locked out');
+    // the move to Google Play: switched on, a phone not from Google Play – once in its hours
+    Notes.i.reset();
+    final srv3 = FakeServer()
+      ..notes = []
+      ..noteConfig = {'update': 'none', 'migration': {'title': 'Sketchline Lion is now on Google Play', 'message': 'Switch to the official Play Store version.', 'every_hours': 24, 'url': 'https://play.google.com/store/apps/details?id=si.sketchline.lion'}};
+    s = await ready(t, srv3);
+    await s.api.keep.write(kNoteSetupDone, '1');
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    expect(find.text('Sketchline Lion is now on Google Play'), findsOneWidget);
+    await t.tap(find.text('Remind me later'));
+    await net(t);
+    await t.runAsync(() => Notes.i.rule(s.api, 0)); // the rule read again (an opening later): not shown again within its hours
+    await net(t);
+    expect(find.text('Sketchline Lion is now on Google Play'), findsNothing, reason: 'not again within its 24 hours');
+  });
+
+  test('(3.196.0) a pressed notification of the one engine knows its exact place; Android\'s installer → where the app came from', () {
+    final tp = PushTap.ofData({'t': 'n', 'nid': 'a1b2', 'm': 'hr', 'p': 'leave', 'id': 'L77', 'site': 'S1', 'ev': 'wf_leave'})!;
+    expect([tp.t, tp.nid, tp.m, tp.p, tp.id, tp.site, tp.ev], ['n', 'a1b2', 'hr', 'leave', 'L77', 'S1', 'wf_leave']);
+    final back = PushTap.of(PushTap.payloadOf({'t': 'n', 'nid': 'a1b2', 'm': 'hr', 'p': 'leave', 'id': 'L77', 'site': 'S1'}))!;
+    expect([back.t, back.nid, back.m, back.p], ['n', 'a1b2', 'hr', 'leave']);
+    expect(PushTap.ofData({'t': 'cr', 'id': 'x'}), isNull);
+    expect(installSource('com.android.vending', 'si.sketchline.lion'), 'play');
+    expect(installSource('', 'in.rachana.rcl.rcl_mobile'), 'apk');
+    expect(installSource('com.google.android.packageinstaller', 'si.sketchline.lion'), 'apk');
+    expect(installSource('com.sec.android.app.samsungapps', 'si.sketchline.lion'), 'other');
+    expect(installSource('', 'si.sketchline.lion'), 'unknown');
+    expect(kNoteChannels.map((c) => c.$1).toList(), ['sl_urgent', 'sl_approvals', 'sl_tasks', 'sl_reminders', 'sl_general', 'sl_announce'], reason: 'the same channels as the Portal\'s engine');
+  });
 }
 
 // (3.170.0) a Mess card as HR gives it (made-up)
@@ -12776,4 +12961,35 @@ class _FakeFace extends FaceKit {
     return blink ? jpg : null;
   }
 
+
+
+}
+
+class _NoteKitFake extends NoteKit {
+  final opened = <String>[];
+  @override
+  Future<NoteHealth> health() async => NoteHealth({
+        'notifications': true, 'battery_free': false, 'bg_restricted': false, 'dnd': 1, 'maker': 'Xiaomi', 'model': 'Redmi Note 12', 'sdk': 34, 'release': '14',
+        'package': 'si.sketchline.lion', 'installer': 'com.android.vending',
+        'channels': {for (final c in kNoteChannels) c.$1: {'importance': c.$1 == 'sl_announce' ? 2 : 4, 'sound': true, 'vibrate': true, 'lock': 0}},
+      });
+  @override
+  Future<bool> open(String what) async {
+    opened.add(what);
+    return true;
+  }
+}
+
+class _NotePlay extends pu.PlayKit {
+  bool there = true;
+  int asked = 0;
+  @override
+  Future<({bool there, bool immediate, int code})> lookNow() async => (there: there, immediate: there, code: 100012);
+  @override
+  Future<bool> immediate() async {
+    asked++;
+    return false; // he pressed "Cancel" on Google's screen
+  }
+  @override
+  Future<bool> openStore() async => true;
 }

@@ -1,0 +1,251 @@
+/* (3.196.0, his brief "SKETCHLINE LION – FINAL PRODUCTION UPGRADE" §3, §4, §12–§16) OVER EVERY SCREEN, ONCE HE IS SIGNED IN:
+ *   · this phone is registered with the Portal's one notification engine (core/notes.dart) – at a sign-in, a new Firebase address,
+ *     or 6 hours later; the live channel runs only while the app is in front
+ *   · the first-time set-up of notifications (screens/notes_screens.dart NoteSetupScreen) – once; from Me again any time
+ *   · when the app comes back: notifications switched OFF on the phone since → one quiet box with "Open settings" – at most once a day,
+ *     never again after "Don't remind me" (his choice is kept); back from the settings it is read again
+ *   · the version rule of the Portal (its app_config): an update REQUIRED only when Google Play really has it for this phone –
+ *     Google's own immediate flow, the "Update required" screen until it is in; Google Play without it yet: never locked, said once;
+ *     a maintenance message once; the move to Google Play (a phone NOT from Google Play, only while he switched it on) – Open Google Play
+ *     Store / Remind me later, at most every N hours
+ * Nothing of this shows while the Portal has no step 24 (Notes.there). */
+import 'dart:async';
+
+import 'package:flutter/material.dart' hide Text;
+
+import '../core/alerts.dart';
+import '../core/lang.dart' show Lang;
+import '../core/note_kit.dart';
+import '../core/notes.dart';
+import '../core/play_update.dart';
+import '../core/session.dart';
+import '../ui/scope.dart';
+import '../ui/t.dart';
+import '../ui/theme.dart';
+import '../ui/widgets.dart';
+import 'notes_screens.dart';
+
+String _t(String en, String mr) => Lang.i.pair(en, mr);
+const _kPermAsked = 'note_perm_asked', _kPermNever = 'note_perm_never', _kMigAt = 'note_mig_at', _kMaint = 'note_maint_seen';
+
+class NoteLayer extends StatefulWidget {
+  const NoteLayer({super.key, required this.nav, required this.child});
+  final GlobalKey<NavigatorState> nav;
+  final Widget child;
+  @override
+  State<NoteLayer> createState() => _NoteLayerState();
+}
+
+class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
+  String _who = '';
+  bool _busy = false, _required = false, _waitSaid = false;
+  Session? _s;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    Notes.i.addListener(_rule);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    Notes.i.removeListener(_rule);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState st) {
+    final s = _s;
+    if (st == AppLifecycleState.paused) Notes.i.liveStop();
+    if (st != AppLifecycleState.resumed || s == null || s.email.isEmpty) return;
+    Notes.i.liveStart();
+    unawaited(Notes.i.refresh());
+    unawaited(Notes.i.register(s.api, s.email)); // (every 6 hours at most – inside)
+    unawaited(_permission());
+  }
+
+  Future<void> _ready(Session s) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await Notes.i.register(s.api, s.email, force: _who != s.email);
+      _who = s.email;
+      if (!Notes.i.there || !mounted) return;
+      final keep = s.api.keep;
+      if (await keep.read(kNoteSetupDone) != '1') {
+        final c = widget.nav.currentState;
+        if (c != null) await c.push(MaterialPageRoute<void>(builder: (_) => const NoteSetupScreen()));
+        await keep.write(kNoteSetupDone, '1'); // once – it can be opened again from Me
+      } else {
+        await _permission();
+      }
+      _rule();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// Notifications switched OFF on the phone since: one quiet box – at most once a day; never after "Don't remind me".
+  Future<void> _permission() async {
+    final s = _s, ctx = widget.nav.currentContext;
+    if (s == null || ctx == null || !Notes.i.there || _required) return;
+    final keep = s.api.keep;
+    if (await keep.read(_kPermNever) == '1') return;
+    final h = await NoteKit.kit.health();
+    if (h.notifications != false) return;
+    final at = int.tryParse(await keep.read(_kPermAsked) ?? '') ?? 0, now = DateTime.now().millisecondsSinceEpoch;
+    if (now - at < 24 * 3600000) return;
+    await keep.write(_kPermAsked, '$now');
+    if (!ctx.mounted) return;
+    final r = await showDialog<String>(
+      context: ctx,
+      builder: (c) => AlertDialog(
+        key: const Key('note-perm-off'),
+        icon: const Icon(Icons.notifications_off_rounded, color: C.red, size: 32),
+        title: Text('Notifications are off', mr: 'सूचना बंद आहेत', textAlign: TextAlign.center),
+        content: Text('Approvals, tasks and reminders cannot reach you on this phone. Switch them on in Android\'s settings.',
+            mr: 'मंजुरी, कामे आणि आठवणी या phone वर पोहोचू शकत नाहीत. Android च्या settings मध्ये चालू करा.', textAlign: TextAlign.center),
+        actions: [
+          TextButton(key: const Key('note-perm-never'), onPressed: () => Navigator.of(c).pop('never'), child: Text("Don't remind me", mr: 'पुन्हा सांगू नका')),
+          TextButton(onPressed: () => Navigator.of(c).pop('later'), child: Text('Not now', mr: 'आत्ता नाही')),
+          FilledButton(key: const Key('note-perm-open'), onPressed: () => Navigator.of(c).pop('open'), child: Text('Open settings', mr: 'Settings उघडा')),
+        ],
+      ),
+    );
+    if (r == 'never') await keep.write(_kPermNever, '1');
+    if (r == 'open') {
+      await Alerts.init(ask: true);
+      if ((await NoteKit.kit.health()).notifications == false) await NoteKit.kit.open('notifications');
+    }
+  }
+
+  /// The version rule of the Portal – checked when it changes (Notes notifies) and at each opening.
+  void _rule() {
+    final c = Notes.i.config, s = _s;
+    if (c.isEmpty || s == null || !Notes.i.there) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyRule(c, s));
+  }
+
+  Future<void> _applyRule(Map<String, dynamic> c, Session s) async {
+    final nav = widget.nav.currentState, ctx = widget.nav.currentContext;
+    if (nav == null || ctx == null) return;
+    final keep = s.api.keep, update = '${c['update'] ?? 'none'}';
+    // 1. an update required by the Portal – only with Google Play really offering it to THIS phone
+    if (update == 'required' && !_required) {
+      final need = await playNeed(update);
+      if (need == PlayNeed.locked) {
+        _required = true;
+        await nav.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => UpdateRequiredScreen(message: '${c['message'] ?? ''}')));
+        _required = false;
+        return;
+      }
+      if (need == PlayNeed.waiting && !_waitSaid && ctx.mounted) {
+        _waitSaid = true; // never locked: Google Play does not offer it to this phone yet (in review / not in his country yet)
+        toast(ctx, _t('An important update of Sketchline Lion is on its way – it comes through Google Play.', 'Sketchline Lion चे महत्त्वाचे update येत आहे – ते Google Play वरून येईल.'));
+      }
+    }
+    // 2. a maintenance message – once for each message
+    final maint = '${c['maintenance'] ?? ''}'.trim();
+    if (maint.isNotEmpty && await keep.read(_kMaint) != maint && ctx.mounted) {
+      await keep.write(_kMaint, maint);
+      if (!ctx.mounted) return;
+      await ask(ctx, _t('Notice', 'सूचना'), maint, yes: 'OK', no: _t('Close', 'बंद करा'));
+    }
+    // 3. the move to Google Play (a phone not from Google Play; only while he switched it on) – at most every N hours
+    final mig = c['migration'];
+    if (mig is Map && Notes.i.source != 'play') {
+      final every = ((mig['every_hours'] as num?)?.toInt() ?? 24).clamp(1, 720), at = int.tryParse(await keep.read(_kMigAt) ?? '') ?? 0, now = DateTime.now().millisecondsSinceEpoch;
+      if (now - at < every * 3600000 || !ctx.mounted) return;
+      await keep.write(_kMigAt, '$now');
+      if (!ctx.mounted) return;
+      final go = await ask(ctx, '${mig['title'] ?? 'Sketchline Lion is now on Google Play'}',
+          '${(mig['message'] ?? '').toString().isEmpty ? 'Switch to the official Play Store version to receive the latest features, improved security, reliable notifications and automatic app updates.' : mig['message']}\n\n${_t('Before you remove this app, open it once with the network on, so that what is kept on the phone is sent.', 'हे app काढण्याआधी एकदा network चालू ठेवून उघडा, म्हणजे phone वर ठेवलेले पाठवले जाईल.')}',
+          yes: _t('Open Google Play Store', 'Google Play Store उघडा'), no: _t('Remind me later', 'नंतर आठवण करा'));
+      if (go) await openPlayPage('${mig['url'] ?? kPlayPage}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _s = SessionScope.of(context);
+    if (s.stage == Stage.ready && s.email.isNotEmpty && (s.email != _who || Notes.i.lastRegister == null) && !_busy) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ready(s));
+    }
+    if (s.stage == Stage.signedOut && _who.isNotEmpty) {
+      _who = '';
+      Notes.i.liveStop();
+    }
+    return widget.child;
+  }
+}
+
+/// "Update required" – the Portal's rule and Google Play has the version for this phone. Google's own immediate flow; Back does not
+/// leave it (the app's data on the phone stays as it is); cancelled or failed: "Update now" again, or the Play Store itself.
+class UpdateRequiredScreen extends StatefulWidget {
+  const UpdateRequiredScreen({super.key, this.message = ''});
+  final String message;
+  @override
+  State<UpdateRequiredScreen> createState() => _UpdateRequiredScreenState();
+}
+
+class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
+  bool busy = false;
+  String err = '';
+
+  Future<void> _go() async {
+    setState(() {
+      busy = true;
+      err = '';
+    });
+    final ok = await playImmediate();
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      if (!ok) err = _t('The update did not finish – press Update now again, or open the Play Store.', 'Update पूर्ण झाले नाही – पुन्हा "Update now" दाबा, किंवा Play Store उघडा.');
+    });
+    if (ok) {
+      // back after the update: the Portal's rule is read again by the new version itself
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _go());
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: false,
+        child: Scaffold(
+          key: const Key('update-required'),
+          backgroundColor: C.bg,
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.system_update_rounded, size: 56, color: C.green),
+                    const SizedBox(height: 16),
+                    Text('Update required', mr: 'Update आवश्यक', textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 10),
+                    Text(widget.message.isEmpty ? 'This version of Sketchline Lion is no longer supported. Update it from Google Play to go on – your entries kept on the phone stay.' : widget.message,
+                        mr: widget.message.isEmpty ? 'Sketchline Lion चे हे version आता चालत नाही. पुढे जाण्यासाठी Google Play वरून update करा – phone वर ठेवलेल्या entries राहतील.' : '',
+                        textAlign: TextAlign.center, style: const TextStyle(color: C.muted, height: 1.45)),
+                    if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(key: const Key('update-now'), onPressed: busy ? null : _go, icon: const Icon(Icons.download_rounded), label: Text(busy ? 'Updating…' : 'Update now', mr: busy ? 'Update होत आहे…' : 'आत्ता update करा')),
+                    const SizedBox(height: 8),
+                    TextButton(key: const Key('update-store'), onPressed: () => PlayKit.kit.openStore(), child: Text('Open Play Store', mr: 'Play Store उघडा')),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}

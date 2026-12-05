@@ -11,6 +11,12 @@ import 'package:rcl_mobile/core/grn_reg.dart' show grnDocKey;
 class FakeServer {
   /// (05-12-2026) HR's phone binding as devList says it ({on, may}); null = an HR server of before (nothing said)
   Map<String, dynamic>? hrBind;
+  /// (3.196.0, the Portal's step 24) his notifications of the one engine – null: a Portal without step 24 (404, as before)
+  List<Map<String, dynamic>>? notes;
+  /// what the Portal says of this app's version rule (config) and of sending to phones (push)
+  Map<String, dynamic> noteConfig = {'update': 'none'};
+  bool notePush = true;
+  final noteSent = <Map<String, dynamic>>[];
   /// (3.194.0) the Mechanical sign-in of [ssoHoldSite] waits until [ssoHold] is completed (a site slow to open)
   Completer<void>? ssoHold;
   String ssoHoldSite = '';
@@ -1718,6 +1724,81 @@ class FakeServer {
     if (down && path.endsWith('/api/rpc')) throw http.ClientException('no network');
     if (portalDown && path.contains('/portal/')) throw http.ClientException('no network');
     if (portalStatus > 0 && path.contains('/portal/')) return http.Response('<html>Service Unavailable</html>', portalStatus);
+    if (path.endsWith('/portal/api/notify')) {
+      final x = (jsonDecode(r.body) as Map).cast<String, dynamic>();
+      noteSent.add(x);
+      final list = notes;
+      if (list == null) return _j({'error': 'not found'}, 404);
+      Map<String, int> cnt() => {
+            'unread': list.where((n) => n['read_at'] == null && n['archived_at'] == null && n['cleared_at'] == null).length,
+            'pending': list.where((n) => n['action'] == 'pending' && n['cleared_at'] == null).length,
+            'urgent': list.where((n) => n['read_at'] == null && n['cleared_at'] == null && (n['priority'] == 'urgent' || n['priority'] == 'approval')).length,
+          };
+      final ids = ((x['ids'] as List?) ?? const []).map((e) => '$e').toSet();
+      const now = '2026-10-14T05:00:00.000Z';
+      switch (x['action']) {
+        case 'register':
+          return _j({'ok': true, 'push': notePush, 'counts': cnt()});
+        case 'config':
+          return _j(noteConfig);
+        case 'counts':
+          return _j(cnt());
+        case 'health':
+          return _j({'ok': true, 'push': notePush, 'device': {'registered': true, 'last_ack': '2026-10-14T04:50:00.000Z', 'last_sync': now, 'gone': false}});
+        case 'test':
+          return _j({'ok': notePush, 'push': notePush, 'devices': 1, 'delivery': {'accepted': notePush ? 1 : 0}});
+        case 'list' || 'pending':
+          final f = x['action'] == 'pending' ? 'action' : '${x['filter'] ?? 'all'}', q = '${x['q'] ?? ''}'.toLowerCase(), mod = '${x['module'] ?? ''}';
+          var rows = list.where((n) => n['cleared_at'] == null).where((n) => switch (f) {
+                'unread' => n['read_at'] == null && n['archived_at'] == null,
+                'read' => n['read_at'] != null && n['archived_at'] == null,
+                'important' => (n['priority'] == 'urgent' || n['priority'] == 'approval') && n['archived_at'] == null,
+                'action' => n['action'] == 'pending',
+                'archived' => n['archived_at'] != null,
+                _ => n['archived_at'] == null,
+              }).where((n) => mod.isEmpty || n['module'] == mod).where((n) => q.isEmpty || '${n['title']} ${n['body']}'.toLowerCase().contains(q)).toList();
+          final by = <String, int>{};
+          for (final n in rows) {
+            by['${n['module']}'] = (by['${n['module']}'] ?? 0) + 1;
+          }
+          return _j({'rows': rows, 'more': false, 'next': null, 'counts': cnt(), if (x['action'] == 'pending') 'by': by});
+        case 'read' || 'unread' || 'archive' || 'unarchive' || 'clear':
+          for (final n in list.where((n) => ids.contains(n['id']))) {
+            switch (x['action']) {
+              case 'read':
+                n['read_at'] = now;
+              case 'unread':
+                n['read_at'] = null;
+              case 'archive':
+                n['archived_at'] = now;
+              case 'unarchive':
+                n['archived_at'] = null;
+              case 'clear':
+                n['cleared_at'] = now;
+            }
+          }
+          return _j({'ok': true, 'counts': cnt()});
+        case 'readAll':
+          for (final n in list) {
+            n['read_at'] ??= now;
+          }
+          return _j({'ok': true, 'counts': cnt()});
+        case 'clearRead':
+          for (final n in list.where((n) => n['read_at'] != null && n['action'] != 'pending')) {
+            n['cleared_at'] = now;
+          }
+          return _j({'ok': true, 'counts': cnt()});
+        case 'opened':
+          for (final n in list.where((n) => n['id'] == '${x['id']}')) {
+            n['opened_at'] = now;
+            n['read_at'] ??= now;
+          }
+          return _j({'ok': true, 'counts': cnt()});
+        case 'ack' || 'unregister':
+          return _j({'ok': true});
+      }
+      return _j({'error': 'Unknown action.'}, 400);
+    }
     if (path.endsWith('/portal/api/auth')) {
       final b = jsonDecode(r.body) as Map;
       calls.add('portal:${b['action']}');

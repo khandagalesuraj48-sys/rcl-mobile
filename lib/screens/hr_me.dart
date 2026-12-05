@@ -23,7 +23,9 @@ import '../core/attend_pdf.dart' show payslipPdf;
 import '../core/attend_remind.dart';
 import '../core/hr_cache.dart';
 import '../core/lost_photo.dart';
+import '../core/notes.dart' show Notes;
 import '../core/play_update.dart' show onPlay;
+import 'notes_screens.dart' show NotesScreen, NoteHealthScreen;
 import '../core/update.dart';
 import '../core/whats_new.dart' show NewsScreen, kNews;
 import 'play_rows.dart';
@@ -176,6 +178,9 @@ class HrMeTab extends StatelessWidget {
       // (3.185.0) what came with the last update, and every earlier one. Its picture is one the app ALREADY draws: a new icon changes
       // the app's icon font – a file of the app – and a patch that changes a file is refused (the patch of 03-12-2026 was).
       _pill(key: const Key('me-news'), icon: Icons.fact_check_outlined, en: 'Last update', mr: 'शेवटचे update', sub: kNews.first.day, onTap: () => open(const NewsScreen())),
+      // (3.196.0) the one notification engine: every module's notifications, and the phone's notification settings
+      _pill(key: const Key('me-notes'), icon: Icons.notifications_none_rounded, en: 'All notifications', mr: 'सर्व सूचना', sub: Notes.i.unread > 0 ? _t('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या') : '', onTap: () => open(const NotesScreen())),
+      _pill(key: const Key('me-note-health'), icon: Icons.notifications_active_outlined, en: 'Notification settings', mr: 'सूचनांची settings', onTap: () => open(const NoteHealthScreen())),
       if (onPlay()) _pill(key: const Key('me-auto'), icon: Icons.autorenew_rounded, en: 'Auto update', mr: 'Auto update', sub: _t('Switch it on once in the Play Store', 'Play Store मध्ये एकदा चालू करा'), onTap: () => playAutoHelp(context)), // (3.165.0)
     ];
     return Container(

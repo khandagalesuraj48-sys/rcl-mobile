@@ -232,6 +232,19 @@ class Api {
     return j;
   }
 
+  /// (3.196.0, the Portal's step 24) POST <portal>/api/notify { action, … } – his own notifications and phones (the one engine):
+  /// info, register, unregister, health, list, counts, pending, read / unread / archive / unarchive / clear, readAll, clearRead,
+  /// opened, ack, test, config. An error carries its code ('step24' – the Portal's database step is not run yet).
+  Future<Map<String, dynamic>> notify(Map<String, dynamic> body) async {
+    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/notify'), headers: _portalHeaders, body: jsonEncode(body)));
+    await _keepCookie(r);
+    final j = _json(r, 'The Portal');
+    if (r.statusCode >= 400 || j['error'] != null) {
+      throw ApiError(j['error']?.toString() ?? 'Error ${r.statusCode}', status: r.statusCode, code: (j['code'] ?? (r.statusCode == 401 ? 'signin' : '')).toString(), data: j);
+    }
+    return j;
+  }
+
   /// (3.100.0) POST <portal>/api/ads { action, … } – the Advertise Corner: 'live' = the posts that show now on a site.
   Future<Map<String, dynamic>> ads(Map<String, dynamic> body) async {
     final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/ads'), headers: _portalHeaders, body: jsonEncode(body)));
