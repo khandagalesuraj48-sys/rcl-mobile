@@ -259,7 +259,7 @@ class Notes extends ChangeNotifier {
   Timer? _beat, _again;
   int _ref = 0, _tries = 0;
   bool _liveWanted = false;
-  @visibleForTesting
+  /// the live channel is connected now (the Health Centre says so)
   bool get liveOn => _ws != null;
 
   void liveStart() {

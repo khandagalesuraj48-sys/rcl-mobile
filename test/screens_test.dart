@@ -35,7 +35,7 @@ import 'package:rcl_mobile/core/push.dart' show PushTap;
 import 'package:rcl_mobile/core/notes.dart';
 import 'package:rcl_mobile/core/note_kit.dart';
 import 'package:rcl_mobile/core/play_update.dart' as pu;
-import 'package:rcl_mobile/screens/notes_screens.dart' show NotesScreen, NoteHealthScreen, NoteSetupScreen, kNoteSetupDone;
+import 'package:rcl_mobile/screens/notes_screens.dart' show NotesScreen, NoteHealthScreen, kNoteSetupDone;
 import 'package:rcl_mobile/screens/approvals.dart' show ApprovalsScreen;
 import 'package:rcl_mobile/screens/call.dart' show CallPickScreen;
 import 'package:rcl_mobile/core/session.dart';
