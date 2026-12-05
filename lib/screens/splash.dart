@@ -50,7 +50,7 @@ class SplashScreen extends StatelessWidget {
 
   /// (3.194.0, his words: "site change krtana … landing wali ani tikde adkte screen") the site whose opening takes longer than 8 s
   /// (Session.openingSlow): said under the bar, with [onBack] – "Back to sites" (he has more than one site).
-  final ValueListenable<String?>? slow;
+  final ValueNotifier<String?>? slow;
   final VoidCallback? onBack;
 
   @override
