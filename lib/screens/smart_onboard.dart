@@ -903,7 +903,7 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
       final p = await smartPortal(context, widget.ask, '${r['id']}', (r['portal'] as Map?) ?? const {});
       if (!mounted) return;
       if (p.made && p.mailed) {
-        donePop(context, _t('Welcome sent to ${r['email']}', '${r['email']} ला welcome पाठवले'), detail: _t('He signs in with a one-time code.', 'तो one-time code ने sign in करेल.'));
+        donePop(context, _t('Welcome sent to ${r['email']}', '${r['email']} ला welcome पाठवले'), detail: _t('He signs in with his mobile number and the one-time code by SMS (or his e-mail and its code).', 'तो मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in करेल (किंवा e-mail आणि त्यावरचा code).'));      // (3.193.0)
         Navigator.of(context).pop(true);
         return;
       }
@@ -935,8 +935,8 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
             const SizedBox(height: DS.s3),
             TextField(key: const Key('so-email'), controller: email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: _t('E-mail *', 'E-mail *'), border: const OutlineInputBorder())),
             const SizedBox(height: DS.s3),
-            _note(_t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with a one-time code, uploads his papers – LION reads them and fills his form – and sends it. Site HR checks it, Head Office HR approves it.',
-                'पुढे काय: या e-mail वर app च्या link सह welcome message जाईल. तो one-time code ने sign in करेल, कागदपत्रे टाकेल – LION वाचून form भरेल – आणि पाठवेल. Site HR तपासेल, Head Office HR मंजूर करेल.'), fg: const Color(0xFF18306E), bg: _blueSoft),
+            _note(_t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with his mobile number and the one-time code by SMS, uploads his papers – LION reads them and fills his form – and sends it. Site HR checks it, Head Office HR approves it.',
+                'पुढे काय: या e-mail वर app च्या link सह welcome message जाईल. तो मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in करेल, कागदपत्रे टाकेल – LION वाचून form भरेल – आणि पाठवेल. Site HR तपासेल, Head Office HR मंजूर करेल.'), fg: const Color(0xFF18306E), bg: _blueSoft),
             if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft, key: const Key('so-start-err')),
             FilledButton(key: const Key('so-send-welcome'), style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())), onPressed: busy ? null : _go, child: m.Text(busy ? _t('Sending…', 'पाठवत आहे…') : _t('Send welcome', 'Welcome पाठवा'))),
           ]),

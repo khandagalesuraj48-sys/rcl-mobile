@@ -10456,7 +10456,10 @@ void main() {
    * main aasel login with mobile number ha option de mobile takla ki otp yeil systeam madhe jr mobile number nasel tr otp nahi janar"):
    * the password card stays first; the option under "Sign in" opens the number card and the six boxes of the WhatsApp code – by SMS,
    * no WhatsApp sign; a number the Portal does not know gets no code and is told so. */
-  testWidgets('(3.192.0) Login with mobile number: the password card first; the number, "Send OTP"; an unknown number gets no code; the six boxes sign in', (t) async {
+  /* (3.193.0, his words of 05-12-2026: "app madhe pn main login systeam mobile and otp hech asel … otp problem ala tr mg email pn krta yaw
+   * email madhe login with otp and password") the SMS code on: the sheet OPENS on the mobile number; "Use email and password" → the
+   * password card with "Mobile OTP" · "Email OTP". */
+  testWidgets('(3.193.0) Login with mobile number: the sheet opens on it; "Use email and password" and back; an unknown number gets no code; the six boxes sign in', (t) async {
     phone(t);
     final srv = FakeServer()
       ..smsOn = true
@@ -10466,8 +10469,11 @@ void main() {
     await t.runAsync(s.start);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
-    expect(find.byType(TextField), findsNWidgets(2), reason: 'the e-mail and the password stay first');
-    expect(find.byKey(const Key('login-sms')), findsOneWidget, reason: 'the option under "Sign in"');
+    expect(find.byKey(const Key('login-wa-mobile')), findsOneWidget, reason: 'the mobile number + OTP is the main sign-in');
+    await tapK(t, 'login-wa-pw');
+    await settle(t, 600);
+    expect(find.byType(TextField), findsNWidgets(2), reason: '"Use email and password": the e-mail and the password');
+    expect(find.byKey(const Key('login-sms')), findsOneWidget, reason: '"Mobile OTP" back');
     expect(find.byKey(const Key('login-otp')), findsOneWidget, reason: '"Email OTP" beside it');
     expect(find.byKey(const Key('login-wa')), findsNothing, reason: 'with SMS on the WhatsApp code is not offered');
     await pics(t);
@@ -10517,10 +10523,8 @@ void main() {
     await t.runAsync(s.start);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
-    expect(find.byKey(const Key('login-otp')), findsNothing, reason: 'the e-mail code switched off');
-    expect(find.text('Login with mobile number'), findsOneWidget, reason: 'alone: the whole option');
-    await tapK(t, 'login-sms');
-    await settle(t, 600);
+    expect(find.byKey(const Key('login-wa-mobile')), findsOneWidget, reason: '(3.193.0) the sheet opens on the mobile number');
+    expect(find.text('Login with mobile number'), findsOneWidget);
     await t.enterText(find.byKey(const Key('login-wa-mobile')), '9876543210');
     await tapK(t, 'login-go');
     await net(t);
@@ -10540,6 +10544,77 @@ void main() {
     expect(srv.calls, containsAllInOrder(['portal:options', 'portal:smsSend', 'portal:smsLogin', 'portal:smsLogin', 'portal:me']));
     expect(srv.calls, isNot(contains('portal:waSend')));
     expect(srv.calls, isNot(contains('portal:login')));
+  });
+
+  /* (3.193.0, his words of 05-12-2026: "ata password forgot reset pn otp ne krta yaw") "Forgot password?" with the mobile number: the code by
+   * SMS, then the code and the new password twice – in. */
+  testWidgets('(3.193.0) "Forgot password?" with the mobile number: the SMS code ("sent" only after it went), the new password twice – in', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..smsOn = true
+      ..otpOn = true;
+    final s = make(srv);
+    await t.runAsync(s.start);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await tapK(t, 'login-wa-pw');
+    await settle(t, 600);
+    await t.enterText(find.byType(TextField).at(0), '98765 43210');
+    await tapK(t, 'login-forgot');
+    await settle(t, 600);
+    expect(find.byKey(const Key('login-reset-title')), findsOneWidget);
+    expect(t.widget<TextField>(find.byKey(const Key('login-reset-mail'))).controller!.text, '98765 43210', reason: 'the number typed is carried over');
+    expect(find.text('Email or mobile number'), findsOneWidget);
+    expect(find.byKey(const Key('login-reset-sent')), findsNothing);
+    await tapK(t, 'login-go');
+    await net(t);
+    expect(srv.smsTo, ['9876543210']);
+    expect(srv.resetTo, ['9876543210'], reason: 'the code of "Forgot password" by SMS');
+    expect(find.text('The code has been sent by SMS to your mobile.'), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/1m_forgot_by_mobile.png'));
+    await t.enterText(find.byKey(const Key('login-reset-code')), '482913');
+    await t.enterText(find.byType(TextField).at(2), 'Mule#2026x');
+    await t.enterText(find.byType(TextField).at(3), 'Mule#2026x');
+    await seen(t, find.byKey(const Key('login-go')));
+    await tapK(t, 'login-go');
+    await net(t);
+    expect(srv.newPassword, 'Mule#2026x');
+    expect(s.stage, Stage.pickSite);
+    expect(srv.calls, containsAllInOrder(['portal:smsSend', 'portal:smsReset', 'portal:me']));
+    expect(srv.calls, isNot(contains('portal:otpSend')));
+  }, tags: ['golden']);
+
+  testWidgets('(3.193.0) "sent" only when the code went: an e-mail that gets no code is said in red, the card stays on "Send code"; a number too', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..smsOn = true
+      ..otpOn = true;
+    final s = make(srv);
+    await t.runAsync(s.start);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await tapK(t, 'login-wa-pw');
+    await settle(t, 600);
+    await t.enterText(find.byType(TextField).at(0), 'nobody@rcl.test');
+    await tapK(t, 'login-otp');
+    await settle(t, 600);
+    await seen(t, find.text('Send code'));
+    await t.tap(find.text('Send code'));
+    await net(t);
+    expect(srv.calls, contains('portal:otpSend'));
+    expect(find.textContaining('Unable to send a code.'), findsOneWidget, reason: 'said plainly – no "sent"');
+    expect(find.byKey(const Key('login-otp-code')), findsNothing, reason: 'no code box: nothing went');
+    expect(find.byKey(const Key('login-otp-sent')), findsNothing);
+    // the right e-mail: "sent", the code box
+    await t.enterText(find.byKey(const Key('login-otp-mail')), 'sujit.own@rcl.test');
+    await settle(t, 300);
+    await seen(t, find.text('Send code'));
+    await t.tap(find.text('Send code'));
+    await net(t);
+    expect(srv.codesTo, ['sujit.own@rcl.test']);
+    expect(find.byKey(const Key('login-otp-sent')), findsOneWidget);
+    expect(find.byKey(const Key('login-otp-code')), findsOneWidget);
   });
 
   /* (3.167.0) THE WHATSAPP ASSISTANT – the Portal's step 15: "Connect WhatsApp" (a code sent from his own WhatsApp verifies it for 10
