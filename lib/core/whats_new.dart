@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(8, '05-12-2026', [
+    'Smart Onboarding: "Welcome sent" only when the e-mail really went. If the Portal refuses or the e-mail fails, you see why in red – nothing is left waiting.',
+  ], [
+    'Smart Onboarding: e-mail खरोखर गेला तरच "Welcome पाठवले" दिसेल. Portal ने नाकारले किंवा e-mail गेला नाही तर कारण लाल रंगात दिसेल – काहीही अडकून राहणार नाही.',
+  ]),
   News(7, '05-12-2026', [
     'Smart Onboarding: a new employee joins from his phone – he signs in with a one-time code, takes photos of his papers (LION reads them and fills his form), chooses his site, project, department and designation and sends it; HR checks and approves.',
     'For HR: Me → Smart Onboarding – onboard an employee with a name, a mobile and an e-mail; check his papers beside what LION read; approve, or send one paper back.',

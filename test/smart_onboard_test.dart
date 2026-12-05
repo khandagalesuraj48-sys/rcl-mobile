@@ -57,6 +57,20 @@ abstract final class Open {
 }
 
 void main() {
+  testWidgets('(3.190.1) a welcome that did not go is said in red with the Portal\'s words – never a green tick', (t) async {
+    await phone(t);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => smartSorry(c, 'The welcome e-mail did NOT go', 'His sign-in was made, but the e-mail did not go: SMTP refused.'), child: const Text('go'))))));
+    await t.tap(find.text('go'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('so-sorry')), findsOneWidget);
+    expect(find.textContaining('did NOT go'), findsOneWidget);
+    expect(find.textContaining('SMTP refused'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    await t.tap(find.byKey(const Key('so-sorry-ok')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('so-sorry')), findsNothing);
+  });
+
   testWidgets('his joining: the consent first, his seven papers, how much is done – at a phone\'s width, nothing cut', (t) async {
     await phone(t);
     final asked = <String>[];
