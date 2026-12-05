@@ -352,6 +352,11 @@ class FakeServer {
   /// (3.147.0, rcl-hr of 19-11-2026) today is a day of his leave: myAttend says it, IN is refused with the code "onleave"
   Map<String, dynamic>? hrLeaveToday;
 
+  /// (3.191.0, rcl-hr step 31) LION's check of his papers: [hrLion] – myDocCheck's answer (null = a server of before);
+  /// [hrDocWarn] – the next punch is taken with this ONE warning; [hrDocStop] – a punch is refused (403 "docs") with these words;
+  /// [hrLionAdd] – what Lion says of the paper attached (myDocAdd's `lion`)
+  Map<String, dynamic>? hrLion, hrDocWarn, hrDocStop, hrLionAdd;
+
   /// (3.147.0) the server asks a paper with every leave (myLeave "paper": true)
   bool hrPaper = false;
   Map<String, dynamic> _hrLeave() {
@@ -413,6 +418,7 @@ class FakeServer {
         if (had.isNotEmpty) return _j({'ok': true, 'again': true, 'punch': had.first, 'punches': hrPunches, 'next': _hrDay(dev)['next']});
         if (hrFace && !hrFaceSeen.contains(cid)) return _j({'error': 'Not marked: your face was not checked for this punch. Update the app (the face check is needed on your site) and mark again.', 'code': 'face'}, 403);
         if (hrLeaveToday != null && b['kind'] == 'in') return _j({'error': 'You are on leave today. To work today: open Leave, change the days of this leave, then mark IN.', 'code': 'onleave', 'leave': hrLeaveToday}, 409);
+        if (hrDocStop != null) return _j({'error': '${hrDocStop!['en']}\n${hrDocStop!['mr']}\n${hrDocStop!['hi']}', 'code': 'docs', 'docs': hrDocStop}, 403);
         if (b['dev_options'] == true) return _j({'error': 'Developer Options are ON in this phone: switch them off (Settings → Developer options) to mark attendance.', 'code': 'devoptions'}, 403);
         if (hrBound.isNotEmpty && hrBound != dev) return _j({'error': 'Your attendance is tied to another phone. Only the HR Admin can release it – then this phone will work.', 'code': 'device'}, 403);
         if (!hrPhotos.containsKey(cid)) return _j({'error': 'The photo of this punch did not arrive – take it again.', 'code': 'selfie'}, 400);
@@ -424,7 +430,9 @@ class FakeServer {
         final doubt = off && (b['elapsed'] == null || b['anchor_elapsed'] == null);
         final p = {'id': 'pn${hrPunches.length + 1}', 'client_id': cid, 'kind': b['kind'], 'at': off ? '${b['at_device']}' : '2026-10-14T05:00:00.000Z', 'time': off ? '09:40' : '10:30', 'place_id': 'pl1', 'offline': off, 'status': doubt ? 'review' : 'ok'};
         hrPunches.add(p);
-        return _j({'ok': true, 'again': false, 'punch': p, 'place': 'Site office', 'punches': hrPunches, 'next': b['kind'] == 'in' ? 'out' : 'in'});
+        final warned = hrDocWarn;
+        hrDocWarn = null;
+        return _j({'ok': true, 'again': false, 'punch': p, 'place': 'Site office', 'punches': hrPunches, 'next': b['kind'] == 'in' ? 'out' : 'in', if (warned != null) 'docs': warned});
       case 'myMonth':
         // (rcl-hr step 5) every day with what it counts as, the month's count, how far back a request reaches
         final oct = '${b['month']}' == '2026-10';
@@ -568,7 +576,10 @@ class FakeServer {
         if ('${b['replaces'] ?? ''}'.isNotEmpty) hrDocs.removeWhere((d) => d['id'] == b['replaces']);
         hrDocs.insert(0, {'id': 'doc${hrDocs.length + 1}', 'kind': b['kind'], 'title': '', 'number': '', 'expires_on': null, 'mime': hrDocFiles['${b['path']}'], 'created_at': '2026-10-14T05:00:00.000Z', 'status': 'verified', 'verify_note': '', 'replaced': b['replaces'] ?? ''}); // (rcl-hr of 21-11-2026) attached = there: nothing waits to be verified
         hrDocNa.remove('${b['kind']}'); // (rcl-hr) a paper attached: its "Not available" goes
-        return _j({'ok': true, 'id': hrDocs.first['id']});
+        return _j({'ok': true, 'id': hrDocs.first['id'], if (hrLionAdd != null) 'lion': hrLionAdd});
+      case 'myDocCheck':
+        if (hrLion == null) return _j({'error': 'Unknown action.', 'code': 'action'}, 400);
+        return _j({'ok': true, ...hrLion!});
       // (rcl-hr of 21-11-2026) his own paper's number and dates
       case 'myDocEdit':
         final dd = hrDocs.where((d) => d['id'] == b['doc']).toList();
