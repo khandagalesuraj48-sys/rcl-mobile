@@ -644,6 +644,7 @@ class FakeServer {
 
   // (3.72.0) Purchase (rcl-purchase) at S1 when [purSite]: its sign-in (a Portal ticket); what was sent; his role there
   bool purSite = false;
+  bool storeOffline = false; // (3.190.2) the Super Admin took the Store offline in the Portal
 
   /// (3.189.0) S1's short name of the Portal (Sites → Short name – his "VTR"); '' = none set (as every test before)
   String s1Short = '';
@@ -1732,7 +1733,7 @@ class FakeServer {
         }
         return _j({'signedIn': true, 'start': start, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': superAdmin, if (tester) 'tester': true}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
           {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'https://erp.test', 'pages': mechDriver ? {'driver': 'Yes'} : null},
-          {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
+          if (!storeOffline) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
           if (engSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'engineering', 'moduleName': 'Engineering', 'url': 'https://erp.test/engineering'},      // (3.59.0)
           if (purSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'purchase', 'moduleName': 'Purchase', 'url': 'https://erp.test/purchase'},      // (3.72.0)
           if (hrSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': hrKey, 'moduleName': hrKey == 'hr' ? 'RCL HR' : 'My HR', 'url': 'https://erp.test/hr'},      // (3.103.0)

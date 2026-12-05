@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(9, '05-12-2026', [
+    'A module the Super Admin takes offline leaves the app when you come back to it; made live again, it comes back.',
+  ], [
+    'Super Admin ने offline केलेले module, app परत उघडल्यावर दिसत नाही; परत live केले की परत दिसते.',
+  ]),
   News(8, '05-12-2026', [
     'Smart Onboarding: "Welcome sent" only when the e-mail really went. If the Portal refuses or the e-mail fails, you see why in red – nothing is left waiting.',
   ], [

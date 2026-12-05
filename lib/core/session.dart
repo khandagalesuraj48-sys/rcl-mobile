@@ -633,6 +633,34 @@ class Session extends ChangeNotifier {
     return true;
   }
 
+  /// (3.190.2, 05-12-2026 – his picture of Store, Engineering and Purchase still shown after he took them offline: "offline krun pn ethe ka
+  /// distet te modual") back to the front, at most once a minute: the Portal's list asked again, quietly, and this site's OTHER modules
+  /// become what the Portal has now – one taken offline leaves the screens, one made live comes back. Mechanical (and HR when he is in
+  /// HR only) is not taken from under him: it follows at the next opening, as before. No network / no answer: the list as it is.
+  DateTime _modsAt = DateTime.fromMillisecondsSinceEpoch(0);
+  Future<void> modsFresh({bool now = false}) async {
+    final s0 = site;
+    if (s0 == null || offline || !api.hasPortal || (!now && DateTime.now().difference(_modsAt) < const Duration(minutes: 1))) return;
+    _modsAt = DateTime.now();
+    try {
+      final me = await api.auth({'action': 'me'});
+      if (me['signedIn'] != true) return;
+      final fixed = {'mechanical', if (hrOnly) ...['hr', 'hrme']};
+      final now = <Module>[];
+      for (final x in (me['items'] as List? ?? []).whereType<Map>()) {
+        final url = (x['url'] ?? '').toString().replaceAll(RegExp(r'/+$'), ''), key = (x['module'] ?? '').toString();
+        if ((x['site'] ?? '').toString() != s0.code || !url.startsWith('https://') || fixed.contains(key)) continue;
+        now.add(Module(key, (x['moduleName'] ?? '').toString(), url, driver: x['pages'] is Map && '${(x['pages'] as Map)['driver'] ?? ''}' == 'Yes'));
+      }
+      final was = s0.modules.where((m) => !fixed.contains(m.key)).map((m) => '${m.key}|${m.url}').join(','), will = now.map((m) => '${m.key}|${m.url}').join(',');
+      if (was == will || site != s0) return;
+      s0.modules
+        ..removeWhere((m) => !fixed.contains(m.key))
+        ..addAll(now);
+      notifyListeners();
+    } catch (_) {/* the list as it is */}
+  }
+
   /// the network is back (a live tick): the Portal and the site asked again, quietly – the screen stays as it is
   bool _reconnecting = false;
   Future<void> _backOnline() async {
