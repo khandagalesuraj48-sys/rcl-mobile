@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(7, '05-12-2026', [
+    'Smart Onboarding: a new employee joins from his phone – he signs in with a one-time code, takes photos of his papers (LION reads them and fills his form), chooses his site, project, department and designation and sends it; HR checks and approves.',
+    'For HR: Me → Smart Onboarding – onboard an employee with a name, a mobile and an e-mail; check his papers beside what LION read; approve, or send one paper back.',
+  ], [
+    'Smart Onboarding: नवीन employee स्वतः phone वरून join होतो – one-time code ने sign in, कागदपत्रांचे photo (LION वाचून form भरतो), site, project, department, designation निवडून पाठवतो; HR तपासून मंजूर करते.',
+    'HR साठी: Me → Smart Onboarding – नाव, mobile, e-mail देऊन employee onboard करा; LION ने वाचलेल्या माहितीसह कागदपत्रे तपासा; मंजूर करा किंवा एक कागद परत पाठवा.',
+  ]),
   News(6, '04-12-2026', [
     'A site is shown by its short name (VTR) wherever the app showed its code (S1) – the name the Super Admin sets in the Portal.',
   ], [

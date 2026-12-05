@@ -246,6 +246,18 @@ class Api {
     return j;
   }
 
+  /// (3.190.0, rcl-hr step 30 – Smart Onboarding) POST <portal>/api/hrlogin { site, smart } – the Portal makes the invited person's
+  /// sign-in ("My HR" on the site, the welcome letter; no secret word anywhere) – or { site, people } – "My HR" on the site he chose.
+  /// The Portal's own check decides who may.
+  Future<Map<String, dynamic>> hrlogin(Map<String, dynamic> body) async {
+    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/hrlogin'), headers: _portalHeaders, body: jsonEncode(body)));
+    final j = _json(r, 'The Portal');
+    if (r.statusCode >= 400 || j['error'] != null) {
+      throw ApiError(j['error']?.toString() ?? 'Error ${r.statusCode}', status: r.statusCode, code: (j['code'] ?? (r.statusCode == 401 ? 'signin' : '')).toString());
+    }
+    return j;
+  }
+
   /// (3.173.0, the Portal's step 16 – the approved design "LION – Modules & Subscription") POST <portal>/api/pay { action, … }:
   /// `mine { site }` – his modules' subscription at the site (ok / trial / due / paused / free, who pays, the amount where he may
   /// pay); `link { site, module }` – a Razorpay payment link (its address is opened outside the app; Razorpay takes the payment).

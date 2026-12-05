@@ -31,6 +31,7 @@ import 'core/update.dart' show updateContext, updateWatch, updateAway, updateBac
 import 'core/app_kind.dart' show isElephant;
 import 'screens/consent_gate.dart';
 import 'screens/docs_gate.dart';
+import 'screens/smart_onboard.dart';
 import 'screens/call.dart';
 import 'screens/lock.dart';
 import 'screens/login.dart';
@@ -344,13 +345,16 @@ class Gate extends StatelessWidget {
         // he taps opens its own pages; Back there brings him back to it (screens/module_home.dart)
         Stage.ready => ConsentGate(
             key: ValueKey('consent-${s.site?.code}'),
-            child: s.moduleHome
-                ? ModuleHome(key: ValueKey('mods-${s.site?.code}'))
-                : DocsGateHost(
-                    key: ValueKey('gate-${s.site?.code}'),
-                    child: s.showHr
-                        ? PayGate(child: BackToMods(child: HrShell(key: ValueKey('hr-${s.site?.code}'))))
-                        : Shell(key: ValueKey('app-${s.site?.code}')))),
+            // (3.190.0, rcl-hr step 30) Smart Onboarding: a person invited to join who is not an employee yet sees only his onboarding
+            child: OnboardGateHost(
+                key: ValueKey('onb-${s.site?.code}'),
+                child: s.moduleHome
+                    ? ModuleHome(key: ValueKey('mods-${s.site?.code}'))
+                    : DocsGateHost(
+                        key: ValueKey('gate-${s.site?.code}'),
+                        child: s.showHr
+                            ? PayGate(child: BackToMods(child: HrShell(key: ValueKey('hr-${s.site?.code}'))))
+                            : Shell(key: ValueKey('app-${s.site?.code}'))))),
         Stage.waiting => const Waiting(key: ValueKey('wait')),
       },
     );

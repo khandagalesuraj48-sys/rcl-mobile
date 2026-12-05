@@ -46,6 +46,7 @@ import 'wa_connect.dart';
 import 'hr_more.dart';
 import 'hr_office.dart';
 import 'hr_shell.dart' show initials;
+import 'smart_onboard.dart' show SmartOfficeScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const kMeSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF184833), Color(0xFF277E55), Color(0xFF59B585)], stops: <double>[0, .7, 1]);
@@ -156,6 +157,8 @@ class HrMeTab extends StatelessWidget {
       _pill(key: const Key('me-approvals'), icon: Icons.fact_check_outlined, en: 'Approvals', mr: 'Approvals', onTap: () => open(ApprovalsScreen(ask: ask))),
       if (office) _pill(key: const Key('me-transfers'), icon: Icons.swap_horiz_rounded, en: 'Transfers', mr: 'Transfers', onTap: () => open(TransfersScreen(ask: ask))),
       if (office) _pill(key: const Key('me-newemp'), icon: Icons.person_add_alt_1_outlined, en: 'New employees', mr: 'नवीन employees', onTap: () => open(NewEmployeesScreen(ask: ask))),
+      // (3.190.0, rcl-hr step 30) Smart Onboarding: who may start it onboards an employee; who verifies / approves decides (the server says who)
+      if (office) _pill(key: const Key('me-smart'), icon: Icons.how_to_reg_outlined, en: 'Smart Onboarding', mr: 'Smart Onboarding', onTap: () => open(SmartOfficeScreen(ask: ask))),
       if (office) _pill(key: const Key('me-phones'), icon: Icons.phonelink_erase_outlined, en: 'Release phone', mr: 'Phone release', onTap: () => open(ReleasePhoneScreen(ask: ask))),
     ];
     // APP: a pill for each, two in a row (one left over: the whole row)
