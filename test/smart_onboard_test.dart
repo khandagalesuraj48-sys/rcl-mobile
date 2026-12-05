@@ -149,7 +149,7 @@ void main() {
     }, id: 'o1'));
     expect(find.text('Same name on Aadhaar, PAN, bank'), findsOneWidget);
     expect(find.text('2345 6789 0124'), findsOneWidget, reason: 'the full Aadhaar number to who verifies (his decision of 05-12-2026)');
-    await t.ensureVisible(find.byKey(const Key('so-approve')));
+    await t.scrollUntilVisible(find.byKey(const Key('so-approve')), 300, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('so-approve')));
     await t.pumpAndSettle();

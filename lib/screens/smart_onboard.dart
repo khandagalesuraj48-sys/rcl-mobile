@@ -636,7 +636,10 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       const SizedBox(height: DS.s3),
       ...kids,
       _card([
-        CheckboxListTile(key: const Key('so-true'), contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: truth, onChanged: (v) => setState(() => truth = v == true), title: const Text('What I have given is true.', mr: 'मी दिलेली माहिती खरी आहे.')),
+        Row(children: [
+          Checkbox(key: const Key('so-true'), value: truth, onChanged: (v) => setState(() => truth = v == true)),
+          Expanded(child: Text('What I have given is true.', mr: 'मी दिलेली माहिती खरी आहे.', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink))),
+        ]),
       ]),
       Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
         OutlinedButton(
