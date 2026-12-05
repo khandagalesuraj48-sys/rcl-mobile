@@ -98,6 +98,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _s?.startLive();
+      _s?.modsFresh(); // (3.190.2) a module taken offline / made live in the Portal – the list as the Portal has it now
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
       _s?.stopLive();
     }

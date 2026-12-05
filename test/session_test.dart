@@ -49,6 +49,23 @@ void main() {
     expect(s.hasModule('store'), true);
   });
 
+  test('(3.190.2) a module taken offline in the Portal leaves the app when it comes back to the front; made live, it comes back', () async {
+    final s = make();
+    await s.start();
+    await s.signIn('sujit@rcl.test', 'Nashik#Road848!');
+    await s.chooseSite('S1');
+    expect(s.hasModule('store'), true);
+    srv.storeOffline = true;
+    await s.modsFresh(now: true);
+    expect(s.hasModule('store'), false, reason: 'offline: nobody has it');
+    expect(s.site?.module('mechanical'), isNotNull, reason: 'Mechanical is never taken from under him');
+    srv.storeOffline = false;
+    await s.modsFresh();
+    expect(s.hasModule('store'), false, reason: 'asked at most once a minute');
+    await s.modsFresh(now: true);
+    expect(s.hasModule('store'), true, reason: 'live again');
+  });
+
   test('the same access as on the web: Edit / View / None', () async {
     final s = make();
     await s.signIn('sujit@rcl.test', 'Nashik#Road848!');
