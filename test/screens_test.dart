@@ -10134,7 +10134,7 @@ void main() {
     await net(t);
     expect([s.stage, s.site?.code, s.api.site], [Stage.ready, 'T2', 'T2'], reason: 'chosen again: it opens');
     expect(s.api.token, startsWith('tok-'));
-  });
+  }, tags: ['golden']);
 
   testWidgets('(3.141.0) his attendance from his ERP site itself: the HR of Head Office, without changing site; HR of this site wins; none – none', (t) async {
     phone(t);
