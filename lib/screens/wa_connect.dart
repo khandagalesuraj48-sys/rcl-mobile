@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
 import '../ui/hr_skin.dart';
+import '../ui/mobile_ten.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
@@ -161,7 +162,7 @@ class _WaConnectScreenState extends State<WaConnectScreen> {
                 key: const Key('wa-mob'),
                 controller: _mob,
                 keyboardType: TextInputType.phone,
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')), LengthLimitingTextInputFormatter(16)],
+                inputFormatters: const [MobileTen()], // (05-12-2026) 10 digits – the 11th is not taken
                 decoration: InputDecoration(labelText: tr('My mobile number (the WhatsApp you will ask from)'), prefixIcon: const Icon(Icons.phone_iphone_rounded)),
               ),
               const SizedBox(height: 12),
