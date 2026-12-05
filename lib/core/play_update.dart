@@ -48,6 +48,15 @@ class PlayKit {
   /// The downloaded update is put in – the app starts again.
   Future<void> install() => InAppUpdate.completeFlexibleUpdate();
 
+  /// (3.196.0) Google Play has a newer version for THIS phone and lets it be installed at once (the immediate flow) – its code too.
+  Future<({bool there, bool immediate, int code})> lookNow() async {
+    final i = await InAppUpdate.checkForUpdate();
+    return (there: i.updateAvailability == UpdateAvailability.updateAvailable || i.updateAvailability == UpdateAvailability.developerTriggeredUpdateInProgress, immediate: i.immediateUpdateAllowed, code: i.availableVersionCode ?? 0);
+  }
+
+  /// (3.196.0) Google's own "Update required" screen (the immediate flow): true = installed (the app starts again), false = cancelled / failed.
+  Future<bool> immediate() async => (await InAppUpdate.performImmediateUpdate()) == AppUpdateResult.success;
+
   /// The app's own page in the Play Store (its ⋮ menu has "Enable auto update").
   Future<bool> openStore() async {
     try {
@@ -123,4 +132,33 @@ void resetPlayUpdate() {
   playReady.value = false;
   onPlay = () => kPlay;
   PlayKit.kit = PlayKit();
+}
+
+/* (3.196.0, his brief §15–§16) AN UPDATE REQUIRED BY THE PORTAL'S VERSION RULE (core/notes.dart config – the Portal's app_config): only
+ * when Google Play really has the newer version for THIS phone and allows it at once – then Google's own immediate flow. Google Play
+ * has nothing yet (a version in review, not in his country yet): NEVER locked – said once, he works on. A failure / cancel: the
+ * "Update required" screen stays with "Update now" and "Open Play Store" – the app's data on the phone stays as it is. */
+enum PlayNeed { none, locked, waiting }
+
+/// What a required update means for this phone now: none (nothing required / not the Play Store's app / Play not reachable),
+/// locked (Google Play has it – the Update required screen), waiting (required, but Google Play does not offer it yet – never locked).
+Future<PlayNeed> playNeed(String update) async {
+  if (update != 'required' || !onPlay()) return PlayNeed.none;
+  try {
+    final r = await PlayKit.kit.lookNow();
+    if (r.there && r.immediate) return PlayNeed.locked;
+    return PlayNeed.waiting;
+  } catch (_) {
+    return PlayNeed.waiting; // Google Play not reachable: never locked
+  }
+}
+
+/// "Update now" on the Update required screen – Google's immediate flow; false: cancelled / it could not be done (he may try again).
+Future<bool> playImmediate() async {
+  if (!onPlay()) return false;
+  try {
+    return await PlayKit.kit.immediate();
+  } catch (_) {
+    return false;
+  }
 }

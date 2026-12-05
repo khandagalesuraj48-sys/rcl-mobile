@@ -13,8 +13,17 @@ import '../core/session.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
+import '../core/notes.dart';
+import '../core/push.dart' show PushTap;
 import 'approvals.dart' show ApprovalsScreen;
 import 'attach_box.dart' show CaptureScreen;
+import 'attend_reqs.dart' show AttendRegsScreen, HrAsk;
+import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite;
+import 'hr_me.dart' show MyNoticesScreen, MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen;
+import 'hr_office.dart' as hro show ApprovalsScreen;
+import 'hr_shell.dart' show hrAsk;
+import 'leave.dart' show LeaveScreen;
+import 'notes_screens.dart' show NotesScreen;
 import 'call.dart' show CallPickScreen;
 import 'slb_admin.dart' show LiveTrackingScreen;
 import 'smart_logbook.dart' show SmartLogBookScreen;
@@ -74,10 +83,14 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
     final s = SessionScope.read(context);
     if (s.stage != Stage.ready && s.stage != Stage.pickSite) return; // signed out, opening, no network: it waits
     if (widget.lock?.closed == true) return; // the lock first (its listener calls again)
-    final want = cap ? l.site : tap!.site, key = cap ? l.code : 'tap|${tap!.t}|${tap.id}|${tap.call}';
+    // (3.196.0) a notification of the one engine (t 'n'): its module's site; the app's / the Portal's own: no site to open
+    final nMod = !cap && tap!.t == 'n' ? (tap.m.isEmpty ? 'mechanical' : tap.m) : 'mechanical';
+    final noSite = !cap && tap!.t == 'n' && const {'app', 'portal', 'falcon'}.contains(nMod);
+    final want = cap ? l.site : (noSite ? '' : tap!.site), key = cap ? l.code : 'tap|${tap!.t}|${tap.id}|${tap.call}|${tap.nid}';
     void drop() => cap ? l.done() : l.tapDone();
-    if (want.isNotEmpty && s.site?.code != want) {
-      final has = s.sites.any((x) => x.code == want && x.module('mechanical') != null);
+    bool hasMod(SiteChoice x) => nMod == 'hr' ? (x.module('hr') != null || x.module('hrme') != null) : x.module(nMod) != null;
+    if (want.isNotEmpty && s.site?.code != want && !(nMod == 'hr' && s.hrOnly)) {
+      final has = s.sites.any((x) => x.code == want && hasMod(x));
       if (!has || _switchedFor == key) {
         drop();
         if (cap) {
@@ -103,6 +116,12 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
     if (s.stage != Stage.ready) return; // Which site (no site written in it): he picks his site first
     final nav = widget.nav.currentState;
     if (nav == null) return;
+    // (3.196.0) a notification of the one engine: its exact place (core/notes.dart, screens/notes_screens.dart) – read only once it opened
+    if (!cap && tap!.t == 'n') {
+      l.tapDone();
+      await _note(s, nav, tap, nMod);
+      return;
+    }
     // (3.173.0) every link here is Vehicle's (a photo for an entry, approvals, a missed call, the Smart Log Book, a ring): on the site
     // home, Vehicle is opened under the page – Back from it lands on Vehicle's Home, as before
     if (s.siteHome && s.modPick == null) s.pickModule('mechanical');
@@ -139,6 +158,56 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
         }
         unawaited(s.liveTick());
     }
+  }
+
+  /* (3.196.0) WHERE A NOTIFICATION OF THE ONE ENGINE OPENS – its module's own screen at its site; the record's own list where the screen
+   * has no single record page. A place he may not open (no access) is never opened: the module's own server checks the record anyway.
+   * "Read" only after the screen is on (Notes.opened); a screen that cannot be built: the Notification Centre, nothing marked. */
+  Future<void> _note(Session s, NavigatorState nav, PushTap t, String mod) async {
+    Widget? page;
+    final p = t.p, ev = t.ev;
+    HrAsk hr() => (body) => hrAsk(s, body);
+    switch (mod) {
+      case 'mechanical':
+        if (s.siteHome && s.modPick != 'mechanical') s.pickModule('mechanical');
+        if (p == 'slb' && s.canSmartLb) {
+          page = const SmartLogBookScreen();
+        } else if (p == 'vtrack' && s.canSee('Live Tracking')) {
+          page = const LiveTrackingScreen();
+        } else {
+          page = const ApprovalsScreen();
+        }
+      case 'hr':
+        if (s.siteHome && s.modPick != 'hr') s.pickModule('hr');
+        if (hrSite(s) == null || hrModule(s) == null) break;
+        page = switch (p) {
+          'approvals' => hro.ApprovalsScreen(ask: hr()),
+          'leave' => LeaveScreen(ask: hr()),
+          'requests' => ev.contains('regularize') ? AttendRegsScreen(ask: hr()) : ev.contains('leave') ? LeaveScreen(ask: hr()) : MyNoticesScreen(ask: hr()),
+          'documents' => MyDocsScreen(ask: hr()),
+          'policies' => CompanyPoliciesScreen(ask: hr()),
+          'attendance' => AttendMonthScreen(ask: hr()),
+          'slip' => SalarySlipsScreen(ask: hr()),
+          _ => MyNoticesScreen(ask: hr()),
+        };
+      case 'store' || 'purchase' || 'engineering':
+        if (s.siteHome) s.pickModule(mod); // its own Home – where its lists and approvals are
+      default:
+        page = const NotesScreen();
+    }
+    if (page == null) {
+      if (mod == 'hr' || mod == 'store' || mod == 'purchase' || mod == 'engineering') {
+        if (t.nid.isNotEmpty) unawaited(Notes.i.opened(t.nid)); // its module's Home is open
+      } else {
+        unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())));
+      }
+      return;
+    }
+    final shown = nav.push(MaterialPageRoute<void>(builder: (_) => page!));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (t.nid.isNotEmpty) unawaited(Notes.i.opened(t.nid));
+    });
+    await shown;
   }
 
   @override

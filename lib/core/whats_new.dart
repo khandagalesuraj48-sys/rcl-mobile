@@ -22,6 +22,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(15, '06-12-2026', [
+    'Notifications: one place for every module – approvals, tasks, reminders and updates come at once, also with the app closed or the phone locked; never twice.',
+    'Notifications: the list (All, Unread, Important, Action required, Read, Archived), by module, search; a tap opens the exact entry; what waits for you is on Home.',
+    'Notification settings: what this phone allows, the battery and the maker\'s own setting – with "Send test notification" and help.',
+    'Updates come from Google Play – an important one may be asked for at once.',
+  ], [
+    'सूचना: सगळ्या modules साठी एकच जागा – मंजुरी, कामे, आठवणी आणि माहिती लगेच, app बंद असताना किंवा phone lock असताना सुद्धा; दोनदा कधीच नाही.',
+    'सूचना: यादी (सर्व, न वाचलेल्या, महत्त्वाच्या, कृती हवी, वाचलेल्या, Archive), module प्रमाणे, शोध; tap केल्यावर नेमकी entry उघडते; तुमच्यासाठी बाकी असलेले Home वर.',
+    'सूचनांची settings: हा phone काय परवानगी देतो, battery आणि कंपनीची स्वतःची setting – "Test सूचना पाठवा" आणि मदत.',
+    'Updates Google Play कडून येतात – महत्त्वाचे update लगेच मागितले जाऊ शकते.',
+  ]),
   News(14, '05-12-2026', [
     'HR: a relieved employee can rejoin – adding him again (Smart Onboarding or a new employee) asks "Rejoin him?" and brings back his own record with the new joining date.',
     'HR: phone binding can be switched ON or OFF for everybody by the Super Admin (Release phone shows which).',

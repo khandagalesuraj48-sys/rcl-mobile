@@ -62,6 +62,8 @@ import 'slb_admin.dart' show openDriverMaster, openVehicleAllocation, openLiveTr
 import 'tank_check.dart' show openTankCheck;
 import 'vehicle_booking.dart' show BookingScreen;
 import 'vehicle_expenses.dart' show VexpScreen;
+import '../core/notes.dart' show Notes;
+import 'notes_screens.dart' show NotesScreen, NoteWaitCard;
 import '../ui/t.dart';
 import '../ui/live.dart';
 
@@ -554,6 +556,8 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       if (update != null) ('New version ${update!.version}', bi('Update the app', 'ॲप update करा'), 'mobile_phone', C.blueSoft, () => runUpdate(context, update!)),
       // (3.88.0, Mechanical update-213) papers, service, more diesel, a fuel card low
       if (VehAlerts.i.n > 0) ('Vehicle alerts', bi('${VehAlerts.i.n} to look at – papers, service, diesel', '${VehAlerts.i.n} पाहायचे – कागदपत्रे, service, डिझेल'), 'shield', C.redSoft, () => openVehAlerts(context)),
+      // (3.196.0) the one notification engine: every module's notifications
+      if (Notes.i.unread > 0) ('Notifications', bi('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या'), 'inbox_tray', C.blueSoft, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen()))),
     ];
     final pick = await showModalBottomSheet<int>(
       context: context,
@@ -809,9 +813,9 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                       _RoundBtn(key: const Key('home-search'), icon: Icons.search_rounded, tip: 'Search', onTap: () => openSearch(context, entries: widget.onOpenEntries, reports: widget.onOpenReports)),
                       const SizedBox(width: 6),
                       ListenableBuilder(
-                        listenable: Listenable.merge([s.rtc ?? ValueNotifier(0), VehAlerts.i]),
+                        listenable: Listenable.merge([s.rtc ?? ValueNotifier(0), VehAlerts.i, Notes.i]),
                         builder: (_, __) {
-                          final n = s.crForMe + (s.rtc?.missN ?? 0) + s.keptBad + (update == null ? 0 : 1) + (VehAlerts.i.n > 0 ? 1 : 0);
+                          final n = s.crForMe + (s.rtc?.missN ?? 0) + s.keptBad + (update == null ? 0 : 1) + (VehAlerts.i.n > 0 ? 1 : 0) + (Notes.i.unread > 0 ? 1 : 0);
                           return Badge(
                           isLabelVisible: n > 0,
                           label: Text('$n'),
@@ -993,6 +997,8 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                     Expanded(child: Text('${s.siteRules['announce']}'.trim(), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.35))),
                   ]),
                 ),
+              // (3.196.0) the Pending Action Centre: what waits for him in every module (urgent first) – hidden when nothing waits
+              const Padding(padding: EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, 0), child: NoteWaitCard()),
               // (3.1.11, update-118) his entries in verification: waiting / sent back / approved – tap: each, with "Remind"
               const VerifyStrip(days: 1, margin: EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, Sp.block)),
               // ---------- (3.87.0) HO: My Fleet ----------

@@ -1,0 +1,703 @@
+/* (3.196.0, his brief "SKETCHLINE LION – FINAL PRODUCTION UPGRADE" §4, §5, §9, §10) THE APP'S NOTIFICATION SCREENS – the one engine of
+ * the Portal (its step 24; core/notes.dart):
+ *   NotesScreen      the Notification Centre – All · Unread · Important · Action required · Read · Archived, by module, search, by date;
+ *                    a tap opens its exact place (read only when that place opened); Mark read / unread, Archive, Clear one; Mark all
+ *                    as read; Clear read (what still waits stays); pages of 30; without network the copy kept on the phone (said so)
+ *   NoteWaitCard     the Pending Action Centre on Home: what waits for him (urgent first), per module; hidden when nothing waits
+ *   NoteHealthScreen the Notification Health Centre – each setting VERIFIED (read from Android now) or NOT INSPECTABLE (Android does
+ *                    not let an app read it), never shown as fine when it was not read; Fix, Android settings, Refresh, Send test,
+ *                    Troubleshoot
+ *   NoteSetupScreen  the first-time set-up after the sign-in (and from Me): allow notifications, the battery, the maker's own page,
+ *                    the lock screen and sound, Google Play's automatic updates (said by him – never "verified": Android does not tell)
+ * Only the notification permission is asked; every other setting is the person's own, opened in Android's own pages. */
+import 'dart:async';
+
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart' as m show Text;
+import 'package:url_launcher/url_launcher.dart';
+
+import '../core/alerts.dart';
+import '../core/api.dart' show ApiError;
+import '../core/ds.dart';
+import '../core/lang.dart' show Lang;
+import '../core/note_kit.dart';
+import '../core/notes.dart';
+import '../core/play_update.dart' show onPlay, kPlayPage, PlayKit;
+import '../core/push.dart' show PushTap;
+import '../core/scan_link.dart';
+import '../core/update.dart' show appVersion;
+import '../ui/t.dart';
+import '../ui/theme.dart';
+import '../ui/widgets.dart';
+
+String _t(String en, String mr) => Lang.i.pair(en, mr);
+const _pri = {
+  'urgent': ('Urgent', 'तातडीचे', C.red, C.redSoft),
+  'approval': ('Approval', 'मंजुरी', C.amber, C.amberSoft),
+  'task': ('Task', 'काम', C.blue, C.blueSoft),
+  'reminder': ('Reminder', 'आठवण', C.purple, C.purpleSoft),
+  'general': ('Update', 'माहिती', C.slate, C.slateSoft),
+  'announce': ('Announcement', 'घोषणा', C.greenDark, C.greenSoft),
+};
+String _when(DateTime d) {
+  final n = DateTime.now(), p = (int x) => x.toString().padLeft(2, '0');
+  final hm = '${p(d.hour)}:${p(d.minute)}';
+  return d.year == n.year && d.month == n.month && d.day == n.day ? hm : '${p(d.day)}-${p(d.month)} $hm';
+}
+
+String _day(DateTime d) {
+  final n = DateTime.now(), y = n.subtract(const Duration(days: 1)), p = (int x) => x.toString().padLeft(2, '0');
+  if (d.year == n.year && d.month == n.month && d.day == n.day) return _t('Today', 'आज');
+  if (d.year == y.year && d.month == y.month && d.day == y.day) return _t('Yesterday', 'काल');
+  return '${p(d.day)}-${p(d.month)}-${d.year}';
+}
+
+/// Opens where a notification belongs – the same way as a pressed notification (screens/scan_link_layer.dart): signed in, its site, its
+/// module, its page; "read" there only after it opened.
+void noteOpen(NoteItem n) {
+  final r = n.route;
+  ScanLink.i.open(PushTap('n', '${r['site'] ?? n.site}', id: '${r['id'] ?? ''}', m: '${r['m'] ?? n.module}', p: '${r['p'] ?? ''}', nid: n.id, ev: n.event));
+}
+
+Widget _tag(String text, Color fg, Color bg, {Key? key}) => Container(
+    key: key,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+    child: m.Text(text, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: fg)));
+
+/* ---------------- the Notification Centre ---------------- */
+class NotesScreen extends StatefulWidget {
+  const NotesScreen({super.key, this.filter = 'all'});
+  final String filter;
+  @override
+  State<NotesScreen> createState() => _NotesScreenState();
+}
+
+class _NotesScreenState extends State<NotesScreen> {
+  late String filter = widget.filter;
+  String module = '', q = '', err = '';
+  List<NoteItem> rows = [];
+  String? next;
+  bool more = false, loading = true, saved = false;
+  Timer? _typing;
+
+  @override
+  void initState() {
+    super.initState();
+    Notes.i.changed.addListener(_reload);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    Notes.i.changed.removeListener(_reload);
+    _typing?.cancel();
+    super.dispose();
+  }
+
+  void _reload() => _load();
+
+  Future<void> _load({bool older = false}) async {
+    if (!older) setState(() => loading = rows.isEmpty);
+    try {
+      final r = await Notes.i.list(filter: filter, module: module, q: q, before: older ? next : null);
+      if (!mounted) return;
+      setState(() {
+        rows = older ? [...rows, ...r.rows] : r.rows;
+        next = r.next;
+        more = r.more;
+        saved = r.saved;
+        loading = false;
+        err = '';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        err = e is ApiError && e.code == 'step24' ? _t('Notifications start after the Portal\'s update.', 'Portal चे update झाल्यावर सूचना सुरू होतील.') : errText(e);
+      });
+    }
+  }
+
+  Future<void> _act(String action, [List<String> ids = const []]) async {
+    try {
+      await Notes.i.act(action, ids);
+      await _load();
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
+  }
+
+  Widget _chip(String key, String en, String mr) {
+    final on = filter == key;
+    return Padding(
+      padding: const EdgeInsets.only(right: DS.s2),
+      child: ChoiceChip(
+          key: Key('notes-f-$key'),
+          label: Text(en, mr: mr),
+          selected: on,
+          onSelected: (_) {
+            setState(() => filter = key);
+            _load();
+          }),
+    );
+  }
+
+  Widget _row(NoteItem n) {
+    final p = _pri[n.priority] ?? _pri['general']!;
+    return Container(
+      key: Key('note-${n.id}'),
+      margin: const EdgeInsets.only(bottom: DS.s2),
+      decoration: BoxDecoration(color: n.unread ? const Color(0xFFF5F8FF) : C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: n.unread ? const Color(0xFFC9D8F7) : C.line)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(DS.rCard),
+        onTap: () {
+          Navigator.of(context).popUntil((r) => r.isFirst);
+          noteOpen(n);
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(DS.s3, DS.s3, DS.s1, DS.s3),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(padding: const EdgeInsets.only(top: 6, right: DS.s2), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: n.unread ? C.blue : Colors.transparent))),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                m.Text(n.title, style: TextStyle(fontSize: DS.fs, fontWeight: n.unread ? FontWeight.w800 : FontWeight.w600, color: C.ink, height: 1.3)),
+                if (n.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text(n.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: DS.fsSm, color: C.muted, height: 1.4))),
+                const SizedBox(height: DS.s2),
+                Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  _tag(_t(p.$1, p.$2), p.$3, p.$4),
+                  _tag(noteModule(n.module), C.slate, C.slateSoft),
+                  if (n.site.isNotEmpty) _tag(n.site, C.slate, C.slateSoft),
+                  if (n.pending) _tag(_t('Action required', 'कृती हवी'), C.amber, C.amberSoft, key: Key('note-act-${n.id}')),
+                  if (n.action == 'done') _tag(_t('Done', 'झाले'), C.greenDark, C.greenSoft),
+                  m.Text(_when(n.at), style: const TextStyle(fontSize: 11.5, color: C.faint)),
+                ]),
+              ]),
+            ),
+            PopupMenuButton<String>(
+              key: Key('note-menu-${n.id}'),
+              tooltip: _t('More', 'अधिक'),
+              onSelected: (a) => _act(a, [n.id]),
+              itemBuilder: (_) => [
+                if (n.unread) PopupMenuItem(value: 'read', child: Text('Mark as read', mr: 'वाचले म्हणून खूण')) else if (!n.archived) PopupMenuItem(value: 'unread', child: Text('Mark as unread', mr: 'न वाचलेले करा')),
+                if (n.archived) PopupMenuItem(value: 'unarchive', child: Text('Back to the list', mr: 'यादीत परत')) else PopupMenuItem(value: 'archive', child: Text('Archive', mr: 'Archive करा')),
+                PopupMenuItem(value: 'clear', child: Text('Clear', mr: 'काढा')),
+              ],
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width, pad = DS.page(w);
+    final list = <Widget>[];
+    DateTime? last;
+    for (final n in rows) {
+      final d = n.at;
+      if (last == null || d.day != last.day || d.month != last.month || d.year != last.year) {
+        list.add(Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 0, DS.s2), child: m.Text(_day(d), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: C.muted))));
+        last = d;
+      }
+      list.add(_row(n));
+    }
+    return Scaffold(
+      backgroundColor: C.bg,
+      appBar: AppBar(
+        title: const TwoLang('Notifications', 'सूचना', size: 20, weight: FontWeight.w700),
+        actions: [
+          PopupMenuButton<String>(
+            key: const Key('notes-menu'),
+            onSelected: (a) async {
+              if (a == 'health') {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteHealthScreen()));
+                return;
+              }
+              if (a == 'clearRead' && !await ask(context, _t('Clear the read ones?', 'वाचलेल्या काढायच्या?'), _t('They leave your list. Work that still waits for you stays; nothing in the modules is changed.', 'त्या तुमच्या यादीतून जातील. अजून बाकी असलेले काम राहील; module मध्ये काहीही बदलत नाही.'))) return;
+              await _act(a);
+              if (mounted && a == 'readAll') toast(context, _t('All marked as read.', 'सगळ्या वाचल्या म्हणून खूण झाली.'));
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'readAll', key: const Key('notes-readall'), child: Text('Mark all as read', mr: 'सगळ्या वाचल्या')),
+              PopupMenuItem(value: 'clearRead', key: const Key('notes-clearread'), child: Text('Clear read', mr: 'वाचलेल्या काढा')),
+              PopupMenuItem(value: 'health', key: const Key('notes-health'), child: Text('Notification settings', mr: 'सूचनांची settings')),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(key: const Key('notes-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8), children: [
+            SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+              _chip('all', 'All', 'सर्व'), _chip('unread', 'Unread', 'न वाचलेल्या'), _chip('important', 'Important', 'महत्त्वाच्या'),
+              _chip('action', 'Action required', 'कृती हवी'), _chip('read', 'Read', 'वाचलेल्या'), _chip('archived', 'Archived', 'Archive'),
+            ])),
+            const SizedBox(height: DS.s2),
+            Row(children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('notes-q'),
+                  decoration: InputDecoration(hintText: _t('Search', 'शोधा'), prefixIcon: const Icon(Icons.search_rounded), isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(DS.rCtl))),
+                  onChanged: (v) {
+                    _typing?.cancel();
+                    _typing = Timer(const Duration(milliseconds: 350), () {
+                      q = v.trim();
+                      _load();
+                    });
+                  },
+                ),
+              ),
+              const SizedBox(width: DS.s2),
+              DropdownButton<String>(
+                key: const Key('notes-mod'),
+                value: module,
+                onChanged: (v) {
+                  setState(() => module = v ?? '');
+                  _load();
+                },
+                items: [
+                  DropdownMenuItem(value: '', child: Text('Every module', mr: 'सर्व modules')),
+                  for (final k in const ['hr', 'mechanical', 'store', 'purchase', 'engineering', 'portal']) DropdownMenuItem(value: k, child: m.Text(noteModule(k))),
+                ],
+              ),
+            ]),
+            if (saved) InfoLine(_t('No network – this is the copy kept on the phone; it is read again when the network is back.', 'Network नाही – ही phone वर ठेवलेली प्रत आहे; network आल्यावर पुन्हा वाचली जाईल.'), icon: Icons.cloud_off_rounded, key: const Key('notes-saved')),
+            if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('notes-err')),
+            if (loading) const Padding(padding: EdgeInsets.all(DS.s8), child: Center(child: CircularProgressIndicator())),
+            if (!loading && err.isEmpty && rows.isEmpty)
+              Padding(
+                  key: const Key('notes-none'),
+                  padding: const EdgeInsets.symmetric(vertical: 48),
+                  child: Text(filter == 'unread' ? 'Nothing unread.' : filter == 'action' ? 'No work waits for you.' : 'No notifications here.',
+                      mr: filter == 'unread' ? 'न वाचलेले काही नाही.' : filter == 'action' ? 'तुमच्यासाठी कोणतेही काम बाकी नाही.' : 'इथे कोणतीही सूचना नाही.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
+            ...list,
+            if (more)
+              Center(
+                  child: TextButton(key: const Key('notes-older'), onPressed: () => _load(older: true), child: Text('Show older', mr: 'जुन्या दाखवा'))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/* ---------------- the Pending Action Centre (Home) ---------------- */
+class NoteWaitCard extends StatefulWidget {
+  const NoteWaitCard({super.key});
+  @override
+  State<NoteWaitCard> createState() => _NoteWaitCardState();
+}
+
+class _NoteWaitCardState extends State<NoteWaitCard> {
+  List<NoteItem> rows = const [];
+  Map<String, int> by = const {};
+  int _seen = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    Notes.i.addListener(_maybe);
+    Notes.i.changed.addListener(_load);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    Notes.i.removeListener(_maybe);
+    Notes.i.changed.removeListener(_load);
+    super.dispose();
+  }
+
+  void _maybe() {
+    if (Notes.i.pending != _seen) _load();
+  }
+
+  Future<void> _load() async {
+    _seen = Notes.i.pending;
+    if (!Notes.i.there || Notes.i.pending == 0) {
+      if (mounted && rows.isNotEmpty) setState(() => rows = const []);
+      return;
+    }
+    try {
+      final r = await Notes.i.waiting();
+      if (mounted) setState(() {
+        rows = r.rows;
+        by = r.by;
+      });
+    } catch (_) {/* the card stays as it was */}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final urgent = rows.where((n) => n.priority == 'urgent').length;
+    return Container(
+      key: const Key('note-wait'),
+      margin: const EdgeInsets.only(bottom: DS.s3),
+      padding: const EdgeInsets.all(DS.s4),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: urgent > 0 ? const Color(0xFFF3B4AB) : C.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(urgent > 0 ? Icons.priority_high_rounded : Icons.pending_actions_rounded, color: urgent > 0 ? C.red : C.amber),
+          const SizedBox(width: DS.s2),
+          Expanded(child: Text('Waiting for you · ${rows.length}', mr: 'तुमच्यासाठी बाकी · ${rows.length}', style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: C.ink))),
+          TextButton(key: const Key('note-wait-all'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen(filter: 'action'))), child: Text('See all', mr: 'सर्व पहा')),
+        ]),
+        Wrap(spacing: 6, runSpacing: 4, children: [for (final e in by.entries) _tag('${noteModule(e.key)} · ${e.value}', C.slate, C.slateSoft)]),
+        const SizedBox(height: DS.s2),
+        for (final n in rows.take(3))
+          InkWell(
+            key: Key('note-wait-${n.id}'),
+            onTap: () => noteOpen(n),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: DS.s2),
+              child: Row(children: [
+                Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: (_pri[n.priority] ?? _pri['general']!).$3)),
+                const SizedBox(width: DS.s2),
+                Expanded(child: m.Text(n.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: C.ink))),
+                const Icon(Icons.chevron_right_rounded, size: 18, color: C.faint),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/* ---------------- the Notification Health Centre ---------------- */
+enum _St { ok, bad, unknown }
+
+class NoteHealthScreen extends StatefulWidget {
+  const NoteHealthScreen({super.key});
+  @override
+  State<NoteHealthScreen> createState() => _NoteHealthScreenState();
+}
+
+class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBindingObserver {
+  NoteHealth? h;
+  Map<String, dynamic> server = const {};
+  bool busy = true, testing = false;
+  String ver = '';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _check(); // back from Android's settings: read again
+  }
+
+  Future<void> _check() async {
+    setState(() => busy = true);
+    final r = await Notes.i.check();
+    String v = '';
+    try {
+      v = await appVersion();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      h = Notes.i.health;
+      server = r;
+      ver = v;
+      busy = false;
+    });
+  }
+
+  Widget _line(String key, String en, String mr, _St st, {String detail = '', String? fix, VoidCallback? onFix}) {
+    final (icon, color, word) = switch (st) {
+      _St.ok => (Icons.check_circle_rounded, C.green, _t('Verified', 'तपासले')),
+      _St.bad => (Icons.error_rounded, C.red, _t('Needs attention', 'लक्ष द्या')),
+      _St.unknown => (Icons.help_outline_rounded, C.faint, _t('Android does not let the app check this', 'हे app ला तपासता येत नाही (Android परवानगी देत नाही)')),
+    };
+    return Container(
+      key: Key('nh-$key'),
+      padding: const EdgeInsets.symmetric(vertical: DS.s3),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, color: color, size: 22),
+        const SizedBox(width: DS.s3),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(en, mr: mr, style: const TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: C.ink)),
+            m.Text(detail.isEmpty ? word : '$word · $detail', style: TextStyle(fontSize: DS.fsSm, color: st == _St.bad ? C.red : C.muted)),
+          ]),
+        ),
+        if (fix != null && onFix != null) TextButton(key: Key('nh-fix-$key'), onPressed: onFix, child: m.Text(fix)),
+      ]),
+    );
+  }
+
+  _St _b(bool? v, {bool good = true}) => v == null ? _St.unknown : (v == good ? _St.ok : _St.bad);
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width, pad = DS.page(w), x = h;
+    final dev = (server['device'] is Map) ? (server['device'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
+    final urgent = x?.channel('sl_urgent'), appr = x?.channel('sl_approvals');
+    final chOff = x?.channelsOff ?? const [];
+    final checks = <_St>[
+      _b(x?.notifications), if (x?.raw['channels'] != null) chOff.isEmpty ? _St.ok : _St.bad, _b(x?.batteryFree), _b(x?.bgRestricted, good: false),
+      if (server.isNotEmpty) (dev['registered'] == true && server['push'] == true) ? _St.ok : _St.bad,
+    ];
+    final bad = checks.where((c) => c == _St.bad).length;
+    final src = Notes.i.source;
+    return Scaffold(
+      backgroundColor: C.bg,
+      appBar: AppBar(title: const TwoLang('Notification settings', 'सूचनांची settings', size: 20, weight: FontWeight.w700)),
+      body: SafeArea(
+        top: false,
+        child: ListView(key: const Key('nh-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8), children: [
+          Container(
+            key: const Key('nh-summary'),
+            padding: const EdgeInsets.all(DS.s4),
+            decoration: BoxDecoration(color: bad == 0 ? C.greenSoft : C.redSoft, borderRadius: BorderRadius.circular(DS.rCard)),
+            child: Row(children: [
+              Icon(bad == 0 ? Icons.notifications_active_rounded : Icons.notifications_off_rounded, color: bad == 0 ? C.greenDark : C.red, size: 28),
+              const SizedBox(width: DS.s3),
+              Expanded(
+                  child: busy
+                      ? Text('Checking…', mr: 'तपासत आहे…')
+                      : Text(bad == 0 ? 'Notifications are set up on this phone.' : '$bad setting(s) stop notifications on this phone.',
+                          mr: bad == 0 ? 'या phone वर सूचना नीट सुरू आहेत.' : 'या phone वर $bad setting मुळे सूचना थांबतात.', style: const TextStyle(fontWeight: FontWeight.w700))),
+            ]),
+          ),
+          const SizedBox(height: DS.s3),
+          Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
+            FilledButton.icon(key: const Key('nh-setup'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteSetupScreen())).then((_) => _check()), icon: const Icon(Icons.build_rounded), label: Text('Fix notification settings', mr: 'Settings नीट करा')),
+            OutlinedButton.icon(key: const Key('nh-android'), onPressed: () => NoteKit.kit.open('notifications'), icon: const Icon(Icons.settings_rounded), label: Text('Open Android settings', mr: 'Android settings उघडा')),
+            OutlinedButton.icon(key: const Key('nh-refresh'), onPressed: _check, icon: const Icon(Icons.refresh_rounded), label: Text('Refresh', mr: 'पुन्हा तपासा')),
+            OutlinedButton.icon(
+                key: const Key('nh-test'),
+                onPressed: testing
+                    ? null
+                    : () async {
+                        setState(() => testing = true);
+                        try {
+                          final r = await Notes.i.test();
+                          if (!context.mounted) return;
+                          final d = (r['delivery'] is Map) ? (r['delivery'] as Map) : const {};
+                          toast(
+                              context,
+                              r['ok'] == true
+                                  ? _t('Sent – it should show on this phone now (Google took it for ${(d['accepted'] ?? 0)} phone(s)).', 'पाठवली – आता या phone वर दिसायला हवी.')
+                                  : r['push'] == false
+                                      ? _t('The Portal cannot send to phones yet (its Firebase key is not set). The notification is in your list.', 'Portal अजून phone वर पाठवू शकत नाही (Firebase key नाही). सूचना तुमच्या यादीत आहे.')
+                                      : _t('Not sent: ${(r['delivery'] is Map && (r['delivery'] as Map)['waiting'] != null) ? 'Google did not take it now – it is tried again.' : 'this phone is not registered – sign out and in again.'}', 'पाठवली नाही.'),
+                              bad: r['ok'] != true);
+                        } catch (e) {
+                          if (context.mounted) toast(context, errText(e), bad: true);
+                        } finally {
+                          if (mounted) setState(() => testing = false);
+                        }
+                      },
+                icon: const Icon(Icons.send_rounded),
+                label: Text('Send test notification', mr: 'Test सूचना पाठवा')),
+            OutlinedButton.icon(key: const Key('nh-help'), onPressed: () => noteTroubleshoot(context, x?.maker ?? ''), icon: const Icon(Icons.support_agent_rounded), label: Text('Troubleshoot', mr: 'अडचण सोडवा')),
+          ]),
+          const SizedBox(height: DS.s2),
+          _line('perm', 'Notifications allowed', 'सूचनांना परवानगी', _b(x?.notifications), fix: _t('Allow', 'परवानगी द्या'), onFix: () async {
+            await Alerts.init(ask: true);
+            if (Notes.i.health?.notifications != true) await NoteKit.kit.open('notifications');
+            await _check();
+          }),
+          _line('channels', 'Notification types (channels)', 'सूचनांचे प्रकार', x?.raw['channels'] == null ? _St.unknown : (chOff.isEmpty ? _St.ok : _St.bad),
+              detail: chOff.isEmpty ? '' : chOff.map((c) => kNoteChannels.firstWhere((k) => k.$1 == c).$2).join(', '), fix: _t('Open', 'उघडा'), onFix: () => NoteKit.kit.open('notifications')),
+          _line('lock', 'Shown on the lock screen (Urgent, Approvals)', 'Lock screen वर दिसणे', urgent == null ? _St.unknown : ((urgent['lock'] as num?)?.toInt() == -1 || (appr?['lock'] as num?)?.toInt() == -1 ? _St.bad : _St.ok),
+              detail: _t('the phone\'s own "hide sensitive content" is not readable', 'phone चे "sensitive content लपवा" app ला वाचता येत नाही'), fix: _t('Open', 'उघडा'), onFix: () => NoteKit.kit.open('channel:sl_urgent')),
+          _line('sound', 'Sound and vibration (Urgent)', 'आवाज आणि vibration', urgent == null ? _St.unknown : (urgent['sound'] == true && urgent['vibrate'] == true ? _St.ok : _St.bad), fix: _t('Open', 'उघडा'), onFix: () => NoteKit.kit.open('channel:sl_urgent')),
+          _line('battery', 'Battery saver leaves the app alone', 'Battery saver app ला थांबवत नाही', _b(x?.batteryFree), fix: _t('Open', 'उघडा'), onFix: () => NoteKit.kit.open('battery')),
+          _line('background', 'Background activity allowed', 'Background मध्ये चालू द्या', _b(x?.bgRestricted, good: false), fix: _t('Open', 'उघडा'), onFix: () => NoteKit.kit.open('app')),
+          _line('dnd', 'Do Not Disturb', 'Do Not Disturb', x?.dnd == null ? _St.unknown : (x!.dnd == 1 ? _St.ok : _St.bad), detail: x?.dnd == null ? '' : (x!.dnd == 1 ? _t('off', 'बंद') : _t('on – only allowed apps ring', 'चालू – फक्त परवानगी असलेले apps')), fix: _t('Open', 'उघडा'), onFix: () => NoteKit.kit.open('dnd')),
+          _line('maker', "The phone maker's auto-start", 'Phone कंपनीचे auto-start', _St.unknown, detail: x?.maker ?? '', fix: _t('Open', 'उघडा'), onFix: () => NoteKit.kit.open('autostart')),
+          _line('fcm', 'Registered for notifications', 'सूचनांसाठी नोंद', server.isEmpty ? _St.unknown : (dev['registered'] == true && server['push'] == true ? _St.ok : _St.bad),
+              detail: server.isEmpty ? _t('no answer from the Portal', 'Portal कडून उत्तर नाही') : server['push'] != true ? _t('the Portal cannot send to phones yet', 'Portal अजून phone वर पाठवू शकत नाही') : dev['gone'] == true ? _t('Google says this phone\'s address is gone – sign out and in', 'Google नुसार हा पत्ता गेला – sign out करून पुन्हा sign in करा') : ''),
+          _line('live', 'Live updates while the app is open', 'App उघडे असताना लगेच', Notes.i.liveOn ? _St.ok : _St.unknown),
+          _line('ack', 'Last notification that arrived', 'शेवटची आलेली सूचना', dev['last_ack'] == null ? _St.unknown : _St.ok, detail: dev['last_ack'] == null ? _t('none yet', 'अजून नाही') : _when(DateTime.parse('${dev['last_ack']}').toLocal())),
+          _line('sync', 'Last read of the list', 'यादी शेवटची वाचली', Notes.i.lastSync == null ? _St.unknown : _St.ok, detail: Notes.i.lastSync == null ? '' : _when(Notes.i.lastSync!)),
+          _line('version', 'App version', 'App version', _St.ok, detail: ver),
+          _line('source', 'Installed from', 'कुठून install केले', src == 'unknown' ? _St.unknown : _St.ok,
+              detail: src == 'play' ? 'Google Play' : src == 'apk' ? _t('a file (APK)', 'file (APK)') : src == 'other' ? _t('another store', 'दुसरे store') : ''),
+        ]),
+      ),
+    );
+  }
+}
+
+/// "Troubleshoot": what the person can do on his own phone – the maker's own words (never checked by the app).
+Future<void> noteTroubleshoot(BuildContext context, String maker) async {
+  final (en, mr) = makerHelp(maker);
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(DS.s5),
+        child: Column(key: const Key('nh-help-sheet'), crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text('When notifications do not come', mr: 'सूचना येत नसतील तर', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: DS.s3),
+          Text('1. Notifications allowed for Sketchline Lion, on the lock screen too.\n2. Battery: Unrestricted for Sketchline Lion.\n3. Do not "Force stop" the app – Android then holds every notification until the app is opened again.\n4. Mobile data or Wi-Fi on; Data saver off for the app.\n5. Open the app once after the phone restarted.\n6. Send a test notification from here.',
+              mr: '1. Sketchline Lion साठी सूचना चालू, lock screen वर पण.\n2. Battery: Sketchline Lion साठी Unrestricted.\n3. App "Force stop" करू नका – मग app उघडेपर्यंत Android सूचना थांबवतो.\n4. Mobile data / Wi-Fi चालू; app साठी Data saver बंद.\n5. Phone restart झाल्यावर app एकदा उघडा.\n6. इथून test सूचना पाठवा.',
+              style: const TextStyle(height: 1.5)),
+          const SizedBox(height: DS.s3),
+          Text('Your phone ($maker)', mr: 'तुमचा phone ($maker)', style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: DS.s1),
+          m.Text(Lang.i.pair(en, mr), style: const TextStyle(height: 1.5)),
+          const SizedBox(height: DS.s4),
+          Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
+            OutlinedButton(onPressed: () => NoteKit.kit.open('autostart'), child: Text('Open the maker\'s page', mr: 'कंपनीचे page उघडा')),
+            OutlinedButton(onPressed: () => NoteKit.kit.open('battery'), child: Text('Open battery settings', mr: 'Battery settings उघडा')),
+          ]),
+        ]),
+      ),
+    ),
+  );
+}
+
+/* ---------------- the first-time set-up ---------------- */
+const kNoteSetupDone = 'note_setup_v1', kPlayAutoSaid = 'play_auto_said';
+
+class NoteSetupScreen extends StatefulWidget {
+  const NoteSetupScreen({super.key});
+  @override
+  State<NoteSetupScreen> createState() => _NoteSetupScreenState();
+}
+
+class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingObserver {
+  NoteHealth? h;
+  bool autoSaid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _check(); // back from Android's settings: read again
+  }
+
+  Future<void> _check() async {
+    final x = await NoteKit.kit.health();
+    final said = Notes.i.api == null ? null : await Notes.i.api!.keep.read(kPlayAutoSaid);
+    if (mounted) setState(() {
+      h = x;
+      autoSaid = said == '1';
+    });
+  }
+
+  Widget _step(String key, int no, String en, String mr, String sayEn, String sayMr, bool? done, String doEn, String doMr, Future<void> Function() go, {bool said = false}) {
+    return Container(
+      key: Key('ns-$key'),
+      margin: const EdgeInsets.only(bottom: DS.s3),
+      padding: const EdgeInsets.all(DS.s4),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: done == true ? C.greenChip : C.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          CircleAvatar(radius: 13, backgroundColor: done == true ? C.green : C.slateSoft, child: done == true ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : m.Text('$no', style: const TextStyle(fontWeight: FontWeight.w800, color: C.slate))),
+          const SizedBox(width: DS.s3),
+          Expanded(child: Text(en, mr: mr, style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800))),
+        ]),
+        const SizedBox(height: DS.s2),
+        Text(sayEn, mr: sayMr, style: const TextStyle(color: C.muted, height: 1.45)),
+        const SizedBox(height: DS.s2),
+        // (the words take what is left – a narrow phone wraps them; the button keeps its own width)
+        Row(children: [
+          Expanded(
+            child: done == true
+                ? Text(said ? 'You said it is on' : 'Verified on this phone', mr: said ? 'तुम्ही चालू आहे म्हणालात' : 'या phone वर तपासले', style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w700))
+                : done == null
+                    ? Text('Android does not let the app check this', mr: 'हे app ला तपासता येत नाही', style: const TextStyle(color: C.faint, fontSize: DS.fsSm))
+                    : const SizedBox.shrink(),
+          ),
+          if (done != true) ...[
+            const SizedBox(width: DS.s2),
+            FilledButton(key: Key('ns-go-$key'), style: FilledButton.styleFrom(minimumSize: Size(0, DS.ctl())), onPressed: () async => go().then((_) => _check()), child: Text(doEn, mr: doMr)),
+          ],
+        ]),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width, pad = DS.page(w), x = h;
+    final urgent = x?.channel('sl_urgent');
+    return Scaffold(
+      backgroundColor: C.bg,
+      appBar: AppBar(title: const TwoLang('Set up notifications', 'सूचना set up करा', size: 20, weight: FontWeight.w700)),
+      body: SafeArea(
+        top: false,
+        child: ListView(key: const Key('ns-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8), children: [
+          Text('So that approvals, tasks and reminders reach you at once – also when the app is closed or the phone is locked.',
+              mr: 'मंजुरी, कामे आणि आठवणी लगेच मिळाव्यात – app बंद असताना किंवा phone lock असताना सुद्धा.', style: const TextStyle(color: C.muted, height: 1.45)),
+          const SizedBox(height: DS.s4),
+          _step('perm', 1, 'Allow notifications', 'सूचनांना परवानगी द्या', 'Without it Android shows nothing of the app.', 'त्याशिवाय Android app ची कोणतीही सूचना दाखवत नाही.', x?.notifications,
+              'Allow', 'परवानगी द्या', () async {
+            await Alerts.init(ask: true);
+            final y = await NoteKit.kit.health();
+            if (y.notifications == false) await NoteKit.kit.open('notifications');
+          }),
+          _step('battery', 2, 'Battery – Unrestricted', 'Battery – Unrestricted', 'Some phones stop an app in the background to save battery; its notifications then come late.',
+              'काही phone battery वाचवण्यासाठी background मधले app थांबवतात; मग सूचना उशिरा येतात.', x?.batteryFree, 'Open battery settings', 'Battery settings उघडा', () => NoteKit.kit.open('battery')),
+          _step('maker', 3, "The phone maker's own setting", 'Phone कंपनीची स्वतःची setting', makerHelp(x?.maker ?? '').$1, makerHelp(x?.maker ?? '').$2, null, 'Open', 'उघडा', () => NoteKit.kit.open('autostart')),
+          _step('lock', 4, 'Lock screen and sound', 'Lock screen आणि आवाज', 'Urgent actions and approvals with sound, vibration and on the lock screen. Pay and bank never show their words there.',
+              'तातडीची कामे आणि मंजुरी – आवाज, vibration आणि lock screen वर. पगार आणि bank चे शब्द तिथे कधीच दिसत नाहीत.', urgent == null ? null : (urgent['sound'] == true && (urgent['importance'] as num? ?? 0) >= 4), 'Open', 'उघडा',
+              () => NoteKit.kit.open('channel:sl_urgent')),
+          if (onPlay())
+            _step('auto', 5, 'Automatic updates from Google Play', 'Google Play कडून आपोआप updates', 'Open the Play Store page, press ⋮ at the top right and tick "Enable auto update". No app can switch it on for you.',
+                'Play Store चे page उघडा, वर उजवीकडे ⋮ दाबा आणि "Enable auto update" वर टिक करा. कोणतेही app हे तुमच्यासाठी चालू करू शकत नाही.', autoSaid ? true : null, 'Open Play Store', 'Play Store उघडा', () async {
+              await PlayKit.kit.openStore();
+              if (!mounted) return;
+              final yes = await ask(context, _t('Did you tick "Enable auto update"?', '"Enable auto update" टिक केले का?'), _t('The app cannot read it – it keeps what you say.', 'App ला हे वाचता येत नाही – तुम्ही सांगितलेले ठेवले जाते.'), yes: _t('Yes, it is on', 'हो, चालू आहे'), no: _t('Not yet', 'अजून नाही'));
+              if (yes) await Notes.i.api?.keep.write(kPlayAutoSaid, '1');
+            }, said: true),
+          const SizedBox(height: DS.s2),
+          Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                  key: const Key('ns-done'),
+                  onPressed: () async {
+                    await Notes.i.api?.keep.write(kNoteSetupDone, '1');
+                    unawaited(Notes.i.check());
+                    if (context.mounted) Navigator.of(context).maybePop();
+                  },
+                  child: Text('Done', mr: 'झाले'))),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The Play Store's page (the move to Google Play – from a phone that did not come from Google Play).
+Future<bool> openPlayPage([String url = kPlayPage]) async {
+  try {
+    if (await launchUrl(Uri.parse('market://details?id=si.sketchline.lion'), mode: LaunchMode.externalApplication)) return true;
+  } catch (_) {}
+  try {
+    return await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
+  }
+}

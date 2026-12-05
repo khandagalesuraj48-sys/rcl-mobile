@@ -108,19 +108,33 @@ bool pushAnySite(Map<String, dynamic> d) => '${d['x'] ?? ''}' == '1' && const {'
 
 /// What a pressed notification asks (its payload, and Answer / Decline of a ring).
 class PushTap {
-  const PushTap(this.t, this.site, {this.id = '', this.call = '', this.from = '', this.answer = false, this.decline = false});
+  const PushTap(this.t, this.site, {this.id = '', this.call = '', this.from = '', this.answer = false, this.decline = false, this.m = '', this.p = '', this.nid = '', this.ev = ''});
   final String t, site, id, call, from;
   final bool answer, decline;
+  /// (3.196.0, the one engine – t 'n') the module, the page, the notification's own id and its event: where it opens exactly
+  final String m, p, nid, ev;
   static PushTap? of(String? payload, [String? action]) {
     if (payload == null || payload.isEmpty) return null;
     try {
       final j = jsonDecode(payload);
       if (j is! Map) return null;
-      return PushTap('${j['t'] ?? ''}', '${j['site'] ?? ''}', id: '${j['id'] ?? ''}', call: '${j['call'] ?? ''}', from: '${j['from'] ?? ''}', answer: action == 'answer', decline: action == 'decline');
+      return PushTap('${j['t'] ?? ''}', '${j['site'] ?? ''}', id: '${j['id'] ?? ''}', call: '${j['call'] ?? ''}', from: '${j['from'] ?? ''}', answer: action == 'answer', decline: action == 'decline',
+          m: '${j['m'] ?? ''}', p: '${j['p'] ?? ''}', nid: '${j['nid'] ?? ''}', ev: '${j['ev'] ?? ''}');
     } catch (_) {
       return null;
     }
   }
+
+  /// (3.196.0) a notification of the one engine pressed in Android's shade (Firebase showed it; its data says where it opens)
+  static PushTap? ofData(Map<String, dynamic> d) {
+    final t = '${d['t'] ?? ''}';
+    if (t != 'n') return null;
+    return PushTap('n', '${d['site'] ?? ''}', id: '${d['id'] ?? ''}', m: '${d['m'] ?? ''}', p: '${d['p'] ?? ''}', nid: '${d['nid'] ?? ''}', ev: '${d['ev'] ?? ''}');
+  }
+
+  /// its payload (the app's own notification of it – the same as Android's)
+  static String payloadOf(Map<String, dynamic> d) =>
+      jsonEncode({'t': 'n', 'site': '${d['site'] ?? ''}', 'id': '${d['id'] ?? ''}', 'm': '${d['m'] ?? ''}', 'p': '${d['p'] ?? ''}', 'nid': '${d['nid'] ?? ''}', 'ev': '${d['ev'] ?? ''}'});
 }
 
 /// THIS PHONE AT MECHANICAL: given when he is at a site (once a day, or when the address / the person changes); taken off at
@@ -136,9 +150,13 @@ class PushPhone {
     try {
       final t = await token();
       if (t == null || t.isEmpty || who.isEmpty) return;
-      final mark = '$who|$t|${_day()}';
+      /* (3.196.0 – Mechanical update-321) approvals / the log book come from the Portal's one engine ONLY while the Portal really sends to
+       * phones (core/notes.dart writes note_central from its answer): then Mechanical skips its own (never twice); not – Mechanical's own
+       * as before (never none). A change of it gives the phone again (Notes.onCentral). */
+      final central = await api.keep.read('note_central') == '1';
+      final mark = '$who|$t|${_day()}|${central ? 1 : 0}';
       if (await api.keep.read(kPushSent) == mark) return;
-      final r = await api.call('fcmSave', [{'token': t}]);
+      final r = await api.call('fcmSave', [{'token': t, 'central': central}]);
       if (r is Map && r['ok'] == true) await api.keep.write(kPushSent, mark);
     } catch (e) {
       debugPrint('notifications: $e'); // (a server before update-161, no network: the next time)

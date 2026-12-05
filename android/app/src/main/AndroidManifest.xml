@@ -33,6 +33,8 @@
         android:icon="@mipmap/ic_launcher">
         <!-- (20-11-2026) Google Maps for the app (Live Tracking); the key is injected at build from the GitHub secret MAPS_API_KEY (empty = the OpenStreetMap map, no Google) -->
         <meta-data android:name="com.google.android.geo.API_KEY" android:value="${MAPS_API_KEY}"/>
+        <!-- (3.196.0) a notification of the one engine whose channel is not made yet (an app before its first opening) goes to "General updates" -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="sl_general"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"
