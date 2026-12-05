@@ -777,6 +777,8 @@ class _ReleasePhoneScreenState extends State<ReleasePhoneScreen> {
   List<Map> rows = const [];
   bool loading = true;
   String err = '', q = '';
+  /// (05-12-2026) phone binding ON / OFF for everybody – said here; only the Super Admin switches it (bind['may'])
+  Map bind = const {};
 
   @override
   void initState() {
@@ -790,6 +792,7 @@ class _ReleasePhoneScreenState extends State<ReleasePhoneScreen> {
       if (!mounted) return;
       setState(() {
         rows = (r['devices'] as List? ?? const []).whereType<Map>().where((d) => d['active'] == true).toList();
+        bind = (r['bind'] as Map?) ?? const {};
         loading = false;
         err = '';
       });
@@ -816,9 +819,25 @@ class _ReleasePhoneScreenState extends State<ReleasePhoneScreen> {
     }
   }
 
+  /// (05-12-2026, his words: "mobile binding … on off kru shakel … off asel tr device binding off asel saglech all user che") the Super Admin's switch
+  Future<void> _bindSet(bool on) async {
+    final why = await _askReason(context, on ? 'Switch phone binding ON for everybody?' : 'Switch phone binding OFF for everybody?', on ? 'सगळ्यांसाठी phone binding ON करायचे?' : 'सगळ्यांसाठी phone binding OFF करायचे?',
+        yesEn: on ? 'Switch ON' : 'Switch OFF', yesMr: on ? 'ON करा' : 'OFF करा');
+    if (why == null || !mounted) return;
+    try {
+      await widget.ask({'action': 'phoneBindSet', 'on': on, 'reason': why});
+      if (!mounted) return;
+      toast(context, on ? _t('Phone binding is ON for everybody.', 'सगळ्यांसाठी phone binding ON.') : _t('Phone binding is OFF for everybody.', 'सगळ्यांसाठी phone binding OFF.'));
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => err = errText(e));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final show = rows.where((d) => q.isEmpty || '${d['name']} ${d['code']}'.toLowerCase().contains(q.toLowerCase())).toList();
+    final bindOn = bind['on'] != false;
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'Release phone', mr: 'Phone release', height: 64),
       body: loading
@@ -828,6 +847,25 @@ class _ReleasePhoneScreenState extends State<ReleasePhoneScreen> {
               child: ListView(key: const Key('phones-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 TextField(key: const Key('phones-q'), onChanged: (v) => setState(() => q = v.trim()), decoration: InputDecoration(hintText: _t('Search employee', 'Employee शोधा'), prefixIcon: const Icon(Icons.search_rounded), border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)), isDense: true)),
                 const SizedBox(height: 10),
+                // (05-12-2026) phone binding ON / OFF – said for everybody; the Super Admin's switch
+                if (bind.isNotEmpty)
+                  InfoLine(
+                      bindOn
+                          ? _t('Phone binding is ON – each person marks attendance from his own tied phone.', 'Phone binding ON – प्रत्येक जण स्वतःच्या जोडलेल्या phone वरूनच हजेरी लावतो.')
+                          : _t('Phone binding is OFF for everybody – attendance from any phone; nothing is tied or released while it is off.', 'सगळ्यांसाठी phone binding OFF – कोणत्याही phone वरून हजेरी; बंद असताना काहीही जोडले / release होत नाही.'),
+                      bad: !bindOn,
+                      help: false,
+                      key: const Key('phones-bind')),
+                if (bind['may'] == true)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton(
+                        key: const Key('phones-bind-switch'),
+                        onPressed: () => _bindSet(!bindOn),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                        child: Text(bindOn ? 'Switch OFF for everybody' : 'Switch ON for everybody', mr: bindOn ? 'सगळ्यांसाठी OFF करा' : 'सगळ्यांसाठी ON करा')),
+                  ),
+                if (bind.isNotEmpty) const SizedBox(height: 10),
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('phones-err')),
                 if (show.isEmpty && err.isEmpty) InfoLine(_t('No phone is tied to attendance here.', 'इथे हजेरीला जोडलेला phone नाही.'), help: false, key: const Key('phones-none')),
                 if (show.isNotEmpty)

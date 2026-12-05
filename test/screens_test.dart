@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/screens/falcon_inside.dart';
 import 'package:rcl_mobile/core/dictate.dart';
+import 'package:rcl_mobile/ui/rejoin.dart';
 import 'package:rcl_mobile/core/lost_photo.dart';
 import 'package:rcl_mobile/core/app_consent.dart';
 import 'package:rcl_mobile/core/api.dart';
@@ -9935,6 +9936,67 @@ void main() {
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_my_team.png'));
   }, tags: ['golden']);
+
+  testWidgets('(3.194.0, "mobile binding … on off kru shakel") Release phone: phone binding said; the Super Admin switches it OFF with the reason', (t) async {
+    phone(t);
+    AttendKit.kit = FakeAttendKit();
+    addTearDown(() => AttendKit.kit = AttendKit());
+    final srv = FakeServer()
+      ..hrSite = true
+      ..hrKey = 'hr'
+      ..hrOnlyUser = true
+      ..hrOnlyOffice = true
+      ..hrBind = {'on': true, 'may': true};
+    final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: srv.client), langRead: (p) async => '{}')..clock = () => DateTime(2026, 10, 14, 10, 30);
+    await t.runAsync(() => s.signIn('sujit@rcl.test', 'Nashik#Road848!'));
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    Future<void> tapKey(String key) async {
+      if (find.byKey(Key(key)).evaluate().isEmpty) await t.scrollUntilVisible(find.byKey(Key(key)), 250, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.byKey(Key(key)));
+      await settle(t, 300);
+      await clearOfBar(t, find.byKey(Key(key)));
+      await t.tap(find.byKey(Key(key)));
+      await net(t);
+    }
+    await tapKey('me-phones');
+    expect(find.byKey(const Key('phones-bind')), findsOneWidget);
+    expect(find.textContaining('Phone binding is ON'), findsOneWidget);
+    expect(find.byKey(const Key('phones-bind-switch')), findsOneWidget, reason: 'the Super Admin may switch it');
+    await tapKey('phones-bind-switch');
+    await t.enterText(find.byKey(const Key('reason-box')), 'Everybody on any phone this week');
+    await t.tap(find.byKey(const Key('reason-yes')));
+    await net(t);
+    final sw = srv.hrSent.where((x) => x['action'] == 'phoneBindSet').toList();
+    expect([sw.length, sw.first['on'], sw.first['reason']], [1, false, 'Everybody on any phone this week']);
+    expect(find.textContaining('Phone binding is OFF for everybody'), findsOneWidget, reason: 'read again: OFF');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_phone_binding_off.png'));
+  }, tags: ['golden']);
+
+  testWidgets('(3.194.0) "Rejoin him?" – the HR refusal of a relieved employee asks; yes gives his id, no gives nothing', (t) async {
+    phone(t);
+    String? got = 'not asked';
+    await t.pumpWidget(MaterialApp(home: Builder(builder: (c) => Center(child: ElevatedButton(key: const Key('go'), onPressed: () async {
+          got = await askRejoin(c, ApiError('Saroj Parida (RCL044) was relieved on 05-12-2026 – rejoin him?', status: 409, code: 'rejoin', data: {'rejoin': {'id': 'p44', 'code': 'RCL044', 'name': 'Saroj Parida'}}));
+        }, child: const Text('go'))))));
+    await t.tap(find.byKey(const Key('go')));
+    await t.pumpAndSettle();
+    expect(find.text('Rejoin him?'), findsOneWidget);
+    expect(find.textContaining('Saroj Parida (RCL044) was relieved'), findsOneWidget);
+    await t.tap(find.text('Yes, rejoin'));
+    await t.pumpAndSettle();
+    expect(got, 'p44');
+    await t.tap(find.byKey(const Key('go')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('No'));
+    await t.pumpAndSettle();
+    expect(got, '');
+    got = 'x';
+    final other = await askRejoin(t.element(find.byKey(const Key('go'))), ApiError('This mobile number already belongs to employee RCL001.', status: 409, code: 'mobile'));
+    expect(other, isNull, reason: 'another refusal is not a rejoin');
+  });
 
   testWidgets('(3.160.0, rcl-hr step 21) HR – Our team for everybody; Approvals: Waiting, a punch from outside opened, a reject asks for the reason; the office: Release phone with the reason, Transfers', (t) async {
     phone(t);

@@ -18,6 +18,7 @@ import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) whe
 import '../ui/design.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/rejoin.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
@@ -428,7 +429,8 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
     }
   }
 
-  Future<void> _send() async {
+  /// [rejoin]: "Rejoin him?" answered yes – a relieved employee's id (05-12-2026)
+  Future<void> _send([String rejoin = '']) async {
     setState(() {
       busy = true;
       err = '';
@@ -438,7 +440,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
       return;
     }
     try {
-      final r = await widget.ask({'action': 'neSend', 'id': id});
+      final r = await widget.ask({'action': 'neSend', 'id': id, if (rejoin.isNotEmpty) 'rejoin': rejoin});
       if (!mounted) return;
       final waits = '${(r['draft'] as Map?)?['waits'] ?? ''}';
       // (21-11-2026, asked: "send to verification kel ki kona kade jatey te samajw") to whom it went, step by step
@@ -460,6 +462,9 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (e) {
+      // (05-12-2026) a relieved employee's mobile / e-mail: "Rejoin him?" – yes: sent again as his rejoining
+      final rj = mounted ? await askRejoin(context, e) : null;
+      if (rj != null && rj.isNotEmpty && mounted) return _send(rj);
       if (mounted) {
         setState(() {
           busy = false;
