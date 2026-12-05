@@ -10452,6 +10452,96 @@ void main() {
     expect(s.stage, Stage.pickSite);
   });
 
+  /* (3.192.0) "LOGIN WITH MOBILE NUMBER" – the Portal's code by SMS (MSG91, 05-12-2026 – his words: "email login ata jas chalu aahe te
+   * main aasel login with mobile number ha option de mobile takla ki otp yeil systeam madhe jr mobile number nasel tr otp nahi janar"):
+   * the password card stays first; the option under "Sign in" opens the number card and the six boxes of the WhatsApp code – by SMS,
+   * no WhatsApp sign; a number the Portal does not know gets no code and is told so. */
+  testWidgets('(3.192.0) Login with mobile number: the password card first; the number, "Send OTP"; an unknown number gets no code; the six boxes sign in', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..smsOn = true
+      ..otpOn = true
+      ..waOn = true;
+    final s = make(srv);
+    await t.runAsync(s.start);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    expect(find.byType(TextField), findsNWidgets(2), reason: 'the e-mail and the password stay first');
+    expect(find.byKey(const Key('login-sms')), findsOneWidget, reason: 'the option under "Sign in"');
+    expect(find.byKey(const Key('login-otp')), findsOneWidget, reason: '"Email OTP" beside it');
+    expect(find.byKey(const Key('login-wa')), findsNothing, reason: 'with SMS on the WhatsApp code is not offered');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/1j_password_with_mobile.png'));
+    await tapK(t, 'login-sms');
+    await settle(t, 600);
+    expect(find.byKey(const Key('login-wa-mobile')), findsOneWidget);
+    expect(find.text('Login with mobile number'), findsOneWidget);
+    expect(find.text('Send OTP'), findsOneWidget);
+    expect(find.text('Code on WhatsApp'), findsNothing, reason: 'no WhatsApp sign on the SMS card');
+    expect(find.byKey(const Key('login-wa-pw')), findsOneWidget, reason: '"Use email and password" one tap away');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/1k_mobile_number.png'));
+    // a number the Portal does not know: no code, said plainly – still on the number
+    await t.enterText(find.byKey(const Key('login-wa-mobile')), '9123456789');
+    await tapK(t, 'login-go');
+    await net(t);
+    expect(srv.smsTo, isEmpty);
+    expect(find.textContaining('Unable to send a code to this number.'), findsOneWidget);
+    expect(find.byKey(const Key('login-wa-code')), findsNothing);
+    // his own number: the code by SMS, the six boxes
+    await t.enterText(find.byKey(const Key('login-wa-mobile')), '+91 98765 43210');
+    await tapK(t, 'login-go');
+    await net(t);
+    expect(srv.smsTo, ['9876543210']);
+    expect(srv.waTo, isEmpty, reason: 'nothing by WhatsApp');
+    expect(find.byKey(const Key('login-wa-code')), findsOneWidget);
+    expect(find.text('We sent the code by SMS to your mobile. It comes from SKTCHL.'), findsOneWidget);
+    expect(find.text('No code?'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('login-wa-code')), '482');
+    await settle(t, 600);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/1l_mobile_code.png'));
+    // "Use email and password" and back to the number
+    await tapK(t, 'login-wa-pw');
+    await settle(t, 600);
+    expect(find.byType(TextField), findsNWidgets(2));
+    await tapK(t, 'login-sms');
+    await settle(t, 600);
+    expect(find.byKey(const Key('login-wa-mobile')), findsOneWidget);
+  }, tags: ['golden']);
+
+  testWidgets('(3.192.0) Login with mobile number: a wrong code is red with the tries left; the right one signs in by itself', (t) async {
+    phone(t);
+    final srv = FakeServer()..smsOn = true;
+    final s = make(srv);
+    await t.runAsync(s.start);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    expect(find.byKey(const Key('login-otp')), findsNothing, reason: 'the e-mail code switched off');
+    expect(find.text('Login with mobile number'), findsOneWidget, reason: 'alone: the whole option');
+    await tapK(t, 'login-sms');
+    await settle(t, 600);
+    await t.enterText(find.byKey(const Key('login-wa-mobile')), '9876543210');
+    await tapK(t, 'login-go');
+    await net(t);
+    await t.enterText(find.byKey(const Key('login-wa-code')), '111111');
+    await net(t, 2400);
+    expect(srv.calls.where((c) => c == 'portal:smsLogin').length, 1, reason: 'checked once, by itself');
+    expect(find.text('The code is wrong or has expired. 5 tries left – after that you wait 15 minutes.'), findsOneWidget);
+    expect(s.stage, Stage.signedOut);
+    await t.enterText(find.byKey(const Key('login-wa-code')), '482913');
+    await settle(t, 300);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await settle(t, 1300);
+    expect(find.byKey(const Key('code-ok')), findsOneWidget);
+    await net(t, 1800);
+    expect(s.stage, Stage.pickSite);
+    expect(s.email, 'sujit@rcl.test');
+    expect(srv.calls, containsAllInOrder(['portal:options', 'portal:smsSend', 'portal:smsLogin', 'portal:smsLogin', 'portal:me']));
+    expect(srv.calls, isNot(contains('portal:waSend')));
+    expect(srv.calls, isNot(contains('portal:login')));
+  });
+
   /* (3.167.0) THE WHATSAPP ASSISTANT – the Portal's step 15: "Connect WhatsApp" (a code sent from his own WhatsApp verifies it for 10
    * days) on Me and in "My HR"; the console's "WhatsApp" (who is verified now, "End"). */
   testWidgets('(3.167.0) Connect WhatsApp: only when the Portal has it on; the code, "Open WhatsApp" with it typed; verified by itself', (t) async {

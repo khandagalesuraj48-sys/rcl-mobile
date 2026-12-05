@@ -22,6 +22,9 @@ class FakeServer {
   final waRows = <Map<String, dynamic>>[];
   String waNumber = '9876543210';
   final waTo = <String>[];
+  // (3.192.0) the Portal's "Login with mobile number" (a code by SMS): switched on or not, where codes went (the same one number)
+  bool smsOn = false;
+  final smsTo = <String>[];
   String otpMail = 'sujit.own@rcl.test', otpCode = '482913', verifyTo = '';
   final codesTo = <String>[];
   /* (25-11-2026, the Portal's rule) for one person (what was typed): 6 codes, then 15 minutes blocked; 6 wrong codes, then 15
@@ -1777,7 +1780,7 @@ class FakeServer {
         return _j({'ok': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});      // (a fresh sign-in)
       }
       // (3.104.0) the Portal's steps 10 / 11: a code by e-mail, "verify my e-mail", the reminder
-      if (b['action'] == 'options') return _j({'otp': otpOn, 'wa': waOn});
+      if (b['action'] == 'options') return _j({'otp': otpOn, 'wa': waOn && !smsOn, 'sms': smsOn});
       if (b['action'] == 'waState') {
         if (!portalSignedIn) return _j({'error': 'SESSION_EXPIRED', 'code': 'session'}, 401);
         if (!waBot) return _j({'on': false});
@@ -1803,6 +1806,28 @@ class FakeServer {
         if (no != null) return no;
         if (mob == waNumber) waTo.add(mob);      // (a code only to a number on an active user – the answer is the same)
         return _j({'ok': true, 'wait': 60, 'minutes': 10, 'left': left('m:$mob')});
+      }
+      // (3.192.0) a code by SMS: ONLY to a number the Portal knows – another number is told plainly that no code went
+      if (b['action'] == 'smsSend') {
+        if (!smsOn) return _j({'error': 'Sign-in with a code by SMS is not switched on.', 'code': 'off'}, 403);
+        final mob = '${b['mobile'] ?? ''}';
+        if (!RegExp(r'^[6-9]\d{9}$').hasMatch(mob)) return _j({'error': 'Enter your 10-digit mobile number.', 'code': 'mobile'}, 400);
+        final no = ask('m:$mob');
+        if (no != null) return no;
+        if (mob != waNumber) {
+          return _j({'error': 'Unable to send a code to this number. Check your mobile number, use your email, or try again later.', 'code': 'sendfailed', 'left': left('m:$mob')}, 400);
+        }
+        smsTo.add(mob);
+        return _j({'ok': true, 'sent': true, 'wait': 60, 'minutes': 10, 'left': left('m:$mob')});
+      }
+      if (b['action'] == 'smsLogin') {
+        if (!smsOn) return _j({'error': 'Sign-in with a code by SMS is not switched on.', 'code': 'off'}, 403);
+        if (blocked.contains('m:${b['mobile']}')) return _j({'error': 'Too many tries – wait 15 minutes, then ask for a new code.', 'code': 'locked', 'wait': 900}, 429);
+        if (b['mobile'] != waNumber || b['code'] != otpCode) return wrong('m:${b['mobile']}');
+        codeWrong.remove('m:${b['mobile']}');
+        portalSignedIn = true;
+        byCode = true;
+        return _j({'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': false}, 'mustChange': mustChange, 'byCode': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       if (b['action'] == 'waLogin') {
         if (!waOn) return _j({'error': 'Sign-in with a WhatsApp code is not switched on.', 'code': 'off'}, 403);

@@ -867,14 +867,30 @@ class Session extends ChangeNotifier {
   Future<bool> otpOffered() async => (await signInWays()).otp;
 
   /// (3.166.0) The ways in the Portal has switched on beside the password: the code by e-mail ([otp]) and the code by WhatsApp
-  /// ([wa]). No answer = neither (the password sign-in as before).
-  Future<({bool otp, bool wa})> signInWays() async {
+  /// ([wa]); (3.192.0) the code by SMS – "Login with mobile number" ([sms]). No answer = none (the password sign-in as before).
+  Future<({bool otp, bool wa, bool sms})> signInWays() async {
     try {
       final r = await api.auth({'action': 'options'});
-      return (otp: r['otp'] == true, wa: r['wa'] == true);
+      return (otp: r['otp'] == true, wa: r['wa'] == true, sms: r['sms'] == true);
     } catch (_) {
-      return (otp: false, wa: false);
+      return (otp: false, wa: false, sms: false);
     }
+  }
+
+  /* (3.192.0, the Portal's "Login with mobile number" of 05-12-2026 – his words: "msg91 kadhun apan otp systeam ghetoy … email login ata
+   * jas chalu aahe te main aasel login with mobile number ha option de mobile takla ki otp yeil systeam madhe jr mobile number nasel tr
+   * otp nahi janar") A CODE BY SMS (MSG91): the Portal sends it ONLY to a mobile number on an active user (never the Super Admin) – the
+   * same code rules as the e-mail code; a number it does not know gets nothing and the answer says so (ApiError "sendfailed"). */
+
+  /// "Send OTP" / "Send again" → the seconds until another may be asked.
+  Future<int> smsSend(String mobile) async => _sent(await api.auth({'action': 'smsSend', 'mobile': mobile.trim()}));
+
+  /// The six digits typed (checked by themselves): right → true when he must set his own password first; wrong → [ApiError].
+  Future<bool> smsCheck(String mobile, String code) async {
+    error = '';
+    final r = await api.auth({'action': 'smsLogin', 'mobile': mobile.trim(), 'code': code.trim()});
+    byCode = r['byCode'] == true;
+    return r['mustChange'] == true;
   }
 
   /* (3.166.0, the Portal's "Login with WhatsApp OTP" of 22-11-2026 – his words: "web and app doni sathi … otp takla auto verify sign

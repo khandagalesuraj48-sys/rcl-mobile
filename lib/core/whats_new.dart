@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(11, '05-12-2026', [
+    'Login with mobile number: on the sign-in, under "Sign in", a 6-digit code comes by SMS to the mobile number registered for you. Email and password stay as they are.',
+  ], [
+    'मोबाइल नंबरने login: sign-in वर "Sign in" खाली – तुमच्यासाठी नोंदलेल्या मोबाइल नंबरवर SMS ने 6 अंकी code येईल. Email आणि password पूर्वीसारखेच राहतील.',
+  ]),
   News(10, '05-12-2026', [
     'LION checks your Aadhaar, PAN and bank papers. If one is missing or not right you get ONE warning; after that IN / OUT stops until they are right. Tap "Upload documents" – LION reads a paper as soon as you attach it.',
   ], [

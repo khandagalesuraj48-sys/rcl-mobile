@@ -26,7 +26,12 @@
  * everybody but the Super Admin) signed in with a code, "Set your own password" asks only the new password twice; "Forgot password?"
  * (when the e-mail code is switched on) turns the card: the e-mail, "Send code", then the code and the new password twice – the
  * Portal sets it and the app opens; after every code sent, how many more may be asked for; a wrong code, how many tries are left;
- * blocked, the minutes to wait (core/code_words.dart – the Portal counts). The e-mail code switched off: the help of before. */
+ * blocked, the minutes to wait (core/code_words.dart – the Portal counts). The e-mail code switched off: the help of before.
+ * (3.192.0, the Portal's "Login with mobile number" of 05-12-2026 – his words: "email login ata jas chalu aahe te main aasel login with
+ * mobile number ha option de mobile takla ki otp yeil systeam madhe jr mobile number nasel tr otp nahi janar") THE CODE BY SMS (MSG91):
+ * when the Portal has it on, the password card keeps opening first and offers "Login with mobile number" under "Sign in" (beside "Email
+ * OTP"); it opens the same number card and six boxes as the WhatsApp code ([_bySms]) – "Send OTP", the SMS from SKTCHL, no WhatsApp
+ * sign. A number the Portal does not know gets no code – the card says so (the Portal's words). */
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -83,6 +88,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   final _mob = TextEditingController(), _waCode = TextEditingController();
   final _waFocus = FocusNode();
   bool _waOn = false, _wa = false, _waSent = false, _clearing = false;
+  // (3.192.0) the Portal's code by SMS: on ([_smsOn]); the number card is the SMS one ([_bySms]) – else WhatsApp's
+  bool _smsOn = false, _bySms = false;
   CodeState _cs = CodeState.idle;
   String _waTo = '', _waSay = '', _pasted = '';
   Timer? _auto;
@@ -111,6 +118,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       setState(() {
         _otpOn = w.otp;
         _waOn = w.wa;
+        _smsOn = w.sms;
         if (w.wa && !_otp && !_busy && _pw.text.isEmpty) _wa = true;
       });
     });
@@ -152,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       _localErr = '';
     });
     try {
-      final w = await SessionScope.read(context).waSend(mob);
+      final w = _bySms ? await SessionScope.read(context).smsSend(mob) : await SessionScope.read(context).waSend(mob);
       if (!mounted) return;
       _auto?.cancel();
       setState(() {
@@ -208,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
     bool must;
     try {
-      must = await s.waCheck(_waTo, code);
+      must = _bySms ? await s.smsCheck(_waTo, code) : await s.waCheck(_waTo, code);
     } on ApiError catch (e) {
       await hold(650);
       if (!mounted) return;
@@ -270,13 +278,14 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     _waCode.value = TextEditingValue(text: d, selection: const TextSelection.collapsed(offset: 6));
   }
 
-  /// Between WhatsApp and the password card (a mobile number typed as the user ID is carried over).
-  void _waWay(bool on) {
+  /// Between WhatsApp (or, [sms], the code by SMS) and the password card (a mobile number typed as the user ID is carried over).
+  void _waWay(bool on, {bool sms = false}) {
     _tick?.cancel();
     _auto?.cancel();
     SessionScope.read(context).error = '';
     setState(() {
       _wa = on;
+      _bySms = on && sms;
       _otp = false;
       _waSent = false;
       _wait = 0;
@@ -1035,7 +1044,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           _SignInButton(busy: _busy, onTap: _go),
           // (3.104.0) the second way in – only when the Portal has it switched on
           // (3.166.0) and the code by WhatsApp beside it (both on: the two side by side, so the page still fits the screen)
-          if (_otpOn || _waOn) ...[
+          if (_otpOn || _waOn || _smsOn) ...[
             const SizedBox(height: 16),
             Row(children: [
               Expanded(child: Container(height: 1, color: _l.line)),
@@ -1043,7 +1052,16 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               Expanded(child: Container(height: 1, color: _l.line)),
             ]),
             const SizedBox(height: 16),
-            if (_otpOn && _waOn)
+            // (3.192.0) the code by SMS: "Login with mobile number" (beside "Email OTP": the two side by side)
+            if (_smsOn && _otpOn)
+              Row(children: [
+                Expanded(child: _wayBtn(const Key('login-sms'), 'Mobile OTP', Icons.phone_iphone_rounded, () => _waWay(true, sms: true))),
+                const SizedBox(width: 10),
+                Expanded(child: _wayBtn(const Key('login-otp'), 'Email OTP', Icons.mail_outline_rounded, () => _way(true))),
+              ])
+            else if (_smsOn)
+              _wayBtn(const Key('login-sms'), 'Login with mobile number', Icons.phone_iphone_rounded, () => _waWay(true, sms: true))
+            else if (_otpOn && _waOn)
               Row(children: [
                 Expanded(child: _wayBtn(const Key('login-wa'), 'WhatsApp OTP', null, () => _waWay(true))),
                 const SizedBox(width: 10),
@@ -1070,7 +1088,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   Widget _waCard(String err) => _shaken(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _waSent ? _waTwo(err) : _waOne(err)));
 
   List<Widget> _waOne(String err) => [
-        Align(
+        if (!_bySms) Align(
           alignment: Alignment.centerLeft,
           child: Container(
             padding: const EdgeInsets.fromLTRB(5, 4, 11, 4),
@@ -1082,11 +1100,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             ]),
           ),
         ),
-        const SizedBox(height: 12),
-        _title('Sign in', key: const Key('login-wa-title')),
+        if (!_bySms) const SizedBox(height: 12),
+        _title(_bySms ? 'Login with mobile number' : 'Sign in', key: const Key('login-wa-title')),
         const SizedBox(height: 10),
-        Text('Enter your mobile number. We send a 6-digit code on WhatsApp.', style: TextStyle(fontSize: 14.5, color: _l.muted, height: 1.35)),
-        MrLine('तुमचा मोबाइल नंबर टाका – WhatsApp वर 6 अंकी code येईल.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
+        Text(_bySms ? 'Enter the mobile number registered for you. We send a 6-digit code by SMS.' : 'Enter your mobile number. We send a 6-digit code on WhatsApp.', style: TextStyle(fontSize: 14.5, color: _l.muted, height: 1.35)),
+        MrLine(_bySms ? 'तुमच्यासाठी नोंदलेला मोबाइल नंबर टाका – SMS ने 6 अंकी code येईल.' : 'तुमचा मोबाइल नंबर टाका – WhatsApp वर 6 अंकी code येईल.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
         _lab('Mobile number'),
         TextField(
           key: const Key('login-wa-mobile'),
@@ -1116,7 +1134,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         ),
         _errBox(err),
         const SizedBox(height: 16),
-        _SignInButton(busy: _busy, onTap: _waAsk, label: 'Send code on WhatsApp'),
+        _SignInButton(busy: _busy, onTap: _waAsk, label: _bySms ? 'Send OTP' : 'Send code on WhatsApp'),
         const SizedBox(height: 4),
         _waAlt(),
       ];
@@ -1132,8 +1150,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     return [
       _title('Enter the code', key: const Key('login-wa-title2')),
       const SizedBox(height: 10),
-      Text('Open WhatsApp – the code comes from Sketchline Industries. Tap "Copy code" there and come back.', style: TextStyle(fontSize: 14, color: _l.muted, height: 1.35)),
-      MrLine('WhatsApp उघडा – Sketchline Industries कडून code येईल. तिथे "Copy code" दाबा आणि इथे परत या.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
+      Text(_bySms ? 'We sent the code by SMS to your mobile. It comes from SKTCHL.' : 'Open WhatsApp – the code comes from Sketchline Industries. Tap "Copy code" there and come back.', style: TextStyle(fontSize: 14, color: _l.muted, height: 1.35)),
+      MrLine(_bySms ? 'SMS ने तुमच्या मोबाइलवर code पाठवला आहे – SKTCHL कडून येईल.' : 'WhatsApp उघडा – Sketchline Industries कडून code येईल. तिथे "Copy code" दाबा आणि इथे परत या.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
@@ -1189,7 +1207,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
   /// "No WhatsApp code? Use email and password" – always one tap away.
   Widget _waAlt() => Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Text('No WhatsApp code?', style: TextStyle(fontSize: 13.5, color: _l.muted)),
+        Text(_bySms ? 'No code?' : 'No WhatsApp code?', style: TextStyle(fontSize: 13.5, color: _l.muted)),
         _link('Use email and password', key: const Key('login-wa-pw'), onTap: _busy && _cs != CodeState.bad ? null : () => _waWay(false)),
       ]);
 
