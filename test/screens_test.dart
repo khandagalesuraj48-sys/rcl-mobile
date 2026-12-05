@@ -9422,6 +9422,8 @@ void main() {
     expect([ph['kind'], ph.containsKey('id')], ['photo', false]);
     expect(srv.hrDocs.where((d) => d['kind'] == 'photo').length, 1);
     expect(find.byKey(const Key('det-page')), findsNothing, reason: 'a new photo: back on Me');
+    await t.ensureVisible(find.byKey(const Key('me-card'), skipOffstage: false)); // (3.196.0: Me is longer – its card scrolled into view)
+    await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('face-pic')), findsOneWidget, reason: 'his photo is asked for on Me');
     await settle(t, 4000);      // (the message goes)
     // ---- the language: the whole app in one – kept on this phone (he has no settings at Mechanical)

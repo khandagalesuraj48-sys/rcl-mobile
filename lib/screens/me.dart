@@ -239,9 +239,6 @@ class _MeTabState extends State<MeTab> {
               ),
               // (3.185.0) what came with the last update, and every earlier one
               _row(key: const Key('me-news'), pic: 'mobile_phone', en: 'Last update', mr: 'शेवटचे update', sub: kNews.first.day, color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewsScreen()))),
-              // (3.196.0) the one notification engine: his list, and the phone's notification settings (verified / not inspectable)
-              _row(key: const Key('me-notes'), pic: 'inbox_tray', en: 'Notifications', mr: 'सूचना', sub: Notes.i.unread > 0 ? bi('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या') : bi('All read', 'सगळ्या वाचल्या'), color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen()))),
-              _row(key: const Key('me-note-health'), pic: 'shield', en: 'Notification settings', mr: 'सूचनांची settings', sub: 'Check that notifications reach this phone', color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteHealthScreen()))),
               // (3.165.0) the Play Store's app: how its auto-update is switched on (the Play Store's own setting)
               if (onPlay()) _row(key: const Key('me-auto'), pic: 'mobile_phone', en: 'Auto update', mr: 'Auto update', sub: 'Switch it on once in the Play Store', color: C.blueSoft, onTap: () => playAutoHelp(context)),
               // (3.104.0) his e-mail at the Portal: "Verify my e-mail" – he types his own, a code goes to it; afterwards the e-mail he signs in with
@@ -289,6 +286,9 @@ class _MeTabState extends State<MeTab> {
               _row(key: const Key('me-help'), pic: 'robot', en: 'Help & Support', mr: 'मदत', sub: 'Ask the app, page guides', color: C.blueSoft, onTap: () => openHelp(context)),
               // (20-11-2026) the app's terms / location notice and the Privacy Policy – always reachable; "Allow" again from here
               _row(key: const Key('me-privacy'), pic: 'locked_with_key', en: 'Privacy & permissions', mr: 'Privacy व परवानग्या', sub: 'How the app uses your location and data', color: C.blueSoft, onTap: () => showConsent(context)),
+              // (3.196.0) the one notification engine: his list, and the phone's notification settings (verified / not inspectable) – above Sign out: the rows of before keep their places
+              _row(key: const Key('me-notes'), pic: 'inbox_tray', en: 'Notifications', mr: 'सूचना', sub: Notes.i.unread > 0 ? bi('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या') : bi('All read', 'सगळ्या वाचल्या'), color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen()))),
+              _row(key: const Key('me-note-health'), pic: 'shield', en: 'Notification settings', mr: 'सूचनांची settings', sub: 'Check that notifications reach this phone', color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteHealthScreen()))),
               _row(pic: 'locked_with_key', en: 'Sign out', mr: 'साईन आउट करा', sub: 'Sign out from your account', color: C.redSoft, text: C.red, onTap: _signOut),
               const SizedBox(height: 8),
             ]),
