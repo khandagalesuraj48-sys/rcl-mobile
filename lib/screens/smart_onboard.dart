@@ -836,24 +836,41 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
   }
 }
 
-/// The Portal makes his sign-in / sends the welcome; HR keeps only what it answered. → (ok, why)
-Future<(bool, String)> smartPortal(BuildContext context, HrAsk ask, String id, Map portal) async {
+/// The Portal makes his sign-in / sends the welcome; HR keeps only what it answered.
+/// (3.190.1, his words of 05-12-2026: "khot confirmation denyat yeu naye kahi error ale tr te tyalach dakhwaw") → made: the Portal made /
+/// kept his sign-in; mailed: the e-mail went; closed: HR closed the onboarding because the Portal refused; why: the Portal's own words.
+Future<({bool made, bool mailed, bool closed, String why})> smartPortal(BuildContext context, HrAsk ask, String id, Map portal) async {
   final s = SessionScope.read(context);
-  Future<void> keep(String state, bool mailed, String why) async {
+  Future<bool> keep(String state, bool mailed, String why) async {
     try {
-      await ask({'action': 'onbSignin', 'id': id, 'state': state, 'mailed': mailed, 'why': why});
-    } catch (_) {/* kept the next time */}
+      final k = await ask({'action': 'onbSignin', 'id': id, 'state': state, 'mailed': mailed, 'why': why});
+      return k['closed'] == true;
+    } catch (_) {
+      return false; /* kept the next time */
+    }
   }
 
   try {
     final a = await s.api.hrlogin(Map<String, dynamic>.from(portal));
     await keep('${a['state']}', a['mailed'] == true, '${a['why'] ?? ''}');
-    return (true, '${a['why'] ?? ''}');
+    return (made: true, mailed: a['mailed'] == true, closed: false, why: '${a['why'] ?? ''}');
   } catch (e) {
-    await keep('refused', false, errText(e));
-    return (false, errText(e));
+    final closed = await keep('refused', false, errText(e));
+    return (made: false, mailed: false, closed: closed, why: errText(e));
   }
 }
+
+/// (3.190.1) what went wrong, in red, where he looks – never a green tick for it
+Future<void> smartSorry(BuildContext context, String title, String why) => showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        key: const Key('so-sorry'),
+        icon: const Icon(Icons.error_outline, color: _bad, size: 36),
+        title: m.Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: _bad)),
+        content: m.Text(why, style: TextStyle(fontSize: DS.fs, color: sk.ink, height: 1.4)),
+        actions: [FilledButton(key: const Key('so-sorry-ok'), style: FilledButton.styleFrom(minimumSize: Size(120, DS.ctl())), onPressed: () => Navigator.of(c).pop(), child: const Text('OK', mr: 'ठीक आहे'))],
+      ),
+    );
 
 class SmartStartScreen extends StatefulWidget {
   const SmartStartScreen({super.key, required this.ask, required this.site});
@@ -883,10 +900,21 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
     try {
       final r = await widget.ask({'action': 'onbStart', 'name': name.text, 'mobile': mobile.text.replaceAll(RegExp(r'\D'), ''), 'email': email.text.trim()});
       if (!mounted) return;
-      final (ok, why) = await smartPortal(context, widget.ask, '${r['id']}', (r['portal'] as Map?) ?? const {});
+      final p = await smartPortal(context, widget.ask, '${r['id']}', (r['portal'] as Map?) ?? const {});
       if (!mounted) return;
-      donePop(context, ok ? _t('Welcome sent to ${r['email']}', '${r['email']} ला welcome पाठवले') : _t('Kept – but the sign-in was not made', 'ठेवले – पण sign-in झाले नाही'), detail: ok ? _t('He signs in with a one-time code.', 'तो one-time code ने sign in करेल.') : why);
-      Navigator.of(context).pop(true);
+      if (p.made && p.mailed) {
+        donePop(context, _t('Welcome sent to ${r['email']}', '${r['email']} ला welcome पाठवले'), detail: _t('He signs in with a one-time code.', 'तो one-time code ने sign in करेल.'));
+        Navigator.of(context).pop(true);
+        return;
+      }
+      if (!p.made) {
+        // the Portal refused: nothing was sent – its words here, the form kept to correct (HR closed that onboarding)
+        setState(() => err = _t('Nothing was sent – ${p.why}${p.closed ? ' Correct it and press "Send welcome" again.' : ''}', 'काहीही पाठवले नाही – ${p.why}${p.closed ? ' दुरुस्त करून "Welcome पाठवा" परत दाबा.' : ''}'));
+        return;
+      }
+      await smartSorry(context, _t('The welcome e-mail did NOT go', 'Welcome e-mail गेला नाही'),
+          _t('His sign-in was made, but the e-mail did not go${p.why.isNotEmpty ? ': ${p.why}' : '.'} Open him in the list and press "Send the welcome again".', 'त्याचे sign-in झाले, पण e-mail गेला नाही${p.why.isNotEmpty ? ': ${p.why}' : '.'} यादीत त्याला उघडा आणि "Welcome परत पाठवा" दाबा.'));
+      if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) setState(() => err = errText(e));
     } finally {
@@ -1053,8 +1081,13 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         try {
           final r = await widget.ask({'action': 'onbResend', 'id': widget.id});
           if (!mounted) return;
-          final (ok, why) = await smartPortal(context, widget.ask, widget.id, (r['portal'] as Map?) ?? const {});
-          if (mounted) donePop(context, ok ? _t('The welcome was sent again – 7 more days', 'Welcome परत पाठवले – 7 दिवस') : _t('Not sent', 'पाठवले नाही'), detail: why);
+          final p = await smartPortal(context, widget.ask, widget.id, (r['portal'] as Map?) ?? const {});
+          if (mounted && p.made && p.mailed) {
+            donePop(context, _t('The welcome was sent again – 7 more days', 'Welcome परत पाठवले – 7 दिवस'));
+          } else if (mounted) {
+            await smartSorry(context, _t('The welcome was NOT sent', 'Welcome पाठवले नाही'),
+                p.made ? _t('His sign-in is there, but the e-mail did not go${p.why.isNotEmpty ? ': ${p.why}' : '.'}', 'त्याचे sign-in आहे, पण e-mail गेला नाही${p.why.isNotEmpty ? ': ${p.why}' : '.'}') : '${p.why}${p.closed ? _t(' (This onboarding was closed – start it again once it is corrected.)', ' (हे onboarding बंद झाले – दुरुस्त करून परत सुरू करा.)') : ''}');
+          }
           await _load();
         } catch (e) {
           if (mounted) setState(() => err = errText(e));
