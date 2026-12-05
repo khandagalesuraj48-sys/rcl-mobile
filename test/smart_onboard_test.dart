@@ -44,6 +44,18 @@ Future<void> phone(WidgetTester t, {double w = 360, double h = 740}) async {
   addTearDown(t.view.reset);
 }
 
+/// [page] opened from a page below it (as the app opens it) – its own pop goes back there
+Future<void> openOn(WidgetTester t, Widget page, {bool again = false}) async {
+  if (!again) await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => Open.page!)), child: const Text('open'))))));
+  Open.page = page;
+  await t.tap(find.text('open'));
+  await t.pumpAndSettle();
+}
+
+abstract final class Open {
+  static Widget? page;
+}
+
 void main() {
   testWidgets('his joining: the consent first, his seven papers, how much is done – at a phone\'s width, nothing cut', (t) async {
     await phone(t);
@@ -56,7 +68,7 @@ void main() {
     }, first: mine, onDone: () {})));
     await t.pumpAndSettle();
     expect(find.text('Welcome, Ramesh'), findsOneWidget);
-    expect(find.textContaining('of 5 done'), findsOneWidget);
+    expect(find.text('Your joining · 0 of 6 done'), findsOneWidget, reason: 'his consent and five papers (Aadhaar front, PAN, bank, licence or "I don\'t have it", the selfie)');
     expect(find.text('Aadhaar card – front'), findsOneWidget);
     expect(find.text('Your photo'), findsOneWidget);
     // "I agree" without the tick: told, nothing sent
@@ -81,6 +93,7 @@ void main() {
       return {'ok': true, 'onboarding': ob(consent: true)};
     }, first: ob(consent: true), onDone: () {})));
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('so-details')), 300, scrollable: find.byType(Scrollable).first);
     await t.tap(find.byKey(const Key('so-details')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('so-d-site')), findsOneWidget);
@@ -128,11 +141,10 @@ void main() {
       'checks': [{'key': 'names', 'ok': true, 'text': 'Same name on Aadhaar, PAN, bank'}, {'key': 'age', 'ok': true, 'text': '18 or older on the joining date (30 years)'}],
       'road': ob(state: 'with_hr')['road'], 'step': 0, 'of': 2, 'stage': 'verify', 'next': 'Head Office HR · Neha Deshmukh', 'last': false, 'can': true, 'steps': const [],
     };
-    await t.pumpWidget(MaterialApp(home: SmartOpenScreen(ask: (b) async {
+    await openOn(t, SmartOpenScreen(ask: (b) async {
       asked.add(b);
       return b['action'] == 'onbOpen' ? {'ok': true, 'full': true, 'onboarding': full} : {'ok': true};
-    }, id: 'o1')));
-    await t.pumpAndSettle();
+    }, id: 'o1'));
     expect(find.text('Same name on Aadhaar, PAN, bank'), findsOneWidget);
     expect(find.text('2345 6789 0124'), findsOneWidget, reason: 'the full Aadhaar number to who verifies (his decision of 05-12-2026)');
     await t.scrollUntilVisible(find.byKey(const Key('so-approve')), 300, scrollable: find.byType(Scrollable).first);
@@ -143,8 +155,8 @@ void main() {
     expect(asked.last, {'action': 'onbDecide', 'id': 'o1', 'ok': true});
     await t.pump(const Duration(seconds: 3));
 
-    await t.pumpWidget(MaterialApp(home: SmartOpenScreen(key: const Key('pm'), ask: (b) async => {'ok': true, 'full': false, 'onboarding': {'id': 'o1', 'name': 'Ramesh Patil', 'state': 'with_hr', 'state_text': 'With HR', 'waits': 'Site HR · Priya Kulkarni', 'road': ob(state: 'with_hr')['road']}}, id: 'o1')));
-    await t.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget, reason: 'approved – the screen closed itself');
+    await openOn(t, SmartOpenScreen(key: const Key('pm'), ask: (b) async => {'ok': true, 'full': false, 'onboarding': {'id': 'o1', 'name': 'Ramesh Patil', 'state': 'with_hr', 'state_text': 'With HR', 'waits': 'Site HR · Priya Kulkarni', 'road': ob(state: 'with_hr')['road']}}, id: 'o1'), again: true);
     expect(find.textContaining('never the papers'), findsOneWidget);
     expect(find.byKey(const Key('so-approve')), findsNothing);
     expect(find.byKey(const Key('so-checks')), findsNothing);
