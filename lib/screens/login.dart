@@ -31,7 +31,11 @@
  * mobile number ha option de mobile takla ki otp yeil systeam madhe jr mobile number nasel tr otp nahi janar") THE CODE BY SMS (MSG91):
  * when the Portal has it on, the password card keeps opening first and offers "Login with mobile number" under "Sign in" (beside "Email
  * OTP"); it opens the same number card and six boxes as the WhatsApp code ([_bySms]) – "Send OTP", the SMS from SKTCHL, no WhatsApp
- * sign. A number the Portal does not know gets no code – the card says so (the Portal's words). */
+ * sign. A number the Portal does not know gets no code – the card says so (the Portal's words).
+ * (3.193.0, his words after his own test: "ata otp nech user main login thew … email madhe login with otp and password … password forgot
+ * reset pn otp ne … kharach otp pathwala asel trch otp sent asa dakhwaw … app madhe pn main login systeam mobile and otp hech asel") the SMS
+ * code on: the sheet OPENS on the mobile number + OTP; "Use email and password" → the password card ("Mobile OTP" · "Email OTP"); "Forgot
+ * password?" takes the mobile number too (the code by SMS); the e-mail code says "sent" only when the Portal says it went. */
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -119,7 +123,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         _otpOn = w.otp;
         _waOn = w.wa;
         _smsOn = w.sms;
-        if (w.wa && !_otp && !_busy && _pw.text.isEmpty) _wa = true;
+        // (3.193.0, his words of 05-12-2026: "app madhe pn main login systeam mobile and otp hech asel") the SMS code on: the sheet opens on it
+        if ((w.wa || w.sms) && !_otp && !_busy && _pw.text.isEmpty) {
+          _wa = true;
+          _bySms = w.sms;
+        }
       });
     });
     _waCode.addListener(_waTyped);
@@ -312,7 +320,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     });
   }
 
-  /// "Send code" / "Send again": the Portal's answer is the same for everybody – the card goes on to the code.
+  /// "Send code" / "Send again": (3.193.0) the card goes on to the code ONLY when the Portal says the code went – else its words, in red.
   Future<void> _otpAsk() async {
     if (_busy) return;
     if (_mail.text.trim().isEmpty) {
@@ -461,8 +469,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   }
 
   /// (25-11-2026) "Forgot password?": with the e-mail code switched on, the forgot card; else the help of before.
+  /// (3.193.0) with the SMS code on too: the card takes the mobile number (the code by SMS).
   Future<void> _forgot() async {
-    if (!_otpOn) return _forgotHelp();
+    if (!_otpOn && !_smsOn) return _forgotHelp();
     _tick?.cancel();
     SessionScope.read(context).error = '';
     setState(() {
@@ -474,9 +483,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       _rCode.clear();
       _new.clear();
       _again.clear();
-      if (!_mail.text.contains('@')) _mail.clear(); // (a mobile number typed: the code goes to an e-mail only)
+      if (!(_otpOn && _mail.text.contains('@')) && !(_smsOn && waMobile(_mail.text) != null)) _mail.clear(); // (only what can get a code stays)
     });
   }
+
+  /// (3.193.0) the forgot card's number – a mobile number typed while the SMS code is on – or null (an e-mail)
+  String? get _resetMob => _smsOn ? waMobile(_mail.text) : null;
 
   /// Back from the forgot card to the password card (the e-mail typed stays).
   void _resetBack() {
@@ -491,11 +503,16 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     });
   }
 
-  /// "Send code" / "Send again" of the forgot card: the answer is the same for everybody – the card goes on to the code.
+  /// "Send code" / "Send again" of the forgot card: (3.193.0) on to the code ONLY when the Portal says it went – else its words, in red.
   Future<void> _resetAsk() async {
     if (_busy) return;
-    if (!_mail.text.contains('@')) {
-      setState(() => _localErr = bi('Enter your e-mail.', 'तुमचा email टाका.', '\n'));
+    final mob = _resetMob;
+    if (mob == null && !(_otpOn && _mail.text.contains('@'))) {
+      setState(() => _localErr = _otpOn && _smsOn
+          ? bi('Enter your e-mail or your 10-digit mobile number.', 'तुमचा email किंवा 10 अंकी मोबाइल नंबर टाका.', '\n')
+          : _smsOn
+              ? bi('Enter your 10-digit mobile number.', 'तुमचा 10 अंकी मोबाइल नंबर टाका.', '\n')
+              : bi('Enter your e-mail.', 'तुमचा email टाका.', '\n'));
       _shake.forward(from: 0);
       return;
     }
@@ -506,7 +523,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     });
     final s = SessionScope.read(context);
     try {
-      final w = await s.resetSend(_mail.text);
+      final w = mob != null ? await s.smsResetSend(mob) : await s.resetSend(_mail.text);
       if (!mounted) return;
       setState(() {
         _rSent = true;
@@ -526,7 +543,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     final code = _rCode.text.replaceAll(RegExp(r'\D'), '');
     String bad = '';
     if (code.length != 6) {
-      bad = bi('Type the 6-digit code from the e-mail.', 'Email मधला 6 अंकी code टाका.', '\n');
+      bad = _resetMob != null ? bi('Type the 6-digit code from the SMS.', 'SMS मधला 6 अंकी code टाका.', '\n') : bi('Type the 6-digit code from the e-mail.', 'Email मधला 6 अंकी code टाका.', '\n');
     } else if (_new.text.isEmpty || _again.text.isEmpty) {
       bad = bi('Type the new password twice.', 'नवीन password दोन वेळा टाका.', '\n');
     } else if (_new.text != _again.text) {
@@ -545,7 +562,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     final s = SessionScope.read(context);
     try {
       await s.api.keep.write(kRemember, _remember ? _mail.text.trim() : null);
-      await s.resetPassword(_mail.text, code, _new.text);
+      final mob = _resetMob;
+      if (mob != null) {
+        await s.resetPasswordBySms(mob, code, _new.text);
+      } else {
+        await s.resetPassword(_mail.text, code, _new.text);
+      }
       if (!mounted) return;
       _tick?.cancel();
       setState(() {
@@ -913,13 +935,18 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _title('Forgot password', key: const Key('login-reset-title')),
           const SizedBox(height: 10),
-          Text(bi('A 6-digit code comes to your registered e-mail. Type it with your new password.', 'तुमच्या नोंदलेल्या email वर 6 अंकी code येईल. तो code आणि तुमचा नवीन password टाका.', '\n'),
+          Text(
+              _otpOn && _smsOn
+                  ? bi('A 6-digit code comes to your registered e-mail – or by SMS to your registered mobile number. Type it with your new password.', 'नोंदलेल्या email वर – किंवा नोंदलेल्या मोबाइल नंबरवर SMS ने – 6 अंकी code येईल. तो code आणि नवीन password टाका.', '\n')
+                  : _smsOn
+                      ? bi('A 6-digit code comes by SMS to your registered mobile number. Type it with your new password.', 'नोंदलेल्या मोबाइल नंबरवर SMS ने 6 अंकी code येईल. तो code आणि नवीन password टाका.', '\n')
+                      : bi('A 6-digit code comes to your registered e-mail. Type it with your new password.', 'तुमच्या नोंदलेल्या email वर 6 अंकी code येईल. तो code आणि तुमचा नवीन password टाका.', '\n'),
               style: TextStyle(fontSize: 14, color: _l.muted, height: 1.35)),
-          _lab('Email address'),
+          _lab(_otpOn && _smsOn ? 'Email or mobile number' : _smsOn ? 'Mobile number' : 'Email address'),
           TextField(
             key: const Key('login-reset-mail'),
             controller: _mail,
-            keyboardType: TextInputType.emailAddress,
+            keyboardType: _otpOn ? TextInputType.emailAddress : TextInputType.phone,
             autofillHints: const [AutofillHints.email, AutofillHints.username],
             textInputAction: TextInputAction.done,
             autocorrect: false,
@@ -937,11 +964,13 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             onSubmitted: (_) {
               if (!_rSent) _resetAsk();
             },
-            decoration: _dec('name@company.com', Icons.mail_outline_rounded),
+            decoration: _dec(_otpOn ? 'name@company.com' : '10-digit mobile number', _otpOn ? Icons.mail_outline_rounded : Icons.phone_iphone_rounded),
           ),
           if (_rSent) ...[
             const SizedBox(height: 10),
-            Text(bi('If this e-mail is registered, a code is on its way to it.', 'Email नोंदलेला असेल तर code पाठवला आहे.', '\n'), style: TextStyle(fontSize: 13, color: _l.muted, height: 1.35)),
+            // (3.193.0) said only after the Portal answered that the code went
+            Text(_resetMob != null ? bi('The code has been sent by SMS to your mobile.', 'SMS ने तुमच्या मोबाइलवर code पाठवला आहे.', '\n') : bi('The code has been sent to your e-mail.', 'तुमच्या email वर code पाठवला आहे.', '\n'),
+                key: const Key('login-reset-sent'), style: TextStyle(fontSize: 13, color: _l.muted, height: 1.35)),
             _left(),
             _lab('6-digit code'),
             TextField(
@@ -1237,7 +1266,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         ),
         if (_sent) ...[
           const SizedBox(height: 10),
-          Text('If this e-mail is registered and verified, a code is on its way to it.', style: TextStyle(fontSize: 13, color: _l.muted, height: 1.35)),
+          Text(bi('The code has been sent to your e-mail.', 'तुमच्या email वर code पाठवला आहे.', '\n'), key: const Key('login-otp-sent'), style: TextStyle(fontSize: 13, color: _l.muted, height: 1.35)), // (3.193.0) only after it went
           _left(), // (25-11-2026) how many more codes
           _lab('6-digit code'),
           TextField(

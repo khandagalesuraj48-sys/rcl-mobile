@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(12, '05-12-2026', [
+    'Sign in with your mobile number and the one-time code by SMS – it is now the first way in. "Use email and password" is one tap away (password or e-mail code). Forgot your password? Your mobile number works there too.',
+  ], [
+    'आता मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in – हाच पहिला मार्ग. "Use email and password" एका tap वर (password किंवा e-mail code). Password विसरलात? तिथेही मोबाइल नंबर चालतो.',
+  ]),
   News(11, '05-12-2026', [
     'Login with mobile number: on the sign-in, under "Sign in", a 6-digit code comes by SMS to the mobile number registered for you. Email and password stay as they are.',
   ], [

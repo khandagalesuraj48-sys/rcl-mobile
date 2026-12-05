@@ -921,16 +921,38 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// "Send code" of the sign-in. → the seconds until another may be asked. The answer is the same whoever asks.
-  Future<int> otpSend(String address) async => _sent(await api.auth({'action': 'otpSend', 'email': address.trim()}));
+  /// "Send code" of the sign-in. → the seconds until another may be asked.
+  /// (3.193.0, his words of 05-12-2026: "kharach otp pathwala asel trch otp sent asa dakhwaw nahi tr khote otp sent yeu naye … kahi error ala
+  /// konta pan asu de user la dakhwayla hawa") asked with `confirmSend`: the Portal answers `sent` only when the code really went – else an
+  /// [ApiError] ("Unable to send a code…", "wait", "rate") the card shows.
+  Future<int> otpSend(String address) async => _sent(await api.auth({'action': 'otpSend', 'email': address.trim(), 'confirmSend': true}));
 
   /* (25-11-2026, his words: "forgot kru shkel email la otp yeil forgat krun new set kru shakel … verification purn verified asel"; his
    * answer: everybody but the Super Admin) "FORGOT PASSWORD?": a code to his e-mail (the same code and limits as the sign-in; its
    * e-mail says "Set a new password"), then the code and the new password in one step – the Portal checks the code first, sets the
    * password (its rules, never the one he has), ends every other sign-in of his and signs him in here. */
 
-  /// "Send code" of "Forgot password?" → the seconds until another may be asked. The answer is the same whoever asks.
-  Future<int> resetSend(String address) async => _sent(await api.auth({'action': 'otpSend', 'email': address.trim(), 'reset': true}));
+  /// "Send code" of "Forgot password?" → the seconds until another may be asked. (3.193.0) `confirmSend`: "sent" only when it went.
+  Future<int> resetSend(String address) async => _sent(await api.auth({'action': 'otpSend', 'email': address.trim(), 'reset': true, 'confirmSend': true}));
+
+  /* (3.193.0, his words of 05-12-2026: "ata password forgot reset pn otp ne krta yaw") "FORGOT PASSWORD?" BY THE MOBILE NUMBER: the code by
+   * SMS (smsSend, reset: true – never for the Super Admin), then the code and the new password in one step (smsReset) – as by e-mail. */
+
+  /// "Send code" of "Forgot password?" with a mobile number → the seconds until another may be asked.
+  Future<int> smsResetSend(String mobile) async => _sent(await api.auth({'action': 'smsSend', 'mobile': mobile.trim(), 'reset': true}));
+
+  /// The SMS code and the new password: right → the app opens as after a sign-in; wrong → [ApiError] for the card (codeError).
+  Future<void> resetPasswordBySms(String mobile, String code, String now) async {
+    error = '';
+    await api.auth({'action': 'smsReset', 'mobile': mobile.trim(), 'code': code.trim(), 'password': now});
+    byCode = false;
+    freshSignIn?.call(); // the code typed just now: the app lock does not ask again
+    try {
+      await _afterSignIn();
+    } on ApiError catch (e) {
+      _go(Stage.signedOut, e.toString());
+    }
+  }
 
   /// The code and the new password: right → the app opens as after a sign-in; wrong → [ApiError] for the card (codeError).
   Future<void> resetPassword(String address, String code, String now) async {

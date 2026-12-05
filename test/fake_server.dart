@@ -1818,7 +1818,23 @@ class FakeServer {
           return _j({'error': 'Unable to send a code to this number. Check your mobile number, use your email, or try again later.', 'code': 'sendfailed', 'left': left('m:$mob')}, 400);
         }
         smsTo.add(mob);
+        if (b['reset'] == true) resetTo.add(mob); // (3.193.0) "Forgot password?" by the mobile number
         return _j({'ok': true, 'sent': true, 'wait': 60, 'minutes': 10, 'left': left('m:$mob')});
+      }
+      // (3.193.0) "Forgot password?" by the mobile number: the password rules first, then the code
+      if (b['action'] == 'smsReset') {
+        if (!smsOn) return _j({'error': 'Sign-in with a code by SMS is not switched on.', 'code': 'off'}, 403);
+        final pw = (b['password'] ?? '').toString();
+        if (pw.length < 8 || !RegExp(r'[A-Za-z]').hasMatch(pw) || !RegExp(r'[0-9]').hasMatch(pw)) {
+          return _j({'error': 'The password must have at least 8 characters, with letters and numbers.', 'code': 'policy'}, 400);
+        }
+        if (b['mobile'] != waNumber || b['code'] != otpCode) return wrong('m:${b['mobile']}');
+        codeWrong.remove('m:${b['mobile']}');
+        newPassword = pw;
+        mustChange = false;
+        portalSignedIn = true;
+        byCode = false;
+        return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': false}, 'mustChange': false}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       if (b['action'] == 'smsLogin') {
         if (!smsOn) return _j({'error': 'Sign-in with a code by SMS is not switched on.', 'code': 'off'}, 403);
@@ -1844,6 +1860,11 @@ class FakeServer {
         if (no != null) return no;
         if (b['email'] == otpMail) codesTo.add('${b['email']}');      // (a code only to a verified user's e-mail – the answer is the same)
         if (b['reset'] == true) resetTo.add('${b['email']}');
+        // (3.193.0) confirmSend: "sent" only when the code went – an unknown address is told plainly
+        if (b['confirmSend'] == true) {
+          if (b['email'] != otpMail) return _j({'error': 'Unable to send a code. Check your email address, use your password, or try again later.', 'code': 'sendfailed', 'left': left('e:${b['email']}')}, 400);
+          return _j({'ok': true, 'sent': true, 'wait': 60, 'minutes': 10, 'left': left('e:${b['email']}')});
+        }
         return _j({'ok': true, 'wait': 60, 'minutes': 10, 'left': left('e:${b['email']}')});
       }
       if (b['action'] == 'otpLogin') {
