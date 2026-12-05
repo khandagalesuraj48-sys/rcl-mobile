@@ -93,14 +93,16 @@ void main() {
       return {'ok': true, 'onboarding': ob(consent: true)};
     }, first: ob(consent: true), onDone: () {})));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.byKey(const Key('so-details')), 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.byKey(const Key('so-details')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('so-details')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('so-d-site')), findsOneWidget);
     expect(find.byKey(const Key('so-d-project_id')), findsOneWidget);
     final email = t.widget<TextField>(find.byKey(const Key('so-d-email')));
     expect(email.enabled, isFalse, reason: 'the e-mail of his sign-in is never changed here');
-    await t.scrollUntilVisible(find.byKey(const Key('so-send')), 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.byKey(const Key('so-send')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('so-true')));
     await t.pump();
     await t.tap(find.byKey(const Key('so-send')));
@@ -147,7 +149,8 @@ void main() {
     }, id: 'o1'));
     expect(find.text('Same name on Aadhaar, PAN, bank'), findsOneWidget);
     expect(find.text('2345 6789 0124'), findsOneWidget, reason: 'the full Aadhaar number to who verifies (his decision of 05-12-2026)');
-    await t.scrollUntilVisible(find.byKey(const Key('so-approve')), 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.byKey(const Key('so-approve')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('so-approve')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('so-yes')));
