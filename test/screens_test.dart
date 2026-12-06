@@ -10295,7 +10295,8 @@ void main() {
     await t.pageBack();
     await net(t);
 
-    // THE OFFICE: Release phone (with the reason), Transfers (who is coming)
+    // THE OFFICE: Release phone (with the reason), Transfers (who is coming) – on Me
+    await tapKey('nav-me');
     await tapKey('me-phones');
     expect(find.byKey(const Key('phones-page')), findsOneWidget);
     expect(find.textContaining('Samsung A15'), findsOneWidget);
