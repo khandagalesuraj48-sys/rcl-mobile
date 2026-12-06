@@ -12,6 +12,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
+import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
 import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_look.dart';
@@ -26,6 +27,10 @@ import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show hrModule;
 import 'hr_me.dart' show docReady, kMeSky;
 import 'hr_shell.dart' show hrAsk;
+import 'lion_check.dart' show lionWord;
+import 'my_docs.dart' show FileViewer, ViewFile;
+
+part 'smart_verify.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? d) {
@@ -61,6 +66,8 @@ String _show(String k, Object? v) {
 }
 
 String _paperKey(Map p) => '${p['kind']}${'${p['side'] ?? ''}'.isEmpty ? '' : ':${p['side']}'}';
+/// (3.198.0 patch) the server's words: Lion's in the person's language when it gave them (a wrong paper, the same file twice …)
+String soErr(Object e) => e is ApiError && e.data['lion'] is Map ? lionWord(e.data['lion']) : errText(e);
 List<Map> _maps(Object? v) => (v as List? ?? const []).whereType<Map>().toList();
 
 /// A rounded card of the app's look.
@@ -211,7 +218,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
     try {
       await fn();
     } catch (e) {
-      if (mounted) setState(() => err = errText(e));
+      if (mounted) setState(() => err = soErr(e));
     } finally {
       if (mounted) setState(() => busy = '');
     }
@@ -304,7 +311,12 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
     final consent = ob['consent_at'] != null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_ret['reason'] != null && _ret['fixed_at'] == null)
-        _note('${_t('One thing to fix', 'एक गोष्ट दुरुस्त करा')} – ${_ret['paper_name']}: "${_ret['reason']}" – ${_ret['name']}. ${_t('Everything else is kept.', 'बाकी सगळे ठेवले आहे.')}', fg: _warn, bg: _warnSoft, key: const Key('so-back-note')),
+        _note('${_t('One thing to fix', 'एक गोष्ट दुरुस्त करा')} – ${_ret['paper_name']}: "${_ret['reason']}" – ${_ret['name']}. ${(_ret['fields'] as List? ?? const []).isNotEmpty ? '${_t('Give also', 'हे पण द्या')}: ${(_ret['fields'] as List).map((k) => _label['$k'] ?? '$k').join(', ')} (${_t('Review & submit', 'तपासा व पाठवा')}). ' : ''}${_t('Everything else is kept.', 'बाकी सगळे ठेवले आहे.')}', fg: _warn, bg: _warnSoft, key: const Key('so-back-note')),
+      if (ob['work'] is Map)
+        _card(key: const Key('so-joining-as'), [
+          Text('You are joining as', mr: 'तुम्ही रुजू होत आहात', style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+          m.Text([(ob['work'] as Map)['designation'], (ob['work'] as Map)['department'], (ob['work'] as Map)['site']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: sk.ink)),
+        ]),
       _card([
         m.Text(_t('Your joining · $done of $all done', 'तुमचे joining · $all पैकी $done झाले'), key: const Key('so-progress'), style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
         const SizedBox(height: DS.s2),
@@ -348,7 +360,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
         key: const Key('so-details'),
         style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())),
         onPressed: () => setState(() => screen = 'details'),
-        child: const Text('Check my details & send', mr: 'माझी माहिती तपासा व पाठवा'),
+        child: ob['v'] == 2 ? const Text('Review & submit', mr: 'तपासा व पाठवा') : const Text('Check my details & send', mr: 'माझी माहिती तपासा व पाठवा'),
       ),
     ]);
   }
@@ -458,12 +470,17 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
           return;
         }
         Map r = const {'fields': {}, 'read': null};
-        if (ob['lion'] == true && p['read'] == true && f.$2 != 'application/pdf') {
+        if (ob['lion'] == true && p['read'] == true && (f.$2 != 'application/pdf' || ob['v'] == 2)) {
           if (mounted) setState(() => busy = 'read');
           try {
             r = await widget.ask({'action': 'onbRead', 'kind': p['kind'], 'side': p['side'] ?? '', 'path': path});
           } catch (e) {
-            if (mounted) setState(() => err = '${errText(e)} ${_t('Fill it by hand.', 'हाताने भरा.')}');
+            // (3.198.0 patch) Lion says it is another paper / the same file again: nothing is saved – the reason, and he takes the right one
+            if (e is ApiError && e.code == 'lion') {
+              if (mounted) setState(() => err = soErr(e));
+              return;
+            }
+            if (mounted) setState(() => err = '${soErr(e)} ${_t('Fill it by hand.', 'हाताने भरा.')}');
           }
         }
         if (!mounted) return;
@@ -634,7 +651,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      m.Text(_t('Everything LION filled is marked. Choose where you will work and fill what is still empty.', 'LION ने भरलेले खूण केलेले आहे. कुठे काम कराल ते निवडा आणि रिकामे भरा.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+      m.Text(ob['v'] == 2 ? _t('Add only what no paper shows: an emergency contact – and your current address if you do not live at the address on your Aadhaar. HR sets your project and joining date.', 'कोणत्याही कागदावर नसलेलेच द्या: emergency contact – आणि Aadhaar वरच्या पत्त्यावर राहत नसाल तरच सध्याचा पत्ता. Project आणि joining date HR ठरवेल.') : _t('Everything LION filled is marked. Choose where you will work and fill what is still empty.', 'LION ने भरलेले खूण केलेले आहे. कुठे काम कराल ते निवडा आणि रिकामे भरा.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
       const SizedBox(height: DS.s3),
       ...kids,
       _card([
@@ -677,7 +694,8 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       _card(key: const Key('so-wait'), [
         Container(width: 64, height: 64, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: _warnSoft), child: const Icon(Icons.hourglass_top_rounded, color: _warn, size: 30)),
         const SizedBox(height: DS.s3),
-        m.Text(here != null ? _t('Your papers are with ${here['name']}', 'तुमची कागदपत्रे ${here['name']} कडे आहेत') : _t('Your papers are with HR', 'तुमची कागदपत्रे HR कडे आहेत'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        m.Text('${ob['message'] ?? ''}'.isNotEmpty ? '${ob['message']}' : here != null ? _t('Your papers are with ${here['name']}', 'तुमची कागदपत्रे ${here['name']} कडे आहेत') : _t('Your papers are with HR', 'तुमची कागदपत्रे HR कडे आहेत'), key: const Key('so-wait-title'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        if ('${ob['message'] ?? ''}'.isNotEmpty && here != null) m.Text(_t('Now with ${here['name']}.', 'आता ${here['name']} यांच्याकडे.'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
         const SizedBox(height: DS.s1),
         m.Text(_t('You get a message at each step. Attendance opens after approval.', 'प्रत्येक step ला message येईल. मंजुरीनंतर attendance सुरू होईल.'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
       ]),
@@ -728,7 +746,8 @@ class SmartOfficeScreen extends StatefulWidget {
 class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
   Map setup = const {};
   List<Map> rows = const [];
-  String tab = 'check', err = '';
+  Map board = const {};
+  String tab = 'check', err = '', stage = '';
   bool loading = true;
 
   @override
@@ -748,6 +767,7 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
       if (!mounted) return;
       setState(() {
         rows = _maps(r['rows']);
+        board = (r['board'] as Map?) ?? const {};
         loading = false;
         err = '';
       });
@@ -777,7 +797,7 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
                 key: const Key('so-new'),
                 style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())),
                 onPressed: () async {
-                  final made = await Navigator.of(context).push<bool>(hrRoute<bool>(SmartStartScreen(ask: widget.ask, site: '${setup['site'] ?? ''}')));
+                  final made = await Navigator.of(context).push<bool>(hrRoute<bool>(SmartStartScreen(ask: widget.ask, site: '${setup['site'] ?? ''}', setup: setup)));
                   if (made == true && mounted) {
                     setState(() => tab = 'mine');
                     _load();
@@ -796,6 +816,7 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
                     child: ChoiceChip(key: Key('so-tab-${t.$1}'), label: m.Text(_t(t.$2, t.$3)), selected: tab == t.$1, onSelected: (_) {
                       setState(() {
                         tab = t.$1;
+                        stage = '';
                         loading = true;
                       });
                       _load();
@@ -806,8 +827,17 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
             const SizedBox(height: DS.s3),
             if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft),
             if (loading) const Padding(padding: EdgeInsets.all(DS.s6), child: Center(child: CircularProgressIndicator())),
+            if (board.isNotEmpty) smartCounts(board, stage, (st, tb) {
+              setState(() {
+                stage = st;
+                tab = tb;
+                loading = true;
+              });
+              _load();
+            }),
+            if (stage.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: TextButton(key: const Key('so-all'), onPressed: () => setState(() => stage = ''), child: const Text('Show all', mr: 'सगळे दाखवा'))),
             if (!loading && rows.isEmpty) _note(tab == 'check' ? _t('Nothing waits for you.', 'तुमच्यासाठी काही थांबलेले नाही.') : tab == 'mine' ? _t('You have not onboarded anybody yet.', 'तुम्ही अजून कोणाला onboard केले नाही.') : _t('No Smart Onboarding on this site yet.', 'या site वर अजून Smart Onboarding नाही.'), fg: sk.muted, bg: sk.hair),
-            for (final r in rows) _row(r),
+            for (final r in rows.where((r) => smartStageOk(r, stage))) _row(r),
           ]),
         ),
       ),
@@ -817,7 +847,7 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
   Widget _row(Map r) {
     final st = '${r['state']}', back = (r['back'] as Map?) ?? const {};
     final (Color fg, Color bg) = st == 'approved' ? (_ok, _okSoft) : st == 'with_hr' ? (_blue, _blueSoft) : st == 'sent_back' ? (_warn, _warnSoft) : (st == 'expired' || st == 'cancelled' || st == 'rejected') ? (_bad, _badSoft) : (sk.muted, sk.hair);
-    final sub = st == 'with_hr' ? '${r['waits']}' : st == 'approved' ? '${_t('Approved', 'मंजूर')} · ${r['code']}' : st == 'sent_back' ? '${back['paper_name']} ${_t('sent back', 'परत पाठवले')}' : st == 'not_started' ? '${_t('Invited', 'बोलावले')} ${_when(r['invited_at'])}${(r['signin'] as Map?)?['state'] == 'refused' ? ' · ${_t('sign-in NOT made', 'sign-in झाले नाही')}' : ''}' : st == 'in_progress' ? '${_t('Papers', 'कागदपत्रे')} ${r['papers']}' : '${r['state_text']}';
+    final sub = ('${r['designation'] ?? ''}'.isNotEmpty ? '${r['designation']}${'${r['department'] ?? ''}'.isNotEmpty ? ' · ${r['department']}' : ''} · ' : '') + (st == 'with_hr' ? '${r['waits']}' : st == 'approved' ? '${_t('Approved', 'मंजूर')} · ${r['code']}' : st == 'sent_back' ? '${back['paper_name']} ${_t('sent back', 'परत पाठवले')}' : st == 'not_started' ? '${_t('Invited', 'बोलावले')} ${_when(r['invited_at'])}${(r['signin'] as Map?)?['state'] == 'refused' ? ' · ${_t('sign-in NOT made', 'sign-in झाले नाही')}' : ''}' : st == 'in_progress' ? '${_t('Papers', 'कागदपत्रे')} ${r['papers']}' : '${r['state_text']}');
     return Card(
       key: Key('so-row-${r['id']}'),
       color: sk.card,
@@ -876,22 +906,31 @@ Future<void> smartSorry(BuildContext context, String title, String why) => showD
     );
 
 class SmartStartScreen extends StatefulWidget {
-  const SmartStartScreen({super.key, required this.ask, required this.site});
+  const SmartStartScreen({super.key, required this.ask, required this.site, this.setup = const {}});
   final HrAsk ask;
   final String site;
+  final Map setup;
   @override
   State<SmartStartScreen> createState() => _SmartStartScreenState();
 }
 
 class _SmartStartScreenState extends State<SmartStartScreen> {
-  final name = TextEditingController(), mobile = TextEditingController(), email = TextEditingController();
+  final name = TextEditingController(), mobile = TextEditingController(), email = TextEditingController(), depNew = TextEditingController(), desNew = TextEditingController(), ctc = TextEditingController();
   bool busy = false;
-  String err = '';
+  String err = '', site = '', dep = '', des = '', cat = 'staff';
+  static const _new = '__new';
+  bool get v2 => widget.setup['v'] == 2;
+  @override
+  void initState() {
+    super.initState();
+    site = widget.site;
+  }
+
   @override
   void dispose() {
-    name.dispose();
-    mobile.dispose();
-    email.dispose();
+    for (final c in [name, mobile, email, depNew, desNew, ctc]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -902,7 +941,8 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
       err = '';
     });
     try {
-      final r = await widget.ask({'action': 'onbStart', 'name': name.text, 'mobile': mobile.text.replaceAll(RegExp(r'\D'), ''), 'email': email.text.trim(), if (rejoin.isNotEmpty) 'rejoin': rejoin});
+      final r = await widget.ask({'action': 'onbStart', 'name': name.text, 'mobile': mobile.text.replaceAll(RegExp(r'\D'), ''), 'email': email.text.trim(), if (rejoin.isNotEmpty) 'rejoin': rejoin,
+        if (v2) ...{'site': site, 'department_id': dep == _new ? '' : dep, 'department_new': dep == _new ? depNew.text.trim() : '', 'designation_id': des == _new ? '' : des, 'designation_new': des == _new ? desNew.text.trim() : '', 'category': des == _new ? cat : '', 'ctc': ctc.text.trim()}});
       if (!mounted) return;
       final p = await smartPortal(context, widget.ask, '${r['id']}', (r['portal'] as Map?) ?? const {});
       if (!mounted) return;
@@ -929,12 +969,43 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
     }
   }
 
+  /// (3.198.0 patch – his word "DEPARTMENT AND DESIGNATION NASEL TR MANUALLY PN ADD KRTA YAWET") site, department, designation – or a new one – and the CTC
+  List<Widget> _v2Fields() {
+    DropdownButtonFormField<String> drop(String k, String label, String v, List<(String, String)> opts, ValueChanged<String> on) => DropdownButtonFormField<String>(
+          key: Key('so-$k'),
+          initialValue: opts.any((o) => o.$1 == v) ? v : null,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+          items: [for (final o in opts) DropdownMenuItem(value: o.$1, child: m.Text(o.$2, overflow: TextOverflow.ellipsis))],
+          onChanged: (x) => setState(() => on(x ?? '')),
+        );
+    final sites = _maps(widget.setup['sites']), deps = _maps(widget.setup['departments']), dess = _maps(widget.setup['designations']);
+    const gap = SizedBox(height: DS.s3);
+    return [
+      drop('site', _t('Site *', 'Site *'), site, [for (final s in sites) ('${s['code']}', '${s['name']}${s['name'] != s['code'] ? ' (${s['code']})' : ''}')], (x) => site = x),
+      gap,
+      drop('dep', _t('Department *', 'Department *'), dep, [for (final d in deps) ('${d['id']}', '${d['name']}'), (_new, _t('+ Add a new department…', '+ नवीन department…'))], (x) => dep = x),
+      if (dep == _new) ...[gap, TextField(key: const Key('so-dep-new'), controller: depNew, decoration: InputDecoration(labelText: _t('New department *', 'नवीन department *'), border: const OutlineInputBorder()))],
+      gap,
+      drop('des', _t('Designation *', 'Designation *'), des, [for (final d in dess) ('${d['id']}', '${d['name']}'), (_new, _t('+ Add a new designation…', '+ नवीन designation…'))], (x) => des = x),
+      if (des == _new) ...[
+        gap,
+        TextField(key: const Key('so-des-new'), controller: desNew, decoration: InputDecoration(labelText: _t('New designation *', 'नवीन designation *'), border: const OutlineInputBorder())),
+        gap,
+        drop('cat', _t('Category of the new designation *', 'नवीन designation ची category *'), cat, const [('staff', 'Staff'), ('operator', 'Operator'), ('driver', 'Driver'), ('labour', 'Labour')], (x) => cat = x.isEmpty ? 'staff' : x),
+      ],
+      gap,
+      TextField(key: const Key('so-ctc'), controller: ctc, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: _t('Monthly CTC (₹) *', 'Monthly CTC (₹) *'), helperText: _t('Seen by HR only – never shown to the employee.', 'फक्त HR ला दिसेल – employee ला कधीच नाही.'), border: const OutlineInputBorder())),
+      gap,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: hrHead(context, sky: kMeSky, title: 'Onboard an employee', mr: 'Employee onboard करा', height: 64),
         body: LayoutBuilder(
           builder: (c, box) => ListView(key: const Key('so-start'), padding: EdgeInsets.fromLTRB(DS.page(box.maxWidth), DS.s3, DS.page(box.maxWidth), 40), children: [
-            m.Text(_t('Smart Onboarding – on ${widget.site}. Give three things; he does the rest from his phone.', 'Smart Onboarding – ${widget.site}. तीन गोष्टी द्या; बाकी तो स्वतः phone वरून करेल.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+            m.Text(v2 ? _t('Smart Onboarding. Give these details; he only uploads his papers from his phone.', 'Smart Onboarding. ही माहिती द्या; तो फक्त phone वरून कागदपत्रे टाकेल.') : _t('Smart Onboarding – on ${widget.site}. Give three things; he does the rest from his phone.', 'Smart Onboarding – ${widget.site}. तीन गोष्टी द्या; बाकी तो स्वतः phone वरून करेल.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
             const SizedBox(height: DS.s3),
             TextField(key: const Key('so-name'), controller: name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: _t('Full name *', 'पूर्ण नाव *'), border: const OutlineInputBorder())),
             const SizedBox(height: DS.s3),
@@ -942,7 +1013,8 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
             const SizedBox(height: DS.s3),
             TextField(key: const Key('so-email'), controller: email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: _t('E-mail *', 'E-mail *'), border: const OutlineInputBorder())),
             const SizedBox(height: DS.s3),
-            _note(_t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with his mobile number and the one-time code by SMS, uploads his papers – LION reads them and fills his form – and sends it. Site HR checks it, Head Office HR approves it.',
+            if (v2) ..._v2Fields(),
+            _note(v2 ? _t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with the one-time code, uploads his papers – LION checks what each paper is and reads it – and adds only what no paper shows. Site HR verifies each paper and sets his project and joining date; then it goes for approval.', 'पुढे काय: या e-mail वर app च्या link सह welcome जाईल. तो one-time code ने sign in करेल, कागदपत्रे टाकेल – LION प्रत्येक कागद कोणता आहे ते तपासून वाचेल – आणि कागदावर नसलेलेच देईल. Site HR प्रत्येक कागद तपासेल आणि project व joining date ठरवेल; मग मंजुरीसाठी जाईल.') : _t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with his mobile number and the one-time code by SMS, uploads his papers – LION reads them and fills his form – and sends it. Site HR checks it, Head Office HR approves it.',
                 'पुढे काय: या e-mail वर app च्या link सह welcome message जाईल. तो मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in करेल, कागदपत्रे टाकेल – LION वाचून form भरेल – आणि पाठवेल. Site HR तपासेल, Head Office HR मंजूर करेल.'), fg: const Color(0xFF18306E), bg: _blueSoft),
             if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft, key: const Key('so-start-err')),
             FilledButton(key: const Key('so-send-welcome'), style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())), onPressed: busy ? null : _go, child: m.Text(busy ? _t('Sending…', 'पाठवत आहे…') : _t('Send welcome', 'Welcome पाठवा'))),
@@ -1124,6 +1196,22 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         m.Text(_t('You see the name and where it waits – never the papers or bank details.', 'तुम्हाला नाव आणि कुठे थांबले आहे एवढेच दिसते – कागदपत्रे किंवा bank details नाही.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
         const SizedBox(height: DS.s3),
         if (mine) again,
+      ];
+    }
+    if (o['v'] == 2 && o['ver'] is Map) {
+      return [
+        head,
+        if (back['reason'] != null) _note('${back['paper_name']} – ${_t('sent back', 'परत पाठवले')}: "${back['reason']}" – ${back['name']}', fg: _warn, bg: _warnSoft),
+        SmartVerifyV2(key: ValueKey('so-v2-${o['id']}-${o['ver']}'), o: o, ask: widget.ask, width: w, reload: _load, done: (made, words) async {
+          if (made != null && '${made['first_site'] ?? ''}'.isNotEmpty && made['first_site'] != made['site']) {
+            try {
+              await SessionScope.read(context).api.hrlogin({'site': made['site'], 'people': [{'email': made['signin_email'] ?? made['email'], 'mobile': made['mobile'] ?? '', 'name': made['name']}]});
+            } catch (_) {/* the HR Admin of that site gives it from his page */}
+          }
+          if (!mounted) return;
+          donePop(context, made != null ? _t('Approved – ${made['name']} is employee ${made['code']}', 'मंजूर – ${made['name']} employee ${made['code']}') : words);
+          Navigator.of(context).pop();
+        }),
       ];
     }
     final keys = _keys(), papers = _maps(o['papers']), docs = _maps(o['docs']), data = (o['data'] as Map?) ?? const {};

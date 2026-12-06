@@ -178,4 +178,112 @@ void main() {
     expect(find.byKey(const Key('so-approve')), findsNothing);
     expect(find.byKey(const Key('so-checks')), findsNothing);
   });
+
+  /* (3.198.0 patch – his word "HO BAKI KAM EK SATH CHALU KR", the pictures 01 and 06–14) THE NEW KIND: the start asks site, department
+   * (a new one added), designation and the monthly CTC; who verifies works paper by paper, sets the work, sees the summary and sends it */
+  testWidgets('(v2) the start: site, department – or a new one –, designation, monthly CTC are sent with the name, mobile, e-mail', (t) async {
+    await phone(t, w: 390, h: 900);
+    final asked = <Map>[];
+    final setup = {'v': 2, 'site': 'S1', 'sites': [{'code': 'S1', 'name': 'VTR'}], 'departments': [{'id': 'd1', 'name': 'Highway'}], 'designations': [{'id': 'g1', 'name': 'Surveyor', 'category': 'staff'}], 'may': {'start': true}};
+    await openOn(t, SmartStartScreen(ask: (b) async {
+      asked.add(b);
+      throw Exception('stop here');
+    }, site: 'S1', setup: setup));
+    await t.enterText(find.byKey(const Key('so-name')), 'Demo Employee');
+    await t.enterText(find.byKey(const Key('so-mobile')), '9000000001');
+    await t.enterText(find.byKey(const Key('so-email')), 'demo@example.com');
+    await t.tap(find.byKey(const Key('so-dep')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('+ Add a new department…').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('so-dep-new')), 'Quality');
+    await t.tap(find.byKey(const Key('so-des')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Surveyor').last);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('so-cat')), findsNothing, reason: 'a designation of the list asks no category');
+    await t.enterText(find.byKey(const Key('so-ctc')), '27500');
+    await t.scrollUntilVisible(find.byKey(const Key('so-send-welcome')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-start')), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(find.byKey(const Key('so-send-welcome')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('so-send-welcome')));
+    await t.pumpAndSettle();
+    expect(asked.single, {'action': 'onbStart', 'name': 'Demo Employee', 'mobile': '9000000001', 'email': 'demo@example.com', 'site': 'S1', 'department_id': '', 'department_new': 'Quality', 'designation_id': 'g1', 'designation_new': '', 'category': '', 'ctc': '27500'});
+  });
+
+  testWidgets('(v2) who verifies: paper by paper (Verify & Next), the work, the summary – "Send for approval" only when nothing is left', (t) async {
+    await phone(t, w: 390, h: 900);
+    final asked = <Map>[];
+    Map full({bool verified = false, List left = const ['verify each paper (Aadhaar card – front)', 'Project', 'Joining date']}) => {
+          'id': 'o1', 'v': 2, 'name': 'Demo Employee', 'state': 'with_hr', 'state_text': 'Pending verification', 'mobile': '9000000001', 'email': 'demo@example.com', 'started_by': 'pm@example.com', 'started_by_name': 'Demo Manager', 'invited_at': '2026-12-05T07:00:00Z', 'site': 'S1',
+          'invite': {'site': 'S1', 'department': 'Highway', 'designation': 'Surveyor', 'category': 'staff', 'ctc_hidden': true, 'by': 'Demo Manager'},
+          'papers': ob()['papers'], 'docs': [{'kind': 'aadhaar', 'side': 'front', 'name': 'Aadhaar card – front', 'url': '', 'mime': 'image/jpeg', 'lion': true, 'seen': {'kind': 'aadhaar', 'ok': true}, 'saved': {'name': 'Demo Employee'}, 'read': {'name': 'DEMO EMPLOYEE'}}],
+          'na': const {}, 'data': {'name': 'Demo Employee', 'dob': '1995-01-01', 'site': 'S1', 'department_id': 'd1', 'designation_id': 'g1'}, 'form': ob()['form'],
+          'lists': {'sites': [{'code': 'S1', 'name': 'VTR'}], 'projects': [{'id': 'p1', 'site': 'S1', 'name': 'NH 848'}], 'departments': [{'id': 'd1', 'name': 'Highway'}], 'designations': [{'id': 'g1', 'name': 'Surveyor'}]},
+          'ver': {'papers': [{'key': 'aadhaar:front', 'name': 'Aadhaar card – front', 'state': verified ? 'verified' : 'waiting', 'by': verified ? 'Demo Site HR' : '', 'fields': const []}, {'key': 'licence', 'name': 'Driving licence', 'state': 'skipped'}], 'done': verified ? 1 : 0, 'all': 1, 'complete': verified},
+          'work': {'places_mode': 'all', 'place_ids': const [], 'reporting': '', 'head': ''}, 'places': [{'id': 'pl1', 'name': 'Camp office'}], 'people': [{'id': 'e1', 'code': 'E1', 'name': 'Demo Head'}], 'left': left,
+          'checks': [{'key': 'names', 'ok': true, 'text': 'Same name on Aadhaar, PAN, bank'}], 'road': ob(state: 'with_hr')['road'], 'step': 0, 'of': 2, 'stage': 'verify', 'next': 'Head Office HR · Demo HO', 'last': false, 'can': true, 'steps': const [], 'log': const [],
+        };
+    var o = full();
+    await openOn(t, SmartOpenScreen(ask: (b) async {
+      asked.add(b);
+      if (b['action'] == 'onbOpen') return {'ok': true, 'full': true, 'onboarding': o};
+      if (b['action'] == 'onbVerify') o = full(verified: true);
+      if (b['action'] == 'onbWork') o = full(verified: true, left: const []);
+      return {'ok': true};
+    }, id: 'o1'));
+    expect(find.text('Only for who may see salaries'), findsOneWidget, reason: 'no CTC for who may not see salaries');
+    expect(find.text('LION checked: this is an Aadhaar card.'), findsOneWidget);
+    expect(find.text('Verification – 0 of 1 papers'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('sv-verify')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(find.byKey(const Key('sv-verify')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sv-verify')));
+    await t.pumpAndSettle();
+    expect(asked.where((b) => b['action'] == 'onbVerify').single, {'action': 'onbVerify', 'id': 'o1', 'paper': 'aadhaar:front', 'data': {'name': 'Demo Employee', 'dob': '1995-01-01', 'aadhaar': '', 'gender': ''}, 'verify': true});
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('Verification – 1 of 1 papers'), findsOneWidget, reason: 'read again – the paper is verified, the work is next');
+    expect(find.byKey(const Key('sv-work-save')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('sv-w-joined')), '08-12-2026');
+    await t.scrollUntilVisible(find.byKey(const Key('sv-w-proj')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(find.byKey(const Key('sv-w-proj')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sv-w-proj')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('NH 848').last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('sv-work-save')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(find.byKey(const Key('sv-work-save')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sv-work-save')));
+    await t.pumpAndSettle();
+    expect(asked.where((b) => b['action'] == 'onbWork').single, {'action': 'onbWork', 'id': 'o1', 'department_id': 'd1', 'designation_id': 'g1', 'project_id': 'p1', 'joined_on': '2026-12-08', 'places_mode': 'all', 'place_ids': const [], 'reporting': ''});
+    await t.pump(const Duration(seconds: 3));
+    await t.scrollUntilVisible(find.byKey(const Key('sv-step-summary')), -150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(find.byKey(const Key('sv-step-summary')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sv-step-summary')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('sv-left-none')), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('sv-send')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(find.byKey(const Key('sv-send')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sv-send')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sv-yes')));
+    await t.pumpAndSettle();
+    expect(asked.last, {'action': 'onbDecide', 'id': 'o1', 'ok': true});
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('(v2) the employee: a PAN in the Aadhaar\'s place – Lion\'s words, nothing to save; after Send the exact sentence', (t) async {
+    await phone(t, w: 390, h: 900);
+    final w = ob(state: 'with_hr', consent: true);
+    w['v'] = 2;
+    w['message'] = 'Your documents have been received and initial checks are complete. Your application is awaiting verification.';
+    await t.pumpWidget(MaterialApp(home: SmartMeScreen(ask: (b) async => {'ok': true, 'onboarding': w}, first: w, onDone: () {})));
+    await t.pumpAndSettle();
+    expect(find.text('Your documents have been received and initial checks are complete. Your application is awaiting verification.'), findsOneWidget);
+    expect(soErr(Exception('x')), 'Something went wrong – please try again.');
+  });
 }
