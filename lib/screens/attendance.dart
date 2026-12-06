@@ -9,9 +9,11 @@
  * office's people) or 'hrme' ("My HR", an employee for himself) – api.hrOpen. The rules are in core/attend.dart; the server
  * (rcl-hr) checks every one of them again. */
 import 'dart:async';
+import 'dart:io' show File, Platform;
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
@@ -43,6 +45,9 @@ import 'hr_me.dart' show MyDocsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
+import 'punch_look.dart';
+import '../core/cam_image.dart' show camInput;
+import '../core/ml_ready.dart' show mlWaiting;
 
 Future<void> openAttendance(BuildContext context) => Navigator.of(context).push(hrRoute<void>(const HrShell(inErp: true))); // (3.115.0) the attendance app itself
 
@@ -114,6 +119,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   int teamWait = 0; // the requests of the people who report to him that wait for him (rcl-hr step 5)
   double slide = 0; // how far the punch bar's sun is pulled
   bool _autoDone = false, _autoOn = false; // (auto) tried once; going on now
+  Uint8List? _shot; // (3.200.0) the face just taken – shown while the punch is marked
   Map? _leaveErr; // (3.147.0) the server refused IN: today is a day of his leave (the leave it named)
   /// (3.191.0, rcl-hr step 31) Lion: the server refused his IN / OUT – his papers (the words in three languages) …
   Map? _docsStop;
@@ -129,14 +135,50 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
 
   @override
   void dispose() {
+    _again?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// (3.200.0) outside his work place the slide is not shown – so the place is read again by itself, quietly, every 20 s (and when he
+  /// comes back to the app or pulls the page down): inside again, the slide comes back. Only while the page is in front; nothing shown.
+  Timer? _again;
+  bool _rechecking = false;
+  void _watchOutside() {
+    final out = hit != null && !hit!.inside;
+    if (out) {
+      _again ??= Timer.periodic(const Duration(seconds: 20), (_) => _recheck());
+    } else {
+      _again?.cancel();
+      _again = null;
+    }
+  }
+
+  Future<void> _recheck() async {
+    final st = WidgetsBinding.instance.lifecycleState;
+    if (!mounted || busy || looking || _rechecking || hit == null || hit!.inside || (st != null && st != AppLifecycleState.resumed)) return;
+    _rechecking = true;
+    try {
+      await _where();
+      if (mounted && hit != null && hit!.inside) {
+        setState(() {
+          outsideOffer = false;
+          err = '';
+        });
+      }
+    } catch (_) {
+      // still outside, or the phone could not read it this time: as it was
+    }
+    _rechecking = false;
   }
 
   // back in the app (he may have switched Developer Options off, or the network is back): read again
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted && !busy && !loading) _load(quiet: true);
+    if (state == AppLifecycleState.resumed && mounted && !busy && !loading) {
+      _load(quiet: true);
+      if (hit != null && !hit!.inside) _recheck();
+    }
   }
 
   @override
@@ -375,6 +417,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     if (show || !out) {
       fix = f;
       if (mounted) setState(() => hit = h);
+      _watchOutside();
     }
     if (out) {
       final any = usable.length < places.length ? nearestPlace(places, f.lat, f.lng) : null;
@@ -486,7 +529,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         if (!await _faceReady() || !mounted) return;
         raw = await FaceKit.kit.check(context, stamp: '${_dmy('${me?['day'] ?? ''}')} · ${h.place.name}');
       } else {
-        raw = attendSelfieForTest != null ? await attendSelfieForTest!(context) : await Navigator.of(context).push<Uint8List>(hrRoute(SelfieScreen(stamp: '${_dmy('${me?['day'] ?? ''}')} · ${h.place.name}')));
+        raw = attendSelfieForTest != null ? await attendSelfieForTest!(context) : await Navigator.of(context).push<Uint8List>(hrRoute(SelfieScreen(stamp: '${kind == 'out' ? 'OUT' : 'IN'} · ${_dmy('${me?['day'] ?? ''}')} · ${h.place.name}')));
       }
       if (raw == null) {
         if (_autoOn && mounted) Navigator.of(context).pop(); // (one press) he went back from the selfie: where he came from
@@ -494,6 +537,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       }
       final jpg = smallJpg(raw);
       if (jpg == null) throw AttendProblem('The photo could not be read – take it again.', 'Photo वाचता आला नाही – पुन्हा काढा.', 'selfie');
+      if (widget.auto && mounted) setState(() => _shot = jpg);
       final info = await AttendKit.kit.info(), last = await store!.last();
       final p = KeptPunch(
         cid: newPunchId(),
@@ -574,6 +618,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     } on AttendProblem catch (e) {
       if (mounted) {
         setState(() {
+          _shot = null;
           err = _t(e.en, e.mr);
           outsideOffer = e.code == 'outside' && hit != null; // (3.160.0) outside his work place: he may punch from here with a reason
         });
@@ -606,37 +651,24 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     final blocked = me == null || !may || dev || phone == 'other' || _places.isEmpty || _onLeave != null || _docsHeld;
     // (3.105.0) the sky says where his day stands: dawn – not marked; day – on duty; dusk – done; grey – it cannot be marked here / now
     final sky = skyOf(any: punches.isNotEmpty || kept.isNotEmpty, next: next, stopped: blocked || (hit != null && !hit!.inside));
-    // (3.116.0) one press: while his place is read and the selfie is taken – only the round sign and what is going on
+    // (3.116.0) one press: while his place is read and the selfie is taken – only what is going on. (3.200.0 – his word: "one moment
+    // madhe animation and unique kahi tri as professional haway") the radar over his place and the steps as they are done
     if (widget.auto && (!_autoDone || _autoOn) && err.isEmpty) {
-      return Scaffold(
-        body: Container(
-          key: const Key('att-auto'),
-          width: double.infinity,
-          decoration: BoxDecoration(gradient: sk.pageFill),
-          child: SafeArea(
-            child: Stack(children: [
-              Positioned(left: 16, top: 4, child: hrIconBox(Icons.arrow_back_ios_new_rounded, size: 40, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
-              Center(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  MarkDisc(size: 150, label: me == null ? '' : (next == 'in' ? 'IN' : 'OUT'), out: me != null && next != 'in'),
-                  const SizedBox(height: 26),
-                  Text(me == null ? 'One moment…' : 'Checking your place…', mr: me == null ? 'एक क्षण…' : 'तुमची जागा तपासत आहे…', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
-                  const SizedBox(height: 6),
-                  Text('Then your selfie – and it is marked.', mr: 'मग selfie – आणि हजेरी लागते.', style: TextStyle(fontSize: 13.5, color: sk.muted)),
-                ]),
-              ),
-            ]),
-          ),
-        ),
-      );
+      final stage = me == null ? 0 : _shot != null ? 3 : (hit?.inside ?? false) ? 2 : 1;
+      return PunchWait(stage: stage, kind: next, place: hit?.place.name ?? '', face: _shot);
     }
     return Scaffold(
       appBar: _head(context, sky, me == null ? '' : '${emp['name'] ?? s.name} · ${emp['code'] ?? ''}', next, punches),
-      bottomNavigationBar: me == null || loading || widget.embedded ? null : _punchBar(next, blocked || _dayDone),
+      // (3.200.0 – his picture of 06-12-2026: "user location pasun lamb aahe but khali te slide to mark in … nko aahe") outside his work place
+      // the slide is not shown – "Punch in from here – with reason" (or going inside: the place is read again by itself – _recheck) is the way
+      bottomNavigationBar: me == null || loading || widget.embedded || (hit != null && !hit!.inside) ? null : _punchBar(next, blocked || _dayDone),
       body: loading
           ? const SkeletonList(tiles: 1, rows: 4)
           : RefreshIndicator(
-              onRefresh: () => _load(quiet: true),
+              onRefresh: () async {
+                await _load(quiet: true);
+                if (hit != null && !hit!.inside) await _recheck();
+              },
               child: ListView(key: const Key('att-page'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
                 if (me != null) ...[
                   if (offline) InfoLine(_t('No network – shown as read last. Attendance is marked only with the network on.', 'Network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
@@ -1014,8 +1046,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   }
 }
 
-/// The selfie of a punch: the front camera, one button. Proof only – nothing reads the face. Gives the camera's picture, or
-/// nothing when he goes back.
+/// The selfie of a punch: the front camera. Proof only – nothing says WHO it is. (3.200.0 – his word: "proper face ch yeyla hawa …
+/// mala fkt face haway") only a face that fills the oval is taken (punch_look.dart – ML Kit on the phone: a face, its size, where,
+/// its turn), by itself after a moment or with the button; the photo kept is the face with a little around it. Gives that photo, or
+/// nothing when he goes back. The face finder not there on a phone: the button takes the photo as before.
 class SelfieScreen extends StatefulWidget {
   const SelfieScreen({super.key, this.stamp = ''});
 
@@ -1028,8 +1062,17 @@ class SelfieScreen extends StatefulWidget {
 
 class _SelfieScreenState extends State<SelfieScreen> {
   CameraController? cam;
-  String err = '';
-  bool taking = false;
+  CameraDescription? lens;
+  FaceDetector? det;
+  String err = '', note = '';
+  bool taking = false, stop = false, free = false, _busy = false;
+  SelfieFit fit = SelfieFit.waiting;
+  DateTime? _okSince;
+  double hold = 0;
+  int faults = 0;
+
+  /// (3.200.0) how long a face must stay right before it is taken by itself
+  static const holdFor = Duration(milliseconds: 900);
 
   @override
   void initState() {
@@ -1041,14 +1084,18 @@ class _SelfieScreenState extends State<SelfieScreen> {
     try {
       final all = await availableCameras();
       if (all.isEmpty) throw StateError('none');
-      final lens = all.firstWhere((c) => c.lensDirection == CameraLensDirection.front, orElse: () => all.first);
-      final c = CameraController(lens, ResolutionPreset.medium, enableAudio: false);
+      final l = all.firstWhere((c) => c.lensDirection == CameraLensDirection.front, orElse: () => all.first);
+      lens = l;
+      // (3.200.0) the camera's own frames are read on the phone – is a face filling the oval (ML Kit: a face, its size, where, its turn)
+      final c = CameraController(l, ResolutionPreset.medium, enableAudio: false, imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888);
       await c.initialize();
       if (!mounted) {
         await c.dispose();
         return;
       }
+      det = FaceDetector(options: FaceDetectorOptions(performanceMode: FaceDetectorMode.fast, minFaceSize: .15));
       setState(() => cam = c);
+      await c.startImageStream(_frame);
     } catch (_) {
       if (mounted) setState(() => err = bi('The camera could not be opened – allow the camera for the app (Settings › Apps › Sketchline › Permissions).', 'Camera उघडला नाही – app ला camera ची परवानगी द्या (Settings › Apps › Sketchline › Permissions).', '\n'));
     }
@@ -1056,8 +1103,52 @@ class _SelfieScreenState extends State<SelfieScreen> {
 
   @override
   void dispose() {
+    stop = true;
     cam?.dispose();
+    det?.close();
     super.dispose();
+  }
+
+  /// One frame of the camera: the faces in it, as the rules read them. Frames that come while one is being read are let go.
+  Future<void> _frame(CameraImage im) async {
+    if (_busy || stop || taking || free || !mounted) return;
+    _busy = true;
+    try {
+      final turn = lens?.sensorOrientation ?? 270, input = camInput(im, turn), d = det;
+      if (input != null && d != null) {
+        final faces = await d.processImage(input);
+        final up = turn == 90 || turn == 270, w = (up ? im.height : im.width).toDouble(), h = (up ? im.width : im.height).toDouble();
+        final big = faces.isEmpty ? null : ([...faces]..sort((a, b) => (b.boundingBox.width * b.boundingBox.height).compareTo(a.boundingBox.width * a.boundingBox.height))).first;
+        final f = selfieFit(faces: [for (final x in faces) x.boundingBox], w: w, h: h, yaw: big?.headEulerAngleY ?? 0, pitch: big?.headEulerAngleX ?? 0);
+        faults = 0;
+        final now = DateTime.now();
+        _okSince = f == SelfieFit.ok ? (_okSince ?? now) : null;
+        final hd = _okSince == null ? 0.0 : (now.difference(_okSince!).inMilliseconds / holdFor.inMilliseconds).clamp(0.0, 1.0);
+        if (mounted && (f != fit || hd != hold)) {
+          setState(() {
+            fit = f;
+            hold = hd;
+            if (f == SelfieFit.ok) note = '';
+          });
+        }
+        if (f == SelfieFit.ok && hd >= 1) {
+          _busy = false;
+          await _take();
+          return;
+        }
+      }
+    } catch (e) {
+      // the face finder comes from Google Play services: not there yet / not working on this phone – the photo with the button, as before
+      if (mlWaiting(e) || ++faults >= 25) {
+        if (mounted) {
+          setState(() {
+            free = true;
+            note = bi('The face finder is not ready on this phone – take the photo with the button.', 'या phone वर चेहरा ओळखणारे अजून तयार नाही – बटणाने photo घ्या.', '\n');
+          });
+        }
+      }
+    }
+    _busy = false;
   }
 
   Future<void> _take() async {
@@ -1065,50 +1156,70 @@ class _SelfieScreenState extends State<SelfieScreen> {
     if (c == null || taking) return;
     setState(() => taking = true);
     try {
-      final f = await c.takePicture();
-      final b = await f.readAsBytes();
-      if (mounted) Navigator.of(context).pop(b);
+      try {
+        await c.stopImageStream();
+      } catch (_) {/* not streaming */}
+      final x = await c.takePicture(), b = await x.readAsBytes();
+      Uint8List? out = b;
+      if (!free && det != null) {
+        // the photo itself is read again: only a face that fills the oval is taken – and only the face is kept
+        final faces = await det!.processImage(InputImage.fromFilePath(x.path));
+        final big = faces.isEmpty ? null : ([...faces]..sort((a, b) => (b.boundingBox.width * b.boundingBox.height).compareTo(a.boundingBox.width * a.boundingBox.height))).first;
+        final (f, face) = selfieFromPhoto(b, [for (final y in faces) y.boundingBox], yaw: big?.headEulerAngleY ?? 0, pitch: big?.headEulerAngleX ?? 0);
+        out = face;
+        if (face == null && mounted) {
+          final w = selfieWords(f);
+          setState(() {
+            taking = false;
+            fit = f;
+            hold = 0;
+            _okSince = null;
+            note = bi('Not taken: ${w.$1.toLowerCase()} in the photo – try again.', 'घेतला नाही: photo मध्ये – ${w.$2}. पुन्हा करा.', '\n');
+          });
+        }
+      }
+      try {
+        await File(x.path).delete();
+      } catch (_) {/* the phone clears its own cache */}
+      if (out != null) {
+        if (mounted) Navigator.of(context).pop(out);
+        return;
+      }
+      if (mounted && !stop) await c.startImageStream(_frame);
     } catch (_) {
       if (mounted) {
         setState(() {
           taking = false;
-          err = bi('The photo could not be taken – try again.', 'Photo काढता आला नाही – पुन्हा करा.', '\n');
+          note = bi('The photo could not be taken – try again.', 'Photo काढता आला नाही – पुन्हा करा.', '\n');
         });
+        try {
+          if (!stop) await c.startImageStream(_frame);
+        } catch (_) {/* the button is there */}
       }
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final c = cam;
+    if (c == null) {
+      return Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(bi('Selfie – proof of the punch', 'Selfie – हजेरीचा पुरावा'), style: const TextStyle(color: Colors.white, fontSize: 17))),
-        body: Column(children: [
-          Expanded(
-              child: Center(
-                  child: cam == null
-                      ? (err.isEmpty ? const CircularProgressIndicator(color: Colors.white) : Padding(padding: const EdgeInsets.all(24), child: Text(err, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4))))
-                      : Stack(alignment: Alignment.center, children: [
-                          ClipRRect(borderRadius: BorderRadius.circular(24), child: CameraPreview(cam!)),
-                          // (3.105.0) where the face goes
-                          IgnorePointer(child: Container(width: 220, height: 290, decoration: BoxDecoration(border: Border.all(color: Colors.white70, width: 3), borderRadius: const BorderRadius.all(Radius.elliptical(110, 145))))),
-                        ]))),
-          if (cam != null && widget.stamp.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(24, 10, 24, 0), child: Text(widget.stamp, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600))),
-          if (cam != null && err.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: Text(err, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 14))),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-            child: SizedBox(
-              width: 84,
-              height: 84,
-              child: FilledButton(
-                key: const Key('selfie-take'),
-                style: FilledButton.styleFrom(shape: const CircleBorder(), backgroundColor: const Color(0xFFFFC93C), padding: EdgeInsets.zero),
-                onPressed: cam == null || taking ? null : _take,
-                child: taking ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3)) : const Icon(Icons.camera_alt_rounded, color: Colors.black, size: 34),
-              ),
-            ),
-          ),
-        ]),
+        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(bi('Selfie – only your face', 'Selfie – फक्त चेहरा'), style: const TextStyle(color: Colors.white, fontSize: 17))),
+        body: Center(child: err.isEmpty ? const CircularProgressIndicator(color: Colors.white) : Padding(padding: const EdgeInsets.all(24), child: Text(err, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4)))),
       );
+    }
+    return SelfieView(
+      preview: FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: c.value.previewSize?.height ?? 480, height: c.value.previewSize?.width ?? 640, child: CameraPreview(c))),
+      fit: fit,
+      hold: hold,
+      stamp: widget.stamp,
+      note: note,
+      busy: taking,
+      free: free,
+      onTake: _take,
+    );
+  }
 }
 
 /// His month: each day with what it counts as, its first IN and last OUT, as the server has them.

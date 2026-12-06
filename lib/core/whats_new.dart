@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(19, '06-12-2026', [
+    'My details: fill in your own details and save them. What you do not know, the HR office fills ("Pending from HR"); bank details go to the HR office for approval.',
+    'Attendance: a new "One moment" screen that shows each step, and the selfie takes only your face – nothing around it.',
+    'Me is simpler: the app update is one card. Outside your work place "Slide to mark IN" is not shown.',
+  ], [
+    'माझी माहिती: तुमची माहिती स्वतः भरून save करा. जे माहीत नाही ते HR office भरेल ("Pending from HR"); bank details HR office कडे approval साठी जातात.',
+    'हजेरी: नवीन "One moment" screen – प्रत्येक पायरी दिसते, आणि selfie मध्ये फक्त तुमचा चेहरा घेतला जातो – आजूबाजूचे काही नाही.',
+    'Me सोपे झाले: app update एकाच card मध्ये. Work place च्या बाहेर "Slide to mark IN" दिसत नाही.',
+  ]),
   News(18, '06-12-2026', [
     'Smart Onboarding: who starts it gives the site, department, designation and monthly CTC; the new employee only uploads his papers – Lion checks each one and says at once if a paper is wrong.',
     'Smart Onboarding for HR: paper-by-paper verification, corrections, the work details and the salary draft, then approval – in the app.',

@@ -147,3 +147,29 @@ Store; the short version:
   same number, a leave never; off = as before) + its pictures `net_signin_before / after / offline`, `net_hr_home_before / after`,
   `net_sheet_diag` (tag golden).
 
+## 3.200.0 – Me as his picture; My details he fills; the punch's own look; signed out when he left (06-12-2026)
+* **Me** (`hr_me.dart`, his picture: "mi ata jo photo disala tevdhech gosti thev … check update last update he ekatch kr"): the pencil on his card
+  (My details); My record: My details · My documents · Company policies · My team / Our team (one sign – a choice when people report to
+  him); Company (HR office only): New employees · Transfers · Release phone; App: Language · E-mail & password · Privacy · Your modules
+  (· Change site where it was) and ONE App update card (version, last update → What's new, Up to date / New version, Check now; the Play
+  Store's app: Google Play asked, its auto-update help in the card). The reminders' switch, "Last update", "All notifications" (Home's bell)
+  and "Auto update" pills are gone.
+* **My details – he fills his own** (`my_details.dart`, rcl-hr `myProfile` / `myProfileSave` / `myRowSave` / `myRowRemove` – the server takes
+  only his keys): how many are his to fill, "Fill now"; his parts (My profile · PF, ESIC & bank) with Edit; under each detail "I don't know"
+  (the HR office fills it) and "I don't have it" (a name / number / date only); a list's sheet has "I don't know" too; the bank goes for
+  approval ("waiting for HR approval"); Family / Education / Experience / Skills – he adds, the office's rows locked; the office's details
+  locked, a compulsory one still empty "Pending from HR". An HR server of before: My details reads as before.
+* **The punch's own look** (`punch_look.dart`, his words: "one moment madhe animation … professional"; "circle madhe any object ale tr sign in
+  nahi honar proper face ch yeyla hawa … face scan nahi … mala fkt face haway"): the one-press punch's wait – a radar over his place and the
+  steps (his day → his place → the selfie → marking, his face shown while it is marked); the selfie – everything outside the oval darkened,
+  ML Kit on the phone says only whether a face fills the oval (one face, its size, where, its turn – never WHO): no face / an object / two
+  faces / too far / turned – the button stays off, nothing taken; a face – the ring fills and it is taken by itself; the photo read again and
+  only the face kept (`selfieFromPhoto`). The face finder not there on a phone: the button takes the photo as before. The face check of the
+  sites that have it (`face_screens.dart`) is as before.
+* **Outside his work place** the Attendance page's "Slide to mark IN" is not shown ("Punch in from here – with reason" is); the place is
+  read again by itself every 20 s while the page is in front (and when he comes back to the app or pulls the page down) – inside again,
+  the slide comes back (`attendance.dart` `_recheck`; nothing shown while it reads).
+* **Relieved / deleted in HR** (rcl-hr → rcl-portal `api/hr-left.js`): his sign-in is switched off; the app signs him out when it comes back
+  to the front (`Session.stillSignedIn`, at most once a minute) or when a ticket is refused (`Api.onSignInGone`).
+* Tests: `test/punch_look_test.dart`, `test/my_details_test.dart`, `test/left_signout_test.dart` + pictures (tag golden).
+

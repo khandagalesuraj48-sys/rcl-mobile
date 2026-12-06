@@ -20,12 +20,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/api.dart' show ApiError;
 import '../core/attend.dart' show AttendKit;
 import '../core/attend_pdf.dart' show payslipPdf;
-import '../core/attend_remind.dart';
 import '../core/hr_cache.dart';
 import '../core/hr_track.dart' show HrTrack;
-import '../core/notes.dart' show Notes;
-import '../core/play_update.dart' show onPlay;
-import 'notes_screens.dart' show NotesScreen;
+import '../core/play_update.dart' show onPlay, playLook, PlayHas;
 import '../core/update.dart';
 import '../core/whats_new.dart' show NewsScreen, kNews;
 import 'play_rows.dart';
@@ -49,6 +46,7 @@ import 'hr_office.dart';
 import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
 import 'my_docs.dart' show verifyOrAdd;
+import 'my_details.dart' show MyProfileSection;
 export 'my_docs.dart' show MyDocsScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -152,15 +150,15 @@ class HrMeTab extends StatelessWidget {
           ),
         );
 
-    // (3.160.0, rcl-hr step 21) COMPANY: Our team and Approvals for everybody; Transfers and Release phone for who has HR's office
-    // (the server refuses what he may not do, with its own words)
+    // (3.160.0, rcl-hr step 21) COMPANY: Transfers and Release phone for who has HR's office (the server refuses what he may not do,
+    // with its own words). (3.200.0 – his picture of Me, 06-12-2026: "mi ata jo photo disala tevdhech gosti thev … je remove keley te
+    // duplicate hote") his order: New employees, Transfers, Release phone; Our team is in My record (with My team).
     final office = hrModule(s)?.key == 'hr';
     final work = <Widget>[
-      _pill(key: const Key('me-ourteam'), icon: Icons.groups_2_outlined, en: 'Our team', mr: 'आपली टीम', onTap: () => open(OurTeamScreen(ask: ask))),
       // (3.198.0 – his brief "… DYNAMIC ACCESS CONTROL") Approvals and Smart Onboarding are on HR Home's Quick actions – shown there only to
       // who may use them (rcl-hr myQuick); here they were shown to everybody
-      if (office) _pill(key: const Key('me-transfers'), icon: Icons.swap_horiz_rounded, en: 'Transfers', mr: 'Transfers', onTap: () => open(TransfersScreen(ask: ask))),
       if (office) _pill(key: const Key('me-newemp'), icon: Icons.person_add_alt_1_outlined, en: 'New employees', mr: 'नवीन employees', onTap: () => open(NewEmployeesScreen(ask: ask))),
+      if (office) _pill(key: const Key('me-transfers'), icon: Icons.swap_horiz_rounded, en: 'Transfers', mr: 'Transfers', onTap: () => open(TransfersScreen(ask: ask))),
       if (office) _pill(key: const Key('me-phones'), icon: Icons.phonelink_erase_outlined, en: 'Release phone', mr: 'Phone release', onTap: () => open(ReleasePhoneScreen(ask: ask))),
     ];
     // APP: a pill for each, two in a row (one left over: the whole row)
@@ -169,18 +167,10 @@ class HrMeTab extends StatelessWidget {
       if (!inErp) _pill(key: const Key('me-account'), icon: Icons.mail_outline_rounded, en: 'E-mail & password', mr: 'E-mail व password', onTap: () => open(const AccountScreen())),
       // (20-11-2026) the app's terms / location notice and the Privacy Policy – always reachable; "Allow" again from here
       _pill(key: const Key('me-privacy'), icon: Icons.verified_user_outlined, en: 'Privacy', mr: 'Privacy', onTap: () => showConsent(context)),
-      // (the look's name goes with them: a pill that keeps its own state is drawn again when the look changes)
-      _RemindRow(look: sk.name),
+      // (3.200.0 – his picture) the reminders' switch, "Last update", "All notifications" (the bell of Home), "Auto update" and "Check for
+      // update" are no longer pills: the update and what came with it are ONE card under them (_UpdateCard)
       if (!inErp && s.siteHome) _pill(key: const Key('me-mods'), icon: Icons.apps_rounded, en: 'Your modules', mr: 'तुमचे modules', sub: 'Vehicle · HR', onTap: () => s.pickModule(null)), // (3.173.0) back to the site home
       if (!inErp && s.sites.length > 1) _pill(key: const Key('me-site'), icon: Icons.swap_horiz_rounded, en: 'Change site', mr: 'Site बदला', sub: s.siteName, onTap: s.pickAnotherSite),
-      _UpdateRow(look: sk.name), // (3.161.0, asked: "HR madhech update check ch te pn button de") also for a person who has the ERP too
-      // (3.185.0) what came with the last update, and every earlier one. Its picture is one the app ALREADY draws: a new icon changes
-      // the app's icon font – a file of the app – and a patch that changes a file is refused (the patch of 03-12-2026 was).
-      _pill(key: const Key('me-news'), icon: Icons.fact_check_outlined, en: 'Last update', mr: 'शेवटचे update', sub: kNews.first.day, onTap: () => open(const NewsScreen())),
-      // (3.196.0) the one notification engine: every module's notifications, and the phone's notification settings
-      _pill(key: const Key('me-notes'), icon: Icons.notifications_none_rounded, en: 'All notifications', mr: 'सर्व सूचना', sub: Notes.i.unread > 0 ? _t('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या') : '', onTap: () => open(const NotesScreen())),
-      // (3.197.0 – "notification setting as app madhe kuthe nahi disnar") no notification-settings row: the app asks what it needs itself
-      if (onPlay()) _pill(key: const Key('me-auto'), icon: Icons.autorenew_rounded, en: 'Auto update', mr: 'Auto update', sub: _t('Switch it on once in the Play Store', 'Play Store मध्ये एकदा चालू करा'), onTap: () => playAutoHelp(context)), // (3.165.0)
     ];
     return Container(
       decoration: BoxDecoration(gradient: sk.pageFill),
@@ -215,8 +205,17 @@ class HrMeTab extends StatelessWidget {
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          m.Text(name, key: const Key('me-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink, height: 1.15)),
-                          if (role.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2, bottom: 4), child: m.Text(role, key: const Key('me-role'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: goldInk))),
+                          // (3.200.0 – his picture) the pencil at the card's corner: his details, where he fills what is his
+                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                                m.Text(name, key: const Key('me-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink, height: 1.15)),
+                                if (role.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2, bottom: 4), child: m.Text(role, key: const Key('me-role'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: goldInk))),
+                              ]),
+                            ),
+                            const SizedBox(width: 6),
+                            hrIconBox(Icons.edit_outlined, key: const Key('me-edit'), size: 36, icon: 18, tooltip: _t('My details', 'माझी माहिती'), onTap: () => open(MyDetailsScreen(mine: mine, day: day, onPhoto: onPhoto, ask: ask))),
+                          ]),
                           if (code.isNotEmpty) fact('Code', 'Code', code, 'me-code'),
                           fact('Site', 'Site', hrSite(s)?.name ?? s.siteName, 'me-site-name'), // (3.141.0) his HR site
                           if (boss.isNotEmpty) fact('Reports to', 'Reporting', boss, 'me-boss'),
@@ -247,18 +246,26 @@ class HrMeTab extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(6, 18, 6, 16),
               decoration: sk.box(radius: 26),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                round('me-details', Icons.info_outline_rounded, const Color(0xFF1F5FBF), 'My details', 'माझी माहिती', onTap: () => open(MyDetailsScreen(mine: mine, day: day, onPhoto: onPhoto))),
+                round('me-details', Icons.info_outline_rounded, const Color(0xFF1F5FBF), 'My details', 'माझी माहिती', onTap: () => open(MyDetailsScreen(mine: mine, day: day, onPhoto: onPhoto, ask: ask))),
                 round('me-docs', Icons.description_outlined, const Color(0xFF0F7A45), 'My documents', 'माझी कागदपत्रे', count: miss, onTap: onDocs),
                 // (3.135.0, rcl-hr step 15) the company's policies: he reads and accepts the version in force himself
                 round('me-policies', Icons.verified_user_outlined, const Color(0xFF7B3FD0), 'Company policies', 'Company policies', count: pol, onTap: () async {
                   await Navigator.of(context).push(hrRoute<void>(CompanyPoliciesScreen(ask: ask)));
                   await reload();
                 }),
-                // (3.139.0, rcl-hr Phase 6) a reporting manager's dashboard – only when people report to him
-                if (team) round('me-team', Icons.groups_outlined, const Color(0xFFA9741A), 'My team', 'माझी टीम', onTap: () => open(MyTeamScreen(ask: ask))),
+                // (3.139.0, rcl-hr Phase 6) a reporting manager's dashboard – only when people report to him; (3.200.0 – his picture) with Our
+                // team in ONE: "My team / Our team" asks which; nobody reports to him – Our team
+                if (team)
+                  round('me-team', Icons.groups_outlined, const Color(0xFFA9741A), 'My team / Our team', 'माझी / आपली टीम', onTap: () async {
+                    final w = await _whichTeam(context);
+                    if (w == 'mine') open(MyTeamScreen(ask: ask));
+                    if (w == 'all') open(OurTeamScreen(ask: ask));
+                  })
+                else
+                  round('me-ourteam', Icons.groups_outlined, const Color(0xFFA9741A), 'Our team', 'आपली टीम', onTap: () => open(OurTeamScreen(ask: ask))),
               ]),
             ),
-            _head('Company', 'कंपनी'),
+            if (work.isNotEmpty) _head('Company', 'कंपनी'),
             for (var i = 0; i < work.length; i += 2)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -270,6 +277,9 @@ class HrMeTab extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: i + 1 < pills.length ? Row(children: [Expanded(child: pills[i]), const SizedBox(width: 10), Expanded(child: pills[i + 1])]) : pills[i],
               ),
+            // (3.200.0 – his picture: "check update last update he ekatch kr tyat sagle asaw") the version, the last update, Check now
+            _UpdateCard(look: sk.name),
+            const SizedBox(height: 10),
             // (3.161.0, asked: "hr madhun sign out mhanje hr only") a person with the ERP and HR: HR's own sign-out – the HR sign-in ends,
             // the ERP stays; HR opens again only with his password or a code (hr_more.dart HrSignIn)
             if (inErp) ...[
@@ -366,19 +376,32 @@ Future<bool> _askSignOut(BuildContext context) => ask(context, 'Sign out?', _t('
 
 /// MY DETAILS – read only. (3.153.0, asked 20-11-2026: "my photo my details he weg wegle aahe he ektr kr … my phone he my details
 /// madhech ghe") his photo (he takes or chooses it here) on top, then what the HR office has of him, then his phone of attendance.
-class MyDetailsScreen extends StatelessWidget {
-  const MyDetailsScreen({super.key, required this.mine, this.day, this.onPhoto});
+class MyDetailsScreen extends StatefulWidget {
+  const MyDetailsScreen({super.key, required this.mine, this.day, this.onPhoto, this.ask});
   final Map<String, dynamic>? mine, day;
   final Future<bool> Function()? onPhoto;
+
+  /// (3.200.0) HR's own call: his details he fills himself (screens/my_details.dart); null – read only, as before
+  final HrAsk? ask;
+  @override
+  State<MyDetailsScreen> createState() => _MyDetailsScreenState();
+}
+
+class _MyDetailsScreenState extends State<MyDetailsScreen> {
+  bool _old = false; // an HR server of before (no myProfile): read only, as before
+
   @override
   Widget build(BuildContext context) {
+    final mine = widget.mine, day = widget.day, onPhoto = widget.onPhoto, fill = widget.ask != null && !_old;
     final groups = [for (final g in (mine?['details'] as List? ?? const []).whereType<Map>()) g];
     final missing = [for (final x in ((mine?['complete'] as Map?)?['missing'] as List? ?? const [])) '$x'];
     final e = (mine?['employee'] as Map?) ?? const {}, name = '${e['name'] ?? SessionScope.of(context).name}', has = '${mine?['photo'] ?? ''}'.isNotEmpty;
     final phone = (mine?['phone'] as Map?) ?? const {}, bound = phone['bound'] == true, here = '${day?['phone'] ?? ''}';
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'My details', mr: 'माझी माहिती', height: 100, below: [
-        Text('What the HR office has of you. To change a detail, ask the HR office.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
+        fill
+            ? Text('Fill in your details and save them. Code, joining date, department, designation and site – only the HR office.', mr: 'तुमची माहिती भरून Save करा. Code, joining date, department, designation व site – फक्त HR office.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft))
+            : Text('What the HR office has of you. To change a detail, ask the HR office.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
       ]),
       body: ListView(key: const Key('det-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         if (onPhoto != null) ...[
@@ -398,7 +421,7 @@ class MyDetailsScreen extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
                   // a new photo: back to Me, where it shows
-                  if (await onPhoto!() && context.mounted) Navigator.of(context).maybePop();
+                  if (await onPhoto() && context.mounted) Navigator.of(context).maybePop();
                 },
                 child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: sk.accent, borderRadius: BorderRadius.circular(99)), child: m.Text(has ? _t('Change', 'बदला') : _t('Set', 'ठेवा'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.onAccent))),
               ),
@@ -407,8 +430,17 @@ class MyDetailsScreen extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (mine == null) hrNote(_t('Your details could not be read – pull down on Me to try again.', 'माहिती वाचता आली नाही – Me वर खाली ओढून पुन्हा करा.')),
-        if (missing.isNotEmpty) ...[hrNote('${_t('Still needed', 'अजून हवे')}: ${missing.join(', ')}', key: const Key('det-missing')), const SizedBox(height: 12)],
-        for (final g in groups) ...[
+        // (3.200.0) he fills his own: what is still his to fill, his parts with Edit, the office's locked / "Pending from HR"
+        if (fill && mine != null)
+          MyProfileSection(
+            call: widget.ask!,
+            employee: [for (final r in ((groups.isEmpty ? const {} : groups.first)['rows'] as List? ?? const []).whereType<Map>()) r],
+            failed: () {
+              if (mounted) setState(() => _old = true);
+            },
+          ),
+        if (!fill && missing.isNotEmpty) ...[hrNote('${_t('Still needed', 'अजून हवे')}: ${missing.join(', ')}', key: const Key('det-missing')), const SizedBox(height: 12)],
+        if (!fill) for (final g in groups) ...[
           hrCard(key: Key('det-${g['name']}'), [
             m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
             const SizedBox(height: 6),
@@ -1261,19 +1293,21 @@ final Map<String, String> _faceLink = {};
 void hrFaceForget() => _faceLink.clear();
 
 /// (3.112.0, asked 12-11-2026: "attendance app madhe app update check update as kahi nahiye te banaw") the app's version and its
-/// update, for a person with HR only – the same check and the same update as Me of the full app. A newer version is said on the
-/// row as soon as the page opens; a press checks again.
-class _UpdateRow extends StatefulWidget {
-  const _UpdateRow({required this.look});
+/// update. (3.200.0 – his picture of Me: "check update last update he ekatch kr tyat sagle asaw") ONE card: the version, the day of
+/// the last update (a touch: what came with it – NewsScreen), whether a newer one is there, "Check now"; the Play Store's app: Google
+/// Play is asked, and its auto-update help is in the card too.
+class _UpdateCard extends StatefulWidget {
+  const _UpdateCard({required this.look});
   final String look;
   @override
-  State<_UpdateRow> createState() => _UpdateRowState();
+  State<_UpdateCard> createState() => _UpdateCardState();
 }
 
-class _UpdateRowState extends State<_UpdateRow> {
+class _UpdateCardState extends State<_UpdateCard> {
   String version = '';
   AppUpdate? found;
-  bool checking = false;
+  PlayHas? play;
+  bool checking = false, known = false;
 
   @override
   void initState() {
@@ -1283,10 +1317,27 @@ class _UpdateRowState extends State<_UpdateRow> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      if (onPlay()) {
+        final h = await playLook();
+        if (mounted) {
+          setState(() {
+            play = h;
+            known = true;
+          });
+        }
+        return;
+      }
       final s = SessionScope.read(context), u = await checkUpdate(s.api, beta: s.tester);
-      if (mounted && u != null) setState(() => found = u);
+      if (mounted) {
+        setState(() {
+          found = u;
+          known = true;
+        });
+      }
     });
   }
+
+  bool get newer => found != null || play == PlayHas.there || play == PlayHas.ready;
 
   Future<void> _check() async {
     if (checking) return;
@@ -1295,7 +1346,14 @@ class _UpdateRowState extends State<_UpdateRow> {
     if (onPlay()) {
       // (3.165.0) the Play Store's app: Google Play is asked, never a file of ours
       await playCheckNow(context);
-      if (mounted) setState(() => checking = false);
+      final h = await playLook();
+      if (mounted) {
+        setState(() {
+          checking = false;
+          play = h;
+          known = true;
+        });
+      }
       return;
     }
     final u = await checkUpdate(s.api, beta: s.tester);
@@ -1303,6 +1361,7 @@ class _UpdateRowState extends State<_UpdateRow> {
     setState(() {
       checking = false;
       found = u;
+      known = true;
     });
     if (u == null) {
       toast(context, _t('You have the newest version.', 'नवीनतम version आहे.'));
@@ -1312,56 +1371,92 @@ class _UpdateRowState extends State<_UpdateRow> {
   }
 
   @override
-  Widget build(BuildContext context) => _pill(
-        key: const Key('me-update'),
-        icon: Icons.file_download_outlined,
-        tone: found != null ? (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45)) : null,
-        en: found != null ? 'Update the app' : 'Check for update',
-        mr: found != null ? 'App update करा' : 'Update तपासा',
-        sub: checking
-            ? _t('Checking…', 'तपासत आहे…')
-            : found != null
-                ? _t('New version ${found!.version}', 'नवीन version ${found!.version}')
-                : (version.isEmpty ? '' : 'v$version'),
-        onTap: _check,
-      );
-}
-
-/// (3.113.0) the IN / OUT reminders: on (as they come) or off – his own choice, kept on this phone.
-class _RemindRow extends StatefulWidget {
-  const _RemindRow({required this.look});
-  final String look;
-  @override
-  State<_RemindRow> createState() => _RemindRowState();
-}
-
-class _RemindRowState extends State<_RemindRow> {
-  bool off = false;
-
-  @override
-  void initState() {
-    super.initState();
-    AttendRemind.isOff().then((v) {
-      if (mounted) setState(() => off = v);
-    });
+  Widget build(BuildContext context) {
+    final gold = sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A), green = sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45);
+    final (String, Color, Color)? chip = checking
+        ? (_t('Checking…', 'तपासत आहे…'), sk.muted, sk.blank)
+        : newer
+            ? (found != null ? _t('New version ${found!.version}', 'नवीन version ${found!.version}') : _t('New version', 'नवीन version'), gold, gold.withValues(alpha: .12))
+            : known
+                ? (_t('Up to date', 'Up to date'), green, green.withValues(alpha: .12))
+                : null;
+    return GestureDetector(
+      key: const Key('me-update-card'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).push(hrRoute<void>(const NewsScreen())),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        decoration: sk.box(radius: 22),
+        child: Row(children: [
+          Container(width: 52, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: gold.withValues(alpha: .12), borderRadius: BorderRadius.circular(16)), child: Icon(Icons.sync_rounded, size: 26, color: gold)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text('App update', mr: 'App update', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+                if (chip != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: chip.$3, borderRadius: BorderRadius.circular(10)),
+                    child: m.Text(chip.$1, key: const Key('me-update-st'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: chip.$2)),
+                  ),
+              ]),
+              const SizedBox(height: 4),
+              m.Text([if (version.isNotEmpty) 'v$version', _t('Last update: ${kNews.first.day}', 'शेवटचे update: ${kNews.first.day}')].join(' · '),
+                  key: const Key('me-news'), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
+              const SizedBox(height: 3),
+              GestureDetector(
+                key: const Key('me-auto'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onPlay() ? () => playAutoHelp(context) : () => Navigator.of(context).push(hrRoute<void>(const NewsScreen())),
+                child: m.Text(onPlay() ? _t('Auto update in the Play Store ›', 'Play Store मध्ये auto update ›') : _t('What\'s new ›', 'काय नवीन ›'),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: gold, height: 1.3)),
+              ),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            key: const Key('me-update'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _check,
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: newer ? gold : Colors.transparent, borderRadius: BorderRadius.circular(19), border: Border.all(color: gold, width: 1.4)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                checking ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: gold)) : Icon(newer ? Icons.download_rounded : Icons.refresh_rounded, size: 16, color: newer ? Colors.white : gold),
+                const SizedBox(width: 6),
+                Text(newer ? 'Update' : 'Check now', mr: newer ? 'Update' : 'तपासा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: newer ? Colors.white : gold)),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
   }
-
-  Future<void> _flip() async {
-    final v = !off;
-    await AttendRemind.setOff(v);
-    if (!mounted) return;
-    setState(() => off = v);
-    toast(context, v ? _t('Attendance reminders are off.', 'हजेरीची आठवण बंद केली.') : _t('Attendance reminders are on – they are set the next time your day is read.', 'हजेरीची आठवण चालू केली – पुढच्या वेळी दिवस वाचल्यावर लागते.'));
-  }
-
-  @override
-  Widget build(BuildContext context) => _pill(
-        key: const Key('me-remind'),
-        icon: off ? Icons.notifications_off_outlined : Icons.notifications_none_rounded,
-        tone: off ? sk.faint : null,
-        en: 'Reminders',
-        mr: 'आठवण',
-        sub: off ? _t('Off', 'बंद') : _t('On', 'चालू'),
-        onTap: _flip,
-      );
 }
+
+/// (3.200.0 – his picture) "My team / Our team": which of the two
+Future<String?> _whichTeam(BuildContext context) => showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: sk.card,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (final (k, icon, en, mr, sen, smr) in const [
+              ('mine', Icons.groups_outlined, 'My team', 'माझी टीम', 'The people who report to you – today', 'तुम्हाला report करणारे – आज'),
+              ('all', Icons.groups_2_outlined, 'Our team', 'आपली टीम', 'Everybody of every site', 'प्रत्येक site चे सगळे'),
+            ])
+              ListTile(
+                key: Key('me-team-$k'),
+                leading: Icon(icon, color: sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A)),
+                title: Text(en, mr: mr, style: TextStyle(fontWeight: FontWeight.w700, color: sk.ink)),
+                subtitle: Text(sen, mr: smr, style: TextStyle(color: sk.muted)),
+                onTap: () => Navigator.of(c).pop(k),
+              ),
+          ]),
+        ),
+      ),
+    );

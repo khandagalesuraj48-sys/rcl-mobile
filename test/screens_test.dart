@@ -18,7 +18,6 @@ import 'package:rcl_mobile/core/app_consent.dart';
 import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendKit, AttendWhere;
 import 'package:rcl_mobile/core/falcon_link.dart' show FalconMess;
-import 'package:rcl_mobile/core/attend_remind.dart' show AttendRemind;
 import 'package:rcl_mobile/screens/attend_reqs.dart' show hm12;
 import 'package:rcl_mobile/screens/app_lock.dart';
 import 'package:rcl_mobile/screens/attendance.dart' show AttendanceScreen, attendPdfLogo, attendPdfOut, attendSelfieForTest, hrSite, hrModule;
@@ -8716,7 +8715,13 @@ void main() {
     expect(kit.files.keys.where((k) => k.contains('_q_')), isEmpty);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_att_outside.png'));
+    expect(find.byKey(const Key('att-punch')), findsNothing, reason: '(3.200.0) outside his work place: no "Slide to mark IN"');
+    expect(find.byKey(const Key('att-outside')), findsOneWidget, reason: '"Punch in from here – with reason" is the way from outside');
     kit.lat = 18.52;
+    await t.pump(const Duration(seconds: 21));
+    await net(t);
+    expect(find.byKey(const Key('att-punch')), findsOneWidget, reason: '(3.200.0) inside again: the place read again by itself – the slide is back');
+    expect(find.byKey(const Key('att-outside')), findsNothing);
     // ---- a poor reading, a made-up location, Developer Options: nothing sent
     kit.acc = 400;
     await tapKey('att-punch');
@@ -9490,18 +9495,16 @@ void main() {
     await net(t);
     expect(Lang.i.code, 'en');
     expect(find.text('Language'), findsOneWidget);
-    // ---- (3.113.0) the attendance reminders: on as they come; a press switches them off (kept on the phone) and on again
-    await tapKey('me-remind');
-    expect(t.widget<Text>(find.byKey(const Key('me-remind-st'))).data, 'Off');
-    expect(await AttendRemind.isOff(), true);
-    await settle(t, 4000);
-    await tapKey('me-remind');
-    expect(t.widget<Text>(find.byKey(const Key('me-remind-st'))).data, 'On');
-    expect(await AttendRemind.isOff(), false);
-    await settle(t, 4000);
-    // ---- (3.112.0) the app's update is here too: checked on a press – nothing newer: said
+    // ---- (3.200.0 – his picture of Me) only what he drew: no reminders' switch, no "Last update" / "All notifications" / "Check for update"
+    // pills – ONE App update card: the version, the last update, Check now
+    for (final k in ['me-remind', 'me-notes', 'me-ourteam-pill']) {
+      expect(find.byKey(Key(k), skipOffstage: false), findsNothing, reason: k);
+    }
+    expect(find.byKey(const Key('me-edit')), findsOneWidget, reason: 'the pencil on his card – My details');
     await tapKey('me-update');
-    expect(find.text('Check for update'), findsOneWidget);
+    expect(find.text('Check now'), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('me-update-st'))).data, 'Up to date');
+    expect(find.textContaining('Last update: '), findsOneWidget);
     expect(find.textContaining('You have the newest version'), findsWidgets);
     await settle(t, 4000);
     // ---- e-mail and password: his user ID, change password
@@ -10144,6 +10147,9 @@ void main() {
 
     await tapKey('nav-me');
     await tapKey('me-team');
+    expect(find.text('My team / Our team'), findsOneWidget, reason: '(3.200.0) one sign for both');
+    await t.tap(find.byKey(const Key('me-team-mine')));
+    await net(t);
     expect(find.byKey(const Key('team-page')), findsOneWidget);
     expect(find.text('Amit Pawar'), findsOneWidget);
     expect(find.text('Late'), findsWidgets);

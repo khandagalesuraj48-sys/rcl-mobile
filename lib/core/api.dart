@@ -395,6 +395,9 @@ class Api {
   /// (`pay`, `words`). The session shows the "Pay" screen (screens/module_home.dart).
   void Function(Map<String, dynamic> data)? onHrPaused;
 
+  /// (3.200.0) the Portal says his sign-in is gone (relieved / deleted in HR – the Portal switched it off): Session signs him out
+  void Function()? onSignInGone;
+
   /// A ticket of the Portal for [module] on [siteCode] – an answer, no page change (json=1).
   Future<String> ticket(String siteCode, [String module = 'mechanical']) async {
     final u = Uri.parse('$portalUrl/api/go').replace(queryParameters: {'module': module, 'site': siteCode, 'json': '1'});
@@ -402,7 +405,9 @@ class Api {
     final j = _json(r, 'The Portal');
     final t = j['ticket']?.toString() ?? '';
     if (r.statusCode != 200 || t.isEmpty) {
-      throw ApiError(j['error']?.toString() ?? 'The Portal gave no ticket (${r.statusCode}).', status: r.statusCode, code: (j['code'] ?? (r.statusCode == 401 ? 'signin' : '')).toString());
+      final e = ApiError(j['error']?.toString() ?? 'The Portal gave no ticket (${r.statusCode}).', status: r.statusCode, code: (j['code'] ?? (r.statusCode == 401 ? 'signin' : '')).toString());
+      if (e.needsSignIn) onSignInGone?.call(); // (3.200.0) his sign-in was ended (relieved / deleted in HR): signed out here too
+      throw e;
     }
     return t;
   }
