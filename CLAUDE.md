@@ -166,7 +166,9 @@ Store; the short version:
   faces / too far / turned – the button stays off, nothing taken; a face – the ring fills and it is taken by itself; the photo read again and
   only the face kept (`selfieFromPhoto`). The face finder not there on a phone: the button takes the photo as before. The face check of the
   sites that have it (`face_screens.dart`) is as before.
-* **Outside his work place** the Attendance page's "Slide to mark IN" is not shown ("Punch in from here – with reason" is).
+* **Outside his work place** the Attendance page's "Slide to mark IN" is not shown ("Punch in from here – with reason" is); the place is
+  read again by itself every 20 s while the page is in front (and when he comes back to the app or pulls the page down) – inside again,
+  the slide comes back (`attendance.dart` `_recheck`; nothing shown while it reads).
 * **Relieved / deleted in HR** (rcl-hr → rcl-portal `api/hr-left.js`): his sign-in is switched off; the app signs him out when it comes back
   to the front (`Session.stillSignedIn`, at most once a minute) or when a ticket is refused (`Api.onSignInGone`).
 * Tests: `test/punch_look_test.dart`, `test/my_details_test.dart`, `test/left_signout_test.dart` + pictures (tag golden).

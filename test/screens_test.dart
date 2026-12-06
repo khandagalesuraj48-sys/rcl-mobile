@@ -8715,7 +8715,13 @@ void main() {
     expect(kit.files.keys.where((k) => k.contains('_q_')), isEmpty);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_att_outside.png'));
+    expect(find.byKey(const Key('att-punch')), findsNothing, reason: '(3.200.0) outside his work place: no "Slide to mark IN"');
+    expect(find.byKey(const Key('att-outside')), findsOneWidget, reason: '"Punch in from here – with reason" is the way from outside');
     kit.lat = 18.52;
+    await t.pump(const Duration(seconds: 21));
+    await net(t);
+    expect(find.byKey(const Key('att-punch')), findsOneWidget, reason: '(3.200.0) inside again: the place read again by itself – the slide is back');
+    expect(find.byKey(const Key('att-outside')), findsNothing);
     // ---- a poor reading, a made-up location, Developer Options: nothing sent
     kit.acc = 400;
     await tapKey('att-punch');

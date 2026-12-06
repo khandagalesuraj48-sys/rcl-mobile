@@ -135,14 +135,50 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
 
   @override
   void dispose() {
+    _again?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// (3.200.0) outside his work place the slide is not shown – so the place is read again by itself, quietly, every 20 s (and when he
+  /// comes back to the app or pulls the page down): inside again, the slide comes back. Only while the page is in front; nothing shown.
+  Timer? _again;
+  bool _rechecking = false;
+  void _watchOutside() {
+    final out = hit != null && !hit!.inside;
+    if (out) {
+      _again ??= Timer.periodic(const Duration(seconds: 20), (_) => _recheck());
+    } else {
+      _again?.cancel();
+      _again = null;
+    }
+  }
+
+  Future<void> _recheck() async {
+    final st = WidgetsBinding.instance.lifecycleState;
+    if (!mounted || busy || looking || _rechecking || hit == null || hit!.inside || (st != null && st != AppLifecycleState.resumed)) return;
+    _rechecking = true;
+    try {
+      await _where();
+      if (mounted && hit != null && hit!.inside) {
+        setState(() {
+          outsideOffer = false;
+          err = '';
+        });
+      }
+    } catch (_) {
+      // still outside, or the phone could not read it this time: as it was
+    }
+    _rechecking = false;
   }
 
   // back in the app (he may have switched Developer Options off, or the network is back): read again
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted && !busy && !loading) _load(quiet: true);
+    if (state == AppLifecycleState.resumed && mounted && !busy && !loading) {
+      _load(quiet: true);
+      if (hit != null && !hit!.inside) _recheck();
+    }
   }
 
   @override
@@ -381,6 +417,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     if (show || !out) {
       fix = f;
       if (mounted) setState(() => hit = h);
+      _watchOutside();
     }
     if (out) {
       final any = usable.length < places.length ? nearestPlace(places, f.lat, f.lng) : null;
@@ -623,12 +660,15 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     return Scaffold(
       appBar: _head(context, sky, me == null ? '' : '${emp['name'] ?? s.name} · ${emp['code'] ?? ''}', next, punches),
       // (3.200.0 – his picture of 06-12-2026: "user location pasun lamb aahe but khali te slide to mark in … nko aahe") outside his work place
-      // the slide is not shown – "Punch in from here – with reason" (or going inside) is the way
+      // the slide is not shown – "Punch in from here – with reason" (or going inside: the place is read again by itself – _recheck) is the way
       bottomNavigationBar: me == null || loading || widget.embedded || (hit != null && !hit!.inside) ? null : _punchBar(next, blocked || _dayDone),
       body: loading
           ? const SkeletonList(tiles: 1, rows: 4)
           : RefreshIndicator(
-              onRefresh: () => _load(quiet: true),
+              onRefresh: () async {
+                await _load(quiet: true);
+                if (hit != null && !hit!.inside) await _recheck();
+              },
               child: ListView(key: const Key('att-page'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
                 if (me != null) ...[
                   if (offline) InfoLine(_t('No network – shown as read last. Attendance is marked only with the network on.', 'Network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
