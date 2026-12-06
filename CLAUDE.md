@@ -80,3 +80,23 @@ Store; the short version:
   karaych permission magun set kraych aahe jr app la samjle ekhadi setting off aahe tr app swata prt user la on karyala sangel pn notification
   setting as app madhe kuthe nahi disnar"): no row in Me / HR Me, nothing in the Notification Centre's menu – the Health Centre's screen has
   no way in. The app asks what it needs by itself (the set-up once, only when something is to do) and reminds of a setting that went off.
+
+## 3.198.0 – his briefs "HR APP – NEW UI IMPROVEMENTS" + "ADDITIONAL REQUIREMENTS – HR HOME, DYNAMIC ACCESS CONTROL AND MY REQUESTS" (06-12-2026)
+* **HR Home's Quick actions** (`hr_shell.dart` `_quick`, under "This week", above the tiles – his pick "2"): Approvals, Smart Onboarding,
+  My Requests – each ONLY when rcl-hr `myQuick` says he may use it now (never shown greyed out), with what waits for HIM. Asked at every
+  reading of Home (opening, back to the front, after a page) and when a notification comes (`Notes.i.changed`); never kept on the phone –
+  a power taken away hides its card at the next question, the cards close up; a part the server could not say (`ok: false`) keeps what was
+  shown. A page whose access was taken away while open closes and says so (`hr_office.dart` `leaveIfRefused`, a 403). Approvals and
+  Smart Onboarding are no longer pills of Me (they were shown to everybody). The Approvals page also lists his team's leave / day-set-right
+  that are not on an Approval Workflow (`teamLeaves` / `teamRegs`).
+* **My Requests** (`my_requests.dart`): his leave, regularization and punches from outside (`myRequests`, `myFlows`) – counted, filtered
+  (All / Pending / Approved / Rejected / Cancelled / Leave / Regularization), by month; one request: where it stands and with whom, the
+  reason, its papers (opened inside the app), every step with its remark. A notification of his request opens it (`scan_link_layer.dart`).
+* **My documents verified by Lion** (`my_docs.dart` – his rule: "attached ha word use nko krus verified asa word use kr"): To verify on top
+  (Not uploaded · Upload again with the reason · Not verified – uploaded before), Verified below; **Verify = upload – Lion reads the file
+  FIRST** (`myDocVerify`): not readable / another paper → nothing saved, the reason at once (three languages) with what to do; right → saved
+  and Verified ("Verify next"); Lion switched off → saved, "Not verified". The same for his photo (`setMyPhoto`) and the first-papers gate
+  (`docs_gate.dart`); an HR server of before: attached as before (`verifyOrAdd`). The viewer (`FileViewer`): inside the app, full screen,
+  pinch / double-tap / − + zoom, swipe, thumbnails, loading and "could not be opened – Try again", Download only of his own paper; a PDF's
+  pages drawn by Android's PdfRenderer (`core/pdf_pages.dart`, `PdfKit.kt`, channel "sl/pdf") – the file kept in the app's cache only while
+  it is open; a file reached only by its link of 5 minutes.

@@ -31,6 +31,7 @@ import '../core/attend.dart';
 import '../core/attend_remind.dart';
 import '../core/hr_cache.dart';
 import '../core/hr_track.dart';
+import '../core/notes.dart' show Notes;
 import '../core/session.dart';
 import '../core/update.dart' show checkUpdate, offerUpdate, updateOfferAgain, movePlay, offerMove;
 import '../core/whats_new.dart' show offerNews;
@@ -51,6 +52,10 @@ import 'hr_me.dart';
 import 'hr_more.dart' show HrSignIn, kHrOut;
 import 'hr_places.dart';
 import 'leave.dart';
+import 'hr_office.dart' show ApprovalsScreen;
+import 'my_docs.dart' show docsToVerify;
+import 'my_requests.dart';
+import 'smart_onboard.dart' show SmartOfficeScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -146,6 +151,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Map<String, dynamic>? day, month, leave, mine; // myAttend, myMonth, myLeave, myHr
   List<Map> regs = [];
   int teamWait = 0;
+
+  /// (3.198.0 – his brief "… DYNAMIC ACCESS CONTROL AND MY REQUESTS") what HR Home's Quick actions may show HIM now (rcl-hr `myQuick`):
+  /// asked at every reading of Home – opening, coming back to the front, after every page – and when a notification comes. Never kept
+  /// on the phone: a card is shown only on the server's word of now (a power taken away hides it at the next question).
+  Map<String, dynamic> quick = const {};
+
+  /// (3.198.0) where his papers stand (rcl-hr `myDocState`): the Documents tile's "2 to verify" and the paper in "For you"
+  Map<String, dynamic>? docState;
   String err = '';
   bool loading = true, started = false, opening = false;
   Timer? minute, gps;
@@ -200,6 +213,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     gps = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted && tab == 0 && !opening && AttendWhere.i.problem != 'off') AttendWhere.i.read();
     });
+    Notes.i.changed.addListener(_quickAgain); // (3.198.0) a notification came: the Quick actions' counts are asked again
     // on duty: the hours since IN and the dial's dot move on by themselves
     minute = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
@@ -216,6 +230,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     HrSkin.i.removeListener(_skin);
     if (!widget.inErp) HrSkin.i.leave();
     AttendWhere.i.removeListener(_skin);
+    Notes.i.changed.removeListener(_quickAgain);
     AttendWhere.i.clear();
     gps?.cancel();
     minute?.cancel();
@@ -419,7 +434,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       return;
     }
     final today = '${day?['day'] ?? indiaDay(AttendKit.kit.now())}';
-    final got = await Future.wait([_quiet({'action': 'myMonth', 'month': today.substring(0, 7)}), _quiet({'action': 'myLeave'}), _quiet({'action': 'myRegs'}), _quiet({'action': 'myHr'}), _quiet({'action': 'teamRegs'})]);
+    final got = await Future.wait([_quiet({'action': 'myMonth', 'month': today.substring(0, 7)}), _quiet({'action': 'myLeave'}), _quiet({'action': 'myRegs'}), _quiet({'action': 'myHr'}), _quiet({'action': 'teamRegs'}), _quiet({'action': 'myQuick'}), _quiet({'action': 'myDocState'})]);
     // (what the server said is kept for the next opening; a part it could not say stays as it was shown)
     if (got[0] != null) HrCache.put('myMonth:${today.substring(0, 7)}', got[0]!);
     for (var i = 1; i < _kept.length; i++) {
@@ -433,7 +448,37 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       if (got[2] != null) regs = [for (final x in (got[2]!['rows'] as List? ?? const []).whereType<Map>()) x];
       mine = got[3] ?? mine;
       if (got[4] != null) teamWait = (got[4]!['rows'] as List? ?? const []).length;
+      if (got[5] != null) quick = _quickOf(got[5]!);
+      if (got[6] != null) {
+        docState = got[6];
+        HrCache.put('myDocState', got[6]!);
+      }
     });
+  }
+
+  /// the server's word of now for each part; a part it could not say ("ok": false) keeps what was shown
+  Map<String, dynamic> _quickOf(Map<String, dynamic> j) => {
+        for (final k in const ['approvals', 'onboarding', 'requests'])
+          if (j[k] is Map && (j[k] as Map)['ok'] != false) k: j[k] else if (quick[k] != null) k: quick[k],
+      };
+
+  /// (3.198.0) only the Quick actions, asked again (a notification came; back from one of their pages)
+  bool _qAsking = false;
+  Future<void> _quickAgain() async {
+    if (_qAsking || !mounted || day == null) return;
+    _qAsking = true;
+    try {
+      final j = await _quiet({'action': 'myQuick'});
+      if (j != null && mounted) setState(() => quick = _quickOf(j));
+    } finally {
+      _qAsking = false;
+    }
+  }
+
+  /// A page of the Quick actions; back from it, Home is read again (a decision changes the counts – a power taken away hides it)
+  Future<void> _quickOpen(Widget page) async {
+    await Navigator.of(context).push(hrRoute<void>(page));
+    if (mounted) await _load();
   }
 
   Future<void> _push(Widget page) async {
@@ -545,6 +590,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                     ..._placesCard(),
                     const SizedBox(height: 16),
                     Rise(order: 2, child: _week()),
+                    // (3.198.0 – his pick "2" of 06-12-2026) QUICK ACTIONS: under "This week", above the tiles – only what he may do
+                    ..._quick(),
                     const SizedBox(height: 14),
                     Rise(order: 3, child: _tiles()),
                     // (23-11-2026, picture N6) FALCON's Mess – nothing when FALCON is not connected or has no mess for his site
@@ -830,12 +877,120 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     ]);
   }
 
+  // ---- (3.198.0 – his brief "… HR HOME, DYNAMIC ACCESS CONTROL AND MY REQUESTS"; pictures 01–03 and his pick "2") QUICK ACTIONS: only
+  //      what he may do NOW (the server's word – rcl-hr myQuick): Approvals (something can wait for his decision), Smart Onboarding (he
+  //      may start / verify / approve it), My Requests (an employee). Never a card shown greyed out; the cards close up when one goes.
+  //      The counts: what waits for HIM (never another's). One card: a wide one with its line; two or three: side by side.
+  List<Widget> _quick() {
+    Map? part(String k) => quick[k] is Map && (quick[k] as Map)['may'] == true ? quick[k] as Map : null;
+    int n(Map? p, String k) => p?[k] is num ? (p![k] as num).toInt() : 0;
+    final ap = part('approvals'), on = part('onboarding'), rq = part('requests');
+    final cards = <(String, IconData, Color, Color, String, String, String, int, Color, VoidCallback)>[
+      if (ap != null)
+        ('hq-appr', Icons.fact_check_outlined, const Color(0xFFC22A1B), const Color(0xFFFFE6E3), _t('Approvals', 'Approvals'), n(ap, 'count') > 0 ? _t('Waiting for your decision', 'तुमच्या निर्णयासाठी') : _t('Nothing waits now', 'आत्ता काही नाही'), '', n(ap, 'count'), const Color(0xFFD93025), () => _quickOpen(ApprovalsScreen(ask: _hr))),
+      if (on != null)
+        ('hq-onb', Icons.how_to_reg_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Smart Onboarding', n(on, 'count') > 0 ? _t('To verify or approve', 'Verify / मंजूर करायचे') : _t('Onboard an employee', 'नवीन employee जोडा'), '', n(on, 'count'), const Color(0xFFC98A0B), () => _quickOpen(SmartOfficeScreen(ask: _hr))),
+      if (rq != null)
+        ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), _t('My Requests', 'माझ्या विनंत्या'), _t('Your leave and other requests', 'तुमची रजा व इतर विनंत्या'),
+            [if (n(rq, 'pending') > 0) _t('${n(rq, 'pending')} pending', '${n(rq, 'pending')} प्रलंबित'), if (n(rq, 'decided_month') > 0) _t('${n(rq, 'decided_month')} decided this month', 'या महिन्यात ${n(rq, 'decided_month')} निर्णय')].join(' · '),
+            n(rq, 'pending'), const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
+    ];
+    if (cards.isEmpty) return const [];
+    Widget badge(String key, int v, Color c) => Container(
+          constraints: const BoxConstraints(minWidth: 22),
+          height: 22,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(11), border: Border.all(color: sk.card, width: 2)),
+          child: m.Text(v > 99 ? '99+' : '$v', key: Key('$key-n'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
+        );
+    Widget sign(IconData i, Color c0, Color soft0, {double size = 44}) {
+      final (Color c, Color soft) = sk.tint(c0, soft0);
+      return Container(width: size, height: size, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(14)), child: Icon(i, size: size * .5, color: c));
+    }
+
+    final Widget body;
+    if (cards.length == 1) {
+      final c = cards.first, line = c.$7.isNotEmpty ? c.$7 : c.$6;
+      body = GestureDetector(
+        key: Key(c.$1),
+        behavior: HitTestBehavior.opaque,
+        onTap: c.$10,
+        child: Bounce(
+          to: .97,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+            decoration: sk.box(radius: 22),
+            child: Row(children: [
+              sign(c.$2, c.$3, c.$4, size: 48),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  m.Text(c.$5, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                  m.Text(line, key: Key('${c.$1}-sub'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+                ]),
+              ),
+              if (c.$8 > 0) Padding(padding: const EdgeInsets.only(left: 8), child: badge(c.$1, c.$8, c.$9)),
+              Icon(Icons.chevron_right_rounded, color: sk.blankInk),
+            ]),
+          ),
+        ),
+      );
+    } else {
+      body = LayoutBuilder(builder: (_, box) {
+        // as many side by side as fit (at least 104 points each); the rest under them
+        final cols = math.max(2, math.min(cards.length, (box.maxWidth / 104).floor())), w = (box.maxWidth - 8 * (cols - 1)) / cols;
+        return Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final c in cards)
+            SizedBox(
+              width: w,
+              child: GestureDetector(
+                key: Key(c.$1),
+                behavior: HitTestBehavior.opaque,
+                onTap: c.$10,
+                child: Bounce(
+                  to: .96,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 132),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                    decoration: sk.box(radius: 20),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Stack(clipBehavior: Clip.none, children: [sign(c.$2, c.$3, c.$4), if (c.$8 > 0) Positioned(right: -10, top: -8, child: badge(c.$1, c.$8, c.$9))]),
+                      const SizedBox(height: 10),
+                      // (a narrow card: its words one under the other, the whole made a little smaller rather than a word cut)
+                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(w < 150 ? c.$5.replaceFirst(' ', '\n') : c.$5, maxLines: 2, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
+                      const SizedBox(height: 3),
+                      m.Text(c.$6, key: Key('${c.$1}-sub'), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+        ]);
+      });
+    }
+    return [
+      const SizedBox(height: 16),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(children: [
+          Expanded(child: Text('Quick actions', mr: 'झटपट कामे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+          Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF2BB673), shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Text('Live', mr: 'Live', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45))),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      KeyedSubtree(key: const Key('hh-quick'), child: body),
+    ];
+  }
+
   // ---- Leave · Requests · Documents · Salary slip
   Widget _tiles() {
     String n(Object? v) => v is num ? (v == v.roundToDouble() ? '${v.round()}' : '$v') : '';
     final left = leave == null ? '' : _t('${n(leave?['available'])} left', '${n(leave?['available'])} शिल्लक');
     final waiting = regs.where((q) => q['status'] == 'pending').length + teamWait;
-    final miss = ((mine?['docs'] as Map?)?['missing'] as List? ?? const []).length;
+    final miss = ((mine?['docs'] as Map?)?['missing'] as List? ?? const []).length, toVerify = docState == null ? -1 : docsToVerify(docState).length;
     Widget tile(String key, IconData icon, Color c0, Color soft0, String en, String mr, String sub, VoidCallback onTap) {
       final (Color c, Color soft) = sk.tint(c0, soft0);
       return Expanded(
@@ -861,7 +1016,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       tile('hh-leave', Icons.event_available_rounded, kPurple, const Color(0xFFF1E8F6), 'Leave', 'रजा', left, () => _go(2)),
       tile('hh-reqs', Icons.fact_check_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularization', 'Regularization', waiting > 0 ? _t('$waiting waiting', '$waiting प्रलंबित') : '', _requests),
-      tile('hh-docs', Icons.description_outlined, const Color(0xFF0F7A45), const Color(0xFFE3F7EC), 'Documents', 'कागदपत्रे', mine == null ? '' : miss > 0 ? _t('$miss missing', '$miss बाकी') : _t('All there', 'सर्व आहेत'), _docs),
+      // (3.198.0 – "attached ha word use nko krus verified asa word use kr") how many are still to VERIFY; a server of before: as before
+      tile('hh-docs', Icons.description_outlined, const Color(0xFF0F7A45), const Color(0xFFE3F7EC), 'Documents', 'कागदपत्रे', toVerify >= 0 ? (toVerify > 0 ? _t('$toVerify to verify', '$toVerify verify करायचे') : _t('All verified', 'सर्व verified')) : mine == null ? '' : miss > 0 ? _t('$miss missing', '$miss बाकी') : _t('All there', 'सर्व आहेत'), _docs),
       tile('hh-slip', Icons.payments_outlined, const Color(0xFF0B5FA5), const Color(0xFFE3EEFB), 'Salary slip', 'पगार पावती', '', _slips),
     ]);
   }
@@ -897,6 +1053,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         }));
         break; // the newest such day; the others are in "This month"
       }
+    }
+    // (3.198.0) a paper of his still to verify: the first one, with "Verify"
+    final tv = docState == null ? const <Map>[] : docsToVerify(docState);
+    if (tv.isNotEmpty) {
+      final k = tv.first, st = '${k['state']}';
+      out.add(_Note('hh-n-verify', Icons.description_outlined, amber, amberSoft, tr('${k['name']}'),
+          st == 'again' ? _t('Upload again – Lion could not verify it', 'पुन्हा upload करा – Lion ला verify करता आले नाही') : st == 'not_verified' ? _t('Not verified – upload it again', 'Verified नाही – पुन्हा upload करा') : _t('Not uploaded', 'Upload केलेले नाही'),
+          _t('Verify', 'Verify'), _docs));
     }
     if (teamWait > 0) out.add(_Note('hh-n-team', Icons.groups_2_outlined, amber, amberSoft, _t('$teamWait of your team wait for you', 'तुमच्या टीमच्या $teamWait विनंत्या'), _t('Approve or refuse', 'मंजूर करा किंवा नाकारा'), _t('Open', 'उघडा'), _requests));
     final coming = (mine?['coming'] as Map?) ?? const {};

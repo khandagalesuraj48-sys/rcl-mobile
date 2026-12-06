@@ -171,6 +171,23 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("notes", e.message ?: e.toString(), null)
             }
         }
+        // (3.198.0) a PDF of his own papers drawn inside the app – Android's PdfRenderer, off the screen's thread (PdfKit.kt)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/pdf").setMethodCallHandler { call, result ->
+            val path = call.argument<String>("path") ?: ""
+            val main = Handler(Looper.getMainLooper())
+            Thread {
+                try {
+                    val v: Any = when (call.method) {
+                        "pages" -> PdfKit.pages(path)
+                        "page" -> PdfKit.page(path, call.argument<Int>("index") ?: 0, call.argument<Int>("width") ?: 1080)
+                        else -> { main.post { result.notImplemented() }; return@Thread }
+                    }
+                    main.post { result.success(v) }
+                } catch (e: Exception) {
+                    main.post { result.error("pdf", e.message ?: e.toString(), null) }
+                }
+            }.start()
+        }
         // (3.31.4) the update in the background – Android's Download Manager (UpdateKit.kt)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rcl/update").setMethodCallHandler { call, result ->
             try {
