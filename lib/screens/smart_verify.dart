@@ -98,6 +98,14 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
   // the salary
   String struct = '0';
   final yn = <String, String>{};
+  // the steps' row: the one he is on is brought into sight (a phone shows 4–5 of 7)
+  final _barCtl = ScrollController();
+  final _nowKey = GlobalKey();
+
+  void _showNow() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final r = _nowKey.currentContext?.findRenderObject();
+        if (r != null && mounted && _barCtl.hasClients) _barCtl.position.ensureVisible(r, alignment: .5);
+      });
 
   Map get o => widget.o;
   Map get ver => (o['ver'] as Map?) ?? const {};
@@ -192,6 +200,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
     }
     joined.dispose();
     projNew.dispose();
+    _barCtl.dispose();
     super.dispose();
   }
 
@@ -417,8 +426,11 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
   }
 
   /// the steps: ✓ done (green), the one he is on (navy, with its name), the rest numbered – a later step than the first not done is not opened
-  Widget _bar(List<_SvStep> s, int i, int f) => SingleChildScrollView(
+  Widget _bar(List<_SvStep> s, int i, int f) {
+    _showNow();
+    return SingleChildScrollView(
         key: const Key('sv-bar'),
+        controller: _barCtl,
         scrollDirection: Axis.horizontal,
         child: Row(children: [
           for (var j = 0; j < s.length; j++) ...[
@@ -428,6 +440,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
               borderRadius: BorderRadius.circular(22),
               onTap: (can && j > f) || busy ? null : () => _go(s[j].k),
               child: ConstrainedBox(
+                key: j == i ? _nowKey : null,
                 constraints: BoxConstraints(minHeight: DS.ctl(), minWidth: DS.ctl()),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(
@@ -453,6 +466,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
           ],
         ]),
       );
+  }
 
   Widget _here(List<_SvStep> s, int i, _SvStep cur, _SvStep? nx) {
     final end = cur.k == 'approve' || (cur.k == 'send' && can);
