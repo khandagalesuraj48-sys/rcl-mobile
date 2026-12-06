@@ -50,8 +50,10 @@ class NetCfg extends ChangeNotifier {
   int get probeS => n('probe_s');
   int get logMax => n('log_max');
 
-  /// The new behaviour on this phone (for him: everybody, or he is a tester while it is for testers).
-  bool get on => rollout == 'all' || (rollout == 'testers' && tester);
+  /// The new behaviour on this phone (for him: everybody, or he is a tester while it is for testers). Who sees the diagnostics (a Super
+  /// Admin, a person named) has it with the testers too – he checks it with them without being made a tester (which would open the
+  /// beta copies of the modules for him).
+  bool get on => rollout == 'all' || (rollout == 'testers' && (tester || diagMe));
 
   /// The network chip, its sheet and its technical lines: as before when the new behaviour is off; with it on only for the Super Admins
   /// and the people the Super Admin named (`me.net.diag`).

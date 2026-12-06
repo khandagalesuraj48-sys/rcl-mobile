@@ -120,7 +120,8 @@ Store; the short version:
   naye"; "Diagnostics fkt Super Admin ani … adhikrut Testers na"; "Configuration Portal madhun"; "fkt Error lapvu nakos … Automatic Recovery";
   "prathama Testers"): Dart only. **`lib/core/net_cfg.dart`** (`NetCfg`) – the Portal's step 25 settings from `options.net` / `me.net` (+ `diag`),
   clamped to the same limits, kept on the phone; `rollout` off (the default – everything exactly as before) · testers · all; `on` = the new
-  behaviour here; `tech` = the chip / sheet / technical lines shown (off, or a Super Admin / a person named).
+  behaviour here (with "testers" also for who sees the diagnostics – the Super Admin is not made a tester, which would open the beta
+  copies of the modules for him); `tech` = the chip / sheet / technical lines shown (off, or a Super Admin / a person named).
 * **What a person sees (`lib/ui/net_chip.dart`, `lib/core/net.dart`):** with it on – no chip, no sheet, no "Server slow / not answering /
   Reconnecting / Slow network" for anybody but `tech`; ONE line for everybody, only when the internet is really gone (a request found no
   connection AND Android's check failed) and it held `offline_hold_s` ('quiet' – his words, three languages), checked again every

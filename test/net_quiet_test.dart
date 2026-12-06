@@ -122,6 +122,8 @@ void main() {
       expect([c.on, c.tech], [true, false], reason: 'a tester: the new behaviour, no chip');
       c.fromMe({'user': {'tester': true, 'super': true}, 'net': {'rollout': 'testers', 'diag': true}});
       expect([c.on, c.tech], [true, true], reason: 'the Super Admin: the chip and its sheet');
+      c.fromMe({'user': {'super': true}, 'net': {'rollout': 'testers', 'diag': true}});
+      expect([c.on, c.tech], [true, true], reason: 'the Super Admin is not a tester (the beta copies) – he has it with them all the same');
       c.forgetPerson();
       expect([c.on, c.tester, c.diagMe], [false, false, false]);
       expect(c.rollout, 'testers', reason: 'the numbers are nobody\'s – they stay');
