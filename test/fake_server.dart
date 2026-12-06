@@ -36,6 +36,9 @@ class FakeServer {
   // (3.192.0) the Portal's "Login with mobile number" (a code by SMS): switched on or not, where codes went (the same one number)
   bool smsOn = false;
   final smsTo = <String>[];
+  // (06-12-2026, the Portal's step 25) the app's network settings in options / me (null = a Portal of before: nothing said)
+  Map<String, dynamic>? net;
+  bool netDiag = false;
   String otpMail = 'sujit.own@rcl.test', otpCode = '482913', verifyTo = '';
   final codesTo = <String>[];
   /* (25-11-2026, the Portal's rule) for one person (what was typed): 6 codes, then 15 minutes blocked; 6 wrong codes, then 15
@@ -1885,11 +1888,11 @@ class FakeServer {
         // (as the Portal: still on a given password – no module until his own is set)
         if (mustChange) return _j({'signedIn': true, 'mustChange': true, if (byCode) 'byCode': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule'}, 'items': []});
         if (hrOnlyUser) {
-          return _j({'signedIn': true, 'start': '', 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule'}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
+          return _j({'signedIn': true, 'start': '', 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', if (tester) 'tester': true}, if (net != null) 'net': {...net!, 'diag': netDiag}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
             {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': hrOnlyOffice ? 'hr' : 'hrme', 'moduleName': hrOnlyOffice ? 'RCL HR' : 'My HR', 'url': 'https://erp.test/hr'},
           ]});
         }
-        return _j({'signedIn': true, 'start': start, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': superAdmin, if (tester) 'tester': true}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
+        return _j({'signedIn': true, 'start': start, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': superAdmin, if (tester) 'tester': true}, if (net != null) 'net': {...net!, 'diag': netDiag || superAdmin}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
           {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'https://erp.test', 'pages': mechDriver ? {'driver': 'Yes'} : null},
           if (!storeOffline) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
           if (engSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'engineering', 'moduleName': 'Engineering', 'url': 'https://erp.test/engineering'},      // (3.59.0)
@@ -1924,7 +1927,7 @@ class FakeServer {
         return _j({'ok': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});      // (a fresh sign-in)
       }
       // (3.104.0) the Portal's steps 10 / 11: a code by e-mail, "verify my e-mail", the reminder
-      if (b['action'] == 'options') return _j({'otp': otpOn, 'wa': waOn && !smsOn, 'sms': smsOn});
+      if (b['action'] == 'options') return _j({'otp': otpOn, 'wa': waOn && !smsOn, 'sms': smsOn, if (net != null) 'net': net});
       if (b['action'] == 'waState') {
         if (!portalSignedIn) return _j({'error': 'SESSION_EXPIRED', 'code': 'session'}, 401);
         if (!waBot) return _j({'on': false});

@@ -7,12 +7,18 @@
  * Everything comes from core/net.dart (real requests only); nothing is shown before the first answer but "Checking".
  * (3.174.1, the audit of 28-11-2026) "Server slow" (our server's work – the internet is quick) apart from "Internet weak"; the Internet
  * row follows the newest proof; the sheet's heading no longer breaks letter by letter (the app's theme gives an outlined button the
- * whole width – beside the heading it left the heading none); the hanging chip's clock runs only while a page has one. */
+ * whole width – beside the heading it left the heading none); the hanging chip's clock runs only while a page has one.
+ * (06-12-2026, his decisions after the network analysis – core/net_cfg.dart) WITH THE NEW BEHAVIOUR ON: the chip, its sheet and every
+ * technical line only for the Super Admins and the people named in the Portal ([NetCfg.tech]); everybody else sees ONE line, only when
+ * the internet is really gone ('quiet' – in his own words, three languages), gone by itself when it is back. The sheet shows the
+ * diagnostics' last events (what failed, its kind, the recovery) with "Copy". Off: everything as before. */
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../core/net.dart';
+import '../core/net_cfg.dart';
 import 'goo_toast.dart' show gooOn;
 import 'scope.dart';
 import 'theme.dart';
@@ -76,8 +82,9 @@ class NetChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final onBand = dark ?? ((IconTheme.of(context).color ?? C.ink).computeLuminance() > .6);
     return ListenableBuilder(
-      listenable: NetMonitor.i,
+      listenable: Listenable.merge([NetMonitor.i, NetCfg.i]),
       builder: (context, _) {
+        if (!NetCfg.i.tech) return const SizedBox.shrink(); // (06-12-2026) nobody's but who sees the diagnostics
         final m = NetMonitor.i, s = m.state, col = netColor(s);
         final lead = s == NetState.reconnecting
             ? NetSpin(size: 12, color: onBand ? Colors.white : C.orange)
@@ -260,6 +267,7 @@ class _NetSheetState extends State<NetSheet> {
                 _sec(w3('This phone', 'हा फोन', 'यह फ़ोन')),
                 _internet(m),
                 if (ch != null && from != null && from != NetState.checking) _row(w3('Last change', 'शेवटचा बदल', 'आख़िरी बदलाव'), _hm(ch), null, '${_word(from)} → ${_word(s)}'),
+                if (NetCfg.i.on) ..._events(m),
               ]),
             ),
           );
@@ -280,6 +288,36 @@ class _NetSheetState extends State<NetSheet> {
     return _row(name, weak ? w3('weak', 'कमकुवत', 'कमज़ोर') : w3('works', 'चालू', 'चालू'), weak ? C.amber : C.green, '${w3('check', 'तपासणी', 'जाँच')} ${_hm(at)}${m.internetMs == null ? '' : ' · ${msText(m.internetMs!)}'}',
         key: const Key('net-internet'));
   }
+
+  /// (06-12-2026) the diagnostics: the last events, newest first – what failed and its kind, slow answers, recoveries, new connections.
+  List<Widget> _events(NetMonitor m) {
+    final l = m.log.reversed.take(40).toList();
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(0, 16, 0, 4),
+        child: Row(children: [
+          Expanded(child: Text(w3('Recent network events', 'अलीकडील नेटवर्क घटना', 'हाल की नेटवर्क घटनाएँ'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.slate))),
+          if (m.log.isNotEmpty)
+            TextButton(
+              key: const Key('net-copy'),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: m.log.map((e) => e.line).join('\n')));
+                if (mounted) setState(() => _copied = true);
+              },
+              child: Text(_copied ? w3('Copied', 'कॉपी केले', 'कॉपी किया') : w3('Copy', 'कॉपी', 'कॉपी')),
+            ),
+        ]),
+      ),
+      if (l.isEmpty) Text(w3('Nothing failed lately.', 'अलीकडे काहीही अयशस्वी झाले नाही.', 'हाल में कुछ विफल नहीं हुआ।'), key: const Key('net-events-none'), style: const TextStyle(fontSize: 12.5, color: C.slate)),
+      for (final e in l)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Text(e.line, style: TextStyle(fontSize: 12, height: 1.3, color: e.what == 'fail' || e.what == 'offline' ? C.red : const Color(0xFF475467))),
+        ),
+    ];
+  }
+
+  bool _copied = false;
 
   Widget _sec(String t) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 4), child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.slate)));
 
@@ -316,6 +354,8 @@ class _NetSheetState extends State<NetSheet> {
 
 /// Picture 4: which line is shown under the header now ('' = none).
 String netLineKind(NetMonitor m) {
+  // (06-12-2026) the new behaviour: one line, only when the internet is really gone – for everybody
+  if (NetCfg.i.on) return m.quietOffline ? 'quiet' : '';
   final s = m.state;
   if (s == NetState.offline) return 'offline';
   if (s == NetState.serverDown) return 'server';
@@ -427,6 +467,7 @@ class _NetHangState extends State<_NetHang> {
   void initState() {
     super.initState();
     _NetPins.i.addListener(_look);
+    NetCfg.i.addListener(_look);
     gooOn.addListener(_goo);
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
   }
@@ -434,6 +475,7 @@ class _NetHangState extends State<_NetHang> {
   @override
   void dispose() {
     _NetPins.i.removeListener(_look);
+    NetCfg.i.removeListener(_look);
     gooOn.removeListener(_goo);
     _t?.cancel();
     super.dispose();
@@ -446,6 +488,13 @@ class _NetHangState extends State<_NetHang> {
 
   void _look() {
     if (!mounted) return;
+    // (06-12-2026) the chip is not shown to him: no clock, nothing drawn
+    if (!NetCfg.i.tech) {
+      _t?.cancel();
+      _t = null;
+      if (_at != null) setState(() => _at = null);
+      return;
+    }
     // a page that moves in or out, a box that opens over it: looked at again a few times a second – (3.174.1) the clock runs ONLY
     // while a page has a pin (it ran 4 times a second for the whole life of the app before)
     if (_NetPins.i._all.isEmpty) {
@@ -508,11 +557,23 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
     NetMonitor.i.tick();
   }
 
+  DateTime? _bgAt;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      NetMonitor.i.foreground = true;
+      // (06-12-2026) back after a while in the background: new connections (the old ones are often dead by then)
+      final b = _bgAt;
+      _bgAt = null;
+      if (NetCfg.i.on && b != null && DateTime.now().difference(b).inSeconds >= NetCfg.i.freshAfterS) {
+        NetMonitor.i.fresh?.call();
+        NetMonitor.i.note(NetEvent(NetMonitor.i.now(), 'app', '', 0, 'fresh', NetErr.none, true));
+      }
       _start();
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      NetMonitor.i.foreground = false;
+      _bgAt ??= DateTime.now();
       _t?.cancel();
       _t = null;
     }
@@ -534,6 +595,7 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
 
   MaterialBanner _banner(String kind) {
     final (bg, fg, icon) = switch (kind) {
+      'quiet' => (const Color(0xFFEEF0F3), const Color(0xFF344054), Icons.wifi_off_rounded),
       'slow' => (const Color(0xFFFFF3DC), const Color(0xFF7A4A00), Icons.speed_rounded),
       'reconnect' => (const Color(0xFFFDEBE3), const Color(0xFF9A3A12), Icons.sync_rounded),
       'server' => (const Color(0xFFFDECEC), const Color(0xFF9F1D1D), Icons.dns_rounded),
@@ -541,6 +603,11 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
     };
     final who = serverName(NetMonitor.i.worst.$2, _site());
     final (title, body) = switch (kind) {
+      // (06-12-2026) his own words – the one line a person sees
+      'quiet' => (
+          w3('No internet connection', 'इंटरनेट कनेक्शन नाही', 'इंटरनेट कनेक्शन नहीं है'),
+          w3('Please reconnect and try again.', 'कृपया पुन्हा कनेक्ट करून परत प्रयत्न करा.', 'कृपया फिर से कनेक्ट करके दोबारा कोशिश करें।')
+        ),
       'slow' => (
           w3('Slow network – still waiting for the server', 'Network हळू – server च्या उत्तराची वाट', 'Network धीमा – server के जवाब का इंतज़ार'),
           w3('Do not press again – it goes on by itself.', 'पुन्हा दाबू नका – ते आपोआप चालू आहे.', 'फिर से न दबाएँ – यह अपने आप चल रहा है।')
@@ -568,6 +635,7 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
       leadingPadding: const EdgeInsets.only(right: 10),
       content: GestureDetector(
         onTap: () {
+          if (!NetCfg.i.tech) return; // (06-12-2026) the details are nobody's but who sees the diagnostics
           final c = netMessenger.currentContext;
           if (c != null) showNetSheet(c);
         },
@@ -654,7 +722,10 @@ class _SavedLineState extends State<SavedLine> {
   Widget build(BuildContext context) {
     final k = widget.kind, at = widget.at;
     Widget line = const SizedBox(width: double.infinity);
-    if (k.isNotEmpty && !_gone) {
+    // (06-12-2026) with the new behaviour only what he must know stays: what he sees is an old copy ('stale') – not "refreshing…" nor
+    // "Live · just now"
+    final quiet = NetCfg.i.on && (k == 'saved' || k == 'live');
+    if (k.isNotEmpty && !_gone && !quiet) {
       final hm = at == null ? '' : MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(at));
       final saved = hm.isEmpty ? w3('Saved copy', 'जतन केलेली प्रत', 'सहेजी गई प्रति') : '${w3('Saved', 'जतन', 'सहेजा')} $hm';
       final (bg, fg, icon, words) = switch (k) {

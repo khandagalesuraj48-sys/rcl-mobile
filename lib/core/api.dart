@@ -7,13 +7,17 @@
  * A save carries its own number (rid): sent again after a dropped connection, the server saves it ONCE (as on the web). */
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HttpClient;
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart' show IOClient;
 
 import 'answers.dart';
+import 'lang.dart' show Lang;
 import 'net.dart';
+import 'net_cfg.dart';
 
 /// What the server answered instead of a result – its own words (English, as the web app shows them).
 class ApiError implements Exception {
@@ -62,16 +66,34 @@ class MemoryKeep implements Keep {
 String apiAppTag = '';
 
 class Api {
-  Api({required this.portalUrl, required this.keep, http.Client? client, this.timeout = const Duration(seconds: 40)}) : _raw = client ?? http.Client();
+  Api({required this.portalUrl, required this.keep, http.Client? client, this.timeout = const Duration(seconds: 40)}) : _given = client;
 
   final String portalUrl; // https://oneclicksolution-erp.vercel.app/portal
   final Keep keep;
   final Duration timeout;
-  final http.Client _raw;
+  /// a client given from outside (the tests) – never replaced
+  final http.Client? _given;
 
   /// (3.171.0 patch 4 – SNI) every request of our servers goes through here and is measured (core/net.dart) – the same requests as
   /// before, nothing added.
-  late final http.Client _c = NetClient(_raw, serverOf, timeout, limitOf: (u) => u.path.endsWith('/api/jwks') ? probeLimit : null);
+  late final NetClient _c = NetClient(_given ?? _make(), serverOf, timeout, limitOf: (u) => u.path.endsWith('/api/jwks') ? probeLimit : null);
+
+  /// (06-12-2026) the connections: as before with the new behaviour off; with it on a connection that does not open in [NetCfg.connectS]
+  /// is given up at once (and, never having left the phone, sent again – [_send]) instead of waiting for the whole answer's time.
+  http.Client _make() {
+    if (!NetCfg.i.on) return http.Client();
+    final h = HttpClient()
+      ..connectionTimeout = Duration(seconds: NetCfg.i.connectS)
+      ..idleTimeout = const Duration(seconds: 15);
+    return IOClient(h);
+  }
+
+  /// (06-12-2026) new connections from now on – after a long time in the background, a dead connection or the settings changed
+  /// (what is on its way finishes on the old ones). A client given by a test is never replaced.
+  void freshConnections() {
+    if (_given != null) return;
+    _c.swap(_make());
+  }
 
   /// How long the monitor's own small request to the Portal is waited for ([probe]).
   static const probeLimit = Duration(seconds: 15);
@@ -118,6 +140,11 @@ class Api {
   String? get cookieValue => _cookie?.split('=').skip(1).join('=');
 
   Future<void> load() async {
+    // (06-12-2026) the network settings the Portal gave last time – before the first request of this opening
+    if (NetCfg.i.keep == null) {
+      NetCfg.i.keep = keep;
+      await NetCfg.i.load();
+    }
     _cookie = await keep.read(kCookie);
     token = await keep.read(kToken);
     site = await keep.read(kSite);
@@ -202,16 +229,78 @@ class Api {
     await keep.write(kCookie, _cookie);
   }
 
-  Future<http.Response> _send(Future<http.Response> Function() fn) async {
-    try {
-      return await fn().timeout(timeout);
-    } on TimeoutException {
-      throw ApiError('The server did not answer in time – check the network and try again.', code: 'net');
-    } catch (e) {
-      if (e is ApiError) rethrow;
-      throw ApiError('No connection – check the internet and try again.', code: 'net');
+  /// One request. [safe]: it may be sent again even when it may have reached the server – a question, or a write the server itself keeps
+  /// once (HR's punch by its number). (06-12-2026) With the new behaviour ([NetCfg.on]): a request that NEVER LEFT the phone (no
+  /// address, refused, unreachable, the connection did not open, TLS) is sent again whatever it is – no server has it; one that may
+  /// have reached the server only when [safe]; a server busy (503) for a [safe] one too; at most [NetCfg.retries] more, waiting
+  /// [NetCfg.backoffMs] and twice that. A dead connection: new ones first. Nothing is ever said to be done that was not: the words say
+  /// plainly whether it was not saved, may not have been saved, or the internet is gone (three languages). Off: exactly as before.
+  Future<http.Response> _send(Future<http.Response> Function() fn, {bool safe = false}) async {
+    if (!NetCfg.i.on) {
+      try {
+        return await fn().timeout(timeout);
+      } on TimeoutException {
+        throw ApiError('The server did not answer in time – check the network and try again.', code: 'net');
+      } catch (e) {
+        if (e is ApiError) rethrow;
+        throw ApiError('No connection – check the internet and try again.', code: 'net');
+      }
+    }
+    final cfg = NetCfg.i, limit = Duration(seconds: cfg.timeoutS);
+    for (var n = 0;; n++) {
+      try {
+        final r = await fn().timeout(limit);
+        if (safe && r.statusCode == 503 && n < cfg.retries) {
+          await _again(n, 'busy', NetErr.server);
+          continue;
+        }
+        return r;
+      } on TimeoutException {
+        // no answer in the whole time: it may have reached the server, and he has waited long enough – told, never sent again by itself
+        throw ApiError(await _netWords(NetErr.timeout, safe), code: 'net');
+      } catch (e) {
+        if (e is ApiError) rethrow;
+        final k = netErrOf(e), never = neverSent(k);
+        if (k == NetErr.closed || k == NetErr.reset) freshConnections(); // a dead connection: new ones for what comes next
+        if (n < cfg.retries && (never || safe)) {
+          await _again(n, never ? 'never sent' : 'safe', k);
+          continue;
+        }
+        throw ApiError(await _netWords(k, safe), code: 'net');
+      }
     }
   }
+
+  Future<void> _again(int n, String why, NetErr k) async {
+    NetMonitor.i.note(NetEvent(NetMonitor.i.now(), 'app', why, 0, 'retry', k, NetMonitor.i.foreground, after: n + 1));
+    await Future<void>.delayed(Duration(milliseconds: NetCfg.i.backoffMs * (1 << n)));
+  }
+
+  /// (06-12-2026) the words of a request that could not be done – in his language, never a server's name or a number of milliseconds
+  Future<String> _netWords(NetErr k, bool safe) async {
+    String w(String en, String mr, String hi) => Lang.i.code == 'mr' ? mr : Lang.i.code == 'hi' ? hi : en;
+    try {
+      await NetMonitor.i.checkInternet().timeout(const Duration(seconds: 3)); // is the internet there at all (shared, at most once in 10 s)
+    } catch (_) {/* not known in time */}
+    if (NetMonitor.i.internetWorks == false) {
+      return w('No internet connection. Please reconnect and try again.', 'इंटरनेट कनेक्शन नाही. कृपया पुन्हा कनेक्ट करून परत प्रयत्न करा.', 'इंटरनेट कनेक्शन नहीं है। कृपया फिर से कनेक्ट करके दोबारा कोशिश करें।');
+    }
+    if (!safe && !neverSent(k)) {
+      return w('No answer came – it may not have been saved. Please check before sending it again.', 'उत्तर आले नाही – हे सेव्ह झाले नसेल. पुन्हा पाठवण्याआधी कृपया तपासा.', 'जवाब नहीं आया – हो सकता है यह सेव नहीं हुआ। दोबारा भेजने से पहले कृपया जाँच लें।');
+    }
+    if (!safe) {
+      return w('Not saved – this service is temporarily unavailable. Please try again.', 'सेव्ह झाले नाही – ही सेवा सध्या उपलब्ध नाही. कृपया पुन्हा प्रयत्न करा.', 'सेव नहीं हुआ – यह सेवा अभी उपलब्ध नहीं है। कृपया फिर से कोशिश करें।');
+    }
+    return w('This service is temporarily unavailable. Please try again.', 'ही सेवा सध्या उपलब्ध नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.', 'यह सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर कोशिश करें।');
+  }
+
+  /// (06-12-2026) the Portal's questions that only read – sent again after a lost connection (checked in rcl-portal: no write in them)
+  static const _portalReads = {'me', 'options', 'waState'};
+  static const _notifyReads = {'info', 'list', 'counts', 'pending', 'config'};
+
+  /// (06-12-2026) HR's questions that only read (checked in rcl-hr: no write – myAttend writes the phone's DRM number once, the same
+  /// value again) and the punch, which HR keeps once by its own number (act_attend.js punch: the same client_id gives the same answer).
+  static const _hrSafe = {'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'punch'};
 
   Map<String, dynamic> _json(http.Response r, String who) {
     try {
@@ -223,7 +312,7 @@ class Api {
 
   /// POST <portal>/api/auth { action, … }  (25-11-2026) an error carries the rest of the answer in [ApiError.data] – a code's `left` / `wait`.
   Future<Map<String, dynamic>> auth(Map<String, dynamic> body) async {
-    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/auth'), headers: _portalHeaders, body: jsonEncode(body)));
+    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/auth'), headers: _portalHeaders, body: jsonEncode(body)), safe: _portalReads.contains(body['action']));
     await _keepCookie(r);
     final j = _json(r, 'The Portal');
     if (r.statusCode >= 400 || j['error'] != null) {
@@ -236,7 +325,7 @@ class Api {
   /// info, register, unregister, health, list, counts, pending, read / unread / archive / unarchive / clear, readAll, clearRead,
   /// opened, ack, test, config. An error carries its code ('step24' – the Portal's database step is not run yet).
   Future<Map<String, dynamic>> notify(Map<String, dynamic> body) async {
-    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/notify'), headers: _portalHeaders, body: jsonEncode(body)));
+    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/notify'), headers: _portalHeaders, body: jsonEncode(body)), safe: _notifyReads.contains(body['action']));
     await _keepCookie(r);
     final j = _json(r, 'The Portal');
     if (r.statusCode >= 400 || j['error'] != null) {
@@ -247,7 +336,7 @@ class Api {
 
   /// (3.100.0) POST <portal>/api/ads { action, … } – the Advertise Corner: 'live' = the posts that show now on a site.
   Future<Map<String, dynamic>> ads(Map<String, dynamic> body) async {
-    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/ads'), headers: _portalHeaders, body: jsonEncode(body)));
+    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/ads'), headers: _portalHeaders, body: jsonEncode(body)), safe: body['action'] == 'live');
     final j = _json(r, 'The Portal');
     if (r.statusCode >= 400 || j['error'] != null) {
       throw ApiError(j['error']?.toString() ?? 'Error ${r.statusCode}', status: r.statusCode, code: (j['code'] ?? '').toString());
@@ -282,7 +371,7 @@ class Api {
   /// `mine { site }` – his modules' subscription at the site (ok / trial / due / paused / free, who pays, the amount where he may
   /// pay); `link { site, module }` – a Razorpay payment link (its address is opened outside the app; Razorpay takes the payment).
   Future<Map<String, dynamic>> pay(Map<String, dynamic> body) async {
-    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/pay'), headers: _portalHeaders, body: jsonEncode(body)));
+    final r = await _send(() => _c.post(Uri.parse('$portalUrl/api/pay'), headers: _portalHeaders, body: jsonEncode(body)), safe: body['action'] == 'mine');
     final j = _json(r, 'The Portal');
     if (r.statusCode >= 400 || j['error'] != null) {
       throw ApiError(j['error']?.toString() ?? 'Error ${r.statusCode}', status: r.statusCode, code: (j['code'] ?? (r.statusCode == 401 ? 'signin' : '')).toString());
@@ -297,7 +386,7 @@ class Api {
   /// – the company's own sign-in ({ ok, code, url }) or { ok: false }. The list of companies is never given – one code, one answer.
   Future<Map<String, dynamic>> company(String code) async {
     final u = Uri.parse('$mainUrl/api/company').replace(queryParameters: {'code': code});
-    final r = await _send(() => _c.get(u));
+    final r = await _send(() => _c.get(u), safe: true);
     if (r.statusCode >= 400) throw ApiError('The company could not be checked (${r.statusCode}) – try again.', status: r.statusCode, code: 'company');
     return _json(r, 'The ERP');
   }
@@ -309,7 +398,7 @@ class Api {
   /// A ticket of the Portal for [module] on [siteCode] – an answer, no page change (json=1).
   Future<String> ticket(String siteCode, [String module = 'mechanical']) async {
     final u = Uri.parse('$portalUrl/api/go').replace(queryParameters: {'module': module, 'site': siteCode, 'json': '1'});
-    final r = await _send(() => _c.get(u, headers: _portalHeaders));
+    final r = await _send(() => _c.get(u, headers: _portalHeaders), safe: true); // (a second ticket is harmless – one not used ends by itself)
     final j = _json(r, 'The Portal');
     final t = j['ticket']?.toString() ?? '';
     if (r.statusCode != 200 || t.isEmpty) {
@@ -705,7 +794,7 @@ class Api {
         }
         await _hrOpening;
       }
-      final r = await _send(() => _c.post(Uri.parse('$hrUrl/api/$path'), headers: {'Content-Type': 'application/json', 'X-RCL': '1', 'Cookie': _hrCookie}, body: jsonEncode(body)));
+      final r = await _send(() => _c.post(Uri.parse('$hrUrl/api/$path'), headers: {'Content-Type': 'application/json', 'X-RCL': '1', 'Cookie': _hrCookie}, body: jsonEncode(body)), safe: path == 'hr' && _hrSafe.contains(body['action']));
       final j = _json(r, 'HR');
       if (r.statusCode == 401 && j['code'] == 'session' && tryNo == 1) {
         _hrCookie = '';

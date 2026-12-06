@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'alerts.dart';
 import 'api.dart';
+import 'net_cfg.dart'; // (06-12-2026) the network settings of the Portal's step 25
 import 'app_kind.dart';
 import 'code_words.dart';
 import 'rtc.dart';
@@ -823,6 +824,7 @@ class Session extends ChangeNotifier {
   Future<void> _loadSites([Future<Map<String, dynamic>>? meF]) async {
     final me = await (meF ?? api.auth({'action': 'me'}));
     if (me['signedIn'] != true) throw ApiError('Please sign in.', code: 'signin');
+    NetCfg.i.fromMe(me); // (06-12-2026, the Portal's step 25) the network settings, whether he is a tester, may he see the diagnostics
     // (15-10-2026) still on the password the Super Admin gave: he sets his own first (here in the app)
     byCode = me['byCode'] == true; // (25-11-2026) still in his 30 minutes after a code: the given password is not asked
     if (me['mustChange'] == true) throw ApiError('Set your own password first.', code: 'mustchange');
@@ -898,6 +900,7 @@ class Session extends ChangeNotifier {
   Future<({bool otp, bool wa, bool sms})> signInWays() async {
     try {
       final r = await api.auth({'action': 'options'});
+      NetCfg.i.take(r['net']); // (06-12-2026) the network settings before anybody signs in – no person in them
       return (otp: r['otp'] == true, wa: r['wa'] == true, sms: r['sms'] == true);
     } catch (_) {
       return (otp: false, wa: false, sms: false);
@@ -1863,6 +1866,7 @@ class Session extends ChangeNotifier {
 
   Future<void> signOut([String msg = '']) async {
     _openNo++; // (3.194.0) an opening on its way changes nothing any more
+    NetCfg.i.forgetPerson(); // (06-12-2026) nothing of him stays: tester / diagnostics (the numbers are nobody's)
     _slowEnd();
     final off = onSignOut;
     if (off != null) {

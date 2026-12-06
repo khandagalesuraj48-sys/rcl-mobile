@@ -114,3 +114,30 @@ Store; the short version:
   THIS install with its Firebase address (registered again every 9 s, up to 60 s); the Portal sends the test only to this phone (rcl-portal
   `test` with `install_id`); "Sending… Google accepted it at …" – "Received on this phone in … s" ONLY on the phone's own report
   (`Notes.arrived`) – "Delayed – not received after 60 s" with Retry. Nothing local is faked.
+
+## The 3.198.0 patch 2 (Shorebird) – quiet network screens and automatic recovery (06-12-2026)
+* His decisions after the network analysis ("samanya Employee kiva Manager la Server Slow, Response Time, Milliseconds, Portal Error … disu
+  naye"; "Diagnostics fkt Super Admin ani … adhikrut Testers na"; "Configuration Portal madhun"; "fkt Error lapvu nakos … Automatic Recovery";
+  "prathama Testers"): Dart only. **`lib/core/net_cfg.dart`** (`NetCfg`) – the Portal's step 25 settings from `options.net` / `me.net` (+ `diag`),
+  clamped to the same limits, kept on the phone; `rollout` off (the default – everything exactly as before) · testers · all; `on` = the new
+  behaviour here; `tech` = the chip / sheet / technical lines shown (off, or a Super Admin / a person named).
+* **What a person sees (`lib/ui/net_chip.dart`, `lib/core/net.dart`):** with it on – no chip, no sheet, no "Server slow / not answering /
+  Reconnecting / Slow network" for anybody but `tech`; ONE line for everybody, only when the internet is really gone (a request found no
+  connection AND Android's check failed) and it held `offline_hold_s` ('quiet' – his words, three languages), checked again every
+  `offline_check_s`, gone at once when it is back; the "refreshing… / Live · just now" lines are not shown ("not live" stays). Requests made
+  in the background are written down, never shown in front. No small request to the Portal but for `tech` (`probe_s`). "Slow" by the Portal's
+  thresholds (Mechanical its own).
+* **Recovery (`lib/core/api.dart` `_send`):** a request that NEVER LEFT the phone (`NetErr` dns / refused / unreachable / connection timed out /
+  TLS – `neverSent`) is sent again whatever it is; one that may have reached the server only when `safe`: the Portal's reads (`me`, `options`,
+  `waState`, notify's reads, ads `live`, pay `mine`, a ticket, the company), HR's reads (`_hrSafe`, checked in rcl-hr – no write) and HR's
+  `punch` (kept once by its `client_id` – act_attend.js); a 503 of a safe one too; at most `retries`, waiting `backoff_ms` × 1, 2, 4. Never a
+  leave, regularization, approval, upload or onboarding step after it may have reached the server – the words say "may not have been saved,
+  check first". A timeout is never sent again. A dead connection (closed / reset), the app back after `fresh_after_s` in the background or the
+  setting switched: new connections (`Api.freshConnections` – a client given by a test is never replaced); with it on a connection that does
+  not open in `connect_s` is given up (`HttpClient.connectionTimeout`). Mechanical's own retries with its request number are as before.
+* **Diagnostics:** every failure (its kind), slow answer, recovery ("back after n"), retry, new connections and offline / online in
+  `NetMonitor.log` (`log_max`; the server's key and the path's last part only – no address, no data); the sheet shows them with "Copy".
+* Tests: `test/net_quiet_test.dart` (the settings, the kinds, what is shown, the background, the probe, the retries – a punch twice with the
+  same number, a leave never; off = as before) + its pictures `net_signin_before / after / offline`, `net_hr_home_before / after`,
+  `net_sheet_diag` (tag golden).
+

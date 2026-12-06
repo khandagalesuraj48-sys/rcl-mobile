@@ -21,6 +21,7 @@ import 'core/lang.dart' show Lang, bi;
 import 'core/lock_gate.dart';
 import 'core/lost_photo.dart';
 import 'core/net.dart';
+import 'core/net_cfg.dart';
 import 'core/product_brand.dart';
 import 'core/push.dart' show PushTap;
 import 'core/push_fcm.dart';
@@ -171,7 +172,15 @@ void main() {
   // background alarm); idle for 30 s in front → one small request to the Portal
   NetMonitor.i
     ..on = true
-    ..probe = session.api.probe;
+    ..probe = session.api.probe
+    ..fresh = session.api.freshConnections; // (06-12-2026) new connections after the background / a dead connection
+  // (06-12-2026) the Portal switched the new behaviour on or off for this phone: the connections follow it at once
+  var netOn = NetCfg.i.on;
+  NetCfg.i.addListener(() {
+    if (NetCfg.i.on == netOn) return;
+    netOn = NetCfg.i.on;
+    session.api.freshConnections();
+  });
   runApp(RclApp(session: session, lock: lock));
   Alerts.launchedWith().then((r) {
     if (r != null) Fcm.tapped(session, PushTap.of(r.payload, r.actionId));

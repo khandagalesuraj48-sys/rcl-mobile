@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(18, '06-12-2026', [
+    'Smart Onboarding: who starts it gives the site, department, designation and monthly CTC; the new employee only uploads his papers – Lion checks each one and says at once if a paper is wrong.',
+    'Smart Onboarding for HR: paper-by-paper verification, corrections, the work details and the salary draft, then approval – in the app.',
+    'Test notification: "Received" only when it really reached this phone.',
+  ], [
+    'Smart Onboarding: सुरू करणारा site, department, designation आणि monthly CTC देतो; नवीन employee फक्त कागदपत्रे upload करतो – Lion प्रत्येक कागद तपासतो आणि चुकीचा असेल तर लगेच सांगतो.',
+    'HR साठी Smart Onboarding: कागद एकेक करून verification, दुरुस्ती, कामाची माहिती आणि पगाराचा draft, मग approval – app मध्येच.',
+    'Test सूचना: खरोखर या phone वर आली तेव्हाच "Received" दाखवते.',
+  ]),
   News(17, '06-12-2026', [
     'HR Home: Quick actions – Approvals, Smart Onboarding and My Requests, each only when you may use it, with what waits for you.',
     'My Requests: your leave, regularization and punches from outside in one place – where each one is, with whom, and every remark.',
