@@ -8973,15 +8973,18 @@ void main() {
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_att_lion.png'));
     await t.ensureVisible(find.byKey(const Key('lion-upload')));
+    srv.hrV198 = true; // (3.198.0) My documents of the server of 06-12-2026
     await tapKey('lion-upload');
+    await net(t);
     expect(find.byKey(const Key('docs-page')), findsOneWidget, reason: '"Upload documents" opens My documents');
-    expect(find.byKey(const Key('lion-papers')), findsOneWidget, reason: 'where his three papers stand');
+    expect(find.byKey(const Key('docs-todo-n')), findsOneWidget, reason: '(3.198.0) what is still to verify – on top');
     expect(find.byKey(const Key('docs-lion')), findsOneWidget);
     srv.hrLion = {'ready': true, 'checked': true, 'held': false, 'warned': true, 'words': null, 'papers': [{'kind': 'aadhaar', 'name': {'en': 'Aadhaar card', 'mr': 'आधार कार्ड', 'hi': 'आधार कार्ड'}, 'state': 'ok', 'reason': null}, {'kind': 'pan', 'name': {'en': 'PAN card', 'mr': 'PAN कार्ड', 'hi': 'PAN कार्ड'}, 'state': 'ok', 'reason': {'en': 'not uploaded', 'mr': 'upload केलेले नाही', 'hi': 'upload नहीं किया'}}, {'kind': 'bank_passbook', 'name': {'en': 'bank passbook / cancelled cheque', 'mr': 'बँक पासबुक / रद्द केलेला चेक', 'hi': 'बैंक पासबुक / रद्द चेक'}, 'state': 'ok', 'reason': null}]};
     await t.pageBack();
     await net(t);
     expect(find.byKey(const Key('att-docs')), findsNothing, reason: 'his papers are right: IN / OUT is open again');
     srv.hrLion = null;
+    srv.hrV198 = false;
     await t.pageBack();
     await net(t);
     // ---- a person others report to: their requests wait for him first – passed on to the HR office, or refused with the reason
@@ -9301,31 +9304,58 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_details.png'));
     await t.pageBack();
     await net(t);
-    // ---- my documents: he attaches his PAN card himself – a photo from the gallery; sent to its place, then listed
+    // ---- (3.198.0 – his rule "verified asa word use kr … lion read kru shakla nahi tr tyach timing la errror de") MY DOCUMENTS: To
+    // verify on top (four needed of him), Verified below; Verify = upload – Lion reads it FIRST: not readable → nothing saved, the
+    // reason at once; right → saved and Verified
+    srv.hrV198 = true;
     await tapKey('me-docs');
+    await net(t);
     expect(find.byKey(const Key('docs-page')), findsOneWidget);
-    // (3.154.0) the papers in groups: four are needed from him
-    expect(t.widget<Text>(find.byKey(const Key('docs-need-n'))).data, '4');
-    srv.hrLionAdd = {'state': 'ok', 'why': '', 'name': {'en': 'PAN card', 'mr': 'PAN कार्ड', 'hi': 'PAN कार्ड'}, 'reason': null, 'held': true}; // (3.191.0) Lion reads it at once
-    await tapKey('doc-add-pan');
+    expect(t.widget<Text>(find.byKey(const Key('docs-todo-n'))).data, '4');
+    expect(t.widget<Text>(find.byKey(const Key('docs-sum-title'))).data, '0 of 4 verified');
+    expect(t.widget<Text>(find.byKey(const Key('docs-sum-left'))).data, '4 still to verify');
+    expect(find.text('Attached'), findsNothing, reason: 'the word is Verified – never "Attached"');
+    await t.scrollUntilVisible(find.byKey(const Key('doc-add-education')), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const Key('doc-add-education')), findsOneWidget, reason: 'what he can also add');
+    await t.scrollUntilVisible(find.byKey(const Key('docs-sum')), -200, scrollable: find.byType(Scrollable).first);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_docs_todo.png'));
+    srv.hrLionVerdict = {'why': 'unreadable', 'en': 'Lion could not read this – the photo is not clear (too dark, blurred or cut). Nothing was saved. Take the photo again in good light, the whole paper in the frame.', 'mr': 'Lion ला हे वाचता आले नाही – फोटो स्पष्ट नाही. काहीही save झाले नाही.', 'hi': 'Lion इसे पढ़ नहीं सका। कुछ भी save नहीं हुआ।'};
+    await tapKey('doc-verify-pan');
     await t.tap(find.byKey(const Key('doc-gallery')));
     await net(t);
-    srv.hrLionAdd = null;
-    expect(find.text('LION: PAN card is right – the other papers are still needed.'), findsOneWidget, reason: '(3.191.0) what Lion said of the paper just attached');
-    expect(asked, ['gallery:1']);
-    expect(srv.hrDocFiles.values.toList(), ['image/jpeg']);
-    final da = srv.hrSent.lastWhere((x) => x['action'] == 'myDocAdd');
-    expect([da['kind'], da['path'], da.containsKey('id')], ['pan', 'emp12/f1.jpg', false], reason: 'no employee id is sent – the server knows who he is');
-    expect(find.byKey(const Key('docs-check-n')), findsNothing, reason: '(3.159.0, his decision of 21-11-2026) attached = there: nothing is "being checked"');
+    expect(find.byKey(const Key('lion-bad')), findsOneWidget, reason: 'Not verified – not saved, at once');
+    expect(find.textContaining('Lion could not read this'), findsOneWidget);
+    expect(srv.hrDocs, isEmpty, reason: 'nothing was saved');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_docs_lion_bad.png'));
+    srv.hrLionVerdict = null;
+    await tapKey('lion-file');      // "Choose file": the next file is verified at once
+    await net(t);
+    expect(find.byKey(const Key('lion-ok')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('lion-left'))).data, 'Moved to Verified. 3 documents are still to verify.');
+    expect(asked, ['gallery:1', 'gallery:1']);
+    final dv = srv.hrSent.lastWhere((x) => x['action'] == 'myDocVerify');
+    expect([dv['kind'], dv.containsKey('id')], ['pan', false], reason: 'no employee id is sent – the server knows who he is');
+    expect(srv.hrSent.any((x) => x['action'] == 'myDocAdd'), false, reason: 'Lion verifies before anything is saved');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_docs_lion_ok.png'));
+    await tapKey('lion-done');
+    await net(t);
     expect(t.widget<Text>(find.byKey(const Key('docs-ok-n'))).data, '1');
-    expect(find.text('Attached'), findsOneWidget);
-    expect(t.widget<Text>(find.byKey(const Key('docs-need-n'))).data, '3');
-    expect(find.byKey(const Key('doc-open-doc1')), findsOneWidget);
-    await settle(t, 4000);      // (the message goes)
+    expect(t.widget<Text>(find.byKey(const Key('docs-todo-n'))).data, '3');
+    expect(find.byKey(const Key('doc-ok-pan')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_docs.png'));
-    // (3.159.0) his own paper: ⋯ → Open · Edit · Change · Delete; Edit sends its number; Delete asks first
-    await tapKey('doc-more-doc1');
+    // the paper: its files; ⋮ of a file → View · Replace · Edit · Delete; Edit sends the number; Delete asks first
+    await t.scrollUntilVisible(find.byKey(const Key('doc-more-pan')), 200, scrollable: find.byType(Scrollable).first);
+    await tapKey('doc-more-pan');
+    await net(t);
+    expect(find.byKey(const Key('dockind-page')), findsOneWidget);
+    expect(find.text('By Lion · 14 Oct 2026, 11:00 AM'), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_docs_kind.png'));
+    await tapKey('dockind-more-doc1');
     expect(find.byKey(const Key('doc-m-open')), findsOneWidget);
     expect(find.byKey(const Key('doc-m-change')), findsOneWidget);
     await pics(t);
@@ -9337,16 +9367,29 @@ void main() {
     await net(t);
     final de = srv.hrSent.lastWhere((x) => x['action'] == 'myDocEdit');
     expect([de['doc'], de['number']], ['doc1', 'abcde1234f']);
-    expect(find.textContaining('ABCDE1234F'), findsOneWidget, reason: 'the list is read again: his PAN number');
+    expect(find.textContaining('•••• 234F'), findsOneWidget, reason: 'read again: his PAN number – only its last four');
     await settle(t, 4000);
-    await tapKey('doc-more-doc1');
+    await tapKey('dockind-more-doc1');
     await t.tap(find.byKey(const Key('doc-m-delete')));
     await settle(t, 800);
-    expect(find.text('Delete this document?'), findsOneWidget, reason: 'Delete asks first');
+    expect(find.text('Delete this file?'), findsOneWidget, reason: 'Delete asks first');
     await t.tap(find.byKey(const Key('doc-del-no')));
     await settle(t, 800);
     expect(srv.hrSent.any((x) => x['action'] == 'myDocDelete'), false, reason: '"No": nothing is sent');
-    expect(find.byKey(const Key('doc-open-doc1')), findsOneWidget);
+    // the viewer – inside the app, his paper by its link of 5 minutes; − / + zoom; Download only of his own
+    await tapKey('dockind-view');
+    await net(t);
+    expect(find.byKey(const Key('viewer-img-0')), findsOneWidget);
+    expect(srv.hrSent.lastWhere((x) => x['action'] == 'myDocLink')['doc'], 'doc1');
+    expect(t.widget<Text>(find.byKey(const Key('viewer-sub'))).data, 'Verified · added 14 Oct');
+    await tapKey('viewer-in');
+    expect(t.widget<Text>(find.byKey(const Key('viewer-pct'))).data, '140%');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_docs_view.png'));
+    await tapKey('viewer-close');
+    await net(t);
+    await t.pageBack();
+    await net(t);
     await t.pageBack();
     await net(t);
     expect(t.widget<Text>(find.byKey(const Key('me-docs-n'))).data, '3', reason: 'Me is read again');
@@ -9418,7 +9461,7 @@ void main() {
     await t.tap(find.byKey(const Key('photo-gallery')));
     await net(t);
     expect(asked.last, 'gallery:1');
-    final ph = srv.hrSent.lastWhere((x) => x['action'] == 'myDocAdd');
+    final ph = srv.hrSent.lastWhere((x) => x['action'] == 'myDocVerify'); // (3.198.0) Lion verifies his photo too
     expect([ph['kind'], ph.containsKey('id')], ['photo', false]);
     expect(srv.hrDocs.where((d) => d['kind'] == 'photo').length, 1);
     expect(find.byKey(const Key('det-page')), findsNothing, reason: 'a new photo: back on Me');
@@ -9589,20 +9632,24 @@ void main() {
     await t.pageBack();
     await net(t);
     expect(find.byKey(const Key('me-policies-n')), findsNothing, reason: 'Me is read again: nothing waits');
-    // ---- the rejected paper: why, and "Attach again" – the new one takes its place
+    // ---- the rejected paper: why, and "Verify" – the new one takes its place (verified by Lion first)
+    srv.hrV198 = true;
     await tapKey('me-docs');
+    await net(t);
     expect(find.byKey(const Key('doc-st-aadhaar')), findsOneWidget);
-    expect(find.text('Rejected'), findsOneWidget);
-    expect(find.text('HR office says: The photo of the card is not readable'), findsOneWidget);
+    expect(find.text('Upload again'), findsOneWidget);
+    expect(find.text('Lion: HR asked for it again: The photo of the card is not readable'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_docs_rejected.png'));
-    await tapKey('doc-add-aadhaar');
+    await tapKey('doc-verify-aadhaar');
     await t.tap(find.byKey(const Key('doc-gallery')));
     await net(t);
-    final da = srv.hrSent.lastWhere((x) => x['action'] == 'myDocAdd');
+    final da = srv.hrSent.lastWhere((x) => x['action'] == 'myDocVerify');
     expect([da['kind'], da['replaces']], ['aadhaar', 'd9'], reason: 'in place of the rejected one');
-    expect(find.descendant(of: find.byKey(const Key('doc-aadhaar')), matching: find.text('Add')), findsOneWidget, reason: 'attached now: one more can be added');
-    expect(find.text('Rejected'), findsNothing);
+    await tapKey('lion-done');
+    await net(t);
+    expect(find.byKey(const Key('doc-ok-aadhaar')), findsOneWidget, reason: 'verified now: it moved to Verified');
+    expect(find.text('Upload again'), findsNothing);
     // (3.168.0) the phone closed the app while its camera was open for the PAN card: the photo it kept is offered when Documents opens
     LostPhoto.put('hrdoc:pan:', 'kept.jpg', Uint8List.fromList(img.encodeJpg(img.Image(width: 64, height: 48))));
     await t.pageBack();
@@ -9612,7 +9659,9 @@ void main() {
     expect(find.text('Your photo is here'), findsOneWidget);
     await t.tap(find.byKey(const Key('lost-yes')));
     await net(t);
-    expect(srv.hrSent.lastWhere((x) => x['action'] == 'myDocAdd')['kind'], 'pan', reason: 'the kept photo is attached to the paper it was taken for');
+    expect(srv.hrSent.lastWhere((x) => x['action'] == 'myDocVerify')['kind'], 'pan', reason: 'the kept photo is verified for the paper it was taken for');
+    await tapKey('lion-done');
+    await net(t);
     expect(await LostPhoto.take('hrdoc:'), isNull, reason: 'offered once');
   }, tags: ['golden']);
 
@@ -9776,6 +9825,169 @@ void main() {
    * app open krel direct document upload screen yeil … adhar pan bank driving lience eduction … ek ek ki mg submit … sobat anek … edit
    * delet"; all compulsory, PAN / Licence / Education may be "Not available", Aadhaar & Bank never) the whole app waits on the gate
    * until he submits. */
+  testWidgets('(3.198.0) HR Home – Quick actions only for what he may do now (counts; given / taken away without signing out); My Requests – the list, its filters, a leave and a regularization with their history and papers; Lion off; a file that cannot be opened', (t) async {
+    phone(t);
+    final kit = FakeAttendKit();
+    AttendKit.kit = kit;
+    final jpg = Uint8List.fromList(img.encodeJpg(img.Image(width: 64, height: 48)));
+    final pickWas = pickAttFiles;
+    pickAttFiles = (how, room) async => [(name: 'marks.jpg', bytes: jpg)];
+    addTearDown(() {
+      AttendKit.kit = AttendKit();
+      pickAttFiles = pickWas;
+    });
+    final srv = FakeServer()
+      ..hrSite = true
+      ..hrKey = 'hrme'
+      ..hrOnlyUser = true
+      ..hrV198 = true
+      ..hrQuick = {'approvals': {'ok': true, 'may': false, 'count': 0}, 'onboarding': {'ok': true, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}};
+    // his requests: a leave waiting at step 2 of 3 of its Approval Workflow (with a paper), a leave refused, a day set right
+    srv.hrLeaves.addAll([
+      {'id': 31, 'mine': true, 'code': 'E00012', 'name': 'Sujit Mule', 'from': '2026-10-20', 'to': '2026-10-21', 'part': 'full', 'days': 2, 'reason': 'Sister\'s wedding', 'status': 'pending', 'level': 2, 'steps': [], 'note': '', 'files': 1, 'asked_at': '2026-10-12T04:54:00.000Z',
+        'history': [{'kind': 'asked', 'by': 'Sujit Mule', 'at': '2026-10-12T04:54:00.000Z', 'from': '2026-10-20', 'to': '2026-10-21', 'days': 2, 'note': 'Sister\'s wedding'}, {'kind': 'verified', 'by': 'Mahesh Kale', 'at': '2026-10-12T12:35:00.000Z', 'note': 'Hand over the site file first.'}],
+        'flow': {'step': 1, 'of': 3, 'status': 'pending', 'waits': 'Verification – Kavita More', 'chain': [{'name': 'Mahesh Kale', 'what': 'Approval', 'done': true, 'here': false}, {'name': 'Kavita More', 'what': 'Verification', 'done': false, 'here': true}, {'name': 'Vikram Shinde', 'what': 'Head Office', 'done': false, 'here': false}]}},
+      {'id': 27, 'mine': true, 'code': 'E00012', 'name': 'Sujit Mule', 'from': '2026-10-02', 'to': '2026-10-02', 'part': 'full', 'days': 1, 'reason': 'Personal work', 'status': 'refused', 'level': 2, 'steps': [], 'note': 'Audit week', 'asked_at': '2026-09-28T05:00:00.000Z',
+        'history': [{'kind': 'asked', 'by': 'Sujit Mule', 'at': '2026-09-28T05:00:00.000Z', 'from': '2026-10-02', 'to': '2026-10-02', 'days': 1}, {'kind': 'refused', 'by': 'Amit Patil', 'at': '2026-09-29T06:00:00.000Z', 'note': 'Audit week'}]},
+    ]);
+    srv.hrLeaveFiles[31] = [{'id': 5, 'name': 'Invitation.jpg', 'mime': 'image/jpeg', 'size': 1200, 'added_by': 'sujit@rcl.test', 'added_at': '2026-10-12T04:54:00.000Z', 'canRemove': true}];
+    srv.hrRegs.add({'id': 8, 'mine': true, 'code': 'E00012', 'name': 'Sujit Mule', 'day': '2026-10-09', 'in_time': '', 'out_time': '18:30', 'out_next_day': false, 'reason': 'Phone battery was dead', 'status': 'approved', 'level': 2, 'asked_at': '2026-10-10T03:40:00.000Z',
+      'steps': [{'level': 1, 'by': 'mahesh@rcl.test', 'name': 'Mahesh Kale', 'decision': 'approved', 'note': '', 'at': '2026-10-10T06:10:00.000Z'}, {'level': 2, 'by': 'hr@rcl.test', 'name': 'Kavita More', 'decision': 'approved', 'note': 'Checked with the log book.', 'at': '2026-10-10T10:45:00.000Z'}]});
+    final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: srv.client), langRead: (p) async => '{}')..clock = () => DateTime(2026, 10, 14, 10, 30);
+    await t.runAsync(() => s.signIn('sujit@rcl.test', 'Nashik#Road848!'));
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    if (find.byKey(const Key('gps-on')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const Key('gps-on')));
+      await net(t);
+    }
+    Future<void> tapKey(String key) async {
+      if (find.byKey(Key(key)).evaluate().isEmpty) await t.scrollUntilVisible(find.byKey(Key(key)), 250, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.byKey(Key(key)));
+      await settle(t, 300);
+      await clearOfBar(t, find.byKey(Key(key)));
+      await t.tap(find.byKey(Key(key)));
+      await net(t);
+    }
+
+    Future<void> resume() async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump(const Duration(milliseconds: 50));
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await net(t);
+      await net(t);
+    }
+
+    // ---- an employee: ONE card – My Requests, with what waits and what was decided this month; nothing he may not do
+    await t.scrollUntilVisible(find.byKey(const Key('hq-req')), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const Key('hq-appr')), findsNothing, reason: 'nothing can wait for his decision: no Approvals – not even greyed out');
+    expect(find.byKey(const Key('hq-onb')), findsNothing);
+    expect(t.widget<Text>(find.byKey(const Key('hq-req-sub'))).data, '1 pending · 2 decided this month');
+    expect(t.widget<Text>(find.byKey(const Key('hq-req-n'))).data, '1');
+    // (his pick "2") under "This week", above the tiles
+    final wk = t.getRect(find.byKey(const Key('hh-week'))), q = t.getRect(find.byKey(const Key('hh-quick')));
+    expect(wk.bottom < q.top, true, reason: 'under This week');
+    expect(q.bottom < t.getRect(find.byKey(const Key('hh-leave'))).top, true, reason: 'above the tiles');
+    expect(srv.hrSent.where((x) => x['action'] == 'myQuick').isNotEmpty, true);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_hr_home_requests.png'));
+    // ---- he is made an approver and given Smart Onboarding in the Portal: the app shows them at its next reading – no sign-out
+    srv.hrQuick = {'approvals': {'ok': true, 'may': true, 'count': 5}, 'onboarding': {'ok': true, 'may': true, 'count': 2}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}};
+    await resume();
+    await t.scrollUntilVisible(find.byKey(const Key('hq-appr')), 200, scrollable: find.byType(Scrollable).first);
+    expect([for (final k in ['hq-appr-n', 'hq-onb-n', 'hq-req-n']) t.widget<Text>(find.byKey(Key(k))).data], ['5', '2', '1']);
+    expect(t.getRect(find.byKey(const Key('hq-appr'))).top, t.getRect(find.byKey(const Key('hq-req'))).top, reason: 'three side by side');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_hr_home_quick_all.png'));
+    // ---- taken away again: gone at the next reading, the cards close up; a part the server could not say keeps what was shown
+    srv.hrQuick = {'approvals': {'ok': true, 'may': false, 'count': 0}, 'onboarding': {'ok': false, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}};
+    await resume();
+    expect(find.byKey(const Key('hq-appr')), findsNothing, reason: 'Approvals taken away: hidden');
+    expect(find.byKey(const Key('hq-onb')), findsOneWidget, reason: '"ok": false – the last word of the server stands');
+    srv.hrQuick = {'approvals': {'ok': true, 'may': false, 'count': 0}, 'onboarding': {'ok': true, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}};
+    await resume();
+    expect(find.byKey(const Key('hq-onb')), findsNothing);
+    expect(find.byKey(const Key('hq-req')), findsOneWidget);
+
+    // ---- MY REQUESTS: counted on top; by month; "Step 2 of 3 · with Kavita More" while it waits
+    await tapKey('hq-req');
+    expect(find.byKey(const Key('myreq-page')), findsOneWidget);
+    expect([for (final k in ['pending', 'approved', 'rejected', 'cancelled']) t.widget<Text>(find.byKey(Key('myreq-n-$k'))).data], ['1', '1', '1', '0']);
+    expect(find.text('Step 2 of 3 · with Kavita More'), findsOneWidget);
+    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.text('September 2026'), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_my_requests.png'));
+    await tapKey('myreq-chip-rejected');
+    expect(find.byKey(const Key('myreq-leave-27')), findsOneWidget);
+    expect(find.byKey(const Key('myreq-leave-31')), findsNothing, reason: 'Rejected only');
+    final chips = find.descendant(of: find.byKey(const Key('myreq-chips')), matching: find.byType(Scrollable)).first;
+    await t.scrollUntilVisible(find.byKey(const Key('myreq-chip-reg')), 150, scrollable: chips);
+    await t.tap(find.byKey(const Key('myreq-chip-reg')));
+    await net(t);
+    expect(find.byKey(const Key('myreq-reg-8')), findsOneWidget);
+    expect(find.byKey(const Key('myreq-leave-27')), findsNothing, reason: 'Regularization only');
+    await t.scrollUntilVisible(find.byKey(const Key('myreq-chip-all')), -150, scrollable: chips);
+    await t.tap(find.byKey(const Key('myreq-chip-all')));
+    await net(t);
+    // a leave: where it stands, with whom; the reason; its paper – opened inside the app; every step with its remark
+    await tapKey('myreq-leave-31');
+    expect(find.byKey(const Key('myreq-one')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('myreq-one-big'))).data, 'With Kavita More');
+    expect(find.text('Sister\'s wedding'), findsOneWidget);
+    expect(find.text('Invitation.jpg'), findsOneWidget);
+    expect(find.text('“Hand over the site file first.”'), findsOneWidget, reason: 'the remark of who decided a step');
+    expect(find.text('Waiting – Verification'), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_my_request_leave.png'));
+    await tapKey('myreq-file-0');
+    expect(find.byKey(const Key('viewer-img-0')), findsOneWidget, reason: 'his leave paper, inside the app');
+    expect(srv.hrSent.lastWhere((x) => x['action'] == 'myLeaveFileLink')['file'], 5);
+    await tapKey('viewer-close');
+    await t.pageBack();
+    await net(t);
+    // a regularization: what the page had and what he asked; who verified and approved, and the remark
+    await tapKey('myreq-reg-8');
+    expect(t.widget<Text>(find.byKey(const Key('myreq-one-big'))).data, 'The day is set right');
+    expect(find.text('IN 09:12 · OUT –'), findsOneWidget, reason: 'what was recorded');
+    expect(find.text('OUT 18:30'), findsOneWidget, reason: 'what he asked');
+    expect(find.text('Approved – Approval'), findsOneWidget);
+    expect(find.text('“Checked with the log book.”'), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_my_request_reg.png'));
+    await t.pageBack();
+    await net(t);
+    await t.pageBack();
+    await net(t);
+
+    // ---- MY DOCUMENTS: Lion not switched on – the paper is saved as before and stays "Not verified" (never a false "Verified")
+    srv.hrLionOff = true;
+    await tapKey('hh-docs');
+    await tapKey('doc-add-education');
+    await t.tap(find.byKey(const Key('doc-camera')));
+    await net(t);
+    expect(find.byKey(const Key('lion-ok')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('lion-ok'))).data, 'Saved');
+    await tapKey('lion-done');
+    await net(t);
+    expect(find.descendant(of: find.byKey(const Key('doc-education')), matching: find.text('Not verified')), findsOneWidget);
+    // a file that cannot be opened: said, with "Try again"
+    srv.hrLionOff = false;
+    srv.hrDocGetFails = true;
+    srv.hrDocs.first['status'] = 'verified';
+    srv.hrDocs.first['verified_at'] = '2026-10-14T05:30:00.000Z';
+    await t.pageBack();
+    await net(t);
+    await tapKey('hh-docs');
+    await tapKey('doc-view-education');
+    expect(find.byKey(const Key('viewer-err-0')), findsOneWidget);
+    expect(find.text('This file could not be opened.'), findsOneWidget);
+    srv.hrDocGetFails = false;
+    await tapKey('viewer-retry-0');
+    expect(find.byKey(const Key('viewer-img-0')), findsOneWidget, reason: 'tried again: shown');
+  }, tags: ['golden']);
+
   testWidgets('(3.151.0) documents gate: before Home the five papers; Aadhaar & Bank must be uploaded, PAN / Licence / Education may be "Not available"; many files; Submit opens the app', (t) async {
     phone(t);
     AttendKit.kit = FakeAttendKit();
@@ -10047,8 +10259,16 @@ void main() {
     await t.pageBack();
     await net(t);
 
-    // APPROVALS – Waiting; the punch from outside with how far and the reason; a reject asks for the reason
-    await tapKey('me-approvals');
+    // APPROVALS – (3.198.0) on HR Home's Quick actions, only for who may decide something; Waiting; the punch from outside with how
+    // far and the reason; a reject asks for the reason
+    expect(find.byKey(const Key('me-approvals')), findsNothing, reason: 'not on Me any more – Home shows it only to who may decide');
+    srv.hrV198 = true;
+    srv.hrQuick = {'approvals': {'may': true, 'count': 1}, 'onboarding': {'may': false, 'count': 0}, 'requests': {'may': true, 'pending': 0, 'decided_month': 0}};
+    await tapKey('nav-home');
+    await net(t);
+    await t.scrollUntilVisible(find.byKey(const Key('hq-appr')), 200, scrollable: find.byType(Scrollable).first);
+    expect(t.widget<Text>(find.byKey(const Key('hq-appr-n'))).data, '1');
+    await tapKey('hq-appr');
     expect(find.byKey(const Key('appr-page')), findsOneWidget);
     expect(find.text('Rahul Jadhav'), findsOneWidget);
     expect(find.text('Step 1 of 2'), findsOneWidget);
@@ -10075,7 +10295,8 @@ void main() {
     await t.pageBack();
     await net(t);
 
-    // THE OFFICE: Release phone (with the reason), Transfers (who is coming)
+    // THE OFFICE: Release phone (with the reason), Transfers (who is coming) – on Me
+    await tapKey('nav-me');
     await tapKey('me-phones');
     expect(find.byKey(const Key('phones-page')), findsOneWidget);
     expect(find.textContaining('Samsung A15'), findsOneWidget);

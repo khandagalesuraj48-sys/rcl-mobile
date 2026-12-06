@@ -18,6 +18,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/api.dart' show ApiError;
 import '../core/photo.dart';
 import '../core/vl_voice.dart';
 import '../core/voice.dart';
@@ -28,7 +29,7 @@ import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
-import 'attend_reqs.dart' show HrAsk;
+import 'attend_reqs.dart' show HrAsk, leaveDays;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
 
@@ -269,6 +270,17 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
   }
 }
 
+/// (3.198.0 – his brief "… DYNAMIC ACCESS CONTROL": "if access is removed while the user is on a restricted screen, exit it safely") the
+/// server refused the page because what he may do was taken away (403): the page closes and says so. true = closed.
+bool leaveIfRefused(BuildContext context, Object e) {
+  if (e is! ApiError || e.status != 403 || !context.mounted) return false;
+  final nav = Navigator.of(context);
+  if (!nav.canPop()) return false;
+  toast(context, _t('You no longer have access to this page.', 'या page चा access आता तुमच्याकडे नाही.'), bad: true);
+  nav.pop();
+  return true;
+}
+
 /* ───────────────────────── APPROVALS ───────────────────────── */
 class ApprovalsScreen extends StatefulWidget {
   const ApprovalsScreen({super.key, required this.ask});
@@ -286,6 +298,62 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   /// leave, a salary, a bank change, a joining link, a transfer, full & final: approved / refused right here.
   List<Map> steps = const [];
   String busy = '';
+
+  /// (3.198.0 – Approvals on HR Home's Quick actions) the requests of the people who report to him that are NOT on an Approval
+  /// Workflow (those come as its steps above): his team's leave and "set a day right" – Approve / Refuse right here
+  List<Map> teamLeave = const [], teamReg = const [];
+
+  Future<void> _teamDecide(Map q, bool ok, {required bool leave}) async {
+    var note = '';
+    if (!ok) {
+      final r = await _askReason(context, 'Why is it refused?', 'नकार का?', yesEn: 'Refuse', yesMr: 'नकार');
+      if (r == null) return;
+      note = r;
+    }
+    if (!mounted) return;
+    setState(() => busy = '${leave ? 'tl' : 'tr'}:${q['id']}');
+    try {
+      await widget.ask({'action': leave ? 'teamLeaveDecide' : 'teamRegDecide', 'id': q['id'], 'decision': ok ? 'approved' : 'refused', 'note': note});
+      if (!mounted) return;
+      toast(context, ok ? _t('Passed on.', 'पुढे पाठवले.') : _t('Refused.', 'नाकारले.'));
+      busy = '';
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = '';
+          err = errText(e);
+        });
+      }
+    }
+  }
+
+  Widget _teamCard(Map q, {required bool leave}) {
+    final id = '${leave ? 'tl' : 'tr'}:${q['id']}';
+    final what = leave ? '${_t('Leave', 'रजा')} · ${leaveDays(q)}' : '${_t('Set a day right', 'दिवस बरोबर करणे')} · ${dayName('${q['day']}', week: true)}${'${q['in_time'] ?? ''}'.isEmpty ? '' : ' · IN ${q['in_time']}'}${'${q['out_time'] ?? ''}'.isEmpty ? '' : ' · OUT ${q['out_time']}'}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: hrCard(key: Key('team-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text(what, style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
+              if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          stateChip(_t('Your team', 'तुमची टीम'), 'w'),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: OutlinedButton(key: Key('team-no-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, false, leave: leave), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
+          const SizedBox(width: 10),
+          Expanded(child: FilledButton(key: Key('team-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, true, leave: leave), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : _t('Approve', 'मंजूर')))),
+        ]),
+      ]),
+    );
+  }
 
   Future<void> _stepDecide(Map q, bool ok) async {
     var note = '';
@@ -354,14 +422,20 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       // (3.186.0) the steps of HR's Approval Workflow that wait for him – a server of before does not know it: nothing of it then
       final w = tab == 'waiting' ? await widget.ask({'action': 'wfMine'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
       final r = await widget.ask({'action': 'flowList', 'tab': tab});
+      // (3.198.0) his team's – asked quietly: a person nobody reports to (or a server of before) has none
+      final tl = tab == 'waiting' ? await widget.ask({'action': 'teamLeaves'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
+      final tr2 = tab == 'waiting' ? await widget.ask({'action': 'teamRegs'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
       if (!mounted) return;
       setState(() {
+        teamLeave = [for (final x in (tl['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] == null) x];
+        teamReg = [for (final x in (tr2['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] == null) x];
         steps = [for (final x in (w['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] != true) x];
         rows = (r['rows'] as List? ?? const []).whereType<Map>().toList();
         loading = false;
         err = '';
       });
     } catch (e) {
+      if (leaveIfRefused(context, e)) return;
       if (mounted) {
         setState(() {
           loading = false;
@@ -396,7 +470,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             if (loading) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
             if (!loading && tab == 'waiting')
               for (final q in steps) _stepCard(q),
-            if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' || steps.isEmpty))
+            if (!loading && tab == 'waiting') ...[for (final q in teamLeave) _teamCard(q, leave: true), for (final q in teamReg) _teamCard(q, leave: false)],
+            if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' || steps.isEmpty && teamLeave.isEmpty && teamReg.isEmpty))
               InfoLine(tab == 'waiting' ? _t('Nothing waits for you.', 'तुमच्याकडे काही थांबलेले नाही.') : _t('Nothing here yet.', 'इथे अजून काही नाही.'), help: false, key: const Key('appr-none')),
             if (!loading)
               for (final f in rows)

@@ -375,6 +375,31 @@ class FakeServer {
 
   /// (3.147.0) the server asks a paper with every leave (myLeave "paper": true)
   bool hrPaper = false;
+
+  /// (3.198.0, rcl-hr act_mine) the HR server of 06-12-2026: myQuick, myRequests, myDocState, myDocVerify (false = a server of before).
+  /// [hrQuick] – myQuick's answer; [hrLionVerdict] – Lion refuses the next paper with these words ({why, en, mr, hi}); [hrLionOff] – Lion
+  /// is not switched on (saved, not verified); [hrRecorded] – what the attendance page had on the day of his regularization;
+  /// [hrDocGetFails] – a paper's file cannot be read (the viewer's "could not be opened")
+  bool hrV198 = false, hrLionOff = false, hrDocGetFails = false;
+  Map<String, dynamic>? hrQuick, hrLionVerdict;
+  /// (3.198.0) a leave request's papers (myLeaveFiles) – the request's id → its files
+  final hrLeaveFiles = <int, List<Map<String, dynamic>>>{};
+  Map<String, dynamic> hrRecorded = {'in': '09:12', 'out': ''};
+  Map<String, dynamic> _docState() {
+    const all = [['photo', 'Photo', true], ['aadhaar', 'Aadhaar card', true], ['pan', 'PAN card', true], ['bank_passbook', 'Bank passbook / cancelled cheque', true], ['education', 'Education certificate', false], ['other', 'Other document', false]];
+    final kinds = [
+      for (final g in all)
+        () {
+          final k = g[0] as String, files = hrDocs.where((d) => d['kind'] == k).toList(), good = files.where((d) => d['status'] != 'rejected').toList(), ver = good.where((d) => d['status'] == 'verified').toList();
+          final state = hrDocNa.containsKey(k) ? 'na' : ver.isNotEmpty ? 'verified' : files.isNotEmpty && good.isEmpty ? 'again' : good.isNotEmpty ? 'not_verified' : 'missing';
+          return {'key': k, 'name': g[1], 'needed': g[2], 'expires': false, 'state': state, 'at': ver.isEmpty ? null : ver.first['verified_at'], 'by': ver.isEmpty ? '' : 'lion', 'na_reason': hrDocNa[k] ?? '',
+            'reason': state == 'again' ? {'en': 'HR asked for it again: ${files.first['verify_note'] ?? ''}', 'mr': 'HR ने पुन्हा मागितले: ${files.first['verify_note'] ?? ''}', 'hi': 'HR ने फिर से माँगा: ${files.first['verify_note'] ?? ''}'} : null,
+            'files': [for (final d in files) {'id': d['id'], 'mime': d['mime'], 'title': '', 'number': '${d['number'] ?? ''}'.length > 4 ? '•••• ${'${d['number']}'.substring('${d['number']}'.length - 4)}' : '${d['number'] ?? ''}', 'issued_on': null, 'expires_on': null, 'added_at': d['created_at'], 'verified': d['status'] == 'verified', 'verified_at': d['verified_at'], 'by': d['status'] == 'verified' ? 'lion' : '', 'again': d['status'] == 'rejected'}]};
+        }()
+    ];
+    final shown = kinds.where((k) => k['needed'] == true || (k['files'] as List).isNotEmpty || k['state'] == 'na').toList();
+    return {'ok': true, 'kinds': kinds, 'counts': {'verified': shown.where((k) => k['state'] == 'verified' || k['state'] == 'na').length, 'to_verify': shown.where((k) => k['state'] != 'verified' && k['state'] != 'na').length, 'all': shown.length}, 'lion': !hrLionOff, 'maxMb': 10};
+  }
   Map<String, dynamic> _hrLeave() {
     final mine = hrLeaves.where((q) => q['mine'] == true).toList();
     final num wait = mine.where((q) => q['status'] == 'pending').fold<num>(0, (a, q) => a + (q['days'] as num));
@@ -583,12 +608,36 @@ class FakeServer {
         return _j({'ok': true, 'policy': pol.first['title'], 'version': pol.first['version']});
       case 'myPolicyFile':
         return _j({'ok': true, 'url': 'https://photos.test/hr-docs/policy.pdf'});
+      // (3.198.0, rcl-hr act_mine) – a server of before does not know them (the fall-through below)
+      case 'myQuick' when hrV198 && hrQuick != null:
+        return _j({'ok': true, 'at': '2026-10-14T05:00:00.000Z', ...hrQuick!});
+      case 'myDocState' when hrV198:
+        return _j(_docState());
+      case 'myDocVerify' when hrV198:
+        if (!hrDocFiles.containsKey('${b['path']}')) return _j({'error': 'The file did not arrive – attach it again.', 'code': 'path'}, 400);
+        if (hrLionVerdict != null) return _j({'error': hrLionVerdict!['en'], 'code': 'lion', 'lion': hrLionVerdict}, 422);
+        if ('${b['replaces'] ?? ''}'.isNotEmpty) hrDocs.removeWhere((d) => d['id'] == b['replaces']);
+        hrDocs.insert(0, {'id': 'doc${hrDocs.length + 1}', 'kind': b['kind'], 'title': '', 'number': '', 'expires_on': null, 'mime': hrDocFiles['${b['path']}'], 'created_at': '2026-10-14T05:00:00.000Z', 'status': hrLionOff ? 'submitted' : 'verified', 'verified_at': hrLionOff ? null : '2026-10-14T05:30:00.000Z', 'verify_note': ''});
+        hrDocNa.remove('${b['kind']}');
+        final st = _docState();
+        return _j({'ok': true, 'saved': true, 'verified': !hrLionOff, 'id': hrDocs.first['id'], 'kind': b['kind'], 'left': (st['counts'] as Map)['to_verify'], 'state': st,
+          'words': hrLionOff ? {'en': 'Saved – Lion is not checking papers now, so it stays "Not verified".', 'mr': 'Save झाले – Lion आत्ता कागद तपासत नाही, म्हणून "Verified नाही" असेच राहील.', 'hi': 'Save हुआ'} : {'en': 'Verified – saved.', 'mr': 'Verified – save झाले.', 'hi': 'Verified – save हुआ।'}});
+      case 'myLeaveFiles' when hrV198:
+        return _j({'ok': true, 'request': b['request'], 'max': 5, 'maxMb': 10, 'canAdd': true, 'files': hrLeaveFiles[b['request']] ?? const []});
+      case 'myLeaveFileLink' when hrV198:
+        return _j({'ok': true, 'url': 'https://photos.test/hr-docs/leave-${b['file']}'});
+      case 'myRequests' when hrV198:
+        return _j({'ok': true, 'today': '2026-10-14', 'leave': true, 'regs': true,
+          'leaves': [for (final q in hrLeaves.where((q) => q['mine'] == true)) {'asked_at': '2026-10-13T04:30:00.000Z', ...q}],
+          'regularize': [for (final q in hrRegs.where((q) => q['mine'] == true)) {'asked_at': '2026-10-13T04:40:00.000Z', 'recorded': hrRecorded, ...q}]});
+      case 'myQuick' || 'myDocState' || 'myDocVerify' || 'myRequests':
+        return _j({'error': 'Unknown action.'}, 400);
       case 'mySlips':
         return _j({'ok': true, 'employee': {'code': 'RCL012', 'name': 'Sujit Mule'}, 'slips': hrSlips});
       case 'myDocs':
         return _j({'ok': true, 'kinds': kinds, 'docs': hrDocs, 'docsMissing': docsMissing(), 'maxMb': 10});
       case 'myDocUploadUrl':
-        if (!kinds.any((k) => k['key'] == b['kind'])) return _j({'error': 'Choose what kind of paper this is.', 'code': 'kind'}, 400);
+        if (!kinds.any((k) => k['key'] == b['kind']) && !(hrV198 && const ['education', 'other'].contains(b['kind']))) return _j({'error': 'Choose what kind of paper this is.', 'code': 'kind'}, 400);
         final ext = const {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf'}['${b['type']}'];
         if (ext == null) return _j({'error': 'Only a photo (JPG, PNG, WebP) or a PDF can be attached.', 'code': 'type'}, 400);
         final path = 'emp12/f${hrDocFiles.length + 1}.$ext';
@@ -597,7 +646,7 @@ class FakeServer {
         if (!hrDocFiles.containsKey('${b['path']}')) return _j({'error': 'The file did not arrive – attach it again.', 'code': 'path'}, 400);
         // (rcl-hr step 15) a new paper in place of a rejected one: the old one leaves his list (the server keeps it, "replaced")
         if ('${b['replaces'] ?? ''}'.isNotEmpty) hrDocs.removeWhere((d) => d['id'] == b['replaces']);
-        hrDocs.insert(0, {'id': 'doc${hrDocs.length + 1}', 'kind': b['kind'], 'title': '', 'number': '', 'expires_on': null, 'mime': hrDocFiles['${b['path']}'], 'created_at': '2026-10-14T05:00:00.000Z', 'status': 'verified', 'verify_note': '', 'replaced': b['replaces'] ?? ''}); // (rcl-hr of 21-11-2026) attached = there: nothing waits to be verified
+        hrDocs.insert(0, {'id': 'doc${hrDocs.length + 1}', 'kind': b['kind'], 'title': '', 'number': '', 'expires_on': null, 'mime': hrDocFiles['${b['path']}'], 'created_at': '2026-10-14T05:00:00.000Z', 'status': 'submitted', 'verify_note': '', 'replaced': b['replaces'] ?? ''}); // (rcl-hr) attached as before – (3.198.0) not verified by Lion
         hrDocNa.remove('${b['kind']}'); // (rcl-hr) a paper attached: its "Not available" goes
         return _j({'ok': true, 'id': hrDocs.first['id'], if (hrLionAdd != null) 'lion': hrLionAdd});
       case 'myDocCheck':
@@ -2193,6 +2242,11 @@ class FakeServer {
         hrFacePics.add(r.url.pathSegments.last);
         return http.Response('{}', 200);
       }
+      // (3.198.0) the viewer reads his paper by its link of 5 minutes: a tiny picture (a PDF: its first bytes)
+      if (r.url.host == 'photos.test' && r.method == 'GET' && r.url.path.startsWith('/hr-docs/')) {
+        if (hrDocGetFails) return http.Response('Gone', 403);
+        return http.Response.bytes(r.url.path.endsWith('.pdf') ? utf8.encode('%PDF-1.4 rig') : kTinyPng, 200, headers: {'content-type': r.url.path.endsWith('.pdf') ? 'application/pdf' : 'image/png'});
+      }
       if (r.url.host == 'photos.test' && r.url.path.startsWith('/hr-docs/')) {
         if (r.method != 'PUT' || !const ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].contains(r.headers['Content-Type'])) return http.Response('Bad Request', 400);
         hrDocFiles[r.url.path.substring(9)] = '${r.headers['Content-Type']}';
@@ -3723,3 +3777,6 @@ num? _chM(String v) {
   final m = RegExp(r'^(\d+)\+(\d+)$').firstMatch(v.trim());
   return m == null ? num.tryParse(v.trim()) : int.parse(m.group(1)!) * 1000 + int.parse(m.group(2)!);
 }
+
+/// (3.198.0) a picture of one point (a valid PNG) – what the viewer shows of a paper in the tests
+final kTinyPng = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');

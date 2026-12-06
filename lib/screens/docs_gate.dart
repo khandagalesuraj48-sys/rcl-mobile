@@ -11,6 +11,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/api.dart' show ApiError;
 import '../core/lost_photo.dart';
 
 import '../ui/done_pop.dart' show donePop;
@@ -22,6 +23,8 @@ import 'attach_box.dart' show pickAttFiles;
 import 'attendance.dart' show hrModule;
 import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show hrAsk;
+import 'lion_check.dart' show lionWord;
+import 'my_docs.dart' show verifyOrAdd;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -193,7 +196,15 @@ class _DocGateScreenState extends State<DocGateScreen> {
       final u = await widget.ask({'action': 'myDocUploadUrl', 'kind': key, 'type': f.$2, 'bytes': f.$1.length});
       if (!mounted) return;
       await SessionScope.read(context).api.hrFile('${u['url']}', f.$1, f.$2);
-      await widget.ask({'action': 'myDocAdd', 'kind': key, 'path': u['path'], 'bytes': f.$1.length});
+      // (3.198.0 – "lion read kru shakla nahi tr tyach timing la errror de") Lion verifies each paper before it is saved: not readable /
+      // another paper – nothing saved, Lion's words at once (the files after it are not sent)
+      try {
+        await verifyOrAdd(widget.ask, {'kind': key, 'path': u['path'], 'bytes': f.$1.length});
+      } on ApiError catch (e) {
+        if (e.code != 'lion' || e.data['lion'] is! Map) rethrow;
+        await _load();
+        throw ApiError(lionWord(e.data['lion']), status: e.status, code: 'lion');
+      }
       n++;
     }
     await _load();

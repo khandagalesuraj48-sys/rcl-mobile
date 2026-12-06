@@ -21,6 +21,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart' show errText;
 import 'attach_box.dart' show pickAttFiles;
+import 'hr_office.dart' show leaveIfRefused;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show hrModule;
 import 'hr_me.dart' show docReady, kMeSky;
@@ -751,6 +752,7 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
         err = '';
       });
     } catch (e) {
+      if (leaveIfRefused(context, e)) return; // (3.198.0) his access was taken away: the page closes and says so
       if (mounted) {
         setState(() {
           loading = false;

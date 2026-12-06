@@ -17,9 +17,10 @@ import '../core/notes.dart';
 import '../core/push.dart' show PushTap;
 import 'approvals.dart' show ApprovalsScreen;
 import 'attach_box.dart' show CaptureScreen;
-import 'attend_reqs.dart' show AttendRegsScreen, HrAsk;
+import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite;
 import 'hr_me.dart' show MyNoticesScreen, MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen;
+import 'my_requests.dart' show MyRequestsScreen;
 import 'hr_office.dart' as hro show ApprovalsScreen;
 import 'hr_shell.dart' show hrAsk;
 import 'leave.dart' show LeaveScreen;
@@ -183,7 +184,14 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
         page = switch (p) {
           'approvals' => hro.ApprovalsScreen(ask: hr()),
           'leave' => LeaveScreen(ask: hr()),
-          'requests' => ev.contains('regularize') ? AttendRegsScreen(ask: hr()) : ev.contains('leave') ? LeaveScreen(ask: hr()) : MyNoticesScreen(ask: hr()),
+          // (3.198.0) his own request – My Requests, the request itself open (a leave, a day set right, a punch from outside)
+          'requests' => ev.contains('regularize')
+              ? MyRequestsScreen(ask: hr(), type: 'reg', openId: t.id)
+              : ev.contains('outside')
+                  ? MyRequestsScreen(ask: hr(), type: 'outside', openId: t.id)
+                  : ev.contains('leave') && !ev.contains('extra')
+                      ? MyRequestsScreen(ask: hr(), type: 'leave', openId: t.id)
+                      : MyNoticesScreen(ask: hr()),
           'documents' => MyDocsScreen(ask: hr()),
           'policies' => CompanyPoliciesScreen(ask: hr()),
           'attendance' => AttendMonthScreen(ask: hr()),

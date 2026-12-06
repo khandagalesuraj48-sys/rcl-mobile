@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(17, '06-12-2026', [
+    'HR Home: Quick actions – Approvals, Smart Onboarding and My Requests, each only when you may use it, with what waits for you.',
+    'My Requests: your leave, regularization and punches from outside in one place – where each one is, with whom, and every remark.',
+    'My documents: Lion verifies a paper before it is saved – if it cannot be read you are told at once; verified papers move to "Verified". Open them inside the app, with zoom.',
+  ], [
+    'HR Home: Quick actions – Approvals, Smart Onboarding आणि माझ्या विनंत्या, फक्त तुम्ही वापरू शकत असाल तेव्हाच, तुमच्यासाठी काय बाकी आहे ते सोबत.',
+    'माझ्या विनंत्या: तुमची रजा, regularization आणि बाहेरून punch एकाच ठिकाणी – कोणती कुठे आहे, कोणाकडे, आणि प्रत्येक शेरा.',
+    'माझी कागदपत्रे: save होण्याआधी Lion कागद verify करतो – वाचता आला नाही तर लगेच सांगितले जाते; verified कागद "Verified" मध्ये जातात. App मध्येच zoom सह उघडा.',
+  ]),
   News(16, '06-12-2026', [
     'Notification set-up: one step at a time and only what your phone still needs; back from a setting it moves on by itself. Later only a short reminder if something important is switched off.',
   ], [

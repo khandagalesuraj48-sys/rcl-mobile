@@ -23,7 +23,6 @@ import '../core/attend_pdf.dart' show payslipPdf;
 import '../core/attend_remind.dart';
 import '../core/hr_cache.dart';
 import '../core/hr_track.dart' show HrTrack;
-import '../core/lost_photo.dart';
 import '../core/notes.dart' show Notes;
 import '../core/play_update.dart' show onPlay;
 import 'notes_screens.dart' show NotesScreen;
@@ -34,7 +33,6 @@ import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
-import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/design.dart';
@@ -50,7 +48,8 @@ import 'hr_more.dart';
 import 'hr_office.dart';
 import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
-import 'smart_onboard.dart' show SmartOfficeScreen;
+import 'my_docs.dart' show verifyOrAdd;
+export 'my_docs.dart' show MyDocsScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const kMeSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF184833), Color(0xFF277E55), Color(0xFF59B585)], stops: <double>[0, .7, 1]);
@@ -158,11 +157,10 @@ class HrMeTab extends StatelessWidget {
     final office = hrModule(s)?.key == 'hr';
     final work = <Widget>[
       _pill(key: const Key('me-ourteam'), icon: Icons.groups_2_outlined, en: 'Our team', mr: 'आपली टीम', onTap: () => open(OurTeamScreen(ask: ask))),
-      _pill(key: const Key('me-approvals'), icon: Icons.fact_check_outlined, en: 'Approvals', mr: 'Approvals', onTap: () => open(ApprovalsScreen(ask: ask))),
+      // (3.198.0 – his brief "… DYNAMIC ACCESS CONTROL") Approvals and Smart Onboarding are on HR Home's Quick actions – shown there only to
+      // who may use them (rcl-hr myQuick); here they were shown to everybody
       if (office) _pill(key: const Key('me-transfers'), icon: Icons.swap_horiz_rounded, en: 'Transfers', mr: 'Transfers', onTap: () => open(TransfersScreen(ask: ask))),
       if (office) _pill(key: const Key('me-newemp'), icon: Icons.person_add_alt_1_outlined, en: 'New employees', mr: 'नवीन employees', onTap: () => open(NewEmployeesScreen(ask: ask))),
-      // (3.190.0, rcl-hr step 30) Smart Onboarding: who may start it onboards an employee; who verifies / approves decides (the server says who)
-      if (office) _pill(key: const Key('me-smart'), icon: Icons.how_to_reg_outlined, en: 'Smart Onboarding', mr: 'Smart Onboarding', onTap: () => open(SmartOfficeScreen(ask: ask))),
       if (office) _pill(key: const Key('me-phones'), icon: Icons.phonelink_erase_outlined, en: 'Release phone', mr: 'Phone release', onTap: () => open(ReleasePhoneScreen(ask: ask))),
     ];
     // APP: a pill for each, two in a row (one left over: the whole row)
@@ -445,472 +443,7 @@ class MyDetailsScreen extends StatelessWidget {
   }
 }
 
-/// MY DOCUMENTS – what is there, what is missing; he attaches a paper himself and opens his own.
-class MyDocsScreen extends StatefulWidget {
-  const MyDocsScreen({super.key, required this.ask});
-  final HrAsk ask;
-  @override
-  State<MyDocsScreen> createState() => _MyDocsScreenState();
-}
-
-class _MyDocsScreenState extends State<MyDocsScreen> {
-  Map<String, dynamic>? data;
-  String err = '', busy = ''; // busy: the kind being sent
-  bool loading = true;
-
-  /// (3.191.0, rcl-hr step 31) Lion's check of his Aadhaar, PAN and bank paper (myDocCheck; null = none / a server of before) and
-  /// what Lion said of the paper just attached ([_saidOk] false = not right)
-  Map<String, dynamic>? _lion;
-  String _said = '';
-  bool _saidOk = true;
-
-  /// (3.171.0 patch 4 – SNI picture 5) 'saved' / 'live' / 'stale' / '' – the line under the header.
-  String _src = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _load().then((_) => _lost());
-  }
-
-  /// (3.168.0) the phone closed the app while its camera was open for a paper: the photo it kept is offered here (core/lost_photo.dart)
-  Future<void> _lost() async {
-    final g = await LostPhoto.take('hrdoc:');
-    if (g == null || !mounted) return;
-    final parts = g.what.split(':'), key = parts.length > 1 ? parts[1] : '', replaces = parts.length > 2 ? parts.sublist(2).join(':') : '';
-    final kind = [for (final k in (data?['kinds'] as List? ?? const []).whereType<Map>()) k].where((k) => '${k['key']}' == key).firstOrNull;
-    if (kind == null) return;
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
-        content: Text('The phone closed the app while the camera was open. The photo you took for ${tr('${kind['name']}')} was kept – attach it?',
-            mr: 'Camera उघडा असताना phone ने app बंद केले. ${tr('${kind['name']}')} साठी काढलेला photo ठेवला आहे – जोडायचा का?', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
-        actions: [
-          TextButton(key: const Key('lost-no'), onPressed: () => Navigator.pop(c, false), child: const Text('No', mr: 'नको')),
-          FilledButton(key: const Key('lost-yes'), onPressed: () => Navigator.pop(c, true), child: const Text('Attach', mr: 'जोडा')),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-    setState(() {
-      busy = key;
-      err = '';
-    });
-    try {
-      await _send(kind, g.name, g.bytes, replaces);
-    } catch (e) {
-      if (mounted) setState(() => err = errText(e));
-    } finally {
-      if (mounted) setState(() => busy = '');
-    }
-  }
-
-  /// (3.154.0) what was read the last time is shown at once; the server's answer takes its place (core/hr_cache.dart)
-  Future<void> _load() async {
-    if (data == null) {
-      final k = await HrCache.read('myDocs');
-      if (!mounted) return;
-      if (k != null && data == null) {
-        setState(() {
-          data = k;
-          loading = false;
-          _src = 'saved';
-        });
-      }
-    }
-    try {
-      final j = await widget.ask({'action': 'myDocs'});
-      HrCache.put('myDocs', j);
-      if (!mounted) return;
-      setState(() {
-        data = j;
-        loading = false;
-        err = '';
-        _src = afterAnswer(_src);
-      });
-      await _lionLoad();
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          loading = false;
-          // (3.157.0) the papers are on the page (what was read before) and only the network did not answer: nothing red
-          err = e is ApiError && e.code == 'net' && data != null ? '' : errText(e);
-          if (e is ApiError && e.code == 'net' && data != null) _src = 'stale';
-        });
-      }
-    }
-  }
-
-  /// (3.191.0) Lion's check – shown only when the server has it and has checked him (an HR server of before: nothing)
-  Future<void> _lionLoad() async {
-    try {
-      final r = await widget.ask({'action': 'myDocCheck'});
-      if (mounted) setState(() => _lion = r['ready'] == true && r['checked'] == true ? r : null);
-    } catch (_) {/* a server of before / no network: the page as before */}
-  }
-
-  static (Uint8List, String)? _ready(String name, Uint8List raw) => docReady(name, raw);
-
-  /// [replaces]: a rejected paper this new one takes the place of (it stays in his record)
-  Future<void> _add(Map kind, {String replaces = ''}) async {
-    if (busy.isNotEmpty) return;
-    final how = await showModalBottomSheet<String>(
-      context: context,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 6), child: Align(alignment: Alignment.centerLeft, child: m.Text(tr('${kind['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)))),
-          ListTile(key: const Key('doc-camera'), leading: const Icon(Icons.photo_camera_rounded), title: const Text('Take a photo', mr: 'Photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-          ListTile(key: const Key('doc-gallery'), leading: const Icon(Icons.photo_library_rounded), title: const Text('Choose a photo', mr: 'Photo निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-          ListTile(key: const Key('doc-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded), title: const Text('Choose a PDF', mr: 'PDF निवडा'), onTap: () => Navigator.pop(c, 'pdf')),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
-    if (how == null || !mounted) return;
-    setState(() {
-      busy = '${kind['key']}';
-      err = '';
-    });
-    try {
-      if (how != 'pdf') await LostPhoto.expect('hrdoc:${kind['key']}:$replaces');
-      final got = await pickAttFiles(how, 1);
-      await LostPhoto.done();
-      if (got.isEmpty) return;
-      await _send(kind, got.first.name, got.first.bytes, replaces);
-    } catch (e) {
-      if (mounted) setState(() => err = errText(e));
-    } finally {
-      if (mounted) setState(() => busy = '');
-    }
-  }
-
-  /// The paper's file → ready (a photo upright and smaller, a JPEG; a PDF as it is) → HR's storage → his record.
-  Future<void> _send(Map kind, String name, Uint8List raw, String replaces) async {
-    final f = _ready(name, raw);
-    if (f == null) throw ApiError('This file could not be read – a photo or a PDF.');
-    final u = await widget.ask({'action': 'myDocUploadUrl', 'kind': kind['key'], 'type': f.$2, 'bytes': f.$1.length});
-    if (!mounted) return;
-    await SessionScope.read(context).api.hrFile('${u['url']}', f.$1, f.$2);
-    final a = await widget.ask({'action': 'myDocAdd', 'kind': kind['key'], 'path': u['path'], 'bytes': f.$1.length, if (replaces.isNotEmpty) 'replaces': replaces});
-    // (3.191.0) an Aadhaar / PAN / bank paper is read by Lion at once: what it said stays on top of the page
-    final said = lionSaid(a['lion']);
-    if (mounted) {
-      setState(() {
-        _said = said.$1;
-        _saidOk = said.$2;
-      });
-    }
-    await _load();
-    if (mounted) donePop(context, said.$1.isNotEmpty && !said.$2 ? _t('Attached – see what LION says', 'जोडले – LION काय म्हणतो ते पाहा') : _t('Document attached', 'कागदपत्र जोडले'));
-  }
-
-  /// (3.159.0) his own paper: what he can do with it
-  Future<void> _more(Map kind, Map d) async {
-    if (busy.isNotEmpty) return;
-    final what = await showModalBottomSheet<String>(
-      context: context,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 6), child: Align(alignment: Alignment.centerLeft, child: m.Text(tr('${kind['name']}'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800)))),
-          ListTile(key: const Key('doc-m-open'), leading: const Icon(Icons.open_in_new_rounded), title: const Text('Open', mr: 'उघडा'), onTap: () => Navigator.pop(c, 'open')),
-          ListTile(key: const Key('doc-m-edit'), leading: const Icon(Icons.edit_outlined), title: const Text('Edit its number and dates', mr: 'नंबर आणि तारखा बदला'), onTap: () => Navigator.pop(c, 'edit')),
-          ListTile(key: const Key('doc-m-change'), leading: const Icon(Icons.swap_horiz_rounded), title: const Text('Change – attach a new file in its place', mr: 'Change – त्याच्या जागी नवीन file जोडा'), onTap: () => Navigator.pop(c, 'change')),
-          ListTile(key: const Key('doc-m-delete'), leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFC22A1B)), title: const Text('Delete', mr: 'Delete करा'), onTap: () => Navigator.pop(c, 'delete')),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
-    if (what == null || !mounted) return;
-    if (what == 'open') return _open(d);
-    if (what == 'edit') return _edit(kind, d);
-    if (what == 'change') return _add(kind, replaces: '${d['id'] ?? ''}');
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Delete this document?', mr: 'हे कागदपत्र delete करायचं?'),
-        content: const Text('It leaves your list. You can attach a new one any time.', mr: 'ते तुमच्या यादीतून जाईल. नवीन कधीही जोडता येईल.'),
-        actions: [
-          TextButton(key: const Key('doc-del-no'), onPressed: () => Navigator.pop(c, false), child: const Text('No', mr: 'नाही')),
-          TextButton(key: const Key('doc-del-yes'), onPressed: () => Navigator.pop(c, true), child: const Text('Yes, delete', mr: 'हो, delete करा')),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-    await _do({'action': 'myDocDelete', 'doc': d['id']}, _t('Document deleted', 'कागदपत्र delete झाले'));
-  }
-
-  /// one change of his own paper: sent, the list read again, said; what the server refuses is shown on the page
-  Future<void> _do(Map<String, dynamic> body, String said) async {
-    setState(() => err = '');
-    try {
-      await widget.ask(body);
-      await _load();
-      if (mounted) donePop(context, said);
-    } catch (e) {
-      if (mounted) setState(() => err = errText(e));
-    }
-  }
-
-  static String _ymd(Object? v) => '${v ?? ''}'.length >= 10 ? '${v ?? ''}'.substring(0, 10) : '';
-
-  /// (3.159.0) EDIT his own paper: its number, the day it was issued and – a paper that runs out – up to when it is valid
-  Future<void> _edit(Map kind, Map d) async {
-    final number = TextEditingController(text: '${d['number'] ?? ''}');
-    var iss = _ymd(d['issued_on']), exp = _ymd(d['expires_on']);
-    final expires = kind['expires'] == true;
-    final ok = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => StatefulBuilder(
-        builder: (c, set) {
-          Future<void> pick(bool forExp) async {
-            final now = DateTime.now(), last = forExp ? DateTime(now.year + 40) : now;
-            var at = DateTime.tryParse(forExp ? exp : iss) ?? now;
-            if (at.isAfter(last)) at = last;
-            final got = await showDatePicker(context: c, initialDate: at, firstDate: DateTime(1950), lastDate: last);
-            if (got == null) return;
-            final v = '${got.year.toString().padLeft(4, '0')}-${got.month.toString().padLeft(2, '0')}-${got.day.toString().padLeft(2, '0')}';
-            set(() {
-              if (forExp) {
-                exp = v;
-              } else {
-                iss = v;
-              }
-            });
-          }
-
-          Widget date(String key, String en, String mr, String v, bool forExp) => ListTile(key: Key(key), contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: Text(en, mr: mr), subtitle: m.Text(v.isEmpty ? '–' : dayName(v)), onTap: () => pick(forExp));
-          return SafeArea(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + MediaQuery.viewInsetsOf(c).bottom),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                m.Text(tr('${kind['name']}'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 12),
-                TextField(key: const Key('doc-ed-number'), controller: number, maxLength: 40, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _t('Its number (if any)', 'त्याचा नंबर (असल्यास)'), border: const OutlineInputBorder())),
-                date('doc-ed-iss', 'Issued on', 'दिल्याची तारीख', iss, false),
-                if (expires) date('doc-ed-exp', 'Valid up to', 'कधीपर्यंत वैध', exp, true),
-                const SizedBox(height: 8),
-                FilledButton(key: const Key('doc-ed-save'), onPressed: () => Navigator.pop(c, true), child: const Text('Save', mr: 'Save करा')),
-              ]),
-            ),
-          );
-        },
-      ),
-    );
-    final typed = number.text.trim();
-    if (ok != true || !mounted) return;
-    await _do({'action': 'myDocEdit', 'doc': d['id'], 'number': typed, 'issued_on': iss, 'expires_on': exp}, _t('Saved', 'Save झाले'));
-  }
-
-  Future<void> _open(Map d) async {
-    try {
-      final j = await widget.ask({'action': 'myDocLink', 'doc': d['id']});
-      await launchUrl(Uri.parse('${j['url']}'), mode: LaunchMode.externalApplication);
-    } catch (e) {
-      if (mounted) setState(() => err = errText(e));
-    }
-  }
-
-  static IconData _sign(String key) {
-    final k = key.toLowerCase();
-    if (k.contains('photo')) return Icons.photo_camera_outlined;
-    if (k.contains('aadhaar') || k.contains('pan') || k.contains('voter') || k.contains('passport')) return Icons.badge_outlined;
-    if (k.contains('bank') || k.contains('cheque')) return Icons.account_balance_outlined;
-    if (k.contains('edu')) return Icons.school_outlined;
-    if (k.contains('driv') || k.contains('licen')) return Icons.directions_car_outlined;
-    if (k.contains('salary') || k.contains('slip')) return Icons.payments_outlined;
-    if (k.contains('exp') || k.contains('reliev')) return Icons.work_outline_rounded;
-    if (k.contains('medic') || k.contains('insur')) return Icons.favorite_border_rounded;
-    return Icons.description_outlined;
-  }
-
-  /// (3.154.0, his choice of 21-11-2026: "d3 use kr") THE PAPERS IN GROUPS: on top how many are there; then what is needed from
-  /// him, what is attached, and what he can also attach. Upload, Add, Attach again (a paper rejected before, with the HR office's
-  /// reason), Open, the date.
-  /// (3.159.0, his decision of 21-11-2026: "document upload hot aahet te verification and approval sathi jatat – as nko … edit delete
-  /// change as option astil"; "employee pn swata update kru shakel") A PAPER IS THERE WHEN IT IS ATTACHED – nothing is "being
-  /// checked" or "verified". Every attached paper has "⋯": Open · Edit (its number and dates) · Change (a new file in its place) ·
-  /// Delete (it leaves his list; he attaches a new one when he wants).
-  @override
-  Widget build(BuildContext context) {
-    final kinds = [for (final k in (data?['kinds'] as List? ?? const []).whereType<Map>()) k], docs = [for (final d in (data?['docs'] as List? ?? const []).whereType<Map>()) d];
-    final missing = {for (final x in (data?['docsMissing'] as List? ?? const [])) '$x'};
-    final need = <Map>[], good = <Map>[], also = <Map>[];
-    List<Map> of(Map k) => docs.where((d) => d['kind'] == k['key']).toList();
-    // the newest one of a kind: rejected before (with why – to attach again), else it is there
-    String st(Map k) => of(k).isEmpty ? '' : '${of(k).first['status'] ?? ''}';
-    for (final k in kinds) {
-      final have = of(k).isNotEmpty, s = st(k);
-      (s == 'rejected' || (!have && missing.contains('${k['name']}')) ? need : !have ? also : good).add(k);
-    }
-    final total = kinds.length, there = total - kinds.where((k) => of(k).isEmpty).length;
-    final gold = sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A), red = sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B);
-
-    Widget row(Map k, bool last) {
-      final have = of(k), s = st(k), newest = have.isEmpty ? null : have.first, note = '${newest?['verify_note'] ?? ''}', again = s == 'rejected';
-      return Container(
-        key: Key('doc-${k['key']}'),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(13)), child: Icon(_sign('${k['key']}'), size: 20, color: gold)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
-              if (again) Padding(padding: const EdgeInsets.only(top: 4), child: Align(alignment: Alignment.centerLeft, child: stateChip('Rejected', 'x', key: Key('doc-st-${k['key']}')))),
-              if (again && note.isNotEmpty)
-                Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${_t('HR office says', 'HR office म्हणते')}: $note', key: Key('doc-why-${k['key']}'), style: TextStyle(fontSize: 12.5, color: red, height: 1.3))),
-              for (final d in have)
-                Row(children: [
-                  Expanded(
-                    child: GestureDetector(
-                      key: Key('doc-open-${d['id']}'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _open(d),
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: m.Text.rich(
-                          TextSpan(children: [
-                            TextSpan(text: [if ('${d['number'] ?? ''}'.isNotEmpty) '${d['number']}', '${_t('Attached', 'जोडले')} ${dayName('${d['created_at'] ?? ''}'.length >= 10 ? '${d['created_at']}'.substring(0, 10) : '')}'.trim()].join(' · ')),
-                            const TextSpan(text: '  •  '),
-                            TextSpan(text: _t('Open', 'उघडा'), style: TextStyle(fontWeight: FontWeight.w700, color: sk.link)),
-                          ]),
-                          style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // (3.159.0) his own paper: Open · Edit · Change · Delete
-                  GestureDetector(
-                    key: Key('doc-more-${d['id']}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _more(k, d),
-                    child: Padding(padding: const EdgeInsets.fromLTRB(10, 4, 2, 0), child: Icon(Icons.more_horiz_rounded, size: 20, color: sk.muted)),
-                  ),
-                ]),
-            ]),
-          ),
-          const SizedBox(width: 10),
-          busy == '${k['key']}'
-              ? const Padding(padding: EdgeInsets.symmetric(horizontal: 22), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5)))
-              : GestureDetector(
-                  key: Key('doc-add-${k['key']}'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _add(k, replaces: again ? '${newest?['id'] ?? ''}' : ''),
-                  child: Bounce(
-                    to: .94,
-                    child: Container(
-                      height: 38,
-                      padding: const EdgeInsets.symmetric(horizontal: 13),
-                      // (a paper not there yet, or one to attach again: the gold button; one more of a paper that is there: the quiet one)
-                      decoration: have.isEmpty || again ? BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(19)) : BoxDecoration(color: sk.dark ? const Color(0xFF1E2A52) : const Color(0xFFE9F0FD), borderRadius: BorderRadius.circular(19)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(have.isEmpty || again ? Icons.file_upload_outlined : Icons.add_rounded, size: 16, color: have.isEmpty || again ? Sk.goldInk : (sk.dark ? const Color(0xFF9DB8FF) : const Color(0xFF1F5FBF))),
-                        const SizedBox(width: 5),
-                        Text(have.isEmpty ? 'Upload' : again ? 'Attach again' : 'Add', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: have.isEmpty || again ? Sk.goldInk : (sk.dark ? const Color(0xFF9DB8FF) : const Color(0xFF1F5FBF)))),
-                      ]),
-                    ),
-                  ),
-                ),
-        ]),
-      );
-    }
-
-    List<Widget> group(String key, Color dot, String en, String mr, List<Map> rows) => rows.isEmpty
-        ? const []
-        : [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
-              child: Row(children: [
-                Container(width: 9, height: 9, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
-                const SizedBox(width: 9),
-                Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink)),
-                const SizedBox(width: 8),
-                m.Text('${rows.length}', key: Key('docs-$key-n'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.faint)),
-              ]),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-              decoration: sk.box(radius: 22),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [for (final (i, k) in rows.indexed) row(k, i == rows.length - 1)]),
-            ),
-          ];
-
-    Widget legend(Color c, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 7, height: 7, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          m.Text(text, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white, height: 1.2)),
-        ]);
-
-    return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'My documents', mr: 'माझी कागदपत्रे', height: 100, below: [
-        Text('Attach a clear photo or PDF. The three dots: edit, change or delete.', mr: 'स्पष्ट photo किंवा PDF जोडा. तीन टिंबं: edit, change किंवा delete.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
-      ]),
-      body: Column(children: [
-        SavedLine(kind: _src, at: HrCache.savedAt('myDocs')), // (3.171.0 patch 4 – SNI picture 5)
-        Expanded(child: loading
-          ? const SkeletonList(tiles: 0, rows: 5)
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(key: const Key('docs-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
-                if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('docs-err')),
-                // (3.191.0, rcl-hr step 31) Lion: what it said of the paper just attached; why his IN / OUT waits; where the three stand
-                if (_said.isNotEmpty) InfoLine(_said, bad: !_saidOk, help: false, icon: _saidOk ? Icons.verified_rounded : null, key: const Key('docs-lion-said')),
-                if (_lion != null && _lion!['held'] == true && _lion!['words'] is Map) LionCard(words: _lion!['words'] as Map, stop: _lion!['warned'] == true, key: const Key('docs-lion')),
-                if (_lion != null) LionPapers(check: _lion!),
-                if (data != null && total > 0)
-                  // how many are there: navy and gold in both modes
-                  Container(
-                    key: const Key('docs-sum'),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1733), Color(0xFF1B2F66), Color(0xFF24408A)], stops: <double>[0, .6, 1]),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0x80E6B94E)),
-                      boxShadow: const [BoxShadow(color: Color(0x400B1733), blurRadius: 24, offset: Offset(0, 12))],
-                    ),
-                    child: Row(children: [
-                      SizedBox(
-                        width: 70,
-                        height: 70,
-                        child: Stack(alignment: Alignment.center, children: [
-                          SizedBox(width: 70, height: 70, child: CircularProgressIndicator(value: there / total, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: const Color(0x33FFFFFF), color: const Color(0xFFF2CC62))),
-                          m.Text('$there/$total', key: const Key('docs-ring'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
-                        ]),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          m.Text(_t('$there of $total attached', '$total पैकी $there जोडले'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white)),
-                          const SizedBox(height: 2),
-                          m.Text(
-                              need.isEmpty
-                                  ? _t('Nothing is needed from you now', 'आत्ता तुमच्याकडून काही हवे नाही')
-                                  : need.length == 1
-                                      ? _t('1 paper is still needed from you', 'तुमच्याकडून अजून 1 कागद हवा आहे')
-                                      : _t('${need.length} papers are still needed from you', 'तुमच्याकडून अजून ${need.length} कागद हवे आहेत'),
-                              style: const TextStyle(fontSize: 12.5, color: Color(0xFFC9D3EE), height: 1.3)),
-                          const SizedBox(height: 9),
-                          Wrap(spacing: 12, runSpacing: 5, children: [
-                            if (need.isNotEmpty) legend(const Color(0xFFFF7A70), _t('${need.length} needed', '${need.length} हवे')),
-                            if (good.isNotEmpty) legend(const Color(0xFF58D68D), _t('${good.length} attached', '${good.length} जोडले')),
-                            if (also.isNotEmpty) legend(const Color(0xFF9AA6C8), _t('${also.length} not attached', '${also.length} जोडले नाहीत')),
-                          ]),
-                        ]),
-                      ),
-                    ]),
-                  ),
-                ...group('need', red, 'Needed from you', 'तुमच्याकडून हवे', need),
-                ...group('ok', sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45), 'Attached', 'जोडलेले', good),
-                ...group('also', sk.faint, 'You can also attach', 'हेही जोडू शकता', also),
-              ]),
-            )),
-      ]),
-    );
-  }
-}
+/// MY DOCUMENTS – (3.198.0) verified by Lion before they are saved: screens/my_docs.dart.
 
 /// (3.137.0, rcl-hr step 17) MY NOTIFICATIONS – what the HR office sent him (the same message may also have gone by WhatsApp or
 /// e-mail); the new ones are marked; opening the list marks them seen.
@@ -1674,7 +1207,13 @@ Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
     final u = await ask({'action': 'myDocUploadUrl', 'kind': 'photo', 'type': f.$2, 'bytes': f.$1.length});
     if (!context.mounted) return false;
     await SessionScope.read(context).api.hrFile('${u['url']}', f.$1, f.$2);
-    await ask({'action': 'myDocAdd', 'kind': 'photo', 'path': u['path'], 'bytes': f.$1.length});
+    // (3.198.0) his photo is a paper like the others: Lion verifies it first – not a photo of a person: nothing saved, said at once
+    try {
+      await verifyOrAdd(ask, {'kind': 'photo', 'path': u['path'], 'bytes': f.$1.length});
+    } on ApiError catch (e) {
+      if (e.code != 'lion' || e.data['lion'] is! Map) rethrow;
+      throw ApiError(lionWord(e.data['lion']), status: e.status, code: 'lion');
+    }
     hrFaceForget();
     if (context.mounted) donePop(context, _t('Your photo is set', 'तुमचा photo ठेवला'));
     return true;
