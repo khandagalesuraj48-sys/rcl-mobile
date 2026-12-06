@@ -115,10 +115,15 @@ Store; the short version:
   `test` with `install_id`); "Sending… Google accepted it at …" – "Received on this phone in … s" ONLY on the phone's own report
   (`Notes.arrived`) – "Delayed – not received after 60 s" with Retry. Nothing local is faked.
 
-## The 3.198.0 patch 2 (Shorebird) – quiet network screens and automatic recovery (06-12-2026)
+## 3.199.0 – no more Shorebird for the Play Store's app; quiet network screens and automatic recovery (06-12-2026)
+* **Shorebird stopped (his word of 06-12-2026: "shorbird purn use krayche band kruya karan … ekda app open kra band kara … tya peksha play
+  madhun proper aab push kru"):** a patch reaches a phone only at the opening AFTER the one that downloaded it – he does not want that. The
+  Play Store's bundle is a plain Flutter release build (`play.yml`: `flutter build appbundle` – no Shorebird); every change goes out as a new
+  version through Google Play (he uploads the bundle himself). No new patch is made (`patch.yml` stays, unused). 3.199.0 carries the
+  Smart Onboarding / test notification patch and this work.
 * His decisions after the network analysis ("samanya Employee kiva Manager la Server Slow, Response Time, Milliseconds, Portal Error … disu
   naye"; "Diagnostics fkt Super Admin ani … adhikrut Testers na"; "Configuration Portal madhun"; "fkt Error lapvu nakos … Automatic Recovery";
-  "prathama Testers"): Dart only. **`lib/core/net_cfg.dart`** (`NetCfg`) – the Portal's step 25 settings from `options.net` / `me.net` (+ `diag`),
+  "prathama Testers"): **`lib/core/net_cfg.dart`** (`NetCfg`) – the Portal's step 25 settings from `options.net` / `me.net` (+ `diag`),
   clamped to the same limits, kept on the phone; `rollout` off (the default – everything exactly as before) · testers · all; `on` = the new
   behaviour here (with "testers" also for who sees the diagnostics – the Super Admin is not made a tester, which would open the beta
   copies of the modules for him); `tech` = the chip / sheet / technical lines shown (off, or a Super Admin / a person named).

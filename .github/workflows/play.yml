@@ -13,7 +13,9 @@
 # Play Store's app too) the bundle is made and RELEASED BY SHOREBIRD: the release "<version>+<100000 + run>" in Shorebird, so a later
 # fix of the Dart code reaches the Play Store's phones as a patch too (patch.yml, "Which app": play / both) – the same patch-signing
 # key as the app given by its file. Google Play still gives a new bundle when the native part changes.
-# The same GitHub secrets as beta.yml / release.yml, and SHOREBIRD_TOKEN.
+# (06-12-2026, his word: "shorbird purn use krayche band kruya … play madhun proper aab push kru") NO SHOREBIRD ANY MORE for the Play
+# Store's app: the bundle is a plain Flutter release build (`flutter build appbundle`) – every change reaches the phones as a new
+# version through Google Play. The same GitHub secrets as beta.yml / release.yml (SHOREBIRD_TOKEN is not used here).
 name: play
 # (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
@@ -36,7 +38,6 @@ jobs:
       FALCON_SUPABASE_URL: ${{ vars.FALCON_SUPABASE_URL || secrets.FALCON_SUPABASE_URL }}   # (3.171.0) FALCON inside the app (tool/falcon_defines.sh)
       FALCON_SUPABASE_KEY: ${{ vars.FALCON_SUPABASE_KEY || secrets.FALCON_SUPABASE_KEY }}
       FALCON_SERVER: ${{ vars.FALCON_SERVER || secrets.FALCON_SERVER }}
-      SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
       RCL_STORE: play
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -100,26 +101,13 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules/@angular "$AGENT_TOOLSDIRECTORY/CodeQL" || true
           sudo fallocate -l 8G /rcl-swap && sudo chmod 600 /rcl-swap && sudo mkswap /rcl-swap >/dev/null && sudo swapon /rcl-swap || true
-      - uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867 # v1.5.0
-        with:
-          cache: true
-      # (27-11-2026) the patch-signing key of the app given by its file (only its PUBLIC part goes into the bundle)
-      - name: Shorebird – its key and the patch-signing key
-        env:
-          SB_KEY: ${{ secrets.PORTAL_SUPABASE_KEY }}   # (M-10) only this step reads the key bucket
-        run: |
-          if [ -z "$SHOREBIRD_TOKEN" ]; then echo "::error::Add SHOREBIRD_TOKEN (Shorebird → Settings → Service accounts → lion-github-build → API keys) in GitHub → this repository → Settings → Secrets and variables → Actions."; exit 1; fi
-          bash tool/shorebird_keys.sh "$RUNNER_TEMP/sbkeys"
-      - name: Signed bundle for the Play Store (released by Shorebird)
+      - name: Signed bundle for the Play Store (a plain Flutter release – no Shorebird, 06-12-2026)
         run: |
           set -e
           GM=""; [ -n "$MAPS_API_KEY" ] && GM="--dart-define=GMAPS=true"
           FD=$(bash tool/falcon_defines.sh) || exit 1; GM="$GM $FD"   # (3.171.0) FALCON inside the app
-          # (27-11-2026) a patch of this release must be built the SAME way: RCL_STORE=play, PLAY=true, the same defines (patch.yml)
-          shorebird release android --artifact aab --no-confirm --build-name="$VER" --build-number="$BN" --split-debug-info=build/symbols --public-key-path="$RUNNER_TEMP/sbkeys/patch-public.pem" --dart-define=PLAY=true $GM
-          rm -rf "$RUNNER_TEMP/sbkeys"
+          flutter build appbundle --release --build-name="$VER" --build-number="$BN" --split-debug-info=build/symbols --dart-define=PLAY=true $GM
           cp build/app/outputs/bundle/release/app-release.aab "lion-$VER-$BN.aab"
-          echo "::notice::Shorebird release $VER+$BN (the Play Store's app) – its patches: Actions → patch → \"Which app\": play or both"
           # never the debug key: the bundle's signer must be the app's own key
           OWNER=$(keytool -printcert -jarfile "lion-$VER-$BN.aab" | grep -m1 '^Owner:' || true)
           echo "::notice::signed by: $OWNER"
