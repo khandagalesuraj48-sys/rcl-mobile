@@ -1024,10 +1024,14 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
 }
 
 class SmartOpenScreen extends StatefulWidget {
-  const SmartOpenScreen({super.key, required this.ask, required this.id, this.setup = const {}});
+  const SmartOpenScreen({super.key, required this.ask, required this.id, this.setup = const {}, this.refused});
   final HrAsk ask;
   final String id;
   final Map setup;
+
+  /// (3.201.0) opened from Approvals: a person who may not open the onboarding's steps here (a My HR person named on a step) gets the
+  /// Approvals' own screen instead
+  final Widget Function()? refused;
   @override
   State<SmartOpenScreen> createState() => _SmartOpenScreenState();
 }
@@ -1055,6 +1059,10 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         if (sel.isEmpty) sel = _keys().firstOrNull ?? 'work';
       });
     } catch (e) {
+      if (mounted && widget.refused != null && e is ApiError && e.status == 403 && o.isEmpty) {
+        Navigator.of(context).pushReplacement(hrRoute<bool>(widget.refused!()));
+        return;
+      }
       if (mounted) {
         setState(() {
           loading = false;
@@ -1202,7 +1210,8 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
       return [
         head,
         if (back['reason'] != null) _note('${back['paper_name']} – ${_t('sent back', 'परत पाठवले')}: "${back['reason']}" – ${back['name']}', fg: _warn, bg: _warnSoft),
-        SmartVerifyV2(key: ValueKey('so-v2-${o['id']}-${o['ver']}'), o: o, ask: widget.ask, width: w, reload: _load, done: (made, words) async {
+        // (3.201.0) read again after every save: the steps are worked out again from what the server says (the step he was on is kept)
+        SmartVerifyV2(key: ValueKey('so-v2-${o['id']}-${identityHashCode(o)}'), o: o, ask: widget.ask, width: w, reload: _load, done: (made, words) async {
           if (made != null && '${made['first_site'] ?? ''}'.isNotEmpty && made['first_site'] != made['site']) {
             try {
               await SessionScope.read(context).api.hrlogin({'site': made['site'], 'people': [{'email': made['signin_email'] ?? made['email'], 'mobile': made['mobile'] ?? '', 'name': made['name']}]});

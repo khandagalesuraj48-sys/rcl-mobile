@@ -211,68 +211,126 @@ void main() {
     expect(asked.single, {'action': 'onbStart', 'name': 'Demo Employee', 'mobile': '9000000001', 'email': 'demo@example.com', 'site': 'S1', 'department_id': '', 'department_new': 'Quality', 'designation_id': 'g1', 'designation_new': '', 'category': '', 'ctc': '27500'});
   });
 
-  testWidgets('(v2) who verifies: paper by paper (Verify & Next), the work, the summary – "Send for approval" only when nothing is left', (t) async {
+  /* (3.201.0 – his approved step-by-step pictures, 06-12-2026) WHO VERIFIES: "Step 1 of 3 – Aadhaar card · Next: …"; what is still left is said
+   * and "Next" is closed until nothing is left; the work with a NEW project (the site has none – "trump tower che project opn yet nhwat");
+   * Send – every step ✓ → "Send for approval → …" */
+  Future<void> tapKey(WidgetTester t, String k) async {
+    await t.scrollUntilVisible(find.byKey(Key(k)), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(find.byKey(Key(k)));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(Key(k)));
+    await t.pumpAndSettle();
+  }
+
+  bool nextOn(WidgetTester t) => t.widget<FilledButton>(find.byKey(const Key('sv-next'))).onPressed != null;
+
+  testWidgets('(v2 steps) who verifies: Step 1 of 3 – what is left, "Next" closed until done; the work with a new project; Send', (t) async {
     await phone(t, w: 390, h: 900);
     final asked = <Map>[];
-    Map full({bool verified = false, List left = const ['verify each paper (Aadhaar card – front)', 'Project', 'Joining date']}) => {
-          'id': 'o1', 'v': 2, 'name': 'Demo Employee', 'state': 'with_hr', 'state_text': 'Pending verification', 'mobile': '9000000001', 'email': 'demo@example.com', 'started_by': 'pm@example.com', 'started_by_name': 'Demo Manager', 'invited_at': '2026-12-05T07:00:00Z', 'site': 'S1',
+    Map full({bool verified = false, bool work = false}) => {
+          'id': 'o2', 'v': 2, 'name': 'Demo Employee', 'state': 'with_hr', 'state_text': 'Pending verification', 'mobile': '9000000001', 'email': 'demo@example.com', 'started_by': 'pm@example.com', 'started_by_name': 'Demo Manager', 'invited_at': '2026-12-05T07:00:00Z', 'site': 'S1',
           'invite': {'site': 'S1', 'department': 'Highway', 'designation': 'Surveyor', 'category': 'staff', 'ctc_hidden': true, 'by': 'Demo Manager'},
           'papers': ob()['papers'], 'docs': [{'kind': 'aadhaar', 'side': 'front', 'name': 'Aadhaar card – front', 'url': '', 'mime': 'image/jpeg', 'lion': true, 'seen': {'kind': 'aadhaar', 'ok': true}, 'saved': {'name': 'Demo Employee'}, 'read': {'name': 'DEMO EMPLOYEE'}}],
-          'na': const {}, 'data': {'name': 'Demo Employee', 'dob': '1995-01-01', 'site': 'S1', 'department_id': 'd1', 'designation_id': 'g1'}, 'form': ob()['form'],
-          'lists': {'sites': [{'code': 'S1', 'name': 'VTR'}], 'projects': [{'id': 'p1', 'site': 'S1', 'name': 'NH 848'}], 'departments': [{'id': 'd1', 'name': 'Highway'}], 'designations': [{'id': 'g1', 'name': 'Surveyor'}]},
-          'ver': {'papers': [{'key': 'aadhaar:front', 'name': 'Aadhaar card – front', 'state': verified ? 'verified' : 'waiting', 'by': verified ? 'Demo Site HR' : '', 'fields': const []}, {'key': 'licence', 'name': 'Driving licence', 'state': 'skipped'}], 'done': verified ? 1 : 0, 'all': 1, 'complete': verified},
-          'work': {'places_mode': 'all', 'place_ids': const [], 'reporting': '', 'head': ''}, 'places': [{'id': 'pl1', 'name': 'Camp office'}], 'people': [{'id': 'e1', 'code': 'E1', 'name': 'Demo Head'}], 'left': left,
-          'checks': [{'key': 'names', 'ok': true, 'text': 'Same name on Aadhaar, PAN, bank'}], 'road': ob(state: 'with_hr')['road'], 'step': 0, 'of': 2, 'stage': 'verify', 'next': 'Head Office HR · Demo HO', 'last': false, 'can': true, 'steps': const [], 'log': const [],
+          'na': const {}, 'data': {'name': 'Demo Employee', 'dob': '1995-01-01', 'site': 'S1', 'department_id': 'd1', 'designation_id': 'g1', if (verified) 'aadhaar': '234567890124', if (verified) 'gender': 'male', if (work) 'project_id': 'p9', if (work) 'joined_on': '2026-12-08'},
+          'form': ob()['form'],
+          'lists': {'sites': [{'code': 'S1', 'name': 'VTR'}], 'projects': [if (work) {'id': 'p9', 'site': 'S1', 'name': 'Demo Road'}], 'departments': [{'id': 'd1', 'name': 'Highway'}], 'designations': [{'id': 'g1', 'name': 'Surveyor'}]},
+          'ver': {'papers': [{'key': 'aadhaar:front', 'name': 'Aadhaar card – front', 'state': verified ? 'verified' : 'waiting', 'by': verified ? 'Demo Site HR' : '', 'at': '2026-12-06T08:00:00Z', 'fields': const [], 'need': const ['name', 'dob', 'gender', 'aadhaar']}, {'key': 'licence', 'name': 'Driving licence', 'state': 'skipped', 'need': const []}], 'done': verified ? 1 : 0, 'all': 1, 'complete': verified},
+          'work': {'places_mode': 'all', 'place_ids': const [], 'reporting': '', 'head': '', if (work) 'set_by': 'Demo Site HR', if (work) 'set_at': '2026-12-06T08:05:00Z'}, 'places': [{'id': 'pl1', 'name': 'Camp office', 'project_id': 'p9'}], 'people': [{'id': 'e1', 'code': 'E1', 'name': 'Demo Head'}],
+          'left': work ? const [] : const ['Project', 'Joining date'], 'todo': work ? const [] : const ['Project', 'Joining date'], 'seen': const {},
+          'checks': [{'key': 'names', 'ok': true, 'text': 'Same name on Aadhaar, PAN, bank'}], 'road': ob(state: 'with_hr')['road'], 'step': 0, 'of': 2, 'stage': 'verify', 'next': 'Approval · Demo MD', 'last': false, 'can': true, 'steps': const [], 'log': const [], 'prev_name': '',
         };
     var o = full();
     await openOn(t, SmartOpenScreen(ask: (b) async {
       asked.add(b);
       if (b['action'] == 'onbOpen') return {'ok': true, 'full': true, 'onboarding': o};
       if (b['action'] == 'onbVerify') o = full(verified: true);
-      if (b['action'] == 'onbWork') o = full(verified: true, left: const []);
+      if (b['action'] == 'onbWork') o = full(verified: true, work: true);
       return {'ok': true};
-    }, id: 'o1'));
-    expect(find.text('Only for who may see salaries'), findsOneWidget, reason: 'no CTC for who may not see salaries');
-    expect(find.text('LION checked: this is an Aadhaar card.'), findsOneWidget);
-    expect(find.text('Verification – 0 of 1 papers'), findsOneWidget);
-    await t.scrollUntilVisible(find.byKey(const Key('sv-verify')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
-    await t.ensureVisible(find.byKey(const Key('sv-verify')));
+    }, id: 'o2'));
+    expect(find.text('Step 1 of 3'), findsOneWidget, reason: 'Aadhaar · Work · Send – the licence he does not have is no step');
+    expect(find.text('Aadhaar card'), findsWidgets);
+    expect(find.text('Next: Step 2 – Work'), findsOneWidget);
+    expect(find.text('This is an Aadhaar card ✓'), findsOneWidget);
+    expect(find.textContaining('Still left in this step (3): Gender · Aadhaar number · tick'), findsOneWidget, reason: 'what is left is said');
+    expect(nextOn(t), isFalse, reason: '"Next" is closed until nothing is left');
+    expect(t.widget<InkWell>(find.byKey(const Key('sv-step-send'))).onTap, isNull, reason: 'a later step is not opened before this one is done');
+    await t.enterText(find.byKey(const Key('sv-f-aadhaar')), '234567890124');
+    await t.tap(find.byKey(const Key('sv-f-gender')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sv-verify')));
+    await t.tap(find.text('Male').last);
     await t.pumpAndSettle();
-    expect(asked.where((b) => b['action'] == 'onbVerify').single, {'action': 'onbVerify', 'id': 'o1', 'paper': 'aadhaar:front', 'data': {'name': 'Demo Employee', 'dob': '1995-01-01', 'aadhaar': '', 'gender': ''}, 'verify': true});
-    await t.pump(const Duration(seconds: 3));
-    expect(find.text('Verification – 1 of 1 papers'), findsOneWidget, reason: 'read again – the paper is verified, the work is next');
-    expect(find.byKey(const Key('sv-work-save')), findsOneWidget);
-    await t.enterText(find.byKey(const Key('sv-w-joined')), '08-12-2026');
-    await t.scrollUntilVisible(find.byKey(const Key('sv-w-proj')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
-    await t.ensureVisible(find.byKey(const Key('sv-w-proj')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sv-w-proj')));
-    await t.pumpAndSettle();
-    await t.tap(find.text('NH 848').last);
-    await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.byKey(const Key('sv-work-save')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
-    await t.ensureVisible(find.byKey(const Key('sv-work-save')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sv-work-save')));
-    await t.pumpAndSettle();
-    expect(asked.where((b) => b['action'] == 'onbWork').single, {'action': 'onbWork', 'id': 'o1', 'department_id': 'd1', 'designation_id': 'g1', 'project_id': 'p1', 'joined_on': '2026-12-08', 'places_mode': 'all', 'place_ids': const [], 'reporting': ''});
-    await t.pump(const Duration(seconds: 3));
-    await t.scrollUntilVisible(find.byKey(const Key('sv-step-summary')), -150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
-    await t.ensureVisible(find.byKey(const Key('sv-step-summary')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sv-step-summary')));
-    await t.pumpAndSettle();
+    await tapKey(t, 'sv-tick');
     expect(find.byKey(const Key('sv-left-none')), findsOneWidget);
-    await t.scrollUntilVisible(find.byKey(const Key('sv-send')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
-    await t.ensureVisible(find.byKey(const Key('sv-send')));
+    expect(nextOn(t), isTrue);
+    await tapKey(t, 'sv-next');
+    expect(asked.where((b) => b['action'] == 'onbVerify').single,
+        {'action': 'onbVerify', 'id': 'o2', 'paper': 'aadhaar:front', 'data': {'name': 'Demo Employee', 'dob': '1995-01-01', 'aadhaar': '234567890124', 'gender': 'male'}, 'verify': true, 'compared': true});
+    await t.pump(const Duration(seconds: 3));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sv-send')));
+    expect(find.text('Step 2 of 3'), findsOneWidget, reason: 'verified – it goes on to the work');
+    expect(find.text('This site has no project yet – add it here'), findsOneWidget, reason: 'a site with no project: "+ Add a new project…" is ready');
+    expect(nextOn(t), isFalse);
+    await t.enterText(find.byKey(const Key('sv-w-pnew')), 'Demo Road');
+    await t.enterText(find.byKey(const Key('sv-w-joined')), '08-12-2026');
     await t.pumpAndSettle();
+    expect(nextOn(t), isTrue);
+    await tapKey(t, 'sv-next');
+    expect(asked.where((b) => b['action'] == 'onbWork').single,
+        {'action': 'onbWork', 'id': 'o2', 'department_id': 'd1', 'designation_id': 'g1', 'project_id': '', 'project_new': 'Demo Road', 'joined_on': '2026-12-08', 'places_mode': 'all', 'place_ids': const <String>[], 'reporting': ''});
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(find.text('Step 3 of 3'), findsOneWidget);
+    expect(find.byKey(const Key('sv-left-none')), findsOneWidget);
+    expect(find.textContaining('Demo Road · joins 08-12-2026'), findsOneWidget);
+    await tapKey(t, 'sv-next');
     await t.tap(find.byKey(const Key('sv-yes')));
     await t.pumpAndSettle();
-    expect(asked.last, {'action': 'onbDecide', 'id': 'o1', 'ok': true});
+    expect(asked.last, {'action': 'onbDecide', 'id': 'o2', 'ok': true});
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('(v2 steps) who approves: Papers · Work · Approve – each "I have seen" kept by the server; Approve only when nothing is left', (t) async {
+    await phone(t, w: 390, h: 900);
+    final asked = <Map>[];
+    var seen = <String, String>{};
+    Map full() => {
+          'id': 'o3', 'v': 2, 'name': 'Demo Employee', 'state': 'with_hr', 'state_text': 'Pending approval', 'mobile': '9000000001', 'email': 'demo@example.com', 'started_by': 'pm@example.com', 'started_by_name': 'Demo Manager', 'invited_at': '2026-12-05T07:00:00Z', 'site': 'S1',
+          'papers': ob()['papers'], 'docs': [{'kind': 'aadhaar', 'side': 'front', 'name': 'Aadhaar card – front', 'url': '', 'mime': 'image/jpeg'}], 'na': const {},
+          'data': {'name': 'Demo Employee', 'site': 'S1', 'project_id': 'p1', 'joined_on': '2026-12-08', 'department_id': 'd1', 'designation_id': 'g1'}, 'form': ob()['form'],
+          'lists': {'sites': [{'code': 'S1', 'name': 'VTR'}], 'projects': [{'id': 'p1', 'site': 'S1', 'name': 'NH 848'}], 'departments': [{'id': 'd1', 'name': 'Highway'}], 'designations': [{'id': 'g1', 'name': 'Surveyor'}]},
+          'ver': {'papers': [{'key': 'aadhaar:front', 'name': 'Aadhaar card – front', 'state': 'verified', 'by': 'Demo Site HR', 'need': const []}], 'done': 1, 'all': 1, 'complete': true},
+          'work': {'places_mode': 'all', 'place_ids': const [], 'reporting': '', 'set_by': 'Demo Site HR'}, 'places': const [], 'people': const [], 'left': const [],
+          'todo': [if (seen['papers'] == null) 'see the papers', if (seen['work'] == null) 'see his work'], 'seen': seen,
+          'checks': const [], 'road': ob(state: 'with_hr')['road'], 'step': 1, 'of': 2, 'stage': 'approve', 'next': '', 'last': true, 'can': true, 'steps': const [], 'log': const [], 'prev_name': 'Demo Site HR',
+        };
+    await openOn(t, SmartOpenScreen(ask: (b) async {
+      asked.add(b);
+      if (b['action'] == 'onbOpen') return {'ok': true, 'full': true, 'onboarding': full()};
+      if (b['action'] == 'onbSeen') seen = {...seen, '${b['part']}': '2026-12-06T09:00:00Z'};
+      return {'ok': true};
+    }, id: 'o3'));
+    expect(find.text('Step 1 of 3'), findsOneWidget, reason: 'Papers · Work · Approve (no salary draft for him)');
+    expect(find.textContaining('verified by Demo Site HR'), findsOneWidget);
+    expect(nextOn(t), isFalse, reason: 'closed until "I have seen the papers"');
+    await tapKey(t, 'sv-tick');
+    await tapKey(t, 'sv-next');
+    expect(asked.where((b) => b['action'] == 'onbSeen').last, {'action': 'onbSeen', 'id': 'o3', 'part': 'papers'});
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(find.text('NH 848'), findsOneWidget);
+    await tapKey(t, 'sv-tick');
+    await tapKey(t, 'sv-next');
+    expect(asked.where((b) => b['action'] == 'onbSeen').last, {'action': 'onbSeen', 'id': 'o3', 'part': 'work'});
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(find.text('Step 3 of 3'), findsOneWidget);
+    expect(find.text('seen by you'), findsNWidgets(2));
+    expect(find.text('After you: he becomes an employee · Demo Manager is told'), findsOneWidget);
+    await tapKey(t, 'sv-next');
+    await t.tap(find.byKey(const Key('sv-yes')));
+    await t.pumpAndSettle();
+    expect(asked.last, {'action': 'onbDecide', 'id': 'o3', 'ok': true});
     await t.pump(const Duration(seconds: 3));
   });
 

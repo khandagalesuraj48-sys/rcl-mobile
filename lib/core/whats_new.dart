@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(20, '06-12-2026', [
+    'Smart Onboarding, step by step: who verifies goes paper by paper, then the work, the salary and Send; who approves goes Papers, Work, Salary, Approve.',
+    'Every step says where you are, what comes next and what is still left – "Next" opens only when nothing is left. "Save as draft" keeps it for later.',
+    'A site with no project: add the new project right in the work step. From Approvals, a Smart Onboarding opens its steps.',
+  ], [
+    'Smart Onboarding, step by step: verify करणारा प्रत्येक कागद, मग काम, पगार आणि पाठवा; मंजुरी देणारा कागद, काम, पगार, मंजुरी.',
+    'प्रत्येक step मध्ये तुम्ही कुठे आहात, पुढे काय आणि अजून काय बाकी आहे ते दिसते – काही बाकी नसेल तेव्हाच "पुढे" उघडते. "Save as draft" ने नंतरसाठी राहते.',
+    'Site वर project नसेल तर कामाच्या step मध्येच नवीन project जोडा. Approvals मधून Smart Onboarding त्याच्या steps मध्ये उघडते.',
+  ]),
   News(19, '06-12-2026', [
     'My details: fill in your own details and save them. What you do not know, the HR office fills ("Pending from HR"); bank details go to the HR office for approval.',
     'Attendance: a new "One moment" screen that shows each step, and the selfie takes only your face – nothing around it.',

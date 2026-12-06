@@ -32,6 +32,7 @@ import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
+import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? d) {
@@ -481,6 +482,14 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                     key: Key('appr-${f['id']}'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () async {
+                      // (3.201.0 – his step-by-step pictures) a Smart Onboarding opens its steps (Papers · Work · Salary · Approve) – the server
+                      // refuses an approval past a step not done; a person who may not open the steps gets this screen as before
+                      final smart = '${f['smart'] ?? ''}';
+                      if (smart.isNotEmpty) {
+                        await Navigator.of(context).push<void>(hrRoute(SmartOpenScreen(ask: widget.ask, id: smart, refused: () => ApprovalOpenScreen(ask: widget.ask, id: '${f['id']}'))));
+                        _load();
+                        return;
+                      }
                       final changed = await Navigator.of(context).push<bool>(hrRoute(ApprovalOpenScreen(ask: widget.ask, id: '${f['id']}')));
                       if (changed == true) _load();
                     },
