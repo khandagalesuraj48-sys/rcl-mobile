@@ -100,3 +100,17 @@ Store; the short version:
   pinch / double-tap / − + zoom, swipe, thumbnails, loading and "could not be opened – Try again", Download only of his own paper; a PDF's
   pages drawn by Android's PdfRenderer (`core/pdf_pages.dart`, `PdfKit.kt`, channel "sl/pdf") – the file kept in the app's cache only while
   it is open; a file reached only by its link of 5 minutes.
+
+## The 3.198.0 patch (Shorebird) – Smart Onboarding of the new kind; the test notification's states (06-12-2026)
+* His briefs "SMART ONBOARDING REDESIGN …" / "REMAINING REQUIREMENTS AND FINAL DECISIONS" (the 15 pictures; "HO BAKI KAM EK SATH CHALU KR"):
+  Dart only – no new icon, asset, plugin or permission (a patch refuses them). **The start** asks site, department / designation (or a new one,
+  with its category) and the monthly CTC when the server says `v: 2` (rcl-hr `onbSetup`); **the employee** sees what he joins as, "Review &
+  submit", Lion's refusal of a wrong paper / the same file in his language (nothing to save), a PDF read too, the exact sentence after Send;
+  **the office** gets the counts of the site and, for an onboarding of the new kind, `lib/screens/smart_verify.dart` (a part of
+  smart_onboard.dart): paper by paper (the original with pinch, "Open original" in the app's FileViewer, what LION read, Request correction,
+  Save progress, Verify & Next), the work (department, designation, joining date, project, work locations, reporting manager), the salary
+  DRAFT (only for who may see salaries), the summary and Send / Approve / Revert / Reject. An onboarding of before keeps its screens.
+* **The test notification** (`notes_screens.dart`, `notes.dart` `testReady` / `registerAgain`): "Getting this phone ready…" until the Portal has
+  THIS install with its Firebase address (registered again every 9 s, up to 60 s); the Portal sends the test only to this phone (rcl-portal
+  `test` with `install_id`); "Sending… Google accepted it at …" – "Received on this phone in … s" ONLY on the phone's own report
+  (`Notes.arrived`) – "Delayed – not received after 60 s" with Retry. Nothing local is faked.

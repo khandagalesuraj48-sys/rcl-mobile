@@ -635,8 +635,11 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
   int at = 0;
   final said = <String>{}, passed = <String>{};
   bool askedPerm = false, opened = false, moving = false;
-  String test = ''; // '' · sending · arrived · sent · nopush · failed
-  Timer? _wait;
+  String test = ''; // '' · preparing · notready · sending · accepted · arrived · delayed · sent · nopush · failed
+  Timer? _wait, _ready;
+  DateTime? _sentAt, _acceptedAt;
+  Duration? _took;
+  bool _prepped = false;
   VoidCallback? _hear;
 
   @override
@@ -650,6 +653,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _wait?.cancel();
+    _ready?.cancel();
     if (_hear != null) Notes.i.arrived.removeListener(_hear!);
     super.dispose();
   }
@@ -750,33 +754,80 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
     }
   }
 
-  /// the test: sent by the Portal to his phones; it counts as arrived only when THIS phone received it (Notes.arrived)
+  /* (3.198.0 patch – his brief Part B, the picture 15: "The Test Notification button should become available when the required registration
+   * is ready. Show accurate Sending, Received, Delayed or Retry states. Do not generate a fake local notification")
+   * GETTING READY: the Portal must have THIS install with its Firebase address (Notes.testReady) – a fresh install gets its address a moment
+   * after it opens, so it is registered again (every 9 s) and asked (every 3 s) for up to 60 s; the button waits meanwhile. */
+  void _prepare() {
+    if (Notes.i.api == null || Notes.i.testReady) return; // (no Portal here – the tests, an older Portal: as before)
+    _ready?.cancel();
+    setState(() => test = 'preparing');
+    var n = 0;
+    unawaited(Notes.i.registerAgain());
+    _ready = Timer.periodic(const Duration(seconds: 3), (tm) {
+      n++;
+      if (!mounted) return tm.cancel();
+      if (Notes.i.testReady) {
+        tm.cancel();
+        setState(() => test = '');
+      } else if (n >= 20) {
+        tm.cancel();
+        setState(() => test = 'notready');
+      } else if (n % 3 == 0) {
+        unawaited(Notes.i.registerAgain());
+      }
+    });
+  }
+
+  /// the test: sent by the Portal to THIS phone only; "Received" only when THIS phone received it (Notes.arrived – its own report)
   Future<void> _test() async {
     _wait?.cancel();
     if (_hear != null) Notes.i.arrived.removeListener(_hear!);
+    if (Notes.i.api != null && !Notes.i.testReady) return _prepare();
     final was = Notes.i.arrived.value;
+    _sentAt = DateTime.now();
+    _acceptedAt = null;
+    _took = null;
     setState(() => test = 'sending');
     _hear = () {
       if (Notes.i.arrived.value != was && mounted && test != 'arrived') {
         _wait?.cancel();
-        setState(() => test = 'arrived');
+        setState(() {
+          _took = DateTime.now().difference(_sentAt ?? DateTime.now());
+          test = 'arrived';
+        });
       }
     };
     Notes.i.arrived.addListener(_hear!);
     try {
       final r = await Notes.i.test();
       if (!mounted || test == 'arrived') return;
+      if (r['ready'] == false) return _prepare(); // the Portal has no address of this phone yet: nothing was sent
       if (r['push'] == false) {
         setState(() => test = 'nopush');
         return;
       }
-      // not here yet: waited for up to 20 seconds (Google can take a moment), then said plainly
-      _wait = Timer(const Duration(seconds: 20), () {
-        if (mounted && test == 'sending') setState(() => test = r['ok'] == true ? 'sent' : 'failed');
+      if (r['ok'] != true) {
+        setState(() => test = 'failed');
+        return;
+      }
+      // Google accepted it – NOT yet received: it waits for this phone's own report for 60 s, then "Delayed" (it may still arrive)
+      setState(() {
+        _acceptedAt = DateTime.tryParse('${r['accepted_at'] ?? ''}')?.toLocal() ?? DateTime.now();
+        test = 'accepted';
+      });
+      _wait = Timer(const Duration(seconds: 60), () {
+        if (mounted && test == 'accepted') setState(() => test = 'delayed');
       });
     } catch (e) {
       if (mounted) setState(() => test = 'failed');
     }
+  }
+
+  static String _hms(DateTime d) {
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '$h:${two(d.minute)}:${two(d.second)} ${d.hour < 12 ? 'AM' : 'PM'}';
   }
 
   Future<void> _finish() async {
@@ -790,8 +841,12 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
     final d = _done(k);
     if (k == 'test') {
       return switch (test) {
+        'preparing' => (Icons.hourglass_top_rounded, C.muted, _t('Getting this phone ready…', 'हा phone तयार होत आहे…')),
+        'notready' => (Icons.error_outline_rounded, C.amber, _t('This phone is not ready yet – its notification address has not reached the server', 'हा phone अजून तयार नाही – त्याचा notification पत्ता server वर पोचला नाही')),
         'sending' => (Icons.hourglass_top_rounded, C.muted, _t('Sending…', 'पाठवत आहे…')),
-        'arrived' => (Icons.check_circle_rounded, C.green, _t('Arrived on this phone', 'या phone वर आली')),
+        'accepted' => (Icons.send_rounded, C.blue, _t('Sending… Google accepted it at ${_hms(_acceptedAt ?? DateTime.now())}', 'पाठवत आहे… Google ने ${_hms(_acceptedAt ?? DateTime.now())} ला स्वीकारली')),
+        'arrived' => (Icons.check_circle_rounded, C.green, _took == null ? _t('Received on this phone', 'या phone वर आली') : _t('Received on this phone in ${(_took!.inMilliseconds / 1000).toStringAsFixed(1)} s', 'या phone वर ${(_took!.inMilliseconds / 1000).toStringAsFixed(1)} s मध्ये आली')),
+        'delayed' => (Icons.error_outline_rounded, C.amber, _t('Delayed – not received after 60 s', 'उशीर – 60 s नंतरही आली नाही')),
         'sent' => (Icons.error_outline_rounded, C.amber, _t('Sent – not seen on this phone yet', 'पाठवली – या phone वर अजून दिसली नाही')),
         'nopush' => (Icons.error_outline_rounded, C.amber, _t('The Portal cannot send to phones yet', 'Portal अजून phone वर पाठवू शकत नाही')),
         'failed' => (Icons.error_rounded, C.red, _t('Not sent – check the network and try again', 'पाठवली नाही – network तपासा आणि पुन्हा करा')),
@@ -811,7 +866,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
   (String, String) _button(String k) => switch (k) {
         'perm' => askedPerm && h?.notifications != true ? ('Open Settings', 'Settings उघडा') : ('Allow Notifications', 'सूचनांना परवानगी द्या'),
         'auto' => ('Enable Auto Updates', 'Auto updates चालू करा'),
-        'test' => test.isEmpty ? ('Test Notifications', 'Test सूचना पाठवा') : ('Test again', 'पुन्हा test करा'),
+        'test' => test.isEmpty ? ('Test Notifications', 'Test सूचना पाठवा') : test == 'delayed' || test == 'notready' ? ('Retry', 'पुन्हा करा') : ('Test again', 'पुन्हा test करा'),
         _ => ('Open Settings', 'Settings उघडा'),
       };
 
@@ -850,7 +905,15 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
           const SizedBox(height: DS.s2),
           Text('Switched it on? Press Continue.', mr: 'चालू केले? Continue दाबा.', style: const TextStyle(color: C.muted)),
         ],
-        if (k == 'test' && (test == 'sent' || test == 'failed')) ...[
+        if (k == 'test' && test == 'accepted') ...[
+          const SizedBox(height: DS.s2),
+          Text('Accepted by Google is not the same as received on this phone – it waits for the phone.', mr: 'Google ने स्वीकारली म्हणजे phone वर आली असे नाही – phone कडून येण्याची वाट पाहत आहे.', style: const TextStyle(color: C.muted)),
+        ],
+        if (k == 'test' && test == 'delayed') ...[
+          const SizedBox(height: DS.s2),
+          Text('Google accepted it; this phone has not reported it yet. It may still arrive. "Retry" sends one more test; nothing is faked.', mr: 'Google ने स्वीकारली; या phone ने अजून कळवले नाही. ती अजून येऊ शकते. "पुन्हा करा" ने आणखी एक test जाईल; काहीही खोटे दाखवले जात नाही.', style: const TextStyle(color: C.muted)),
+        ],
+        if (k == 'test' && (test == 'sent' || test == 'failed' || test == 'delayed' || test == 'notready')) ...[
           const SizedBox(height: DS.s2),
           Text('Notifications allowed, battery not restricted, network on – then test again.', mr: 'सूचना चालू, battery निर्बंध नाहीत, network चालू – मग पुन्हा test करा.', style: const TextStyle(color: C.muted)),
         ],
@@ -866,7 +929,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
             FilledButton(
                 key: Key('ns-go-$k'),
                 style: FilledButton.styleFrom(minimumSize: Size(0, DS.ctl())),
-                onPressed: test == 'sending' && k == 'test' ? null : () => _go(k),
+                onPressed: k == 'test' && const {'sending', 'accepted', 'preparing'}.contains(test) ? null : () => _go(k),
                 child: Text(bEn, mr: bMr)),
           OutlinedButton(key: Key('ns-next-$k'), style: OutlinedButton.styleFrom(minimumSize: Size(0, DS.ctl())), onPressed: () => _next(k), child: Text('Continue', mr: 'पुढे')),
         ]),
@@ -908,6 +971,13 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width, pad = DS.page(w), k = cur, n = steps.length;
+    // (3.198.0 patch) the test step shown: this phone made ready first (its address on the server) – once
+    if (k == 'test' && !_prepped && test.isEmpty) {
+      _prepped = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && test.isEmpty) _prepare();
+      });
+    }
     return Scaffold(
       backgroundColor: C.bg,
       appBar: AppBar(title: const TwoLang('Set up notifications', 'सूचना set up करा', size: 20, weight: FontWeight.w700)),

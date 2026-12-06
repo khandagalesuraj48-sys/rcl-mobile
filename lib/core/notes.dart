@@ -65,6 +65,10 @@ class Notes extends ChangeNotifier {
   bool push = false;
   /// the Portal's step 24 is there (false: an older Portal – nothing of this is shown)
   bool there = false;
+  /// (3.198.0 patch – his brief Part B) the last registration carried THIS phone's Firebase address: a test can reach this phone
+  bool tokenSent = false;
+  /// ready for a test: the Portal has this install with its Firebase address
+  bool get testReady => there && tokenSent && lastRegister != null;
   NoteHealth? health;
   DateTime? lastSync, lastRegister;
 
@@ -124,6 +128,7 @@ class Notes extends ChangeNotifier {
         pkg = p.packageName;
       } catch (_) {/* (the tests) */}
       final t = await token();
+      tokenSent = t != null && t.isNotEmpty;
       final r = await a.notify({
         'action': 'register', 'install_id': iid, if (t != null && t.isNotEmpty) 'token': t, 'platform': Platform.isIOS ? 'ios' : 'android', 'app': 'lion', 'package': pkg,
         'version': ver, 'version_code': int.tryParse(code) ?? 0, 'source': source, 'installer': h.installer, 'os': Platform.isAndroid ? 'Android ${h.raw['release'] ?? ''}' : Platform.operatingSystem,
@@ -239,6 +244,13 @@ class Notes extends ChangeNotifier {
     try {
       await a.notify({'action': 'ack', 'ids': ids, 'install_id': installId});
     } catch (_) {}
+  }
+
+  /// (3.198.0 patch) registered again now (a fresh install: Firebase gives its address a moment later)
+  Future<void> registerAgain() async {
+    final a = api;
+    if (a == null || email.isEmpty) return;
+    await register(a, email, force: true);
   }
 
   /// "Send test notification" – what the Portal and Google answered.
