@@ -29,16 +29,74 @@
  * dakhaw vinakaran nko realtime haw") THE "SLOW NETWORK" LINE ONLY FOR A SLOW NETWORK: a request on its way for 5 s asks Android's
  * check address AT THAT MOMENT ([watch]'s timer → [checkInternet]); the line shows only when that check is slow (1.5 s or more) or
  * fails ([netSlow]) – the phone's internet is really slow. The check fast = our server is late, not the network: no line (the page's
- * own waiting shows). The check's result counts for 15 s; it is asked at most once in 10 s. */
+ * own waiting shows). The check's result counts for 15 s; it is asked at most once in 10 s.
+ * (06-12-2026, his decisions after the network analysis – the Portal's step 25, core/net_cfg.dart) WITH THE NEW BEHAVIOUR ON
+ * ([NetCfg.on]): nobody but the Super Admins and the people named sees the chip, its sheet or a technical line; a person is told only
+ * when the internet is really gone and it held [NetCfg.offlineHoldS] ([quietOffline]) – checked again every [NetCfg.offlineCheckS] s
+ * until it is back. What happened in the background is not counted for what is shown in front. No small request to the Portal for
+ * anybody but who sees the diagnostics ([NetCfg.probeS]). "Slow" is the Portal's threshold per server ([slowFor]). Every failure, slow
+ * answer and recovery is written down with its KIND ([NetErr] – no address, refused, unreachable, the connection timed out, TLS,
+ * closed, reset, no answer in time, a server error) in [log] – no person, no address, no data – for the diagnostics. With it off:
+ * everything exactly as before. */
 import 'dart:async';
+import 'dart:io' show HandshakeException, SocketException, TlsException;
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'lang.dart';
+import 'net_cfg.dart';
 import 'site_show.dart';      // (3.189.0) the site's short name (VTR) in the server's name, not its code (S1)
 
 enum NetEnd { ok, serverError, timeout, noConnection }
+
+/// (06-12-2026) What kind of failure – the diagnostics, and whether the request can have reached the server at all.
+enum NetErr { none, dns, refused, unreachable, connectTimeout, tls, closed, reset, timeout, server, other }
+
+/// The request never left the phone: no server has it – it may be sent again whatever it is.
+bool neverSent(NetErr e) => e == NetErr.dns || e == NetErr.refused || e == NetErr.unreachable || e == NetErr.connectTimeout || e == NetErr.tls;
+
+/// The kind of [e] – a thrown error of a request (never its words to a person).
+NetErr netErrOf(Object e) {
+  if (e is TimeoutException) return NetErr.timeout;
+  if (e is HandshakeException || e is TlsException) return NetErr.tls;
+  final s = e.toString().toLowerCase();
+  if (s.contains('failed host lookup') || s.contains('no address associated') || s.contains('nodename nor servname')) return NetErr.dns;
+  if (s.contains('connection refused')) return NetErr.refused;
+  if (s.contains('network is unreachable') || s.contains('no route to host') || s.contains('connection failed')) return NetErr.unreachable;
+  if (s.contains('http connection timed out') || (e is SocketException && s.contains('timed out'))) return NetErr.connectTimeout;
+  if (s.contains('handshake') || s.contains('certificate')) return NetErr.tls;
+  if (s.contains('connection reset') || s.contains('broken pipe')) return NetErr.reset;
+  if (s.contains('connection closed') || s.contains('connection terminated') || s.contains('closed before')) return NetErr.closed;
+  return NetErr.other;
+}
+
+String netErrName(NetErr e) => switch (e) {
+      NetErr.none => 'ok',
+      NetErr.dns => 'no address (DNS)',
+      NetErr.refused => 'refused',
+      NetErr.unreachable => 'network unreachable',
+      NetErr.connectTimeout => 'connection timed out',
+      NetErr.tls => 'TLS / certificate',
+      NetErr.closed => 'connection closed',
+      NetErr.reset => 'connection reset',
+      NetErr.timeout => 'no answer in time',
+      NetErr.server => 'server error',
+      NetErr.other => 'other',
+    };
+
+/// (06-12-2026) One line of the diagnostics: when, which server and which of its doors (the path's last part – no address, no data),
+/// how long, what happened, in front or in the background, and – for a recovery – after how many failures.
+class NetEvent {
+  NetEvent(this.at, this.server, this.door, this.ms, this.what, this.err, this.front, {this.after = 0});
+  final DateTime at;
+  final String server, door, what; // what: 'fail' · 'slow' · 'back' (answered again after failures) · 'retry' · 'fresh' · 'offline' · 'online'
+  final int ms, after;
+  final NetErr err;
+  final bool front;
+  String get line => '${at.toIso8601String().substring(11, 19)} ${front ? 'F' : 'B'} $server${door.isEmpty ? '' : '/$door'} $what'
+      '${err == NetErr.none ? '' : ' · ${netErrName(err)}'}${ms > 0 ? ' · ${msText(ms)}' : ''}${after > 0 ? ' · after $after' : ''}';
+}
 
 /// From the best to the worst (the indicator shows the worst server); [checking] = nothing measured yet.
 /// [slow] = our SERVER answers slowly while the internet is quick (the server's work); [weak] = the INTERNET itself is slow.
@@ -87,6 +145,24 @@ class NetMonitor extends ChangeNotifier {
   static const slowNetMs = 1500, checkFresh = Duration(seconds: 15);
 
   final Map<String, List<NetMark>> _marks = {};
+
+  /// (06-12-2026) the diagnostics: the last [NetCfg.logMax] events (memory only)
+  final List<NetEvent> log = [];
+  final Map<String, int> _failsIn = {}; // failures in a row per server (for "back after n")
+
+  /// (06-12-2026) the app is in front (NetHost says so); with the new behaviour what happens in the background is only written down.
+  bool foreground = true;
+
+  /// (06-12-2026) new connections (Api.freshConnections – set by the app): after a long time in the background or a dead connection.
+  void Function()? fresh;
+  DateTime? _offSince; // the internet really gone since (for [quietOffline])
+
+  void note(NetEvent e) {
+    if (!on) return;
+    log.add(e);
+    final max = NetCfg.i.logMax;
+    if (log.length > max) log.removeRange(0, log.length - max);
+  }
   final Map<int, (String, DateTime)> _going = {};
   int _seq = 0;
 
@@ -161,11 +237,15 @@ class NetMonitor extends ChangeNotifier {
     final oks = [for (final x in m) if (x.ok) x.ms];
     if (oks.isEmpty) return NetState.unstable;
     // (3.174.1) slow answers: the server's work unless the phone's own internet check says the internet is slow
-    if (_slowOks(oks)) return linkWeak ? NetState.weak : NetState.slow;
+    if (_slowOks(oks, server)) return linkWeak ? NetState.weak : NetState.slow;
     return NetState.good;
   }
 
-  static bool _slowOks(List<int> oks) => oks.isNotEmpty && (_middle(oks)! >= slowMidMs || oks.any((x) => x > 5000));
+  static bool _slowOks(List<int> oks, [String server = '']) => oks.isNotEmpty && (_middle(oks)! >= slowFor(server) || oks.any((x) => x > 5000));
+
+  /// (06-12-2026) from which middle time a server is "slow": as before (800 ms) with the new behaviour off; with it on the Portal's
+  /// numbers – Mechanical's heavy pages have their own.
+  static int slowFor(String server) => !NetCfg.i.on ? slowMidMs : (server == 'mech' ? NetCfg.i.slowMsMech : NetCfg.i.slowMs);
 
   /// The last answer of any of our servers (the proof that the internet works).
   DateTime? get lastOkAt {
@@ -195,7 +275,7 @@ class NetMonitor extends ChangeNotifier {
   bool get linkWeak => _linkFresh && (internet == false || (internetMs ?? 0) >= weakLinkMs);
 
   /// A slow server whose cause is not known yet (no internet check in the last 2 minutes).
-  bool get _slowUnknown => !_linkFresh && servers.any((s) => _slowOks([for (final x in recent(s)) if (x.ok) x.ms]));
+  bool get _slowUnknown => NetCfg.i.tech && !_linkFresh && servers.any((s) => _slowOks([for (final x in recent(s)) if (x.ok) x.ms], s));
 
   /// The worst server of the last 2 minutes (and which one).
   (NetState, String) get worst {
@@ -232,9 +312,23 @@ class NetMonitor extends ChangeNotifier {
     return d;
   }
 
-  /// One answer of [server]: [ms] long, ended as [end].
-  void record(String server, int ms, NetEnd end) {
+  /// One answer of [server]: [ms] long, ended as [end] ([err]: its kind; [door]: the path's last part – for the diagnostics only).
+  void record(String server, int ms, NetEnd end, {NetErr err = NetErr.none, String door = ''}) {
     if (!on || server.isEmpty) return;
+    // (06-12-2026) the diagnostics: a failure, a slow answer, the first answer after failures
+    if (NetCfg.i.on) {
+      final fails = _failsIn[server] ?? 0, t = now();
+      if (end != NetEnd.ok) {
+        _failsIn[server] = fails + 1;
+        note(NetEvent(t, server, door, ms, 'fail', err == NetErr.none ? (end == NetEnd.timeout ? NetErr.timeout : end == NetEnd.serverError ? NetErr.server : NetErr.other) : err, foreground));
+      } else {
+        if (fails > 0) note(NetEvent(t, server, door, ms, 'back', NetErr.none, foreground, after: fails));
+        if (ms >= slowFor(server)) note(NetEvent(t, server, door, ms, 'slow', NetErr.none, foreground));
+        _failsIn[server] = 0;
+      }
+      // what happens in the background (the attendance's places every few minutes) is not what he sees in front
+      if (!foreground) return;
+    }
     final l = _marks.putIfAbsent(server, () => <NetMark>[]);
     final own = _probeOn && server == 'portal';
     l.add(NetMark(now(), ms, end, probe: own));
@@ -245,7 +339,7 @@ class NetMonitor extends ChangeNotifier {
   }
 
   /// Watches one request of [server] (Api's client): its time to the answer; a timeout after [limit] (a later answer is not counted).
-  Future<T> watch<T>(String server, Future<T> f, Duration limit, {int Function(T r)? status}) {
+  Future<T> watch<T>(String server, Future<T> f, Duration limit, {int Function(T r)? status, String door = ''}) {
     if (!on || server.isEmpty) return f;
     final id = ++_seq;
     final t0 = now();
@@ -255,31 +349,32 @@ class NetMonitor extends ChangeNotifier {
       if (done) return;
       done = true;
       _going.remove(id);
-      record(server, limit.inMilliseconds, NetEnd.timeout);
+      record(server, limit.inMilliseconds, NetEnd.timeout, err: NetErr.timeout, door: door);
     });
     // (3.174.2) 5 s on its way: Android's check at that moment – is it the network or our server? ([netSlow] decides the line)
     final slowT = Timer(slowAfter, () {
       if (done) return;
+      if (!NetCfg.i.tech) return; // (06-12-2026) the "slow network" line is nobody's but who sees the diagnostics
       unawaited(checkInternet());
       update();
     });
-    void end(NetEnd e) {
+    void end(NetEnd e, [NetErr err = NetErr.none]) {
       if (done) return;
       done = true;
       timer.cancel();
       slowT.cancel();
       _going.remove(id);
-      record(server, now().difference(t0).inMilliseconds, e);
+      record(server, now().difference(t0).inMilliseconds, e, err: err, door: door);
     }
 
     Future<T> run() async {
       try {
         final r = await f;
         final st = status == null ? 200 : status(r);
-        end(st >= 500 ? NetEnd.serverError : NetEnd.ok);
+        end(st >= 500 ? NetEnd.serverError : NetEnd.ok, st >= 500 ? NetErr.server : NetErr.none);
         return r;
-      } catch (_) {
-        end(NetEnd.noConnection);
+      } catch (e) {
+        end(NetEnd.noConnection, netErrOf(e));
         rethrow;
       }
     }
@@ -297,10 +392,12 @@ class NetMonitor extends ChangeNotifier {
     return _checkF = () async {
       try {
         final ms = await internetCheck();
+        final was = internet;
         internet = ms != null;
         internetMs = ms;
         internetAt = now();
         _checkedAt = internetAt;
+        if (NetCfg.i.on && was != internet && was != null) note(NetEvent(internetAt!, 'internet', '', ms ?? 0, internet == true ? 'online' : 'offline', NetErr.none, foreground));
       } finally {
         _checkF = null;
         update();
@@ -325,13 +422,32 @@ class NetMonitor extends ChangeNotifier {
   /// nothing is used (a real request, or a state that is not good, brings it back to 30 s).
   Duration get idleGap => _shown == NetState.good ? idle * (1 << (_idleN > 2 ? 2 : _idleN)) : idle;
 
+  /// (06-12-2026) with the new behaviour: the small request only for who sees the diagnostics, every [NetCfg.probeS] (0 = never).
+  bool get _probes => !NetCfg.i.on || (NetCfg.i.diagMe && NetCfg.i.probeS > 0);
+  Duration get _gap => NetCfg.i.on ? Duration(seconds: NetCfg.i.probeS) : idleGap;
+
+  /// (06-12-2026) THE ONE LINE A PERSON SEES with the new behaviour: the internet really gone (a request found no connection and the
+  /// phone's own check failed too) and it held [NetCfg.offlineHoldS]. Gone at the first answer of any of our servers or a check that
+  /// answers.
+  bool get quietOffline {
+    if (!NetCfg.i.on || state != NetState.offline || internetWorks != false) {
+      _offSince = null;
+      return false;
+    }
+    final t = now(), since = _offSince ??= t;
+    return t.difference(since).inSeconds >= NetCfg.i.offlineHoldS;
+  }
+
   /// Every 5 s while the app is in front (NetHost): the 2 minutes move on; idle → one small request to the Portal.
   void tick() {
     if (!on) return;
-    if (slowest != null) unawaited(checkInternet()); // (3.174.2) still waiting: the check again (at most once in 10 s)
+    if (slowest != null && NetCfg.i.tech) unawaited(checkInternet()); // (3.174.2) still waiting: the check again (at most once in 10 s)
+    // (06-12-2026) the internet gone: Android's check again every few seconds – the line goes by itself when it is back
+    if (NetCfg.i.on && state == NetState.offline) unawaited(checkInternet(every: Duration(seconds: NetCfg.i.offlineCheckS)));
     update();
+    if (!_probes) return;
     final a = lastAt;
-    if (_probeF != null || probe == null || (a != null && now().difference(a) < idleGap)) return;
+    if (_probeF != null || probe == null || (a != null && now().difference(a) < _gap)) return;
     _idleN++;
     unawaited(_probe());
   }
@@ -380,6 +496,10 @@ class NetMonitor extends ChangeNotifier {
   void reset() {
     _marks.clear();
     _going.clear();
+    log.clear();
+    _failsIn.clear();
+    _offSince = null;
+    foreground = true;
     internet = null;
     internetAt = null;
     internetMs = null;
@@ -417,7 +537,7 @@ Future<int?> _gstatic() async {
 /// Api's client: each request of one of our servers is measured ([serverOf] names it – '' = not ours: not measured).
 class NetClient extends http.BaseClient {
   NetClient(this._inner, this.serverOf, this.limit, {this.limitOf});
-  final http.Client _inner;
+  http.Client _inner;
   final String Function(Uri u) serverOf;
   final Duration limit;
 
@@ -425,12 +545,25 @@ class NetClient extends http.BaseClient {
   /// held as "still waiting" until the long limit.
   final Duration? Function(Uri u)? limitOf;
 
+  /// (06-12-2026) requests on their way through this client
+  int busy = 0;
+
+  /// (06-12-2026) new connections from now on (Api.freshConnections): the old client finishes what it has on its way, then closes.
+  void swap(http.Client c) {
+    final old = _inner;
+    _inner = c;
+    Future<void>.delayed(const Duration(seconds: 90), old.close);
+  }
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
-    final f = _inner.send(request);
+    busy++;
+    final f = _inner.send(request).whenComplete(() => busy--);
     final key = serverOf(request.url);
     if (key.isEmpty) return f;
-    return NetMonitor.i.watch<http.StreamedResponse>(key, f, limitOf?.call(request.url) ?? limit, status: (r) => r.statusCode);
+    final segs = request.url.pathSegments, door = segs.isEmpty ? '' : segs.last;
+    final lim = limitOf?.call(request.url) ?? (NetCfg.i.on ? Duration(seconds: NetCfg.i.timeoutS) : limit);
+    return NetMonitor.i.watch<http.StreamedResponse>(key, f, lim, status: (r) => r.statusCode, door: door.length > 24 ? door.substring(0, 24) : door);
   }
 
   @override
