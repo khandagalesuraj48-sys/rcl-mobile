@@ -60,6 +60,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     final s = _s;
     if (st == AppLifecycleState.paused) Notes.i.liveStop();
     if (st != AppLifecycleState.resumed || s == null || s.email.isEmpty) return;
+    unawaited(s.stillSignedIn()); // (3.200.0) relieved / deleted in HR: signed out when the app comes back
     Notes.i.liveStart();
     unawaited(Notes.i.refresh());
     unawaited(Notes.i.register(s.api, s.email)); // (every 6 hours at most – inside)

@@ -219,6 +219,35 @@ bool hasHr(String w) => w == 'Hrs' || w == 'KM + Hrs';
 class Session extends ChangeNotifier {
   Session(this.api, {this.langRead}) {
     api.onHrPaused = (d) => hrPaused.value = d; // (3.173.0) HR's subscription not paid: the "Pay" screen over HR's pages
+    api.onSignInGone = () => unawaited(_gone()); // (3.200.0) relieved / deleted in HR: signed out at the next question of the Portal
+  }
+
+  // (3.200.0 – his words of 06-12-2026: "employee la jewa releive kel jate or delet kela jato tewa app amdhun auto sign out hoyla pahije tyala
+  // app access rahilach nko") the Portal switches off the sign-in of a person who left (rcl-portal api/hr-left.js): the app asks again when it
+  // comes back to the front (at most once a minute) and when it asks for a ticket – a sign-in that is gone: signed out, the sign-in screen.
+  DateTime _stillAt = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _going = false;
+  Future<void> stillSignedIn() async {
+    if (stage != Stage.ready || email.isEmpty || !api.hasPortal) return;
+    final now = DateTime.now();
+    if (now.difference(_stillAt).inSeconds < 60) return;
+    _stillAt = now;
+    try {
+      final me = await api.auth({'action': 'me'});
+      if (me['signedIn'] != true) await _gone();
+    } on ApiError catch (e) {
+      if (e.needsSignIn || e.status == 401) await _gone();
+    } catch (_) {/* no network: as it is – the next question decides */}
+  }
+
+  Future<void> _gone() async {
+    if (_going || stage == Stage.signedOut || email.isEmpty) return;
+    _going = true;
+    try {
+      await signOut(bi('Your sign-in has ended – please sign in again.', 'तुमचे sign-in संपले आहे – पुन्हा sign in करा.'));
+    } finally {
+      _going = false;
+    }
   }
   final Api api;
 

@@ -46,6 +46,7 @@ import 'hr_office.dart';
 import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
 import 'my_docs.dart' show verifyOrAdd;
+import 'my_details.dart' show MyProfileSection;
 export 'my_docs.dart' show MyDocsScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -213,7 +214,7 @@ class HrMeTab extends StatelessWidget {
                               ]),
                             ),
                             const SizedBox(width: 6),
-                            hrIconBox(Icons.edit_outlined, key: const Key('me-edit'), size: 36, icon: 18, tooltip: _t('My details', 'माझी माहिती'), onTap: () => open(MyDetailsScreen(mine: mine, day: day, onPhoto: onPhoto))),
+                            hrIconBox(Icons.edit_outlined, key: const Key('me-edit'), size: 36, icon: 18, tooltip: _t('My details', 'माझी माहिती'), onTap: () => open(MyDetailsScreen(mine: mine, day: day, onPhoto: onPhoto, ask: ask))),
                           ]),
                           if (code.isNotEmpty) fact('Code', 'Code', code, 'me-code'),
                           fact('Site', 'Site', hrSite(s)?.name ?? s.siteName, 'me-site-name'), // (3.141.0) his HR site
@@ -245,7 +246,7 @@ class HrMeTab extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(6, 18, 6, 16),
               decoration: sk.box(radius: 26),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                round('me-details', Icons.info_outline_rounded, const Color(0xFF1F5FBF), 'My details', 'माझी माहिती', onTap: () => open(MyDetailsScreen(mine: mine, day: day, onPhoto: onPhoto))),
+                round('me-details', Icons.info_outline_rounded, const Color(0xFF1F5FBF), 'My details', 'माझी माहिती', onTap: () => open(MyDetailsScreen(mine: mine, day: day, onPhoto: onPhoto, ask: ask))),
                 round('me-docs', Icons.description_outlined, const Color(0xFF0F7A45), 'My documents', 'माझी कागदपत्रे', count: miss, onTap: onDocs),
                 // (3.135.0, rcl-hr step 15) the company's policies: he reads and accepts the version in force himself
                 round('me-policies', Icons.verified_user_outlined, const Color(0xFF7B3FD0), 'Company policies', 'Company policies', count: pol, onTap: () async {
@@ -375,19 +376,32 @@ Future<bool> _askSignOut(BuildContext context) => ask(context, 'Sign out?', _t('
 
 /// MY DETAILS – read only. (3.153.0, asked 20-11-2026: "my photo my details he weg wegle aahe he ektr kr … my phone he my details
 /// madhech ghe") his photo (he takes or chooses it here) on top, then what the HR office has of him, then his phone of attendance.
-class MyDetailsScreen extends StatelessWidget {
-  const MyDetailsScreen({super.key, required this.mine, this.day, this.onPhoto});
+class MyDetailsScreen extends StatefulWidget {
+  const MyDetailsScreen({super.key, required this.mine, this.day, this.onPhoto, this.ask});
   final Map<String, dynamic>? mine, day;
   final Future<bool> Function()? onPhoto;
+
+  /// (3.200.0) HR's own call: his details he fills himself (screens/my_details.dart); null – read only, as before
+  final HrAsk? ask;
+  @override
+  State<MyDetailsScreen> createState() => _MyDetailsScreenState();
+}
+
+class _MyDetailsScreenState extends State<MyDetailsScreen> {
+  bool _old = false; // an HR server of before (no myProfile): read only, as before
+
   @override
   Widget build(BuildContext context) {
+    final mine = widget.mine, day = widget.day, onPhoto = widget.onPhoto, fill = widget.ask != null && !_old;
     final groups = [for (final g in (mine?['details'] as List? ?? const []).whereType<Map>()) g];
     final missing = [for (final x in ((mine?['complete'] as Map?)?['missing'] as List? ?? const [])) '$x'];
     final e = (mine?['employee'] as Map?) ?? const {}, name = '${e['name'] ?? SessionScope.of(context).name}', has = '${mine?['photo'] ?? ''}'.isNotEmpty;
     final phone = (mine?['phone'] as Map?) ?? const {}, bound = phone['bound'] == true, here = '${day?['phone'] ?? ''}';
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'My details', mr: 'माझी माहिती', height: 100, below: [
-        Text('What the HR office has of you. To change a detail, ask the HR office.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
+        fill
+            ? Text('Fill in your details and save them. Code, joining date, department, designation and site – only the HR office.', mr: 'तुमची माहिती भरून Save करा. Code, joining date, department, designation व site – फक्त HR office.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft))
+            : Text('What the HR office has of you. To change a detail, ask the HR office.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
       ]),
       body: ListView(key: const Key('det-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         if (onPhoto != null) ...[
@@ -407,7 +421,7 @@ class MyDetailsScreen extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
                   // a new photo: back to Me, where it shows
-                  if (await onPhoto!() && context.mounted) Navigator.of(context).maybePop();
+                  if (await onPhoto() && context.mounted) Navigator.of(context).maybePop();
                 },
                 child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: sk.accent, borderRadius: BorderRadius.circular(99)), child: m.Text(has ? _t('Change', 'बदला') : _t('Set', 'ठेवा'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.onAccent))),
               ),
@@ -416,8 +430,17 @@ class MyDetailsScreen extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (mine == null) hrNote(_t('Your details could not be read – pull down on Me to try again.', 'माहिती वाचता आली नाही – Me वर खाली ओढून पुन्हा करा.')),
-        if (missing.isNotEmpty) ...[hrNote('${_t('Still needed', 'अजून हवे')}: ${missing.join(', ')}', key: const Key('det-missing')), const SizedBox(height: 12)],
-        for (final g in groups) ...[
+        // (3.200.0) he fills his own: what is still his to fill, his parts with Edit, the office's locked / "Pending from HR"
+        if (fill && mine != null)
+          MyProfileSection(
+            call: widget.ask!,
+            employee: [for (final r in ((groups.isEmpty ? const {} : groups.first)['rows'] as List? ?? const []).whereType<Map>()) r],
+            failed: () {
+              if (mounted) setState(() => _old = true);
+            },
+          ),
+        if (!fill && missing.isNotEmpty) ...[hrNote('${_t('Still needed', 'अजून हवे')}: ${missing.join(', ')}', key: const Key('det-missing')), const SizedBox(height: 12)],
+        if (!fill) for (final g in groups) ...[
           hrCard(key: Key('det-${g['name']}'), [
             m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
             const SizedBox(height: 6),
