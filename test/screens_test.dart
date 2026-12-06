@@ -13059,6 +13059,9 @@ void main() {
       Notes.i.kit = was;
     });
     final srv = FakeServer()..notes = notesOf();
+    final tok = Notes.i.token;
+    Notes.i.token = () async => 'fcm-rig-token-of-this-phone'; // (3.198.0 patch) the test is offered only when the Portal has THIS phone's address
+    addTearDown(() => Notes.i.token = tok);
     final s = await ready(t, srv);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
@@ -13094,10 +13097,12 @@ void main() {
     await tapK(t, 'ns-go-test');
     await net(t);
     expect(srv.noteSent.where((x) => x['action'] == 'test').length, 1);
-    expect(find.descendant(of: find.byKey(const Key('ns-state-test')), matching: find.text('Sending…')), findsOneWidget, reason: 'not "arrived" until it is here');
+    expect(find.descendant(of: find.byKey(const Key('ns-state-test')), matching: find.textContaining('Google accepted it at')), findsOneWidget, reason: 'accepted by Google – not "received" until this phone reports it');
+    expect(find.byKey(const Key('ns-go-test')).hitTestable(), findsOneWidget);
+    expect(t.widget<FilledButton>(find.byKey(const Key('ns-go-test'))).onPressed, isNull, reason: 'no second test while it waits for the phone');
     Notes.i.arrived.value = 'n-test-1'; // (core/push_fcm.dart note: Firebase brought it to this phone)
     await t.pump();
-    expect(find.descendant(of: find.byKey(const Key('ns-state-test')), matching: find.text('Arrived on this phone')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ns-state-test')), matching: find.textContaining('Received on this phone in')), findsOneWidget);
     await tapK(t, 'ns-next-test');
     await settle(t, 300);
     expect(find.byKey(const Key('ns-finish')), findsOneWidget);
