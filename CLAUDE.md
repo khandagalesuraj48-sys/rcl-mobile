@@ -173,3 +173,15 @@ Store; the short version:
   to the front (`Session.stillSignedIn`, at most once a minute) or when a ticket is refused (`Api.onSignInGone`).
 * Tests: `test/punch_look_test.dart`, `test/my_details_test.dart`, `test/left_signout_test.dart` + pictures (tag golden).
 
+## 3.201.0 – Smart Onboarding step by step (06-12-2026, his approved pictures: "ok he final aahe")
+* `lib/screens/smart_verify.dart` (`SmartVerifyV2`), as the web (rcl-hr PR #183): **who verifies** – one step a paper attached · Work · Salary
+  (only for who may see it) · Send; **who approves** – Papers · Work · Salary · Approve. "Step X of N – … · Next: …"; each step shows what is
+  done ✓ and "Still left in this step (n)"; "Next" (`sv-next`) opens only when nothing is left; a later step is not opened (`sv-step-<k>`);
+  "Save as draft" (`onbVerify` `verify: false`, `onbWork`, `onbSalary`, `onbSeen`). What a paper must carry comes from the server (`need`); the
+  approver's "I have seen …" is the server's (`seen`, `onbSeen`); what is left for him is the server's (`todo`). The step he was on is kept
+  while the app runs (`_svAt`). "+ Add a new project…" in the work step (`project_new`).
+* **Approvals** (`hr_office.dart`): a flow of a Smart Onboarding (`smart` in the card) opens `SmartOpenScreen`; a person who may not open
+  its steps (a My HR person named on a step – 403) gets the Approvals' own screen (`refused`). An app of before: its Approve of a new-kind
+  onboarding is refused by the server with where to do it.
+* Tests: `test/smart_onboard_test.dart` – "(v2 steps) who verifies …", "(v2 steps) who approves …".
+
