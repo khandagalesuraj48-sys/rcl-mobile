@@ -22,9 +22,11 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/services.dart' show HapticFeedback;
 
+import '../core/app_consent.dart';
 import '../core/attend.dart';
 import '../core/hr_track.dart';
 import '../screens/attendance.dart';
+import '../screens/hr_more.dart' show kHrOut;
 import '../screens/hr_shell.dart';
 import 'attend_look.dart';
 import 'hr_skin.dart';
@@ -74,13 +76,17 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
     minute?.cancel();
     minute = null;
     if (_today.isNotEmpty && _next == 'out') {
-      // (3.149.0, rcl-hr step 20) on duty by what this phone knows (the app opened again): his location for HR goes on if it was
-      // on when the app was closed – nothing is asked of the server here
-      final s = SessionScope.read(context);
-      if (!HrTrack.i.on) unawaited(HrTrack.i.resume((b) => hrAsk(s, b), who: w));
       minute = Timer.periodic(const Duration(minutes: 1), (_) {
         if (mounted) setState(() {});
       });
+      // (3.149.0, rcl-hr step 20) on duty by what this phone knows (the app opened again): his location for HR goes on if it was
+      // on when the app was closed. (3.197.0) HR's server is asked first (HrTrack.resume); never without the app's location notice
+      // allowed, never after "Sign out of HR", never when the day was closed by its shift's auto-out
+      final s = SessionScope.read(context);
+      final inAt = [for (final p in _today) if (p['kind'] == 'in') '${p['time'] ?? ''}'].lastOrNull ?? '';
+      if (!HrTrack.i.on && AppConsent.ok(s) && !closedByShift(_shift, inAt, AttendKit.kit.now()) && await s.api.keep.read(kHrOut) != '1' && mounted && w == who) {
+        unawaited(HrTrack.i.resume((b) => hrAsk(s, b), who: w));
+      }
     }
   }
 

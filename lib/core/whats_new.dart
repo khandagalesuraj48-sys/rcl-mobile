@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(16, '06-12-2026', [
+    'Notification set-up: one step at a time and only what your phone still needs; back from a setting it moves on by itself. Later only a short reminder if something important is switched off.',
+  ], [
+    'सूचनांचा set-up: एका वेळी एक पायरी आणि फक्त तुमच्या phone ला जे लागते तेच; setting मधून परत आल्यावर आपोआप पुढे. नंतर काही महत्त्वाचे बंद झाले तरच छोटी आठवण.',
+  ]),
   News(15, '06-12-2026', [
     'Notifications: one place for every module – approvals, tasks, reminders and updates come at once, also with the app closed or the phone locked; never twice.',
     'Notifications: the list (All, Unread, Important, Action required, Read, Archived), by module, search; a tap opens the exact entry; what waits for you is on Home.',

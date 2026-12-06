@@ -75,9 +75,11 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
       if (!Notes.i.there || !mounted) return;
       final keep = s.api.keep;
       if (await keep.read(kNoteSetupDone) != '1') {
+        // (3.197.0) only what this phone still needs; nothing to do (all allowed, a phone that does not stop apps): not shown at all
+        final steps = setupSteps(await NoteKit.kit.health(), play: onPlay(), passed: await setupPassed());
         final c = widget.nav.currentState;
-        if (c != null) await c.push(MaterialPageRoute<void>(builder: (_) => const NoteSetupScreen()));
-        await keep.write(kNoteSetupDone, '1'); // once – it can be opened again from Me
+        if (c != null && steps.any((k) => k != 'test')) await c.push(MaterialPageRoute<void>(builder: (_) => NoteSetupScreen(steps: steps)));
+        await keep.write(kNoteSetupDone, '1'); // once (killed inside it: shown again, only what is left); later only the reminder of a setting that went off
       } else {
         await _permission();
       }
@@ -87,26 +89,38 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     }
   }
 
-  /// Notifications switched OFF on the phone since: one quiet box – at most once a day; never after "Don't remind me".
+  /// (3.197.0 – "If a required permission is disabled later, display only the relevant permission reminder") a REQUIRED setting switched
+  /// OFF since – notifications, the urgent / approvals type, the background: one quiet box about THAT one only, its own "Open settings" –
+  /// at most once a day; never again after "Don't remind me" (for that one). It never stops the app.
   Future<void> _permission() async {
     final s = _s, ctx = widget.nav.currentContext;
     if (s == null || ctx == null || !Notes.i.there || _required) return;
     final keep = s.api.keep;
-    if (await keep.read(_kPermNever) == '1') return;
     final h = await NoteKit.kit.health();
-    if (h.notifications != false) return;
-    final at = int.tryParse(await keep.read(_kPermAsked) ?? '') ?? 0, now = DateTime.now().millisecondsSinceEpoch;
+    int? imp(String id) => (h.channel(id)?['importance'] as num?)?.toInt();
+    final kind = h.notifications == false ? 'perm' : (imp('sl_urgent') == 0 || imp('sl_approvals') == 0) ? 'types' : h.bgRestricted == true ? 'background' : '';
+    if (kind.isEmpty) return;
+    final never = kind == 'perm' ? _kPermNever : '${_kPermNever}_$kind', asked = kind == 'perm' ? _kPermAsked : '${_kPermAsked}_$kind';
+    if (await keep.read(never) == '1') return;
+    final at = int.tryParse(await keep.read(asked) ?? '') ?? 0, now = DateTime.now().millisecondsSinceEpoch;
     if (now - at < 24 * 3600000) return;
-    await keep.write(_kPermAsked, '$now');
+    await keep.write(asked, '$now');
     if (!ctx.mounted) return;
+    final (tEn, tMr, bEn, bMr) = switch (kind) {
+      'types' => ('Urgent notifications are off', 'तातडीच्या सूचना बंद आहेत', 'Urgent actions or approvals are switched off for Sketchline Lion on this phone. Switch them on in Android\'s settings.',
+          'या phone वर Sketchline Lion च्या तातडीच्या कामांच्या किंवा मंजुरीच्या सूचना बंद आहेत. Android च्या settings मध्ये चालू करा.'),
+      'background' => ('The app is stopped in the background', 'App background मध्ये थांबवले आहे', 'Android stops Sketchline Lion in the background – notifications can stop. Allow it in Android\'s settings.',
+          'Android background मध्ये Sketchline Lion थांबवतो – सूचना थांबू शकतात. Android च्या settings मध्ये परवानगी द्या.'),
+      _ => ('Notifications are off', 'सूचना बंद आहेत', 'Approvals, tasks and reminders cannot reach you on this phone. Switch them on in Android\'s settings.',
+          'मंजुरी, कामे आणि आठवणी या phone वर पोहोचू शकत नाहीत. Android च्या settings मध्ये चालू करा.'),
+    };
     final r = await showDialog<String>(
       context: ctx,
       builder: (c) => AlertDialog(
-        key: const Key('note-perm-off'),
+        key: Key(kind == 'perm' ? 'note-perm-off' : 'note-perm-off-$kind'),
         icon: const Icon(Icons.notifications_off_rounded, color: C.red, size: 32),
-        title: Text('Notifications are off', mr: 'सूचना बंद आहेत', textAlign: TextAlign.center),
-        content: Text('Approvals, tasks and reminders cannot reach you on this phone. Switch them on in Android\'s settings.',
-            mr: 'मंजुरी, कामे आणि आठवणी या phone वर पोहोचू शकत नाहीत. Android च्या settings मध्ये चालू करा.', textAlign: TextAlign.center),
+        title: Text(tEn, mr: tMr, textAlign: TextAlign.center),
+        content: Text(bEn, mr: bMr, textAlign: TextAlign.center),
         actions: [
           TextButton(key: const Key('note-perm-never'), onPressed: () => Navigator.of(c).pop('never'), child: Text("Don't remind me", mr: 'पुन्हा सांगू नका')),
           TextButton(onPressed: () => Navigator.of(c).pop('later'), child: Text('Not now', mr: 'आत्ता नाही')),
@@ -114,10 +128,13 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
         ],
       ),
     );
-    if (r == 'never') await keep.write(_kPermNever, '1');
-    if (r == 'open') {
+    if (r == 'never') await keep.write(never, '1');
+    if (r != 'open') return;
+    if (kind == 'perm') {
       await Alerts.init(ask: true);
       if ((await NoteKit.kit.health()).notifications == false) await NoteKit.kit.open('notifications');
+    } else {
+      await NoteKit.kit.open(kind == 'background' ? 'app' : (imp('sl_urgent') == 0 ? 'channel:sl_urgent' : 'channel:sl_approvals'));
     }
   }
 

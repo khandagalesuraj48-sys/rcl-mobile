@@ -12822,7 +12822,11 @@ void main() {
     expect(srv.notes!.where((n) => n['cleared_at'] == null).map((n) => n['id']).toList(), ['n1', 'n2'], reason: 'clear read: the work that still waits stays');
   });
 
-  testWidgets('(3.196.0) the Notification Health Centre: verified or "Android does not let the app check this" – never shown as fine when not read; Send test; the set-up once after the sign-in', (t) async {
+  /* (3.197.0 – his brief "SKETCHLINE LION – URGENT PRODUCTION IMPROVEMENTS" §1) the set-up: one step at a time, only what this phone
+   * still needs; back from Android's page it is read again and moves on by itself; nothing Android does not let the app read is ever
+   * "checked"; the test counts only when it REACHED this phone; the Health Centre is the Super Admin's only – and never "Verified" for the
+   * lock screen, the sound only with the ringer and the volume read. */
+  testWidgets('(3.197.0) the set-up: one step at a time, only what is needed, moves on by itself; the test must reach this phone; lock screen and sound never shown as fine when not read', (t) async {
     phone(t);
     addTearDown(Notes.i.reset);
     final kit = _NoteKitFake();
@@ -12838,28 +12842,124 @@ void main() {
     await t.pumpWidget(RclApp(session: s));
     await net(t);
     await net(t);
-    expect(find.byKey(const Key('ns-page')), findsOneWidget, reason: 'the set-up comes once after the sign-in');
-    expect(find.byKey(const Key('ns-go-perm')), findsNothing, reason: 'notifications allowed: verified');
-    expect(find.byKey(const Key('ns-go-battery')), findsOneWidget, reason: 'the battery saver limits the app: its button');
+    expect(find.byKey(const Key('ns-page')), findsOneWidget, reason: 'the set-up comes once after the sign-in – something is to do');
+    expect(find.textContaining('Step 1 of 3'), findsOneWidget, reason: 'notifications allowed and the types on: not asked – battery, auto-start, test');
+    expect(find.byKey(const Key('ns-perm')), findsNothing);
+    expect(find.byKey(const Key('ns-battery')), findsOneWidget, reason: 'a Xiaomi with the battery saver on the app');
+    expect(find.descendant(of: find.byKey(const Key('ns-state-battery')), matching: find.text('Not yet')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_note_setup.png'));
     await tapK(t, 'ns-go-battery');
-    await settle(t, 600);
-    expect(kit.opened, ['battery'], reason: 'Android\'s own battery page – nothing switched by the app');
+    await settle(t, 300);
+    expect(kit.opened, ['battery'], reason: 'Android\'s own page – nothing switched by the app');
+    // he allowed it there and came back: read again – done – the next step by itself
+    kit.batteryFree = true;
+    for (final st in const [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      t.binding.handleAppLifecycleStateChanged(st);
+    }
+    await t.pump();
+    await t.pump();
+    expect(find.descendant(of: find.byKey(const Key('ns-state-battery')), matching: find.textContaining('checked on this phone')), findsOneWidget);
+    await settle(t, 900);
+    expect(find.byKey(const Key('ns-maker')), findsOneWidget, reason: 'moved on by itself');
+    expect(find.descendant(of: find.byKey(const Key('ns-state-maker')), matching: find.textContaining('does not let the app check')), findsOneWidget, reason: 'auto-start is never "checked"');
+    await tapK(t, 'ns-go-maker');
+    await settle(t, 300);
+    expect(kit.opened.last, 'autostart');
+    await tapK(t, 'ns-next-maker');
+    await settle(t, 300);
+    // the test: sent; it counts only when it reached THIS phone
+    expect(find.byKey(const Key('ns-test')), findsOneWidget);
+    await tapK(t, 'ns-go-test');
+    await net(t);
+    expect(srv.noteSent.where((x) => x['action'] == 'test').length, 1);
+    expect(find.descendant(of: find.byKey(const Key('ns-state-test')), matching: find.text('Sending…')), findsOneWidget, reason: 'not "arrived" until it is here');
+    Notes.i.arrived.value = 'n-test-1'; // (core/push_fcm.dart note: Firebase brought it to this phone)
+    await t.pump();
+    expect(find.descendant(of: find.byKey(const Key('ns-state-test')), matching: find.text('Arrived on this phone')), findsOneWidget);
+    await tapK(t, 'ns-next-test');
+    await settle(t, 300);
+    expect(find.byKey(const Key('ns-finish')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ns-sum-maker')), matching: find.textContaining('does not let the app check')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ns-sum-battery')), matching: find.textContaining('checked on this phone')), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_note_setup_done.png'));
     await tapK(t, 'ns-done');
     await net(t);
     expect(await s.api.keep.read(kNoteSetupDone), '1');
+    expect((await s.api.keep.read('note_setup_passed') ?? '').split(',').toSet(), {'battery', 'maker'}, reason: 'kept on the phone – not asked again');
+    // (3.197.0 – "notification setting as app madhe kuthe nahi disnar") Me has no notification-settings row – also for the Super Admin
+    await t.tap(find.byKey(const Key('tab-me')));
+    await net(t);
+    expect(find.byKey(const Key('me-notes'), skipOffstage: false), findsOneWidget, reason: 'the list of notifications stays');
+    expect(find.byKey(const Key('me-note-health'), skipOffstage: false), findsNothing);
+    expect(find.text('Notification settings', skipOffstage: false), findsNothing);
+    // (the Health Centre's screen has no way in from the app; its words stay correct: the lock screen never "Verified")
     Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NoteHealthScreen())).ignore();
     await net(t);
-    expect(find.descendant(of: find.byKey(const Key('nh-perm')), matching: find.textContaining('Verified')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('nh-battery')), matching: find.textContaining('Needs attention')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('nh-maker'), skipOffstage: false), matching: find.textContaining('does not let the app check', skipOffstage: false), skipOffstage: false), findsOneWidget, reason: 'the maker\'s auto start is never shown as fine (below the fold)');
+    expect(find.descendant(of: find.byKey(const Key('nh-lock')), matching: find.textContaining('Verified')), findsNothing, reason: 'the phone\'s lock-screen setting is not readable');
+    kit
+      ..ringer = 2
+      ..vol = 5;
+    await tapK(t, 'nh-refresh');
+    await net(t);
+    expect(find.descendant(of: find.byKey(const Key('nh-sound')), matching: find.textContaining('Verified')), findsOneWidget, reason: 'the channel rings, the ringer normal, the volume above 0');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_note_health.png'));
-    await tapK(t, 'nh-test');
-    await net(t);
-    expect(srv.noteSent.where((x) => x['action'] == 'test').length, 1);
   }, tags: ['golden']);
+
+  testWidgets('(3.197.0) after the set-up: nothing is shown again while all is on; a REQUIRED setting switched off later → only its own reminder, its own page; no notification settings in the app', (t) async {
+    phone(t);
+    addTearDown(Notes.i.reset);
+    final kit = _NoteKitFake()..batteryFree = true;
+    final was = NoteKit.kit;
+    NoteKit.kit = kit;
+    Notes.i.kit = kit;
+    addTearDown(() {
+      NoteKit.kit = was;
+      Notes.i.kit = was;
+    });
+    final srv = FakeServer()..notes = notesOf();
+    final s = await ready(t, srv);
+    await s.api.keep.write(kNoteSetupDone, '1');
+    kit.urgentImp = 0; // he switched "Urgent actions" off in Android's settings
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('ns-page')), findsNothing, reason: 'the set-up is not shown again');
+    expect(find.byKey(const Key('note-perm-off-types')), findsOneWidget, reason: 'only the reminder of the one that went off');
+    await t.tap(find.byKey(const Key('note-perm-open')));
+    await settle(t, 300);
+    expect(kit.opened, ['channel:sl_urgent'], reason: 'its own page');
+    // the Notification Centre's menu: "Set up notifications" for everybody, the technical page only for the Super Admin
+    Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
+    await net(t);
+    await t.tap(find.byKey(const Key('notes-menu')));
+    await settle(t, 600);
+    expect(find.byKey(const Key('notes-setup')), findsNothing, reason: 'no notification settings in the app');
+    expect(find.byKey(const Key('notes-health')), findsNothing);
+    expect(find.byKey(const Key('notes-readall')), findsOneWidget, reason: 'the list\'s own actions stay');
+  });
+
+  testWidgets('(3.197.0) a phone with nothing to set (all allowed, a maker that does not stop apps): the set-up is not shown at all', (t) async {
+    phone(t);
+    addTearDown(Notes.i.reset);
+    final kit = _NoteKitPlain();
+    final was = NoteKit.kit;
+    NoteKit.kit = kit;
+    Notes.i.kit = kit;
+    addTearDown(() {
+      NoteKit.kit = was;
+      Notes.i.kit = was;
+    });
+    final srv = FakeServer()..notes = notesOf();
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('ns-page')), findsNothing);
+    expect(await s.api.keep.read(kNoteSetupDone), '1', reason: 'done – nothing to do on this phone');
+  });
 
   testWidgets('(3.196.0) the Notification Centre – a picture', (t) async {
     phone(t);
@@ -12972,17 +13072,28 @@ class _FakeFace extends FaceKit {
 
 class _NoteKitFake extends NoteKit {
   final opened = <String>[];
+  bool notifications = true, batteryFree = false;
+  int? ringer, vol;
+  int urgentImp = 4;
   @override
   Future<NoteHealth> health() async => NoteHealth({
-        'notifications': true, 'battery_free': false, 'bg_restricted': false, 'dnd': 1, 'maker': 'Xiaomi', 'model': 'Redmi Note 12', 'sdk': 34, 'release': '14',
-        'package': 'si.sketchline.lion', 'installer': 'com.android.vending',
-        'channels': {for (final c in kNoteChannels) c.$1: {'importance': c.$1 == 'sl_announce' ? 2 : 4, 'sound': true, 'vibrate': true, 'lock': 0}},
+        'notifications': notifications, 'battery_free': batteryFree, 'bg_restricted': false, 'dnd': 1, 'maker': 'Xiaomi', 'model': 'Redmi Note 12', 'sdk': 34, 'release': '14',
+        'package': 'si.sketchline.lion', 'installer': 'com.android.vending', 'ringer': ringer, 'notif_vol': vol,
+        'channels': {for (final c in kNoteChannels) c.$1: {'importance': c.$1 == 'sl_announce' ? 2 : (c.$1 == 'sl_urgent' ? urgentImp : 4), 'sound': true, 'vibrate': true, 'lock': 0}},
       });
   @override
   Future<bool> open(String what) async {
     opened.add(what);
     return true;
   }
+}
+
+class _NoteKitPlain extends NoteKit {
+  @override
+  Future<NoteHealth> health() async => NoteHealth({
+        'notifications': true, 'battery_free': false, 'bg_restricted': false, 'dnd': 1, 'maker': 'Google', 'model': 'Pixel 8', 'sdk': 35, 'release': '15', 'package': 'si.sketchline.lion', 'installer': '',
+        'channels': {for (final c in kNoteChannels) c.$1: {'importance': 4, 'sound': true, 'vibrate': true, 'lock': 0}},
+      });
 }
 
 class _NotePlay extends pu.PlayKit {

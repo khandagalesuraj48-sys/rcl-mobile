@@ -22,10 +22,11 @@ import '../core/attend.dart' show AttendKit;
 import '../core/attend_pdf.dart' show payslipPdf;
 import '../core/attend_remind.dart';
 import '../core/hr_cache.dart';
+import '../core/hr_track.dart' show HrTrack;
 import '../core/lost_photo.dart';
 import '../core/notes.dart' show Notes;
 import '../core/play_update.dart' show onPlay;
-import 'notes_screens.dart' show NotesScreen, NoteHealthScreen;
+import 'notes_screens.dart' show NotesScreen;
 import '../core/update.dart';
 import '../core/whats_new.dart' show NewsScreen, kNews;
 import 'play_rows.dart';
@@ -180,7 +181,7 @@ class HrMeTab extends StatelessWidget {
       _pill(key: const Key('me-news'), icon: Icons.fact_check_outlined, en: 'Last update', mr: 'शेवटचे update', sub: kNews.first.day, onTap: () => open(const NewsScreen())),
       // (3.196.0) the one notification engine: every module's notifications, and the phone's notification settings
       _pill(key: const Key('me-notes'), icon: Icons.notifications_none_rounded, en: 'All notifications', mr: 'सर्व सूचना', sub: Notes.i.unread > 0 ? _t('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या') : '', onTap: () => open(const NotesScreen())),
-      _pill(key: const Key('me-note-health'), icon: Icons.notifications_active_outlined, en: 'Notification settings', mr: 'सूचनांची settings', onTap: () => open(const NoteHealthScreen())),
+      // (3.197.0 – "notification setting as app madhe kuthe nahi disnar") no notification-settings row: the app asks what it needs itself
       if (onPlay()) _pill(key: const Key('me-auto'), icon: Icons.autorenew_rounded, en: 'Auto update', mr: 'Auto update', sub: _t('Switch it on once in the Play Store', 'Play Store मध्ये एकदा चालू करा'), onTap: () => playAutoHelp(context)), // (3.165.0)
     ];
     return Container(
@@ -280,6 +281,11 @@ class HrMeTab extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
                   if (!await _askHrOut(context)) return;
+                  // (3.197.0 – "Sign Out must immediately stop the attendance tracking service and remove the notification") his place for
+                  // HR stops first (Android's mark goes at once); what waits stays on the phone under his name
+                  try {
+                    await HrTrack.i.stop(send: false).timeout(const Duration(seconds: 4));
+                  } catch (_) {/* signing out never waits for it */}
                   final mod = hrModule(s);
                   if (mod != null) await s.api.hrEnd(mod.url);
                   await s.api.keep.write(kHrOut, '1');

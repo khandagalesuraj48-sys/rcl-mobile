@@ -417,7 +417,8 @@ class FakeServer {
         hrTrackAsked++;
         if (!hrTrack) return _j({'error': 'Unknown action.'}, 400);
         final duty = hrPunches.isNotEmpty && hrPunches.last['kind'] == 'in';
-        return _j({'ok': true, 'ready': true, 'on': duty && !hrTrackOffToday, 'duty': duty, 'off_today': hrTrackOffToday, 'every_min': 5, 'keep_days': 30});
+        // (3.197.0, rcl-hr: the attendance page's own measure) on duty: until its end – here 10 hours on from now
+        return _j({'ok': true, 'ready': true, 'on': duty && !hrTrackOffToday, 'duty': duty, 'off_today': hrTrackOffToday, 'until': duty && !hrTrackOffToday ? DateTime.now().add(const Duration(hours: 10)).millisecondsSinceEpoch : null, 'every_min': 5, 'keep_days': 30});
       case 'trackSend':
         final duty2 = hrPunches.isNotEmpty && hrPunches.last['kind'] == 'in', pts = (b['points'] as List? ?? const []).whereType<Map>().toList();
         if (duty2 && !hrTrackOffToday) {
@@ -425,7 +426,7 @@ class FakeServer {
             if (!hrTrackPoints.any((x) => x['seq'] == q['seq'])) hrTrackPoints.add(q.cast<String, dynamic>());
           }
         }
-        return _j({'ok': true, 'kept': duty2 && !hrTrackOffToday ? pts.length : 0, 'dropped': duty2 && !hrTrackOffToday ? 0 : pts.length, 'on': duty2 && !hrTrackOffToday, 'every_min': 5});
+        return _j({'ok': true, 'kept': duty2 && !hrTrackOffToday ? pts.length : 0, 'dropped': duty2 && !hrTrackOffToday ? 0 : pts.length, 'on': duty2 && !hrTrackOffToday, 'until': duty2 && !hrTrackOffToday ? DateTime.now().add(const Duration(hours: 10)).millisecondsSinceEpoch : null, 'every_min': 5});
       case 'selfieUrl':
         return _j({'ok': true, 'there': hrPhotos.containsKey('${b['client_id']}'), 'url': hrPhotos.containsKey('${b['client_id']}') ? '' : 'https://photos.test/hr-selfies/${b['client_id']}.jpg', 'type': 'image/jpeg', 'max': 1048576});
       case 'punch':

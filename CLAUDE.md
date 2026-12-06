@@ -58,3 +58,25 @@ Store; the short version:
   "required" AND Google Play offers it to this phone (never a lock-out while a build is in review). **The move from the APK to Google
   Play** is the Portal's switch (`app_config.migration`) and is OFF until he says so; an APK of 3.194 or before cannot show it.
 * **The Play Store's file is the AAB only** (`play.yml`, his part 20): no new APK, no APK link, no APK announcement for it.
+
+## 3.197.0 – his brief "SKETCHLINE LION – URGENT PRODUCTION IMPROVEMENTS" (06-12-2026)
+* **"Attendance is ON" only while he is on duty** (`lib/core/hr_track.dart`): the location for HR (Android's "Attendance" mark) runs only
+  while rcl-hr's `myTrack` says he is on duty by the attendance page's own measure (rcl-hr `day.js` `stand` / `openUntil`, its PR #172 – the
+  server side was the root cause: an IN left open or a day closed by its auto-out counted for 36 hours) and stops BY ITSELF at the end the
+  server gave (`until`) – also with no network. The app opened again asks the server first (`resume` → `sync`); only with no network does
+  the kept state count – never after its end, never another person's, never a day closed by its shift (`attend.dart` `closedByShift`),
+  never without the location notice allowed, never after "Sign out of HR". 401 / 403 / no HR: stopped at once. `stop()` lets the GPS go
+  FIRST, then sends what waits. "Sign out of HR" (`hr_me.dart`) and sign-out stop it.
+* **The notification set-up, one step at a time** (`notes_screens.dart` `NoteSetupScreen`, `note_kit.dart` `setupSteps`): only what this
+  phone still needs – allow (Android's own dialog), the urgent / approvals types, the background, the battery (only on the makers that stop
+  apps – `batteryHard`), the maker's auto-start (`makerStart`), Google Play's auto-update (Play installs), a test that must REACH this phone
+  (`Notes.arrived`). Android's own – most specific – page; back from it the phone is read again and a done step moves on by itself. Shown by
+  itself once and only when something is to do (`note_layer.dart`); afterwards only the ONE required setting that went off is reminded (at
+  most once a day, "Don't remind me" per kind). Nothing blocks the ERP. Never "verified" for what Android does not let an app read: the
+  lock screen (only "hidden by the channel" can be read), the maker's auto-start, Play's auto-update ("You said it is on"); the sound is
+  "Verified" only with the channel, the ringer and the notification volume read (`NoteHealth.rings`). The app never asks for the "ignore
+  battery optimisations" permission.
+* **No "Notification settings" anywhere in the app** (his words of 06-12-2026: "app madhe notification setting nawach tab deu nako je kay
+  karaych permission magun set kraych aahe jr app la samjle ekhadi setting off aahe tr app swata prt user la on karyala sangel pn notification
+  setting as app madhe kuthe nahi disnar"): no row in Me / HR Me, nothing in the Notification Centre's menu – the Health Centre's screen has
+  no way in. The app asks what it needs by itself (the set-up once, only when something is to do) and reminds of a setting that went off.
