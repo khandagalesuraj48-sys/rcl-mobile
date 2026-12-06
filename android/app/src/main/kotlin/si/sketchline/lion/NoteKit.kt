@@ -3,6 +3,7 @@ package si.sketchline.lion
 import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.ComponentName
+import android.media.AudioManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -19,7 +20,13 @@ import androidx.core.app.NotificationManagerCompat
  *             another store – the installer's package name, as Android says it; empty = not known)
  *   open    – one of Android's own settings pages: the app's notifications, one channel, the battery list, the app's page, Do Not Disturb,
  *             and the maker's own "auto start" page where it is known (Xiaomi, Vivo, Oppo, Realme, Huawei, Honor, Asus) – the app's page
- *             when that page is not on the phone. Never a setting is changed by the app. */
+ *             when that page is not on the phone. Never a setting is changed by the app.
+ * (3.197.0 – his brief "URGENT PRODUCTION IMPROVEMENTS" §1: "verify the correctness of the current Lock Screen and Sound verification status")
+ *   health  + the phone's ringer (silent / vibrate / normal) and the notification volume – a sound can be called "verified" only with
+ *             them; the phone's own "notifications on the lock screen" is NOT readable by an app – never reported as fine
+ *   open    "battery" – the most specific page: Android 12 and later the app's own page (its "App battery usage" → Unrestricted);
+ *             before, the battery-optimisation list. The app never asks for the "ignore battery optimisations" permission (Google
+ *             Play allows it only to apps whose core function needs it – the notifications come by Firebase's high-priority messages). */
 object NoteKit {
     fun health(ctx: Context): Map<String, Any?> {
         val out = HashMap<String, Any?>()
@@ -42,6 +49,11 @@ object NoteKit {
             val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             out["bg_restricted"] = am.isBackgroundRestricted
         }
+        try {
+            val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            out["ringer"] = am.ringerMode                       // 0 silent, 1 vibrate, 2 normal
+            out["notif_vol"] = am.getStreamVolume(AudioManager.STREAM_NOTIFICATION)
+        } catch (e: Throwable) { /* not said */ }
         out["maker"] = Build.MANUFACTURER ?: ""
         out["model"] = Build.MODEL ?: ""
         out["sdk"] = Build.VERSION.SDK_INT
@@ -68,7 +80,8 @@ object NoteKit {
             what == "notifications" -> if (Build.VERSION.SDK_INT >= 26) go(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)) || appPage(ctx) else appPage(ctx)
             what.startsWith("channel:") -> if (Build.VERSION.SDK_INT >= 26) go(ctx, Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
                 .putExtra(Settings.EXTRA_CHANNEL_ID, what.removePrefix("channel:"))) || open(ctx, "notifications") else appPage(ctx)
-            what == "battery" -> (Build.VERSION.SDK_INT >= 23 && go(ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) || appPage(ctx)
+            what == "battery" -> if (Build.VERSION.SDK_INT >= 31) appPage(ctx) || go(ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                else (Build.VERSION.SDK_INT >= 23 && go(ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) || appPage(ctx)
             what == "dnd" -> (Build.VERSION.SDK_INT >= 23 && go(ctx, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))) || go(ctx, Intent(Settings.ACTION_SETTINGS))
             what == "autostart" -> autostart(ctx) || appPage(ctx)
             else -> appPage(ctx)

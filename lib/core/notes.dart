@@ -67,6 +67,10 @@ class Notes extends ChangeNotifier {
   bool there = false;
   NoteHealth? health;
   DateTime? lastSync, lastRegister;
+
+  /// (3.197.0) a notification of the one engine REACHED this phone (core/push_fcm.dart note – its id): the set-up's test watches it –
+  /// the one thing of delivery the app can verify itself
+  final arrived = ValueNotifier<String>('');
   /// the version rule of this app (core/app_rule.dart): update offered / required, maintenance, the move to Google Play
   Map<String, dynamic> config = const {};
   String installId = '';

@@ -90,6 +90,7 @@ class Fcm {
       await Alerts.noteShow(nid: nid, title: m.notification?.title ?? '', body: m.notification?.body ?? '', priority: '${d['pr'] ?? 'general'}', module: '${d['m'] ?? ''}', payload: PushTap.payloadOf(d));
     }
     Notes.i.changed.value++;
+    Notes.i.arrived.value = nid; // (3.197.0) the set-up's test: it reached this phone
     unawaited(Notes.i.refresh());
     unawaited(Notes.i.ack([nid]));
     if ('${d['m'] ?? ''}' == 'mechanical' && s.stage == Stage.ready) unawaited(s.liveTick()); // (Approvals' lists – fresh)

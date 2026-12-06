@@ -13,7 +13,13 @@
  *   – A driver with a vehicle (the Smart Log Book's GPS – vl_gps.dart – running): no second GPS; its places are used (the phone
  *     gives ONE stream of places to the whole app – ours lets go before the vehicle's starts, VlGps.before), and – as the vehicle's
  *     GPS sends only when the vehicle moves – a standing vehicle's place is asked once in 5 minutes.
- *   – Kept 30 days by HR, then deleted; never in a backup. Stopped at OUT, at sign-out, or when HR switches it off for him. */
+ *   – Kept 30 days by HR, then deleted; never in a backup. Stopped at OUT, at sign-out, or when HR switches it off for him.
+ *   – (3.197.0 – his brief "SKETCHLINE LION – URGENT PRODUCTION IMPROVEMENTS" §2: Android's "Attendance" mark showed without an IN) it runs
+ *     ONLY while HR's server says he is on duty by the attendance page's own measure (rcl-hr myTrack – the same IN, shift, auto-out and
+ *     20 hours as myAttend) and stops BY ITSELF at the end the server gave (`until`) – also with no network. The app opened again asks the
+ *     server first; only with no network does what the phone kept count – and never after its end, another person's, or a day closed by
+ *     its shift. A sign-in that ended (401), HR taken away (403 / none), "Sign out of HR", sign-out: stopped at once – the GPS first, then
+ *     what waits is sent (his places stay on the phone under his name). */
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -89,6 +95,14 @@ class HrTrack extends ChangeNotifier {
   bool _sending = false, _asked = false;
   Duration every = const Duration(minutes: 5);
 
+  /// (3.197.0) when his duty ends by itself (HR's server: the shift's auto-out, or the IN's day / 20 hours) – the phone stops then
+  DateTime? until;
+  Timer? _end;
+
+  /// (a test) the clock
+  @visibleForTesting
+  static DateTime Function() now = DateTime.now;
+
   /// What Home shows: shared now or not; the last time places were sent; how many wait on the phone
   bool on = false;
   String state = 'off'; // off · on · no-permission · gps-off
@@ -112,7 +126,7 @@ class HrTrack extends ChangeNotifier {
     if (f == null) return;
     try {
       // (3.187.0 – M-02 / M-07) sealed, and with whose they are; the phone's safe gives a fault: as before (plain) – never lost
-      await f.writeAsString((await HrVault.sealText(_name, jsonEncode({'on': on, 'every_min': every.inMinutes, 'who': who, 'points': _q}), must: true))!);
+      await f.writeAsString((await HrVault.sealText(_name, jsonEncode({'on': on, 'every_min': every.inMinutes, 'who': who, 'until': until?.millisecondsSinceEpoch, 'points': _q}), must: true))!);
     } catch (_) {/* the points stay in memory */}
   }
 
@@ -153,9 +167,9 @@ class HrTrack extends ChangeNotifier {
     }
   }
 
-  /// The app opened again on the ERP's Home while he is on duty (by what this phone knows – ui/attend_strip.dart): sharing that
-  /// was on when the app was closed goes on – no question to the server here (Home asks nothing); the first send's answer
-  /// stops it if he is not on duty any more.
+  /// The app opened again on the ERP's Home while he is on duty (by what this phone knows – ui/attend_strip.dart). (3.197.0) HR's server
+  /// is asked first (sync); only when it cannot be reached does what was kept count – sharing that was on when the app was closed goes
+  /// on, never after its end (`until`), never another person's.
   Future<void> resume(HrAsk ask, {String who = ''}) async {
     if (on) {
       _ask = ask;
@@ -165,16 +179,22 @@ class HrTrack extends ChangeNotifier {
     if (j['on'] != true || on) return;
     // (3.187.0) it was ANOTHER person's sharing that was on when the app was closed: not his to go on with
     if (who.isNotEmpty && '${j['who'] ?? ''}'.isNotEmpty && '${j['who']}' != who) return;
+    final u = j['until'] is num ? DateTime.fromMillisecondsSinceEpoch((j['until'] as num).toInt()) : null;
+    if (u != null && !now().isBefore(u)) return; // (its duty ended by itself – also when the server cannot be asked)
+    final said = await sync(ask, who: who);
+    if (said != 'unknown' || on) return;
     if (who.isNotEmpty) this.who = who;
     _ask = ask;
     final m = j['every_min'];
     if (m is num && m >= 1) every = Duration(minutes: m.toInt());
+    until = u;
     await _start();
   }
 
-  /// Asks HR whether his place is to be shared now (on duty, not switched off for him today) – and starts or stops.
-  /// No network: as it was (a phone already sharing goes on keeping the points; they go when the network is back).
-  Future<void> sync(HrAsk ask, {String who = ''}) async {
+  /// Asks HR whether his place is to be shared now (on duty by the attendance page's measure, not switched off for him today) – and
+  /// starts or stops. 'on' / 'off' – what the server said; 'unknown' – no network (a phone already sharing goes on keeping the points
+  /// until its end; they go when the network is back).
+  Future<String> sync(HrAsk ask, {String who = ''}) async {
     _ask = ask;
     if (who.isNotEmpty && who != this.who) {
       if (on) await stop(send: false); // (another person's sharing still on in memory: ended – his places stay on file under his name)
@@ -183,16 +203,51 @@ class HrTrack extends ChangeNotifier {
     Map<String, dynamic> r;
     try {
       r = await ask({'action': 'myTrack'});
-    } catch (_) {
-      return;
+    } catch (e) {
+      if (_gone(e)) {
+        await stop(send: false); // (his sign-in ended / HR taken away: nothing can say he is on duty – stopped; his places stay)
+        return 'off';
+      }
+      _endCheck();
+      return 'unknown';
     }
     final m = r['every_min'];
     if (m is num && m >= 1) every = Duration(minutes: m.toInt());
     if (r['ready'] == true && r['on'] == true) {
+      _until(r['until']);
+      if (until != null && !now().isBefore(until!)) {
+        await stop();
+        return 'off';
+      }
       await _start();
-    } else {
-      await stop();
+      _endAt();
+      return 'on';
     }
+    await stop();
+    return 'off';
+  }
+
+  /// the server's word that can never become true by waiting: the sign-in ended (401), HR not his here (403, 404), no HR (none)
+  static bool _gone(Object e) => e is StateError || (e is ApiError && !e.noConnection && const {401, 403, 404}.contains(e.status));
+
+  void _until(Object? v) {
+    final ms = v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+    until = ms == null || ms <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  /// stops by itself at its end – also with no network (the server's word is not needed for that)
+  void _endAt() {
+    _end?.cancel();
+    _end = null;
+    final u = until;
+    if (!on || u == null) return;
+    final d = u.difference(now());
+    _end = Timer(d.isNegative ? Duration.zero : d, () => unawaited(stop()));
+  }
+
+  void _endCheck() {
+    final u = until;
+    if (on && u != null && !now().isBefore(u)) unawaited(stop());
   }
 
   Future<void> _start() async {
@@ -212,10 +267,12 @@ class HrTrack extends ChangeNotifier {
     _send = Timer.periodic(every, (_) => flush());
     // every minute: the vehicle's GPS started / ended – no second GPS, or ours again
     _tick = Timer.periodic(const Duration(minutes: 1), (_) => _check());
+    _endAt();
     notifyListeners();
   }
 
   Future<void> _check() async {
+    _endCheck(); // (3.197.0) its end passed (the phone was asleep): stopped
     if (!on || off) return;
     if (VlGps.i.on) {
       await _yield();
@@ -319,33 +376,50 @@ class HrTrack extends ChangeNotifier {
       _q.removeRange(0, pts.length);
       sentAt = DateTime.now();
       await _save();
-      if (r['on'] == false) await stop(send: false); // OUT marked (elsewhere), or HR switched it off for him today
+      if (r['on'] == false) {
+        await stop(send: false); // OUT marked (elsewhere), its day closed by itself, or HR switched it off for him today
+      } else if (on && r.containsKey('until')) {
+        _until(r['until']);
+        _endAt();
+      }
     } catch (e) {
-      // no network / the sign-in to renew / too many: they wait; the server refused them for good (not his any more): let go
+      // no network / too many: they wait; the server refused them for good (not his any more): let go
       if (e is ApiError && !e.noConnection && e.status >= 400 && e.status < 500 && !const {401, 408, 429}.contains(e.status)) {
         _q.clear();
         await _save();
       }
+      // (3.197.0) his sign-in ended or HR is not his any more: the GPS stops – what waits stays on the phone under his name
+      if (_gone(e) && on) {
+        _sending = false;
+        await stop(send: false);
+      }
+      _endCheck();
     } finally {
       _sending = false;
     }
   }
 
-  /// OUT, sign-out, or switched off: what waits is sent once more, then the GPS stops.
+  /// OUT, sign-out, or switched off: (3.197.0) the GPS stops FIRST – Android's mark goes at once, a slow network never keeps it – then
+  /// what waits is sent once more.
   Future<void> stop({bool send = true}) async {
     if (!on && _q.isEmpty) return;
-    if (send) await flush();
     VlGps.taps.remove(_got);
     VlGps.before.remove(_yield);
     await _yield();
     _send?.cancel();
     _tick?.cancel();
+    _end?.cancel();
     _send = null;
     _tick = null;
+    _end = null;
     _lastKept = null;
     _asked = false;
+    final was = on;
     on = false;
+    until = null;
     state = 'off';
+    if (was) notifyListeners();
+    if (send) await flush();
     await _save(); // (kept: off; what could not be sent waits for the next duty)
   }
 }

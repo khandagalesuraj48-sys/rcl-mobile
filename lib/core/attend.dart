@@ -558,6 +558,19 @@ String nextKind(String serverNext, List<KeptPunch> kept) => kept.isEmpty ? (serv
 /// The day in India (yyyy-MM-dd) of a moment.
 String indiaDay(int ms) => DateTime.fromMillisecondsSinceEpoch(ms + 19800000, isUtc: true).toIso8601String().substring(0, 10);
 
+/// (3.197.0) the clock in India – "HH:MM"
+String indiaHm(int ms) => DateTime.fromMillisecondsSinceEpoch(ms + 19800000, isUtc: true).toIso8601String().substring(11, 16);
+
+/// (3.197.0 – his brief "URGENT PRODUCTION IMPROVEMENTS" §2) today's IN was closed BY ITSELF at the shift's auto-out (rcl-hr day.js
+/// autoOutAt / stand) – by what the phone kept: [shift] { start, auto_out }, [inAt] the IN's "HH:MM", [nowMs]. A night shift (auto-out at or
+/// before its start – the next day) is never closed today by this.
+bool closedByShift(Map shift, String inAt, int nowMs) {
+  final ao = '${shift['auto_out'] ?? ''}', st = '${shift['start'] ?? ''}', re = RegExp(r'^\d\d:\d\d$');
+  if (!re.hasMatch(ao) || !re.hasMatch(st) || ao.compareTo(st) <= 0) return false;
+  if (re.hasMatch(inAt) && inAt.compareTo(ao) >= 0) return false; // (an IN after it: not closed by it)
+  return indiaHm(nowMs).compareTo(ao) >= 0;
+}
+
 /// HH:mm in India of a moment written as the server writes it.
 String indiaTime(String iso) {
   final t = DateTime.tryParse(iso);

@@ -8,7 +8,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import '../core/notes.dart' show Notes;
-import 'notes_screens.dart' show NotesScreen, NoteHealthScreen;
+import 'notes_screens.dart' show NotesScreen;
 import '../core/play_update.dart' show onPlay;
 import '../core/update.dart';
 import '../core/whats_new.dart' show NewsScreen, kNews;
@@ -288,7 +288,7 @@ class _MeTabState extends State<MeTab> {
               _row(key: const Key('me-privacy'), pic: 'locked_with_key', en: 'Privacy & permissions', mr: 'Privacy व परवानग्या', sub: 'How the app uses your location and data', color: C.blueSoft, onTap: () => showConsent(context)),
               // (3.196.0) the one notification engine: his list, and the phone's notification settings (verified / not inspectable) – above Sign out: the rows of before keep their places
               _row(key: const Key('me-notes'), pic: 'inbox_tray', en: 'Notifications', mr: 'सूचना', sub: Notes.i.unread > 0 ? bi('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या') : bi('All read', 'सगळ्या वाचल्या'), color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen()))),
-              _row(key: const Key('me-note-health'), pic: 'shield', en: 'Notification settings', mr: 'सूचनांची settings', sub: 'Check that notifications reach this phone', color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteHealthScreen()))),
+              // (3.197.0 – his words: "notification setting as app madhe kuthe nahi disnar") no notification-settings row: the app asks what it needs itself
               _row(pic: 'locked_with_key', en: 'Sign out', mr: 'साईन आउट करा', sub: 'Sign out from your account', color: C.redSoft, text: C.red, onTap: _signOut),
               const SizedBox(height: 8),
             ]),
