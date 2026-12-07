@@ -35,7 +35,12 @@
  * (3.193.0, his words after his own test: "ata otp nech user main login thew … email madhe login with otp and password … password forgot
  * reset pn otp ne … kharach otp pathwala asel trch otp sent asa dakhwaw … app madhe pn main login systeam mobile and otp hech asel") the SMS
  * code on: the sheet OPENS on the mobile number + OTP; "Use email and password" → the password card ("Mobile OTP" · "Email OTP"); "Forgot
- * password?" takes the mobile number too (the code by SMS); the e-mail code says "sent" only when the Portal says it went. */
+ * password?" takes the mobile number too (the code by SMS); the e-mail code says "sent" only when the Portal says it went.
+ * (3.202.0, his words of 07-12-2026: "otp auto fetch banwaych aahe user la otp takaychi garaj lagu naye otp ala ki lagech app auto fetch krel otp
+ * fill krel login krel") THE SMS CODE READ BY ITSELF (Android – core/sms_code.dart): after "Send OTP" the app waits for that SMS; when it comes
+ * Android asks "Allow LION to read this message?" – one tap, the six boxes fill and he is signed in (the sixth digit checks by itself, as
+ * typed); an SMS that carries the app's hash (the Portal's `auto: 'hash'`) needs no tap at all. "Forgot password?" by the mobile number: the
+ * code fills its box (the new password is still his to type). Nothing heard (an older phone, "Deny", 5 minutes): typed as before. */
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -46,6 +51,7 @@ import 'package:flutter/services.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/code_words.dart';
+import '../core/sms_code.dart';
 import '../core/update.dart';
 import '../ui/brand.dart';
 import '../ui/code_boxes.dart';
@@ -98,6 +104,10 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   CodeState _cs = CodeState.idle;
   String _waTo = '', _waSay = '', _pasted = '';
   Timer? _auto;
+  // (3.202.0) the SMS code read by itself: listening now ([_smsAuto]), with no tap ([_smsHash]), for the sign-in or "Forgot password?" ([_smsFor])
+  StreamSubscription<String>? _smsSub;
+  bool _smsAuto = false, _smsHash = false;
+  String _smsFor = '';
   late final AnimationController _open = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
   late final AnimationController _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
 
@@ -169,7 +179,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       _localErr = '';
     });
     try {
-      final w = _bySms ? await SessionScope.read(context).smsSend(mob) : await SessionScope.read(context).waSend(mob);
+      final s = SessionScope.read(context);
+      final w = _bySms ? await s.smsSend(mob, app: await SmsCode.i.hash()) : await s.waSend(mob);
       if (!mounted) return;
       _auto?.cancel();
       setState(() {
@@ -180,6 +191,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         _waCode.clear();
       });
       _count(w);
+      if (_bySms) unawaited(_smsListen('login', s.smsByHash)); // (3.202.0) the code that SMS brings fills the boxes by itself
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _waSent) _waFocus.requestFocus();
       });
@@ -252,6 +264,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     await hold(650);
     if (!mounted) return;
     _tick?.cancel();
+    _smsQuit();
     HapticFeedback.lightImpact();
     setState(() => _cs = CodeState.ok);
     await Future<void>.delayed(Duration(milliseconds: still ? 250 : 1050));
@@ -291,6 +304,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   void _waWay(bool on, {bool sms = false}) {
     _tick?.cancel();
     _auto?.cancel();
+    _smsQuit();
     SessionScope.read(context).error = '';
     setState(() {
       _wa = on;
@@ -310,6 +324,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   void _waBack() {
     _tick?.cancel();
     _auto?.cancel();
+    _smsQuit();
     SessionScope.read(context).error = '';
     setState(() {
       _waSent = false;
@@ -319,6 +334,44 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       _waSay = '';
       _waCode.clear();
     });
+  }
+
+  /// (3.202.0) After a code went by SMS: wait for that SMS (Android) – [byHash]: it carries the app's hash (no tap), else Android asks "Allow".
+  Future<void> _smsListen(String forWhat, bool byHash) async {
+    _smsSub ??= SmsCode.i.codes.listen(_smsGot);
+    final on = await SmsCode.i.listen(byHash: byHash);
+    if (!mounted) return;
+    setState(() {
+      _smsAuto = on;
+      _smsHash = on && byHash;
+      _smsFor = on ? forWhat : '';
+    });
+  }
+
+  /// (3.202.0) The six digits read from the SMS: into the boxes of the card it was asked for (the sixth checks by itself) – never into another.
+  void _smsGot(String code) {
+    if (!mounted || !_smsAuto) return;
+    final login = _smsFor == 'login' && _wa && _bySms && _waSent && !_busy && !_clearing && _cs != CodeState.checking && _cs != CodeState.ok;
+    final reset = _smsFor == 'reset' && _reset && _rSent && _resetMob != null && !_busy;
+    setState(() {
+      _smsAuto = false;
+      _smsHash = false;
+    });
+    if (login) {
+      _waCode.value = TextEditingValue(text: code, selection: const TextSelection.collapsed(offset: 6));
+    } else if (reset) {
+      _rCode.value = TextEditingValue(text: code, selection: const TextSelection.collapsed(offset: 6));
+      setState(() => _localErr = '');
+    }
+  }
+
+  /// (3.202.0) Not waiting for the SMS any more (another card, the code checked).
+  void _smsQuit() {
+    if (!_smsAuto && _smsFor.isEmpty) return;
+    _smsAuto = false;
+    _smsHash = false;
+    _smsFor = '';
+    unawaited(SmsCode.i.stop());
   }
 
   /// "Send code" / "Send again": (3.193.0) the card goes on to the code ONLY when the Portal says the code went – else its words, in red.
@@ -415,6 +468,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     _tick?.cancel();
     _auto?.cancel();
     _waCode.removeListener(_waTyped);
+    _smsQuit();
+    _smsSub?.cancel();
     _mob.dispose();
     _waCode.dispose();
     _waFocus.dispose();
@@ -474,6 +529,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   Future<void> _forgot() async {
     if (!_otpOn && !_smsOn) return _forgotHelp();
     _tick?.cancel();
+    _smsQuit();
     SessionScope.read(context).error = '';
     setState(() {
       _reset = true;
@@ -494,6 +550,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   /// Back from the forgot card to the password card (the e-mail typed stays).
   void _resetBack() {
     _tick?.cancel();
+    _smsQuit();
     SessionScope.read(context).error = '';
     setState(() {
       _reset = false;
@@ -524,13 +581,14 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     });
     final s = SessionScope.read(context);
     try {
-      final w = mob != null ? await s.smsResetSend(mob) : await s.resetSend(_mail.text);
+      final w = mob != null ? await s.smsResetSend(mob, app: await SmsCode.i.hash()) : await s.resetSend(_mail.text);
       if (!mounted) return;
       setState(() {
         _rSent = true;
         _rCode.clear();
       });
       _count(w);
+      if (mob != null) unawaited(_smsListen('reset', s.smsByHash)); // (3.202.0) the code that SMS brings fills its box by itself
     } on ApiError catch (e) {
       if (mounted) setState(() => _localErr = codeError(e));
     } finally {
@@ -571,6 +629,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       }
       if (!mounted) return;
       _tick?.cancel();
+      _smsQuit();
       setState(() {
         _reset = false;
         _rSent = false;
@@ -958,6 +1017,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                 _tick?.cancel();
                 setState(() {
                   _rSent = false; // another e-mail: from the first step again
+                  _smsQuit();
                   _wait = 0;
                   _localErr = '';
                 });
@@ -973,6 +1033,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             // (3.193.0) said only after the Portal answered that the code went
             Text(_resetMob != null ? bi('The code has been sent by SMS to your mobile.', 'SMS ने तुमच्या मोबाइलवर code पाठवला आहे.', '\n') : bi('The code has been sent to your e-mail.', 'तुमच्या email वर code पाठवला आहे.', '\n'),
                 key: const Key('login-reset-sent'), style: TextStyle(fontSize: 13, color: _l.muted, height: 1.35)),
+            if (_smsAuto && _smsFor == 'reset') _smsLine(reset: true),
             _left(),
             _lab('6-digit code'),
             TextField(
@@ -1116,6 +1177,30 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700))),
       );
 
+  /// (3.202.0) "The code goes in by itself": with Android's "Allow" (one tap), or with the app's hash in the SMS (no tap).
+  Widget _smsLine({bool reset = false}) {
+    final en = _smsHash
+        ? (reset ? 'The code goes in by itself when the SMS comes.' : 'The code goes in by itself when the SMS comes – nothing to type.')
+        : (reset ? 'When the SMS comes, tap "Allow" – the code goes in by itself.' : 'When the SMS comes, tap "Allow" – the code goes in and you are signed in.');
+    final mr = _smsHash
+        ? (reset ? 'SMS आला की code आपोआप भरेल.' : 'SMS आला की code आपोआप भरेल – काही टाइप करायची गरज नाही.')
+        : (reset ? 'SMS आला की "Allow" दाबा – code आपोआप भरेल.' : 'SMS आला की "Allow" दाबा – code आपोआप भरेल आणि login होईल.');
+    return Padding(
+      key: const Key('login-sms-auto'),
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(Icons.bolt_rounded, size: 17, color: _l.gold)),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(en, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: _l.ink, height: 1.35)),
+            MrLine(mr, style: TextStyle(fontFamily: 'NotoDeva', fontSize: 12.5, color: _l.muted)),
+          ]),
+        ),
+      ]),
+    );
+  }
+
   /// (3.166.0) The code by WhatsApp: the number and "Send code on WhatsApp"; then the six boxes – no button, the sixth digit checks.
   Widget _waCard(String err) => _shaken(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _waSent ? _waTwo(err) : _waOne(err)));
 
@@ -1184,6 +1269,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       const SizedBox(height: 10),
       Text(_bySms ? 'We sent the code by SMS to your mobile. It comes from SKTCHL.' : 'Open WhatsApp – the code comes from Sketchline Industries. Tap "Copy code" there and come back.', style: TextStyle(fontSize: 14, color: _l.muted, height: 1.35)),
       MrLine(_bySms ? 'SMS ने तुमच्या मोबाइलवर code पाठवला आहे – SKTCHL कडून येईल.' : 'WhatsApp उघडा – Sketchline Industries कडून code येईल. तिथे "Copy code" दाबा आणि इथे परत या.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
+      if (_bySms && _smsAuto && _smsFor == 'login') _smsLine(),
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),

@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(21, '07-12-2026', [
+    'Login with mobile number: when the SMS comes, tap "Allow" – the code goes in by itself and you are signed in. Nothing to type.',
+    '"Forgot password?" by mobile number: the code from the SMS goes into its box by itself too.',
+  ], [
+    'Mobile number ने login: SMS आला की "Allow" दाबा – code आपोआप भरेल आणि login होईल. काहीही टाइप करायची गरज नाही.',
+    'Mobile number ने "Forgot password?": SMS मधला code सुद्धा आपोआप भरेल.',
+  ]),
   News(20, '06-12-2026', [
     'Smart Onboarding, step by step: who verifies goes paper by paper, then the work, the salary and Send; who approves goes Papers, Work, Salary, Approve.',
     'Every step says where you are, what comes next and what is still left – "Next" opens only when nothing is left. "Save as draft" keeps it for later.',

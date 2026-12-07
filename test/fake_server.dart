@@ -36,6 +36,10 @@ class FakeServer {
   // (3.192.0) the Portal's "Login with mobile number" (a code by SMS): switched on or not, where codes went (the same one number)
   bool smsOn = false;
   final smsTo = <String>[];
+  // (3.202.0) the app's hash sent with "Send OTP" (as the Portal: only 11 letters of [A-Za-z0-9+/]); [smsHashVar] – the Portal's
+  // MSG91_HASH_VAR is set: the hash went in the SMS and the answer says auto: 'hash'
+  final smsApp = <String>[];
+  bool smsHashVar = false;
   // (06-12-2026, the Portal's step 25) the app's network settings in options / me (null = a Portal of before: nothing said)
   Map<String, dynamic>? net;
   bool netDiag = false;
@@ -1966,7 +1970,9 @@ class FakeServer {
         }
         smsTo.add(mob);
         if (b['reset'] == true) resetTo.add(mob); // (3.193.0) "Forgot password?" by the mobile number
-        return _j({'ok': true, 'sent': true, 'wait': 60, 'minutes': 10, 'left': left('m:$mob')});
+        final app = '${b['app'] ?? ''}', hash = RegExp(r'^[A-Za-z0-9+/]{11}$').hasMatch(app);
+        if (b.containsKey('app')) smsApp.add(app);
+        return _j({'ok': true, 'sent': true, 'wait': 60, 'minutes': 10, 'left': left('m:$mob'), if (hash && smsHashVar) 'auto': 'hash'});
       }
       // (3.193.0) "Forgot password?" by the mobile number: the password rules first, then the code
       if (b['action'] == 'smsReset') {
