@@ -942,7 +942,16 @@ class Session extends ChangeNotifier {
    * same code rules as the e-mail code; a number it does not know gets nothing and the answer says so (ApiError "sendfailed"). */
 
   /// "Send OTP" / "Send again" → the seconds until another may be asked.
-  Future<int> smsSend(String mobile) async => _sent(await api.auth({'action': 'smsSend', 'mobile': mobile.trim()}));
+  /// (3.202.0) [app] – this install's 11-letter hash (core/sms_code.dart): the Portal puts it in the SMS only with a template that has it,
+  /// and then says so ([smsByHash]) – the phone hands that SMS to the app with no tap.
+  Future<int> smsSend(String mobile, {String app = ''}) async => _sent(_smsAuto(await api.auth({'action': 'smsSend', 'mobile': mobile.trim(), if (app.isNotEmpty) 'app': app})));
+
+  /// (3.202.0) the last SMS code carries this app's hash (the Portal's `auto: 'hash'`).
+  bool smsByHash = false;
+  Map<String, dynamic> _smsAuto(Map<String, dynamic> r) {
+    smsByHash = r['auto'] == 'hash';
+    return r;
+  }
 
   /// The six digits typed (checked by themselves): right → true when he must set his own password first; wrong → [ApiError].
   Future<bool> smsCheck(String mobile, String code) async {
@@ -998,7 +1007,8 @@ class Session extends ChangeNotifier {
    * SMS (smsSend, reset: true – never for the Super Admin), then the code and the new password in one step (smsReset) – as by e-mail. */
 
   /// "Send code" of "Forgot password?" with a mobile number → the seconds until another may be asked.
-  Future<int> smsResetSend(String mobile) async => _sent(await api.auth({'action': 'smsSend', 'mobile': mobile.trim(), 'reset': true}));
+  Future<int> smsResetSend(String mobile, {String app = ''}) async =>
+      _sent(_smsAuto(await api.auth({'action': 'smsSend', 'mobile': mobile.trim(), 'reset': true, if (app.isNotEmpty) 'app': app})));
 
   /// The SMS code and the new password: right → the app opens as after a sign-in; wrong → [ApiError] for the card (codeError).
   Future<void> resetPasswordBySms(String mobile, String code, String now) async {

@@ -185,3 +185,16 @@ Store; the short version:
   onboarding is refused by the server with where to do it.
 * Tests: `test/smart_onboard_test.dart` – "(v2 steps) who verifies …", "(v2 steps) who approves …".
 
+## 3.202.0 – the SMS code read by itself (07-12-2026, his words: "user la otp thoda late yetoy check kr … otp auto fetch banwaych aahe user la otp takaychi garaj lagu naye otp ala ki lagech app auto fetch krel otp fill krel login krel")
+* **The late code was measured first:** the Portal hands it to MSG91 in under a second and MSG91 took all 40 SMS of 4 days at once (0.1 s);
+  the wait of a minute this morning was after MSG91 (its route / the operator) – nothing of the app or the Portal to fix.
+* **`android/…/SmsKit.kt` + `lib/core/sms_code.dart` (channel "sl/sms")** – Google Play services' `play-services-auth-api-phone`, NO SMS
+  permission, no other message ever read: after "Send OTP" (and "Forgot password?" by the mobile number) the app waits for ONE SMS for 5
+  minutes – **SMS User Consent**: Android asks "Allow LION to read this message?" (one tap; works with the DLT template of today); **SMS
+  Retriever** (no tap) only when the Portal says the SMS carries this install's 11-letter hash (`smsSend` `app` → the answer `auto: 'hash'`
+  – the Portal's `MSG91_HASH_VAR` with a DLT template that has it). Only Google Play services' own "Allow" screen is opened (no intent that
+  hands out a file). The six digits go into the boxes of the card they were asked for – the sixth checks by itself and he is in; "Forgot
+  password?": its code box (the new password is still his to type). Another card, "Change", signed in: not listening. A phone without it
+  (no Google Play services, "Deny", 5 minutes): typed as before. iPhone: the keyboard's own "From Messages" (`AutofillHints.oneTimeCode`).
+* Tests: `test/sms_autofill_test.dart` (the code filled and signed in, no tap with the hash, nothing after "Change", typed as before, Forgot
+  password).

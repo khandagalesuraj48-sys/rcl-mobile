@@ -14,6 +14,8 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.gms.auth.api.phone.SmsRetriever
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -28,8 +30,36 @@ import com.google.android.play.core.integrity.StandardIntegrityManager
  *   awake {on} – the screen stays on while a call is on (it may sleep again after it). */
 // (3.27.0) a FragmentActivity: the app lock (local_auth – the phone's fingerprint / face box) needs it
 class MainActivity : FlutterFragmentActivity() {
+    /* (3.202.0) Android's own "Allow LION to read this message?" (SMS User Consent – SmsKit.kt): its answer – the message's code only */
+    private val smsConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK) SmsKit.fromMessage(r.data?.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE))
+    }
+
+    override fun onDestroy() {
+        SmsKit.stop(this); SmsKit.onCode = null; SmsKit.askConsent = null
+        super.onDestroy()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        /* (3.202.0 – his words of 07-12-2026: "otp ala ki lagech app auto fetch krel otp fill krel login krel") the sign-in code read from its
+         * SMS (lib/core/sms_code.dart, channel "sl/sms"): hash – this install's 11-letter hash; listen {hash} – wait for the next SMS (5
+         * minutes): hash true = the SMS carries it (no tap), else Android asks "Allow"; stop. The code comes back as "code" {code}. */
+        val sms = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/sms")
+        SmsKit.onCode = { code -> sms.invokeMethod("code", mapOf("code" to code)) }
+        SmsKit.askConsent = { i -> try { smsConsent.launch(i) } catch (e: Exception) { /* the code is typed as before */ } }
+        sms.setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "hash" -> result.success(SmsKit.hash(this))
+                    "listen" -> result.success(SmsKit.listen(this, call.argument<Boolean>("hash") == true))
+                    "stop" -> { SmsKit.stop(this); result.success(true) }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.success(false)
+            }
+        }
         MlReady.ask(applicationContext)      // (3.146.0) the camera's readers from Google Play services – fetched once if missing
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rcl/call").setMethodCallHandler { call, result ->
             when (call.method) {

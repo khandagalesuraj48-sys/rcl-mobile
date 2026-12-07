@@ -106,4 +106,6 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     implementation("com.google.android.gms:play-services-mlkit-face-detection:17.1.0")
     implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
+    // (3.202.0) the sign-in code read from its SMS – SMS User Consent ("Allow", one tap) and SMS Retriever (no tap) – no SMS permission (SmsKit.kt)
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.1.0")
 }
