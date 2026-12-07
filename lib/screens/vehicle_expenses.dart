@@ -79,7 +79,7 @@ class _VexpScreenState extends State<VexpScreen> {
   Future<void> _row(Map<String, dynamic> r) async {
     final s = SessionScope.read(context);
     if (!s.canEdit('Vehicle Expenses')) return;
-    final a = await showModalBottomSheet<String>(
+    final a = await showSheet<String>(
       context: context,
       useSafeArea: true,
       builder: (c) => SafeArea(

@@ -89,7 +89,7 @@ Future<String?> pickHm(BuildContext context, {required String title, required St
   final ch = FixedExtentScrollController(initialItem: hour), cm = FixedExtentScrollController(initialItem: minute), ca = FixedExtentScrollController(initialItem: pm);
   String two(int n) => n.toString().padLeft(2, '0');
   String value() => '${two(pm == 1 ? (hour + 1) % 12 + 12 : (hour + 1) % 12)}:${two(minute)}';
-  return showModalBottomSheet<String>(
+  return showSheet<String>(
     context: context,
     backgroundColor: sk.card,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),

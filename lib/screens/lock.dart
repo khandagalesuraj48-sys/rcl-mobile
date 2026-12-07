@@ -16,6 +16,7 @@ import '../ui/brand.dart' show Product, ProductMark;
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
+import '../ui/sys_bars.dart';
 
 /// (3.127.0) the lock, for My settings (the screens under the lock layer)
 class LockScope extends InheritedWidget {
@@ -149,7 +150,7 @@ class _LockScreenState extends State<_LockScreen> {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+        value: SysBars.on(darkTop: false, darkBottom: false), // (3.203.0) the lock's cream page – both bars
         child: Material(key: const Key('lock-screen'), color: _L.mid, child: Overlay(initialEntries: [_entry])),
       );
 }

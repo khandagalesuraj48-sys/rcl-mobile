@@ -220,7 +220,7 @@ class _VendorMasterScreenState extends State<VendorMasterScreen> {
     if (mounted) _load(quiet: true);
   }
 
-  Future<void> _view(Map<String, dynamic> v) => showModalBottomSheet<void>(
+  Future<void> _view(Map<String, dynamic> v) => showSheet<void>(
         context: context,
         isScrollControlled: true,
         builder: (c) => SizedBox(

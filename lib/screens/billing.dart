@@ -200,7 +200,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
   }
 
   Future<void> _pickVendors() async {
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => _VendorSheet(vendors: _vendors, picked: picked));
+    await showSheet<void>(context: context, isScrollControlled: true, builder: (_) => _VendorSheet(vendors: _vendors, picked: picked));
     if (mounted) setState(() {});
   }
 

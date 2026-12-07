@@ -129,7 +129,7 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
   }
 
   Future<void> _pick() async {
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
     if (m == null || !mounted) return;
     setState(() => no = m.id);
     _system();
@@ -286,7 +286,7 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
             shadow: false,
             padding: const EdgeInsets.all(12),
             onTap: () async {
-              final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
+              final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
               if (m != null && mounted) {
                 setState(() => fNo = m.id);
                 _list();

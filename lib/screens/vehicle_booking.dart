@@ -91,7 +91,7 @@ class _BookingScreenState extends State<BookingScreen> {
   Future<void> _decide(Map<String, dynamic> b) async {
     final s = SessionScope.read(context);
     final no = TextEditingController(text: '${b['no'] ?? ''}'), drv = TextEditingController(text: '${b['driver'] ?? ''}'), reply = TextEditingController();
-    final r = await showModalBottomSheet<bool>(
+    final r = await showSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

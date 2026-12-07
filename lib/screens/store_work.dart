@@ -1046,7 +1046,7 @@ class _ReqListScreenState extends State<ReqListScreen> with StoreLive<ReqListScr
             (logo) => reqPaperHtml(x, heading, logo: logo, photos: [for (final f in ph) {'url': f.url, 'by': f.by, 'at': f.at}], logbook: lb));
       });
 
-  void _details(Map x) => showModalBottomSheet<void>(
+  void _details(Map x) => showSheet<void>(
         context: context,
         isScrollControlled: true,
         builder: (c) => SizedBox(

@@ -61,6 +61,7 @@ import '../ui/theme.dart';
 import '../ui/t.dart';
 import '../ui/mobile_ten.dart';
 import '../ui/motion.dart';
+import '../ui/sys_bars.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.setPassword = false, this.askCompany = false});
@@ -801,7 +802,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
      * the page fits and no keyboard is open it cannot be moved at all. */
     final fits = _sheetH > 0 && mq.viewInsets.bottom == 0 && headH + _sheetH <= mq.size.height + 1;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent), // (the navy is at the top in both)
+      value: SysBars.on(darkTop: true, darkBottom: l.dark), // (the navy is at the top in both; (3.203.0) the sheet at the bottom – light or dark)
       child: Theme(
         // (the boxes, the cursor and what is typed follow the page – dark on a dark phone)
         data: Theme.of(context).copyWith(

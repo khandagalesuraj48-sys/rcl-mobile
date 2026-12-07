@@ -52,6 +52,7 @@ import 'ui/live.dart' show appRoutes;
 import 'ui/voice_box.dart' show VoiceLayer;
 import 'ui/motion.dart';
 import 'ui/net_chip.dart';
+import 'ui/sys_bars.dart';
 
 /// The sign-in kept in the phone's own safe (Android Keystore / iOS Keychain) – never in plain files.
 class SecureKeep implements Keep {
@@ -137,7 +138,7 @@ void main() {
     }
     await Alerts.init(ask: true);
   }();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light));
+  SysBars.edgeToEdge().ignore(); // (3.203.0) edge-to-edge on every Android version, both bars transparent (ui/sys_bars.dart)
   if (Platform.isAndroid) Session.callKit = () => WebrtcKit(); // (3.26.0) calls with the web – the Android phone first
   Session.moduleCounts = true; // (3.97.0) Home: what waits in his other modules
   final keep = SecureKeep();
@@ -398,7 +399,7 @@ class Waiting extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SysBars.on(darkTop: true, darkBottom: true), // (3.203.0) the navy page – both bars
       child: Scaffold(
         backgroundColor: SplashC.navy,
         body: SplashScene(

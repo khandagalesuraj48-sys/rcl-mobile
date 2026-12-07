@@ -1091,7 +1091,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
 }
 
 /// A small search of people (rcl-hr apprPick): [here] – only of this site. Returns the person chosen, or null.
-Future<Map?> _pickPerson(BuildContext context, HrAsk ask, {bool here = false}) => showModalBottomSheet<Map>(
+Future<Map?> _pickPerson(BuildContext context, HrAsk ask, {bool here = false}) => showSheet<Map>(
       context: context,
       isScrollControlled: true,
       builder: (c) {

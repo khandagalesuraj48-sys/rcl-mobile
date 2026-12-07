@@ -4,6 +4,7 @@ analyzer:
     - android/**
     - ios/**
     - windows/**
+    - third_party/** # (3.203.0) a published package kept as it is (its own lints)
 include: package:flutter_lints/flutter.yaml
 linter:
   rules:

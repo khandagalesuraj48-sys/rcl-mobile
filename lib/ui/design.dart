@@ -11,11 +11,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart';
 
 import 't.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'sys_bars.dart';
 
 /// The look of a band in a module's colour: white title, white icons and buttons, white tabs.
 ThemeData bandTheme(ThemeData t) => t.copyWith(
@@ -28,7 +28,7 @@ ThemeData bandTheme(ThemeData t) => t.copyWith(
         titleTextStyle: t.appBarTheme.titleTextStyle?.copyWith(color: Colors.white),
         iconTheme: const IconThemeData(color: Colors.white),
         actionsIconTheme: const IconThemeData(color: Colors.white),
-        systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        systemOverlayStyle: SysBars.on(darkTop: true, darkBottom: t.brightness == Brightness.dark), // (3.203.0) ui/sys_bars.dart
       ),
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: Colors.white)),
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: Colors.white)),

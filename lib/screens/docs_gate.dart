@@ -151,7 +151,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
   Future<void> _add(Map doc) async {
     if (busy.isNotEmpty) return;
     final key = '${doc['key']}';
-    final how = await showModalBottomSheet<String>(
+    final how = await showSheet<String>(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

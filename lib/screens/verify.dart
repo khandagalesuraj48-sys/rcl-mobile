@@ -126,7 +126,7 @@ class VerifyStrip extends StatelessWidget {
 }
 
 Future<void> showVerifySheet(BuildContext context, {String module = '', int days = 7}) =>
-    showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => VerifySheet(module: module, days: days));
+    showSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => VerifySheet(module: module, days: days));
 
 class VerifySheet extends StatefulWidget {
   const VerifySheet({super.key, this.module = '', this.days = 7});

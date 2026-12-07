@@ -213,7 +213,7 @@ Future<bool> setCarPhoto(BuildContext context, String no) async {
   final s = SessionScope.read(context);
   final bool? camera = onComputer
       ? false
-      : await showModalBottomSheet<bool>(
+      : await showSheet<bool>(
           context: context,
           showDragHandle: true,
           builder: (c) => SafeArea(

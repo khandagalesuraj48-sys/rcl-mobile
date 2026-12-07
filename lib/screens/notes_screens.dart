@@ -556,7 +556,7 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
 /// "Troubleshoot": what the person can do on his own phone – the maker's own words (never checked by the app).
 Future<void> noteTroubleshoot(BuildContext context, String maker) async {
   final (en, mr) = makerHelp(maker);
-  await showModalBottomSheet<void>(
+  await showSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (c) => SafeArea(

@@ -63,6 +63,12 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   flutter_launcher_icons: ^0.14.0
 
+# (3.203.0) the web view's Android part: the SAME published version (1.2.0-beta.3) with one line changed – its in-app browser calls the
+# status bar API deprecated in Android 15 only below Android 15 (Google Play's warning). What and why: third_party/…/SKETCHLINE_CHANGES.md
+dependency_overrides:
+  flutter_inappwebview_android:
+    path: third_party/flutter_inappwebview_android
+
 flutter_launcher_icons:
   android: true
   ios: true

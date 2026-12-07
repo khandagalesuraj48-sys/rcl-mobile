@@ -41,6 +41,7 @@ import 'attendance.dart' show hrSite, hrModule, openAttendance;
 import 'engineering.dart' show openEngineering;
 import 'purchase.dart' show openPurchase;
 import 'store.dart' show openStore;
+import '../ui/sys_bars.dart';
 
 /// The design's colours (boards 4 – 5b).
 class ModC {
@@ -284,7 +285,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
         toast(context, 'Press Back again to leave the app.');
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        value: SysBars.darkTop(context), // (3.203.0) ui/sys_bars.dart
         child: Scaffold(
           backgroundColor: ModC.page,
           body: ListView(padding: EdgeInsets.zero, children: [
@@ -755,7 +756,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     final per = '${a['per'] ?? ''}'.isEmpty ? '1 month' : '${a['per']}';
     final span = spanOf(a['from'], a['to']);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: SysBars.lightTop(context), // (3.203.0) ui/sys_bars.dart
       child: Scaffold(
         backgroundColor: ModC.page,
         appBar: AppBar(

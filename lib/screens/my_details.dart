@@ -69,7 +69,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
   }
 
   Future<void> _row(Map def, [Map? row]) async {
-    final r = await showModalBottomSheet<Map<String, dynamic>>(
+    final r = await showSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: sk.card,
@@ -323,7 +323,7 @@ class _MyProfileFormState extends State<MyProfileForm> {
 
   Future<void> _choose(Map f) async {
     final k = '${f['key']}', items = [for (final i in (widget.lists['${f['list']}'] as List? ?? const []).whereType<Map>()) i];
-    final r = await showModalBottomSheet<String>(
+    final r = await showSheet<String>(
       context: context,
       backgroundColor: sk.card,
       isScrollControlled: true,

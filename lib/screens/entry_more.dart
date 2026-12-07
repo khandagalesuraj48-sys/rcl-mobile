@@ -862,7 +862,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
 
   // ---------------- one date – many machinery ----------------
   Future<void> _pickMachine(_DRow r) async {
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => MachinePicker(date: date));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => MachinePicker(date: date));
     if (m == null) return;
     setState(() {
       r.m = m;
@@ -1292,7 +1292,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
       Press(
         key: const Key('im-mach'),
         onTap: () async {
-          final x = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => const MachinePicker());
+          final x = await showSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => const MachinePicker());
           if (x == null) return;
           setState(() {
             bm = x;

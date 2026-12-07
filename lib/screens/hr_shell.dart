@@ -68,7 +68,7 @@ Future<bool> askPunchOut(BuildContext context, {required List<Map> punches, Map 
   }
   final worked = sinceText(lastIn, DateTime.fromMillisecondsSinceEpoch(nowMs)), end = '${shift['end'] ?? ''}';
   final (Color red, Color redSoft) = sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE9E5));
-  final yes = await showModalBottomSheet<bool>(
+  final yes = await showSheet<bool>(
     context: context,
     backgroundColor: sk.card,
     showDragHandle: true,

@@ -674,7 +674,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
   Future<void> _addRep() async {
     final found = <Map>[];
     Timer? wait;
-    final p = await showModalBottomSheet<Map>(
+    final p = await showSheet<Map>(
       context: context,
       isScrollControlled: true,
       builder: (b) => StatefulBuilder(

@@ -17,6 +17,7 @@ import '../core/update.dart' show appVersion;
 import '../ui/brand.dart' show Product;
 import '../ui/crest.dart';
 import '../ui/t.dart';
+import '../ui/sys_bars.dart';
 
 /// The colours of the design.
 class SplashC {
@@ -58,7 +59,7 @@ class SplashScreen extends StatelessWidget {
     // (3.154.0) light when the phone is light, dark when it is dark
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
+      value: SysBars.on(darkTop: dark, darkBottom: dark), // (3.203.0) ui/sys_bars.dart
       child: Scaffold(
         backgroundColor: dark ? SplashC.navy : SplashC.cream,
         body: SplashScene(

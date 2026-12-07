@@ -283,7 +283,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   /// (3.97.0) the 📅 of the date row: Last month, All dates, or From – To (each read at once, as before)
-  Future<void> _pickDates({bool clear = true}) => showModalBottomSheet<void>(
+  Future<void> _pickDates({bool clear = true}) => showSheet<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -782,7 +782,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _numSheet(String kind, Map<String, dynamic> dd, Color tone) {
     final s = SessionScope.read(context);
     final fut = numDetail(kind, dd, from, to, s.today, (fn, args) => s.api.call(fn, args), fuel: fuel), fu = fuel;
-    return showModalBottomSheet<void>(
+    return showSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -885,7 +885,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final r = (await s.api.call('getOwnershipDetail', [own, _fv({'from': from, 'to': to})]) as Map).cast<String, dynamic>();
       if (!mounted) return;
       final rows = mapsOf(r['rows']), tot = (r['total'] as Map?) ?? const {}, fu = fuel;
-      await showModalBottomSheet<void>(
+      await showSheet<void>(
         context: context,
         isScrollControlled: true,
         builder: (c) => FuelScope(fuel: fu, child: SizedBox(

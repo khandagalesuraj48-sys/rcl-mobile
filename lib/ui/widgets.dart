@@ -239,6 +239,34 @@ void toast(BuildContext context, String msg, {bool bad = false}) {
             });
 }
 
+/// (3.203.0 – his brief "Android Compatibility": nothing under the navigation bar) EVERY BOTTOM SHEET OF THE APP. Its content keeps
+/// clear of the gesture line / the three buttons on every Android version (the app is edge-to-edge – ui/sys_bars.dart); its own
+/// background still reaches the bottom edge. Flutter's own `useSafeArea` keeps a sheet clear of the top and the sides only – never
+/// of the bottom. With the keyboard open the bar's room is 0 (the keyboard covers it); a sheet that pads itself by the insets is not
+/// padded twice (SafeArea takes them away for what is inside it).
+Future<T?> showSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = false,
+  bool useSafeArea = false,
+  Color? backgroundColor,
+  bool? showDragHandle,
+  ShapeBorder? shape,
+  bool isDismissible = true,
+  bool enableDrag = true,
+}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: isScrollControlled,
+      useSafeArea: useSafeArea,
+      backgroundColor: backgroundColor,
+      showDragHandle: showDragHandle,
+      shape: shape,
+      isDismissible: isDismissible,
+      enableDrag: enableDrag,
+      builder: (c) => SafeArea(top: false, left: false, right: false, child: builder(c)),
+    );
+
 String errText(Object e) => e is ApiError ? e.toString() : 'Something went wrong – please try again.';
 
 /// "Are you sure?" – Yes returns true.

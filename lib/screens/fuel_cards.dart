@@ -143,7 +143,7 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
   }
 
   Future<void> _cardSheet(FuelCard c, bool can) async {
-    final v = await showModalBottomSheet<String>(
+    final v = await showSheet<String>(
       context: context,
       isScrollControlled: true,      // (3.47.0) its details too: it scrolls on a short screen
       builder: (bc) => SafeArea(
@@ -182,7 +182,7 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
   }
 
   Future<void> _paySheet(Map<String, dynamic> p, bool can) async {
-    final v = await showModalBottomSheet<String>(
+    final v = await showSheet<String>(
       context: context,
       builder: (bc) => SafeArea(
         child: Padding(

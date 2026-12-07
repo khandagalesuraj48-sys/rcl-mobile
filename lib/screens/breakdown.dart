@@ -363,7 +363,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
             shadow: false,
             padding: const EdgeInsets.all(12),
             onTap: () async {
-              final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
+              final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
               if (m != null) setState(() => pNo = m.id);
             },
             child: Row(children: [

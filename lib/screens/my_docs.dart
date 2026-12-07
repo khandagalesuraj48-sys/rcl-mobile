@@ -173,7 +173,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
         await LostPhoto.done();
       }
       if (got == null || !mounted) return;
-      final next = await showModalBottomSheet<String>(
+      final next = await showSheet<String>(
         context: context,
         isScrollControlled: true,
         isDismissible: false,
@@ -450,7 +450,7 @@ Widget quietButton(String key, IconData icon, String text, VoidCallback? onTap) 
     );
 
 /// Where the file comes from: 'camera', 'gallery' or 'pdf' (null = closed).
-Future<String?> askFileSource(BuildContext context, String title) => showModalBottomSheet<String>(
+Future<String?> askFileSource(BuildContext context, String title) => showSheet<String>(
       context: context,
       backgroundColor: sk.card,
       builder: (c) => SafeArea(
@@ -715,7 +715,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
       }
       await LostPhoto.done();
       if (got.isEmpty || !mounted) return;
-      final next = await showModalBottomSheet<String>(context: context, isScrollControlled: true, isDismissible: false, enableDrag: false, backgroundColor: sk.card, builder: (_) => LionVerifySheet(ask: widget.ask, kind: k, name: got.first.name, raw: got.first.bytes, replaces: replaces));
+      final next = await showSheet<String>(context: context, isScrollControlled: true, isDismissible: false, enableDrag: false, backgroundColor: sk.card, builder: (_) => LionVerifySheet(ask: widget.ask, kind: k, name: got.first.name, raw: got.first.bytes, replaces: replaces));
       await _load();
       if (!mounted || next == null || next == 'done' || next == 'next') return;
       how = next;
@@ -723,7 +723,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
   }
 
   Future<void> _more(Map f) async {
-    final what = await showModalBottomSheet<String>(
+    final what = await showSheet<String>(
       context: context,
       backgroundColor: sk.card,
       builder: (c) => SafeArea(
@@ -768,7 +768,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
     final number = TextEditingController();
     var iss = '${f['issued_on'] ?? ''}', exp = '${f['expires_on'] ?? ''}';
     final expires = k['expires'] == true;
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: sk.card,

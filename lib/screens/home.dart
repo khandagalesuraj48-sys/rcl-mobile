@@ -66,6 +66,7 @@ import '../core/notes.dart' show Notes;
 import 'notes_screens.dart' show NotesScreen, NoteWaitCard;
 import '../ui/t.dart';
 import '../ui/live.dart';
+import '../ui/sys_bars.dart';
 
 /// (3.175.0, his pictures of 29-11-2026 – "here it should give 3 options 1. Fuel 2. Logbook 3. Maintenance … fuel madhe gelo aat fuel
 /// disel logbook madhe fkt log book maintenance madhe maintenance"; "pratekach swatacha ek dashboard asel nantr je kam aahet te sagle")
@@ -552,14 +553,14 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         s.loadApprovals();
       }),
       if (miss > 0) ('Missed calls', bi('$miss missed – call back', '$miss चुकलेले कॉल – परत कॉल करा'), 'mobile_phone', C.greenSoft, () => openCallPick(context)),
-      if (s.kept.isNotEmpty) ('Waiting on this phone', s.keptBad > 0 ? bi('${s.keptBad} not saved – open to see why', '${s.keptBad} सेव्ह झाल्या नाहीत – कारण पहा') : bi('${s.kept.length} to send when the network is back', 'नेटवर्क आल्यावर ${s.kept.length} पाठवायच्या'), 'calendar', s.keptBad > 0 ? C.redSoft : C.amberSoft, () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
+      if (s.kept.isNotEmpty) ('Waiting on this phone', s.keptBad > 0 ? bi('${s.keptBad} not saved – open to see why', '${s.keptBad} सेव्ह झाल्या नाहीत – कारण पहा') : bi('${s.kept.length} to send when the network is back', 'नेटवर्क आल्यावर ${s.kept.length} पाठवायच्या'), 'calendar', s.keptBad > 0 ? C.redSoft : C.amberSoft, () => showSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
       if (update != null) ('New version ${update!.version}', bi('Update the app', 'ॲप update करा'), 'mobile_phone', C.blueSoft, () => runUpdate(context, update!)),
       // (3.88.0, Mechanical update-213) papers, service, more diesel, a fuel card low
       if (VehAlerts.i.n > 0) ('Vehicle alerts', bi('${VehAlerts.i.n} to look at – papers, service, diesel', '${VehAlerts.i.n} पाहायचे – कागदपत्रे, service, डिझेल'), 'shield', C.redSoft, () => openVehAlerts(context)),
       // (3.196.0) the one notification engine: every module's notifications
       if (Notes.i.unread > 0) ('Notifications', bi('${Notes.i.unread} unread', '${Notes.i.unread} न वाचलेल्या'), 'inbox_tray', C.blueSoft, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen()))),
     ];
-    final pick = await showModalBottomSheet<int>(
+    final pick = await showSheet<int>(
       context: context,
       useSafeArea: true,
       builder: (c) => SafeArea(
@@ -748,7 +749,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         menu: menu,
         child: Builder(
         builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+          value: SysBars.lightTop(context), // (3.203.0) ui/sys_bars.dart
           child: Stack(children: [
           RefreshIndicator(
             color: C.green,
@@ -1223,7 +1224,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       if ((stBelow ?? 0) > 0) ('below', 'Store – below minimum', 'किमान साठ्याखालील item', 'bell', stBelow!, Tone.store.b, Tone.store.soft, () => openStore(context)),
       if ((purFree ?? 0) > 0) ('pur', 'Purchase – lines to order', 'खरेदी – मागवायचे', 'inbox_tray', purFree!, Tone.purchase.b, Tone.purchase.soft, () => openPurchase(context)),
       if ((rfiWait ?? 0) > 0) ('rfi', 'RFI waiting for the IE', 'RFI मंजुरी बाकी', 'building_construction', rfiWait!, Tone.engineering.b, Tone.engineering.soft, () => openEngineering(context)),
-      if (s.kept.isNotEmpty) ('kept', 'Entries waiting on this phone', 'या फोनवर थांबलेल्या नोंदी', 'mobile_phone', s.kept.length, C.amber, C.amberSoft, () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
+      if (s.kept.isNotEmpty) ('kept', 'Entries waiting on this phone', 'या फोनवर थांबलेल्या नोंदी', 'mobile_phone', s.kept.length, C.amber, C.amberSoft, () => showSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
       if (VehAlerts.i.n > 0) ('veh', 'Vehicle alerts to look at', 'पाहायच्या वाहन सूचना', 'shield', VehAlerts.i.n, C.red, C.redSoft, () => openVehAlerts(context)),
     ];
     if (rows.isEmpty && loading) return const SizedBox.shrink();
@@ -1337,7 +1338,7 @@ class _MiniBarState extends State<_MiniBar> {
                   ? const SizedBox.shrink()
                   : AnnotatedRegion<SystemUiOverlayStyle>(
                       key: const Key('home-mini'),
-                      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+                      value: SysBars.darkTop(context), // (3.203.0) ui/sys_bars.dart
                       child: Container(
                         padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 6, 8, 10),
                         decoration: BoxDecoration(
@@ -1493,7 +1494,7 @@ Future<void> openHelp(BuildContext context) async {
     if (s.canSee('Maintenance')) ('mnt', 'Maintenance', 'wrench'),      // (3.46.0; 3.50.0: at every site)
     ('log', 'Log Book', 'notebook'), ('brk', 'Breakdown', 'wrench'), ('approvals', 'Approvals', 'clipboard'), ('settings', 'My settings', 'gear'),
   ];
-  final pick = await showModalBottomSheet<String>(
+  final pick = await showSheet<String>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -1571,8 +1572,8 @@ class _PhoneLine extends StatelessWidget {
     }
     final lines = <(String, Color, VoidCallback?)>[
       if (s.offline) (bi('No network – working from this phone. Diesel Issue, Inward and Transfer are kept here and sent by themselves when the network is back.', 'नेटवर्क नाही – ॲप फोनवरून चालू आहे. Diesel Issue, Inward आणि Transfer इथे ठेवले जातात आणि नेटवर्क आल्यावर आपोआप पाठवले जातात.'), C.amberSoft, null),
-      if (wait > 0) (bi('$wait ${wait == 1 ? 'entry' : 'entries'} on this phone – sent by themselves when the network is back', '$wait entry फोनवर – नेटवर्क आल्यावर आपोआप जातील'), C.amberSoft, () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
-      if (bad > 0) (bi('$bad kept on this phone not saved – open to see why', '$bad फोनवरच्या entry सेव्ह झाल्या नाहीत – कारण पहा'), C.redSoft, () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
+      if (wait > 0) (bi('$wait ${wait == 1 ? 'entry' : 'entries'} on this phone – sent by themselves when the network is back', '$wait entry फोनवर – नेटवर्क आल्यावर आपोआप जातील'), C.amberSoft, () => showSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
+      if (bad > 0) (bi('$bad kept on this phone not saved – open to see why', '$bad फोनवरच्या entry सेव्ह झाल्या नाहीत – कारण पहा'), C.redSoft, () => showSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet())),
       if (s.crShort > 0) (bi('${s.crShort} stock short – saved by themselves when the stock comes (Approvals)', '${s.crShort} stock कमी – stock आल्यावर आपोआप save होतील (Approvals)'), C.amberSoft, onApprovals),
       if (held > 0 && !s.cardSite) (bi('Stock shown is less ${fmtNum(held)} L that waits (verification / stock short) – already given', 'दाखवलेला stock: थांबलेले ${fmtNum(held)} L (verification / stock कमी) आधीच वजा'), C.blueSoft, onApprovals),
     ];
