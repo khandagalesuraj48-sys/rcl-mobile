@@ -468,7 +468,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             _tabs(const [('waiting', 'Waiting', 'थांबलेले'), ('approved', 'Approved', 'Approved'), ('rejected', 'Rejected', 'Rejected')], tab, _pick),
             const SizedBox(height: 12),
             if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('appr-err')),
-            if (loading) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+            if (loading) const SkeletonList(tiles: 0, rows: 3),      // (3.203.0) a tab's first look – a pull to refresh keeps what is shown
             if (!loading && tab == 'waiting')
               for (final q in steps) _stepCard(q),
             if (!loading && tab == 'waiting') ...[for (final q in teamLeave) _teamCard(q, leave: true), for (final q in teamReg) _teamCard(q, leave: false)],
@@ -1052,7 +1052,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                 ),
               ),
             if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('tr-err')),
-            if (loading) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+            if (loading) const SkeletonList(tiles: 0, rows: 3),      // (3.203.0) a tab's first look
             if (!loading && rows.isEmpty && err.isEmpty) InfoLine(tab == 'in' ? _t('Nobody is coming to this site.', 'या site ला कोणी येत नाही.') : _t('Nothing here yet.', 'इथे अजून काही नाही.'), help: false, key: const Key('tr-none')),
             if (!loading)
               for (final t in rows)

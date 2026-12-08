@@ -107,7 +107,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
         line: me == null ? '' : '${me?['siteName'] ?? s.siteName} · $role',
         actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _start, icon: const Icon(Icons.refresh_rounded))]),
       ),
-      body: loading
+      body: loading && me == null      // (3.203.0) a refresh keeps what is shown – the bones only while there is nothing yet
           ? const SkeletonList(tiles: 2, rows: 4)
           : RefreshIndicator(
               onRefresh: _start,

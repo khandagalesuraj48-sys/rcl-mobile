@@ -17,6 +17,7 @@ import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openEngineering(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EngineeringScreen()));
 
@@ -163,7 +164,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       backgroundColor: C.bg,
       // (3.97.0, his designs 1 and 2) the Engineering band (teal) with its picture and the site
       appBar: moduleBar(context, Tone.engineering, en: 'Engineering', mr: 'अभियांत्रिकी', pic: 'building_construction', line: SessionScope.of(context).siteName, actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
-      body: loading
+      body: loading && setup == null      // (3.203.0) a refresh keeps what is shown – the bones only while there is nothing yet
           ? const SkeletonList(rows: 4)
           : RefreshIndicator(
               onRefresh: _load,
@@ -322,9 +323,9 @@ class _EngRfiScreenState extends State<EngRfiScreen> {
           if (missing.isNotEmpty) InfoLine(missing, bad: true),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 10),
-          if (loading) const SkeletonList(rows: 3),      // (3.97.0, design 10)
+          if (loading && rows.isEmpty) const SkeletonList(rows: 3),      // (3.97.0, design 10; 3.203.0 – only while there is nothing yet)
           if (!loading && rows.isEmpty && missing.isEmpty) const EmptyState('No RFI here', 'Ask the IE to inspect a layer with "Ask RFI".', pic: 'clipboard'),
-          if (!loading) for (final x in rows) _row(x),
+          for (final x in rows) _row(x),
         ]),
       ),
     );
@@ -575,8 +576,8 @@ class _EngHindScreenState extends State<EngHindScreen> {
           const Text('What stopped the work, where and for how many days – the evidence for an extension of time (EOT). The last 90 days.', style: TextStyle(fontSize: 13, color: C.muted)),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (missing.isNotEmpty) InfoLine(missing, bad: true),
-          if (loading) const SkeletonList(rows: 3),      // (3.97.0, design 10)
-          if (!loading && r != null) ...[
+          if (loading && r == null) const SkeletonList(rows: 3),      // (3.97.0, design 10; 3.203.0 – only while there is nothing yet)
+          if (r != null) ...[
             const SizedBox(height: 10),
             Row(children: [_tile(tr('Hindrances'), '${rows.length}'), const SizedBox(width: 8), _tile(tr('Still on'), '${r['open'] ?? 0}'), const SizedBox(width: 8), _tile(tr('Days'), '${rows.fold<num>(0, (a, h) => a + _n(h['days']))}')]),
             const SizedBox(height: 12),
@@ -797,8 +798,8 @@ class _EngPpcScreenState extends State<EngPpcScreen> {
             }),
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) const SkeletonList(rows: 3),      // (3.97.0, design 10)
-          if (!loading && r != null) ...[
+          if (loading && r == null) const SkeletonList(rows: 3),      // (3.97.0, design 10; 3.203.0 – only while there is nothing yet)
+          if (r != null) ...[
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(16),
@@ -991,12 +992,12 @@ class _EngMbScreenState extends State<EngMbScreen> {
           const SizedBox(height: 10),
           if (missing.isNotEmpty) InfoLine(missing, bad: true),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) const SkeletonList(rows: 3),      // (3.97.0, design 10)
-          if (!loading && tab == 'list') ...[
-            if (list != null && rows.isEmpty && missing.isEmpty) const EmptyState('No MB page here', 'Make one with "New MB page".', pic: 'clipboard'),
+          if (loading && (tab == 'abs' ? abs == null : list == null)) const SkeletonList(rows: 3),      // (3.97.0, design 10; 3.203.0 – only while there is nothing yet)
+          if (tab == 'list') ...[
+            if (!loading && list != null && rows.isEmpty && missing.isEmpty) const EmptyState('No MB page here', 'Make one with "New MB page".', pic: 'clipboard'),
             for (final x in rows) _row(x),
           ],
-          if (!loading && tab == 'abs' && abs != null) ...[
+          if (tab == 'abs' && abs != null) ...[
             Text(tr('Check-measured quantities – by the date of the MB page; only check-measured pages count.'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
             const SizedBox(height: 8),
             if (ab.isEmpty && missing.isEmpty) const EmptyState('Nothing check-measured', 'A check-measured MB page shows here.', pic: 'clipboard'),
@@ -1141,8 +1142,8 @@ class _EngMbViewState extends State<EngMbView> {
         onRefresh: _load,
         child: ListView(key: const Key('emb-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) const SkeletonList(rows: 3),      // (3.97.0, design 10)
-          if (!loading && r != null) ...[
+          if (loading && r == null) const SkeletonList(rows: 3),      // (3.97.0, design 10; 3.203.0 – only while there is nothing yet)
+          if (r != null) ...[
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow()),
@@ -1383,7 +1384,7 @@ class _EngMbFormState extends State<EngMbForm> {
           FilledButton.tonal(key: const Key('emb-find'), onPressed: finding ? null : _find, child: Text(finding ? 'Finding…' : 'Find the work not measured')),
         ],
         if (err.isNotEmpty) InfoLine(err, bad: true),
-        if (finding && widget.no != null) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+        if (finding && widget.no != null) Skeleton.table(rows: 4, cols: 3),      // (3.203.0) the shape of the result while it is found
         if (r != null) ...[
           const SizedBox(height: 10),
           Text('${r['name'] ?? ''} · ${tr('reports of')} ${_day(r['from'])} – ${_day(r['to'])} · ${lines.length} ${tr('lines open to measure')}', style: const TextStyle(fontWeight: FontWeight.w700)),

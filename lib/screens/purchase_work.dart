@@ -197,9 +197,9 @@ class _PurInboxScreenState extends State<PurInboxScreen> {
           Text(bi('The approved Material Requirements of your sites still to order. Tick the lines, then Make enquiry. A line already in an enquiry is not asked twice.', 'मंजूर requirement च्या ओळी – निवडा आणि Enquiry बनवा.'), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) _wait(),
-          if (!loading && r != null && r['link'] != true) InfoLine(_s(r['error']), bad: true),
-          if (!loading && r != null && r['link'] == true) ...[
+          if (loading && r == null) _wait(),      // (3.203.0) the bones only while there is nothing yet – a refresh keeps what is shown
+          if (r != null && r['link'] != true) InfoLine(_s(r['error']), bad: true),
+          if (r != null && r['link'] == true) ...[
             if (sites.isEmpty) const EmptyState('No site', 'You have Purchase on no site with a Store.', pic: 'package'),
             for (final st in sites) ...[
               Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Text('${_s(st['name'])} · ${siteShow(st['site'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
@@ -327,9 +327,9 @@ class _PurRfqListScreenState extends State<PurRfqListScreen> {
             ]),
           const SizedBox(height: 10),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) _wait(),
+          if (loading && rows.isEmpty) _wait(),      // (3.203.0)
           if (!loading && rows.isEmpty && err.isEmpty) EmptyState(m == 'cs' ? 'No quotation yet' : 'No enquiry here', m == 'rfq' ? 'Make one from the Inbox.' : 'An enquiry sent to the suppliers shows here.', pic: 'clipboard'),
-          if (!loading) for (final q in rows) _row(q),
+          for (final q in rows) _row(q),
         ]),
       ),
     );
@@ -445,8 +445,8 @@ class _PurRfqViewState extends State<PurRfqView> {
         onRefresh: _load,
         child: ListView(key: const Key('prv-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) _wait(),
-          if (!loading && r != null) ...[
+          if (loading && r == null) _wait(),      // (3.203.0)
+          if (r != null) ...[
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(q['status']))]),
               const SizedBox(height: 4),
@@ -629,7 +629,7 @@ class _PurRfqFormState extends State<PurRfqForm> {
         SectionTitle('Suppliers to ask', mr: 'विचारायचे पुरवठादार', trailing: Text('${picked.length}', style: const TextStyle(fontWeight: FontWeight.w800, color: C.green))),
         TextBox(key: const Key('prf-find'), label: 'Find a supplier (name or what he supplies)', controller: find, onChanged: (_) => setState(() {})),
         const SizedBox(height: 6),
-        if (loading) _wait(),
+        if (loading && shown.isEmpty) _wait(),      // (3.203.0)
         if (!loading && shown.isEmpty) _small(tr('No supplier found – add one in Suppliers.')),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final v in shown)
@@ -754,8 +754,8 @@ class _PurQuoteFormState extends State<PurQuoteForm> {
       appBar: toneBar(Tone.purchase, title: Text(r == null ? 'Quotation' : '${_s(_map(r['vendor'])['name'])} · ${_s(rfq['ref'])}', style: const TextStyle(fontWeight: FontWeight.w700))),
       body: ListView(key: const Key('pqf-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         if (err.isNotEmpty) InfoLine(err, bad: true),
-        if (loading) _wait(),
-        if (!loading && r != null) ...[
+        if (loading && r == null) _wait(),      // (3.203.0)
+        if (r != null) ...[
           if (ro)
             InfoLine(
                 cs != null && ['Sent', 'Approved', 'Rejected'].contains(cs['status'])
@@ -1002,8 +1002,8 @@ class _PurCsScreenState extends State<PurCsScreen> {
         onRefresh: _load,
         child: ListView(key: const Key('pcs-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) _wait(),
-          if (!loading && r != null && c == null)
+          if (loading && r == null) _wait(),      // (3.203.0)
+          if (r != null && c == null)
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Expanded(child: Text(_s(rq['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(rq['status']))]),
               const SizedBox(height: 6),
@@ -1015,7 +1015,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
                     child: FilledButton(
                         key: const Key('pcs-make'), onPressed: busy ? null : () => _do({'action': 'csMake', 'rfq': widget.rfq}, (r) => '${_map(r['cs'])['ref']} – ${tr('worked out from the quotations.')}'), child: const Text('Make the CS'))),
             ])),
-          if (!loading && c != null) ..._sheet(c),
+          if (c != null) ..._sheet(c),
         ]),
       ),
     );
@@ -1212,10 +1212,9 @@ class _PurApproveScreenState extends State<PurApproveScreen> {
           _small(bi('Up to the limit a Purchase Admin of its site, above it the Super Admin – never one\'s own.', 'माझ्या मंजुरीसाठी.')),
           const SizedBox(height: 10),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) _wait(),
+          if (loading && data == null) _wait(),      // (3.203.0)
           if (!loading && data != null && l.isEmpty) const EmptyState('Nothing waits for you', 'A comparative statement sent for your approval shows here.', pic: 'clipboard'),
-          if (!loading)
-            for (final c in l)
+          for (final c in l)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Striped(status: 'Pending', radius: 22, child: Press(
@@ -1327,10 +1326,9 @@ class _PurVendorsScreenState extends State<PurVendorsScreen> {
           TextBox(key: const Key('pvn-find'), label: 'Find', controller: find, onChanged: (_) => setState(() {})),
           const SizedBox(height: 10),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) _wait(),
+          if (loading && rows.isEmpty) _wait(),      // (3.203.0)
           if (!loading && shown.isEmpty && err.isEmpty) EmptyState(rows.isEmpty ? 'No supplier yet' : 'No supplier found', rows.isEmpty ? 'Add the first one.' : 'Try another word.', pic: 'package'),
-          if (!loading)
-            for (final v in shown)
+          for (final v in shown)
               Opacity(
                 opacity: v['status'] == 'Blocked' ? .6 : 1,
                 child: Padding(
@@ -1518,8 +1516,8 @@ class _PurSettingsScreenState extends State<PurSettingsScreen> {
             'या रकमेपर्यंत Purchase Admin, त्यावर Super Admin मंजूर करतात.')),
         const SizedBox(height: 10),
         if (err.isNotEmpty) InfoLine(err, bad: true),
-        if (loading) _wait(),
-        if (!loading && r != null) ...[
+        if (loading && r == null) _wait(),      // (3.203.0)
+        if (r != null) ...[
           _card(
             key: const Key('pse-now'),
             r['limit'] == null
@@ -1608,10 +1606,9 @@ class _PurPoListScreenState extends State<PurPoListScreen> {
             const SizedBox(height: 10),
             if (err.isNotEmpty) InfoLine(err, bad: true),
             if (storeErr.isNotEmpty) InfoLine(storeErr, bad: true, help: false),
-            if (loading) _wait(),
+            if (loading && rows.isEmpty) _wait(),      // (3.203.0)
             if (!loading && rows.isEmpty && err.isEmpty) const EmptyState('No PO here', 'A PO is made from an approved comparative statement.', pic: 'clipboard'),
-            if (!loading)
-              for (final p in rows)
+            for (final p in rows)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Striped(status: _s(p['status']), radius: 22, child: Press(
@@ -1744,8 +1741,8 @@ class _PurPoViewState extends State<PurPoView> {
         onRefresh: _load,
         child: ListView(key: const Key('ppv-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) _wait(),
-          if (!loading && r != null) ...[
+          if (loading && r == null) _wait(),      // (3.203.0)
+          if (r != null) ...[
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(q['state']))]),
               _small('${tr('Date')} ${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('delivery by')} ${_day(q['need_by'])}' : ''} · ${_s(r['site_name'])} (${siteShow(q['site'])}) · ${tr('from')} ${_s(q['cs_ref'])} (${_s(q['rfq_ref'])})'),
@@ -1941,8 +1938,8 @@ class _PurPoFormState extends State<PurPoForm> {
       appBar: toneBar(Tone.purchase, title: Text(d == null ? 'New PO' : '${tr('New PO')} – ${_s(v['name'])}', style: const TextStyle(fontWeight: FontWeight.w700))),
       body: ListView(key: const Key('ppf-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         if (err.isNotEmpty) InfoLine(err, bad: true),
-        if (loading) _wait(),
-        if (!loading && d != null) ...[
+        if (loading && d == null) _wait(),      // (3.203.0)
+        if (d != null) ...[
           _small('${_s(d['site_name'])} (${siteShow(d['site'])}) · ${tr('from')} ${_s(cs['ref'])} (${_s(_map(d['rfq'])['ref'])}), ${tr('approved by')} ${_s(cs['approved_name'])} ${_at(cs['approved_at'])} – ${tr('the PO is approved with it.')}'),
           if (_s(d['papers_error']).isNotEmpty) _small(tr('The site\'s shipping address and terms could not be read from its Store – type them.'), color: C.red),
           const SizedBox(height: 8),

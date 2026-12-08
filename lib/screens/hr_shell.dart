@@ -56,6 +56,7 @@ import 'hr_office.dart' show ApprovalsScreen;
 import 'my_docs.dart' show docsToVerify;
 import 'my_requests.dart';
 import 'smart_onboard.dart' show SmartOfficeScreen;
+import '../ui/skeleton.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -580,7 +581,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 },
                 child: ListView(key: const Key('hr-home'), padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + under), children: [
                   if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('hh-err')),
-                  if (loading) Padding(padding: const EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: sk.accent))),
+                  if (loading && day == null) Skeleton.dashboard(tiles: 2),      // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
                   if (day != null) ...[
                     // (3.122.0) the parts of Home come up one after the other
                     // (3.153.0) the Home he approved on 20-11-2026: who he is → the dial → his work locations → this week → the tiles

@@ -9,6 +9,7 @@ import 'help.dart';
 import 'theme.dart';
 import 't.dart';
 import 'motion.dart';
+import 'skeleton.dart';
 
 /// A 3D picture from assets/icons3d (Microsoft Fluent Emoji, MIT).
 class Pic extends StatelessWidget {
@@ -177,49 +178,14 @@ Future<bool> offerKeep(BuildContext context, Object e) async {
       'ही एन्ट्री फोनवर ठेवायची? नेटवर्क आल्यावर ती आपोआप पाठवली जाईल – तोपर्यंत Me → Waiting on this phone मध्ये दिसेल.'), yes: 'Keep it');
 }
 
-/// Grey boxes that shine while the numbers are coming.
-class Shimmer extends StatefulWidget {
+/// Grey boxes that shine while the numbers are coming. (3.203.0) One block of the app's Skeleton loading (ui/skeleton.dart): the
+/// colours of the screen's theme (light / dark), still when the phone asks for less motion, still after 30 seconds.
+class Shimmer extends StatelessWidget {
   const Shimmer({super.key, this.height = 80, this.radius = 20, this.width});
   final double height, radius;
   final double? width;
   @override
-  State<Shimmer> createState() => _ShimmerState();
-}
-
-class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (_, __) => Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.radius),
-            gradient: LinearGradient(
-              begin: Alignment(-1.5 + _c.value * 3, 0),
-              end: Alignment(-.5 + _c.value * 3, 0),
-              colors: const [Color(0xFFE9EEEA), Color(0xFFF6F8F6), Color(0xFFE9EEEA)],
-            ),
-          ),
-        ),
-      );
+  Widget build(BuildContext context) => Skeleton.box(height: height, width: width, radius: radius);
 }
 
 /// A short message – (3.83.0) at the top of the screen, as a gooey drop (goo_toast.dart); before: a bar at the bottom.

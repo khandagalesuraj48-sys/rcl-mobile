@@ -16,6 +16,7 @@ import 't.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'sys_bars.dart';
+import 'skeleton.dart';
 
 /// The look of a band in a module's colour: white title, white icons and buttons, white tabs.
 ThemeData bandTheme(ThemeData t) => t.copyWith(
@@ -234,26 +235,62 @@ class StateChip extends StatelessWidget {
 }
 
 /// (design 10) Grey shapes while the real answer comes – [tiles] figure tiles (a dashboard) above [rows] list rows.
+/// (3.203.0) On the app's one Skeleton loading (ui/skeleton.dart): one shine for the whole block, the screen's light / dark colours,
+/// cards shaped as the list's own (a round picture, a title, a line) – the same place and size as before.
 class SkeletonList extends StatelessWidget {
   const SkeletonList({super.key = const Key('skeleton'), this.tiles = 0, this.rows = 5});
   final int tiles, rows;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, b) {
-          final half = math.max(0.0, (b.maxWidth - Sp.edge * 2 - 10) / 2);
-          return ListView(
-            shrinkWrap: true,      // also inside another list
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(Sp.edge, 12, Sp.edge, 16),
-            children: [
-              if (tiles > 0) ...[
-                Wrap(spacing: 10, runSpacing: 10, children: [for (var i = 0; i < tiles; i++) Shimmer(height: 92, radius: 18, width: half)]),
-                const SizedBox(height: 14),
+  Widget build(BuildContext context) => Skeleton(
+        child: LayoutBuilder(
+          builder: (context, b) {
+            final half = math.max(0.0, (b.maxWidth - Sp.edge * 2 - 10) / 2);
+            return ListView(
+              shrinkWrap: true,      // also inside another list
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(Sp.edge, 12, Sp.edge, 16),
+              children: [
+                if (tiles > 0) ...[
+                  Wrap(spacing: 10, runSpacing: 10, children: [
+                    for (var i = 0; i < tiles; i++)
+                      SizedBox(
+                        width: half,
+                        height: 92,
+                        child: const SkelCard(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                            FractionallySizedBox(widthFactor: .55, child: Bone(h: 11)),
+                            SizedBox(height: 12),
+                            FractionallySizedBox(widthFactor: .4, child: Bone(h: 22)),
+                          ]),
+                        ),
+                      ),
+                  ]),
+                  const SizedBox(height: 14),
+                ],
+                for (var i = 0; i < rows; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SizedBox(
+                      height: 72,
+                      child: SkelCard(
+                        child: Row(children: [
+                          const Bone(h: 40, round: true),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                              FractionallySizedBox(widthFactor: i.isEven ? .62 : .5, child: const Bone(h: 13)),
+                              const SizedBox(height: 8),
+                              FractionallySizedBox(widthFactor: i.isEven ? .38 : .46, child: const Bone(h: 10)),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
               ],
-              for (var i = 0; i < rows; i++) const Padding(padding: EdgeInsets.only(bottom: 10), child: Shimmer(height: 72, radius: 18)),
-            ],
-          );
-        },
+            );
+          },
+        ),
       );
 }
 

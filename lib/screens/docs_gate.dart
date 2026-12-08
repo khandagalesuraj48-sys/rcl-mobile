@@ -25,6 +25,7 @@ import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show verifyOrAdd;
+import '../ui/skeleton.dart';
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -294,7 +295,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
         backgroundColor: const Color(0xFFF5F2EC),
         body: SafeArea(
           child: loading
-              ? const Center(child: CircularProgressIndicator(color: _acc))
+              ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 4)])      // (3.203.0) the papers' shape while they come
               : Column(children: [
                   Expanded(
                     child: ListView(key: const Key('dg-list'), padding: const EdgeInsets.fromLTRB(18, 14, 18, 8), children: [

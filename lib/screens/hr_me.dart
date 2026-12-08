@@ -1062,7 +1062,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: hrHead(context, sky: kMeSky, title: 'Salary slips', mr: 'पगार पावत्या', height: 64),
         body: loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
             : ListView(key: const Key('slips-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: hrNote(err, key: const Key('slips-err'))),
                 if (slips.isEmpty && err.isEmpty)

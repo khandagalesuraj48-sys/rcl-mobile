@@ -32,6 +32,7 @@ import '../core/update.dart' show appVersion;
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const _pri = {
@@ -267,7 +268,7 @@ class _NotesScreenState extends State<NotesScreen> {
             ]),
             if (saved) InfoLine(_t('No network – this is the copy kept on the phone; it is read again when the network is back.', 'Network नाही – ही phone वर ठेवलेली प्रत आहे; network आल्यावर पुन्हा वाचली जाईल.'), icon: Icons.cloud_off_rounded, key: const Key('notes-saved')),
             if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('notes-err')),
-            if (loading) const Padding(padding: EdgeInsets.all(DS.s8), child: Center(child: CircularProgressIndicator())),
+            if (loading) Skeleton.list(rows: 5),      // (3.203.0) only while there is nothing yet (_load: loading = rows.isEmpty)
             if (!loading && err.isEmpty && rows.isEmpty)
               Padding(
                   key: const Key('notes-none'),
@@ -993,7 +994,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
                 ClipRRect(borderRadius: BorderRadius.circular(DS.s1), child: LinearProgressIndicator(value: (at + 1) / n, minHeight: DS.s1, backgroundColor: C.line, color: C.green)),
                 const SizedBox(height: DS.s4),
               ],
-              if (n == 0) const Center(child: CircularProgressIndicator()) else if (k == 'finish') _summary() else _stepCard(k),
+              if (n == 0) Skeleton.cards(count: 1) else if (k == 'finish') _summary() else _stepCard(k),      // (3.203.0) the step's shape while the phone is read
             ]),
           ),
         ),
