@@ -23,6 +23,7 @@ import 'log_print.dart';
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 /// The billing pages and their access (as the web's tabs).
 const kBillPages = [
@@ -607,7 +608,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
               ),
             ),
       body: loading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [Skeleton.list(rows: 4, lead: false)])
           : ListView(key: const Key('mb-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
               if (err.isNotEmpty) InfoLine(err, bad: true),
               if (s.admin) _lockCard(s),

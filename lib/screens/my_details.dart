@@ -17,6 +17,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import 'hr_me.dart' show kMeSky;
 
 typedef HrCall = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
@@ -88,7 +89,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+    if (loading && p == null) return Padding(padding: const EdgeInsets.all(16), child: Skeleton.profile());
     if (p == null) return const SizedBox.shrink();
     final mine = [for (final x in ((p!['complete'] as Map?)?['mine'] as List? ?? const [])) '$x'], hrWait = [for (final x in ((p!['complete'] as Map?)?['hr'] as List? ?? const [])) '$x'];
     final pct = (p!['complete'] as Map?)?['pct'], left = p!['left'] == true, wait = p!['bank_wait'] is Map ? p!['bank_wait'] as Map : null;

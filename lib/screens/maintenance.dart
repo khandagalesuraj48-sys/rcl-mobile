@@ -40,6 +40,7 @@ import '../ui/widgets.dart';
 import '../core/maint_import.dart' show MliSheet, mliRead, mliOwn, mliFormatXlsx, mtHasGa, mtLineGst;
 import '../core/sheet_read.dart' show readSheets, SheetError;
 import '../ui/pick_file.dart';
+import '../ui/skeleton.dart';
 import '../ui/outputs.dart' show shareXlsx;
 import 'attach_box.dart' show AttachStrip, AttViewer, pickAttFiles;
 import 'maint_import.dart' show MaintImportScreen;
@@ -310,7 +311,7 @@ class _MaintScreenState extends State<MaintScreen> {
           ),
           const SizedBox(height: 6),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
+          if (loading && rows.isEmpty) Skeleton.list(rows: 4, lead: false),
           if (!loading && rows.isEmpty && err.isEmpty) const EmptyState('No maintenance bill in these dates.', 'A bill of a machinery: its work / parts and its ₹, with the bill PDF or photo.', pic: 'wrench'),
           for (final r in rows) Padding(padding: const EdgeInsets.only(top: 8), child: _tile(r, can)),
         ]),

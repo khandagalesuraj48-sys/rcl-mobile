@@ -30,6 +30,7 @@ import '../ui/widgets.dart';
 import '../ui/ask_bot.dart';
 import '../core/applock.dart';
 import '../ui/sys_bars.dart';
+import '../ui/skeleton.dart';
 
 const _bg = Color(0xFF0B1410), _panel = Color(0xFF16231C), _btn = Color(0xFF243329), _red = Color(0xFFE53935), _blue = Color(0xFF1E88E5);
 
@@ -285,7 +286,7 @@ class _CallPickScreenState extends State<CallPickScreen> {
       backgroundColor: C.bg,
       appBar: AppBar(actions: withAsk(), title: const Text('Call', mr: 'कॉल')),
       body: loading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 4)])
           : err.isNotEmpty
               ? EmptyState(err, '', pic: 'mobile_phone')
               : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 120), children: [

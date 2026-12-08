@@ -16,6 +16,7 @@ import '../ui/widgets.dart';
 import 'forms.dart' show MachinePicker;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openBreakdown(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BreakdownScreen()));
 
@@ -157,7 +158,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
           ),
         ),
         body: loading && d == null
-            ? const Center(child: CircularProgressIndicator())
+            ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.cards(count: 3)])
             : d == null
                 ? ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)])
                 : TabBarView(children: [_day(s, d!), _days(d!), _period(s, d!)]),

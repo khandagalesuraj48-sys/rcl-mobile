@@ -21,6 +21,7 @@ import 'bill_print.dart';
 import 'billing.dart' show openBillPage;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 
 String _today(Session s) => s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
 
@@ -168,7 +169,7 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
-          if (loading && all.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && all.isEmpty) Skeleton.list(rows: 5, lead: false),
           if (!loading && rows.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No submitted bills for these filters.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           if (doc != null) ReportView(doc),
           if (doc != null && view == 'net') ...[
@@ -457,7 +458,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
-          if (loading && list.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && list.isEmpty) Skeleton.list(rows: 5, lead: false),
           if (!loading && list.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No payments for these filters.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           for (final p in list) _tile(p, can),
         ]),
@@ -610,7 +611,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
-          if (loading && x == null) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && x == null) Skeleton.detail(),
           if (x == null && !loading) Padding(padding: const EdgeInsets.all(20), child: Text('Pick a vendor.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           if (doc != null) ReportView(doc),
           if (x != null && maps(x['rows']).any((r) => r['kind'] == 'bill')) ...[
@@ -716,7 +717,7 @@ class _OutstandingScreenState extends State<OutstandingScreen> {
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
-          if (loading && x == null) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && x == null) Skeleton.detail(),
           if (x != null && rows.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No bills, payments or opening balances yet.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           if (doc != null) ReportView(doc),
           if (rows.isNotEmpty) ...[

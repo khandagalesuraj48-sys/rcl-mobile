@@ -20,6 +20,10 @@ class FakeServer {
   /// (3.194.0) the Mechanical sign-in of [ssoHoldSite] waits until [ssoHold] is completed (a site slow to open)
   Completer<void>? ssoHold;
   String ssoHoldSite = '';
+  /// (3.203.0) a Mechanical action that waits until its Completer is completed (a slow answer: the skeleton, a refresh that keeps the
+  /// data); [failOnce] – the next call of that action answers this error (once)
+  final holds = <String, Completer<void>>{};
+  final failOnce = <String, String>{};
   final calls = <String>[];
   int tickets = 0;
   bool portalSignedIn = false, superAdmin = false, mustChange = false;
@@ -2440,6 +2444,10 @@ class FakeServer {
       }
       final action = args[1] as String, a = args[2] as List;
       calls.add('mech:$action${b['rid'] != null ? '+rid' : ''}');
+      final hold = holds[action];
+      if (hold != null) await hold.future;
+      final fo = failOnce.remove(action);
+      if (fo != null) return _j({'error': fo});
       final meta = args.length > 3 && args[3] is Map ? (args[3] as Map).cast<String, dynamic>() : null;
       if (meta != null) metas.add({'fn': action, ...meta});
       if (!(args[0] as String).startsWith('tok-')) return _j({'error': 'SESSION_EXPIRED'}, 401);

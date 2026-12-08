@@ -19,6 +19,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import 'avg_views.dart';
 
 Future<void> openAvgActions(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AvgActionsScreen()));
@@ -228,7 +229,7 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
         color: C.green,
         onRefresh: _load,
         child: ListView(key: const Key('avg-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-          if (b == null && loading) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (b == null && loading) Skeleton.dashboard(tiles: 4),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (b != null) ...[
             if (views) ...[
@@ -277,13 +278,13 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
                   for (final k in kAvgAlerts.entries) chip(k.key, '${k.value} (${_map(dv?['counts'])[k.key] ?? 0})', al == k.key, () => setState(() => al = k.key), 'avg-al-${k.key}'),
                 ]),
               ),
-              if (dv == null && vErr.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+              if (dv == null && vErr.isEmpty) Skeleton.table(rows: 6),
               if (dv != null && dRows.isEmpty) const EmptyState('Nothing to look at', 'No machinery for this selection in these days.', pic: 'shield'),
               for (final r in dRows) AvgDailyCard(r: r, onTap: () => _open(r)),
             ],
             if (!(views && view == 'daily')) ...[
             if (src.isEmpty && !(views && view == 'period' && pv == null)) const EmptyState('No machinery in these days', 'No machinery took fuel or worked in these days.', pic: 'shield'),
-            if (views && view == 'period' && pv == null && vErr.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+            if (views && view == 'period' && pv == null && vErr.isEmpty) Skeleton.table(rows: 6),
             if (src.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
@@ -749,7 +750,7 @@ class _AvgDaysScreenState extends State<AvgDaysScreen> {
       backgroundColor: C.bg,
       appBar: AppBar(title: Text(widget.no, style: const TextStyle(fontWeight: FontWeight.w700))),
       body: ListView(key: const Key('avg-days-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        if (x == null && err.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+        if (x == null && err.isEmpty) Skeleton.detail(),
         if (err.isNotEmpty) InfoLine(err, bad: true),
         if (x != null) ...[
           Text('Period: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')} · Run ${avgRun(tot)} · Fuel ${fmtNum(asNum(tot['fuel']))} L', style: const TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),

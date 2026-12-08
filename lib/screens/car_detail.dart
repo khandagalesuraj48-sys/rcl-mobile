@@ -35,6 +35,7 @@ import 'logbook.dart' show LogForm, TankerScreen, deleteLog;
 import 'maintenance.dart' show MaintForm;
 import 'veh_alerts.dart' show vehAlertPill;
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 /// How the picture is taken / picked (tests put their own).
 class CarPhotoPick {
@@ -495,7 +496,7 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
             ]),
           ),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true)),
-          if (dash && x == null && err.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (dash && x == null && err.isEmpty) Skeleton.dashboard(tiles: 4),
           // (3.176.0) Fuel · Log Book · Maintenance: ALL the car's entries, the newest first, by day or by month – as the web (update-283)
           if (tab == 'over') ..._overview(s, x, car) else if (dash) CarHistory(key: const Key('car-hist'), no: widget.no, tab: tab, onChanged: _load),
         ]),
@@ -828,7 +829,7 @@ class _VehicleHistoryScreenState extends State<VehicleHistoryScreen> {
         ]),
         if (x != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${showDate('${x['from']}')} – ${showDate('${x['to']}')}', style: const TextStyle(fontSize: 12, color: C.muted))),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true)),
-        if (x == null && err.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+        if (x == null && err.isEmpty) Skeleton.detail(),
         if (x != null && kind == 'log' && x['log'] == null) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine('You have no access to the Log Book – ask the Admin.', help: false)),
         if (x != null && kind == 'maint' && x['maint'] == null) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine('You have no access to Maintenance – ask the Admin.', help: false)),
         if (x != null && rows.isEmpty && !((kind == 'log' && x['log'] == null) || (kind == 'maint' && x['maint'] == null)))
@@ -1226,7 +1227,7 @@ class _CarHistoryState extends State<CarHistory> {
       if (d != null && '${d['from'] ?? ''}'.isNotEmpty && '${d['to'] ?? ''}'.isNotEmpty)
         Padding(padding: const EdgeInsets.only(top: 6), child: Text('${showDate('${d['from']}')} – ${showDate('${d['to']}')}', key: const Key('ch-range'), style: const TextStyle(fontSize: 12, color: C.muted))),
       if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true)),
-      if (d == null && err.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+      if (d == null && err.isEmpty) Skeleton.list(rows: 4),
       if (d != null) ...(widget.tab == 'fuel' ? _fuel(s, d) : widget.tab == 'log' ? _log(s, d) : _maint(s, d)),
     ]);
   }

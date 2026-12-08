@@ -33,6 +33,7 @@ import 'pend_print.dart' show openPendPrint;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openDashboard(BuildContext context, {int tab = 0}) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DashboardScreen(tab: tab)));
 
@@ -438,7 +439,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ]),
         if (cars.isNotEmpty) const SizedBox(height: 10),
-        if (loading && x == null) const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
+        if (loading && x == null) Skeleton.dashboard(tiles: 4),
         if (x != null && cars.isEmpty) Text('No car on this site in these dates.', style: const TextStyle(color: C.muted)),
         if (cars.isNotEmpty && !cars.any((c) => carMatches(c, cq))) Text('No car matches "${cq.trim()}".', style: const TextStyle(color: C.muted)),
         if (gal)
@@ -817,7 +818,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Center(
                     child: snap.hasError
                         ? Padding(padding: const EdgeInsets.all(24), child: Text('${snap.error}', key: const Key('num-err'), textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 15)))
-                        : const CircularProgressIndicator(),
+                        : Padding(padding: const EdgeInsets.all(16), child: Skeleton.list(rows: 4, lead: false)),
                   ),
                 ),
               ]);

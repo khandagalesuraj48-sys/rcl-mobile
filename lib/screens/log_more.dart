@@ -30,6 +30,7 @@ import 'log_print.dart';
 import 'logbook.dart' show LogCard, tripsOfRow;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 
 final _sm = OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 12));
 String _today(Session s) => s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
@@ -290,7 +291,7 @@ class _LogFindScreenState extends State<LogFindScreen> {
           ]),
           const SizedBox(height: 12),
           if (loading && res == null)
-            const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()))
+            Skeleton.list(rows: 5, lead: false)
           else if (err.isNotEmpty)
             InfoLine(err, bad: true)
           else ...[

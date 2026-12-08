@@ -9,6 +9,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import 'car_detail.dart' show carIcon, openVehicle;
 import 'fuel_cards.dart' show rupees;
 
@@ -62,7 +63,7 @@ class _VehAlertsScreenState extends State<VehAlertsScreen> {
         color: C.green,
         onRefresh: () => v.load(s),
         child: ListView(key: const Key('va-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-          if (!v.loaded) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (!v.loaded) Skeleton.list(rows: 5),
           if (v.loaded && v.n == 0) const EmptyState('No alert', 'Every paper, service, average and fuel card is fine.', pic: 'shield'),
           if (counts.isNotEmpty)
             Wrap(spacing: 6, runSpacing: 6, children: [

@@ -12,6 +12,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openBooking(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BookingScreen()));
 
@@ -188,7 +189,7 @@ class _BookingScreenState extends State<BookingScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('vb-list'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 90), children: [
-          if (loading && rows.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && rows.isEmpty) Skeleton.list(rows: 4),
           if (err.isNotEmpty) Text(err, style: const TextStyle(color: C.red)),
           if (missing.isNotEmpty) Text(missing, style: const TextStyle(color: C.amber)),
           if (!loading && missing.isEmpty)

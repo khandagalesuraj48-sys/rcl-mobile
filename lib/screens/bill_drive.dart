@@ -20,6 +20,7 @@ import '../ui/widgets.dart';
 import 'bill_print.dart';
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 
 const kNoteNames = ['Rachana Construction Limited', 'Sketchline Industries'];
 
@@ -155,7 +156,7 @@ class _DriveScreenState extends State<DriveScreen> {
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: InfoLine(err, bad: true)),
           Expanded(
             child: loading && bills.isEmpty && notes.isEmpty
-                ? const Center(child: CircularProgressIndicator())
+                ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5, lead: false)])
                 : TabBarView(children: [_bills(s), _notes(s), _deleted(s)]),
           ),
         ]),

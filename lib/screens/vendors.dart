@@ -34,6 +34,7 @@ import 'boq.dart';
 import 'machinery.dart' show toneOf, softOf;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openVendors(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VendorMasterScreen()));
 
@@ -681,7 +682,7 @@ class _VendorDocsScreenState extends State<VendorDocsScreen> {
       appBar: AppBar(title: Text('Documents – ${dd?['name'] ?? widget.name}', maxLines: 1, overflow: TextOverflow.ellipsis), actions: [IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       body: ListView(key: const Key('vdv-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
         if (err.isNotEmpty) InfoLine(err, bad: true),
-        if (dd == null && err.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+        if (dd == null && err.isEmpty) Skeleton.list(rows: 5),
         if (dd != null) ...[
           if ('${dd['owner'] ?? ''}'.isNotEmpty) InfoRow('Owner Name', '${dd['owner']}', bold: true),
           if (list.isEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text('No document of this vendor yet – open it with Edit and add them.', style: const TextStyle(color: C.muted))),
