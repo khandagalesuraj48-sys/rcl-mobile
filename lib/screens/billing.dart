@@ -372,7 +372,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
 
   Map<String, dynamic> _pack(List<Map<String, dynamic>> ok, bool? keep) => {
         'bills': [
-          for (final b in ok) {'vendor': (b['vendor'] as Map)['name'], 'company': b['company'], 'billNo': b['billNo'], 'from': b['from'], 'to': b['to'], 'billDate': b['billDate'], 'net': b['I'], 'data': {...b, 'edited': false}}
+          for (final b in ok) {'vendor': (b['vendor'] as Map)['name'], 'company': b['company'], 'billNo': b['billNo'], 'from': b['from'], 'to': b['to'], 'billDate': b['billDate'], 'net': billPay(b), 'data': {...b, 'edited': false}}
         ],
         'confirm': keep != null,
       };
@@ -872,10 +872,35 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
             ),
           ),
         ]),
+        // (3.203.0, Mechanical update-325) the party's own bill: after the debit (as before) or without it – the full work done
+        if ((num.tryParse('${b['B'] ?? 0}') ?? 0) + (num.tryParse('${b['C'] ?? 0}') ?? 0) > 0) ...[
+          const SizedBox(height: 8),
+          Text("The party's own bill", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          SegmentedButton<bool>(
+            key: Key('mb-pf-$i'),
+            showSelectedIcon: false,
+            segments: const [ButtonSegment(value: false, label: Text('After the debit', mr: 'डेबिट वजा करून')), ButtonSegment(value: true, label: Text('Without the debit', mr: 'डेबिट वजा न करता'))],
+            selected: {b['pFull'] == true},
+            onSelectionChanged: (x) => setState(() {
+              b['pFull'] = x.first;
+              mbTotals(b);
+            }),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(b['pFull'] == true ? 'Without the debit – the full work done (A)' : 'After the debit (A − B − C) – as the company', style: TextStyle(fontSize: 12, color: C.muted)),
+          ),
+        ],
         const SizedBox(height: 4),
         fig('GST', (num.tryParse('${b['gstPct'] ?? 0}') ?? 0) != 0 ? mbA(b, r2((num.tryParse('${b['E']}') ?? 0) + (num.tryParse('${b['F']}') ?? 0))) : '–'),
         fig('TDS', mbA(b, b['H'])),
-        fig('Net Payable', mbA(b, b['I']), strong: true, color: C.greenDark),
+        if (billPf(b)) ...[
+          fig("Net payable as per the party's bill", mbA(b, b['I'])),
+          fig('Other debit – the party billed without the debit', '− ${mbA(b, b['L'])}', color: C.red),
+          fig('Net Payable', mbA(b, b['M']), strong: true, color: C.greenDark),
+        ] else
+          fig('Net Payable', mbA(b, b['I']), strong: true, color: C.greenDark),
         if (j != 0) fig('${j > 0 ? 'less' : 'add'} notes ${mbA(b, j.abs())} · balance', mbA(b, b['K']), strong: true),
         const SizedBox(height: 6),
         TextField(

@@ -236,6 +236,23 @@ void main() {
       expect(boqTaken(boqs, vendor: 'Multi Vendor', from: '2025-01-01', to: '2025-12-31', mode: 'new'), isEmpty, reason: 'other dates');
     });
 
+    test('(3.203.0, Mechanical update-326) a machinery Item-wise in another open BOQ is not taken – it may come in a new one for other works', () {
+      final two = [
+        {'id': 'BOQ-0001', 'no': '1', 'vendor': 'TW Vendor', 'from': '2026-09-01', 'to': '', 'amendOf': '', 'lines': [
+          {'no': 'TW-1', 'basis': 'Item-wise', 'items': [{'name': 'Bucket', 'basis': 'Per Hour', 'rate': 1200}]},
+          {'no': 'TW-2', 'basis': 'Monthly', 'rate': 50000},
+        ]},
+        {'id': 'BOQ-0002', 'no': '2', 'vendor': 'TW Vendor', 'from': '2026-12-01', 'to': '', 'amendOf': 'BOQ-0001', 'lines': [
+          {'no': 'TW-3', 'basis': 'Per Hour', 'rate': 900},
+        ]},
+      ];
+      final tk = boqTaken(two, vendor: 'TW Vendor', from: '2026-11-01', to: '', mode: 'new');
+      expect(tk.keys.toSet(), {'TW-2', 'TW-3'}, reason: 'TW-1 is Item-wise there: free for other works; an amendment of another BOQ counts too');
+      expect(boqShared(two, vendor: 'TW Vendor', from: '2026-11-01', to: '', mode: 'new'), {'TW-1': 'BOQ 1: Bucket'});
+      expect(boqTaken(two, vendor: 'TW Vendor', from: '2026-11-01', to: '', mode: 'edit', editId: 'BOQ-0002', editRoot: 'BOQ-0001'), isEmpty, reason: 'a version of its own BOQ');
+      expect(boqShared(two, vendor: 'TW Vendor', from: '2026-11-01', to: '', mode: 'amend'), isEmpty);
+    });
+
     test('A saved line back into the form and out again – the same shape; the form\'s rules', () {
       for (final bq in boqs) {
         for (final l in maps(bq['lines'])) {

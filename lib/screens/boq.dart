@@ -548,7 +548,8 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
 
   Map<String, dynamic> get _v => widget.vendors.firstWhere((x) => x['name'] == vendor, orElse: () => <String, dynamic>{});
   List<Map<String, dynamic>> get _machines => vendor.isEmpty ? const [] : machinesOfVendor(_v);
-  Map<String, Map<String, dynamic>> get _taken => boqTaken(widget.boqs, vendor: vendor, from: from.isEmpty ? widget.today : from, to: to, mode: mode, editId: '${b?['id'] ?? ''}');
+  Map<String, Map<String, dynamic>> get _taken => boqTaken(widget.boqs, vendor: vendor, from: from.isEmpty ? widget.today : from, to: to, mode: mode, editId: '${b?['id'] ?? ''}', editRoot: '${b?['amendOf'] ?? ''}');
+  Map<String, String> get _shared => boqShared(widget.boqs, vendor: vendor, from: from.isEmpty ? widget.today : from, to: to, mode: mode, editId: '${b?['id'] ?? ''}', editRoot: '${b?['amendOf'] ?? ''}'); // (3.203.0, update-326)
 
   String get _title {
     if (mode == 'new') return 'New BOQ';
@@ -707,7 +708,7 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final v = _v, reg = v['gstReg'] == 'Yes', tk = _taken, ms = _machines;
+    final v = _v, reg = v['gstReg'] == 'Yes', tk = _taken, sh = _shared, ms = _machines;
     final have = lines.map((l) => l.no).toSet();
     Widget gap() => const SizedBox(height: 10);
     return Scaffold(
@@ -755,7 +756,7 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
                 key: Key('bq-tick-${m['id']}'),
                 selected: have.contains(m['id']),
                 onSelected: tk[m['id']] != null ? null : (on) => _tick('${m['id']}', on),
-                label: Text('${m['id']}${'${m['type'] ?? ''}'.isNotEmpty ? ' · ${m['type']}' : ''}${tk[m['id']] != null ? ' · in BOQ ${tk[m['id']]!['no'] ?? tk[m['id']]!['id']}' : ''}'),
+                label: Text('${m['id']}${'${m['type'] ?? ''}'.isNotEmpty ? ' · ${m['type']}' : ''}${tk[m['id']] != null ? ' · in BOQ ${tk[m['id']]!['no'] ?? tk[m['id']]!['id']}' : sh[m['id']] != null ? ' · also in ${sh[m['id']]} – here other works only (Item-wise)' : ''}'),
               ),
           ]),
           Row(children: [
