@@ -22,6 +22,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(22, '08-12-2026', [
+    'Every screen fits Android 15 and 16 and older phones alike: the page is drawn under the clock bar and the navigation bar and keeps its buttons clear of both – the gesture line or the three buttons, a notch, the keyboard, a sheet.',
+    'While a screen opens for the first time it shows the shape of what is coming (soft grey cards, a list, a table) instead of a spinner; a refresh keeps what you see until the new data is there.',
+    'Machinery Billing: "The party\'s own bill" – Without the debit: the bill goes on the party\'s figures and the difference comes off as "Other debit"; the party gets the same net.',
+    'Vendor BOQ: a machinery can be in two BOQs at the same time for different works (Item-wise, other items); the same work needs the earlier BOQ closed first.',
+  ], [
+    'Android 15 आणि 16 व जुन्या फोनवर प्रत्येक screen नीट बसते: page घड्याळाच्या पट्टीखाली आणि navigation पट्टीखाली काढले जाते आणि त्याची बटणे दोन्हीपासून दूर राहतात – gesture रेषा किंवा तीन बटणे, notch, keyboard, sheet.',
+    'Screen पहिल्यांदा उघडताना फिरणाऱ्या गोलाऐवजी येणाऱ्या माहितीचा आकार दिसतो (फिकट राखाडी cards, list, table); refresh करताना नवीन माहिती येईपर्यंत दिसणारी माहिती तशीच राहते.',
+    'Machinery Billing: "पार्टीचे स्वतःचे बिल" – डेबिट वजा न करता: बिल पार्टीच्या आकड्यांवर, आणि फरक "Other debit" म्हणून वजा; पार्टीला तेवढीच निव्वळ रक्कम मिळते.',
+    'Vendor BOQ: एकाच machinery ला एकाच वेळी दोन BOQ वेगवेगळ्या कामांसाठी (Item-wise, वेगळे items); तेच काम असेल तर आधीचा BOQ आधी बंद करावा लागतो.',
+  ]),
   News(21, '07-12-2026', [
     'Login with mobile number: when the SMS comes, tap "Allow" – the code goes in by itself and you are signed in. Nothing to type.',
     '"Forgot password?" by mobile number: the code from the SMS goes into its box by itself too.',
