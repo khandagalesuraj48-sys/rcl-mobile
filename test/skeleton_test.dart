@@ -71,6 +71,7 @@ void main() {
     await t.pumpWidget(_app(Skeleton.list(rows: 2), still: true));
     expect(_boneColor(t), SkelTone.light.base);
     await t.pumpWidget(_app(Skeleton.list(rows: 2), still: true, theme: ThemeData(brightness: Brightness.dark)));
+    await t.pumpAndSettle();      // (MaterialApp moves from one theme to the other in 200 ms)
     expect(_boneColor(t), SkelTone.dark.base);
   });
 

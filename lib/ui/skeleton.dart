@@ -202,10 +202,13 @@ class LoadSwap extends StatelessWidget {
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
       layoutBuilder: (cur, prev) => Stack(alignment: Alignment.topCenter, children: [...prev, if (cur != null) cur]),
-      child: loading ? KeyedSubtree(key: const ValueKey('skel'), child: skeleton) : KeyedSubtree(key: const ValueKey('data'), child: child),
+      // (its own keys – never one a screen gives its own widget: a screen's Key('data') is not taken for this side)
+      child: loading ? KeyedSubtree(key: const ValueKey(_Side.bones), child: skeleton) : KeyedSubtree(key: const ValueKey(_Side.data), child: child),
     );
   }
 }
+
+enum _Side { bones, data }
 
 enum _K { list, cards, table, dashboard, profile, form, detail, tiles }
 
