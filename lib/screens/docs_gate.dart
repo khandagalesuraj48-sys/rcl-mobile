@@ -18,7 +18,7 @@ import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/widgets.dart' show errText;
+import '../ui/widgets.dart' show errText, showSheet;
 import 'attach_box.dart' show pickAttFiles;
 import 'attendance.dart' show hrModule;
 import 'hr_me.dart' show docReady;
