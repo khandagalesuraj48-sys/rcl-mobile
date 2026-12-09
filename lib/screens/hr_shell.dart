@@ -1042,7 +1042,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }
     final today = '${month?['today'] ?? ''}', back = month?['reg_days'] is num ? (month!['reg_days'] as num).toInt() : 0, t = DateTime.tryParse('${today}T00:00:00Z');
     final asked = {for (final q in regs) if (q['status'] == 'pending') '${q['day']}'};
-    if (t != null && back > 0) {
+    if (t != null && back > 0 && (month?['reg'] is! Map || (month!['reg'] as Map)['closed'] != true)) { // (3.204.0) not a month closed for a request
       for (final d in (month?['all'] as List? ?? const []).whereType<Map>().toList().reversed) {
         final dd = DateTime.tryParse('${d['day']}T00:00:00Z');
         if (d['code'] != 'A' || dd == null || !dd.isBefore(t) || t.difference(dd).inDays > back || asked.contains('${d['day']}')) continue;

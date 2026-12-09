@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(23, '09-12-2026', [
+    'Regularize a day: a day can be set right until the salary of its month is paid.',
+    'When your requests of a month pass the limit your HR office set, the form tells you before you send where this one goes.',
+    'A site that has no Mechanical opens straight in HR – no "This site is not set up".',
+  ], [
+    'दिवस Regularize करा: त्या महिन्याचा पगार होईपर्यंत दिवस Regularize करता येतो.',
+    'HR office ने ठेवलेल्या महिन्याच्या मर्यादेपेक्षा विनंत्या जास्त झाल्या की ही विनंती कोणाकडे जाते हे पाठवण्याआधीच form सांगतो.',
+    'ज्या site ला Mechanical नाही ती थेट HR मध्ये उघडते – "This site is not set up" येत नाही.',
+  ]),
   News(22, '08-12-2026', [
     'Every screen fits Android 15 and 16 and older phones alike: the page is drawn under the clock bar and the navigation bar and keeps its buttons clear of both – the gesture line or the three buttons, a notch, the keyboard, a sheet.',
     'While a screen opens for the first time it shows the shape of what is coming (soft grey cards, a list, a table) instead of a spinner; a refresh keeps what you see until the new data is there.',

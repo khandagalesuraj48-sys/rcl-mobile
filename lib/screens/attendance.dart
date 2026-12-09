@@ -1253,6 +1253,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   List<Map> days = [], every = []; // (every: each day of the month as the server said it – the PDF's rows)
   Map total = const {};
   int regDays = 0;
+  Map reg = const {}; // (3.204.0, rcl-hr of 09-12-2026) this month closed for a request – his salary of it paid / the HO HR approved it
   bool loading = true, making = false;
 
   @override
@@ -1272,6 +1273,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     days = all.isNotEmpty ? [for (final d in all) if ('${d['code'] ?? ''}'.isNotEmpty || (d['punches'] is num && (d['punches'] as num) > 0)) d] : [for (final x in (j['days'] as List? ?? const []).whereType<Map>()) x];
     total = (j['total'] as Map?) ?? const {};
     regDays = j['reg_days'] is num ? (j['reg_days'] as num).toInt() : 0;
+    reg = j['reg'] is Map ? j['reg'] as Map : const {};
     loading = false;
   }
 
@@ -1332,7 +1334,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
 
   // a day gone that can still be asked for (the server's days back)
   bool _canAsk(String day) {
-    if (regDays <= 0 || today.isEmpty || day.compareTo(today) >= 0) return false;
+    if (reg['closed'] == true || regDays <= 0 || today.isEmpty || day.compareTo(today) >= 0) return false;
     final t = DateTime.tryParse('${today}T00:00:00Z'), d = DateTime.tryParse('${day}T00:00:00Z');
     return t != null && d != null && t.difference(d).inDays <= regDays;
   }
@@ -1611,6 +1613,9 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                 style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.dark ? const Color(0xFFFF9AA5) : const Color(0xFFA80015)),
               ),
             ),
+          // (3.204.0) a day of a month that is closed for a request: why, in the web's words – no "Regularize"
+          if (reg['closed'] == true && today.isNotEmpty && sel.compareTo(today) < 0 && open['order'] is! Map)
+            Padding(padding: const EdgeInsets.only(top: 10), child: Text(regClosedWords(reg), key: const Key('att-closed'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
           if (_canAsk(sel) && open['order'] is! Map) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
