@@ -162,11 +162,11 @@ class FakeServer {
   bool maintMissing = false;
   final maintCalls = <Map<String, dynamic>>[];
   final maint = <Map<String, dynamic>>[
-    {'id': 'MT-000002', 'date': '2026-10-12', 'no': 'MH-12-HO-2163', 'garage': 'Tyre House', 'billNo': 'TH-9', 'km': '', 'total': 6300, 'service': false, 'remark': '', 'enteredBy': 'Sujit Mule', 'updatedBy': '',
+    {'id': 'MT-000002', 'date': '2026-10-12', 'no': 'MH-12-HO-2163', 'garage': 'Tyre House', 'billNo': 'TH-9', 'km': '', 'total': 6300, 'service': false, 'remark': '', 'enteredBy': 'Rahul Patil', 'updatedBy': '',
       'lines': [{'work': 'Tyre', 'amount': 6000}, {'work': 'Discount', 'amount': -100}, {'work': 'Engine oil', 'amount': 400}], 'files': []},
-    {'id': 'MT-000001', 'date': '2026-10-05', 'no': 'MH-12-HO-1163', 'garage': 'Toyota Service', 'billNo': 'TS-101', 'km': 45210, 'total': 2360, 'service': true, 'remark': 'first service', 'enteredBy': 'Sujit Mule', 'updatedBy': '',
+    {'id': 'MT-000001', 'date': '2026-10-05', 'no': 'MH-12-HO-1163', 'garage': 'Toyota Service', 'billNo': 'TS-101', 'km': 45210, 'total': 2360, 'service': true, 'remark': 'first service', 'enteredBy': 'Rahul Patil', 'updatedBy': '',
       'lines': [{'work': 'Engine oil', 'amount': 1200}, {'work': 'Oil filter', 'amount': 300}, {'work': 'Labour', 'amount': 500}, {'work': 'GST 18%', 'amount': 360}],
-      'files': [{'sha': 'a1' * 32, 'p': 'log/a1/${'a1' * 32}.pdf', 'mime': 'application/pdf', 'size': 52000, 'name': 'bill.pdf', 'at': '2026-10-05T06:00:00Z', 'by': 'Sujit Mule'}]},
+      'files': [{'sha': 'a1' * 32, 'p': 'log/a1/${'a1' * 32}.pdf', 'mime': 'application/pdf', 'size': 52000, 'name': 'bill.pdf', 'at': '2026-10-05T06:00:00Z', 'by': 'Rahul Patil'}]},
   ];
   /// (3.53.0, Mechanical update-173, 28-10-2026) what Lion reads of an old log book (readMaintLog – one a call, in order: a Map, or
   /// 'cut' – an answer cut off) and the names it finds written in more than one way (maintImportNames)
@@ -203,7 +203,7 @@ class FakeServer {
   Map<String, dynamic> maintRead = {'date': '2026-10-13', 'billNo': 'MS-77', 'garage': 'Maruti Service', 'vehicle': 'MH12HO1163', 'km': 46100, 'service': true, 'total': 3540, 'check': '',
     'lines': [{'work': 'Service charge', 'amount': 2500}, {'work': 'Coolant', 'amount': 500}, {'work': 'GST 18%', 'amount': 540}]};
   final cardPays = <Map<String, dynamic>>[
-    {'id': 'CP-000001', 'date': '2026-10-05', 'card': 'HDFC FUEL', 'amount': 5000, 'ref': 'UTR 1234', 'remark': 'recharge', 'photos': 1, 'enteredBy': 'Sujit Mule', 'updatedBy': ''},
+    {'id': 'CP-000001', 'date': '2026-10-05', 'card': 'HDFC FUEL', 'amount': 5000, 'ref': 'UTR 1234', 'remark': 'recharge', 'photos': 1, 'enteredBy': 'Rahul Patil', 'updatedBy': ''},
   ];
   /// the bill of [mlogLines]: its lines with their GST (a free line ₹ 0)
   num get _mlogTotal => mlogLines.fold<num>(0, (t, l) {
@@ -419,14 +419,14 @@ class FakeServer {
   Map<String, dynamic> _hrLeave() {
     final mine = hrLeaves.where((q) => q['mine'] == true).toList();
     final num wait = mine.where((q) => q['status'] == 'pending').fold<num>(0, (a, q) => a + (q['days'] as num));
-    return {'ok': true, 'today': '2026-10-14', 'employee': {'code': 'E00012', 'name': 'Sujit Mule'}, 'policy': {'valid_from': '2026-10-01', 'per_month': 4, 'carry': true, 'auto_absent': true, 'levels': 2},
+    return {'ok': true, 'today': '2026-10-14', 'employee': {'code': 'E00012', 'name': 'Rahul Patil'}, 'policy': {'valid_from': '2026-10-01', 'per_month': 4, 'carry': true, 'auto_absent': true, 'levels': 2},
       'balance': hrLeaveBal, 'booked': 0, 'pending': wait, 'available': hrLeaveBal - wait, 'month': {'credit': 4, 'added': 0, 'used': 1}, 'requests': mine, if (hrPaper) 'paper': true};
   }
   List<Map<String, dynamic>> hrPlaces = [
     {'id': 'pl1', 'name': 'Site office', 'kind': 'site_office', 'shape': 'circle', 'lat': 18.52, 'lng': 73.8567, 'radius_m': 150, 'points': []}
   ];
   Map<String, dynamic> _hrDay(String device) => {
-        'employee': {'code': 'E00012', 'name': 'Sujit Mule', 'category': 'staff'},
+        'employee': {'code': 'E00012', 'name': 'Rahul Patil', 'category': 'staff'},
         'may': hrMay,
         'now': DateTime.utc(2026, 10, 14, 5).millisecondsSinceEpoch,
         'anchor_sig': 'seal-of-the-server-time-0000000a', // (rcl-hr step 14) the server's seal of 'now'
@@ -505,7 +505,7 @@ class FakeServer {
         if ('${b['reason']}'.length < 5) return _j({'error': 'Reason: write what happened (at least 5 letters).', 'code': 'reason'}, 400);
         if ('${b['in_time']}'.isEmpty && '${b['out_time']}'.isEmpty) return _j({'error': 'Give the IN time, the OUT time, or both.', 'code': 'time'}, 400);
         if (hrRegs.any((q) => q['day'] == b['day'] && q['status'] == 'pending' && q['mine'] == true)) return _j({'error': 'A request for this day is already waiting.', 'code': 'duplicate'}, 409);
-        hrRegs.insert(0, {'id': hrRegs.length + 1, 'mine': true, 'code': 'E00012', 'name': 'Sujit Mule', 'day': b['day'], 'in_time': b['in_time'], 'out_time': b['out_time'], 'out_next_day': b['out_next_day'] == true, 'reason': b['reason'], 'status': 'pending', 'level': 2, 'steps': []});
+        hrRegs.insert(0, {'id': hrRegs.length + 1, 'mine': true, 'code': 'E00012', 'name': 'Rahul Patil', 'day': b['day'], 'in_time': b['in_time'], 'out_time': b['out_time'], 'out_next_day': b['out_next_day'] == true, 'reason': b['reason'], 'status': 'pending', 'level': 2, 'steps': []});
         return _j({'ok': true, 'rows': hrRegs.where((q) => q['mine'] == true).toList()});
       case 'myRegs':
         return _j({'ok': true, 'rows': hrRegs.where((q) => q['mine'] == true).toList()});
@@ -532,7 +532,7 @@ class FakeServer {
     List<String> docsMissing() => [for (final k in kinds) if (!hrDocs.any((d) => d['kind'] == k['key'])) '${k['name']}'];
     switch ('${b['action']}') {
       case 'myHr':
-        return _j({'ok': true, if (hrComing != null) 'coming': hrComing, 'employee': {'code': 'E00012', 'name': 'Sujit Mule', 'category': 'staff', 'department': 'Projects', 'designation': 'Site Engineer', 'manager': 'Amit Patil'}, 'complete': {'pct': 64, 'missing': ['Blood group']},
+        return _j({'ok': true, if (hrComing != null) 'coming': hrComing, 'employee': {'code': 'E00012', 'name': 'Rahul Patil', 'category': 'staff', 'department': 'Projects', 'designation': 'Site Engineer', 'manager': 'Amit Patil'}, 'complete': {'pct': 64, 'missing': ['Blood group']},
           'details': [
             {'name': 'Employee', 'rows': [{'label': 'Code', 'value': 'E00012'}, {'label': 'Designation', 'value': 'Site Engineer'}, {'label': 'Date of birth', 'value': '01-01-1991'}]},
             {'name': 'Statutory & bank', 'rows': [{'label': 'Bank IFSC code', 'value': 'SBIN0001234'}, {'label': 'Bank account number', 'value': 'XXXX9012'}]},
@@ -649,7 +649,7 @@ class FakeServer {
       case 'myQuick' || 'myDocState' || 'myDocVerify' || 'myRequests':
         return _j({'error': 'Unknown action.'}, 400);
       case 'mySlips':
-        return _j({'ok': true, 'employee': {'code': 'RCL012', 'name': 'Sujit Mule'}, 'slips': hrSlips});
+        return _j({'ok': true, 'employee': {'code': 'RCL012', 'name': 'Rahul Patil'}, 'slips': hrSlips});
       case 'myDocs':
         return _j({'ok': true, 'kinds': kinds, 'docs': hrDocs, 'docsMissing': docsMissing(), 'maxMb': 10});
       case 'myDocUploadUrl':
@@ -708,7 +708,7 @@ class FakeServer {
         if ('${b['reason']}'.length < 3) return _j({'error': 'Reason: write why (at least 3 letters).', 'code': 'reason'}, 400);
         final from = DateTime.parse('${b['from']}'), to = DateTime.parse('${b['to']}');
         final num days = b['part'] == 'full' ? to.difference(from).inDays + 1 : 0.5;
-        hrLeaves.insert(0, {'id': hrLeaves.length + 1, 'mine': true, 'code': 'E00012', 'name': 'Sujit Mule', 'from': b['from'], 'to': b['to'], 'part': b['part'], 'days': days, 'reason': b['reason'], 'status': 'pending', 'level': 2, 'steps': [], 'note': ''});
+        hrLeaves.insert(0, {'id': hrLeaves.length + 1, 'mine': true, 'code': 'E00012', 'name': 'Rahul Patil', 'from': b['from'], 'to': b['to'], 'part': b['part'], 'days': days, 'reason': b['reason'], 'status': 'pending', 'level': 2, 'steps': [], 'note': ''});
         return _j(_hrLeave());
       // (3.147.0) shorter at once – today is no leave day any more when it ends before today
       case 'leaveChange':
@@ -718,7 +718,7 @@ class FakeServer {
         q['from'] = b['from'];
         q['to'] = b['to'];
         q['days'] = DateTime.parse('${b['to']}').difference(DateTime.parse('${b['from']}')).inDays + 1;
-        q['history'] = <dynamic>[...?(q['history'] as List?), <String, dynamic>{'kind': 'shortened', 'by': 'Sujit Mule', 'self': true, 'at': '2026-10-14T05:00:00.000Z', 'from': b['from'], 'to': b['to'], 'days': q['days'], 'was': was}];      // (a list of its own: the test's list literal has its own element type)
+        q['history'] = <dynamic>[...?(q['history'] as List?), <String, dynamic>{'kind': 'shortened', 'by': 'Rahul Patil', 'self': true, 'at': '2026-10-14T05:00:00.000Z', 'from': b['from'], 'to': b['to'], 'days': q['days'], 'was': was}];      // (a list of its own: the test's list literal has its own element type)
         if (hrLeaveToday != null && hrLeaveToday!['id'] == q['id'] && '${b['to']}'.compareTo('2026-10-14') < 0) hrLeaveToday = null;
         return _j({..._hrLeave(), 'changed': {'kind': 'shorter', 'id': q['id'], 'from': b['from'], 'to': b['to'], 'days': q['days']}});
       case 'leaveCancel':
@@ -797,7 +797,7 @@ class FakeServer {
   String engRole = 'admin';
   final engRfi = <Map<String, dynamic>>[
     {'no': 'RFI-0002', 'day': '2026-10-12', 'work': 'W-001', 'layer': 'L2', 'side': 'LHS', 'ch_from': 40000, 'ch_to': 40400, 'qty': 400, 'note': 'ready', 'status': 'Pending', 'asked_by': 'eng1@rcl.test', 'asked_name': 'Engineer One', 'ver': 1},
-    {'no': 'RFI-0001', 'day': '2026-10-10', 'work': 'W-001', 'layer': 'L1', 'side': 'Both', 'ch_from': 39000, 'ch_to': 40000, 'qty': 1000, 'note': '', 'status': 'Approved', 'ie_day': '2026-10-11', 'ie_name': 'Mr IE', 'ie_ref': 'RFI/18B/42', 'ie_remark': '', 'asked_by': 'sujit@rcl.test', 'asked_name': 'Sujit Mule', 'ver': 2},
+    {'no': 'RFI-0001', 'day': '2026-10-10', 'work': 'W-001', 'layer': 'L1', 'side': 'Both', 'ch_from': 39000, 'ch_to': 40000, 'qty': 1000, 'note': '', 'status': 'Approved', 'ie_day': '2026-10-11', 'ie_name': 'Mr IE', 'ie_ref': 'RFI/18B/42', 'ie_remark': '', 'asked_by': 'sujit@rcl.test', 'asked_name': 'Rahul Patil', 'ver': 2},
   ];
   final engHind = <Map<String, dynamic>>[
     {'no': 'H-0001', 'from_day': '2026-10-04', 'to_day': null, 'ch_from': 55000, 'ch_to': 56000, 'side': 'LHS', 'works': ['W-002'], 'kind': 'Land not handed over', 'detail': 'private land, court case', 'letter': 'NHAI/18B/311', 'status': 'Open', 'created_by': 'eng1@rcl.test', 'days': 11, 'ver': 1},
@@ -818,7 +818,7 @@ class FakeServer {
     'maintenance_bills': {'from': '2026-10-01', 'to': '2026-10-14', 'bills': [{'id': 'MT-000001', 'date': '2026-10-05', 'no': 'MH-12-HO-1163', 'garage': 'Toyota Service', 'total': 2360}], 'count': 1, 'totalRupees': 2360, 'page': 'mnt'},
   };
   Map<String, dynamic> brief = {
-    'name': 'Sujit Mule', 'day': '2026-10-13',
+    'name': 'Rahul Patil', 'day': '2026-10-13',
     'sections': {
       'diesel': {'entries': 4, 'litres': 240, 'top': [{'name': 'Kobelco Sk 220', 'litres': 80}, {'name': 'MH-25-AJ-2169', 'litres': 80}, {'name': 'Sany 210 (No.1)', 'litres': 60}]},
       'stock': {'litres': 1133, 'byLoc': {'Dispenser': 813, 'VTR Store': 320}},
@@ -997,7 +997,7 @@ class FakeServer {
   final voiceSent = <Map<String, dynamic>>[];
   bool usersBySuper = false;
   final adminUsers = <Map<String, dynamic>>[
-    {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'active': true, 'admin': true, 'mustChange': false, 'perms': {'Dashboard': 'Edit', 'Log Book': 'Edit', 'Machinery Billing': 'Edit'}},
+    {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'active': true, 'admin': true, 'mustChange': false, 'perms': {'Dashboard': 'Edit', 'Log Book': 'Edit', 'Machinery Billing': 'Edit'}},
     {'email': 'clerk@rcl.test', 'name': 'Site Clerk', 'active': true, 'admin': false, 'mustChange': true, 'perms': {'Dashboard': 'View', 'Log Book': 'Edit', 'Machinery Billing': 'None'}},
   ];
   static const _readme = '<div class="rm-toc"><a href="#rm-what" data-rmgo="rm-what">1. हे app काय आहे</a></div><h3 id="rm-what">1. हे app काय आहे</h3><p>App चे <b>तीन</b> भाग &amp; <code>Code.gs</code>.</p>'
@@ -1038,21 +1038,21 @@ class FakeServer {
   Map<String, dynamic> po1Appr = {'appr': 'Waiting', 'appr_name': null, 'appr_note': null};
   final storeReqs = <Map<String, dynamic>>[
     {'no': 2, 'date': '2026-10-14', 'need_by': '2026-10-20', 'for_kind': 'Machinery', 'for_text': 'Sany 210 (No.1)', 'status': 'Pending', 'level': 1, 'approvals': [], 'created_by': 'amol@rcl.test', 'created_name': 'Amol Patil',
-      'lines': [{'line': 1, 'code': 'ITM-0001', 'name': 'Hydraulic Hose 1/2 inch', 'unit': 'Mtr', 'qty': 12, 'note': '', 'ordered': 0, 'left': 0}], 'mayApprove': true, 'mine': false, 'waitFor': ['Sujit Mule']},
-    {'no': 1, 'date': '2026-10-12', 'need_by': null, 'for_kind': 'Site work', 'for_text': 'Ch 540+450 toe wall', 'status': 'Approved', 'level': 0, 'approvals': [{'level': 1, 'name': 'Sujit Mule', 'at': '2026-10-12T06:00:00Z', 'ok': true}], 'created_by': 'amol@rcl.test', 'created_name': 'Amol Patil',
+      'lines': [{'line': 1, 'code': 'ITM-0001', 'name': 'Hydraulic Hose 1/2 inch', 'unit': 'Mtr', 'qty': 12, 'note': '', 'ordered': 0, 'left': 0}], 'mayApprove': true, 'mine': false, 'waitFor': ['Rahul Patil']},
+    {'no': 1, 'date': '2026-10-12', 'need_by': null, 'for_kind': 'Site work', 'for_text': 'Ch 540+450 toe wall', 'status': 'Approved', 'level': 0, 'approvals': [{'level': 1, 'name': 'Rahul Patil', 'at': '2026-10-12T06:00:00Z', 'ok': true}], 'created_by': 'amol@rcl.test', 'created_name': 'Amol Patil',
       'lines': [{'line': 1, 'code': 'ITM-0002', 'name': 'Sugar', 'unit': 'Kg', 'qty': 50, 'note': 'canteen', 'ordered': 20, 'left': 30}], 'mayApprove': false, 'mine': false, 'waitFor': []},
   ];
-  static const storePo = {'no': 1, 'site': 'S1', 'siteName': 'S1', 'date': '2026-10-13', 'vendor': 'Shri Traders', 'vendor_gst': '27ABCDE1234F1Z5', 'status': 'Open', 'state': 'Part received', 'taxable': 2000, 'gst': 100, 'total': 2100, 'created_name': 'Sujit Mule',
+  static const storePo = {'no': 1, 'site': 'S1', 'siteName': 'S1', 'date': '2026-10-13', 'vendor': 'Shri Traders', 'vendor_gst': '27ABCDE1234F1Z5', 'status': 'Open', 'state': 'Part received', 'taxable': 2000, 'gst': 100, 'total': 2100, 'created_name': 'Rahul Patil',
     'lines': [{'line': 1, 'code': 'ITM-0002', 'name': 'Sugar', 'unit': 'Kg', 'qty': 20, 'rate': 100, 'gst_pct': 5, 'taxable': 2000, 'gst': 100, 'total': 2100, 'req_no': 1, 'req_line': 1, 'received': 5, 'left': 15}]};
-  static const storeIssue = {'no': 7, 'date': '2026-10-14', 'to_kind': 'Machinery', 'machinery': 'Sany 210 (No.1)', 'party': '', 'reading': 4712, 'location': '540+450', 'side': 'LHS', 'use_for': 'Breakdown', 'receiver': 'Gupta', 'debit': false, 'amount': 1200, 'created_name': 'Sujit Mule',
+  static const storeIssue = {'no': 7, 'date': '2026-10-14', 'to_kind': 'Machinery', 'machinery': 'Sany 210 (No.1)', 'party': '', 'reading': 4712, 'location': '540+450', 'side': 'LHS', 'use_for': 'Breakdown', 'receiver': 'Gupta', 'debit': false, 'amount': 1200, 'created_name': 'Rahul Patil',
     'lines': [{'id': 71, 'line': 1, 'code': 'ITM-0001', 'name': 'Hydraulic Hose 1/2 inch', 'unit': 'Mtr', 'qty': 4, 'rate': 300, 'amount': 1200, 'gst': 0, 'returnable': true, 'serial': '', 'back': 1}], 'returns': [{'no': 1, 'date': '2026-10-14', 'lines': []}]};
 
   /// (3.71.0) GRN 4 (against PO 1) waiting for his verification, its bill checked with the PO (its rate 100 – the PO's 95 after its Disc. %)
   Map<String, dynamic> _wfGrn4() => {'no': 4, 'ref': '4', 'date': '2026-10-14', 'supplier': 'Shri Traders', 'invoice_no': 'INV-9', 'invoice_date': '2026-10-14', 'challan_no': '', 'vehicle_no': 'MH15AB1', 'po_no': 1, 'tcs': 0, 'gross': 525, 'created_name': 'Store Keeper',
         'lines': [{'line': 1, 'code': 'ITM-0002', 'name': 'Sugar', 'unit': 'Kg', 'qty': 5, 'rate': 100, 'gst_pct': 5, 'taxable': 500, 'gst': 25, 'gross': 525, 'po_line': 1, 'remark': ''}],
-        'check': {'ok': false, 'diffs': [{'kind': 'rate', 'name': 'Sugar', 'unit': 'Kg', 'po': 95, 'bill': 100}]}, 'wf': {'state': 'verify', 'by': 'store@rcl.test', 'steps': []}, 'step': 'verify', 'mayDecide': true, 'waitFor': ['Sujit Mule']};
+        'check': {'ok': false, 'diffs': [{'kind': 'rate', 'name': 'Sugar', 'unit': 'Kg', 'po': 95, 'bill': 100}]}, 'wf': {'state': 'verify', 'by': 'store@rcl.test', 'steps': []}, 'step': 'verify', 'mayDecide': true, 'waitFor': ['Rahul Patil']};
   /// (3.71.0) outward 7 with its return 1 waiting for his approval
-  Map<String, dynamic> _wfIssue7() => {...storeIssue, 'returns': [{'no': 1, 'date': '2026-10-14', 'lines': [], 'wf': {'state': 'approve', 'by': 'store@rcl.test', 'steps': [{'step': 'verify', 'ok': true, 'name': 'View User', 'at': '2026-10-14T06:00:00Z'}]}, 'step': 'approve', 'mayDecide': true, 'waitFor': ['Sujit Mule']}]};
+  Map<String, dynamic> _wfIssue7() => {...storeIssue, 'returns': [{'no': 1, 'date': '2026-10-14', 'lines': [], 'wf': {'state': 'approve', 'by': 'store@rcl.test', 'steps': [{'step': 'verify', 'ok': true, 'name': 'View User', 'at': '2026-10-14T06:00:00Z'}]}, 'step': 'approve', 'mayDecide': true, 'waitFor': ['Rahul Patil']}]};
 
   http.Response _work(Map<String, dynamic> b) {
     List<Map<String, dynamic>> brief() => [for (final i in storeItems) {'code': i['code'], 'name': i['name'], 'unit': i['unit'], 'category': i['category'], 'gst_pct': i['gst_pct'], 'min_stock': i['min_stock'], 'status': i['status']}];
@@ -1062,7 +1062,7 @@ class FakeServer {
         return _j({'site': 'S1', 'today': '2026-10-14', 'items': brief(), 'stock': {'ITM-0001': 25, 'ITM-0002': 10.5}, 'avg': {'ITM-0001': 100, 'ITM-0002': 100},
           'machinery': [{'no': 'MH-25-AJ-2169', 'name': 'Tipper', 'own': 'Rental'}, {'no': 'Sany 210 (No.1)', 'name': 'Excavator', 'own': 'Own'}],
           'names': {'suppliers': ['Shri Traders'], 'subs': ['Ganesh Contractor'], 'vendors': ['Shri Traders'], 'gst': {'Shri Traders': '27ABCDE1234F1Z5'}},
-          'levels': [{'level': 1, 'people': ['Sujit Mule']}], 'myLevels': [1], 'kinds': {'for': ['Site work', 'Machinery', 'Office', 'Other'], 'to': ['Site work', 'Sub-contractor', 'Machinery', 'Office'], 'sides': ['LHS', 'RHS', 'Both']},
+          'levels': [{'level': 1, 'people': ['Rahul Patil']}], 'myLevels': [1], 'kinds': {'for': ['Site work', 'Machinery', 'Office', 'Other'], 'to': ['Site work', 'Sub-contractor', 'Machinery', 'Office'], 'sides': ['LHS', 'RHS', 'Both']},
           if (storeWf) 'wf': {'mine': {'vreq': true, 'vpo': true, 'vgrn': true, 'agrn': false, 'viss': false, 'aiss': true}, 'ho': {'req': false, 'grn': true, 'iss': false}, 'buy': true}, if (storeWf) 'step9': true});
       case 'dash':
         return _j({'today': '2026-10-14', 'stock': {'value': 3550, 'below': 1, 'items': 3}, 'req': {'pending': 1, 'mine': 1, 'approved': 1}, 'po': {'open': 1}, if (storeWf) 'wf': {'po': 1, 'grn': 1, 'issue': 0, 'ret': 1},
@@ -1075,8 +1075,8 @@ class FakeServer {
           return {'ref': 'RCL/VTR/2026-27/${r['for_kind'] == 'Machinery' ? 'M' : 'P'}/${'${r['no']}'.padLeft(4, '0')}', 'pos': pos, 'edit': pos.isEmpty && ['Pending', 'Approved', 'Rejected'].contains(r['status']), 'del': pos.isEmpty, 'attach': true,
             'logbook': r['logbook'], 'contact_name': r['contact_name'] ?? '', 'contact_phone': r['contact_phone'] ?? ''};
         }
-        Map<String, dynamic> vf(Map<String, dynamic> r) => storeWf && r['no'] == 2 && r['status'] == 'Pending' ? {'level': 0, 'step': 'verify', 'mayVerify': true, 'mayApprove': true, 'waitFor': ['Sujit Mule']} : {};
-        return _j({'reqs': [for (final r in storeReqs) {...r, 'ref': 'RCL/VTR/PR/2026/${'${r['no']}'.padLeft(4, '0')}', 'photos': r['photos'] ?? [], if (storeStep8) ...s8(r), ...vf(r)}], 'levels': [{'level': 1, 'people': ['Sujit Mule']}], if (storeWf) 'verifiers': ['Sujit Mule'],
+        Map<String, dynamic> vf(Map<String, dynamic> r) => storeWf && r['no'] == 2 && r['status'] == 'Pending' ? {'level': 0, 'step': 'verify', 'mayVerify': true, 'mayApprove': true, 'waitFor': ['Rahul Patil']} : {};
+        return _j({'reqs': [for (final r in storeReqs) {...r, 'ref': 'RCL/VTR/PR/2026/${'${r['no']}'.padLeft(4, '0')}', 'photos': r['photos'] ?? [], if (storeStep8) ...s8(r), ...vf(r)}], 'levels': [{'level': 1, 'people': ['Rahul Patil']}], if (storeWf) 'verifiers': ['Rahul Patil'],
           'heading': {'site': 'VTR Site – NH 848', 'company': 'Rachana Construction Limited', 'address': 'Nashik', 'gstin': '27ABCDE1234F1Z5', 'email': storePapers['email'] ?? '', if (storeStep8) 'site_address': 'Site office, Valshind'}, 'step7': storeStep7,
           if (storeStep8) 'step8': true, if (storeStep8) 'start': {'contact_name': 'Ramesh Patil', 'contact_phone': '98765 43210'}});
       // (3.70.0) a machinery's maintenance log book; a requirement deleted, a photo taken out, its log book attached / taken out; a PO deleted
@@ -1084,7 +1084,7 @@ class FakeServer {
         return _j(b['no'] == 'Sany 210 (No.1)' ? {'no': b['no'], 'bills': 12, 'upto': '2026-10-10', 'amount': 45000} : {'no': b['no'], 'bills': 0, 'upto': '', 'amount': 0});
       case 'reqLogbook':
         final rqL = storeReqs.firstWhere((r) => r['no'] == b['no']);
-        rqL['logbook'] = b['attach'] == true ? {'no': rqL['for_text'], 'upto': '2026-10-10', 'bills': 12, 'by': 'Sujit Mule'} : null;
+        rqL['logbook'] = b['attach'] == true ? {'no': rqL['for_text'], 'upto': '2026-10-10', 'bills': 12, 'by': 'Rahul Patil'} : null;
         return _j({'ok': true, 'no': b['no'], 'logbook': rqL['logbook']});
       case 'reqLogbookHtml':
         final rqH = storeReqs.firstWhere((r) => r['no'] == b['no']);
@@ -1121,7 +1121,7 @@ class FakeServer {
         for (final p in (b['photos'] as List)) {
           final m2 = (p as Map).cast<String, dynamic>();
           if (m2['t'] != 'proof-${'${m2['sha']}'.substring(0, 8)}') return _j({'error': 'A photo was not added from this page (or by you) – add it again.', 'code': 'field'}, 400);
-          list.add({'sha': m2['sha'], 'size': m2['size'], 'by': 'Sujit Mule', 'at': '2026-10-14T05:00:00.000Z'});
+          list.add({'sha': m2['sha'], 'size': m2['size'], 'by': 'Rahul Patil', 'at': '2026-10-14T05:00:00.000Z'});
         }
         rqA['photos'] = list;
         return _j({'ok': true, 'no': b['no'], 'photos': list.length});
@@ -1159,7 +1159,7 @@ class FakeServer {
         if (storeStep8 && req1Po == null) return _j({'pos': []});
         final po0 = storeStep8 ? {...storePo, 'state': 'Open', 'lines': [{...((storePo['lines'] as List).first as Map), 'received': 0, 'left': 20, 'req_ref': 'RCL/VTR/2026-27/P/0001'}]} : storePo;
         final v1 = storeWf && wait && !wfDone.contains('PO 1');
-        return _j({'pos': [{...po0, ...(storeStep5 ? po1Appr : {'appr': 'Approved'}), 'mayApprove': wait, 'waitFor': wait ? ['Sujit Mule'] : [], if (storeWf) 'grns': 1, if (v1) 'step': 'verify', if (v1) 'mayVerify': true},
+        return _j({'pos': [{...po0, ...(storeStep5 ? po1Appr : {'appr': 'Approved'}), 'mayApprove': wait, 'waitFor': wait ? ['Rahul Patil'] : [], if (storeWf) 'grns': 1, if (v1) 'step': 'verify', if (v1) 'mayVerify': true},
           // (3.95.0) a PO of the Purchase Department – its copy here, approved (G-6), read-only at the site
           if (storePurPo)
             {'no': 21, 'site': 'S1', 'date': '2026-10-14', 'vendor': 'Bharat Steel', 'status': 'Open', 'state': 'Open', 'appr': 'Approved', 'appr_name': 'Purchase (Sujit Mule)', 'mayApprove': false, 'waitFor': [], 'total': 130800,
@@ -1169,7 +1169,7 @@ class FakeServer {
       case 'poGrns':
         return _j({'po': {...storePo, 'ref': 'RCL/VTR/PO/2026/0001'}, 'today': '2026-10-14', 'lines': [{'line': 1, 'code': 'ITM-0002', 'name': 'Sugar', 'unit': 'Kg', 'qty': 20, 'rate': 100, 'came': 5, 'left': 15, 'value': 2000, 'cameValue': 500, 'leftValue': 1500}],
           'grns': [{'no': 4, 'ref': '4', 'date': '2026-10-14', 'supplier': 'Shri Traders', 'invoice_no': 'INV-9', 'gross': 525, 'lines': [{'line': 1, 'name': 'Sugar', 'unit': 'Kg', 'qty': 5, 'rate': 100, 'taxable': 500, 'po_line': 1}],
-            'check': {'ok': false, 'diffs': [{'kind': 'rate', 'name': 'Sugar', 'unit': 'Kg', 'po': 95, 'bill': 100}]}, 'wf': {'state': 'verify', 'by': 'store@rcl.test', 'steps': []}, 'step': 'verify', 'mayDecide': true, 'waitFor': ['Sujit Mule']}]});
+            'check': {'ok': false, 'diffs': [{'kind': 'rate', 'name': 'Sugar', 'unit': 'Kg', 'po': 95, 'bill': 100}]}, 'wf': {'state': 'verify', 'by': 'store@rcl.test', 'steps': []}, 'step': 'verify', 'mayDecide': true, 'waitFor': ['Rahul Patil']}]});
       case 'wfMine':
         if (!storeWf) return _j({'grns': [], 'issues': [], 'step9': false});
         return _j({'step9': true, 'grns': [if (!wfDone.contains('grn 4')) _wfGrn4()], 'issues': [if (!wfDone.contains('ret 1')) _wfIssue7()]});
@@ -1178,7 +1178,7 @@ class FakeServer {
         return _j({'ok': true, 'no': b['no'], 'state': b['ok'] == true ? (b['kind'] == 'grn' ? 'approve' : 'done') : 'returned', 'ho': false});
       case 'hoInbox':
         if (!storeWf) return _j({'error': 'Unknown action.'}, 404); // (as a Store before its workflow – the old tests' Purchase page unchanged)
-        final grnHo = {..._wfGrn4(), 'wf': {'state': 'done', 'ho': true, 'steps': [{'step': 'approve', 'ok': true, 'name': 'Asha Accounts', 'at': '2026-10-14T06:00:00Z'}], if (wfDone.contains('ho grn 4')) 'hoOk': {'name': 'Sujit Mule'}}, 'step': '', 'mayDecide': false};
+        final grnHo = {..._wfGrn4(), 'wf': {'state': 'done', 'ho': true, 'steps': [{'step': 'approve', 'ok': true, 'name': 'Asha Accounts', 'at': '2026-10-14T06:00:00Z'}], if (wfDone.contains('ho grn 4')) 'hoOk': {'name': 'Rahul Patil'}}, 'step': '', 'mayDecide': false};
         final done = b['done'] == true;
         return _j({'kind': b['kind'], 'done': done, 'sites': [
           {'site': 'S1', 'name': 'VTR Site – NH 848', 'ho': b['kind'] == 'grn', 'step9': true, 'rows': [if (b['kind'] == 'grn' && done == wfDone.contains('ho grn 4')) grnHo]},
@@ -1197,7 +1197,7 @@ class FakeServer {
       case 'poDecide':
         if (!storeStep5) return _j({'error': 'The purchase order\'s Credit Period, Site Contact, Shipping Address, Freight, Load / Unload and its approval need the Store\'s database step 5 at this site.', 'code': 'sql'}, 400);
         if (b['ok'] != true && '${b['note'] ?? ''}'.trim().isEmpty) return _j({'error': 'Say why the PO is rejected (the one who made it sees it).', 'code': 'field'}, 400);
-        po1Appr = {'appr': b['ok'] == true ? 'Approved' : 'Rejected', 'appr_name': 'Sujit Mule', 'appr_note': b['ok'] == true ? null : b['note']};
+        po1Appr = {'appr': b['ok'] == true ? 'Approved' : 'Rejected', 'appr_name': 'Rahul Patil', 'appr_note': b['ok'] == true ? null : b['note']};
         return _j({'ok': true, 'no': b['no'], 'appr': po1Appr['appr']});
       case 'poSave':
         final po = (b['po'] as Map).cast<String, dynamic>();
@@ -1209,13 +1209,13 @@ class FakeServer {
         return _j({'from': b['from'], 'to': b['to'], 'grns': [
           // (3.63.0) with step 6: a GRN with a line's 10 % on Basic and the bill's 2 % on Basic – its net rate the stock's
           if (storeStep6)
-            {'no': 6, 'ref': '6', 'date': '2026-10-14', 'supplier': 'Shri Traders', 'invoice_no': 'INV-12', 'invoice_date': '2026-10-14', 'challan_no': '', 'vehicle_no': '', 'po_no': null, 'tcs': 0, 'gross': 926.1, 'created_name': 'Sujit Mule',
+            {'no': 6, 'ref': '6', 'date': '2026-10-14', 'supplier': 'Shri Traders', 'invoice_no': 'INV-12', 'invoice_date': '2026-10-14', 'challan_no': '', 'vehicle_no': '', 'po_no': null, 'tcs': 0, 'gross': 926.1, 'created_name': 'Rahul Patil',
               'basic': 1000, 'disc': 118, 'bill_disc': 18, 'bill_disc_pct': 2, 'bill_disc_on': 'basic',
               'lines': [{'line': 1, 'code': 'ITM-0002', 'name': 'Sugar', 'unit': 'Kg', 'qty': 10, 'rate': 100, 'gst_pct': 5, 'basic': 1000, 'disc': 100, 'disc_pct': 10, 'disc_on': 'basic', 'bill_disc': 18, 'taxable': 882, 'gst': 44.1, 'gross': 926.1, 'net_rate': 88.2, 'po_line': null, 'remark': ''}]},
-          storeWf ? {..._wfGrn4(), if (wfDone.contains('grn 4')) 'wf': {'state': 'approve', 'by': 'store@rcl.test', 'steps': [{'step': 'verify', 'ok': true, 'name': 'Sujit Mule', 'at': '2026-10-14T06:00:00Z'}]}, if (wfDone.contains('grn 4')) 'mayDecide': false, if (wfDone.contains('grn 4')) 'step': 'approve'}
-          : {'no': 4, 'ref': '4', 'date': '2026-10-14', 'supplier': 'Shri Traders', 'invoice_no': 'INV-9', 'invoice_date': '2026-10-14', 'challan_no': '', 'vehicle_no': 'MH15AB1', 'po_no': 1, 'tcs': 0, 'gross': 525, 'created_name': 'Sujit Mule',
+          storeWf ? {..._wfGrn4(), if (wfDone.contains('grn 4')) 'wf': {'state': 'approve', 'by': 'store@rcl.test', 'steps': [{'step': 'verify', 'ok': true, 'name': 'Rahul Patil', 'at': '2026-10-14T06:00:00Z'}]}, if (wfDone.contains('grn 4')) 'mayDecide': false, if (wfDone.contains('grn 4')) 'step': 'approve'}
+          : {'no': 4, 'ref': '4', 'date': '2026-10-14', 'supplier': 'Shri Traders', 'invoice_no': 'INV-9', 'invoice_date': '2026-10-14', 'challan_no': '', 'vehicle_no': 'MH15AB1', 'po_no': 1, 'tcs': 0, 'gross': 525, 'created_name': 'Rahul Patil',
             'lines': [{'line': 1, 'code': 'ITM-0002', 'name': 'Sugar', 'unit': 'Kg', 'qty': 5, 'rate': 100, 'gst_pct': 5, 'taxable': 500, 'gst': 25, 'gross': 525, 'po_line': 1, 'remark': ''}]},
-          {'no': 1000000001, 'ref': '342-A', 'date': '2026-10-13', 'supplier': 'Om Hardware Bhiwandi', 'invoice_no': 'OH-77', 'invoice_date': '2026-10-12', 'challan_no': 'CH-5', 'vehicle_no': 'MH04AB1234', 'po_no': null, 'tcs': 12.5, 'gross': 1192.5, 'created_name': 'Sujit Mule',
+          {'no': 1000000001, 'ref': '342-A', 'date': '2026-10-13', 'supplier': 'Om Hardware Bhiwandi', 'invoice_no': 'OH-77', 'invoice_date': '2026-10-12', 'challan_no': 'CH-5', 'vehicle_no': 'MH04AB1234', 'po_no': null, 'tcs': 12.5, 'gross': 1192.5, 'created_name': 'Rahul Patil',
             'lines': [{'line': 1, 'code': 'ITM-0001', 'name': 'Hydraulic Hose 1/2 inch', 'unit': 'Mtr', 'qty': 4, 'rate': 250, 'gst_pct': 18, 'taxable': 1000, 'gst': 180, 'gross': 1180, 'po_line': null, 'remark': 'Mechanical'}]},
         ]});
       case 'poOpen':
@@ -1338,7 +1338,7 @@ class FakeServer {
       final st = p['status'] == 'Cancelled' ? 'Cancelled' : 'At the site';
       return {'ok': true, 'site_name': 'VTR Site – NH 848', 'site_error': '', 'heading': {'company': 'Rachana Construction Limited'},
         'po': {...p, 'ref': 'PO-${'${p['no']}'.padLeft(4, '0')}', 'state': st, 'words': 'One Lakh Thirty Thousand Eight Hundred Only', 'wa': '919822012345', 'cs_ref': 'CS-0001', 'rfq_ref': 'RFQ-0001',
-          'approved': {'by': 'sujit@rcl.test', 'name': 'Sujit Mule', 'at': '2026-10-14T08:00:00Z'}, 'sent': {'rev': 1, 'at': '2026-10-14T08:10:00Z', 'store_no': 21, 'error': '', 'tries': 1, 'last': '2026-10-14T08:10:00Z'}},
+          'approved': {'by': 'sujit@rcl.test', 'name': 'Rahul Patil', 'at': '2026-10-14T08:00:00Z'}, 'sent': {'rev': 1, 'at': '2026-10-14T08:10:00Z', 'store_no': 21, 'error': '', 'tries': 1, 'last': '2026-10-14T08:10:00Z'}},
         'site': {'no': 21, 'ref': 'RCL/VTR/PO/2026/0021', 'status': p['status'], 'state': p['status'] == 'Cancelled' ? 'Cancelled' : 'Open', 'grn_count': 0, 'grns': [],
           'lines': [for (final l in p['lines'] as List) {'line': l['line'], 'name': l['name'], 'unit': l['unit'], 'qty': l['qty'], 'came': 0, 'left': p['status'] == 'Cancelled' ? 0 : l['qty']}]},
         'may': {'send': false, 'cancel': admin && p['status'] == 'Open'}};
@@ -1369,7 +1369,7 @@ class FakeServer {
         if ((b['lines'] as List).isEmpty) return _j({'error': 'Add at least one line.', 'code': 'field'}, 400);
         final names = {'S1:7:2': ['ITM-0003', 'Binding wire', 'Kg'], 'S1:7:1': ['ITM-0001', 'Cement OPC 53', 'Bag'], 'T2:3:1': ['ITM-0002', 'Diesel filter', 'Nos']};
         final no = purRfqs.length + 1;
-        final q = <String, dynamic>{'no': no, 'site': 'S1', 'date': b['date'], 'need_by': b['need_by'], 'remark': b['remark'], 'status': 'Draft', 'status_note': '', 'sent_at': null, 'created_name': 'Sujit Mule', 'ver': 1,
+        final q = <String, dynamic>{'no': no, 'site': 'S1', 'date': b['date'], 'need_by': b['need_by'], 'remark': b['remark'], 'status': 'Draft', 'status_note': '', 'sent_at': null, 'created_name': 'Rahul Patil', 'ver': 1,
           'lines': [for (final (i, l) in (b['lines'] as List).indexed) {'line': i + 1, 'site': l['site'], 'req_no': l['req_no'], 'req_line': l['req_line'], 'ref': l['site'] == 'S1' ? 'IND-0007' : 'IND-0003', 'code': names['${l['site']}:${l['req_no']}:${l['req_line']}']![0], 'name': names['${l['site']}:${l['req_no']}:${l['req_line']}']![1], 'unit': names['${l['site']}:${l['req_no']}:${l['req_line']}']![2], 'qty': num.parse('${l['qty']}'), 'brand': '', 'spec': ''}],
           'vendors': [for (final id in b['vendors'] as List) {'id': id, 'name': purVendors.firstWhere((v) => v['id'] == id)['name']}]};
         purRfqs.add(q);
@@ -1390,7 +1390,7 @@ class FakeServer {
         final no = b['rfq'] as int, q = rfqOf(no)!, k = '$no:${b['vendor']}';
         if (b['action'] == 'quoteSave') {
           purQuotes[k] = {'lines': [for (final l in b['lines'] as List) {'line': l['line'], 'rate': num.tryParse('${l['rate']}'), 'disc': num.tryParse('${l['disc']}') ?? 0, 'gst': num.tryParse('${l['gst']}'), 'days': num.tryParse('${l['days']}')}],
-            'freight': num.tryParse('${b['freight']}') ?? 0, 'loading': num.tryParse('${b['loading']}') ?? 0, 'pay_terms': b['pay_terms'], 'valid_till': '${b['valid_till']}'.isEmpty ? null : b['valid_till'], 'remark': b['remark'], 'history': [], 'locked': false, 'ver': 1, 'at': '2026-10-14T07:10:00Z', 'by': 'Sujit Mule'};
+            'freight': num.tryParse('${b['freight']}') ?? 0, 'loading': num.tryParse('${b['loading']}') ?? 0, 'pay_terms': b['pay_terms'], 'valid_till': '${b['valid_till']}'.isEmpty ? null : b['valid_till'], 'remark': b['remark'], 'history': [], 'locked': false, 'ver': 1, 'at': '2026-10-14T07:10:00Z', 'by': 'Rahul Patil'};
           if (q['status'] == 'Sent') q['status'] = 'Quotes in';
         }
         return _j({'ok': true, if (b['action'] == 'quoteSave') 'saved': true, 'rfq': rfqOut(q), 'vendor': {'id': b['vendor'], 'name': purVendors.firstWhere((v) => v['id'] == b['vendor'])['name']}, 'quote': purQuotes[k], 'may': {'save': (q['status'] == 'Sent' || q['status'] == 'Quotes in') && !locked(no)}, 'cs': csBrief(no)});
@@ -1400,10 +1400,10 @@ class FakeServer {
         final c = purCs.values.firstWhere((x) => x['no'] == b['no']);
         if (c['version'] != b['version']) return _j({'error': 'It was changed by someone else just now – it is loaded again: look and save once more.', 'code': 'changed'}, 409);
         c['status'] = {'approve': 'Approved', 'back': 'Sent back', 'reject': 'Rejected'}[b['act']];
-        c['decided_name'] = 'Sujit Mule';
+        c['decided_name'] = 'Rahul Patil';
         c['decided_at'] = '2026-10-14T08:00:00Z';
         c['version'] = (c['version'] as int) + 1;
-        (c['trail'] as List).add({'at': '2026-10-14T08:00:00Z', 'by': 'sujit@rcl.test', 'name': 'Sujit Mule', 'act': c['status'], 'why': b['why'], 'total': c['total']});
+        (c['trail'] as List).add({'at': '2026-10-14T08:00:00Z', 'by': 'sujit@rcl.test', 'name': 'Rahul Patil', 'act': c['status'], 'why': b['why'], 'total': c['total']});
         return _j({...csGet(c['rfq_no'] as int), 'saved': true});
       case 'csList':
         return _j({'ok': true, 'list': [
@@ -1414,7 +1414,7 @@ class FakeServer {
       // (3.95.0, Purchase Phase 2) the POs
       case 'poNew':
         final two = b['vendor'] == 2;
-        return _j({'ok': true, 'cs': {'no': 1, 'ref': 'CS-0001', 'approved_name': 'Sujit Mule', 'approved_at': '2026-10-14T08:00:00Z'}, 'rfq': {'no': 1, 'ref': 'RFQ-0001'}, 'site': 'S1', 'site_name': 'VTR Site – NH 848',
+        return _j({'ok': true, 'cs': {'no': 1, 'ref': 'CS-0001', 'approved_name': 'Rahul Patil', 'approved_at': '2026-10-14T08:00:00Z'}, 'rfq': {'no': 1, 'ref': 'RFQ-0001'}, 'site': 'S1', 'site_name': 'VTR Site – NH 848',
           'vendor': {...purVendors.firstWhere((v) => v['id'] == b['vendor'])}, 'papers_error': '',
           'money': {'vendor': b['vendor'], 'site': 'S1', 'freight': two ? 1000 : 500, 'loading': 0, 'missing': two ? [2] : [], 'pay_terms': two ? 'Advance' : '30 days',
             'lines': [two
@@ -1425,7 +1425,7 @@ class FakeServer {
         final two = b['vendor'] == 2, g = num.tryParse('${(b['gst'] as Map?)?['2'] ?? ''}');
         if (two && g == null) return _j({'error': 'Enter the GST % of TMT bar 12 mm.', 'code': 'field'}, 400);
         final po = <String, dynamic>{'no': purPos.length + 1, 'rev': 1, 'site': 'S1', 'cs_no': 1, 'rfq_no': 1, 'vendor_id': b['vendor'], 'vendor': {'name': purVendors.firstWhere((v) => v['id'] == b['vendor'])['name'], 'gstin': '', 'phone': '9822012345', 'address': ''},
-          'date': b['date'], 'need_by': b['need_by'], 'pay_terms': b['pay_terms'], 'ship_to': b['ship_to'], 'site_contact': b['site_contact'], 'terms': b['terms'], 'remark': b['remark'], 'status': 'Open', 'status_note': '', 'ver': 1, 'created_name': 'Sujit Mule',
+          'date': b['date'], 'need_by': b['need_by'], 'pay_terms': b['pay_terms'], 'ship_to': b['ship_to'], 'site_contact': b['site_contact'], 'terms': b['terms'], 'remark': b['remark'], 'status': 'Open', 'status_note': '', 'ver': 1, 'created_name': 'Rahul Patil',
           'lines': [{'line': 1, 'site': 'S1', 'req_no': 7, 'req_line': 3, 'ref': 'IND-0007', 'name': 'TMT bar 12 mm', 'unit': 'MT', 'qty': 2, 'rate': 55000, 'disc_pct': 0, 'gst_pct': g ?? 18, 'taxable': 110000, 'gst': 19800, 'total': 129800, 'brand': '', 'spec': 'Fe 500D'}],
           'freight': 1000, 'loading': 0, 'taxable': 110000, 'gst': 19800, 'total': 130800};
         purPos.add(po);
@@ -1443,7 +1443,7 @@ class FakeServer {
         if ('${b['why']}'.trim().length < 3) return _j({'error': 'Write why it is cancelled.', 'code': 'field'}, 400);
         p['status'] = 'Cancelled';
         p['status_note'] = b['why'];
-        p['cancelled_name'] = 'Sujit Mule';
+        p['cancelled_name'] = 'Rahul Patil';
         p['cancelled_at'] = '2026-10-14T09:00:00Z';
         return _j({...poGet(p), 'saved': true});
       case 'vendorList':
@@ -1479,7 +1479,7 @@ class FakeServer {
   /* ---- (3.17.0) the Portal's Super Admin console (api/admin): its data and its checks, as the Portal's (the same words) ---- */
   final portalAdminSent = <Map<String, dynamic>>[];
   final saUsers = <Map<String, dynamic>>[
-    {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'active': true, 'super': true, 'mustChange': false, 'noPassword': false},
+    {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'active': true, 'super': true, 'mustChange': false, 'noPassword': false},
     {'email': 'amol@rcl.test', 'name': 'Amol Patil', 'active': true, 'super': false, 'mustChange': false, 'noPassword': false},
     {'email': 'ravi@rcl.test', 'name': 'Ravi Shinde', 'active': false, 'super': false, 'mustChange': true, 'noPassword': false},
   ];
@@ -1894,18 +1894,18 @@ class FakeServer {
         if (b['password'] != 'Nashik#Road848!') return _j({'error': 'Email or password is wrong.', 'code': 'wrong'}, 401);
         portalSignedIn = true;
         byCode = false;
-        return _j({'user': {'email': b['email'], 'name': 'Sujit Mule', 'super': superAdmin}, 'mustChange': mustChange}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
+        return _j({'user': {'email': b['email'], 'name': 'Rahul Patil', 'super': superAdmin}, 'mustChange': mustChange}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       if (b['action'] == 'me') {
         if (!portalSignedIn || r.headers['Cookie'] != 'rcl_portal=abc123') return _j({'signedIn': false});
         // (as the Portal: still on a given password – no module until his own is set)
-        if (mustChange) return _j({'signedIn': true, 'mustChange': true, if (byCode) 'byCode': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule'}, 'items': []});
+        if (mustChange) return _j({'signedIn': true, 'mustChange': true, if (byCode) 'byCode': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil'}, 'items': []});
         if (hrOnlyUser) {
-          return _j({'signedIn': true, 'start': '', 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', if (tester) 'tester': true}, if (net != null) 'net': {...net!, 'diag': netDiag}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
+          return _j({'signedIn': true, 'start': '', 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', if (tester) 'tester': true}, if (net != null) 'net': {...net!, 'diag': netDiag}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
             {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': hrOnlyOffice ? 'hr' : 'hrme', 'moduleName': hrOnlyOffice ? 'RCL HR' : 'My HR', 'url': 'https://erp.test/hr'},
           ]});
         }
-        return _j({'signedIn': true, 'start': start, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': superAdmin, if (tester) 'tester': true}, if (net != null) 'net': {...net!, 'diag': netDiag || superAdmin}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
+        return _j({'signedIn': true, 'start': start, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'super': superAdmin, if (tester) 'tester': true}, if (net != null) 'net': {...net!, 'diag': netDiag || superAdmin}, if (mailInfo != null) 'email': mailInfo, if (consentNeed.isNotEmpty) 'consent': {'need': consentNeed}, if (waBot) 'waBot': true, 'items': [
           {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'https://erp.test', 'pages': mechDriver ? {'driver': 'Yes'} : null},
           if (!storeOffline) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
           if (engSite) {'site': 'S1', 'siteName': 'VTR Site – NH 848', if (s1Short.isNotEmpty) 'siteShort': s1Short, 'company': 'RCL', 'module': 'engineering', 'moduleName': 'Engineering', 'url': 'https://erp.test/engineering'},      // (3.59.0)
@@ -1999,7 +1999,7 @@ class FakeServer {
         mustChange = false;
         portalSignedIn = true;
         byCode = false;
-        return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': false}, 'mustChange': false}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
+        return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'super': false}, 'mustChange': false}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       if (b['action'] == 'smsLogin') {
         if (!smsOn) return _j({'error': 'Sign-in with a code by SMS is not switched on.', 'code': 'off'}, 403);
@@ -2008,7 +2008,7 @@ class FakeServer {
         codeWrong.remove('m:${b['mobile']}');
         portalSignedIn = true;
         byCode = true;
-        return _j({'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': false}, 'mustChange': mustChange, 'byCode': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
+        return _j({'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'super': false}, 'mustChange': mustChange, 'byCode': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       if (b['action'] == 'waLogin') {
         if (!waOn) return _j({'error': 'Sign-in with a WhatsApp code is not switched on.', 'code': 'off'}, 403);
@@ -2017,7 +2017,7 @@ class FakeServer {
         codeWrong.remove('m:${b['mobile']}');
         portalSignedIn = true;
         byCode = true;
-        return _j({'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': false}, 'mustChange': mustChange, 'byCode': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
+        return _j({'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'super': false}, 'mustChange': mustChange, 'byCode': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       if (b['action'] == 'otpSend') {
         if (!otpOn) return _j({'error': 'Sign-in with a code is not switched on.', 'code': 'off'}, 403);
@@ -2038,7 +2038,7 @@ class FakeServer {
         codeWrong.remove('e:${b['email']}');
         portalSignedIn = true;
         byCode = true;
-        return _j({'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': false}, 'mustChange': mustChange, 'byCode': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
+        return _j({'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'super': false}, 'mustChange': mustChange, 'byCode': true}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       // (25-11-2026) "Forgot password?": the code and the new password – the password rules first, then the code
       if (b['action'] == 'otpReset') {
@@ -2053,7 +2053,7 @@ class FakeServer {
         mustChange = false;
         portalSignedIn = true;
         byCode = false;
-        return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'super': false}, 'mustChange': false}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
+        return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'super': false}, 'mustChange': false}, 200, {'set-cookie': 'rcl_portal=abc123; Path=/; HttpOnly; Secure; SameSite=Lax'});
       }
       if (b['action'] == 'verifySend') {
         if (!portalSignedIn) return _j({'error': 'Please sign in.', 'code': 'signin'}, 401);
@@ -2145,7 +2145,7 @@ class FakeServer {
       storeSent.add({'fn': 'sso', 'ticket': b['ticket']});
       if (r.headers['X-RCL'] != '1') return _j({'error': 'Refused: this request did not come from the Store page.'}, 403);
       storeSessions++;
-      return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'admin': storeAdmin}, 'pages': storePages, 'site': 'S1', 'siteName': 'VTR Site – NH 848'}, 200,
+      return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'admin': storeAdmin}, 'pages': storePages, 'site': 'S1', 'siteName': 'VTR Site – NH 848'}, 200,
           {'set-cookie': 'rcl_store=S1.store$storeSessions-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; Path=/; HttpOnly; SameSite=Lax'});
     }
     if (path.endsWith('/store/api/items')) {
@@ -2223,7 +2223,7 @@ class FakeServer {
       engSent.add({'fn': 'sso', 'ticket': b['ticket']});
       if (r.headers['X-RCL'] != '1') return _j({'error': 'Refused: this request did not come from the Engineering page.'}, 403);
       engSessions++;
-      return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'role': 'Admin'}, 'site': 'S1', 'siteName': 'VTR Site – NH 848'}, 200, {'set-cookie': 'rcl_eng=S1.eng$engSessions; Path=/; HttpOnly; SameSite=Lax'});
+      return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'role': 'Admin'}, 'site': 'S1', 'siteName': 'VTR Site – NH 848'}, 200, {'set-cookie': 'rcl_eng=S1.eng$engSessions; Path=/; HttpOnly; SameSite=Lax'});
     }
     // (3.103.0) HR: its sign-in (a ticket of the Portal for 'hr' or 'hrme'), its actions, the place of a punch's photo
     // (rcl-hr step 9) the face for attendance: its own endpoint, the same sign-in
@@ -2284,7 +2284,7 @@ class FakeServer {
       final b = (jsonDecode(r.body) as Map).cast<String, dynamic>();
       if (path.endsWith('/hr/api/sso')) {
         hrSent.add({'fn': 'sso', 'ticket': b['ticket']});
-        return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'role': hrKey == 'hr' ? 'admin' : 'self'}, 'site': 'S1', 'siteName': 'VTR Site – NH 848'}, 200, {'set-cookie': 'rcl_hr=S1.hr1; Path=/; HttpOnly; SameSite=Lax'});
+        return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'role': hrKey == 'hr' ? 'admin' : 'self'}, 'site': 'S1', 'siteName': 'VTR Site – NH 848'}, 200, {'set-cookie': 'rcl_hr=S1.hr1; Path=/; HttpOnly; SameSite=Lax'});
       }
       hrSent.add({'cookie': r.headers['Cookie'], ...b});
       if (!'${r.headers['Cookie']}'.startsWith('rcl_hr=S1.hr')) return _j({'error': 'SESSION_EXPIRED', 'code': 'session'}, 401);
@@ -2301,7 +2301,7 @@ class FakeServer {
       final b = jsonDecode(r.body) as Map;
       purSent.add({'fn': 'sso', 'ticket': b['ticket']});
       if (r.headers['X-RCL'] != '1') return _j({'error': 'Refused: this request did not come from the Purchase page.'}, 403);
-      return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'role': purRole}, 'site': 'S1', 'siteName': 'VTR Site – NH 848',
+      return _j({'ok': true, 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'role': purRole}, 'site': 'S1', 'siteName': 'VTR Site – NH 848',
         'sites': [{'code': 'S1', 'name': 'VTR Site – NH 848'}, if (purRole != 'user') {'code': 'T2', 'name': '18B Kolhapur'}]}, 200, {'set-cookie': 'rcl_pur=S1.pur1; Path=/; HttpOnly; SameSite=Lax'});
     }
     if (path.endsWith('/purchase/api/pur')) {
@@ -2322,7 +2322,7 @@ class FakeServer {
             'data': {'name': name, 'unit': 'm', 'sides': [], 'strip': true, 'sort': sort, 'layers': [for (final l in layers) {'key': l[0], 'name': l[1], 'mm': 200}]}};
       switch (b['action']) {
         case 'init':
-          return _j({'ok': true, 'today': '2026-10-14', 'me': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'role': engRole}, 'road': {'name': 'Package 18B', 'ch_from': 8000, 'ch_to': 61055},
+          return _j({'ok': true, 'today': '2026-10-14', 'me': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'role': engRole}, 'road': {'name': 'Package 18B', 'ch_from': 8000, 'ch_to': 61055},
             'masters': [w('W-001', 'Embankment', 20, [['L1', 'Layer 1'], ['L2', 'Top']]), w('W-002', 'GSB', 40, [['L1', 'Layer 1']])],
             'assign': [{'email': 'sujit@rcl.test', 'work': 'W-001', 'active': true}], 'people': [], 'reasons': [], 'units': ['m'], 'sides': ['LHS', 'Median', 'RHS'], 'remind': {'due': false},
             'rfiRule': {'on': true, 'from': '2026-10-01'}});
@@ -2332,7 +2332,7 @@ class FakeServer {
         case 'rfiSave':
           if ('${b['from']}'.isEmpty) return _j({'error': 'The RFI: Embankment is measured in metres – give the chainage from and to.', 'code': 'ch'}, 400);
           final no = 'RFI-${(engRfi.length + 1).toString().padLeft(4, '0')}';
-          final row = {'no': no, 'day': b['day'], 'work': b['work'], 'layer': b['layer'], 'side': b['side'], 'ch_from': _chM('${b['from']}'), 'ch_to': _chM('${b['to']}'), 'note': b['note'], 'status': 'Pending', 'asked_by': 'sujit@rcl.test', 'asked_name': 'Sujit Mule', 'ver': 1};
+          final row = {'no': no, 'day': b['day'], 'work': b['work'], 'layer': b['layer'], 'side': b['side'], 'ch_from': _chM('${b['from']}'), 'ch_to': _chM('${b['to']}'), 'note': b['note'], 'status': 'Pending', 'asked_by': 'sujit@rcl.test', 'asked_name': 'Rahul Patil', 'ver': 1};
           engRfi.insert(0, row);
           return _j({'ok': true, 'rfi': row});
         case 'rfiDecide':
@@ -2372,16 +2372,16 @@ class FakeServer {
           if (m['measured_by'] == 'sujit@rcl.test') return _j({'error': 'You measured it – another Admin or the Super Admin check-measures it.', 'code': 'own'}, 403);
           if (b['action'] == 'mbCheck') {
             m['status'] = 'Check-measured';
-            m['checked_name'] = 'Sujit Mule';
+            m['checked_name'] = 'Rahul Patil';
             m['chk_day'] = b['chk_day'];
             m['chk_remark'] = b['remark'];
           } else {
             m['status'] = 'Sent back';
-            m['back_name'] = 'Sujit Mule';
+            m['back_name'] = 'Rahul Patil';
             m['back_why'] = b['why'];
           }
           m['ver'] = (m['ver'] as int) + 1;
-          (m['history'] as List<Map<String, dynamic>>).add({'at': '2026-10-14T11:00:00Z', 'by': 'sujit@rcl.test', 'name': 'Sujit Mule', 'what': m['status'], 'why': b['why'] ?? '', 'remark': b['remark'] ?? ''});
+          (m['history'] as List<Map<String, dynamic>>).add({'at': '2026-10-14T11:00:00Z', 'by': 'sujit@rcl.test', 'name': 'Rahul Patil', 'what': m['status'], 'why': b['why'] ?? '', 'remark': b['remark'] ?? ''});
           return _j({'ok': true, 'mb': m});
         case 'mbOffer':
           Map<String, dynamic> ln(String k, String side, num f, num t, num w, String appr, List<String> rfi) =>
@@ -2391,11 +2391,11 @@ class FakeServer {
             'skipped': [{'why': 'in the MB', 'side': 'LHS', 'from': 40000, 'to': 40400}], 'gone': [], 'no': null, 'ver': 0, 'mb_day': null, 'note': ''});
         case 'mbSave':
           final m = <String, dynamic>{'no': 'MB-${(engMb.length + 1).toString().padLeft(4, '0')}', 'work': b['work'], 'layer': b['layer'], 'from_day': b['from'], 'to_day': b['to'], 'mb_day': b['mb_day'], 'status': 'Measured', 'note': b['note'], 'ver': 1,
-            'measured_by': 'sujit@rcl.test', 'measured_name': 'Sujit Mule', 'measured_at': '2026-10-14T11:30:00Z', 'checked_name': '', 'chk_day': null,
+            'measured_by': 'sujit@rcl.test', 'measured_name': 'Rahul Patil', 'measured_at': '2026-10-14T11:30:00Z', 'checked_name': '', 'chk_day': null,
             'lines': [for (final (i, l) in (b['lines'] as List).indexed) {'ln': i + 1, 'key': l['key'], 'day': '2026-10-13', 'name': 'Engineer One', 'side': l['key'] == 'k2' ? 'RHS' : 'LHS', 'from': 44000, 'to': l['key'] == 'k2' ? 44200 : 44300,
               'len': l['key'] == 'k2' ? 200 : 300, 'w_m': l['key'] == 'k2' ? 7.5 : 8, 'mm_m': 300, 'w': num.parse('${l['w']}'), 'mm': num.parse('${l['mm']}'), 'qty': (l['key'] == 'k2' ? 200 : 300) * num.parse('${l['w']}') * num.parse('${l['mm']}') / 1000,
               'unit': 'cum', 'how': 'LxWxT', 'appr': 'yes', 'rfi': l['key'] == 'k1' ? ['RFI-0003'] : [], 'remark': l['remark'], 'skip': l['skip']}],
-            'history': <Map<String, dynamic>>[{'at': '2026-10-14T11:30:00Z', 'by': 'sujit@rcl.test', 'name': 'Sujit Mule', 'what': 'Measured'}]};
+            'history': <Map<String, dynamic>>[{'at': '2026-10-14T11:30:00Z', 'by': 'sujit@rcl.test', 'name': 'Rahul Patil', 'what': 'Measured'}]};
           engMb.add(m);
           return _j({'ok': true, 'mb': m, 'site': 'S1'});
         case 'mbAbstract':
@@ -2445,7 +2445,7 @@ class FakeServer {
         calls.add('mech:ssoLogin:${args[0]}');
         if (b['site'] == 'TSP') return _j({'error': 'This site is not set up (TSP).'}); // (3.204.0) as Mechanical (server/system.js)
         if (ssoHold != null && b['site'] == ssoHoldSite) await ssoHold!.future; // (3.194.0) a site slow to open
-        return _j({'result': {'token': 'tok-${args[0]}', 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'admin': superAdmin, 'super': superAdmin, 'perms': perms}, 'site': b['site'], 'siteName': b['site'] == 'S1' ? 'VTR Site – NH 848' : '18B Kolhapur'}});
+        return _j({'result': {'token': 'tok-${args[0]}', 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'admin': superAdmin, 'super': superAdmin, 'perms': perms}, 'site': b['site'], 'siteName': b['site'] == 'S1' ? 'VTR Site – NH 848' : '18B Kolhapur'}});
       }
       if (fn == 'logout') {
         calls.add('mech:logout');
@@ -2490,9 +2490,9 @@ class FakeServer {
           final m = [...rtcIn];
           rtcIn.clear();
           return _j({'result': {'versions': versions, 'stamp': stamp, if (syncToday != null) 'today': syncToday, if (beat.containsKey('r') || m.isNotEmpty) 'rtc': {'r': rtcN, 'top': rtcN, 'm': m},
-            if (userInSync) 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'admin': superAdmin, 'super': superAdmin, 'perms': perms, if (dsrc != null) 'dsrc': dsrc, if (pageAdmin != null) 'pageAdmin': pageAdmin}}});
+            if (userInSync) 'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'admin': superAdmin, 'super': superAdmin, 'perms': perms, if (dsrc != null) 'dsrc': dsrc, if (pageAdmin != null) 'pageAdmin': pageAdmin}}});
         case 'rtcUsers':
-          return _j({'result': {'me': 'u-sujit', 'name': 'Sujit Mule', 'users': rtcPeople, 'ice': [{'urls': ['stun:stun.l.google.com:19302']}], 'relay': false, 'max': 3}});
+          return _j({'result': {'me': 'u-sujit', 'name': 'Rahul Patil', 'users': rtcPeople, 'ice': [{'urls': ['stun:stun.l.google.com:19302']}], 'relay': false, 'max': 3}});
         case 'fcmSave':
         case 'fcmOff':
           fcm.add([action, '${(a[0] as Map)['token']}', '${b['site'] ?? ''}']);
@@ -2541,7 +2541,7 @@ class FakeServer {
           final st = x['revert'] == true ? 'Reverted' : x['approve'] == true ? 'Approved' : 'Rejected';
           r['status'] = st;
           r['canDecide'] = false;
-          r['decidedBy'] = 'Sujit Mule';
+          r['decidedBy'] = 'Rahul Patil';
           r['note'] = '${x['note'] ?? ''}';
           return _j({'result': {'ok': true, 'id': x['id'], 'status': st, 'level': 1, 'levels': 1, 'list': {'requests': flowReqs, 'pending': crPending, 'forMe': crForMe}}});
         case 'decideChangeRequests':
@@ -2585,7 +2585,7 @@ class FakeServer {
           sdAsked.add({'fn': action, ...(a[0] as Map).cast<String, dynamic>()});
           if (!superAdmin) return _j({'error': 'Only the Super Admin deletes or brings back entries here (signed in through the Portal).'}, 500);
           final x = (a[0] as Map).cast<String, dynamic>();
-          return _j({'result': {'from': x['from'], 'to': '${x['to'] ?? ''}'.isEmpty ? x['from'] : x['to'], 'closedUpto': '', 'saved': sdSaved, 'waiting': sdWaiting, 'deleted': sdDeleted, 'users': ['Mahesh Jadhav', 'Sujit Mule']}});
+          return _j({'result': {'from': x['from'], 'to': '${x['to'] ?? ''}'.isEmpty ? x['from'] : x['to'], 'closedUpto': '', 'saved': sdSaved, 'waiting': sdWaiting, 'deleted': sdDeleted, 'users': ['Mahesh Jadhav', 'Rahul Patil']}});
         case 'superDelete':
           final x = (a[0] as Map).cast<String, dynamic>();
           sdAsked.add({'fn': action, ...x});
@@ -2597,7 +2597,7 @@ class FakeServer {
             final r = [...sdSaved, ...sdWaiting].firstWhere((r) => r['id'] == i);
             final del = 'DEL-${(sdDeleted.length + kept.length + 1).toString().padLeft(5, '0')}';
             kept.add({'del': del, 'entry': i});
-            sdDeleted.add({'id': del, 'entry': i, 'kind': ids.contains(i) ? 'saved' : 'request', 'was': ids.contains(i) ? 'Saved' : r['label'], 'dates': r['dates'] ?? [r['date']], 'nos': r['nos'] ?? r['no'], 'qty': r['qty'], 'by': r['by'], 'deletedBy': 'Sujit Mule', 'deletedAt': '2026-10-14T05:00:00.000Z', 'lines': r['lines'] ?? []});
+            sdDeleted.add({'id': del, 'entry': i, 'kind': ids.contains(i) ? 'saved' : 'request', 'was': ids.contains(i) ? 'Saved' : r['label'], 'dates': r['dates'] ?? [r['date']], 'nos': r['nos'] ?? r['no'], 'qty': r['qty'], 'by': r['by'], 'deletedBy': 'Rahul Patil', 'deletedAt': '2026-10-14T05:00:00.000Z', 'lines': r['lines'] ?? []});
           }
           sdSaved.removeWhere((r) => ids.contains(r['id']));
           sdWaiting.removeWhere((r) => flows.contains(r['id']));
@@ -2643,7 +2643,7 @@ class FakeServer {
           return _j({'result': {'flow': flowMine, 'stamp': stamp, 'today': '2026-10-14', 'company': 'Rachana Construction Limited', 'locations': card ? <String>[] : fuels ? ['DIESEL CARD', 'PETROL CARD', 'PETROL CAN', 'CNG CARD'] : ['Dispenser', 'VTR Store'],
             if (card) ...{'fuelMode': 'card', 'siteFuels': ['Diesel', 'Petrol', 'CNG']},
             if (fuels && !card) 'placeFuels': {'DIESEL CARD': 'Diesel', 'PETROL CARD': 'Petrol', 'PETROL CAN': 'Petrol', 'CNG CARD': 'CNG'}, 'drivers': ['Gupta', 'Maruti'], 'pumps': ['IOC Bunk'], 'stock': stock,
-            'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'admin': superAdmin, 'super': superAdmin, 'perms': perms, if (dsrc != null) 'dsrc': dsrc, if (pageAdmin != null) 'pageAdmin': pageAdmin},
+            'user': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'admin': superAdmin, 'super': superAdmin, 'perms': perms, if (dsrc != null) 'dsrc': dsrc, if (pageAdmin != null) 'pageAdmin': pageAdmin},
             'master': _master, 'ai': {'on': aiOn}}});
         // (3.4.0) the masters
         case 'getVendors':
@@ -2762,7 +2762,7 @@ class FakeServer {
             for (final d in (v['docs'] as List).whereType<Map>()) {
               final f = vendorFiles['${d['sha']}'];
               if (f == null) return _j({'error': 'A vendor document was not added by you in the last 6 hours – add it again.'}, 500);
-              kept.add({'sha': d['sha'], 'kind': d['kind'], 'name': f['name'], 'mime': f['mime'], 'size': f['size'], 'at': '2026-10-14T06:00:00Z', 'by': 'Sujit Mule'});
+              kept.add({'sha': d['sha'], 'kind': d['kind'], 'name': f['name'], 'mime': f['mime'], 'size': f['size'], 'at': '2026-10-14T06:00:00Z', 'by': 'Rahul Patil'});
             }
             v['docs'] = kept;
           }
@@ -2909,7 +2909,7 @@ class FakeServer {
           adminSent.add({'fn': action, 'f': a[0]});
           return _j({'result': {'count': 2, 'rows': [
             {'id': 'L-2', 'when': '14-10-2026 10:12:03', 'email': 'clerk@rcl.test', 'name': 'Site Clerk', 'action': 'Edit', 'module': 'Log Book', 'record': 'MH-25-AJ-2169|2026-10-13|Full Day', 'summary': 'Log Book entry changed', 'changes': 'Close KM: 15100 → 15130; Work: Earth carting → Earth carting (Ch 12+000)'},
-            {'id': 'L-1', 'when': '14-10-2026 09:01:44', 'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'action': 'Login', 'module': '', 'record': '', 'summary': 'Signed in (app)', 'changes': ''},
+            {'id': 'L-1', 'when': '14-10-2026 09:01:44', 'email': 'sujit@rcl.test', 'name': 'Rahul Patil', 'action': 'Login', 'module': '', 'record': '', 'summary': 'Signed in (app)', 'changes': ''},
           ]}});
         // (3.74.0, Mechanical update-201) the site's own words for voice typing: the list, a correction learned, the Super Admin's save
         case 'getVoiceWords':
@@ -2935,10 +2935,10 @@ class FakeServer {
           adminSent.add({'fn': action, 'x': a[0]});
           return _j({'result': {'ok': true, 'org': a[0]}});
         case 'rtcRights':
-          return _j({'result': {'users': [{'uid': 'u1', 'name': 'Site Clerk', 'admin': false, 'on': true}, {'uid': 'u2', 'name': 'Sujit Mule', 'admin': true, 'on': true}]}});
+          return _j({'result': {'users': [{'uid': 'u1', 'name': 'Site Clerk', 'admin': false, 'on': true}, {'uid': 'u2', 'name': 'Rahul Patil', 'admin': true, 'on': true}]}});
         case 'rtcRightsSave':
           adminSent.add({'fn': action, 'x': a[0]});
-          return _j({'result': {'users': [{'uid': 'u1', 'name': 'Site Clerk', 'admin': false, 'on': false}, {'uid': 'u2', 'name': 'Sujit Mule', 'admin': true, 'on': true}]}});
+          return _j({'result': {'users': [{'uid': 'u1', 'name': 'Site Clerk', 'admin': false, 'on': false}, {'uid': 'u2', 'name': 'Rahul Patil', 'admin': true, 'on': true}]}});
         case 'dbHealth':
           return _j({'result': {'ok': false, 'at': '2026-10-14T05:00:00.000Z', 'checks': [{'name': 'Database answers', 'ok': true, 'fix': '', 'note': ''}, {'name': '"½ day" in the Log Book (step 1v)', 'ok': false, 'fix': 'supabase_step1v_half_day.sql', 'note': ''}]}});
         case 'readme':
@@ -3212,7 +3212,7 @@ class FakeServer {
             return _j({'result': {'on': true, 'at': '2026-10-14T16:01', 'vehicles': [
               {...boardOpen[0], 'ageMin': 3, 'state': 'live'},
               {...boardOpen[1], 'ageMin': 591, 'state': 'not seen for 591 min'},
-              {'id': 'VS-8', 'no': 'MH-25-AJ-2169', 'driver': 'sujit@rcl.test', 'driverName': 'Sujit Mule', 'since': '2026-10-14T15:50', 'how': 'plate', 'shift': 'Day', 'gps': {'lat': null, 'lng': null, 'speed': null, 'at': '', 'status': '', 'km': 0}, 'ageMin': null, 'state': 'no GPS yet'},
+              {'id': 'VS-8', 'no': 'MH-25-AJ-2169', 'driver': 'sujit@rcl.test', 'driverName': 'Rahul Patil', 'since': '2026-10-14T15:50', 'how': 'plate', 'shift': 'Day', 'gps': {'lat': null, 'lng': null, 'speed': null, 'at': '', 'status': '', 'km': 0}, 'ageMin': null, 'state': 'no GPS yet'},
             ]}});
           }
           routeAsked.add(x);
@@ -3234,7 +3234,7 @@ class FakeServer {
           vlCalls.add({'fn': action, 'x': x});
           if (action == 'vlTake') {
             vlOpenRow = null;      // (a test: each vehicle taken gives its opening)
-            vlSess = {'id': 'VS-1', 'no': x['no'], 'name': '', 'type': 'Tipper', 'unit': 'KM', 'km': true, 'hr': false, 'driver': 'sujit@rcl.test', 'driverName': 'Sujit Mule', 'since': '2026-10-14T08:01', 'how': x['how'], 'shiftDate': '2026-10-14', 'shift': 'Day', 'ended': '', 'endHow': '',
+            vlSess = {'id': 'VS-1', 'no': x['no'], 'name': '', 'type': 'Tipper', 'unit': 'KM', 'km': true, 'hr': false, 'driver': 'sujit@rcl.test', 'driverName': 'Rahul Patil', 'since': '2026-10-14T08:01', 'how': x['how'], 'shiftDate': '2026-10-14', 'shift': 'Day', 'ended': '', 'endHow': '',
               'gps': {'lat': null, 'lng': null, 'speed': null, 'at': '', 'status': 'off', 'km': 0}};
             return _j({'result': {'ok': true, 'session': vlSess}});
           }
@@ -3261,7 +3261,7 @@ class FakeServer {
           if (action == 'vlAiText') return _j({'result': {'text': 'Murum transport at Chakan patch, 6 trips, chainage 12+400 to 13+100', 'work': 'Murum transport', 'trips': 6, 'chainage': '12+400 to 13+100'}});
           if (action == 'vlHandAnswer') {
             if (x['yes'] == true && vlIn.isNotEmpty) {
-              vlSess = {'id': 'VS-2', 'no': vlIn.first['no'], 'name': '', 'type': 'Tipper', 'unit': 'KM', 'km': true, 'hr': false, 'driver': 'sujit@rcl.test', 'driverName': 'Sujit Mule', 'since': '2026-10-14T13:30', 'how': 'handover', 'shiftDate': '2026-10-14', 'shift': 'Day', 'ended': '', 'endHow': '',
+              vlSess = {'id': 'VS-2', 'no': vlIn.first['no'], 'name': '', 'type': 'Tipper', 'unit': 'KM', 'km': true, 'hr': false, 'driver': 'sujit@rcl.test', 'driverName': 'Rahul Patil', 'since': '2026-10-14T13:30', 'how': 'handover', 'shiftDate': '2026-10-14', 'shift': 'Day', 'ended': '', 'endHow': '',
                 'gps': {'lat': null, 'lng': null, 'speed': null, 'at': '', 'status': 'off', 'km': 0}};
               vlOpenRow ??= {'date': '2026-10-14', 'km': 15230, 'hr': null, 'at': '2026-10-14T08:03', 'by': 'mahesh@rcl.test', 'how': 'phone', 'check': ''};
             }
@@ -3269,7 +3269,7 @@ class FakeServer {
             return _j({'result': {'ok': true, if (vlSess != null) 'session': vlSess}});
           }
           if (action != 'vlMe') return _j({'result': {'ok': true}});
-          return _j({'result': {'on': true, 'me': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule'}, 'today': '2026-10-14', 'session': vlSess, 'opening': vlSess == null ? null : vlOpenRow, 'month': 26,
+          return _j({'result': {'on': true, 'me': {'email': 'sujit@rcl.test', 'name': 'Rahul Patil'}, 'today': '2026-10-14', 'session': vlSess, 'opening': vlSess == null ? null : vlOpenRow, 'month': 26,
             'people': [{'email': 'mahesh@rcl.test', 'name': 'Mahesh Jadhav', 'has': ''}, {'email': 'anil@rcl.test', 'name': 'Anil More', 'has': 'MH-12-PQ-1180'}],
             'handoverIn': vlIn, 'handoverOut': <dynamic>[], 'asks': [{'id': 'VX-1', 'kind': 'closing missing', 'no': 'OLD-9', 'date': '2026-10-13', 'shift': 'Night', 'note': 'Released by Site Admin', 'at': '2026-10-14T07:00'}],
             'last': {'no': 'MH-25-AJ-2169', 'date': '2026-10-13', 'shift': 'Night', 'km': 15230, 'hr': null, 'text': 'Earth carting'}}});
@@ -3408,7 +3408,7 @@ class FakeServer {
           final ids = <String>[];
           for (final v in fresh) {
             final id = 'MT-${'${maint.length + 1}'.padLeft(6, '0')}';
-            maint.insert(0, {'id': id, 'no': x['no'], 'billNo': '', 'service': false, 'remark': '', 'enteredBy': 'Sujit Mule', 'updatedBy': '', 'billTotal': v['total'], 'files': [], ...v});
+            maint.insert(0, {'id': id, 'no': x['no'], 'billNo': '', 'service': false, 'remark': '', 'enteredBy': 'Rahul Patil', 'updatedBy': '', 'billTotal': v['total'], 'files': [], ...v});
             ids.add(id);
           }
           return _j({'result': {...report, 'added': ids.length, 'first': ids.isEmpty ? '' : ids.first, 'last': ids.isEmpty ? '' : ids.last}});
@@ -3602,13 +3602,13 @@ class FakeServer {
           if ('${x['placeTo'] ?? ''}'.trim().isEmpty) return _j({'error': 'Vehicle booking: type where the vehicle is to go.'}, 500);
           if ('${x['purpose'] ?? ''}'.trim().isEmpty) return _j({'error': 'Vehicle booking: type the purpose (why the vehicle is needed).'}, 500);
           final id = 'VB-${(bookings.length + 1).toString().padLeft(6, '0')}';
-          bookings.add({'id': id, 'from': x['from'], 'to': x['to'], 'placeFrom': x['placeFrom'], 'placeTo': x['placeTo'], 'purpose': x['purpose'], 'people': x['people'] == '' ? '' : int.tryParse('${x['people']}') ?? '', 'no': x['no'] ?? '', 'driver': '', 'status': 'Requested', 'by': 'sujit@rcl.test', 'byName': 'Sujit Mule', 'reply': '', 'remark': x['remark'] ?? ''});
+          bookings.add({'id': id, 'from': x['from'], 'to': x['to'], 'placeFrom': x['placeFrom'], 'placeTo': x['placeTo'], 'purpose': x['purpose'], 'people': x['people'] == '' ? '' : int.tryParse('${x['people']}') ?? '', 'no': x['no'] ?? '', 'driver': '', 'status': 'Requested', 'by': 'sujit@rcl.test', 'byName': 'Rahul Patil', 'reply': '', 'remark': x['remark'] ?? ''});
           return _j({'result': {'ok': true, 'id': id}});
         case 'decideBooking':
           final x = (a[1] as Map).cast<String, dynamic>(), b = bookings.firstWhere((b) => b['id'] == a[0]);
           vbCalls.add({'fn': action, 'id': a[0], 'x': x});
           if (x['approve'] == true && '${x['no'] ?? ''}'.isEmpty) return _j({'error': 'Vehicle booking: pick the vehicle that goes.'}, 500);
-          b.addAll({'status': x['approve'] == true ? 'Approved' : 'Rejected', if (x['approve'] == true) 'no': x['no'], if (x['approve'] == true) 'driver': x['driver'], 'reply': x['reply'], 'decidedBy': 'Sujit Mule'});
+          b.addAll({'status': x['approve'] == true ? 'Approved' : 'Rejected', if (x['approve'] == true) 'no': x['no'], if (x['approve'] == true) 'driver': x['driver'], 'reply': x['reply'], 'decidedBy': 'Rahul Patil'});
           return _j({'result': {'ok': true, 'id': a[0]}});
         case 'cancelBooking':
           vbCalls.add({'fn': action, 'id': a[0]});
@@ -3688,24 +3688,24 @@ class FakeServer {
               it['to'] = x['to'];
               it['toName'] = who('${x['to']}');
               it['st'] = 'checking';
-              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'assign', 't': it['toName'], 'by': 'Sujit Mule'});
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'assign', 't': it['toName'], 'by': 'Rahul Patil'});
             case 'checked':
               it['st'] = 'checking';
-              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'checked', 't': '${x['found']}${'${x['text'] ?? ''}'.isEmpty ? '' : ' – ${x['text']}'}', 'by': 'Sujit Mule'});
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'checked', 't': '${x['found']}${'${x['text'] ?? ''}'.isEmpty ? '' : ' – ${x['text']}'}', 'by': 'Rahul Patil'});
             case 'pause':
               it['pause'] = '2026-10-20';
-              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'pause', 't': '${x['days']} days – ${x['text']}', 'by': 'Sujit Mule'});
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'pause', 't': '${x['days']} days – ${x['text']}', 'by': 'Rahul Patil'});
             case 'resume':
               it['pause'] = '';
-              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'resume', 't': '', 'by': 'Sujit Mule'});
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'resume', 't': '', 'by': 'Rahul Patil'});
             case 'close':
               it['st'] = 'closed';
-              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'close', 't': x['text'], 'by': 'Sujit Mule'});
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'close', 't': x['text'], 'by': 'Rahul Patil'});
             case 'send':
               it['mails'] = ((it['mails'] as num?) ?? 0) + 1;
-              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'mail', 't': 'Trial – to our own addresses only', 'by': 'Sujit Mule'});
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': 'mail', 't': 'Trial – to our own addresses only', 'by': 'Rahul Patil'});
             default:
-              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': k, 't': x['text'] ?? '', 'by': 'Sujit Mule'});
+              ev.insert(0, {'at': '2026-10-14T05:00:00Z', 'k': k, 't': x['text'] ?? '', 'by': 'Rahul Patil'});
           }
           it['ev'] = ev;
           acts[key] = it;
