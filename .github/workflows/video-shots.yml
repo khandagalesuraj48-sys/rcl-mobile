@@ -1,0 +1,31 @@
+# (09-12-2026) the users' videos: the app's real screens in English, मराठी, हिंदी – only on the branch screens-win/video-shots (never merged)
+name: video-shots
+on:
+  push:
+    branches: ['screens-win/video-shots']
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Draw
+        run: |
+          set +e
+          flutter test test/video_shots_test.dart --update-goldens --reporter expanded > shots.txt 2>&1; st=$?
+          tail -150 shots.txt
+          awk '/EXCEPTION CAUGHT/{n=20} n>0{print; n--}' shots.txt | head -120 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > err.txt
+          [ -s err.txt ] && echo "::error title=shots::$(cat err.txt)"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: video-shots
+          path: test/goldens/v_*.png
+          retention-days: 3
