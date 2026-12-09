@@ -367,6 +367,9 @@ class FakeServer {
   bool hrOnlyUser = false;
   /// (video branch) the time the next punch is marked at (IST) – the users' video shows IN in the morning, OUT in the evening
   String hrPunchTime = '10:30';
+  /// (video branch) the server's 'now' – the dial's clock and the greeting
+  int hrNowMs = DateTime.utc(2026, 10, 14, 5).millisecondsSinceEpoch;
+  bool get _dayDone => hrPunches.length > 1 && hrPunches.last['kind'] == 'out';
   String _istIso(String hm) {
     final x = hm.split(':');
     return DateTime.utc(2026, 10, 14, int.parse(x[0]), int.parse(x[1])).subtract(const Duration(hours: 5, minutes: 30)).toIso8601String();
@@ -435,7 +438,7 @@ class FakeServer {
   Map<String, dynamic> _hrDay(String device) => {
         'employee': {'code': 'E00012', 'name': 'Rahul Patil', 'category': 'staff'},
         'may': hrMay,
-        'now': DateTime.utc(2026, 10, 14, 5).millisecondsSinceEpoch,
+        'now': hrNowMs,
         'anchor_sig': 'seal-of-the-server-time-0000000a', // (rcl-hr step 14) the server's seal of 'now'
         'integrity': hrIntegrity == null ? null : {'project': hrIntegrity},
         'day': '2026-10-14',
@@ -504,10 +507,10 @@ class FakeServer {
         final all = !oct ? <Map<String, dynamic>>[] : [
           {'day': '2026-10-12', 'code': 'A', 'in': '', 'out': '', 'late_min': 0, 'punches': 0, 'review': 0},
           {'day': '2026-10-13', 'code': 'P', 'in': '09:12', 'out': '18:11', 'late_min': 12, 'punches': 2, 'review': 0, 'place': 'Site office'},
-          if (hrPunches.isNotEmpty) {'day': '2026-10-14', 'code': hrPunches.last['kind'] == 'in' ? 'IN' : 'A', 'in': hrPunches.first['time'], 'out': hrPunches.length > 1 ? hrPunches.last['time'] : '', 'late_min': 0, 'punches': hrPunches.length, 'review': 0},
+          if (hrPunches.isNotEmpty) {'day': '2026-10-14', 'code': hrPunches.last['kind'] == 'in' ? 'IN' : _dayDone ? 'P' : 'A', 'in': hrPunches.first['time'], 'out': hrPunches.length > 1 ? hrPunches.last['time'] : '', 'late_min': 0, 'punches': hrPunches.length, 'review': 0},
           {'day': '2026-10-15', 'code': '', 'in': '', 'out': '', 'late_min': 0, 'punches': 0, 'review': 0},
         ];
-        return _j({'ok': true, 'month': '${b['month']}', 'today': '2026-10-14', 'all': all, 'days': all.where((d) => (d['punches'] as int) > 0).toList(), 'total': {'P': oct ? 1 : 0, 'HD': 0, 'A': oct ? 1 : 0, 'WO': 0, 'H': 0, 'MIS': 0, 'late': oct ? 1 : 0, 'paid': oct ? 1 : 0}, 'rules': ['Full day: 9 working hours or more.', 'Weekly off: Sunday.'], 'reg_days': 60, if (hrReg != null) 'reg': hrReg});
+        return _j({'ok': true, 'month': '${b['month']}', 'today': '2026-10-14', 'all': all, 'days': all.where((d) => (d['punches'] as int) > 0).toList(), 'total': {'P': oct ? (_dayDone ? 2 : 1) : 0, 'HD': 0, 'A': oct ? 1 : 0, 'WO': 0, 'H': 0, 'MIS': 0, 'late': oct ? 1 : 0, 'paid': oct ? (_dayDone ? 2 : 1) : 0}, 'rules': ['Full day: 9 working hours or more.', 'Weekly off: Sunday.'], 'reg_days': 60, if (hrReg != null) 'reg': hrReg});
       case 'regAsk':
         if ('${b['reason']}'.length < 5) return _j({'error': 'Reason: write what happened (at least 5 letters).', 'code': 'reason'}, 400);
         if ('${b['in_time']}'.isEmpty && '${b['out_time']}'.isEmpty) return _j({'error': 'Give the IN time, the OUT time, or both.', 'code': 'time'}, 400);

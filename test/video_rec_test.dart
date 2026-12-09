@@ -12,8 +12,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:rcl_mobile/core/api.dart';
-import 'package:rcl_mobile/core/attend.dart' show AttendKit;
+import 'package:rcl_mobile/core/attend.dart' show AttendFix, AttendKit;
 import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
@@ -25,7 +27,7 @@ import 'package:rcl_mobile/ui/hr_skin.dart' show hrRoute;
 import 'fake_attend.dart';
 import 'fake_server.dart';
 import 'punch_look_test.dart' show photo, room;
-import 'screens_test.dart' show loadFonts;
+import 'screens_test.dart' show loadFonts, pics;
 
 const _ms = 33; // one frame (30 a second)
 const _dpr = 2.75; // a phone of 1080 × 2340 at 2.75 – 393 × 851 dp (as most of the phones at the sites)
@@ -216,6 +218,27 @@ class Rec {
   }
 }
 
+/// A phone's GPS takes a moment to read the place (here 1.4 s of the app's own time) – the punch's "Checking your place…" is seen
+/// as on a phone; the answer itself is the test kit's.
+class _SlowGps extends FakeAttendKit {
+  @override
+  Future<AttendFix> where({double want = 0}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    return super.where(want: want);
+  }
+}
+
+/// The network takes a moment for a punch (its photo and the punch itself: 1.2 s of the app's own time) – "Marking IN…" is
+/// seen as on a phone; every answer is the test server's.
+http.Client _slowPunch(http.Client inner) => MockClient((req) async {
+      final put = req.method == 'PUT', b = put ? '' : utf8.decode(req.bodyBytes, allowMalformed: true);
+      if (put || b.contains('"punch"')) await Future<void>.delayed(const Duration(milliseconds: 600));
+      final r = await inner.send(http.Request(req.method, req.url)
+        ..headers.addAll(req.headers)
+        ..bodyBytes = req.bodyBytes);
+      return http.Response.fromStream(r);
+    });
+
 /// The selfie: the app's own selfie screen (SelfieView) – the camera's picture a stand-in (a wall and a pale oval, no person):
 /// the camera starts, the face fills the oval, "Hold still…", the ring fills and the photo is taken by itself.
 class _Cam extends StatefulWidget {
@@ -277,12 +300,14 @@ void main() {
     t.view.padding = const FakeViewPadding(top: 82, bottom: 44);
     t.view.viewPadding = const FakeViewPadding(top: 82, bottom: 44);
     addTearDown(t.view.reset);
-    final kit = FakeAttendKit();
+    final kit = _SlowGps()..clock = DateTime.utc(2026, 10, 14, 2, 54).millisecondsSinceEpoch; // 08:24 in India
     AttendKit.kit = kit;
     var kind = 'IN';
     attendSelfieForTest = (c) => Navigator.of(c).push<Uint8List>(hrRoute<Uint8List>(_Cam('$kind · 14-10-2026 · Site office')));
     final pdfWas = attendPdfOut, logoWas = attendPdfLogo;
-    attendPdfOut = (b, n) async {};
+    attendPdfOut = (b, n) async {
+      File('build/rec/month.pdf').writeAsBytesSync(b); // the month's PDF the app made – kept to look at
+    };
     attendPdfLogo = (_) async => null;
     addTearDown(() {
       attendSelfieForTest = null;
@@ -301,9 +326,10 @@ void main() {
       ..hrOnlyUser = true
       ..hrShift = {'name': 'General', 'start': '08:30', 'end': '17:30'}
       ..hrComing = {'papers': [], 'birthday': false, 'work_years': 0}
-      ..hrPunchTime = '08:24';
+      ..hrPunchTime = '08:24'
+      ..hrNowMs = DateTime.utc(2026, 10, 14, 2, 54).millisecondsSinceEpoch;
     var now = DateTime(2026, 10, 14, 8, 24);
-    final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: srv.client))
+    final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: _slowPunch(srv.client)))
       ..companyCode = 'RCL'
       ..clock = () => now;
     await s.api.keep.write('ai_consent_ok', '1');
@@ -317,6 +343,8 @@ void main() {
     // ── 1. Opening the app, sign in with the mobile number and the code ─────────────────────────────────────────────────────────────
     r.chapter = 'login';
     await t.pumpWidget(RclApp(session: s));
+    await pics(t); // the start screen's lion drawn before its first frame (a test reads a picture only when asked)
+    await t.pump();
     await r.grab();
     r.mark('open');
     final started = s.start();
@@ -356,6 +384,8 @@ void main() {
     // the evening: OUT
     now = DateTime(2026, 10, 14, 17, 36);
     srv.hrPunchTime = '17:36';
+    srv.hrNowMs = DateTime.utc(2026, 10, 14, 12, 6).millisecondsSinceEpoch; // 17:36 in India
+    kit.clock = srv.hrNowMs;
     kind = 'OUT';
     await r.play(1100); // the dial's clock moves on to the evening
     r.mark('home-evening');
@@ -448,5 +478,5 @@ void main() {
     await r.tap('nav-home', k('nav-home'), ms: 2000);
     r.mark('end');
     r.save();
-  }, tags: ['golden']);
+  }, tags: ['golden'], timeout: const Timeout(Duration(minutes: 40)));
 }
