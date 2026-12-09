@@ -299,7 +299,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
   /* ---------------- one machinery ---------------- */
   Future<void> _details(Session s, Map<String, dynamic> m, bool can) async {
     final id = '${m['id']}', ds = docState(m, s.today);
-    final act = await showModalBottomSheet<String>(
+    final act = await showSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (c) => SizedBox(
@@ -448,7 +448,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
       toast(context, 'There is no active machinery.', bad: true);
       return;
     }
-    final got = await showModalBottomSheet<(List<Map<String, dynamic>>, String)>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _QrPick(all: all));
+    final got = await showSheet<(List<Map<String, dynamic>>, String)>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _QrPick(all: all));
     if (got == null || !mounted) return;
     final (list, owner) = got;
     final customer = '${s.org['customer'] ?? ''}';
@@ -463,7 +463,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
       ..month = s.today.substring(0, 7)
       ..from = '${s.today.substring(0, 8)}01'
       ..to = s.today;
-    final go = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, builder: (_) => _AssetListAskSheet(a: a));
+    final go = await showSheet<bool>(context: context, isScrollControlled: true, builder: (_) => _AssetListAskSheet(a: a));
     if (go != true || !mounted) return;
     final (from, to, problem) = a.range();
     if (problem.isNotEmpty) {
@@ -486,7 +486,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
 
   Future<void> _filters(Session s) async {
     final ms = s.machines;
-    await showModalBottomSheet<void>(
+    await showSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => _FilterSheet(f: f, types: uniqOf(ms, 'type'), owners: uniqOf(ms, 'owner'), today: s.today),

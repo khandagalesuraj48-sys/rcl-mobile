@@ -1062,7 +1062,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: hrHead(context, sky: kMeSky, title: 'Salary slips', mr: 'पगार पावत्या', height: 64),
         body: loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
             : ListView(key: const Key('slips-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: hrNote(err, key: const Key('slips-err'))),
                 if (slips.isEmpty && err.isEmpty)
@@ -1219,7 +1219,7 @@ class _AccountScreenState extends State<AccountScreen> {
 /// (3.109.0, asked 12-11-2026: "user swatacha photo pn set karu shakel profile picture") MY PHOTO: he takes or chooses a picture
 /// of himself – it is kept as his paper "Photo" (the HR office sees it on his page and in its list). true = set.
 Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
-  final how = await showModalBottomSheet<String>(
+  final how = await showSheet<String>(
     context: context,
     builder: (c) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1437,7 +1437,7 @@ class _UpdateCardState extends State<_UpdateCard> {
 }
 
 /// (3.200.0 – his picture) "My team / Our team": which of the two
-Future<String?> _whichTeam(BuildContext context) => showModalBottomSheet<String>(
+Future<String?> _whichTeam(BuildContext context) => showSheet<String>(
       context: context,
       backgroundColor: sk.card,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

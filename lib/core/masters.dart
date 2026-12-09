@@ -111,19 +111,37 @@ String boqNextNo(List<Map<String, dynamic>> boqs, String vendor) {
   return '${m + 1}';
 }
 
-/// Machinery of this vendor already in another BOQ (not an amendment) for these dates → that BOQ (as the web's bTaken).
-Map<String, Map<String, dynamic>> boqTaken(List<Map<String, dynamic>> boqs, {required String vendor, required String from, required String to, required String mode, String editId = ''}) {
+/// (3.203.0, Mechanical update-326) the BOQs of this vendor in force in these dates that are not this one or a version of it (the web's bOthers)
+List<Map<String, dynamic>> boqOthers(List<Map<String, dynamic>> boqs, {required String vendor, required String from, required String to, required String mode, String editId = '', String editRoot = ''}) {
+  if (mode == 'amend') return const []; // an amendment is meant to change machinery that are in the BOQ
+  final end = to.isEmpty ? '9999-12-31' : to, me = mode == 'edit' ? (editRoot.isNotEmpty ? editRoot : editId) : '';
+  return [
+    for (final x in boqs)
+      if (x['vendor'] == vendor && (_s(x['amendOf']).isNotEmpty ? _s(x['amendOf']) : _s(x['id'])) != me && _s(x['from']).compareTo(end) <= 0 && (_s(x['to']).isEmpty ? '9999-12-31' : _s(x['to'])).compareTo(from) >= 0) x
+  ];
+}
+
+/// Machinery of this vendor already in another BOQ for these dates → that BOQ (as the web's bTaken). (3.203.0, update-326) a machinery
+/// whose line there is Item-wise is NOT taken – it may come in this BOQ too, for OTHER works (boqShared); the server checks the rest.
+Map<String, Map<String, dynamic>> boqTaken(List<Map<String, dynamic>> boqs, {required String vendor, required String from, required String to, required String mode, String editId = '', String editRoot = ''}) {
   final out = <String, Map<String, dynamic>>{};
-  if (mode == 'amend') return out; // an amendment is meant to change machinery that are in the BOQ
-  final end = to.isEmpty ? '9999-12-31' : to;
-  for (final x in boqs) {
-    if (_s(x['amendOf']).isNotEmpty || x['vendor'] != vendor || (mode == 'edit' && x['id'] == editId)) continue;
-    if (_s(x['from']).compareTo(end) > 0 || (_s(x['to']).isEmpty ? '9999-12-31' : _s(x['to'])).compareTo(from) < 0) continue;
+  for (final x in boqOthers(boqs, vendor: vendor, from: from, to: to, mode: mode, editId: editId, editRoot: editRoot)) {
     for (final l in _maps(x['lines'])) {
-      out[_s(l['no'])] = x;
+      if (_s(l['basis']) != 'Item-wise') out.putIfAbsent(_s(l['no']), () => x);
     }
   }
   return out;
+}
+
+/// (3.203.0, update-326) machinery Item-wise in another BOQ of these dates → "BOQ 1: Bucket, Breaker" (the web's bShared / bSharedText)
+Map<String, String> boqShared(List<Map<String, dynamic>> boqs, {required String vendor, required String from, required String to, required String mode, String editId = '', String editRoot = ''}) {
+  final out = <String, List<String>>{};
+  for (final x in boqOthers(boqs, vendor: vendor, from: from, to: to, mode: mode, editId: editId, editRoot: editRoot)) {
+    for (final l in _maps(x['lines'])) {
+      if (_s(l['basis']) == 'Item-wise') (out[_s(l['no'])] ??= []).add('BOQ ${_s(x['no']).isNotEmpty ? x['no'] : x['id']}: ${_maps(l['items']).map((it) => _s(it['name'])).join(', ')}');
+    }
+  }
+  return {for (final e in out.entries) e.key: e.value.join('; ')};
 }
 
 /// One line of the BOQ form (the same shape as a saved line).

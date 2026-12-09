@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -14,6 +15,7 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -33,6 +35,18 @@ class MainActivity : FlutterFragmentActivity() {
     /* (3.202.0) Android's own "Allow LION to read this message?" (SMS User Consent – SmsKit.kt): its answer – the message's code only */
     private val smsConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) SmsKit.fromMessage(r.data?.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE))
+    }
+
+    /* (3.203.0 – his brief "Sketchline Lion – Android Compatibility": Google Play's "Edge-to-edge may not display for all users")
+     * EDGE-TO-EDGE ON EVERY ANDROID VERSION. An app made for Android 15+ (target SDK 35 and above) is drawn edge-to-edge there by Android
+     * itself; on Android 14 and older it was not. androidx's enableEdgeToEdge() – the call Google Play asks for – makes the older ones
+     * the same: the page under transparent status and navigation bars (a scrim behind the three buttons), the screens keep clear of
+     * them by the insets Flutter gives (SafeArea / MediaQuery padding – the same as on Android 15 and 16 already). After
+     * super.onCreate: Flutter's own set-up of the window (its status bar colour below Android 15) must not put back the old way.
+     * The Dart side asks for the same (SystemUiMode.edgeToEdge – lib/ui/sys_bars.dart), so it stays so after every resume. */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
     }
 
     override fun onDestroy() {

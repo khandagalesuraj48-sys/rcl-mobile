@@ -23,6 +23,7 @@ import '../ui/help.dart' show GuideButton;
 import 'verify.dart' show askSendAgain, againWords;
 import 'flow_fix.dart' show openFix;
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 import 'approval_details.dart';
 
 Future<void> openApprovals(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ApprovalsScreen()));
@@ -664,8 +665,8 @@ class _FlowRulesScreenState extends State<FlowRulesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const TwoLang('Verification rules', 'तपासणीचे नियम', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('approvals')])),
-        body: loading
-            ? const Center(child: CircularProgressIndicator())
+        body: loading && rules.isEmpty
+            ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.cards(count: 3)])
             : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
                 const Text('Tick a work of this site: its saves go to the people of level 1, then level 2 …, and are saved only when the last level approves.', style: TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
                 const SizedBox(height: 4),

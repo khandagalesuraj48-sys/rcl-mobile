@@ -20,6 +20,7 @@ import '../ui/t.dart';
 import '../ui/help.dart' show helpLangOf;
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import 'admin.dart' show ReadMeScreen;
 import 'consent_gate.dart' show aiConsent;
 import 'dashboard.dart' show openDashboard;
@@ -861,7 +862,7 @@ class _AiHistoryScreenState extends State<AiHistoryScreen> {
         mt.Text(a.aiL(_kOnly), style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         if (err.isNotEmpty) mt.Text(err, style: const TextStyle(color: C.red, fontWeight: FontWeight.w600)),
-        if (r == null && err.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+        if (r == null && err.isEmpty) Skeleton.cards(count: 2),
         if (r != null && r!['on'] == false) mt.Text('${r!['msg'] ?? ''}', key: const Key('ai-hist-off'), style: const TextStyle(fontSize: 14, color: C.amber, fontWeight: FontWeight.w600)),
         if (r != null && r!['on'] != false && chats.isEmpty) mt.Text(a.aiL(const {'en': 'No chat kept yet.', 'mr': 'अजून कोणतीही chat नाही.', 'hi': 'अभी कोई chat नहीं।'}), style: const TextStyle(color: C.muted)),
         for (final (i, c) in chats.indexed)
@@ -932,7 +933,7 @@ class _AiMemoryScreenState extends State<AiMemoryScreen> {
         mt.Text(a.aiL(const {'en': 'Tell it "remember …" to add a note; × takes one out.', 'mr': 'नवीन नोंदीसाठी "लक्षात ठेव …" असे सांगा; × ने काढा.', 'hi': 'नई बात के लिए "याद रखो …" कहें; × से हटाएँ।'}), style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         if (err.isNotEmpty) mt.Text(err, style: const TextStyle(color: C.red, fontWeight: FontWeight.w600)),
-        if (r == null && err.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+        if (r == null && err.isEmpty) Skeleton.cards(count: 2),
         if (r != null && r!['on'] == false) mt.Text('${r!['msg'] ?? ''}', key: const Key('ai-mem-off'), style: const TextStyle(fontSize: 14, color: C.amber, fontWeight: FontWeight.w600)),
         if (r != null && r!['on'] != false && notes.isEmpty) mt.Text(a.aiL(const {'en': 'Nothing yet.', 'mr': 'अजून काही नाही.', 'hi': 'अभी कुछ नहीं।'}), key: const Key('ai-mem-none'), style: const TextStyle(color: C.muted)),
         for (final n in notes)

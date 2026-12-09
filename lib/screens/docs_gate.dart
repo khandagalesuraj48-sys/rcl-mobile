@@ -18,13 +18,14 @@ import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/widgets.dart' show errText;
+import '../ui/widgets.dart' show errText, showSheet;
 import 'attach_box.dart' show pickAttFiles;
 import 'attendance.dart' show hrModule;
 import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show verifyOrAdd;
+import '../ui/skeleton.dart';
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -151,7 +152,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
   Future<void> _add(Map doc) async {
     if (busy.isNotEmpty) return;
     final key = '${doc['key']}';
-    final how = await showModalBottomSheet<String>(
+    final how = await showSheet<String>(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -294,7 +295,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
         backgroundColor: const Color(0xFFF5F2EC),
         body: SafeArea(
           child: loading
-              ? const Center(child: CircularProgressIndicator(color: _acc))
+              ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 4)])      // (3.203.0) the papers' shape while they come
               : Column(children: [
                   Expanded(
                     child: ListView(key: const Key('dg-list'), padding: const EdgeInsets.fromLTRB(18, 14, 18, 8), children: [

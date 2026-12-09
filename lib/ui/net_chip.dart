@@ -22,6 +22,7 @@ import '../core/net_cfg.dart';
 import 'goo_toast.dart' show gooOn;
 import 'scope.dart';
 import 'theme.dart';
+import 'widgets.dart' show showSheet; // (3.203.0) every bottom sheet clear of the navigation bar
 
 /// The app's message bar (MaterialApp.scaffoldMessengerKey): the line under the header is shown through it, on whatever screen.
 final netMessenger = GlobalKey<ScaffoldMessengerState>();
@@ -135,7 +136,7 @@ Future<void> showNetSheet(BuildContext context) {
   try {
     site = SessionScope.read(context).site?.code ?? '';
   } catch (_) {/* no session above (a test) */}
-  return showModalBottomSheet<void>(
+  return showSheet<void>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,

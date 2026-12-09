@@ -123,7 +123,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
   // ---------- open ----------
   Future<void> _pick() async {
     final s = SessionScope.read(context);
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
     if (m != null && mounted) setState(() => no = m.id);
   }
 

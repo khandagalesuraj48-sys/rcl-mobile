@@ -33,6 +33,7 @@ import 'pend_print.dart' show openPendPrint;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openDashboard(BuildContext context, {int tab = 0}) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DashboardScreen(tab: tab)));
 
@@ -283,7 +284,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   /// (3.97.0) the 📅 of the date row: Last month, All dates, or From – To (each read at once, as before)
-  Future<void> _pickDates({bool clear = true}) => showModalBottomSheet<void>(
+  Future<void> _pickDates({bool clear = true}) => showSheet<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -438,7 +439,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ]),
         if (cars.isNotEmpty) const SizedBox(height: 10),
-        if (loading && x == null) const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
+        if (loading && x == null) Skeleton.dashboard(tiles: 4),
         if (x != null && cars.isEmpty) Text('No car on this site in these dates.', style: const TextStyle(color: C.muted)),
         if (cars.isNotEmpty && !cars.any((c) => carMatches(c, cq))) Text('No car matches "${cq.trim()}".', style: const TextStyle(color: C.muted)),
         if (gal)
@@ -782,7 +783,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _numSheet(String kind, Map<String, dynamic> dd, Color tone) {
     final s = SessionScope.read(context);
     final fut = numDetail(kind, dd, from, to, s.today, (fn, args) => s.api.call(fn, args), fuel: fuel), fu = fuel;
-    return showModalBottomSheet<void>(
+    return showSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -817,7 +818,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Center(
                     child: snap.hasError
                         ? Padding(padding: const EdgeInsets.all(24), child: Text('${snap.error}', key: const Key('num-err'), textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 15)))
-                        : const CircularProgressIndicator(),
+                        : Padding(padding: const EdgeInsets.all(16), child: Skeleton.list(rows: 4, lead: false)),
                   ),
                 ),
               ]);
@@ -885,7 +886,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final r = (await s.api.call('getOwnershipDetail', [own, _fv({'from': from, 'to': to})]) as Map).cast<String, dynamic>();
       if (!mounted) return;
       final rows = mapsOf(r['rows']), tot = (r['total'] as Map?) ?? const {}, fu = fuel;
-      await showModalBottomSheet<void>(
+      await showSheet<void>(
         context: context,
         isScrollControlled: true,
         builder: (c) => FuelScope(fuel: fu, child: SizedBox(

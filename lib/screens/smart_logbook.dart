@@ -482,14 +482,14 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
       toast(context, bi('The number on this photo is not in the Asset Master – pick the vehicle.', 'फोटोवरचा नंबर Asset Master मध्ये नाही – गाडी निवडा.'), bad: true);
       return _pick();
     }
-    final m = found.length == 1 ? found.first : await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: s.today, only: found));
+    final m = found.length == 1 ? found.first : await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: s.today, only: found));
     if (m == null || !mounted) return;
     await _take(m, 'plate', text.split(RegExp(r'[\r\n]+')).firstWhere((l) => l.trim().isNotEmpty, orElse: () => ''));
   }
 
   Future<void> _pick() async {
     final s = SessionScope.read(context);
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: s.today));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: s.today));
     if (m != null && mounted) await _take(m, 'pick', '');
   }
 

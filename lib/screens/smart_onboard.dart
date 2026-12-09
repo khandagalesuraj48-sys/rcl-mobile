@@ -29,6 +29,8 @@ import 'hr_me.dart' show docReady, kMeSky;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import '../ui/skeleton.dart';
+import '../ui/design.dart' show SkeletonList; // (3.203.0)
 
 part 'smart_verify.dart';
 
@@ -153,7 +155,7 @@ class _OnboardGateHostState extends State<OnboardGateHost> {
   @override
   Widget build(BuildContext context) {
     if (_ob != null) return SmartMeScreen(ask: (b) => hrAsk(SessionScope.read(context), b), first: _ob!, onDone: () { if (mounted) setState(() => _ob = null); });
-    if (_checking) return Scaffold(backgroundColor: sk.bg, body: const Center(child: CircularProgressIndicator()));
+    if (_checking) return Scaffold(backgroundColor: sk.bg, body: const SafeArea(child: SkeletonList(tiles: 1, rows: 3)));      // (3.203.0)
     return widget.child;
   }
 }
@@ -826,7 +828,7 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
             ),
             const SizedBox(height: DS.s3),
             if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft),
-            if (loading) const Padding(padding: EdgeInsets.all(DS.s6), child: Center(child: CircularProgressIndicator())),
+            if (loading && rows.isEmpty) const SkeletonList(tiles: 0, rows: 3),      // (3.203.0) the bones only while there is nothing yet
             if (board.isNotEmpty) smartCounts(board, stage, (st, tb) {
               setState(() {
                 stage = st;
@@ -1142,7 +1144,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: hrHead(context, sky: kMeSky, title: loading ? 'Smart Onboarding' : '${o['name'] ?? ''}', mr: loading ? 'Smart Onboarding' : '${o['name'] ?? ''}', height: 64),
         body: loading
-            ? const Center(child: CircularProgressIndicator())
+            ? ListView(padding: const EdgeInsets.all(DS.s4), children: [Skeleton.profile()])      // (3.203.0) the onboarding's shape while it opens
             : LayoutBuilder(
                 builder: (c, box) => RefreshIndicator(
                   onRefresh: _load,

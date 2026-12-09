@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/screens/falcon_inside.dart';
 import 'package:rcl_mobile/core/dictate.dart';
 import 'package:rcl_mobile/ui/rejoin.dart';
+import 'package:rcl_mobile/ui/skeleton.dart' show Skeleton;
 import 'package:rcl_mobile/core/lost_photo.dart';
 import 'package:rcl_mobile/core/app_consent.dart';
 import 'package:rcl_mobile/core/api.dart';
@@ -13274,6 +13275,51 @@ void main() {
     expect(installSource('', 'si.sketchline.lion'), 'unknown');
     expect(kNoteChannels.map((c) => c.$1).toList(), ['sl_urgent', 'sl_approvals', 'sl_tasks', 'sl_reminders', 'sl_general', 'sl_announce'], reason: 'the same channels as the Portal\'s engine');
   });
+
+  // (3.203.0 – his brief "Android Compatibility आणि Skeleton Loading") THE SKELETON on a real screen: the first load shows the shape of
+  // the list (no spinner, "Loading" for TalkBack); the data takes its place; a refresh keeps the rows while it asks again; a failure
+  // shows the error with no bones left.
+  testWidgets('(3.203.0) skeleton: first load – the list\'s shape, no spinner; refresh keeps the rows; a failure – the error, no bones', (t) async {
+    phone(t);
+    final sem = t.ensureSemantics();
+    final srv = FakeServer()..perms['Vehicle Expenses'] = 'Edit';
+    srv.vexp.addAll([
+      {'id': 'VX-000001', 'date': '2026-10-05', 'no': 'MH-25-AJ-2169', 'kind': 'Toll', 'place': 'Khalapur toll', 'amount': 320, 'paidBy': 'FASTag', 'ref': '', 'txn': 'TX-1', 'source': 'Statement', 'remark': ''},
+      {'id': 'VX-000002', 'date': '2026-10-09', 'no': 'MH-25-AJ-2169', 'kind': 'Parking', 'place': 'Phoenix Mall', 'amount': 80, 'paidBy': 'Cash', 'ref': '', 'txn': '', 'source': 'Hand', 'remark': ''}
+    ]);
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    srv.holds['getVexp'] = Completer<void>();
+    openVexp(t.element(find.byType(Scaffold).first));
+    await settle(t, 700);
+    expect(find.byType(Skeleton), findsOneWidget, reason: 'the shape of the list while nothing has come yet');
+    expect(find.byType(CircularProgressIndicator), findsNothing, reason: 'no spinner in the middle of an empty page');
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s203_skeleton_list.png'));
+    srv.holds.remove('getVexp')!.complete();
+    await net(t);
+    expect(find.byType(Skeleton), findsNothing);
+    expect(find.byKey(const Key('vx-VX-000002')), findsOneWidget);
+    // a refresh (pull down): the rows stay on the screen while it asks again – no bones over them
+    srv.holds['getVexp'] = Completer<void>();
+    t.state<RefreshIndicatorState>(find.byType(RefreshIndicator).first).show().ignore();
+    await settle(t, 700);
+    expect(srv.calls.where((c) => c == 'mech:getVexp').length, 2);
+    expect(find.byKey(const Key('vx-VX-000002')), findsOneWidget, reason: 'the data is kept while it refreshes');
+    expect(find.byType(Skeleton), findsNothing);
+    srv.holds.remove('getVexp')!.complete();
+    await net(t);
+    // the screen again, its first answer an error: the error, no bones left
+    Navigator.of(t.element(find.byKey(const Key('vx-list')))).pop();
+    await net(t);
+    srv.failOnce['getVexp'] = 'The server could not answer – try again.';
+    openVexp(t.element(find.byType(Scaffold).first));
+    await net(t);
+    expect(find.byType(Skeleton), findsNothing);
+    expect(find.textContaining('could not answer'), findsWidgets);
+    sem.dispose();
+  }, tags: ['golden']);
 }
 
 // (3.170.0) a Mess card as HR gives it (made-up)

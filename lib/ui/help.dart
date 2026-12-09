@@ -15,6 +15,7 @@ import '../screens/assistant.dart' show assistantTabs, openAssistant;
 import 'scope.dart';
 import 't.dart';
 import 'theme.dart';
+import 'widgets.dart' show showSheet; // (3.203.0) every bottom sheet clear of the navigation bar
 
 /// The help's language picked in a help sheet (null: his settings' language).
 String? helpPicked;
@@ -72,14 +73,14 @@ const _langs = [('en', 'English'), ('mr', 'मराठी'), ('hi', 'हिं�
 Future<void> showGuide(BuildContext context, String tab) async {
   final help = await WebHelp.load();
   if (!context.mounted) return;
-  await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => _HelpSheet(help: help, tab: tab));
+  await showSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => _HelpSheet(help: help, tab: tab));
 }
 
 /// Help for a red message (the web's fixCard): what is wrong and what to do; "Ask the assistant about this".
 Future<void> showFixHelp(BuildContext context, String msg) async {
   final help = await WebHelp.load();
   if (!context.mounted) return;
-  await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => _HelpSheet(help: help, msg: msg));
+  await showSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => _HelpSheet(help: help, msg: msg));
 }
 
 /// A red message's "Help" link (in a box or a dialog).

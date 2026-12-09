@@ -19,6 +19,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import '../web/print_view.dart' show PrintView;
 import 'attach_box.dart' show AttachStrip, AttViewer;
 import 'bill_print.dart' show kSmallBtn;
@@ -191,7 +192,7 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
         onRefresh: _load,
         child: ListView(key: const Key('cpd-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (dd == null && err.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+          if (dd == null && err.isEmpty) Skeleton.list(rows: 5),
           if (dd != null) ...[
             Text([dd['type'], dd['ownership'], dd['owner']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
             if (dd['on'] != true) Padding(padding: const EdgeInsets.only(top: 8), child: InfoLine('The documents cannot be kept yet at this site – the Admin runs sql/supabase_step1zl_compliance_files.sql once in Supabase → SQL Editor (in every site).', bad: true)),

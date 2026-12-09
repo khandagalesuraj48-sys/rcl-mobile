@@ -35,6 +35,7 @@ import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import '../web/files.dart' show handOver;
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart' show HrAsk;
@@ -173,7 +174,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
         await LostPhoto.done();
       }
       if (got == null || !mounted) return;
-      final next = await showModalBottomSheet<String>(
+      final next = await showSheet<String>(
         context: context,
         isScrollControlled: true,
         isDismissible: false,
@@ -450,7 +451,7 @@ Widget quietButton(String key, IconData icon, String text, VoidCallback? onTap) 
     );
 
 /// Where the file comes from: 'camera', 'gallery' or 'pdf' (null = closed).
-Future<String?> askFileSource(BuildContext context, String title) => showModalBottomSheet<String>(
+Future<String?> askFileSource(BuildContext context, String title) => showSheet<String>(
       context: context,
       backgroundColor: sk.card,
       builder: (c) => SafeArea(
@@ -715,7 +716,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
       }
       await LostPhoto.done();
       if (got.isEmpty || !mounted) return;
-      final next = await showModalBottomSheet<String>(context: context, isScrollControlled: true, isDismissible: false, enableDrag: false, backgroundColor: sk.card, builder: (_) => LionVerifySheet(ask: widget.ask, kind: k, name: got.first.name, raw: got.first.bytes, replaces: replaces));
+      final next = await showSheet<String>(context: context, isScrollControlled: true, isDismissible: false, enableDrag: false, backgroundColor: sk.card, builder: (_) => LionVerifySheet(ask: widget.ask, kind: k, name: got.first.name, raw: got.first.bytes, replaces: replaces));
       await _load();
       if (!mounted || next == null || next == 'done' || next == 'next') return;
       how = next;
@@ -723,7 +724,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
   }
 
   Future<void> _more(Map f) async {
-    final what = await showModalBottomSheet<String>(
+    final what = await showSheet<String>(
       context: context,
       backgroundColor: sk.card,
       builder: (c) => SafeArea(
@@ -768,7 +769,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
     final number = TextEditingController();
     var iss = '${f['issued_on'] ?? ''}', exp = '${f['expires_on'] ?? ''}';
     final expires = k['expires'] == true;
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: sk.card,
@@ -1193,10 +1194,10 @@ class _FileViewerState extends State<FileViewer> {
     if (g == null || g.busy && g.bytes == null) {
       return Center(
         key: Key('viewer-loading-$i'),
-        child: const Column(mainAxisSize: MainAxisSize.min, children: [
-          CircularProgressIndicator(color: Color(0xFFDDAD40)),
-          SizedBox(height: DS.s4),
-          Text('Opening securely…', mr: 'सुरक्षितपणे उघडत आहे…', style: TextStyle(fontSize: 14, color: Color(0xFFB4BCD3))),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(width: 220, child: Skeleton.box(height: 290, radius: 6)),      // (3.203.0) the paper's own shape while it opens
+          const SizedBox(height: DS.s4),
+          const Text('Opening securely…', mr: 'सुरक्षितपणे उघडत आहे…', style: TextStyle(fontSize: 14, color: Color(0xFFB4BCD3))),
         ]),
       );
     }
@@ -1278,7 +1279,7 @@ class _FileViewerState extends State<FileViewer> {
               constraints: BoxConstraints(minHeight: pw * 1.2),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
               clipBehavior: Clip.antiAlias,
-              child: g.pages[n] == null ? SizedBox(height: pw * 1.3, child: const Center(child: CircularProgressIndicator(color: Color(0xFFDDAD40)))) : Image.memory(g.pages[n]!, width: pw, fit: BoxFit.fitWidth, gaplessPlayback: true),
+              child: g.pages[n] == null ? Skeleton.box(height: pw * 1.3, width: pw, radius: 0) : Image.memory(g.pages[n]!, width: pw, fit: BoxFit.fitWidth, gaplessPlayback: true),
             ),
           ),
         ),

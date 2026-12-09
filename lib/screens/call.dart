@@ -29,6 +29,8 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/ask_bot.dart';
 import '../core/applock.dart';
+import '../ui/sys_bars.dart';
+import '../ui/skeleton.dart';
 
 const _bg = Color(0xFF0B1410), _panel = Color(0xFF16231C), _btn = Color(0xFF243329), _red = Color(0xFFE53935), _blue = Color(0xFF1E88E5);
 
@@ -284,7 +286,7 @@ class _CallPickScreenState extends State<CallPickScreen> {
       backgroundColor: C.bg,
       appBar: AppBar(actions: withAsk(), title: const Text('Call', mr: 'कॉल')),
       body: loading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 4)])
           : err.isNotEmpty
               ? EmptyState(err, '', pic: 'mobile_phone')
               : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 120), children: [
@@ -449,7 +451,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
     final r = widget.rtc.ring;
     if (r == null) return const Scaffold(backgroundColor: _bg);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SysBars.on(darkTop: true, darkBottom: true), // (3.203.0) the call's dark screen – both bars
       child: PopScope(
         canPop: false,
         child: Scaffold(
@@ -566,7 +568,7 @@ class _CallScreenState extends State<CallScreen> {
     if (c == null) return const Scaffold(backgroundColor: _bg);
     final stage = r.stage, sh = r.stageShare, faces = r.faces, names = r.people.join(', '), page = r.pageOf();
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SysBars.on(darkTop: true, darkBottom: true), // (3.203.0) the call's dark screen – both bars
       child: Scaffold(
         backgroundColor: _bg,
         body: SafeArea(
@@ -707,7 +709,7 @@ class _CallScreenState extends State<CallScreen> {
   Future<void> _more(Rtc r) async {
     final c = r.call;
     if (c == null) return;
-    await showModalBottomSheet<void>(
+    await showSheet<void>(
       context: context,
       backgroundColor: _panel,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -739,7 +741,7 @@ class _CallScreenState extends State<CallScreen> {
 
   Future<void> _chat(Rtc r) async {
     r.chatSeen(true);
-    await showModalBottomSheet<void>(
+    await showSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,

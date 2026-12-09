@@ -525,7 +525,7 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
 
   Future<void> _add() async {
     if (busy) return;
-    final how = await showModalBottomSheet<String>(
+    final how = await showSheet<String>(
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -633,7 +633,7 @@ class LeavePaper {
 
 /// The camera, the gallery or a PDF – one paper; null when he went back. Throws ApiError when it is not a photo or a PDF.
 Future<LeavePaper?> pickLeavePaper(BuildContext context) async {
-  final how = await showModalBottomSheet<String>(
+  final how = await showSheet<String>(
     context: context,
     builder: (c) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [

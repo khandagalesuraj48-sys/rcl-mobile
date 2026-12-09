@@ -2640,5 +2640,7 @@
 "Waiting – {0}": "प्रतीक्षा – {0}",
 "since {0}": "{0} से",
 "Leave paper": "छुट्टी का कागज़",
-"Paper": "कागज़"
+"Paper": "कागज़",
+"After the debit": "डेबिट घटाकर",
+"Without the debit": "डेबिट घटाए बिना"
 }

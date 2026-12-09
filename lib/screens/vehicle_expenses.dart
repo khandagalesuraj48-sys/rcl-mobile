@@ -16,6 +16,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import 'fuel_cards.dart' show rupees;
 
 Future<void> openVexp(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VexpScreen()));
@@ -79,7 +80,7 @@ class _VexpScreenState extends State<VexpScreen> {
   Future<void> _row(Map<String, dynamic> r) async {
     final s = SessionScope.read(context);
     if (!s.canEdit('Vehicle Expenses')) return;
-    final a = await showModalBottomSheet<String>(
+    final a = await showSheet<String>(
       context: context,
       useSafeArea: true,
       builder: (c) => SafeArea(
@@ -127,7 +128,7 @@ class _VexpScreenState extends State<VexpScreen> {
             Expanded(child: DateField(key: const Key('vx-to'), label: 'To', value: to, clear: false, onChanged: (v) => setState(() { to = v; _load(); }))),
           ]),
           const SizedBox(height: 10),
-          if (loading && rows.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && rows.isEmpty) Skeleton.list(rows: 5, lead: false),
           if (err.isNotEmpty) Text(err, style: const TextStyle(color: C.red)),
           if (missing.isNotEmpty) Text(missing, style: const TextStyle(color: C.amber)),
           if (!loading && missing.isEmpty && rows.isEmpty) const EmptyState('No expense', 'Toll, parking … of a vehicle – add one, or read the FASTag statement.', pic: 'receipt'),

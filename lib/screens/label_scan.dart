@@ -57,7 +57,7 @@ Future<void> scanMachineLabel(BuildContext context, {VoidCallback? onSaved}) asy
     if (s.canEdit('Log Book') && !m.debit) ('log', 'Log Book entry', Icons.menu_book_rounded),
     if (ledger != null && s.canSee('Reports')) ('ledger', 'Its diesel ledger', Icons.receipt_long_rounded),
   ];
-  final go = await showModalBottomSheet<String>(
+  final go = await showSheet<String>(
     context: context,
     builder: (c) => SafeArea(
       child: Padding(

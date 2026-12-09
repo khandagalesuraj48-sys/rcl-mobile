@@ -293,13 +293,13 @@ class _ReportScreenState extends State<ReportScreen> {
 
   Future<void> _pickMachine() async {
     final s = SessionScope.read(context);
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(only: s.machines));
     if (m != null) setState(() => p.no = m.id);
   }
 
   Future<void> _pickMany() async {
     final s = SessionScope.read(context);
-    final got = await showModalBottomSheet<Set<String>>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _ManyPicker(machines: p.fuel.isEmpty ? s.machines : s.machines.where((m) => m.fuel == p.fuel).toList(), picked: p.picked, owns: p.owns));
+    final got = await showSheet<Set<String>>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _ManyPicker(machines: p.fuel.isEmpty ? s.machines : s.machines.where((m) => m.fuel == p.fuel).toList(), picked: p.picked, owns: p.owns));
     if (got != null) {
       setState(() {
         p.picked
@@ -627,7 +627,7 @@ class _ReportScreenState extends State<ReportScreen> {
       toast(context, tr('No entry to change – every one shown is in a Debit Note.'), bad: true);
       return;
     }
-    final changed = await showModalBottomSheet<List<Map<String, dynamic>>>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _LdRates(rows: rows));
+    final changed = await showSheet<List<Map<String, dynamic>>>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _LdRates(rows: rows));
     if (changed == null || changed.isEmpty || !mounted) return;
     final who = {for (final r in rows) '${r['logId']}': '${r['no']} · ${dmy(r['date'])} · ${r['shift']}'};
     final was = {for (final r in rows) '${r['logId']}': r['rate']};
@@ -672,7 +672,7 @@ class _ReportScreenState extends State<ReportScreen> {
   Future<void> _rates(Session s) async {
     final rows = [for (final v in listOf(data?['vendors'])) ...listOf(v['rows'])];
     if (rows.isEmpty) return;
-    final changed = await showModalBottomSheet<List<Map<String, dynamic>>>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _DebitRates(rows: rows));
+    final changed = await showSheet<List<Map<String, dynamic>>>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _DebitRates(rows: rows));
     if (changed == null || changed.isEmpty || !mounted) return;
     if (!await askLines(context, 'Save ${changed.length} changed rate${changed.length == 1 ? '' : 's'}?', [for (final x in changed) '${x['id']}: ${x['rate'] == '' ? 'back to rate of the day' : '₹${money(x['rate'])}'}'], yes: 'Save')) return;
     try {

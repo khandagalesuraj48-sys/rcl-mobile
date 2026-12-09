@@ -11,6 +11,7 @@ import '../core/format.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 
 Map<String, dynamic> _m(Object? v) => v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
 List<Map<String, dynamic>> _l(Object? v) => [for (final x in (v is List ? v : const []).whereType<Map>()) x.cast<String, dynamic>()];
@@ -209,7 +210,7 @@ class AvgOnePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final x = one;
     if (err.isNotEmpty) return InfoLine(err, bad: true);
-    if (x == null) return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()));
+    if (x == null) return Padding(padding: const EdgeInsets.all(16), child: Skeleton.cards(count: 2));
     final why = _l(x['why']), checked = [for (final c in (x['checked'] is List ? x['checked'] as List : const [])) '$c'], parts = _l(x['parts']), mails = _l(x['mails']), row = _m(x['row']), unit = row['unit'];
     Widget head(String t, Key k) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 4), child: Text(t, key: k, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)));
     Widget box(Widget child, {Key? key}) => Container(key: key, width: double.infinity, margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.fromLTRB(14, 10, 14, 10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: child);

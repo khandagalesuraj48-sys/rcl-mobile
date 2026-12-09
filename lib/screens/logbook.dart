@@ -37,6 +37,7 @@ import 'verify.dart';
 import '../ui/t.dart';
 import '../ui/help.dart' show GuideButton, showGuide;
 import '../ui/ask_bot.dart';
+import '../ui/sys_bars.dart';
 
 const kDayStatus = ['Idle', 'Holiday', 'Breakdown'];
 const kLogShifts = ['Full Day', 'Day', 'Night'];
@@ -209,7 +210,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
 
   Future<void> _showPending() async {
     final s = SessionScope.read(context), list = _pendingToday;
-    final pick = await showModalBottomSheet<String>(
+    final pick = await showSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (c) => SafeArea(
@@ -311,7 +312,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                     onPressed: sel.isEmpty ? null : () async {
                       final picked = [for (final r in rows) if (sel.contains('${r['key'] ?? ''}')) r];
                       final d0 = picked.isEmpty ? '' : '${picked.first['date'] ?? ''}';
-                      final to = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: d0.length >= 10 ? d0 : day));
+                      final to = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: d0.length >= 10 ? d0 : day));
                       if (to == null || !context.mounted) return;
                       if (await moveLogEntries(context, picked, to)) {
                         setState(() { sel.clear(); picking = false; });
@@ -344,7 +345,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
           child: CustomScrollView(slivers: [
             SliverToBoxAdapter(
               child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+              value: SysBars.darkTop(context), // (3.203.0) ui/sys_bars.dart
               child: Container(
                 key: const Key('lb-band'),
                 decoration: bandBox(Tone.logbook),
@@ -649,7 +650,7 @@ class LogCard extends StatelessWidget {
       // (3.33.0) approved in verification: locked – only the Super Admin changes it
       if (r['ap'] is Map) ('Approved', [if ('${(r['ap'] as Map)['by'] ?? ''}'.isNotEmpty) 'by ${(r['ap'] as Map)['by']}', if ('${(r['ap'] as Map)['at'] ?? ''}'.length >= 10) 'on ${showDate('${(r['ap'] as Map)['at']}'.substring(0, 10))}', '${(r['ap'] as Map)['ref'] ?? ''}', '– only the Super Admin changes it'].where((e) => e.isNotEmpty).join(' ')),
     ].where((x) => x.$2.trim().isNotEmpty).toList();
-    await showModalBottomSheet<void>(
+    await showSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (c) => SafeArea(
@@ -763,7 +764,7 @@ class LogCard extends StatelessWidget {
       // (3.33.0) approved in verification: locked – only the Super Admin changes it
       if (r['ap'] is Map) ('Approved', [if ('${(r['ap'] as Map)['by'] ?? ''}'.isNotEmpty) 'by ${(r['ap'] as Map)['by']}', if ('${(r['ap'] as Map)['at'] ?? ''}'.length >= 10) 'on ${showDate('${(r['ap'] as Map)['at']}'.substring(0, 10))}', '${(r['ap'] as Map)['ref'] ?? ''}', '– only the Super Admin changes it'].where((e) => e.isNotEmpty).join(' ')),
     ].where((x) => x.$2.trim().isNotEmpty).toList();
-    await showModalBottomSheet<void>(
+    await showSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (c) => SafeArea(
@@ -832,7 +833,7 @@ class LogCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   onPressed: () async {
                     final d0 = '${r['date'] ?? ''}';
-                    final to = await showModalBottomSheet<Machine>(context: c, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: d0.length >= 10 ? d0 : s.today));
+                    final to = await showSheet<Machine>(context: c, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: d0.length >= 10 ? d0 : s.today));
                     if (to == null || !c.mounted) return;
                     Navigator.pop(c);
                     if (!context.mounted) return;
@@ -1372,7 +1373,7 @@ class _LogFormState extends State<LogForm> {
   }
 
   Future<void> _pickMachine() async {
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
     if (m == null || !mounted) return;
     if (m.waterTanker) {
       toast(context, '${m.id} is a water tanker – its trips are entered in "Water tanker – trip by trip".', bad: true);
@@ -1442,7 +1443,7 @@ class _LogFormState extends State<LogForm> {
       setState(() => err = tr('Change the machinery number by itself: save or undo the other changes first, then pick the right machinery.'));
       return;
     }
-    final to = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
+    final to = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
     if (to == null || !mounted || to.id == machine?.id) return;
     final e = p ?? {};
     if (await moveLogEntries(context, [{...e, 'key': widget.editKey, 'no': machine?.id ?? '${e['no'] ?? ''}', 'date': date, 'shift': shift, 'ver': _ver}], to) && mounted) Navigator.pop(context, true);
@@ -1601,7 +1602,7 @@ class _LogFormState extends State<LogForm> {
 
   Future<void> _savedSheet() async {
     final s = SessionScope.read(context), byMachine = s.pref('lbMode') == 'mach', m = machine!;
-    final next = await showModalBottomSheet<String>(
+    final next = await showSheet<String>(
       context: context,
       showDragHandle: false,
       builder: (c) => Padding(

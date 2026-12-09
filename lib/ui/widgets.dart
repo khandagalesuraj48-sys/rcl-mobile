@@ -9,6 +9,7 @@ import 'help.dart';
 import 'theme.dart';
 import 't.dart';
 import 'motion.dart';
+import 'skeleton.dart';
 
 /// A 3D picture from assets/icons3d (Microsoft Fluent Emoji, MIT).
 class Pic extends StatelessWidget {
@@ -177,49 +178,14 @@ Future<bool> offerKeep(BuildContext context, Object e) async {
       'ही एन्ट्री फोनवर ठेवायची? नेटवर्क आल्यावर ती आपोआप पाठवली जाईल – तोपर्यंत Me → Waiting on this phone मध्ये दिसेल.'), yes: 'Keep it');
 }
 
-/// Grey boxes that shine while the numbers are coming.
-class Shimmer extends StatefulWidget {
+/// Grey boxes that shine while the numbers are coming. (3.203.0) One block of the app's Skeleton loading (ui/skeleton.dart): the
+/// colours of the screen's theme (light / dark), still when the phone asks for less motion, still after 30 seconds.
+class Shimmer extends StatelessWidget {
   const Shimmer({super.key, this.height = 80, this.radius = 20, this.width});
   final double height, radius;
   final double? width;
   @override
-  State<Shimmer> createState() => _ShimmerState();
-}
-
-class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (_, __) => Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.radius),
-            gradient: LinearGradient(
-              begin: Alignment(-1.5 + _c.value * 3, 0),
-              end: Alignment(-.5 + _c.value * 3, 0),
-              colors: const [Color(0xFFE9EEEA), Color(0xFFF6F8F6), Color(0xFFE9EEEA)],
-            ),
-          ),
-        ),
-      );
+  Widget build(BuildContext context) => Skeleton.box(height: height, width: width, radius: radius);
 }
 
 /// A short message – (3.83.0) at the top of the screen, as a gooey drop (goo_toast.dart); before: a bar at the bottom.
@@ -238,6 +204,34 @@ void toast(BuildContext context, String msg, {bool bad = false}) {
               if (nav.mounted) showFixHelp(nav.context, msg);
             });
 }
+
+/// (3.203.0 – his brief "Android Compatibility": nothing under the navigation bar) EVERY BOTTOM SHEET OF THE APP. Its content keeps
+/// clear of the gesture line / the three buttons on every Android version (the app is edge-to-edge – ui/sys_bars.dart); its own
+/// background still reaches the bottom edge. Flutter's own `useSafeArea` keeps a sheet clear of the top and the sides only – never
+/// of the bottom. With the keyboard open the bar's room is 0 (the keyboard covers it); a sheet that pads itself by the insets is not
+/// padded twice (SafeArea takes them away for what is inside it).
+Future<T?> showSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = false,
+  bool useSafeArea = false,
+  Color? backgroundColor,
+  bool? showDragHandle,
+  ShapeBorder? shape,
+  bool isDismissible = true,
+  bool enableDrag = true,
+}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: isScrollControlled,
+      useSafeArea: useSafeArea,
+      backgroundColor: backgroundColor,
+      showDragHandle: showDragHandle,
+      shape: shape,
+      isDismissible: isDismissible,
+      enableDrag: enableDrag,
+      builder: (c) => SafeArea(top: false, left: false, right: false, child: builder(c)),
+    );
 
 String errText(Object e) => e is ApiError ? e.toString() : 'Something went wrong – please try again.';
 

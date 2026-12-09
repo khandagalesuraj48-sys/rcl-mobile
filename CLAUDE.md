@@ -198,3 +198,21 @@ Store; the short version:
   (no Google Play services, "Deny", 5 minutes): typed as before. iPhone: the keyboard's own "From Messages" (`AutofillHints.oneTimeCode`).
 * Tests: `test/sms_autofill_test.dart` (the code filled and signed in, no tap with the hash, nothing after "Change", typed as before, Forgot
   password).
+
+## 3.203.0 – edge-to-edge on every Android version; one skeleton for the app; the party's bill without the debit; two BOQs (08-12-2026)
+* His brief "Sketchline Lion – Android Compatibility आणि Skeleton Loading" (both Play Console warnings): **edge-to-edge on every Android
+  version** – `MainActivity.kt` `enableEdgeToEdge()` (androidx.activity), `lib/ui/sys_bars.dart` (`SysBars`: both bars transparent, no colour
+  ever given to a bar, the icons by what is under them, the three buttons' own backing kept – contrast enforced); every screen keeps its
+  content clear of the bars by Flutter's insets; **every sheet** through `showSheet` (`lib/ui/widgets.dart` – a SafeArea at its bottom).
+  The web view plugin's deprecated `Window.setStatusBarColor` (InAppBrowserActivity) is called only below Android 15 – `third_party/
+  flutter_inappwebview_android` (1.2.0-beta.3 with that one guard, `SKETCHLINE_CHANGES.md`; `pubspec.yaml` dependency_overrides).
+* **One skeleton** (`lib/ui/skeleton.dart`): a screen's FIRST load shows the shape of what comes (list, cards, table, dashboard, profile,
+  form, detail, tiles) – one shine a block, still with "Remove animations" and after 30 s, dark bones on a dark screen, one "Loading" for
+  TalkBack; never a spinner in the middle of an empty page. **A refresh keeps the data** (the bones only while there is nothing AND no
+  error). An action keeps its own progress on its button (OTP, punch, upload, onboarding, verify, leave, approvals, pay …). A NEW screen
+  uses `Skeleton.*` / `SkeletonList` for its first load.
+* **The bill (Mechanical update-325):** "The party's own bill" – without the debit: D = A, GST / TDS on A, Other debit L, Net payable M
+  (`core/bill.dart` `mbTotals`, `billPf`, `billPay`, `pfTable`; the Abstract, the Tax Invoice of A, the Debit Note "in line L").
+  **Vendor BOQ (update-326):** a machinery Item-wise in another open BOQ can be ticked for other works (`boqOthers`, `boqTaken`, `boqShared`).
+* Tests: `test/skeleton_test.dart`, `test/edge_test.dart`, `test/party_full_test.dart`, `masters_test` (two BOQs), `screens_test` "(3.203.0)
+  skeleton" (+ picture `s203_skeleton_list`). `FakeServer.holds` / `failOnce` – a Mechanical action that waits / fails once.

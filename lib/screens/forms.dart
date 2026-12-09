@@ -567,7 +567,7 @@ class _EntryFormState extends State<EntryForm> {
           'हा नंबर Asset Master मध्ये नाही – यंत्र निवडा किंवा पुन्हा फोटो घ्या.'));
       return;
     }
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date, only: found));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date, only: found));
     if (m != null && mounted) _useMachine(m);
   }
 
@@ -596,7 +596,7 @@ class _EntryFormState extends State<EntryForm> {
   }
 
   Future<void> _pickMachine() async {
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => MachinePicker(date: date));
     if (m == null || !mounted) return;
     setState(() {
       if (machine?.id != m.id) {
@@ -1359,7 +1359,7 @@ class _EntryFormState extends State<EntryForm> {
     return held.isEmpty ? main : '$main ($held – already taken out)';
   }
 
-  Future<void> _savedSheet(String id, Map<String, dynamic> d) => showModalBottomSheet<void>(
+  Future<void> _savedSheet(String id, Map<String, dynamic> d) => showSheet<void>(
         context: context,
         showDragHandle: false,
         builder: (c) => Padding(

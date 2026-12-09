@@ -43,7 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<String?> _pick(String title, List<(String, String)> items, String cur) => showModalBottomSheet<String>(
+  Future<String?> _pick(String title, List<(String, String)> items, String cur) => showSheet<String>(
         context: context,
         isScrollControlled: true,
         builder: (c) => SafeArea(

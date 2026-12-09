@@ -117,7 +117,7 @@ class TextBox extends StatelessWidget {
 }
 
 /// A list to pick one from, with a search box (null = nothing picked).
-Future<String?> pickFromList(BuildContext context, String title, List<String> options) => showModalBottomSheet<String>(
+Future<String?> pickFromList(BuildContext context, String title, List<String> options) => showSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (c) => _PickSheet(title: title, options: options),

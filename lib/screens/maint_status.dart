@@ -13,6 +13,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import 'report_screen.dart' show openReport;
 
 class MaintStatusScreen extends StatefulWidget {
@@ -73,7 +74,7 @@ class _MaintStatusScreenState extends State<MaintStatusScreen> {
           ]),
           const SizedBox(height: 8),
           if (err.isNotEmpty) InfoLine(err, bad: true),
-          if (loading && dd == null) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+          if (loading && dd == null) Skeleton.dashboard(tiles: 4),
           if (dd != null && rows.isEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text('Nothing to show.', style: const TextStyle(color: C.muted))),
           for (final (i, r) in rows.indexed) Padding(padding: const EdgeInsets.only(bottom: 8), child: _row(i, r)),
         ]),

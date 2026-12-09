@@ -28,6 +28,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/skeleton.dart';
 import 'smart_logbook.dart' show slbBar, slbTime;
 
 const _purple = Color(0xFF6D2FD0), _purpleSoft = Color(0xFFEFE7FB);
@@ -193,7 +194,7 @@ class _DriverMasterScreenState extends State<DriverMasterScreen> {
             ),
           ]),
           const SizedBox(height: 8),
-          if (loading && list.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && list.isEmpty) Skeleton.list(rows: 4),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (!loading && err.isEmpty && shown.isEmpty)
             EmptyState(list.isEmpty ? 'No driver yet' : 'No driver matches.', list.isEmpty && ed ? 'Add the first one with "Add driver".' : '', pic: 'clipboard'),
@@ -408,7 +409,7 @@ class _HrDriversScreenState extends State<HrDriversScreen> {
         child: ListView(key: const Key('dmh-list'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 30), children: [
           _card(color: _purpleSoft, Text('HR is only read – nothing is written there. "Link to him": the driver here is that employee (no second driver). A change in HR (name, mobile, left) is shown here – never written over by itself.',
               style: const TextStyle(fontSize: 13.5, height: 1.35, color: Color(0xFF4C1D95)))),
-          if (loading && list.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && list.isEmpty) Skeleton.list(rows: 4),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (!loading && err.isEmpty && list.isEmpty) const EmptyState('No Driver / Operator of this site in HR.', '', pic: 'clipboard'),
           for (final e in list)
@@ -557,7 +558,7 @@ class _VehicleAllocationScreenState extends State<VehicleAllocationScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('va-list'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 30), children: [
-          if (d == null && err.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (d == null && err.isEmpty) Skeleton.detail(),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (d != null) ...[
             Row(children: [

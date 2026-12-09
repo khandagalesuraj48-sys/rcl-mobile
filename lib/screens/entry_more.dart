@@ -32,6 +32,7 @@ import 'flow_fix.dart';
 import 'forms.dart' show MachinePicker, DieselHistoryCard, dieselHistoryOf;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 
 final _sm = OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 12));
 String _today(Session s) => s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
@@ -462,7 +463,7 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
           ),
           const SizedBox(height: 12),
           if (loading && res == null)
-            const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()))
+            Skeleton.list(rows: 5, lead: false)
           else if (err.isNotEmpty)
             InfoLine(err, bad: true)
           else ...[
@@ -862,7 +863,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
 
   // ---------------- one date – many machinery ----------------
   Future<void> _pickMachine(_DRow r) async {
-    final m = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => MachinePicker(date: date));
+    final m = await showSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => MachinePicker(date: date));
     if (m == null) return;
     setState(() {
       r.m = m;
@@ -1292,7 +1293,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
       Press(
         key: const Key('im-mach'),
         onTap: () async {
-          final x = await showModalBottomSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => const MachinePicker());
+          final x = await showSheet<Machine>(context: context, isScrollControlled: true, builder: (_) => const MachinePicker());
           if (x == null) return;
           setState(() {
             bm = x;

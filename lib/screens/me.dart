@@ -28,6 +28,7 @@ import 'wa_connect.dart';
 import 'settings.dart';
 import 'super_admin.dart';
 import '../ui/t.dart';
+import '../ui/sys_bars.dart';
 
 class MeTab extends StatefulWidget {
   const MeTab({super.key});
@@ -116,7 +117,7 @@ class _MeTabState extends State<MeTab> {
           ),
         );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      value: SysBars.darkTop(context), // (3.203.0) ui/sys_bars.dart
       // (3.99.0, asked 11-11-2026: "je top la asel te frzz kar") his name stays at the top once the green part is scrolled away
       child: TopOnScroll(
         after: 120,
@@ -281,7 +282,7 @@ class _MeTabState extends State<MeTab> {
                   mr: 'फोनवर थांबलेल्या',
                   sub: s.keptBad > 0 ? bi('${s.keptBad} not saved – open to see why', '${s.keptBad} सेव्ह झाल्या नाहीत – कारण पहा') : bi('${s.kept.length} to send when the network is back', 'नेटवर्क आल्यावर ${s.kept.length} पाठवायच्या'),
                   color: s.keptBad > 0 ? C.redSoft : C.amberSoft,
-                  onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet()),
+                  onTap: () => showSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const KeptSheet()),
                 ),
               _row(key: const Key('me-help'), pic: 'robot', en: 'Help & Support', mr: 'मदत', sub: 'Ask the app, page guides', color: C.blueSoft, onTap: () => openHelp(context)),
               // (20-11-2026) the app's terms / location notice and the Privacy Policy – always reachable; "Allow" again from here

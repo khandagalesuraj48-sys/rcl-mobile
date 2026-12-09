@@ -329,8 +329,36 @@ Map<String, dynamic> mbTotals(Map<String, dynamic> b) {
     ..['J'] = j
     ..['K'] = r2(i - j)
     ..['gstDecl'] = gstDeclNeed(b['vendor'] as Map?, gstPct);
+  /* (3.203.0, Mechanical update-325) THE PARTY BILLED THE FULL WORK DONE, WITHOUT THE DEBIT (B + C) – chosen in the bill (pFull): the bill is
+   * of the party's figures (D = A, GST and TDS on A, I the party's net); the difference to the company's own net (cmp) is taken off after it
+   * as "Other debit" (L); the party gets the company's net (M = I − L); K = M − J. Not chosen, or no debit: exactly as before. */
+  if (b['pFull'] == true && bb + c > 0) {
+    final pl = a > 0, pe = pl ? rr(a * gstPct / 200) : 0, pg = r2(a + pe + pe), ph = pl ? rr(a * tdsPct / 100) : 0, pi = r2(pg - ph);
+    b
+      ..['cmp'] = {'D': d, 'E': ee, 'F': ee, 'G': g, 'H': h, 'I': i}
+      ..['D'] = a
+      ..['E'] = pe
+      ..['F'] = pe
+      ..['G'] = pg
+      ..['H'] = ph
+      ..['I'] = pi
+      ..['L'] = r2(pi - i)
+      ..['M'] = i
+      ..['K'] = r2(i - j);
+  } else {
+    b
+      ..remove('cmp')
+      ..remove('L')
+      ..remove('M');
+  }
   return b;
 }
+
+/// (3.203.0, update-325) the party billed without the debit: its Other debit (L) and the company's net (M) are on the bill
+bool billPf(Map? b) => b != null && b['cmp'] is Map && b['L'] != null && b['M'] != null;
+
+/// (3.203.0, update-325) what the bill pays before the notes: M when the party billed without the debit, else I
+num billPay(Map b) => billPf(b) ? _n(b['M']) : _n(b['I']);
 
 /// The bills to make: one per vendor (its picked machinery) or one per machinery; the bill numbers go on from the last one.
 List<Map<String, dynamic>> buildBills({
@@ -379,6 +407,30 @@ List<Map<String, dynamic>> buildBills({
 // =====================================================================================================================
 //  THE PAPERS OF A BILL
 // =====================================================================================================================
+/// (3.203.0, Mechanical update-325) "Other debit (L) – how it is made": the company's own figures (A − B − C, its GST and TDS), the party's bill
+/// (the full work done, without the debit) and the difference of each – the web's pfTable.
+String pfTable(Map b) {
+  final c = b['cmp'];
+  if (c is! Map) return '';
+  String a(num v) => mbA(b, v.abs());
+  String m(num v) => '${v < 0 ? '− ' : ''}${a(v)}';
+  String d(num v) => v == 0 ? '–' : '${v < 0 ? '− ' : ''}${a(v)}';
+  final deb = r2(_n(b['B']) + _n(b['C'])), gst = _n(b['gstPct']), tds = _n(b['tdsPct']);
+  final rows = <List<String>>[
+    ['Workdone (A)', m(_n(b['A'])), m(_n(b['A'])), '–'],
+    ['Debit – diesel (B)${_n(b['C']) != 0 ? ' + other (C)' : ''}', '− ${a(deb)}', 'not taken off', a(deb)],
+    ['Basic (D)', m(_n(c['D'])), m(_n(b['D'])), d(r2(_n(b['D']) - _n(c['D'])))],
+    ['${gst != 0 ? 'GST ${fmt(gst)}%' : 'GST'} (E + F)', m(r2(_n(c['E']) + _n(c['F']))), m(r2(_n(b['E']) + _n(b['F']))), d(r2(_n(b['E']) + _n(b['F']) - _n(c['E']) - _n(c['F'])))],
+    ['Total (G = D + E + F)', m(_n(c['G'])), m(_n(b['G'])), d(r2(_n(b['G']) - _n(c['G'])))],
+    ['${tds != 0 ? 'TDS ${fmt(tds)}%' : 'TDS'} (H)', _n(c['H']) != 0 ? '− ${a(_n(c['H']))}' : '–', _n(b['H']) != 0 ? '− ${a(_n(b['H']))}' : '–', d(r2(_n(c['H']) - _n(b['H'])))],
+    ['Net (I = G − H)', m(_n(c['I'])), m(_n(b['I'])), d(_n(b['L']))],
+  ];
+  return '<table class="bl-t bl-pf"><colgroup><col style="width:34%"><col style="width:23%"><col style="width:25%"><col style="width:18%"></colgroup><thead><tr><th colspan="4">Other debit (L) – how it is made: the party billed the full work done, without the debit</th></tr>'
+      '<tr><th></th><th class="n">As the company (A − B − C)</th><th class="n">The party\'s bill (without the debit)</th><th class="n">Difference</th></tr></thead><tbody>'
+      '${[for (final (k, r) in rows.indexed) '<tr${k == rows.length - 1 ? ' class="tot"' : ''}><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>'].join()}'
+      '<tr class="tot"><td colspan="3">Other debit L = the difference of the net – taken off in this bill. It is not only diesel: the debit (B + C) with the GST the party billed on it, less the TDS on it. The party gets ₹${a(_n(b['M']))} – the same as the company\'s own figures.</td><td class="n">− ${a(_n(b['L']))}</td></tr></tbody></table>';
+}
+
 /// The Abstract of Bill. [logo]: the Rachana logo as a data: address (empty = the web's own picture).
 String billHtml(Map b, {String logo = ''}) {
   final co = _s(b['company']), ci = (b['companyInfo'] as Map?) ?? const {}, v = (b['vendor'] as Map?) ?? const {};
@@ -436,12 +488,25 @@ String billHtml(Map b, {String logo = ''}) {
         -bJ,
         ''
       ),
-      ('K', 'Balance Payable K = (I-J) >>>>', _n(b['K']), ''),
+      ('K', 'Balance Payable K = (${billPf(b) ? 'M' : 'I'}-J) >>>>', _n(b['K']), ''),
     ],
   ];
-  final netRow = bJ != 0 ? 'K' : 'I';
+  // (3.203.0, update-325) the party billed the full work done, without the debit: B and C are not taken off in D – they are in L
+  final pf = billPf(b);
+  if (pf) {
+    const nt = '<small>not taken off in the party\'s bill – in L below</small>';
+    sum[1] = (sum[1].$1, '${sum[1].$2}$nt', bB != 0 ? '(${mbA(b, bB)})' : '', sum[1].$4);
+    sum[2] = (sum[2].$1, '${sum[2].$2}${bC != 0 ? nt : ''}', bC != 0 ? '(${mbA(b, bC)})' : '', sum[2].$4);
+    sum[3] = ('D', 'Net Work Done Amount D = A (the party\'s bill, without the debit) >>>', _n(b['D']), '');
+    sum.insertAll(9, [
+      ('L', 'Less – Other debit >>><small>the party billed without the debit (B + C): the difference to the company\'s net – see "Other debit (L) – how it is made"</small>', -_n(b['L']), ''),
+      ('M', 'Net Payable M = (I-L) >>>>', _n(b['M']), ''),
+    ]);
+  }
+  final netRow = bJ != 0 ? 'K' : pf ? 'M' : 'I';
   String cell((String, String, Object, String) x) {
     if (x.$3 == '') return '–';
+    if (x.$3 is String) return x.$3 as String;
     final v0 = x.$3 as num;
     return '${v0 < 0 ? '− ' : x.$1 == 'J' ? '+ ' : ''}${mbA(b, v0.abs())}';
   }
@@ -485,7 +550,7 @@ String billHtml(Map b, {String logo = ''}) {
       '<div class="bl-wc"><span>Work Contract: Rent On Vehicle</span>${monthly.length == 1 ? '<span class="rpm">Rent Per Month : ₹ ${n2(monthly.first)}</span>' : monthly.length > 1 ? '<span class="rpm">Rent Per Month : as per vehicle</span>' : ''}</div>'
       '<table class="bl-t"><thead>'
       '<tr><th>Machine type</th><th>Vehicle No</th><th>Vehicle Type</th>${pmCol ? '<th class="n">Rent / Month</th>' : ''}<th>Shift</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${rows.join()}</tbody></table>'
-      '<table class="bl-sum"><tbody>${sum.map((x) => '<tr class="r${x.$1}"><td class="c l">${x.$1}</td><td class="t">${x.$2}</td><td class="p">${x.$4}</td><td class="n${x.$1 == netRow ? ' net' : ''}">${cell(x)}</td></tr>').join()}</tbody></table>$corrT</div>'
+      '<table class="bl-sum"><tbody>${sum.map((x) => '<tr class="r${x.$1}"><td class="c l">${x.$1}</td><td class="t">${x.$2}</td><td class="p">${x.$4}</td><td class="n${x.$1 == netRow ? ' net' : ''}">${cell(x)}</td></tr>').join()}</tbody></table>${pf ? pfTable(b) : ''}$corrT</div>'
       '<div class="bl-sign${round ? ' six' : ''}">${signs.map((x) => '<div><span></span><b>${x[0]}</b><small>${x[1]}</small></div>').join()}</div>'
       '${round ? '<div class="bl-ho"><div class="bl-ho-t">HEAD OFFICE</div>${const [['Checked By', 'HO Accounts'], ['Verified By', 'HO Accounts']].map((x) => '<div><span></span><b>${x[0]}</b><small>${x[1]}</small></div>').join()}</div>' : ''}'
       '</div>';
@@ -584,17 +649,18 @@ List<num> txShares(Map b, List<num> base) {
 
 String taxInvoiceHtml(Map b) {
   final co = _s(b['company']), ci = (b['companyInfo'] as Map?) ?? const {}, v = (b['vendor'] as Map?) ?? const {}, gst = _n(b['gstPct']), half = gst / 2;
-  final dNet = b['txD'] == true, net = b['txNet'] == true || dNet;
+  // (3.203.0, update-325) the party billed the full work done, without the debit: its invoice is of the work done (A) – each vehicle's whole amount
+  final pf = billPf(b), dNet = !pf && b['txD'] == true, net = !pf && (b['txNet'] == true || dNet);
   final machines = _maps(b['machines']);
   final base = [for (final m in machines) net ? r2(_n(m['amount']) - _n(m['excessAmt'])) : _n(m['amount'])], cs = dNet ? txShares(b, base) : [for (final _ in base) 0];
   num amt(int i) => r2(base[i] - cs[i]);
-  final Object? before = dNet ? b['D'] : net ? r2(_n(b['A']) - _n(b['B'])) : b['A'];
-  final less = dNet ? 0 : (net ? 0 : _n(b['B'])) + _n(b['C']), rowTax = gst > 0 && less == 0 && _n(b['D']) > 0;
+  final Object? before = pf ? b['A'] : dNet ? b['D'] : net ? r2(_n(b['A']) - _n(b['B'])) : b['A'];
+  final less = dNet || pf ? 0 : (net ? 0 : _n(b['B'])) + _n(b['C']), rowTax = gst > 0 && less == 0 && _n(b['D']) > 0;
   final rows = <String>[];
   for (var i = 0; i < machines.length; i++) {
     final m = machines[i], ls = _maps(m['lines']);
-    final lines = net ? <Map>[] : ls.where((l) => !(!_blank(l['monthly']) && l['monthly'] != 0 && ls.length == 1)).toList();
-    final detail = net
+    final lines = net || pf ? <Map>[] : ls.where((l) => !(!_blank(l['monthly']) && l['monthly'] != 0 && ls.length == 1)).toList();
+    final detail = net || pf
         ? [txPeriod(b)]
         : lines.map((l) => '${_s(l['item']).isNotEmpty ? '${_up(l['item'])}${_s(l['note']).isNotEmpty ? ' – ${l['note']}' : ''}: ' : (_s(l['note']).isNotEmpty ? '${l['note']}: ' : '')}${fmt(l['qty'])} ${_s(l['unit'])} × ${n2(l['rate'])} = ${n2(l['amount'])}').toList();
     final a = amt(i);
@@ -606,8 +672,8 @@ String taxInvoiceHtml(Map b) {
   String dd(Object? v) => docDash(v) == '-' ? '-' : mbA(b, v); // (3.75.0, update-202) whole rupees on a bill made in whole rupees
   final sum = <(String, String)>[
     ('Total Amount Before Tax', mbA(b, before)),
-    if (_n(b['B']) != 0 && !net) ('Less: Diesel deduction${_s(b['dnNo']).isNotEmpty ? ' (Debit Note ${_e(b['dnNo'])})' : ''}', '− ${mbA(b, b['B'])}'),
-    if (_n(b['C']) != 0 && !dNet) ('Less: Other deduction${_s(b['cReason']).isNotEmpty ? ' (${_e(b['cReason'])})' : ''}', '− ${mbA(b, b['C'])}'),
+    if (_n(b['B']) != 0 && !net && !pf) ('Less: Diesel deduction${_s(b['dnNo']).isNotEmpty ? ' (Debit Note ${_e(b['dnNo'])})' : ''}', '− ${mbA(b, b['B'])}'),
+    if (_n(b['C']) != 0 && !dNet && !pf) ('Less: Other deduction${_s(b['cReason']).isNotEmpty ? ' (${_e(b['cReason'])})' : ''}', '− ${mbA(b, b['C'])}'),
     ('Basic Value', mbA(b, b['D'])),
     ('SGST $pct', dd(b['F'])),
     ('CGST $pct', dd(b['E'])),
@@ -671,7 +737,7 @@ String debitNoteHtml(Map b) {
       '<table><colgroup><col style="width:7%"><col style="width:25%"><col style="width:32%"><col style="width:11%"><col style="width:11%"><col style="width:14%"></colgroup><thead><tr><th class="c">Sr.No</th><th>Machinery</th><th>Particular</th><th class="c">Qty (Ltr)</th><th class="c">Rate (₹/Ltr)</th><th class="c">Amount</th></tr></thead><tbody>'
       '${rows.join()}<tr><td colspan="5" class="n"><b>Total debit</b></td><td class="n"><b>${mbA(b, b['B'])}</b></td></tr>'
       '<tr><td colspan="6"><b>In Word : ${_e(rupeesWords(b['B']))} /-</b></td></tr></tbody></table>'
-      '<div class="dnp-note">This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> (line B of the Abstract of Bill, "Less – Diesel Deduction").${ne.isNotEmpty ? '<br>It includes diesel issued on days with no Log Book entry: ${_e(ne)}.' : ''}${tank.isNotEmpty ? '<br>Left out: ${_e(tank)}.' : ''}${tcB.isNotEmpty ? '<br>Tank check: ${_e(tcB)}.' : ''}</div>'
+      '<div class="dnp-note">This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> ${billPf(b) ? '(in line L of the Abstract of Bill, "Less – Other debit": the party billed without the debit).' : '(line B of the Abstract of Bill, "Less – Diesel Deduction").'}${ne.isNotEmpty ? '<br>It includes diesel issued on days with no Log Book entry: ${_e(ne)}.' : ''}${tank.isNotEmpty ? '<br>Left out: ${_e(tank)}.' : ''}${tcB.isNotEmpty ? '<br>Tank check: ${_e(tcB)}.' : ''}</div>'
       '<div class="dnp-sign"><span>Accepted by – ${_e(v['name'] ?? '')}</span><span>For ${_e(co)}</span></div></div>';
 }
 

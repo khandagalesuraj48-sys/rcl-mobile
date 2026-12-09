@@ -25,6 +25,7 @@ import 'approvals.dart' show openApprovals;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openAdmin(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminHub()));
 
@@ -325,7 +326,7 @@ class _UsersScreenState extends State<UsersScreen> {
     return Scaffold(
       appBar: AppBar(title: const TwoLang('Users & Access', 'युजर व access', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('users'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: d == null
-          ? (err.isEmpty ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
+          ? (err.isEmpty ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5)]) : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(key: const Key('ua-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
@@ -828,7 +829,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           if (d != null) Text('Entries: $count${(count is num ? count : 0) > rows.length ? '  (showing latest ${rows.length})' : ''}', key: const Key('af-sum'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
-          if (loading && d == null) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (loading && d == null) Skeleton.detail(),
           if (d != null && rows.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No activity matches this filter.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           for (final r in rows) _row(r),
         ]),
@@ -941,7 +942,7 @@ class _RtcScreenState extends State<RtcScreen> {
         appBar: AppBar(title: const TwoLang('Screen share', 'स्क्रीन शेअर', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('users')])),
         bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('rr-save'), onPressed: busy || users.isEmpty ? null : _save, child: Text('Save screen share access')))),
         body: loading
-            ? const Center(child: CircularProgressIndicator())
+            ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5)])
             : ListView(key: const Key('rr-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
                 _note('Ticked = may show a screen and be called. Admin users always may. Untick a user and press Save.'),
                 if (err.isNotEmpty) InfoLine(err, bad: true),
@@ -1079,7 +1080,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const TwoLang('Read Me', 'रीड मी', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('readme'), IconButton(key: const Key('rm-reload'), tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
         body: loading
-            ? const Center(child: CircularProgressIndicator())
+            ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.detail(rows: 12)])
             : SingleChildScrollView(
                 key: const Key('rm-body'),
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
@@ -1410,7 +1411,7 @@ class _FaultsScreenState extends State<FaultsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text('Faults of the app – ${list.length} kept, ${(s.faults['day'] == s.today ? s.faults['n'] : 0) ?? 0} today', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700)), actions: withAsk([const GuideButton('settings')])),
       body: loading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5)])
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(key: const Key('flt-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [

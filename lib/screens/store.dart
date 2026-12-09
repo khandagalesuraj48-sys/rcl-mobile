@@ -24,6 +24,7 @@ import '../ui/ask_bot.dart';
 import '../ui/design.dart';
 import 'store_work.dart';
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 /// The columns of the web's item files (Export, Import template).
 const kStoreHead = ['Item Code', 'Item Name', 'Unit', 'Category', 'HSN Code', 'GST %', 'Min Stock', 'Status'];
@@ -723,7 +724,7 @@ class _StoreImportScreenState extends State<StoreImportScreen> {
     return Scaffold(
       appBar: toneBar(Tone.store, actions: withAsk(), title: Text('Import from Excel – check')),
       body: rr == null
-          ? (err.isEmpty ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
+          ? (err.isEmpty ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.table(rows: 6)]) : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
           : ListView(key: const Key('si-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 24), children: [
               Text(
                 '${widget.rows.length} rows: ${_n('fresh')} new, ${_n('exists')} already there (left out), ${_n('similar')} near names to confirm, $errors with a mistake.'

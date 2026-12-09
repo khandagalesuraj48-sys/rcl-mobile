@@ -1681,7 +1681,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
       body: Column(children: [
         SavedLine(kind: _src, at: HrCache.savedAt('myMonth:$month')), // (3.171.0 patch 4 – SNI picture 5)
         Expanded(child: ListView(key: const Key('att-month-page'), padding: EdgeInsets.fromLTRB(16, 6, 16, 40 + MediaQuery.paddingOf(context).bottom), children: [ // (3.154.0: its end stands clear of the bar that floats over the page)
-        if (loading) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+        if (loading) const SkeletonList(tiles: 1, rows: 5),      // (3.203.0) the month's shape while a month without a kept copy comes
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         if (!loading && err.isEmpty) ...[
           leaveHero(

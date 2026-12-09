@@ -27,6 +27,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/ask_bot.dart';
+import '../ui/skeleton.dart';
 
 Future<void> openSuperAdmin(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SuperAdminScreen()));
 
@@ -214,7 +215,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
           ),
         ),
         body: d == null
-            ? (err.isEmpty ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
+            ? (err.isEmpty ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5)]) : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
             : TabBarView(children: [_users(), _sites(), _workflow(), _companies(), _modules(), _audit(), _wa()]),
       ),
     );
@@ -545,7 +546,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted && wa == null && waErr.isEmpty) loadWa();
             });
-            return const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()));
+            return Padding(padding: const EdgeInsets.all(16), child: Skeleton.list(rows: 4));
           }),
         if (r != null) _note(r['nostep'] == true ? 'Run sql/portal_step15_whatsapp_assistant.sql once in the Portal\'s Supabase first.' : '${r['on'] == true ? 'Switched on (Vercel WA_ASSISTANT).' : 'Switched off – set WA_ASSISTANT=on in Vercel (Portal) to start.'} ${rows.length} verified now.'),
         if (r != null && rows.isEmpty) _note('Nobody is verified on WhatsApp now.'),
@@ -592,7 +593,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted && audit == null && auditErr.isEmpty) loadAudit();
             });
-            return const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()));
+            return Padding(padding: const EdgeInsets.all(16), child: Skeleton.list(rows: 4));
           }),
         if (rows != null && rows.isEmpty) _note('Nothing yet.'),
         for (final x in rows ?? const <Map<String, dynamic>>[])

@@ -25,6 +25,7 @@ import 'dashboard.dart';
 import 'home.dart';
 import 'report_screen.dart';
 import '../ui/t.dart';
+import '../ui/skeleton.dart';
 
 const _diesel = {'dash', 'rdaily', 'rmonthly', 'ravg', 'avgctl', 'rp-average', 'rp-ledger', 'rp-stock', 'rp-purchase', 'rp-watch', 'rp-tank', 'rp-compare'};
 const _machinery = {'rp-mcost', 'rp-driver', 'rp-owner', 'rp-type'};      // (3.89.0) the Driver-wise Report
@@ -342,7 +343,7 @@ class _ReportsTabState extends State<ReportsTab> {
             ),
           ]),
           const SizedBox(height: 6),
-          SizedBox(height: 150, child: months.isEmpty ? Center(child: loading ? const CircularProgressIndicator(strokeWidth: 2.5) : const Text('–')) : CustomPaint(key: const Key('ov-trend'), painter: _Bars(months, hi))),
+          SizedBox(height: 150, child: months.isEmpty ? Center(child: loading ? Skeleton.box(height: 150, width: double.infinity) : const Text('–')) : CustomPaint(key: const Key('ov-trend'), painter: _Bars(months, hi))),
         ]),
       ),
       if (quick.isNotEmpty) ...[

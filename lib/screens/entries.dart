@@ -184,7 +184,7 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
 
   Future<void> _filter() async {
     final s = SessionScope.read(context);
-    final v = await showModalBottomSheet<String>(
+    final v = await showSheet<String>(
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -723,7 +723,7 @@ class EntryCard extends StatelessWidget {
       ('Remark', '${r['remark'] ?? ''}'),
       ('Entered by', [r['enteredBy'], if ('${r['updatedBy'] ?? ''}'.isNotEmpty) 'changed by ${r['updatedBy']}'].where((e) => '${e ?? ''}'.isNotEmpty).join(' · ')),
     ].where((x) => x.$2.trim().isNotEmpty).toList();
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (c) => SafeArea(

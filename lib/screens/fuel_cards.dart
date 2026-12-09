@@ -21,6 +21,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/motion.dart';
+import '../ui/skeleton.dart';
 
 const kCardTypes = ['Fuel card', 'Credit card', 'Debit card'];
 
@@ -117,7 +118,7 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
           ]),
           const SizedBox(height: 8),
           if (can && s.cards.isNotEmpty) OutlinedButton.icon(key: const Key('fc-pay'), onPressed: () => _open(const PayForm()), icon: const Icon(Icons.add_rounded), label: Text('Payment onto a card')),
-          if (loading) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
+          if (loading && pays.isEmpty) Skeleton.list(rows: 4, lead: false),
           if (!loading && pays.isEmpty) Padding(padding: const EdgeInsets.all(14), child: Text('No payment onto a card in these dates.', style: const TextStyle(color: C.muted))),
           for (final p in pays)
             Padding(
@@ -143,7 +144,7 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
   }
 
   Future<void> _cardSheet(FuelCard c, bool can) async {
-    final v = await showModalBottomSheet<String>(
+    final v = await showSheet<String>(
       context: context,
       isScrollControlled: true,      // (3.47.0) its details too: it scrolls on a short screen
       builder: (bc) => SafeArea(
@@ -182,7 +183,7 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
   }
 
   Future<void> _paySheet(Map<String, dynamic> p, bool can) async {
-    final v = await showModalBottomSheet<String>(
+    final v = await showSheet<String>(
       context: context,
       builder: (bc) => SafeArea(
         child: Padding(
@@ -586,8 +587,8 @@ class _StatementScreenState extends State<StatementScreen> {
         ]),
         const SizedBox(height: 10),
         if (err.isNotEmpty) InfoLine(err, bad: true),
-        if (loading) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
-        if (x != null && !loading) ...[
+        if (loading && x == null) Skeleton.dashboard(tiles: 3),
+        if (x != null) ...[
           InfoRow('Opening ${showDate('${x['from']}')}', rupees(asNum(x['opening'])), bold: true),
           for (final l in lines)
             Container(

@@ -13,7 +13,7 @@ import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/ui/advert.dart';
 import 'package:rcl_mobile/ui/design.dart';
 import 'package:rcl_mobile/ui/theme.dart';
-import 'package:rcl_mobile/ui/widgets.dart' show Shimmer;
+import 'package:rcl_mobile/ui/skeleton.dart' show Skeleton, SkelCard;
 
 import 'fake_server.dart';
 
@@ -140,7 +140,9 @@ void main() {
     await t.pumpWidget(MaterialApp(home: Scaffold(body: ListView(children: const [Text('above'), SkeletonList(tiles: 2, rows: 3)]))));
     await t.pump();
     expect(t.takeException(), isNull);
-    expect(find.byType(Shimmer), findsNWidgets(5));
+    // (3.203.0) the app's one skeleton (ui/skeleton.dart): 2 tiles and 3 rows, each a card of bones, one block (one shine)
+    expect(find.byType(SkelCard), findsNWidgets(5));
+    expect(find.byType(Skeleton), findsOneWidget);
   });
 
   testWidgets('design 12: Site mode – bigger buttons and lines, the letters ×1.15 – kept on this phone only', (t) async {

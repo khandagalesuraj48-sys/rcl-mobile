@@ -163,7 +163,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       return;
     }
     setState(() => plusOpen = true);
-    final pick = await showModalBottomSheet<int>(
+    final pick = await showSheet<int>(
       context: context,
       useSafeArea: true,
       builder: (c) => SafeArea(
