@@ -365,6 +365,13 @@ class FakeServer {
   num hrLeaveBal = 3;
   /// (3.108.0) a person with HR only: the Portal lists no Mechanical for him – only "My HR" at S1; the papers he attached
   bool hrOnlyUser = false;
+  /// (video branch) the time the next punch is marked at (IST) – the users' video shows IN in the morning, OUT in the evening
+  String hrPunchTime = '10:30';
+  String _istIso(String hm) {
+    final x = hm.split(':');
+    return DateTime.utc(2026, 10, 14, int.parse(x[0]), int.parse(x[1])).subtract(const Duration(hours: 5, minutes: 30)).toIso8601String();
+  }
+
 
   /// (3.160.0) with [hrOnlyUser]: his one module is HR's office ('hr') – not "My HR"
   bool hrOnlyOffice = false;
@@ -486,7 +493,7 @@ class FakeServer {
         if (!off && b['kind'] == 'out' && (last == null || last['kind'] == 'out')) return _j({'error': 'Mark IN first.', 'code': 'already'}, 409);
         hrBound = dev;
         final doubt = off && (b['elapsed'] == null || b['anchor_elapsed'] == null);
-        final p = {'id': 'pn${hrPunches.length + 1}', 'client_id': cid, 'kind': b['kind'], 'at': off ? '${b['at_device']}' : '2026-10-14T05:00:00.000Z', 'time': off ? '09:40' : '10:30', 'place_id': 'pl1', 'offline': off, 'status': doubt ? 'review' : 'ok'};
+        final p = {'id': 'pn${hrPunches.length + 1}', 'client_id': cid, 'kind': b['kind'], 'at': off ? '${b['at_device']}' : _istIso(hrPunchTime), 'time': off ? '09:40' : hrPunchTime, 'place_id': 'pl1', 'offline': off, 'status': doubt ? 'review' : 'ok'};
         hrPunches.add(p);
         final warned = hrDocWarn;
         hrDocWarn = null;
