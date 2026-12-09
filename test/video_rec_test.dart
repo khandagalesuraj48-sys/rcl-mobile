@@ -83,6 +83,27 @@ class Rec {
     await play(400);
   }
 
+  /// the one-press punch: its screens marked as they come – the place, the camera, marking, done
+  Future<void> punchFlow(String k, bool Function(String) has) async {
+    final seen = <String>{};
+    for (var e = 0; e < 14000; e += _ms) {
+      await tick();
+      await grab();
+      for (final (key, id) in [('att-auto-radar', '$k-radar'), ('att-auto-face', '$k-marking'), ('att-ok', '$k-marked')]) {
+        if (!seen.contains(id) && has(key)) {
+          seen.add(id);
+          mark(id);
+        }
+      }
+      if (!seen.contains('$k-camera') && find.byType(SelfieView).evaluate().isNotEmpty) {
+        seen.add('$k-camera');
+        mark('$k-camera');
+      }
+      if (seen.contains('$k-marked')) break;
+    }
+    await play(900);
+  }
+
   void mark(String id, [Map<String, Object?> more = const {}]) {
     log.add({'k': 'mark', 'id': id, 'f': n - 1, 'ch': chapter, ...more});
     save();
@@ -303,17 +324,20 @@ void main() {
     if (has('gps-on')) await r.tap('gps-on', k('gps-on'), ms: 1500);
     await r.play(600);
     r.mark('home');
+    if (has('hh-id')) await r.point('home-id', k('hh-id'), ms: 300);
 
     // ── 2. PUNCH IN and PUNCH OUT on Home ──────────────────────────────────────────────────────────────────────────────────────────
     r.chapter = 'punch';
     await r.play(300);
     r.mark('home-top');
-    await r.tap('punch-in', k('hh-slide'), ms: 9000, until: () => has('att-ok'), after: 900);
-    r.mark('in-marked');
+    if (has('hh-place')) await r.point('place', k('hh-place'), ms: 300);
+    await r.tap('punch-in', k('hh-slide'), ms: 0);
+    await r.punchFlow('in', has);
     await r.tap('in-ok', k('att-ok'), ms: 2500);
     if (has('hh-slide')) await r.bring(k('hh-slide'));
     await r.play(600);
     r.mark('home-duty');
+    if (has('hh-in')) await r.point('check-in', k('hh-in'), ms: 300);
     // the evening: OUT
     now = DateTime(2026, 10, 14, 17, 36);
     srv.hrPunchTime = '17:36';
@@ -322,12 +346,13 @@ void main() {
     r.mark('home-evening');
     await r.tap('punch-out', k('hh-slide'), ms: 1600, until: () => has('so-yes'));
     r.mark('out-ask');
-    await r.tap('out-yes', k('so-yes'), ms: 9000, until: () => has('att-ok'), after: 900);
-    r.mark('out-marked');
+    await r.tap('out-yes', k('so-yes'), ms: 0);
+    await r.punchFlow('out', has);
     await r.tap('out-ok', k('att-ok'), ms: 2500);
     if (has('hh-slide')) await r.bring(k('hh-slide'));
     await r.play(600);
     r.mark('home-done');
+    if (has('hh-out')) await r.point('check-out', k('hh-out'), ms: 300);
 
     // ── 3. Leave ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     r.chapter = 'leave';
@@ -382,7 +407,7 @@ void main() {
     await r.seenThenGone(find.text('Request sent'));
     await r.bring(k('att-m-reqs'));
     await r.tap('reg-list', k('att-m-reqs'), ms: 2500);
-    r.mark('reg-list');
+    r.mark('reg-reqs');
     await r.play(600);
     await r.tap('reg-back', find.byTooltip('Back').last, ms: 1500);
 
@@ -395,12 +420,13 @@ void main() {
       await r.play(700);
     }
     r.mark('month-top');
+    if (has('att-hero')) await r.point('month-sum', k('att-hero'), ms: 300);
     await r.tap('day-13', k('att-d-2026-10-13'), ms: 900);
     await r.bring(k('att-day'));
-    r.mark('day-13');
+    r.mark('day-13-card');
     await r.tap('day-14', k('att-d-2026-10-14'), ms: 900);
     await r.bring(k('att-day'));
-    r.mark('day-14');
+    r.mark('day-14-card');
     await r.tap('list', k('att-v-list'), ms: 1500);
     r.mark('day-list');
     await r.tap('cal', k('att-v-cal'), ms: 1500);
