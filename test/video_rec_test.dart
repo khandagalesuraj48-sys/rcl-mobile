@@ -28,7 +28,7 @@ import 'punch_look_test.dart' show photo, room;
 import 'screens_test.dart' show loadFonts;
 
 const _ms = 33; // one frame (30 a second)
-const _dpr = 3.0;
+const _dpr = 2.75; // a phone of 1080 × 2340 at 2.75 – 393 × 851 dp (as most of the phones at the sites)
 
 class Rec {
   Rec(this.t);
@@ -38,7 +38,7 @@ class Rec {
   final dir = Directory('build/rec')..createSync(recursive: true);
   String chapter = '';
 
-  void save() => File('${dir.path}/log.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert({'frames': n, 'ms': _ms, 'dpr': _dpr, 'log': log}));
+  void save() => File('${dir.path}/log.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert({'frames': n, 'ms': _ms, 'dpr': _dpr, 'top': 82, 'bottom': 44, 'log': log}));
 
   Future<void> grab() async {
     final el = find.byType(MaterialApp).evaluate().first;
@@ -125,6 +125,7 @@ class Rec {
 
   /// [f] brought to the middle of its page when it is near an edge or under the bar – the scroll itself is recorded
   Future<void> bring(Finder f, {double dy = 300}) async {
+    if (f.evaluate().isEmpty) await toTop();
     for (var k = 0; k < 12 && f.evaluate().isEmpty; k++) {
       final sc = find.byType(Scrollable).hitTestable();
       if (sc.evaluate().isEmpty) break;
@@ -147,6 +148,20 @@ class Rec {
         await play(600);
       }
     }
+  }
+
+  /// the page's list back to its top (recorded)
+  Future<void> toTop() async {
+    var moved = false;
+    for (final e in find.byType(Scrollable).hitTestable().evaluate()) {
+      final st = (e as StatefulElement).state as ScrollableState;
+      if (st.position.axis == Axis.vertical && st.position.pixels > 0) {
+        st.position.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+        moved = true;
+        break;
+      }
+    }
+    if (moved) await play(650);
   }
 
   /// a press: the frame before it, where it is, the finger down a moment (the ripple), up – then the app as it answers
@@ -259,8 +274,8 @@ void main() {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = _dpr;
     // a phone's status bar and its gesture bar: the app keeps clear of them (edge-to-edge) – the video draws them
-    t.view.padding = const FakeViewPadding(top: 96, bottom: 48);
-    t.view.viewPadding = const FakeViewPadding(top: 96, bottom: 48);
+    t.view.padding = const FakeViewPadding(top: 82, bottom: 44);
+    t.view.viewPadding = const FakeViewPadding(top: 82, bottom: 44);
     addTearDown(t.view.reset);
     final kit = FakeAttendKit();
     AttendKit.kit = kit;
@@ -413,12 +428,7 @@ void main() {
 
     // ── 5. His month ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
     r.chapter = 'month';
-    final top = find.descendant(of: k('att-month-page'), matching: find.byType(Scrollable));
-    if (top.evaluate().isNotEmpty) {
-      final pos = t.state<ScrollableState>(top.first).position;
-      pos.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
-      await r.play(700);
-    }
+    await r.toTop();
     r.mark('month-top');
     if (has('att-hero')) await r.point('month-sum', k('att-hero'), ms: 300);
     await r.tap('day-13', k('att-d-2026-10-13'), ms: 900);
@@ -427,8 +437,10 @@ void main() {
     await r.tap('day-14', k('att-d-2026-10-14'), ms: 900);
     await r.bring(k('att-day'));
     r.mark('day-14-card');
+    await r.toTop();
     await r.tap('list', k('att-v-list'), ms: 1500);
     r.mark('day-list');
+    await r.toTop();
     await r.tap('cal', k('att-v-cal'), ms: 1500);
     await r.bring(k('att-m-pdf'));
     await r.tap('pdf', k('att-m-pdf'), ms: 2500);

@@ -26,10 +26,21 @@ jobs:
           ls build/rec | wc -l
           cp rec.txt build/rec/ 2>/dev/null
           exit 0
-      - name: Smaller frames (JPEG 92)
+      - name: Smaller frames (JPEG 92, 4:4:4)
         run: |
-          cd build/rec && ls f*.png >/dev/null 2>&1 && (command -v mogrify && mogrify -format jpg -quality 92 f*.png && rm -f f*.png) || true
-          du -sh .
+          pip install --quiet pillow
+          python3 - <<'EOF'
+          import glob, os
+          from concurrent.futures import ProcessPoolExecutor
+          from PIL import Image
+          def one(p):
+              Image.open(p).convert('RGB').save(p[:-4] + '.jpg', quality=92, subsampling=0)
+              os.remove(p)
+          with ProcessPoolExecutor() as ex:
+              list(ex.map(one, sorted(glob.glob('build/rec/f*.png')), chunksize=16))
+          EOF
+          ls build/rec | wc -l
+          du -sh build/rec
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
