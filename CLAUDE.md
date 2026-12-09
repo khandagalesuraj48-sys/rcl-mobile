@@ -216,3 +216,15 @@ Store; the short version:
   **Vendor BOQ (update-326):** a machinery Item-wise in another open BOQ can be ticked for other works (`boqOthers`, `boqTaken`, `boqShared`).
 * Tests: `test/skeleton_test.dart`, `test/edge_test.dart`, `test/party_full_test.dart`, `masters_test` (two BOQs), `screens_test` "(3.203.0)
   skeleton" (+ picture `s203_skeleton_list`). `FakeServer.holds` / `failOnce` – a Mechanical action that waits / fails once.
+
+## 3.204.0 – Regularize a day: open until the month's salary is paid; the month's limit said before Send (09-12-2026)
+* rcl-hr PR #187 (his words: "REGULARIZATION LIMIT HAWAY EMPLOYEE 3 … 3 NANTRCHE DIRECT HEAD OFFICE HR KADE"; "jo parynt salary paid hot nahi
+  to prynt regularization on asel tya month sathi"; "ata jo ui ux aahe te change kru nko"): myMonth says `reg` – the month closed (`why`: paid /
+  approved), his requests of it (`count`), the `limit` and who the next one goes to (`next_to`). **"Regularize a day"** (`attend_reqs.dart`)
+  asks it when the form opens and when a day is chosen: past the limit the usual line gives way to "Your 4th request this month. The first 3 go
+  by the usual steps – this one goes to (name)." (`reg-over`); a closed month: why, no Send (`reg-closed`). **The month** (`attendance.dart`):
+  a closed month has no "Regularize" – why, under the day (`att-closed`); Home's "has no punch" note not for a closed month (`hr_shell.dart`).
+  An HR server of before (no `reg`): everything exactly as before. Nothing else of the look changed. The papers ON / OFF switch of the same
+  day needs nothing in the app (the server stops asking).
+* Tests: `test/reg_limit_test.dart` (the real Attendance → month → day → form) + pictures `s204_reg_over`, `s204_reg_closed` (tag golden).
+

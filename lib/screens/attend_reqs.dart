@@ -55,6 +55,31 @@ String _note(Map q) {
   return (_t('Waiting', 'प्रलंबित'), 'w', [if (reason.isNotEmpty) reason, q['level'] == 1 ? _t('waits for reporting person', 'reporting person कडे') : _t('waits for HR office', 'HR office कडे')].join(' · '));
 }
 
+/// (3.204.0, rcl-hr of 09-12-2026 – his words: "REGULARIZATION LIMIT HAWAY EMPLOYEE 3 … 3 NANTRCHE DIRECT HEAD OFFICE HR KADE"; "jo parynt
+/// salary paid hot nahi to prynt regularization on asel tya month sathi") what the server says of the day's month (myMonth `reg`): the month
+/// is closed – his salary of it is paid, or the HO HR approved it – or this request goes past the month's limit straight to the person
+/// chosen. An HR server of before says nothing: nothing is shown. In the words of the web's My HR.
+String regClosedWords(Map reg) => '${reg['why']}' == 'paid'
+    ? _t('Your salary of this month is paid – a day of it can no longer be set right. Ask the HR office.', 'या महिन्याचा पगार झाला आहे – त्या महिन्यातील दिवस आता Regularize करता येत नाही. HR office ला विचारा.')
+    : _t('The attendance of this month is approved by the HO HR – ask the HR office.', 'या महिन्याची हजेरी HO HR ने मंजूर केली आहे – HR office ला विचारा.');
+
+/// '' = the usual steps; else "Your 4th request this month … goes to (name)."
+String regOverWords(Map reg) {
+  final limit = reg['limit'] is num ? (reg['limit'] as num).toInt() : 0, count = reg['count'] is num ? (reg['count'] as num).toInt() : 0, to = '${reg['next_to'] ?? ''}';
+  if (limit <= 0 || to.isEmpty) return '';
+  final n = count + 1, th = n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 == 1 ? 'st' : n % 10 == 2 ? 'nd' : n % 10 == 3 ? 'rd' : 'th', vi = n == 1 ? 'ली' : n == 2 || n == 3 ? 'री' : n == 4 ? 'थी' : 'वी';
+  return _t('Your $n$th request this month. The first $limit go by the usual steps – this one goes to $to.', 'या महिन्यातील तुमची $n $vi विनंती. पहिल्या $limit नेहमीच्या steps ने जातात – ही $to यांच्याकडे जाते.');
+}
+
+/// The red box of the HR screens (as "Absent – by order of the management").
+Widget regRedNote(String text, {Key? key}) => Container(
+      key: key,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: const Color(0xFFD2001A).withValues(alpha: sk.dark ? .18 : .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFD2001A).withValues(alpha: .35))),
+      child: Text(text, style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.dark ? const Color(0xFFFF9AA5) : const Color(0xFFA80015))),
+    );
+
 /// The form for [day] (yyyy-MM-dd; '' = he chooses the day). true = sent.
 Future<bool> askRegularize(BuildContext context, HrAsk ask, String day, {String inNow = '', String outNow = '', String code = ''}) async =>
     await Navigator.of(context).push<bool>(hrRoute<bool>(RegAskScreen(ask: ask, day: day, inNow: inNow, outNow: outNow, code: code, known: day.isNotEmpty))) ?? false;
@@ -175,6 +200,20 @@ class _RegAskScreenState extends State<RegAskScreen> {
   late bool known = widget.known;
   bool next = false, busy = false;
   String err = '';
+  Map reg = const {}; // (3.204.0) the day's month: closed, or past the month's limit – asked when the form opens and when a day is chosen
+
+  @override
+  void initState() {
+    super.initState();
+    if (day.isNotEmpty) _reg(day);
+  }
+
+  Future<void> _reg(String ymd) async {
+    try {
+      final j = await widget.ask({'action': 'myMonth', 'month': ymd.substring(0, 7)});
+      if (mounted && day == ymd) setState(() => reg = j['reg'] is Map ? j['reg'] as Map : const {});
+    } catch (_) {/* not said – the server checks it again at Send */}
+  }
 
   @override
   void dispose() {
@@ -199,10 +238,12 @@ class _RegAskScreenState extends State<RegAskScreen> {
       day = ymd;
       known = false;
       code = '';
+      reg = const {};
     });
     try {
       final j = await widget.ask({'action': 'myMonth', 'month': ymd.substring(0, 7)});
       if (!mounted || day != ymd) return;
+      setState(() => reg = j['reg'] is Map ? j['reg'] as Map : const {});
       for (final x in (j['all'] as List? ?? const []).whereType<Map>()) {
         if ('${x['day']}' == ymd) {
           setState(() {
@@ -310,10 +351,18 @@ class _RegAskScreenState extends State<RegAskScreen> {
           ),
           hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened', 'काय झाले')).copyWith(counterText: ''))),
           const SizedBox(height: 12),
-          hrNote(_t('Goes for approval – your reporting person (when you have one), then the HR office.', 'मंजुरीसाठी जाते – reporting person (असल्यास), मग HR office.')),
+          // (3.204.0) a closed month: said, no Send; past the month's limit: where this one goes – before he sends
+          if (reg['closed'] == true)
+            regRedNote(regClosedWords(reg), key: const Key('reg-closed'))
+          else if (regOverWords(reg).isNotEmpty)
+            regRedNote(regOverWords(reg), key: const Key('reg-over'))
+          else
+            hrNote(_t('Goes for approval – your reporting person (when you have one), then the HR office.', 'मंजुरीसाठी जाते – reporting person (असल्यास), मग HR office.')),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
-          const SizedBox(height: 14),
-          hrButton('Send', 'पाठवा', key: const Key('reg-send'), onTap: _send, busy: busy),
+          if (reg['closed'] != true) ...[
+            const SizedBox(height: 14),
+            hrButton('Send', 'पाठवा', key: const Key('reg-send'), onTap: _send, busy: busy),
+          ],
         ]),
       ),
     );

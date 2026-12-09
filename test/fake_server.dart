@@ -355,6 +355,8 @@ class FakeServer {
   final hrPhotos = <String, int>{};
   /// (rcl-hr step 5) the requests to set a day right (his own: 'mine'); how many people report to him
   final hrRegs = <Map<String, dynamic>>[];
+  /// (3.204.0, rcl-hr of 09-12-2026) myMonth's `reg` – the month closed for a request / past the month's limit; null = an HR server of before
+  Map<String, dynamic>? hrReg;
   int hrTeam = 0;
   /// (rcl-hr step 7) leave: his balance, his requests ('mine') and his team's
   num hrLeaveBal = 3;
@@ -495,7 +497,7 @@ class FakeServer {
           if (hrPunches.isNotEmpty) {'day': '2026-10-14', 'code': hrPunches.last['kind'] == 'in' ? 'IN' : 'A', 'in': hrPunches.first['time'], 'out': hrPunches.length > 1 ? hrPunches.last['time'] : '', 'late_min': 0, 'punches': hrPunches.length, 'review': 0},
           {'day': '2026-10-15', 'code': '', 'in': '', 'out': '', 'late_min': 0, 'punches': 0, 'review': 0},
         ];
-        return _j({'ok': true, 'month': '${b['month']}', 'today': '2026-10-14', 'all': all, 'days': all.where((d) => (d['punches'] as int) > 0).toList(), 'total': {'P': oct ? 1 : 0, 'HD': 0, 'A': oct ? 1 : 0, 'WO': 0, 'H': 0, 'MIS': 0, 'late': oct ? 1 : 0, 'paid': oct ? 1 : 0}, 'rules': ['Full day: 9 working hours or more.', 'Weekly off: Sunday.'], 'reg_days': 60});
+        return _j({'ok': true, 'month': '${b['month']}', 'today': '2026-10-14', 'all': all, 'days': all.where((d) => (d['punches'] as int) > 0).toList(), 'total': {'P': oct ? 1 : 0, 'HD': 0, 'A': oct ? 1 : 0, 'WO': 0, 'H': 0, 'MIS': 0, 'late': oct ? 1 : 0, 'paid': oct ? 1 : 0}, 'rules': ['Full day: 9 working hours or more.', 'Weekly off: Sunday.'], 'reg_days': 60, if (hrReg != null) 'reg': hrReg});
       case 'regAsk':
         if ('${b['reason']}'.length < 5) return _j({'error': 'Reason: write what happened (at least 5 letters).', 'code': 'reason'}, 400);
         if ('${b['in_time']}'.isEmpty && '${b['out_time']}'.isEmpty) return _j({'error': 'Give the IN time, the OUT time, or both.', 'code': 'time'}, 400);
