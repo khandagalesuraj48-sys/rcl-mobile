@@ -665,7 +665,7 @@ Future<List<Map<String, dynamic>>> sendLeavePapers(BuildContext context, HrAsk a
 }
 
 /// The paper part of a form: what is chosen, "+ Attach a paper" – needed with every leave.
-Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, required VoidCallback onAdd, required void Function(int) onRemove}) => hrField(
+Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, required VoidCallback onAdd, required void Function(int) onRemove, String hint = 'A photo or a PDF – a doctor\'s note, a card, a ticket. A leave is not sent without it.', String hintMr = 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.'}) => hrField(
     'Paper (needed)',
     'कागद (आवश्यक)',
     Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -691,7 +691,7 @@ Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, requ
           icon: Icon(Icons.attach_file_rounded, size: 19, color: sk.ink),
           label: Text('+ Attach a paper', mr: '+ कागद जोडा', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
         ),
-      if (papers.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('A photo or a PDF – a doctor\'s note, a card, a ticket. A leave is not sent without it.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
+      if (papers.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(hint, mr: hintMr, style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
     ]));
 
 String _role(String r) => switch (r) { 'reporting' => _t('Reporting person', 'Reporting person'), 'site_hr' => 'Site HR Admin', 'ho_hr' => 'HO HR', 'super' => 'Super Admin', 'office' => 'HR office', _ => r };

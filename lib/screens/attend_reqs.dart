@@ -22,7 +22,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
-import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leaveTrack, roadFace, roadTone;
+import 'leave.dart' show LeavePaper, LeaveRoad, flowRoad, leaveHero, leavePaperBox, leaveTrack, pickLeavePaper, roadFace, roadTone;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -200,6 +200,8 @@ class _RegAskScreenState extends State<RegAskScreen> {
   late bool known = widget.known;
   bool next = false, busy = false;
   String err = '';
+  // (video branch only – never merged: the attachment he will build for a regularization, shown in the users' video) a paper is needed
+  final papers = <LeavePaper>[];
   Map reg = const {}; // (3.204.0) the day's month: closed, or past the month's limit – asked when the form opens and when a day is chosen
 
   @override
@@ -259,10 +261,24 @@ class _RegAskScreenState extends State<RegAskScreen> {
     } catch (_) {/* what it counts as is simply not said */}
   }
 
+  Future<void> _addPaper() async {
+    if (busy || papers.length >= 5) return;
+    try {
+      final p = await pickLeavePaper(context);
+      if (p != null && mounted) setState(() => papers.add(p));
+    } catch (e) {
+      if (mounted) setState(() => err = e is ApiError ? e.message : 'Something went wrong – please try again.');
+    }
+  }
+
   Future<void> _send() async {
     if (busy) return;
     if (day.isEmpty) {
       setState(() => err = _t('Choose the day first.', 'आधी दिवस निवडा.'));
+      return;
+    }
+    if (papers.isEmpty) {
+      setState(() => err = _t('Attach a paper – a request is not sent without it.', 'कागद जोडा – त्याशिवाय विनंती पाठवली जात नाही.'));
       return;
     }
     setState(() {
@@ -350,6 +366,9 @@ class _RegAskScreenState extends State<RegAskScreen> {
             ),
           ),
           hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened', 'काय झाले')).copyWith(counterText: ''))),
+          const SizedBox(height: 14),
+          leavePaperBox(papers: papers, busy: busy, onAdd: _addPaper, onRemove: (i) => setState(() => papers.removeAt(i)),
+              hint: 'A photo or a PDF – a proof of that day. A request is not sent without it.', hintMr: 'Photo किंवा PDF – त्या दिवसाचा पुरावा. त्याशिवाय विनंती पाठवली जात नाही.'),
           const SizedBox(height: 12),
           // (3.204.0) a closed month: said, no Send; past the month's limit: where this one goes – before he sends
           if (reg['closed'] == true)

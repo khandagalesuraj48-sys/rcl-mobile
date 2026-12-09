@@ -19,7 +19,10 @@ import 'package:rcl_mobile/core/attend.dart' show AttendFix, AttendKit;
 import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
+import 'package:image/image.dart' as img;
+import 'package:rcl_mobile/screens/attach_box.dart' show pickAttFiles;
 import 'package:rcl_mobile/screens/attendance.dart' show attendPdfLogo, attendPdfOut, attendSelfieForTest;
+import 'package:rcl_mobile/screens/leave.dart' show leaveUploadForTest;
 import 'package:rcl_mobile/screens/notes_screens.dart' show kNoteSetupDone;
 import 'package:rcl_mobile/screens/punch_look.dart' show SelfieFit, SelfieView;
 import 'package:rcl_mobile/ui/hr_skin.dart' show hrRoute;
@@ -304,7 +307,14 @@ void main() {
     AttendKit.kit = kit;
     var kind = 'IN';
     attendSelfieForTest = (c) => Navigator.of(c).push<Uint8List>(hrRoute<Uint8List>(_Cam('$kind · 14-10-2026 · Site office')));
-    final pdfWas = attendPdfOut, logoWas = attendPdfLogo;
+    final pdfWas = attendPdfOut, logoWas = attendPdfLogo, pickWas = pickAttFiles;
+    // the leave's paper: a plain made-up card picture (no person, no number) – the phone's gallery is not in a test
+    final card = img.Image(width: 900, height: 1200);
+    img.fill(card, color: img.ColorRgb8(250, 244, 232));
+    img.fillRect(card, x1: 60, y1: 60, x2: 840, y2: 1140, color: img.ColorRgb8(236, 214, 170));
+    var paperName = 'Invitation card.jpg';
+    pickAttFiles = (how, room) async => [(name: paperName, bytes: Uint8List.fromList(img.encodeJpg(card, quality: 85)))];
+    leaveUploadForTest = (url, bytes, type) async {};
     attendPdfOut = (b, n) async {
       File('build/rec/month.pdf').writeAsBytesSync(b); // the month's PDF the app made – kept to look at
     };
@@ -314,6 +324,8 @@ void main() {
       AttendKit.kit = AttendKit();
       attendPdfOut = pdfWas;
       attendPdfLogo = logoWas;
+      pickAttFiles = pickWas;
+      leaveUploadForTest = null;
       Lang.i.set('');
     });
     final srv = FakeServer()
@@ -326,6 +338,7 @@ void main() {
       ..hrOnlyUser = true
       ..hrShift = {'name': 'General', 'start': '08:30', 'end': '17:30'}
       ..hrComing = {'papers': [], 'birthday': false, 'work_years': 0}
+      ..hrPaper = true // a leave goes with its paper (as the HR server asks)
       ..hrPunchTime = '08:24'
       ..hrNowMs = DateTime.utc(2026, 10, 14, 2, 54).millisecondsSinceEpoch;
     var now = DateTime(2026, 10, 14, 8, 24);
@@ -382,9 +395,9 @@ void main() {
     r.mark('home-duty');
     if (has('hh-in')) await r.point('check-in', k('hh-in'), ms: 300);
     // the evening: OUT
-    now = DateTime(2026, 10, 14, 17, 36);
-    srv.hrPunchTime = '17:36';
-    srv.hrNowMs = DateTime.utc(2026, 10, 14, 12, 6).millisecondsSinceEpoch; // 17:36 in India
+    now = DateTime(2026, 10, 14, 18, 30);
+    srv.hrPunchTime = '18:30';
+    srv.hrNowMs = DateTime.utc(2026, 10, 14, 13, 0).millisecondsSinceEpoch; // 18:30 in India
     kit.clock = srv.hrNowMs;
     kind = 'OUT';
     await r.play(1100); // the dial's clock moves on to the evening
@@ -417,6 +430,12 @@ void main() {
     await r.type('leave-why', k('leave-why'), 'Family function', frames: 2);
     FocusManager.instance.primaryFocus?.unfocus();
     await r.play(500);
+    // the paper – needed with every leave: "+ Attach a paper" → Choose a photo → it stands in the form
+    await r.tap('paper-add', k('lp-add'), ms: 1200, until: () => has('lp-gallery'));
+    r.mark('paper-sheet');
+    await r.tap('paper-gallery', k('lp-gallery'), ms: 1500, until: () => has('lp-0'));
+    r.mark('paper-added');
+    await r.play(400);
     await r.tap('leave-send', k('leave-send'), ms: 4000, until: () => find.text('Leave request sent').evaluate().isNotEmpty, after: 300);
     r.mark('leave-sent');
     await r.seenThenGone(find.text('Leave request sent'));
@@ -447,6 +466,13 @@ void main() {
     await r.type('reg-why', k('reg-why'), 'Phone battery was dead', frames: 2);
     FocusManager.instance.primaryFocus?.unfocus();
     await r.play(500);
+    // (video branch) the paper of a regularization – needed, as for a leave
+    paperName = 'Proof of the day.jpg';
+    await r.tap('rpaper-add', k('lp-add'), ms: 1200, until: () => has('lp-gallery'));
+    r.mark('rpaper-sheet');
+    await r.tap('rpaper-gallery', k('lp-gallery'), ms: 1500, until: () => has('lp-0'));
+    r.mark('rpaper-added');
+    await r.play(400);
     await r.tap('reg-send', k('reg-send'), ms: 4000, until: () => find.text('Request sent').evaluate().isNotEmpty, after: 300);
     r.mark('reg-sent');
     await r.seenThenGone(find.text('Request sent'));

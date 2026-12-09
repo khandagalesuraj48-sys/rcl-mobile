@@ -714,6 +714,9 @@ class FakeServer {
         return _j({'ok': true});
       case 'myLeave':
         return _j(_hrLeave());
+      // (video branch) where a leave's paper goes – the upload itself is the test's own (leaveUploadForTest)
+      case 'myLeavePaperUrl':
+        return _j({'ok': true, 'url': 'https://hr.test/leave-paper/1', 'path': 'E00012/leave-paper-1.jpg'});
       case 'leaveAsk':
         if ('${b['reason']}'.length < 3) return _j({'error': 'Reason: write why (at least 3 letters).', 'code': 'reason'}, 400);
         final from = DateTime.parse('${b['from']}'), to = DateTime.parse('${b['to']}');
