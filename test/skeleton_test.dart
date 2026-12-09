@@ -85,6 +85,7 @@ void main() {
     expect(find.byType(Skeleton), findsOneWidget);
     expect(find.byKey(const Key('data')), findsNothing);
     set(() => loading = false);
+    await t.pump();      // (the fade starts on this frame)
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('data')), findsOneWidget);
     expect(find.byType(Skeleton), findsNothing);
