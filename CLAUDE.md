@@ -227,4 +227,10 @@ Store; the short version:
   An HR server of before (no `reg`): everything exactly as before. Nothing else of the look changed. The papers ON / OFF switch of the same
   day needs nothing in the app (the server stops asking).
 * Tests: `test/reg_limit_test.dart` (the real Attendance → month → day → form) + pictures `s204_reg_over`, `s204_reg_closed` (tag golden).
+* **A site Mechanical has not set up opens in HR** (his words of 09-12-2026 with a picture of "This site is not set up (TSP)": "je modual chalu aahe
+  tyat gheun jaude … error ale tr ka ale he pn samjaw … web warun site open hote HR madhun mg app amdhe pn hoyla haw"): the Portal of the same day
+  lists Mechanical / the Store only where Mechanical is set up (rcl-portal `lib/mechsites.js`, Mechanical update-327); for a list kept from
+  before, `Session.chooseSite`: Mechanical's "This site is not set up" or the Portal's `noaccess` (`mechNotThere`) → the site opens in HR with
+  Mechanical and the Store left out of it; nothing else there → back to his sites with why (`mechNotThereWords`), the site off the list.
+  Test: `test/site_no_mech_test.dart`.
 

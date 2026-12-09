@@ -38,6 +38,14 @@ class Module {
   Map<String, Object> toJson() => {'key': key, 'name': name, 'url': url, if (driver) 'driver': true};      // (3.85.0) kept on the phone for opening with no network
 }
 
+/// (3.204.0) Mechanical refused a site: it has no database for it ("This site is not set up (TSP)." – a site made for HR only), or the Portal
+/// gives him no Mechanical there ("noaccess").
+bool mechNotThere(ApiError e) => e.message.startsWith('This site is not set up') || e.code == 'noaccess';
+
+/// (3.204.0) …and he has nothing else at that site: why, in plain words.
+String mechNotThereWords(String site) => bi('$site has no Mechanical yet – only Sketchline sets up its database, and you have no HR there. Ask the Super Admin; your other sites open as before.',
+    '$site साठी Mechanical अजून set up झालेले नाही – त्याचा database फक्त Sketchline बनवते, आणि तिथे तुम्हाला HR नाही. Super Admin ला सांगा; तुमच्या बाकी sites नेहमीसारख्या उघडतात.');
+
 class SiteChoice {
   SiteChoice(this.code, this.name, this.company, this.modules, {this.companyId = '', this.short = ''});
   final String code, name, company;
@@ -1229,6 +1237,18 @@ class Session extends ChangeNotifier {
       if (notReached(e)) {
         if (await _openKept(code)) return; // (3.85.0) from what this phone kept
         return _wait(e.toString(), () => chooseSite(code)); // (3.20.1) no network: still signed in
+      }
+      /* (3.204.0 – his words of 09-12-2026 with a picture of "This site is not set up (TSP)": "jr tya site la mechanical nahi tr mg tith mechanical hr
+       * as don ka option yetey ani ha error nkoy je modual chalu aahe tyat gheun jaude … error ale tr ka ale he pn samjaw … web warun site open hote
+       * HR madhun mg app amdhe pn hoyla haw") a site with no Mechanical database (made for HR only) or Mechanical no longer his there: the site
+       * opens in what it has – HR – as on the web; Mechanical (and the Store, in the same database) are left out of it for this sign-in. Nothing
+       * else: why, in plain words. (The Portal of 09-12-2026 does not list them there at all – this is for a list kept from before.) */
+      if (mechNotThere(e) && s.module('mechanical') != null) {
+        final rest = SiteChoice(s.code, s.name, s.company, [for (final m in s.modules) if (m.key != 'mechanical' && m.key != 'store') m], companyId: s.companyId, short: s.short);
+        sites = [for (final x in sites) x.code == code ? rest : x];
+        if (rest.module('hr') != null || rest.module('hrme') != null) return chooseSite(code);
+        sites = [for (final x in sites) if (x.code != code) x];
+        return _go(sites.isNotEmpty ? Stage.pickSite : Stage.signedOut, mechNotThereWords(s.name.isNotEmpty ? s.name : code));
       }
       _go(sites.length > 1 ? Stage.pickSite : Stage.signedOut, e.toString());
     } catch (e) {

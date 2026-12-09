@@ -304,6 +304,9 @@ class FakeServer {
   /// the punches it keeps; the photos sent to their place; [hrNet] false = the phone has no network for HR; which phone his
   /// attendance is tied to ('' = none yet); [hrMay] false = his employee record is incomplete
   bool hrSite = false, hrNet = true, hrMay = true;
+  /// (3.204.0) a site made for HR only, listed with Mechanical by a Portal of before: Mechanical has no database for it ("This site is not set
+  /// up (TSP)."); '' = none, 'hr' = with HR there, 'mech' = Mechanical only
+  String tspSite = '';
   /// (rcl-hr step 8) the site's rule "once a day"; the time today was closed by itself ('' = it was not)
   bool hrOnce = false;
   /// (rcl-hr step 12) his payslips of locked months, as the HR server gives them
@@ -1912,6 +1915,9 @@ class FakeServer {
           {'site': 'X9', 'siteName': 'Bad', 'company': '', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'javascript:alert(1)'},
           {'site': 'Z5', 'siteName': 'Store only', 'company': '', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
           if (hoMyHr) {'site': 'HO', 'siteName': 'HEAD OFFICE', 'company': 'RCL', 'module': 'hrme', 'moduleName': 'My HR', 'url': 'https://erp.test/hr'},      // (3.141.0)
+          if (tspSite.isNotEmpty) {'site': 'TSP', 'siteName': 'Tamalwadi Solar project', 'company': 'RCL', 'module': 'mechanical', 'moduleName': 'Mechanical', 'url': 'https://erp.test'},      // (3.204.0)
+          if (tspSite.isNotEmpty) {'site': 'TSP', 'siteName': 'Tamalwadi Solar project', 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
+          if (tspSite == 'hr') {'site': 'TSP', 'siteName': 'Tamalwadi Solar project', 'company': 'RCL', 'module': 'hr', 'moduleName': 'HR', 'url': 'https://erp.test/hr'},
         ]});
       }
       if (b['action'] == 'appConsent') {
@@ -2437,6 +2443,7 @@ class FakeServer {
       final fn = b['fn'] as String, args = b['args'] as List;
       if (fn == 'ssoLogin') {
         calls.add('mech:ssoLogin:${args[0]}');
+        if (b['site'] == 'TSP') return _j({'error': 'This site is not set up (TSP).'}); // (3.204.0) as Mechanical (server/system.js)
         if (ssoHold != null && b['site'] == ssoHoldSite) await ssoHold!.future; // (3.194.0) a site slow to open
         return _j({'result': {'token': 'tok-${args[0]}', 'user': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule', 'admin': superAdmin, 'super': superAdmin, 'perms': perms}, 'site': b['site'], 'siteName': b['site'] == 'S1' ? 'VTR Site – NH 848' : '18B Kolhapur'}});
       }
