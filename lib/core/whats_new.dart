@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(24, '10-12-2026', [
+    'Your papers: where your HR office gave a time to upload them, the app shows only the papers still to upload and the days left – you can close it with "Later".',
+    'After the last date IN / OUT stops until the papers are uploaded – it opens again at once.',
+  ], [
+    'तुमची कागदपत्रे: HR office ने upload साठी वेळ दिली असेल तर app फक्त अजून upload न केलेली कागदपत्रे आणि बाकी दिवस दाखवते – "Later" दाबून बंद करता येते.',
+    'शेवटच्या तारखेनंतर कागदपत्रे upload होईपर्यंत IN / OUT बंद राहते – upload होताच लगेच परत सुरू होते.',
+  ]),
   News(23, '09-12-2026', [
     'Regularize a day: a day can be set right until the salary of its month is paid.',
     'When your requests of a month pass the limit your HR office set, the form tells you before you send where this one goes.',

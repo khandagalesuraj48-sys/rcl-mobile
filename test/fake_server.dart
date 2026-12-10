@@ -387,6 +387,9 @@ class FakeServer {
   final hrDocs = <Map<String, dynamic>>[];
   /// (20-11-2026, rcl-hr act_docgate) the documents gate: [hrGate] false = no gate (myGate says not required); the papers marked "Not available"
   bool hrGate = false;
+  /// (3.205.0, rcl-hr lib/paperstime.js) a time to upload set for him: { last, left, over } – myGate never holds the app, it says `ask`, `time`,
+  /// `todo` (only what is still to upload) and `words`
+  Map<String, dynamic>? hrGateTime;
   final hrDocNa = <String, String>{};
   final hrDocFiles = <String, String>{};
   final hrLeaves = <Map<String, dynamic>>[];
@@ -701,6 +704,11 @@ class FakeServer {
             }()
         ];
         final gdone = gdocs.every((d) => d['state'] == 'uploaded' || d['state'] == 'na');
+        if (hrGateTime != null) {
+          final todo = [for (final d in gdocs) if (d['state'] != 'uploaded' && d['state'] != 'na') {'key': d['key'], 'name': d['name'], 'names': {'en': d['name'], 'mr': 'मराठी ${d['name']}', 'hi': 'हिंदी ${d['name']}'}, 'again': false}];
+          return _j({'ok': true, 'ready': true, 'is_employee': true, 'required': false, 'done': gdone, 'submit_ready': gdone, 'docs': gdocs, 'time': hrGateTime, 'ask': todo.isNotEmpty, 'todo': todo,
+            'words': {'en': 'Upload your papers – ${hrGateTime!['left']} days left', 'mr': 'कागदपत्रे अपलोड करा – ${hrGateTime!['left']} दिवस बाकी', 'hi': 'कागज़ अपलोड करें'}});
+        }
         return _j({'ok': true, 'ready': true, 'is_employee': true, 'required': !gdone, 'done': gdone, 'submit_ready': gdone, 'docs': gdocs});
       case 'myDocNa':
         if (b['na'] == false) {
