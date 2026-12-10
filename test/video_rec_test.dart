@@ -296,7 +296,7 @@ void main() {
     }
   });
 
-  testWidgets('the users\' video: sign in, IN / OUT, leave, regularize a day, the month', (t) async {
+  testWidgets('the users\' video: sign in, the papers (3.205.0), IN / OUT, leave, regularize a day, the month', (t) async {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = _dpr;
     // a phone's status bar and its gesture bar: the app keeps clear of them (edge-to-edge) – the video draws them
@@ -340,7 +340,13 @@ void main() {
       ..hrComing = {'papers': [], 'birthday': false, 'work_years': 0}
       ..hrPaper = true // a leave goes with its paper (as the HR server asks)
       ..hrPunchTime = '08:24'
-      ..hrNowMs = DateTime.utc(2026, 10, 14, 2, 54).millisecondsSinceEpoch;
+      ..hrNowMs = DateTime.utc(2026, 10, 14, 2, 54).millisecondsSinceEpoch
+      // (3.205.0) the HR office gave 7 days to upload the papers (rcl-hr lib/paperstime.js): the sheet at the opening – his PAN is there
+      // already (verified) and he has no driving licence ("not available"); Aadhaar, Bank and Education still to upload
+      ..hrGate = true
+      ..hrGateTime = {'last': '2026-10-21', 'left': 7, 'over': false, 'own': false};
+    srv.hrDocs.add({'id': 'doc-pan', 'kind': 'pan', 'title': '', 'number': '', 'expires_on': null, 'mime': 'image/jpeg', 'created_at': '2026-10-12T05:00:00.000Z', 'status': 'verified', 'verified_at': '2026-10-12T05:01:00.000Z'});
+    srv.hrDocNa['licence'] = 'I have no driving licence';
     var now = DateTime(2026, 10, 14, 8, 24);
     final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: _slowPunch(srv.client)))
       ..companyCode = 'RCL'
@@ -376,14 +382,40 @@ void main() {
     await r.tap('send-otp', k('login-go'), ms: 2500, until: () => has('login-wa-code'));
     r.mark('code');
     await r.point('code-box', k('login-wa-code'), ms: 300);
-    await r.type('code', k('login-wa-code'), '482913', frames: 5, press: false, ms: 6000, until: () => has('hh-slide'));
+    await r.type('code', k('login-wa-code'), '482913', frames: 5, press: false, ms: 6000, until: () => has('pt-sheet'));
+
+    // ── 2. (3.205.0) THE PAPERS: mandatory, within 7 days – only what is still to upload; Upload now step by step; Later closes it ──────
+    r.chapter = 'papers';
+    await r.play(1500, until: () => has('pt-sheet'), after: 900);
+    r.mark('papers-sheet');
+    await r.point('papers-days', k('pt-count'), ms: 400);
+    await r.point('papers-list', k('pt-todo-aadhaar'), ms: 400);
+    srv.hrV198 = true; // My documents of the server of 06-12-2026: Verify = upload, Lion reads it first
+    await r.tap('papers-upload', k('pt-upload'), ms: 3000, until: () => has('docs-page'));
+    r.mark('my-docs');
+    await r.point('docs-sum', k('docs-sum'), ms: 400);
+    paperName = 'Aadhaar card.jpg';
+    await r.tap('verify-aadhaar', k('doc-verify-aadhaar'), ms: 1500, until: () => has('doc-gallery'));
+    r.mark('verify-sheet');
+    await r.tap('verify-gallery', k('doc-gallery'), ms: 4000, until: () => has('lion-ok'), after: 1200);
+    r.mark('lion-ok');
+    await r.tap('lion-done', k('lion-done'), ms: 2000);
+    r.mark('docs-after');
+    await r.play(600);
+    await r.tap('docs-back', find.byTooltip('Back').last, ms: 2500, until: () => has('pt-todo-bank_passbook') && !has('pt-todo-aadhaar'), after: 900);
+    r.mark('papers-again');
+    await r.point('papers-left', k('pt-todo-bank_passbook'), ms: 400);
+    await r.tap('papers-later', k('pt-later'), ms: 1500, until: () => !has('pt-sheet'), after: 600);
+    r.mark('papers-closed');
+    srv.hrV198 = false;
+    paperName = 'Invitation card.jpg';
+
+    // ── 3. PUNCH IN and PUNCH OUT on Home ──────────────────────────────────────────────────────────────────────────────────────────
+    r.chapter = 'punch';
     if (has('gps-on')) await r.tap('gps-on', k('gps-on'), ms: 1500);
     await r.play(600);
     r.mark('home');
     if (has('hh-id')) await r.point('home-id', k('hh-id'), ms: 300);
-
-    // ── 2. PUNCH IN and PUNCH OUT on Home ──────────────────────────────────────────────────────────────────────────────────────────
-    r.chapter = 'punch';
     await r.play(300);
     r.mark('home-top');
     if (has('hh-place')) await r.point('place', k('hh-place'), ms: 300);
