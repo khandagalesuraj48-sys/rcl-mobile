@@ -12069,7 +12069,7 @@ void main() {
     expect(find.byKey(const Key('slb-pend-VX-9')), findsNothing, reason: 'done – nothing waits');
     await slbTake(t, 15360);
     expect(find.byKey(const Key('slb-until')), findsOneWidget, reason: 'on duty: until when it is his');
-    expect(find.textContaining('18:30'), findsWidgets);
+    expect(find.textContaining('06:30 PM'), findsWidgets, reason: 'the time the server said (18:30)');
     expect(t.takeException(), isNull);
   });
 
