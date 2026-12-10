@@ -71,11 +71,11 @@ class _DocsGateHostState extends State<DocsGateHost> with WidgetsBindingObserver
     final s = SessionScope.read(context);
     if (hrModule(s) == null) return; // no HR on this site: no gate
     try {
-      final r = await hrAsk(s, {action: myGate});
+      final r = await hrAsk(s, {'action': 'myGate'});
       if (!mounted) return;
-      if (r[required] == true) {
+      if (r['required'] == true) {
         setState(() => _gate = true);
-      } else if (r[ask] == true) {
+      } else if (r['ask'] == true) {
         // (3.205.0, rcl-hr lib/paperstime.js) a time to upload is set for him: the sheet – only what is still to upload, the days left, "Later"
         _showing = true;
         await showPapersTime(context, r, (b) => hrAsk(SessionScope.read(context), b));
