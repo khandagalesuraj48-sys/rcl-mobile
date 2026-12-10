@@ -234,3 +234,13 @@ Store; the short version:
   Mechanical and the Store left out of it; nothing else there → back to his sites with why (`mechNotThereWords`), the site off the list.
   Test: `test/site_no_mech_test.dart`.
 
+## 3.205.0 – the time to upload the papers (10-12-2026, his words: "mi to on krel but to saktiicha nasel to pop up close krta yeil … 7 days aso ki ji mi set krel mg te all aso ki specifici user sathi"; "je document nhiye tech show krel uploaded and verified documnet upload list mdhe nasel")
+* rcl-hr `lib/paperstime.js`: where the HR office set a time (days for everybody from a date – a new employee from his joining date – or a
+  person's own last date), `myGate` never holds the app (`required` false) and says `ask`, `time` (last, left, over), `todo` (ONLY what is still
+  to upload – a paper Lion says is not that paper: "Upload again") and `words`. **`lib/screens/papers_time.dart`** (`DocsGateHost`): the sheet
+  over the open app at its opening and when it comes back after 30 minutes or more – the days left, the papers still to upload, "Upload now"
+  (My documents; back – asked again, nothing left = closed) and "Later". After the last date: "IN / OUT is stopped" – it still closes; the
+  attendance page shows Lion's card with the server's words (myDocCheck held + warned) and a punch is refused (403 "docs") – as an app of
+  before shows it. No time set: the gate of before. The morning's reminder is the server's (`doc_pending` → My documents). What's new 24.
+* Tests: `test/papers_time_test.dart` (only what is still to upload, Later, after the date, no time = the gate) + pictures `s205_papers_time`,
+  `s205_papers_over` (tag golden).

@@ -25,6 +25,7 @@ import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show verifyOrAdd;
+import 'papers_time.dart' show showPapersTime;
 import '../ui/skeleton.dart';
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
@@ -38,21 +39,48 @@ class DocsGateHost extends StatefulWidget {
   State<DocsGateHost> createState() => _DocsGateHostState();
 }
 
-class _DocsGateHostState extends State<DocsGateHost> {
-  bool _gate = false;
+class _DocsGateHostState extends State<DocsGateHost> with WidgetsBindingObserver {
+  bool _gate = false, _showing = false;
+  DateTime? _away;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// (3.205.0) "jewa jewa app open krel": the time to upload is asked again when the app comes back after 30 minutes or more
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState st) {
+    if (st == AppLifecycleState.paused) _away ??= DateTime.now();
+    if (st == AppLifecycleState.resumed) {
+      final a = _away;
+      _away = null;
+      if (a != null && DateTime.now().difference(a) >= const Duration(minutes: 30)) _check();
+    }
+  }
+
   Future<void> _check() async {
-    if (!mounted) return;
+    if (!mounted || _gate || _showing) return;
     final s = SessionScope.read(context);
     if (hrModule(s) == null) return; // no HR on this site: no gate
     try {
-      final r = await hrAsk(s, {'action': 'myGate'});
-      if (mounted && r['required'] == true) setState(() => _gate = true);
+      final r = await hrAsk(s, {action: myGate});
+      if (!mounted) return;
+      if (r[required] == true) {
+        setState(() => _gate = true);
+      } else if (r[ask] == true) {
+        // (3.205.0, rcl-hr lib/paperstime.js) a time to upload is set for him: the sheet – only what is still to upload, the days left, "Later"
+        _showing = true;
+        await showPapersTime(context, r, (b) => hrAsk(SessionScope.read(context), b));
+        _showing = false;
+      }
     } catch (_) {/* HR not reached: do not lock the app */}
   }
 
