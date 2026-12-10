@@ -533,6 +533,37 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
     if (ok == true && mounted) await _load();
   }
 
+  /// (3.206.0, Mechanical update-328 – his words: "shift wise vehicle auto disconnect hoil ani pending madhe disel ki tya gadich log book
+  /// complete krne pending aahe") a vehicle that left him 30 minutes after his HR shift: its Log Book is completed here – the usual closing
+  /// (the Log Book entry + vlClose) of THAT custody; the supervisor may put it right instead (either one).
+  Future<void> _complete(Map a) async {
+    final ss = _map(a['complete']), s = SessionScope.read(context), m = ss == null ? null : s.machine('${ss['no']}');
+    if (ss == null || m == null) return;
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => CloseShiftScreen(m: m, session: ss, myName: '${_map(me?['me'])?['name'] ?? s.name}', late: true)));
+    if (ok == true && mounted) await _load();
+  }
+
+  /// (3.206.0) what waits for him: "Log Book pending" – a box each, with its button
+  List<Widget> _pending() => [
+        for (final a in [for (final x in (me?['asks'] as List? ?? const [])) if (x is Map && x['complete'] is Map) x])
+          _box(
+            key: Key('slb-pend-${a['id']}'),
+            color: C.amberSoft,
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(bi('Log Book pending – ${a['no']}', 'Log Book बाकी – ${a['no']}'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+              Text('${showDate('${a['date'] ?? ''}')} · ${tr('${a['shift'] ?? ''}')} – ${bi('your shift ended, the vehicle left you by itself', 'shift संपली, गाडी आपोआप सुटली')}', style: const TextStyle(fontSize: 13, color: C.muted)),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                key: Key('slb-complete-${a['id']}'),
+                style: FilledButton.styleFrom(backgroundColor: C.amber, minimumSize: const Size(0, 46)),
+                onPressed: () => _complete(a),
+                icon: const Icon(Icons.edit_note_rounded),
+                label: Text(bi('Complete the Log Book', 'Log Book पूर्ण करा')),
+              ),
+            ]),
+          ),
+      ];
+
   Future<void> _hand() async {
     final ss = _sess, s = SessionScope.read(context), m = ss == null ? null : s.machine('${ss['no']}');
     if (ss == null || m == null) return;
@@ -607,7 +638,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
 
   // ---- 1. no vehicle with him
   List<Widget> _free(Session s) {
-    final first = s.name.split(' ').first, inn = [for (final x in (me?['handoverIn'] as List? ?? const [])) if (x is Map) x], asks = [for (final x in (me?['asks'] as List? ?? const [])) if (x is Map) x];
+    final first = s.name.split(' ').first, inn = [for (final x in (me?['handoverIn'] as List? ?? const [])) if (x is Map) x], asks = [for (final x in (me?['asks'] as List? ?? const [])) if (x is Map && x['complete'] is! Map) x];
     final last = _map(me?['last']), h = s.clock().hour;
     return [
       _box(
@@ -634,12 +665,13 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
             ]),
           ]),
         ),
+      ..._pending(),
       // (3.176.0, his picture of 30-11-2026) ONE scan – the QR or the number plate, whichever the driver shows – and the list as big
       _choice('slb-scan', 'Scan the vehicle', 'QR किंवा नंबर प्लेट – जे दाखवाल ते', Icons.qr_code_scanner_rounded, const [Color(0xFF2F9A66), Color(0xFF1E6B47)], _scanQr),
       _choice('slb-pick', 'Pick it from the list', 'यादीतून गाडी निवडा', Icons.list_rounded, const [Color(0xFF2F6FD6), Color(0xFF1E4FA8)], _pick),
       _box(
         color: C.blueSoft,
-        Text(bi('The vehicle you take stays with you until you close the shift or hand it over.', 'गाडी तुम्ही shift बंद करेपर्यंत किंवा दुसऱ्याला देईपर्यंत तुमच्याकडे राहते.'), style: const TextStyle(fontSize: 13.5, color: C.blue, height: 1.35)),
+        Text(bi('The vehicle you take stays with you until you close the shift or hand it over – with a shift in HR, until 30 minutes after your shift ends.', 'गाडी तुम्ही shift बंद करेपर्यंत किंवा दुसऱ्याला देईपर्यंत तुमच्याकडे राहते – HR मध्ये shift असेल तर shift संपल्यानंतर 30 मिनिटांपर्यंत.'), style: const TextStyle(fontSize: 13.5, color: C.blue, height: 1.35)),
       ),
       if (asks.isNotEmpty) ...[
         Padding(padding: const EdgeInsets.fromLTRB(2, 4, 0, 8), child: TwoLang('Asked about', 'विचारले आहे', size: 16, weight: FontWeight.w800)),
@@ -766,6 +798,9 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${ss['no']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
                 Text('${bi('With you since', 'तुमच्याकडे')} ${slbTime(ss['since'])} · ${slbSince(ss['since'], s.clock())}', style: const TextStyle(fontSize: 13.5, color: C.muted)),
+                // (3.206.0, Mechanical update-328) his HR shift: the vehicle is his until 30 minutes after it ends
+                if ('${ss['until'] ?? ''}'.isNotEmpty)
+                  Text('${bi('Yours until', 'तुमच्याकडे')} ${slbTime(ss['until'])} · ${bi('30 min after your shift', 'shift नंतर 30 मिनिटे')}', key: const Key('slb-until'), style: const TextStyle(fontSize: 13, color: C.blue, fontWeight: FontWeight.w600)),
               ]),
             ),
           ]),
@@ -793,6 +828,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
             TextButton(key: Key('slb-back-${x['id']}'), onPressed: () => _answer('${x['id']}', false, '${x['no']}', back: true), child: Text(bi('Take back', 'परत घ्या'))),
           ]),
         ),
+      ..._pending(),
       const SizedBox(height: 8),
       SizedBox(
         height: 54,
@@ -917,11 +953,13 @@ class _TakeVehicleScreenState extends State<TakeVehicleScreen> {
 //  5 · CLOSE THE SHIFT – the meter photo, the work said aloud → the Log Book entry, then the vehicle leaves him
 // =====================================================================================================================================
 class CloseShiftScreen extends StatefulWidget {
-  const CloseShiftScreen({super.key, required this.m, required this.session, this.opening, this.myName = ''});
+  const CloseShiftScreen({super.key, required this.m, required this.session, this.opening, this.myName = '', this.late = false});
   final Machine m;
   final Map<String, dynamic> session;
   final Map<String, dynamic>? opening;
   final String myName;
+  /// (3.206.0) the Log Book of a vehicle that already left him at his shift's end – his GPS of today's vehicle is not stopped by it
+  final bool late;
   @override
   State<CloseShiftScreen> createState() => _CloseShiftScreenState();
 }
@@ -1243,10 +1281,10 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
         await s.keepEntry('vlClose', [x], e.rid, '${bi('Smart Log Book closing', 'Smart Log Book – shift बंद')} · ${m.id}');
         kept = true;
       }
-      await VlGps.i.stop();
+      if (!widget.late) await VlGps.i.stop();
       if (!mounted) return;
       HapticFeedback.mediumImpact();
-      toast(context, kept ? Api.keptMsg : (logOk ? bi('Shift closed – the Log Book entry is saved.', 'Shift बंद – Log Book नोंद जतन झाली.') : bi('Shift closed. This vehicle\'s Log Book is not by KM / Hrs / Trip – make its entry in Log Book.', 'Shift बंद. या गाडीची Log Book नोंद Log Book मध्ये करा.')));
+      toast(context, kept ? Api.keptMsg : widget.late && logOk ? bi('Log Book completed – ${m.id}.', 'Log Book पूर्ण – ${m.id}.') : (logOk ? bi('Shift closed – the Log Book entry is saved.', 'Shift बंद – Log Book नोंद जतन झाली.') : bi('Shift closed. This vehicle\'s Log Book is not by KM / Hrs / Trip – make its entry in Log Book.', 'Shift बंद. या गाडीची Log Book नोंद Log Book मध्ये करा.')));
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {

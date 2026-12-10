@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(25, '11-12-2026', [
+    'Smart Log Book: a vehicle is yours for your shift in HR – 30 minutes after your shift ends it leaves you by itself, ready for the next driver. "Yours until" shows the time.',
+    'Its Log Book then waits for you: "Log Book pending" – press "Complete the Log Book" and close it as usual (or your supervisor puts it right).',
+  ], [
+    'Smart Log Book: HR मधील तुमच्या shift पुरती गाडी तुमच्याकडे – shift संपल्यानंतर 30 मिनिटांनी ती आपोआप सुटते, पुढच्या driver साठी तयार. "तुमच्याकडे" मध्ये वेळ दिसते.',
+    'मग तिचे Log Book तुमच्यासाठी बाकी राहते: "Log Book बाकी" – "Log Book पूर्ण करा" दाबा आणि नेहमीसारखे बंद करा (किंवा supervisor दुरुस्त करेल).',
+  ]),
   News(24, '10-12-2026', [
     'Your papers: where your HR office gave a time to upload them, the app shows only the papers still to upload and the days left – you can close it with "Later".',
     'After the last date IN / OUT stops until the papers are uploaded – it opens again at once.',

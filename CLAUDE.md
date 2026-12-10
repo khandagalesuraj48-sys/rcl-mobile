@@ -244,3 +244,13 @@ Store; the short version:
   before shows it. No time set: the gate of before. The morning's reminder is the server's (`doc_pending` → My documents). What's new 24.
 * Tests: `test/papers_time_test.dart` (only what is still to upload, Later, after the date, no time = the gate) + pictures `s205_papers_time`,
   `s205_papers_over` (tag golden).
+
+## 3.206.0 – the Smart Log Book: a vehicle for the driver's HR shift; "Log Book pending" (11-12-2026, Mechanical update-328)
+* His words: "smart log book … shift wise vehicle auto disconnect hoil ani pending madhe disel ki tya gadich log book complete krne pending aahe …
+  log book ani smart log book 2 ni weg wegle aahet"; his answers: either one completes it, 30 minutes after the shift, no HR shift = as today,
+  drivers: Smart Log Book only. The server lets the vehicle leave him 30 minutes after his HR shift ends (rcl-hr `api/mech-drivers` `{ shifts }`).
+* `smart_logbook.dart`: an ask with `complete` (that custody) is shown as **"Log Book pending – <vehicle>"** with **"Complete the Log Book"**
+  (`slb-pend-<id>`, `slb-complete-<id>`) – free and on duty – opening `CloseShiftScreen(late: true)` of THAT custody (its day and shift; the
+  GPS of today's vehicle is not stopped by it); the other asks as before. On duty: **"Yours until HH:MM"** (`slb-until`) when the server says
+  `until`. The words of "stays with you until …" say the shift. A driver with the Smart Log Book only (Log Book No access) works as 3.143.0.
+* Test: `test/screens_test.dart` "(3.206.0, Mechanical update-328 …)"; `FakeServer.vlPend`, `vlUntil`. What's new 25.
