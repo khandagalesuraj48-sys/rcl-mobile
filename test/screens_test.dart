@@ -12032,6 +12032,47 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('(3.206.0, Mechanical update-328 – "shift wise vehicle auto disconnect hoil ani pending madhe disel") a vehicle that left him at his shift\'s end: "Log Book pending" with "Complete the Log Book" – the usual closing of THAT custody (its day and shift); a released one is asked about as before; on duty: until when it is his', (t) async {
+    phone(t);
+    final srv = await slbStart(t);
+    srv.vlPend.add({'id': 'VX-9', 'kind': 'closing missing', 'no': 'MH-25-AJ-2169', 'date': '2026-10-13', 'shift': 'Day', 'note': 'Shift over: the HR shift "Day" of Sujit Mule ended at 2026-10-13 18:00', 'at': '2026-10-13T18:31',
+      'complete': {'id': 'VS-8', 'no': 'MH-25-AJ-2169', 'name': '', 'type': 'Tipper', 'unit': 'KM', 'km': true, 'hr': false, 'driver': 'sujit@rcl.test', 'driverName': 'Sujit Mule', 'since': '2026-10-13T08:00', 'how': 'qr',
+        'shiftDate': '2026-10-13', 'shift': 'Day', 'ended': '2026-10-13T18:31', 'endHow': 'shift end', 'until': '2026-10-13T18:30', 'hrShift': {'name': 'Day', 'from': '2026-10-13T08:00', 'to': '2026-10-13T18:00'},
+        'gps': {'lat': null, 'lng': null, 'speed': null, 'at': '', 'status': 'off', 'km': 0}}});
+    srv.vlUntil = '2026-10-14T18:30';
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await slbOpen(t);
+    expect(find.byKey(const Key('slb-pend-VX-9')), findsOneWidget, reason: 'his pending Log Book');
+    expect(find.byKey(const Key('slb-ask-VX-9')), findsNothing, reason: 'not twice');
+    await t.drag(find.byKey(const Key('slb-list')), const Offset(0, -1200));
+    await settle(t, 500);
+    expect(find.byKey(const Key('slb-ask-VX-1')), findsOneWidget, reason: 'a released one: asked about as before');
+    await t.drag(find.byKey(const Key('slb-list')), const Offset(0, 1200));
+    await settle(t, 500);
+    await tapK(t, 'slb-complete-VX-9');
+    await net(t);
+    await tapK(t, 'slb-shoot');
+    await net(t);
+    await t.enterText(find.byKey(const Key('slb-km')), '15360');
+    await settle(t, 300);
+    expect(find.textContaining('130 km ✓'), findsOneWidget, reason: 'the work of that shift: from its Log Book\'s opening');
+    await t.enterText(find.byKey(const Key('close-heard')), 'aaj chakan patch la murum vahatuk keli');
+    await tapK(t, 'close-ai');
+    await net(t);
+    await tapK(t, 'close-save');
+    await net(t);
+    final row = srv.logSaved.last, close = srv.vlCalls.lastWhere((c) => c['fn'] == 'vlClose')['x'] as Map;
+    expect([row['no'], row['date'], row['shift'], row['closingKm']], ['MH-25-AJ-2169', '2026-10-13', 'Day', 15360]);
+    expect([close['session'], close['date'], close['shift']], ['VS-8', '2026-10-13', 'Day'], reason: 'the closing of THAT custody');
+    expect(find.byKey(const Key('slb-pend-VX-9')), findsNothing, reason: 'done – nothing waits');
+    await slbTake(t, 15360);
+    expect(find.byKey(const Key('slb-until')), findsOneWidget, reason: 'on duty: until when it is his');
+    expect(find.textContaining('06:30 PM'), findsWidgets, reason: 'the time the server said (18:30)');
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('(3.143.0, Mechanical update-268 – asked 18-11-2026 "jyala jasa access asel tasa") the Smart Log Book\'s own access: "Smart Log Book – Edit" with "Log Book – No access" (a person given it in the Portal): the Smart Log Book only, he takes a vehicle; no Logbook tile', (t) async {
     phone(t);
     final srv = await slbStart(t, dieselToo: false);

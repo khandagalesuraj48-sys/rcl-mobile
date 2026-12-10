@@ -85,6 +85,9 @@ class FakeServer {
   final speechCalls = <Map<String, dynamic>>[];
   Map<String, dynamic>? vlSess, vlOpenRow;
   final vlIn = <Map<String, dynamic>>[];
+  /// (3.206.0, Mechanical update-328) a vehicle that left him at his shift's end: its ask with `complete` (that custody); and the "until" of a vehicle taken
+  final vlPend = <Map<String, dynamic>>[];
+  String vlUntil = '';
   final vlCalls = <Map<String, dynamic>>[];
   /// (3.132.0) the office pages: the Driver Master, the board (who has which vehicle), the map (vehicles on duty) and a route
   final drivers = <Map<String, dynamic>>[
@@ -3243,6 +3246,7 @@ class FakeServer {
           if (action == 'vlTake') {
             vlOpenRow = null;      // (a test: each vehicle taken gives its opening)
             vlSess = {'id': 'VS-1', 'no': x['no'], 'name': '', 'type': 'Tipper', 'unit': 'KM', 'km': true, 'hr': false, 'driver': 'sujit@rcl.test', 'driverName': 'Sujit Mule', 'since': '2026-10-14T08:01', 'how': x['how'], 'shiftDate': '2026-10-14', 'shift': 'Day', 'ended': '', 'endHow': '',
+              if (vlUntil.isNotEmpty) 'until': vlUntil,
               'gps': {'lat': null, 'lng': null, 'speed': null, 'at': '', 'status': 'off', 'km': 0}};
             return _j({'result': {'ok': true, 'session': vlSess}});
           }
@@ -3257,6 +3261,10 @@ class FakeServer {
             return _j({'result': {'ok': true, 'no': no}});
           }
           if (action == 'vlClose') {
+            if (vlPend.any((p) => (p['complete'] as Map)['id'] == x['session'])) {      // (3.206.0) the Log Book of a custody that already left him
+              vlPend.removeWhere((p) => (p['complete'] as Map)['id'] == x['session']);
+              return _j({'result': {'ok': true, 'id': 'VE-9'}});
+            }
             vlSess = null;
             return _j({'result': {'ok': true, 'id': 'VE-1'}});
           }
@@ -3279,7 +3287,7 @@ class FakeServer {
           if (action != 'vlMe') return _j({'result': {'ok': true}});
           return _j({'result': {'on': true, 'me': {'email': 'sujit@rcl.test', 'name': 'Sujit Mule'}, 'today': '2026-10-14', 'session': vlSess, 'opening': vlSess == null ? null : vlOpenRow, 'month': 26,
             'people': [{'email': 'mahesh@rcl.test', 'name': 'Mahesh Jadhav', 'has': ''}, {'email': 'anil@rcl.test', 'name': 'Anil More', 'has': 'MH-12-PQ-1180'}],
-            'handoverIn': vlIn, 'handoverOut': <dynamic>[], 'asks': [{'id': 'VX-1', 'kind': 'closing missing', 'no': 'OLD-9', 'date': '2026-10-13', 'shift': 'Night', 'note': 'Released by Site Admin', 'at': '2026-10-14T07:00'}],
+            'handoverIn': vlIn, 'handoverOut': <dynamic>[], 'asks': [...vlPend, {'id': 'VX-1', 'kind': 'closing missing', 'no': 'OLD-9', 'date': '2026-10-13', 'shift': 'Night', 'note': 'Released by Site Admin', 'at': '2026-10-14T07:00'}],
             'last': {'no': 'MH-25-AJ-2169', 'date': '2026-10-13', 'shift': 'Night', 'km': 15230, 'hr': null, 'text': 'Earth carting'}}});
         case 'getLogRowPrefill':
           final no = a[0] as String, askAdd = a.length > 3 && a[3] is Map && (a[3] as Map)['add'] == 1;      // (3.31.2: the app asks for the "add" answer)
