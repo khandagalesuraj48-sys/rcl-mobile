@@ -860,9 +860,13 @@ void main() {
     // asked: the form
     await tapK(t, 'vb-ask');
     await net(t);
+    expect(find.text('09:00 AM'), findsOneWidget, reason: '(3.209.0) AM / PM under the time box');
+    expect(find.text('06:00 PM'), findsOneWidget, reason: '(3.209.0) AM / PM under the time box');
     await t.enterText(find.descendant(of: find.byKey(const Key('vbf-pto')), matching: find.byType(TextField)), 'Kolhapur 18B');
     await t.enterText(find.descendant(of: find.byKey(const Key('vbf-purpose')), matching: find.byType(TextField)), 'Inspection');
     await t.enterText(find.descendant(of: find.byKey(const Key('vbf-people')), matching: find.byType(TextField)), '4');
+    // (3.209.0) the form is a little taller (the AM / PM lines): its button is built once the list is scrolled to it
+    await t.scrollUntilVisible(find.byKey(const Key('vbf-send')), 200, scrollable: find.descendant(of: find.byKey(const Key('vbf')), matching: find.byType(Scrollable)).first);
     await tapK(t, 'vbf-send');
     await net(t);
     final x = srv.vbCalls.last['x'] as Map;
