@@ -276,3 +276,11 @@ Store; the short version:
   the net payable's working. Words only – the figures are the bill's own (`mbMachine`, `mbTotals`). What's new 27.
 * Test: `test/screens_test.dart` – the bill of the screens test (A 9,000 − B 3,458; TDS 2 %) shows its working.
 
+## 3.209.0 – AM / PM under every time box (12-12-2026)
+* His words with a picture of the web's Log Book: "ya madhe am pn dakhaw time format asel tr am pm yeyla haway"; his answers: the box as it is,
+  the time chosen written under it as 09:30 AM; every time box of the ERP. `lib/ui/widgets.dart` – `ampm('13:30')` = '01:30 PM' and `AmPm(box,
+  time)`: the time under its box (nothing while it is empty; `fill: false` keeps a button's own width). In it: the Log Book's From / To and the
+  tanker's Dispatch / Unload (`logbook.dart`), Edit Log Book's From / To / In / Out and a tanker's trips (`log_edit.dart`), vehicle booking
+  (`vehicle_booking.dart`), the fuel average mail's hour (`avg_actions.dart`), the Settings' shift starts (`admin.dart`), the Super Admin's day
+  start (`super_admin.dart`). **A NEW time box goes in an `AmPm`.** The value and what is saved as before. HR's time sheet shows AM / PM already.
+  What's new 28. Test: `test/ampm_test.dart`.

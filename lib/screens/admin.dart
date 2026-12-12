@@ -677,7 +677,7 @@ class _RulesScreenState extends State<RulesScreen> {
         ]),
       );
 
-  Widget _timeBox(String key, String label, String v, VoidCallback on) => Press(
+  Widget _timeBox(String key, String label, String v, VoidCallback on) => AmPm(Press(
         key: Key(key),
         radius: 16,
         shadow: false,
@@ -688,7 +688,7 @@ class _RulesScreenState extends State<RulesScreen> {
           const SizedBox(width: 6),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontSize: 12, color: C.muted)), Text(v, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))])),
         ]),
-      );
+      ), v);      // (3.209.0) 01:30 PM under it
 }
 
 // =====================================================================================================================

@@ -667,7 +667,7 @@ class _AvgMailScreenState extends State<AvgMailScreen> {
         const Text('One time for every owner. The mail looks at the last 30 days up to yesterday.', style: TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),
         if (miss.isNotEmpty) InfoLine('The server cannot send e-mail yet: $miss', bad: true, help: false),
         SwitchListTile(key: const Key('avgm-on'), contentPadding: EdgeInsets.zero, activeThumbColor: C.green, value: on, onChanged: (v) => setState(() => on = v), title: const Text('Send the mail every day', style: TextStyle(fontWeight: FontWeight.w600))),
-        TextField(key: const Key('avgm-at'), controller: at, readOnly: true, onTap: _pickTime, decoration: InputDecoration(labelText: tr('Send daily at'), suffixIcon: const Icon(Icons.schedule_rounded))),
+        AmPm(TextField(key: const Key('avgm-at'), controller: at, readOnly: true, onTap: _pickTime, decoration: InputDecoration(labelText: tr('Send daily at'), suffixIcon: const Icon(Icons.schedule_rounded))), at.text),      // (3.209.0) 01:30 PM under it
         const SizedBox(height: 12),
         const Text('Send when the status is', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),

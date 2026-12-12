@@ -237,7 +237,7 @@ class _BookingFormState extends State<BookingForm> {
     });
   }
 
-  Widget _time(String key, String label, String v, ValueChanged<String> on) => Press(
+  Widget _time(String key, String label, String v, ValueChanged<String> on) => AmPm(Press(
         key: Key(key),
         onTap: () async {
           final p = v.split(':'), r = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.tryParse(p[0]) ?? 9, minute: int.tryParse(p.length > 1 ? p[1] : '0') ?? 0));
@@ -248,7 +248,7 @@ class _BookingFormState extends State<BookingForm> {
         border: C.line,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
         child: Row(children: [const Icon(Icons.schedule_rounded, color: C.green, size: 20), const SizedBox(width: 8), Text('${tr(label)} $v', style: const TextStyle(fontWeight: FontWeight.w700))]),
-      );
+      ), v);      // (3.209.0) 01:30 PM under it
 
   Future<void> _send() async {
     final s = SessionScope.read(context);

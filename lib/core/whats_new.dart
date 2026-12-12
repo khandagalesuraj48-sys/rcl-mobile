@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(28, '12-12-2026', [
+    'Every time box now shows its time under it with AM or PM (for example 01:30 PM) – the Log Book, Edit Log Book, water tanker trips, vehicle booking and the settings.',
+  ], [
+    'प्रत्येक वेळेच्या box खाली आता वेळ AM / PM सह दिसते (उदा. 01:30 PM) – Log Book, Edit Log Book, tanker च्या trips, vehicle booking आणि settings.',
+  ]),
   News(27, '12-12-2026', [
     'Machinery Billing: each bill now shows how it is counted, as on the bill – every machinery\'s Log Book days, each line\'s days or hours × rate = amount, then the value for GST and TDS, GST, TDS and the net payable with their working.',
   ], [

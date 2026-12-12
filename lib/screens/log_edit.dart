@@ -764,7 +764,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
         decoration: InputDecoration(labelText: tr(label), isDense: true),
       );
 
-  Widget _timeBox(LxRow r, String f, String label, int i, bool enabled) => Press(
+  Widget _timeBox(LxRow r, String f, String label, int i, bool enabled) => AmPm(Press(
         key: Key('lxt-$f-$i'),
         radius: 14,
         shadow: false,
@@ -780,7 +780,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
             ]),
           ),
         ]),
-      );
+      ), '${r[f] ?? ''}');      // (3.209.0) 01:30 PM under it
 
   Widget _rowCard(LogEdit e, LxCalc c, int i, bool can) {
     final r = e.rows[i], f = c.figs[i], w = e.way(r), m = e.mach, need = needsOf(m.lbFormat), st = kDayStatus.contains(w);
@@ -1082,7 +1082,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
     );
   }
 
-  Widget _ltTimeBox(LtTrip t, bool first, int i, bool on) => Press(
+  Widget _ltTimeBox(LtTrip t, bool first, int i, bool on) => AmPm(Press(
         key: Key('lt-${first ? 'a' : 'b'}-$i'),
         radius: 14,
         shadow: false,
@@ -1098,7 +1098,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
             ]),
           ),
         ]),
-      );
+      ), first ? t.a : t.b);      // (3.209.0) 01:30 PM under it
 
   Widget _ltFoot(LtEdit l, bool can) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (ltErr.isNotEmpty) InfoLine(ltErr, bad: true),
