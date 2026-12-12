@@ -87,7 +87,7 @@ String _slabsText(List<Map<String, dynamic>> slabs, String slabOn) =>
 
 String boqRateText(Map<String, dynamic> l) {
   final slabs = _maps(l['slabs']);
-  return slabs.isNotEmpty ? _slabsText(slabs, _s(l['slabOn'])) : '${l['basis']} ${rupees(l['rate'])}';
+  return slabs.isNotEmpty ? _slabsText(slabs, _s(l['slabOn'])) : '${l['basis']} ${rupees(l['rate'])}${boqMdText(l['basis'], l['mdays'])}';
 }
 
 /// One BOQ line in words (as the web's boqLineText).
@@ -96,7 +96,7 @@ String boqLineText(Map<String, dynamic> l) {
   if (items.isNotEmpty) return 'Item-wise: ${items.map((it) => '${it['name']} – ${boqRateText(it)}${it['qty'] == 'typed' ? ' [typed in Log Book]' : ''}').join('; ')}';
   if (slabs.isNotEmpty) return _slabsText(slabs, _s(l['slabOn']));
   if (l['basis'] == 'No rent – diesel only') return 'No rent – diesel only (all diesel debited)';
-  return '${l['basis']} ${rupees(l['rate'])}${(asNum(l['nightRate']) ?? 0) > 0 ? ', Night trip ${rupees(l['nightRate'])}' : ''}';
+  return '${l['basis']} ${rupees(l['rate'])}${boqMdText(l['basis'], l['mdays'])}${(asNum(l['nightRate']) ?? 0) > 0 ? ', Night trip ${rupees(l['nightRate'])}' : ''}';
 }
 
 String boqDieselText(Map<String, dynamic> l) => l['diesel'] == 'Debit Basis' ? 'diesel: debit basis' : 'diesel: company paid';
@@ -146,10 +146,11 @@ Map<String, String> boqShared(List<Map<String, dynamic>> boqs, {required String 
 
 /// One line of the BOQ form (the same shape as a saved line).
 class BoqLine {
-  BoqLine({this.no = '', this.basis = 'Monthly', this.rate = '', this.nightRate = '', this.slabOn = 'Day', this.diesel = 'Company', this.remark = '', List<BoqSlab>? slabs, List<BoqItem>? items})
+  BoqLine({this.no = '', this.basis = 'Monthly', this.rate = '', this.nightRate = '', this.mdays = '', this.slabOn = 'Day', this.diesel = 'Company', this.remark = '', List<BoqSlab>? slabs, List<BoqItem>? items})
       : slabs = slabs ?? [],
         items = items ?? [];
-  String no, basis, rate, nightRate, slabOn, diesel, remark;
+  /// (3.207.0, Mechanical update-329) a Monthly line's days in a month: '' = 30 / 31 (the month's own days), '26' = a 26-day month
+  String no, basis, rate, nightRate, mdays, slabOn, diesel, remark;
   final List<BoqSlab> slabs;
   final List<BoqItem> items;
 
@@ -158,6 +159,7 @@ class BoqLine {
         basis: kBoqBasis.contains(_s(l['basis'])) ? _s(l['basis']) : 'Monthly',
         rate: _maps(l['slabs']).isNotEmpty || (asNum(l['rate']) ?? 0) == 0 ? '' : _numText(l['rate']),
         nightRate: (asNum(l['nightRate']) ?? 0) > 0 ? _numText(l['nightRate']) : '',
+        mdays: asNum(l['mdays']) == 26 ? '26' : '',
         slabOn: l['slabOn'] == 'Period' ? 'Period' : 'Day',
         diesel: l['diesel'] == 'Debit Basis' ? 'Debit Basis' : 'Company',
         remark: _s(l['remark']),
@@ -166,12 +168,12 @@ class BoqLine {
       );
 
   /// A copy with the same terms for another machinery ("same terms → other machinery").
-  BoqLine sameFor(String id) => BoqLine(no: id, basis: basis, rate: rate, nightRate: nightRate, slabOn: slabOn, diesel: diesel, slabs: [for (final s in slabs) BoqSlab(s.upTo, s.rate)], items: [for (final it in items) it.copy()]);
+  BoqLine sameFor(String id) => BoqLine(no: id, basis: basis, rate: rate, nightRate: nightRate, mdays: mdays, slabOn: slabOn, diesel: diesel, slabs: [for (final s in slabs) BoqSlab(s.upTo, s.rate)], items: [for (final it in items) it.copy()]);
 
   bool get empty => no.isEmpty && rate.isEmpty && slabs.isEmpty && items.isEmpty;
 
   Map<String, dynamic> toJson() => {
-        'no': no, 'basis': basis, 'rate': rate, 'nightRate': basis == 'Per Trip' ? nightRate : '',
+        'no': no, 'basis': basis, 'rate': rate, 'nightRate': basis == 'Per Trip' ? nightRate : '', 'mdays': basis == 'Monthly' ? mdays : '',
         'slabs': [for (final s in slabs) {'upTo': s.upTo, 'rate': s.rate}], 'slabOn': slabs.isEmpty ? '' : slabOn,
         'items': basis == 'Item-wise' ? [for (final it in items) it.toJson()] : <Map<String, dynamic>>[],
         'diesel': diesel, 'remark': remark,
@@ -196,7 +198,7 @@ class BoqLine {
   }
 
   /// "Monthly ₹30,000 · company diesel" (the "same terms" question).
-  String get termsText => '${basis == 'Item-wise' ? 'Item-wise: ${items.isEmpty ? 'no items yet' : items.map((it) => '${it.name} ₹${it.slabs.isNotEmpty ? 'slabs' : it.rate} ${it.basis.replaceFirst('Per ', '/ ').toLowerCase()}').join(', ')}' : '$basis${slabs.isNotEmpty ? ' – ${slabs.map((x) => '${x.upTo.isEmpty ? 'after that' : 'up to ${x.upTo} hr'} ₹${x.rate}').join(', ')}' : rate.isNotEmpty ? ' ₹$rate' : ''}'} · ${diesel == 'Debit Basis' ? 'all diesel debited' : 'company diesel'}';
+  String get termsText => '${basis == 'Item-wise' ? 'Item-wise: ${items.isEmpty ? 'no items yet' : items.map((it) => '${it.name} ₹${it.slabs.isNotEmpty ? 'slabs' : it.rate} ${it.basis.replaceFirst('Per ', '/ ').toLowerCase()}${boqMdText(it.basis, it.mdays)}').join(', ')}' : '$basis${slabs.isNotEmpty ? ' – ${slabs.map((x) => '${x.upTo.isEmpty ? 'after that' : 'up to ${x.upTo} hr'} ₹${x.rate}').join(', ')}' : rate.isNotEmpty ? ' ₹$rate' : ''}${boqMdText(basis, mdays)}'} · ${diesel == 'Debit Basis' ? 'all diesel debited' : 'company diesel'}';
 }
 
 class BoqSlab {
@@ -205,20 +207,24 @@ class BoqSlab {
 }
 
 class BoqItem {
-  BoqItem({this.name = '', this.basis = 'Per Hour', this.rate = '', this.qty = 'rest', this.slabOn = 'Day', List<BoqSlab>? slabs}) : slabs = slabs ?? [];
-  String name, basis, rate, qty, slabOn;
+  BoqItem({this.name = '', this.basis = 'Per Hour', this.rate = '', this.qty = 'rest', this.mdays = '', this.slabOn = 'Day', List<BoqSlab>? slabs}) : slabs = slabs ?? [];
+  String name, basis, rate, qty, mdays, slabOn;
   final List<BoqSlab> slabs;
   factory BoqItem.of(Map<String, dynamic> it) => BoqItem(
         name: _s(it['name']),
         basis: kItemBasis.contains(_s(it['basis'])) ? _s(it['basis']) : 'Per Hour',
         rate: _maps(it['slabs']).isNotEmpty || (asNum(it['rate']) ?? 0) == 0 ? '' : _numText(it['rate']),
         qty: it['qty'] == 'typed' ? 'typed' : 'rest',
+        mdays: asNum(it['mdays']) == 26 ? '26' : '',
         slabOn: it['slabOn'] == 'Period' ? 'Period' : 'Day',
         slabs: [for (final s in _maps(it['slabs'])) BoqSlab(_s(s['upTo']), _numText(s['rate']))],
       );
-  BoqItem copy() => BoqItem(name: name, basis: basis, rate: rate, qty: qty, slabOn: slabOn, slabs: [for (final s in slabs) BoqSlab(s.upTo, s.rate)]);
-  Map<String, dynamic> toJson() => {'name': name, 'basis': basis, 'rate': rate, 'qty': qty, 'slabOn': slabs.isEmpty ? '' : slabOn, 'slabs': [for (final s in slabs) {'upTo': s.upTo, 'rate': s.rate}]};
+  BoqItem copy() => BoqItem(name: name, basis: basis, rate: rate, qty: qty, mdays: mdays, slabOn: slabOn, slabs: [for (final s in slabs) BoqSlab(s.upTo, s.rate)]);
+  Map<String, dynamic> toJson() => {'name': name, 'basis': basis, 'rate': rate, 'qty': qty, 'mdays': basis == 'Monthly' ? mdays : '', 'slabOn': slabs.isEmpty ? '' : slabOn, 'slabs': [for (final s in slabs) {'upTo': s.upTo, 'rate': s.rate}]};
 }
+
+/// (3.207.0, Mechanical update-329) " (26-day month)" after a Monthly rent on a 26-day month – the web's boqMdText.
+String boqMdText(Object? basis, Object? mdays) => basis == 'Monthly' && (asNum(mdays) ?? 0) == 26 ? ' (26-day month)' : '';
 
 String _numText(dynamic v) {
   final n = asNum(v);

@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(26, '12-12-2026', [
+    'Vendor BOQ: a Monthly rent can count a 26-day month – "Days in a month: 26". A day is then the rent ÷ 26, and a month never pays more than the rent. Not chosen: 30 / 31 days, as before.',
+  ], [
+    'Vendor BOQ: Monthly भाडे 26 दिवसांच्या महिन्यावर मोजता येते – "Days in a month: 26". मग एक दिवस = भाडे ÷ 26, आणि महिन्याला भाड्यापेक्षा जास्त कधीच नाही. न निवडल्यास: 30 / 31 दिवस, पूर्वीसारखे.',
+  ]),
   News(25, '11-12-2026', [
     'Smart Log Book: a vehicle is yours for your shift in HR – 30 minutes after your shift ends it leaves you by itself, ready for the next driver. "Yours until" shows the time.',
     'Its Log Book then waits for you: "Log Book pending" – press "Complete the Log Book" and close it as usual (or your supervisor puts it right).',
