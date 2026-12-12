@@ -2349,6 +2349,15 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('mb-warn-0')), 300, scrollable: list);
     expect(find.textContaining('1 Idle day(s) – choose Paid / Not paid'), findsOneWidget);
     expect(find.text('5,431'), findsOneWidget, reason: 'A 9,000 − B 3,458 (37.14 L above the standard × ₹93.10 = 3,457.73 → 3,458) − TDS 2 % 111 (3.75.0: whole rupees)');
+    // (3.208.0, Mechanical update-330) how it is counted, as on the bill: the work done line by line, the value for GST and TDS, TDS and the net
+    await t.scrollUntilVisible(find.byKey(const Key('mb-calc-0')), 300, scrollable: list);
+    expect(find.descendant(of: find.byKey(const Key('mb-calc-0')), matching: find.text('How the work done is counted – as on the bill')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('mb-calc-0')), matching: find.text('Workdone (A)')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('mb-calc-0')), matching: find.text('₹9,000')), findsWidgets);
+    await t.scrollUntilVisible(find.text('2% × ₹5,542 = ₹111'), 300, scrollable: list);
+    expect(find.text('A − B − C = ₹9,000 − ₹3,458 − ₹0'), findsOneWidget);
+    expect(find.text('no GST on this bill'), findsOneWidget);
+    expect(find.text('₹5,542 − TDS ₹111'), findsOneWidget);
     await t.scrollUntilVisible(find.byKey(const Key('mb-idle-0')), 300, scrollable: list);
     await tapK(t, 'mb-idle-0');
     await settle(t, 600);
