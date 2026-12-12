@@ -351,7 +351,13 @@ num itemDaySegs(Map b, String bk, String d, List<Map> dayRows, Map<String, num> 
       s1['amount'] = _n(s1['amount']) + amt;
     }
 
-    if (basis == 'Monthly') {
+    if (basis == 'Monthly' && _n(it['mdays']) == 26) {
+      // (3.207.0, Mechanical update-329) a 26-day month: the rent ÷ 26, never more than the rent in a calendar month – the web's itemDaySegs
+      final k26 = '_26|I:${it['name']}|${d.substring(0, 7)}', had = itemHrs[k26] ?? 0, room = 26 - had;
+      final num t = room <= 0 ? 0 : (q < room ? q : room);
+      itemHrs[k26] = had + q;
+      if (t > 0) add(seg('$ik|M26', {'item': it['name'], 'unit': 'Days', 'rate': rate / 26, 'monthly': rate, 'note': '26-day month'}), t, rate / 26 * t);
+    } else if (basis == 'Monthly') {
       add(seg('$ik|M|${_dim(d)}', {'item': it['name'], 'unit': 'Days', 'rate': rate / _dim(d), 'monthly': rate}), q, rate / _dim(d) * q);
     } else if (basis == 'Per Day') {
       add(seg('$ik|D', {'item': it['name'], 'unit': 'Days', 'rate': rate}), q, rate * q);
@@ -583,7 +589,12 @@ LbPrint logBookPrint({
         continue;
       }
       final rate = _n(b['rate']), basis = _s(b['basis']);
-      if (basis == 'Monthly') {
+      if (basis == 'Monthly' && _n(b['mdays']) == 26) {
+        // (3.207.0, Mechanical update-329) a 26-day month – as the bill
+        final k26 = '_26|L|${d.substring(0, 7)}', had = itemHrs[k26] ?? 0, room = 26 - had;
+        itemHrs[k26] = had + n;
+        payable += rate / 26 * (room <= 0 ? 0 : (n < room ? n : room));
+      } else if (basis == 'Monthly') {
         payable += rate / _dim(d) * n;
       } else if (basis == 'Per Day') {
         payable += rate * n;
@@ -649,7 +660,8 @@ LbPrint logBookPrint({
                         : '₹ ${n2(b['rate'])}${b['basis'] == 'Monthly' ? '' : ' ${unitWord[b['basis']] ?? ''}'}${b['basis'] == 'Per Trip' && _n(b['nightRate']) > 0 ? ', NIGHT ₹ ${n2(b['nightRate'])} / TRIP' : ''}');
           }).join('<br>');
     final monthly = bKeys.where((k) => used2[k]!['basis'] == 'Monthly').toList();
-    final dailyCell = monthly.isNotEmpty ? monthly.map((k) => '₹ ${n2(_n(used2[k]!['rate']) / _dim(from))} <small>(÷ ${_dim(from)})</small>').join('<br>') : '–';
+    int dd(String k) => _n(used2[k]!['mdays']) == 26 ? 26 : _dim(from);      // (3.207.0, Mechanical update-329) ÷ 26 on a 26-day month
+    final dailyCell = monthly.isNotEmpty ? monthly.map((k) => '₹ ${n2(_n(used2[k]!['rate']) / dd(k))} <small>(÷ ${dd(k)})</small>').join('<br>') : '–';
     // excess diesel: issued above what the standard average allows for the work done
     final kmStd = _n(m['kmStd']), hrStd = _n(m['hrStd']);
     bool isDebitD(String d) {

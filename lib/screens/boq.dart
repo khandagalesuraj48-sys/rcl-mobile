@@ -833,6 +833,7 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
         else if (l.slabs.isNotEmpty)
           Text('Rate: see the hour slabs below.', style: const TextStyle(color: C.muted)),
         if (l.basis == 'Per Trip') ...[const SizedBox(height: 8), _num(Key('bl-night-$i'), 'Night trip ₹ (empty = the same rate as by day)', l.nightRate, (x) => l.nightRate = x)],
+        if (l.basis == 'Monthly') ...[const SizedBox(height: 8), _mdays(ValueKey('bl-mdays-$i-${l.mdays}'), l.mdays, (x) => l.mdays = x)],      // (3.207.0, Mechanical update-329)
         if (l.basis == 'Per Hour') ...[
           const SizedBox(height: 6),
           _slabs(l.slabs, (on) => l.slabOn = on, l.slabOn, () => up(() {
@@ -913,6 +914,7 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
         ),
         const SizedBox(height: 6),
         if (it.slabs.isEmpty) _num(Key('bi-rate-$i-$k'), 'rate ₹', it.rate, (x) => it.rate = x) else Text('Rate: see the hour slabs below.', style: const TextStyle(color: C.muted)),
+        if (it.basis == 'Monthly') ...[const SizedBox(height: 6), _mdays(ValueKey('bi-mdays-$i-$k-${it.mdays}'), it.mdays, (x) => it.mdays = x)],      // (3.207.0, Mechanical update-329)
         if (!day) ...[
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
@@ -971,6 +973,20 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
 
   Widget _num(Key key, String label, String value, ValueChanged<String> on, {String hint = ''}) => _Box(key: key, label: label, value: value, on: on, number: true, hint: hint);
   Widget _text(Key key, String label, String value, ValueChanged<String> on) => _Box(key: key, label: label, value: value, on: on);
+
+  /// (3.207.0, Mechanical update-329) a Monthly rent's days in a month: 30 / 31 (the month's own – the default) or 26 (a day = the rent ÷ 26,
+  /// never more than the rent in a calendar month) – the web's "Days in a month".
+  Widget _mdays(Key key, String value, ValueChanged<String> on) => DropdownButtonFormField<String>(
+        key: key,
+        initialValue: value == '26' ? '26' : '',
+        isExpanded: true,
+        decoration: InputDecoration(labelText: tr('Days in a month')),
+        items: [
+          DropdownMenuItem(value: '', child: Text(tr('30 / 31 days'))),
+          DropdownMenuItem(value: '26', child: Text(tr('26 days – never more than the rent in a month'))),
+        ],
+        onChanged: (x) => setState(() => on(x ?? '')),
+      );
 }
 
 /// A box that keeps its own text (the lines of the form are rebuilt often).

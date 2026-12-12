@@ -138,7 +138,13 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
       continue;
     }
     final rate = _n(b['rate']);
-    if (basis == 'Monthly') {
+    if (basis == 'Monthly' && _n(b['mdays']) == 26) {
+      // (3.207.0, Mechanical update-329) a 26-day month: the rent ÷ 26; a calendar month never more than the rent – the web's mbMachine
+      final k26 = '_26|L|${d.substring(0, 7)}', had = itemHrs[k26] ?? 0, room = 26 - had;
+      final num t = room <= 0 ? 0 : (n < room ? n : room);
+      itemHrs[k26] = had + n;
+      if (t > 0) add(seg('$bk|M26', {'unit': 'Days', 'rate': rate / 26, 'monthly': b['rate'], 'note': '26-day month'}), t, rate / 26 * t);
+    } else if (basis == 'Monthly') {
       add(seg('$bk|M|${_dim(d)}', {'unit': 'Days', 'rate': rate / _dim(d), 'monthly': b['rate']}), n, rate / _dim(d) * n);
     } else if (basis == 'Per Day') {
       add(seg('$bk|D', {'unit': 'Days', 'rate': b['rate']}), n, rate * n);
@@ -175,6 +181,11 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
       {'unit': x['unit'], 'qty': r2(_n(x['qty'])), 'rate': r2(_n(x['rate'])), 'amount': rnd ? r0(x['amount']) : r2(_n(x['amount'])), 'monthly': _blank(x['monthly']) || x['monthly'] == 0 ? '' : x['monthly'], 'note': _s(x['note']), 'item': _s(x['item'])},
   ].where((x) => _n(x['qty']) != 0 || _n(x['amount']) != 0).toList();
   final zeroWork = [for (final k in zero.keys) {'basis': k, 'days': zero[k]}];
+  // (3.207.0, Mechanical update-329) a 26-day month that had more days: the days after the 26th paid day were not paid
+  final cut26 = [
+    for (final e in itemHrs.entries)
+      if (e.key.startsWith('_26|') && e.value > 26) {'what': e.key.split('|')[1], 'month': e.key.split('|')[2], 'days': r2(e.value)}
+  ];
   final amount = r2(lines.fold<num>(0, (s, x) => s + _n(x['amount'])));
   // diesel: on a debited day ALL of it is recovered; on a company day only what is above the standard average
   bool isDebit(String d) {
@@ -214,7 +225,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   return {
     'final': fin ? leftOn : '', 'tank': tank != null && _n(tank['applied']) > 0 ? tank : null, 'tc': tc, 'rawExcess': rawExcess, 'est': est, 'noEntry': noEntry,
     'no': _s(m['id']).isNotEmpty ? m['id'] : no, 'type': _s(m['type']), 'name': _s(m['name']), 'unit': u, 'supply': _s(m['supply']),
-    'workDays': workDays, 'nights': nights, 'holidays': holidays, 'idleDays': idleDays, 'itemNotes': itemNotes, 'lines': lines, 'amount': amount, 'zeroWork': zeroWork,
+    'workDays': workDays, 'nights': nights, 'holidays': holidays, 'idleDays': idleDays, 'itemNotes': itemNotes, 'lines': lines, 'amount': amount, 'zeroWork': zeroWork, 'cut26': cut26,
     'issued': issued, 'stdQty': stdQty, 'excessQty': excessQty, 'debitQty': debitQty, 'dieselRate': dRate, 'autoRate': autoRate, 'rateManual': manRate > 0, 'excessAmt': excessAmt, 'days': units.length,
     'gstPct': last != null && !_blank(last['gstPct']) ? _n(last['gstPct']) : 0,
     'tdsPct': last != null && !_blank(last['tdsPct']) ? _n(last['tdsPct']) : _n(m['tdsRate']),
@@ -266,6 +277,13 @@ Map<String, dynamic> mbFill(Map<String, dynamic> b, BillLogs l, Map<String, dyna
   for (final x in machines) {
     for (final t in (x['itemNotes'] as List? ?? const []).take(6)) {
       w.add('${x['no']} – $t');
+    }
+  }
+  const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  for (final x in machines) {      // (3.207.0, Mechanical update-329) the web's words
+    for (final c in _maps(x['cut26'])) {
+      final what = _s(c['what']), ym = _s(c['month']);
+      w.add('${x['no']}${what == 'L' ? '' : ' – ${what.substring(2)}'}: 26-day month – ${fmt(c['days'])} days in ${mon[int.parse(ym.substring(5, 7)) - 1]} ${ym.substring(0, 4)}, 26 paid (the full Monthly rent)');
     }
   }
   for (final x in machines) {

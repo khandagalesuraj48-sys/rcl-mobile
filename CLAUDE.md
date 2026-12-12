@@ -254,3 +254,16 @@ Store; the short version:
   GPS of today's vehicle is not stopped by it); the other asks as before. On duty: **"Yours until HH:MM"** (`slb-until`) when the server says
   `until`. The words of "stays with you until …" say the shift. A driver with the Smart Log Book only (Log Book No access) works as 3.143.0.
 * Test: `test/screens_test.dart` "(3.206.0, Mechanical update-328 …)"; `FakeServer.vlPend`, `vlUntil`. What's new 25.
+
+## 3.207.0 – a Monthly rent on a 26-day month (12-12-2026, Mechanical update-329)
+* His words: "kahi machinery month wise astat day 30 ale tr 30 ani 31 ale tr 31 but kahinch 26 days cha month asto … te mala set krta yaw ata
+  sadhya saglenche month wise select rhude"; his answers: each line / Monthly item, the month's own days or 26, never more than the Monthly rent.
+* `core/masters.dart` – `BoqLine.mdays` / `BoqItem.mdays` ('' = 30 / 31, '26'), read, copied ("same terms") and SENT (a Monthly line / item says it
+  – the server keeps 26 only when the field is not sent at all, for an app of before); `boqMdText` " (26-day month)" in the BOQ's words.
+  `screens/boq.dart` `_mdays` – "Days in a month" under a Monthly line's rate and a Monthly item's rate.
+* The bill (`core/bill.dart` `mbMachine`, `lb_print.dart` `itemDaySegs` – the web's rule: a day = the rent ÷ 26, the days after the 26th paid day
+  of a calendar month not paid – per line / item and month in `itemHrs` '_26|…'), its warning (`cut26`), the Log Book print (PAYABLE AMOUNT,
+  DAILY RATE ÷ 26). What's new 26.
+* Test: `test/boq_26days_test.dart` – the app's bill against the web's own (`test/fixtures/bill/web_26days.json`, made by the web's mbMachine in
+  Mechanical's in-memory harness on made-up data), the warning, the Log Book print, the form's model.
+
