@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as mat show Text;
 
 import '../core/api.dart';
+import '../core/ds.dart';
 import 'goo_toast.dart';
 import 'help.dart';
 import 'theme.dart';
@@ -314,3 +315,33 @@ Future<bool> askLines(BuildContext context, String title, List<String> lines, {S
       ),
     ) ??
     false;
+
+/// (3.209.0, 12-12-2026 – his words with a picture of the web's Log Book: "ya madhe am pn dakhaw time format asel tr am pm yeyla haway"; his
+/// answers: the box as it is, the time chosen written under it as 09:30 AM; every time box of the ERP) a time of 24 hours as 12 hours:
+/// '13:30' → '01:30 PM', '00:15' → '12:15 AM'; '' when it is not a time.
+String ampm(String v) {
+  final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(v.trim());
+  if (m == null) return '';
+  final h = int.parse(m.group(1)!);
+  if (h > 23) return '';
+  return '${(h % 12 == 0 ? 12 : h % 12).toString().padLeft(2, '0')}:${m.group(2)} ${h < 12 ? 'AM' : 'PM'}';
+}
+
+/// A time box with its time written under it as 09:30 AM – nothing under it while it is empty; the box, its value and what is saved are as
+/// before. Every time box of the app goes in one (a NEW one too). `fill`: the box keeps the whole width it is given (in an Expanded, a list);
+/// false: its own width (a button by itself).
+class AmPm extends StatelessWidget {
+  final Widget box;
+  final String time;
+  final bool fill;
+  const AmPm(this.box, this.time, {this.fill = true, super.key});
+  @override
+  Widget build(BuildContext context) {
+    final s = ampm(time);
+    if (s.isEmpty) return box;
+    return Column(crossAxisAlignment: fill ? CrossAxisAlignment.stretch : CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      box,
+      Padding(padding: const EdgeInsets.only(top: DS.s1, left: DS.s1), child: mat.Text(s, key: const Key('ampm'), style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: C.green))),
+    ]);
+  }
+}

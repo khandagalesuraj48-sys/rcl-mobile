@@ -1435,7 +1435,7 @@ class _SaSiteRulesScreenState extends State<SaSiteRulesScreen> {
         else ...[
           const Text('The next day starts at', style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
-          OutlinedButton.icon(key: const Key('sr-day'), onPressed: _pickDay, icon: const Icon(Icons.schedule_rounded), label: mt.Text(day)),
+          AmPm(OutlinedButton.icon(key: const Key('sr-day'), onPressed: _pickDay, icon: const Icon(Icons.schedule_rounded), label: mt.Text(day)), day, fill: false),      // (3.209.0) 06:00 AM under it
           const SizedBox(height: 4),
           const Text('Before this hour the date is still the day before (a night\'s entries go to its day). 06:00 unless set.', style: TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 16),

@@ -1717,7 +1717,7 @@ class _LogFormState extends State<LogForm> {
   Widget _field(String k, String hint, {TextInputType? kb, IconData? icon}) => TextField(controller: t(k), keyboardType: kb, onChanged: (_) => setState(() {}), decoration: InputDecoration(hintText: tr(hint), prefixIcon: icon == null ? null : Icon(icon)));
 
   Widget _timeBox(int i, int j) => Expanded(
-        child: Press(
+        child: AmPm(Press(
           onTap: () => _time(i, j),
           radius: 16,
           shadow: false,
@@ -1727,7 +1727,7 @@ class _LogFormState extends State<LogForm> {
             const SizedBox(width: 8),
             Text(slots[i][j].isEmpty ? (j == 0 ? 'From' : 'To') : slots[i][j], style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: slots[i][j].isEmpty ? C.faint : C.ink)),
           ]),
-        ),
+        ), slots[i][j]),      // (3.209.0) 01:30 PM under it
       );
 
   Widget _items() {
@@ -2358,9 +2358,9 @@ class _TankerScreenState extends State<TankerScreen> {
                   TextField(controller: t.c, decoration: InputDecoration(labelText: tr('Challan No'))),
                   const SizedBox(height: 8),
                   Row(children: [
-                    Expanded(child: OutlinedButton.icon(onPressed: () => _time(t, true), icon: const Icon(Icons.schedule_rounded), label: Text(t.a.isEmpty ? 'Dispatch' : t.a))),
+                    Expanded(child: AmPm(OutlinedButton.icon(onPressed: () => _time(t, true), icon: const Icon(Icons.schedule_rounded), label: Text(t.a.isEmpty ? 'Dispatch' : t.a)), t.a)),
                     const SizedBox(width: 8),
-                    Expanded(child: OutlinedButton.icon(onPressed: () => _time(t, false), icon: const Icon(Icons.schedule_rounded), label: Text(t.b.isEmpty ? 'Unload' : t.b))),
+                    Expanded(child: AmPm(OutlinedButton.icon(onPressed: () => _time(t, false), icon: const Icon(Icons.schedule_rounded), label: Text(t.b.isEmpty ? 'Unload' : t.b)), t.b)),
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
