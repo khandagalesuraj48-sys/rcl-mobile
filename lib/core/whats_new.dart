@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(27, '12-12-2026', [
+    'Machinery Billing: each bill now shows how it is counted, as on the bill – every machinery\'s Log Book days, each line\'s days or hours × rate = amount, then the value for GST and TDS, GST, TDS and the net payable with their working.',
+  ], [
+    'Machinery Billing: प्रत्येक bill आता bill वर असते तसे हिशोब दाखवते – प्रत्येक machinery चे Log Book चे दिवस, प्रत्येक ओळीचे दिवस किंवा तास × rate = रक्कम, मग GST आणि TDS ची रक्कम, GST, TDS आणि net payable त्यांच्या हिशोबासह.',
+  ]),
   News(26, '12-12-2026', [
     'Vendor BOQ: a Monthly rent can count a 26-day month – "Days in a month: 26". A day is then the rent ÷ 26, and a month never pays more than the rent. Not chosen: 30 / 31 days, as before.',
   ], [

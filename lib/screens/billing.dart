@@ -7,6 +7,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 import '../core/bill.dart';
+import '../core/ds.dart';
 import '../core/format.dart';
 import '../core/lb_print.dart' show n2, fmt;
 import '../core/log_edit.dart' show r2;
@@ -831,6 +832,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
             ),
           ]),
         fig('Workdone (A)', mbA(b, b['A'])),
+        _calcBox(i, b, ms),      // (3.208.0, Mechanical update-330) how the work done is counted, as on the bill
         fig('Diesel ded. (B)', mbA(b, b['B'])),
         if (hasDiesel)
           Padding(
@@ -894,14 +896,16 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           ),
         ],
         const SizedBox(height: 4),
-        fig('GST', (num.tryParse('${b['gstPct'] ?? 0}') ?? 0) != 0 ? mbA(b, r2((num.tryParse('${b['E']}') ?? 0) + (num.tryParse('${b['F']}') ?? 0))) : '–'),
-        fig('TDS', mbA(b, b['H'])),
+        ..._taxHow(b, fig),      // (3.208.0, Mechanical update-330) the value for GST and TDS; how GST and TDS are counted
         if (billPf(b)) ...[
           fig("Net payable as per the party's bill", mbA(b, b['I'])),
+          _how(_netHow(b)),
           fig('Other debit – the party billed without the debit', '− ${mbA(b, b['L'])}', color: C.red),
           fig('Net Payable', mbA(b, b['M']), strong: true, color: C.greenDark),
-        ] else
+        ] else ...[
           fig('Net Payable', mbA(b, b['I']), strong: true, color: C.greenDark),
+          _how(_netHow(b)),
+        ],
         if (j != 0) fig('${j > 0 ? 'less' : 'add'} notes ${mbA(b, j.abs())} · balance', mbA(b, b['K']), strong: true),
         const SizedBox(height: 6),
         TextField(
@@ -924,6 +928,109 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       ]),
       ),
       ),
+    );
+  }
+
+  /* (3.208.0, Mechanical update-330 – his words: "ethe mala working days kiti rate total same calculation disawet gst kiti tds kiti jas bill war
+   * diste tas"; his picture approved: "banaw") the bill says how it is counted, as the web's step 3 (App.html mbwCalc): each machinery with its
+   * Log Book days; each line's days / quantity × rate = amount (a Monthly rent ÷ its month's days or ÷ 26; a month stopped at 26 said); a BOQ
+   * item with no work as 0; Workdone (A); the value for GST and TDS; GST, TDS and the net payable with their working. Words only – the figures
+   * are the bill's own (mbMachine, mbTotals). */
+  static const _units = {'Days': 'days', 'Hrs': 'hr', 'KM': 'km', 'Trips': 'trips', 'Night trips': 'night trips'};
+  static const _mons = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  String _month(Object? ym) => '$ym'.length >= 7 ? '${_mons[(int.tryParse('$ym'.substring(5, 7)) ?? 1) - 1]} ${'$ym'.substring(0, 4)}' : '$ym';
+  String _kindWord(Object? basis) => basis == 'Per Hour' ? 'hr' : basis == 'Per KM' ? 'km' : basis == 'Per Trip' ? 'trips' : 'days';
+  num _nm(Object? v) => num.tryParse('${v ?? 0}') ?? 0;
+  String _logDays(Map b, Map m) {
+    final paid = b['idlePaid'] != false, idle = _nm(m['idleDays']), nights = _nm(m['nights']), hol = _nm(m['holidays']);
+    return 'Log Book: ${['Day ${fmt(_nm(m['workDays']))}', if (nights != 0) 'Night ${fmt(nights)}', if (idle != 0) paid ? 'of them Idle ${fmt(idle)}' : 'Idle ${fmt(idle)} (not paid)', if (hol != 0) 'Holiday / Breakdown ${fmt(hol)} (not paid)'].join(' · ')}';
+  }
+
+  Widget _how(String t) => t.isEmpty ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.only(bottom: DS.s1), child: Text(t, style: const TextStyle(fontSize: 12, color: C.muted)));
+
+  String _netHow(Map b) => '₹${mbA(b, b['D'])}${_nm(b['E']) + _nm(b['F']) != 0 ? ' + GST ₹${mbA(b, r2(_nm(b['E']) + _nm(b['F'])))}' : ''}${_nm(b['H']) != 0 ? ' − TDS ₹${mbA(b, b['H'])}' : ''}';
+
+  List<Widget> _taxHow(Map<String, dynamic> b, Widget Function(String, String, {bool strong, Color? color}) fig) {
+    final d = _nm(b['D']), g = _nm(b['gstPct']), t = _nm(b['tdsPct']), cmp = b['cmp'] != null, on = d > 0;
+    return [
+      fig('Value for GST and TDS', mbA(b, d)),
+      _how('${cmp ? "A – the party's bill, without the debit" : 'A − B − C = ₹${mbA(b, b['A'])} − ₹${mbA(b, b['B'])} − ₹${mbA(b, b['C'])}'}${on ? '' : ' – not above 0: no GST, no TDS'}'),
+      fig('GST', g != 0 ? mbA(b, r2(_nm(b['E']) + _nm(b['F']))) : '–'),
+      _how(g == 0 ? 'no GST on this bill' : on ? 'CGST ${fmt(g / 2)}% × ₹${mbA(b, d)} = ₹${mbA(b, b['E'])} + SGST ${fmt(g / 2)}% × ₹${mbA(b, d)} = ₹${mbA(b, b['F'])}' : 'CGST + SGST ${fmt(g)}% – none, the value is not above 0'),
+      fig('TDS', mbA(b, b['H'])),
+      _how(t == 0 ? 'no TDS on this bill' : on ? '${fmt(t)}% × ₹${mbA(b, d)} = ₹${mbA(b, b['H'])}' : '${fmt(t)}% – none, the value is not above 0'),
+    ];
+  }
+
+  Widget _calcBox(int i, Map<String, dynamic> b, List<Map> ms) {
+    final boq = ((logs?.extra ?? const {})['boq'] as Map?) ?? const {};
+    String key(Object? no) => '$no'.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    String money(Object? v) => '₹${mbA(b, v)}';
+    final many = ms.length > 1, rows = <Widget>[];
+    Widget line(String what, List<String> how, String qty, String amt, {bool zero = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: DS.s1),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(what, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: zero ? C.muted : C.ink)),
+                if (qty.isNotEmpty) Text(qty, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                for (final h in how) Text(h, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+              ]),
+            ),
+            const SizedBox(width: DS.s2),
+            Text(amt, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: zero ? C.muted : C.ink)),
+          ]),
+        );
+    Widget sum(String k, String v) => Padding(
+          padding: const EdgeInsets.only(top: DS.s1),
+          child: Row(children: [Expanded(child: Text(k, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))), Text(v, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800))]),
+        );
+    for (final m in ms) {
+      final items = <Map>[];
+      for (final d in ((boq[key(m['no'])] as Map?) ?? const {}).values) {
+        for (final it in ((d is Map ? d['items'] : null) as List? ?? const []).whereType<Map>()) {
+          if (!items.any((x) => x['name'] == it['name'])) items.add(it);
+        }
+      }
+      rows.add(Padding(
+        padding: const EdgeInsets.only(top: DS.s2),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${m['no']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+          Text(_logDays(b, m), style: const TextStyle(fontSize: 12, color: C.muted)),
+        ]),
+      ));
+      final used = <String>{}, said = <String>{}, lines = [for (final x in (m['lines'] as List? ?? const []).whereType<Map>()) x];
+      for (final l in lines) {
+        final unit = '${l['unit'] ?? ''}', item = '${l['item'] ?? ''}', note = '${l['note'] ?? ''}', d26 = note == '26-day month', monthly = _nm(l['monthly']), rate = _nm(l['rate']);
+        final base = item.isNotEmpty ? item : unit == 'Days' ? (monthly > 0 ? 'Monthly rent' : 'Per day') : unit == 'Hrs' ? 'Per hour' : unit == 'KM' ? 'Per KM' : unit == 'Night trips' ? 'Night trip' : unit == 'Trips' ? 'Per trip' : unit;
+        final how = <String>[if (unit == 'Days' && monthly > 0 && rate > 0) '₹${n2(monthly)} ÷ ${d26 ? 26 : (monthly / rate).round()} = ₹${n2(rate)} a day'];
+        final cw = item.isNotEmpty ? 'I:$item' : 'L';
+        if (d26 && said.add(cw)) {
+          for (final c in (m['cut26'] as List? ?? const []).whereType<Map>().where((c) => c['what'] == cw)) {
+            how.add('${_month(c['month'])}: ${fmt(c['days'])} days in the Log Book → 26 paid = the full Monthly rent');
+          }
+        }
+        if (item.isNotEmpty) used.add(item);
+        rows.add(line('$base${d26 ? ' – 26-day month' : note.isNotEmpty ? ' – $note' : ''}', how, '${fmt(l['qty'])} ${_units[unit] ?? unit} × ₹${n2(rate)}', money(l['amount'])));
+      }
+      final zero = items.where((it) => !used.contains('${it['name']}')).toList();
+      for (final it in zero) {
+        rows.add(line('${it['name']}', const ['none in the Log Book for these dates'], '0 ${_kindWord(it['basis'])} × ${(it['slabs'] as List? ?? const []).isNotEmpty ? 'slabs' : '₹${n2(it['rate'])}'}', money(0), zero: true));
+      }
+      if (lines.isEmpty && zero.isEmpty) rows.add(line('nothing to bill for these dates', const [], '', money(0), zero: true));
+      if (many) rows.add(sum('${m['no']}', money(m['amount'])));
+    }
+    rows.add(const Divider(height: DS.s3));
+    rows.add(sum('Workdone (A)', money(b['A'])));
+    return Container(
+      key: Key('mb-calc-$i'),
+      margin: const EdgeInsets.only(top: DS.s1, bottom: DS.s2),
+      padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s2),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('How the work done is counted – as on the bill', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: C.muted)),
+        ...rows,
+      ]),
     );
   }
 

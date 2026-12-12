@@ -267,3 +267,12 @@ Store; the short version:
 * Test: `test/boq_26days_test.dart` – the app's bill against the web's own (`test/fixtures/bill/web_26days.json`, made by the web's mbMachine in
   Mechanical's in-memory harness on made-up data), the warning, the Log Book print, the form's model.
 
+## 3.208.0 – the bill says how it is counted (12-12-2026, Mechanical update-330)
+* His words: "ethe mala working days kiti rate total same calculation disawet gst kiti tds kiti jas bill war diste tas image banaw"; his picture
+  approved: "banaw". The web's step 3 of Machinery Billing (App.html `mbwCalc`, `mbwDays`) and the app's bill card alike.
+* `screens/billing.dart` `_calcBox` (key `mb-calc-<i>`), `_taxHow`, `_netHow`: each machinery with its Log Book days (Day · Night · Idle – paid or
+  not · Holiday / Breakdown); each line's days / qty × rate = amount (a Monthly rent ÷ its month's days or ÷ 26 – a month stopped at 26 said); a
+  BOQ item with no work as 0; Workdone (A); the value for GST and TDS (A − B − C, or A – the party's bill); CGST / SGST % × value; TDS % × value;
+  the net payable's working. Words only – the figures are the bill's own (`mbMachine`, `mbTotals`). What's new 27.
+* Test: `test/screens_test.dart` – the bill of the screens test (A 9,000 − B 3,458; TDS 2 %) shows its working.
+
