@@ -46,7 +46,7 @@ void main() {
       final got = mbMachine('${c['no']}', rowsOf(key, '${c['no']}'), extraOf(key), '${c['from']}', '${c['to']}', machine, rnd: true);
       expect(differ(got['amount'], c['amount']), '');
       expect(differ(got['lines'], c['lines']), '');
-      expect(differ(got['cut26'], c['cut26']), '');
+      expect(differ(got['cut26'], c['cut26']), '', reason: 'only when a month stopped at 26 – else no cut26, as the web');
     });
   }
 
