@@ -9,6 +9,7 @@ import 'package:rcl_mobile/core/rdoc.dart';
 import 'package:rcl_mobile/core/report_defs.dart';
 import 'package:rcl_mobile/core/rprint.dart';
 import 'package:rcl_mobile/core/xlsx.dart';
+import 'package:rcl_mobile/screens/maintenance.dart' show maintCharged, maintKind, maintKindsOf;
 import 'package:rcl_mobile/screens/report_screen.dart';
 
 Map<String, dynamic> fx(String fn) => (jsonDecode(File('test/fixtures/reports/$fn.json').readAsStringSync()) as Map).cast<String, dynamic>();
@@ -241,5 +242,24 @@ void main() {
     expect([for (final c in t.rows[1].cells.sublist(8)) c.text], ['5,610.42', '504.94', '504.94', '1,009.88', '6,620.30', 'RCL', 'No', 'Yes', '6,620.30']);
     expect([for (final c in t.rows[0].cells.sublist(12, 14)) c.text], ['0.00', 'Service Plan']);
     expect([for (final c in t.foot.first.cells) c.text], ['Total – 1 bill(s)', '6,334.70', '570.15', '570.15', '1,140.30', '7,475.00', '', '', '', '7,475.00']);
+  });
+
+  test('(3.210.0, Mechanical update-334) the Store\'s outward register in the log book: a line of kind Store – no rate in the register – its amounts blank, never "FOC" or 0.00; Paid by "Store"', () {
+    final doc = kMaintLog.build({'title': 'Maintenance Log Book – MH-12-XQ-4101', 'from': '2026-11-01', 'to': '2026-11-30', 'machine': {'id': 'MH-12-XQ-4101', 'meter': 'KM'}, 'card': false,
+      'lines': [
+        {'date': '2026-11-10', 'kind': 'Maintenance', 'garage': 'Made-up Garage', 'billNo': 'G-1', 'amount': 500, 'lines': [{'work': 'Labour', 'type': 'Paid', 'amount': 500}]},
+        {'date': '2026-11-17', 'kind': 'Maintenance', 'garage': 'RCL Store', 'billNo': 'Outward 905', 'km': 1500, 'amount': 0, 'lines': [{'work': 'AD Blue', 'type': 'Store', 'amount': 0, 'qty': 20, 'uom': 'Ltr'}]},
+      ],
+      'total': {'maint': {'amount': 500, 'bills': 2, 'billTotal': 500, 'insurance': 0, 'free': 0}, 'byWork': []}});
+    final t = doc.tables.first;
+    final sto = t.rows.firstWhere((r) => r.cells[4].text == 'AD Blue').cells, h = t.head;
+    String at(String k) => sto[h.indexOf(k)].text;
+    expect([at('Party Name'), at('Qty'), at('Uom'), at('Basic Rate'), at('Amount'), at('Amount With GST'), at('Paid by'), at('Total')], ['RCL Store · Bill Outward 905', '20', 'Ltr', '', '', '', 'Store', '']);
+    expect(t.foot.first.cells.last.text, '500.00', reason: 'the totals as before – the Store line adds nothing');
+    // a bill of the import opened to be changed: its line keeps "Store" (never turned into "RCL"); a new line is not offered it
+    expect([maintKind('Store'), maintKind('FOC'), maintKind(null), maintKind('Something')], ['Store', 'FOC', 'Paid', 'Paid']);
+    expect(maintKindsOf('Store').last, 'Store');
+    expect(maintKindsOf('Paid').contains('Store'), false);
+    expect(maintCharged('Store'), false);
   });
 }

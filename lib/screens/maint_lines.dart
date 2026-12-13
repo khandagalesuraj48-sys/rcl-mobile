@@ -22,7 +22,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'fuel_cards.dart' show rupees;
 import '../core/maint_import.dart' show mtHasGa, mtLineGst;
-import 'maintenance.dart' show kMaintKinds, kMaintPaidBy, kMaintUoms, maintCharged, maintGst, maintLineGst, maintPaidBy;
+import 'maintenance.dart' show kMaintPaidBy, kMaintUoms, maintCharged, maintGst, maintKind, maintKindsOf, maintLineGst, maintPaidBy;
 
 /// The bills of a log book (maintLog) with lines of their own: its Maintenance bills (not the Store's issues, not the fuel)
 List<Map<String, dynamic>> maintLineBills(Map<String, dynamic> log) => [
@@ -184,7 +184,7 @@ String _n(num? v) => v == null ? '' : '${(v * 100).round() / 100}'.replaceAll(Re
 
 class _MaintLineFormState extends State<MaintLineForm> {
   late final Map<String, dynamic> l0 = listOf(widget.bill['lines'])[widget.i];
-  late String type = kMaintKinds.contains(l0['type']) ? '${l0['type']}' : 'Paid';
+  late String type = maintKind(l0['type']);      // (3.210.0) a Store line keeps its kind
   late final work = TextEditingController(text: '${l0['work'] ?? ''}'), qty = TextEditingController(text: _n(asNum(l0['qty']))), uom = TextEditingController(text: '${l0['uom'] ?? ''}');
   late final rate = TextEditingController(text: _n(asNum(l0['rate']))), disc = TextEditingController(text: _n(asNum(l0['disc']))), gst = TextEditingController(text: _n(asNum(l0['gst'])));
   late final amount = TextEditingController(text: maintCharged(type) ? _n(asNum(l0['amount'])) : '0');
@@ -267,7 +267,7 @@ class _MaintLineFormState extends State<MaintLineForm> {
         const SizedBox(height: 12),
         TextBox(key: const Key('mlf-w'), label: 'Particulars', controller: work, enabled: !busy, onChanged: (_) => setState(() {})),
         const SizedBox(height: 10),
-        PickField(key: const Key('mlf-t'), label: 'Paid by', value: type, items: kMaintKinds, labels: kMaintPaidBy, enabled: !busy, onChanged: (v) => setState(() {
+        PickField(key: const Key('mlf-t'), label: 'Paid by', value: type, items: maintKindsOf(maintKind(l0['type'])), labels: kMaintPaidBy, enabled: !busy, onChanged: (v) => setState(() {
               type = v.isEmpty ? 'Paid' : v;
               _calc();
             })),

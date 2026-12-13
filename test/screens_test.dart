@@ -2388,6 +2388,10 @@ void main() {
     expect([data['idlePaid'], data['A'], data['B'], data['D'], data['H'], data['I'], data['K'], (data['dns'] as List).length, data['edited'], data['round']], [true, 9000, 3458, 5542, 111, 5431, 3931, 1, false, true]);
     expect(srv.rids.any((r) => r.startsWith('submitBills:')), true, reason: 'saved once, with its own number');
     expect(find.text('1 bill(s) verified and submitted.'), findsOneWidget);
+    // (3.210.0, Mechanical update-335) after the alert the bill screen is as it opens (under the print): no vendor picked, no bill, last month
+    expect(find.descendant(of: find.byKey(const Key('mb-vendors'), skipOffstage: false), matching: find.text('Pick vendors', skipOffstage: false)), findsOneWidget);
+    expect(find.byKey(const Key('mb-submit'), skipOffstage: false), findsNothing);
+    expect(find.text('01-09-2026', skipOffstage: false), findsOneWidget, reason: 'last month again');
     await t.pageBack();
     await net(t);
     await tapK(t, 'bh-Saved Bills');
