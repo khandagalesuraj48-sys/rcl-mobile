@@ -284,6 +284,24 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
 
   TextEditingController _box(int i, String f, String v) => _c.putIfAbsent('$_gen|$i|$f', () => TextEditingController(text: v));
 
+  /// (3.210.0, Mechanical update-335) the screen as it opens: last month, today's bill date, the first name on the bill, one bill per vendor,
+  /// no vendor picked, no bill built (submitted bills stay in RCL Drive)
+  void _fresh() {
+    final s = SessionScope.read(context), t = s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
+    setState(() {
+      picked.clear();
+      bills = [];
+      logs = null;
+      from = _lastMonthFrom(t);
+      to = _lastMonthTo(t);
+      billDate = t;
+      co = kBillNames.first;
+      per = 'vendor';
+      showCo = false;
+      _gen++;
+    });
+  }
+
   Future<void> _clear() async {
     if (bills.isNotEmpty && !await ask(context, 'Clear the bills built on this page?', 'What is typed here and not saved will be removed. Saved entries are not touched.', yes: 'Clear')) return;
     setState(() {
@@ -422,6 +440,10 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       if (!mounted) return;
       setState(() => busy = false);
       toast(context, '${saved.length} bill(s) verified and submitted.');
+      // (3.210.0, Mechanical update-335 – his words: "last verify and submit zal ki fresh from open houde bill banwayla … bill submit alert nantr")
+      // every bill built was submitted: after the alert the screen as it opens; some bills with ✖ not submitted – as before
+      final l0 = logs;
+      if (ok.length == bills.length) _fresh();
       _loadInit();
       // the submitted bills exactly as saved – with Print
       final got = await Future.wait([
@@ -438,7 +460,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       var anyLb = false;
       for (final b in got.whereType<Map>()) {
         final data = <String, dynamic>{'dnNo': b['dnNo'], ...((b['data'] as Map?) ?? const {}).cast<String, dynamic>(), 'billNo': b['billNo'], 'rev': b['rev']};
-        final l = logs;
+        final l = l0;
         var lb = ''; // (3.32.0) each bill's Log Book from the evidence saved with it; else (no evidence) the Log Book built
         try {
           final x = await savedBillLog(s, b);

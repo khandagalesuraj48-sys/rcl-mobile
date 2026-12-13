@@ -60,6 +60,10 @@ const kMaintKinds = ['Paid', 'By Insurance', 'Warranty', 'FOC', 'Service Plan'];
 const kMaintPaidBy = {'Paid': 'RCL', 'By Insurance': 'Insurance'};
 String maintPaidBy(Object? t) => kMaintPaidBy['${t ?? ''}'.isEmpty ? 'Paid' : '$t'] ?? '$t';
 bool maintCharged(Object? t) => '${t ?? ''}'.isEmpty || t == 'Paid' || t == 'By Insurance';
+/// (3.210.0, Mechanical update-334) a line of the Store's outward register (Excel): kind 'Store' – no rate, no amount. It keeps its kind when its
+/// bill is changed (never turned into "RCL"); a new line is not offered it.
+String maintKind(Object? t) => kMaintKinds.contains(t) || t == 'Store' ? '$t' : 'Paid';
+List<String> maintKindsOf(String t) => t == 'Store' ? [...kMaintKinds, 'Store'] : kMaintKinds;
 
 /// (3.51.0) a line's GST: its CGST and its SGST, each half its GST % and each rounded – as the bills print them (the server's maintGstOf_)
 num maintGst(num? amount, num? gst) => 2 * (((amount ?? 0) * (gst ?? 0) / 200) * 100).round() / 100;
@@ -445,7 +449,7 @@ class _Line {
         amount = TextEditingController(text: amount);
   /// a line of the server (a line of before has no kind: Paid)
   factory _Line.of(Map l, {bool ai = false}) {
-    final t = kMaintKinds.contains(l['type']) ? '${l['type']}' : 'Paid';
+    final t = maintKind(l['type']);
     return _Line(work: '${l['work'] ?? ''}', type: t, qty: _n(asNum(l['qty'])), uom: _blank(l['uom']) ? '' : '${l['uom']}', rate: _n(asNum(l['rate'])), disc: _n(asNum(l['disc'])), gst: _n(asNum(l['gst'])), amount: maintCharged(t) ? _n(asNum(l['amount'])) : '0', ai: ai,
         ga: mtHasGa(l) ? mtLineGst(l) : null);
   }
@@ -773,7 +777,7 @@ class _MaintFormState extends State<MaintForm> {
         Padding(
           padding: const EdgeInsets.only(right: 6),
           // (3.51.0) who paid it: RCL, Insurance, Warranty, FOC, Service Plan (the kinds kept in English)
-          child: PickField(key: Key('mf-t-$i'), label: 'Paid by', value: l.type, items: kMaintKinds, labels: kMaintPaidBy, enabled: !busy, onChanged: (v) => setState(() {
+          child: PickField(key: Key('mf-t-$i'), label: 'Paid by', value: l.type, items: maintKindsOf(l.type), labels: kMaintPaidBy, enabled: !busy, onChanged: (v) => setState(() {
                 l.type = v.isEmpty ? 'Paid' : v;
                 l.ai = false;
                 l.calc();

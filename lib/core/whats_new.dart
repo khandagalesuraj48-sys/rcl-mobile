@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(29, '13-12-2026', [
+    'Maintenance Log Book: the lines the Store gave a vehicle (its outward register, imported on the web) show with no rate and no amount – blank, not "FOC" – and "Store" as who paid. Changing such a bill keeps them "Store".',
+    'Machinery Billing: after "bill(s) verified and submitted" the screen starts fresh for the next bill – no vendor picked, last month\'s dates.',
+  ], [
+    'Maintenance Log Book: Store ने वाहनाला दिलेल्या वस्तू (web वर import केलेले outward register) rate आणि रक्कम शिवाय दिसतात – रिकाम्या, "FOC" नाही – आणि कोणी दिले मध्ये "Store". असे bill बदलले तरी त्या "Store" च राहतात.',
+    'Machinery Billing: "bill verified and submitted" नंतर पुढच्या bill साठी screen पहिल्यापासून कोरी उघडते – कोणताही vendor निवडलेला नाही, मागच्या महिन्याच्या तारखा.',
+  ]),
   News(28, '12-12-2026', [
     'Every time box now shows its time under it with AM or PM (for example 01:30 PM) – the Log Book, Edit Log Book, water tanker trips, vehicle booking and the settings.',
   ], [

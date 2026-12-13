@@ -1036,7 +1036,8 @@ final kMaintLog = ReportDef(
           gst = r2(c + sg + nOf(tx['i']));
           if (ri > -1) cg[ri] = [c == 0 ? null : c, sg == 0 ? null : sg];
         }
-        its.add({'part': w, 'qty': l['qty'], 'uom': '${l['uom'] ?? ''}', 'rate': l['rate'], 'amount': isTax ? null : a, 'cg': cg, 'gst': gst, 'with': r2(a + (isTax ? 0 : gst ?? 0)), 'by': paidBy(l['type'])});
+        final sto = l['type'] == 'Store';      // (3.210.0, Mechanical update-334) an item of the Store's outward register: no rate – its amounts blank, never "FOC"
+        its.add({'part': w, 'qty': l['qty'], 'uom': '${l['uom'] ?? ''}', 'rate': l['rate'], 'amount': isTax || sto ? null : a, 'cg': cg, 'gst': gst, 'with': sto ? null : r2(a + (isTax ? 0 : gst ?? 0)), 'by': paidBy(l['type'])});
       }
       List<List<num?>> none() => List.generate(nr, (_) => <num?>[null, null]);
       if (ins.isNotEmpty && nOf(ins['paid']) > 0) {
@@ -1049,7 +1050,7 @@ final kMaintLog = ReportDef(
         sr++;
         if (l['amount'] != null) sa += l['amount'] as num;
         if (l['gst'] != null) sg += l['gst'] as num;
-        sw += l['with'] as num;
+        if (l['with'] != null) sw += l['with'] as num;
         final cg = l['cg'] as List<List<num?>>;
         for (final (i, c) in cg.indexed) {
           if (c[0] != null) scg[i][0] += c[0]!;
@@ -1059,7 +1060,7 @@ final kMaintLog = ReportDef(
           sc(sr), tc(j == 0 ? dmy(x['date']) : ''), tc(j == 0 ? party : ''), j == 0 ? nc(x['km']) : blank, tc(l['part'], tone: l['ins'] == true ? 'info' : ''), nc(l['qty']), tc(l['uom']),
           blankV(l['rate']) ? blank : mc(l['rate']), l['amount'] == null ? blank : mc(l['amount']),
           for (final c in cg) ...[c[0] == null ? blank : mc(c[0]), c[1] == null ? blank : mc(c[1])],
-          l['gst'] == null ? blank : mc(l['gst']), mc(l['with']), tc(l['by']), tc(claim), tc(svc), mc(l['with']),
+          l['gst'] == null ? blank : mc(l['gst']), l['with'] == null ? blank : mc(l['with']), tc(l['by']), tc(claim), tc(svc), l['with'] == null ? blank : mc(l['with']),
         ]));
       }
     }
