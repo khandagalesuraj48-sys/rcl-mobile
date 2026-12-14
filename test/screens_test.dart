@@ -1550,7 +1550,7 @@ void main() {
     await net(t);
   }
 
-  testWidgets('(3.4.0) Machinery → Asset Master: on site today, the vendor chips, papers; all dates; a machinery\'s details', (t) async {
+  testWidgets('(3.4.0) Machinery → Asset Master: the dates empty (3.212.0 – every machinery), the vendor chips, papers; a machinery\'s details', (t) async {
     phone(t);
     final srv = editor();
     final s = await ready(t, srv);
@@ -1563,14 +1563,13 @@ void main() {
     }
     await t.tap(find.byKey(const Key('mp-Asset Master')));
     await net(t);
-    expect(find.text('Machinery: 2 of 3 · on site on 14-10-2026'), findsOneWidget, reason: 'OLD-9 left on 01-10-2026');
-    expect(find.byKey(const Key('m-OLD-9')), findsNothing);
+    expect(find.text('Machinery: 3'), findsOneWidget, reason: '(3.212.0, Mechanical update-337) the dates start empty: every machinery, also OLD-9 that left on 01-10-2026');
+    expect(find.byKey(const Key('m-OLD-9')), findsOneWidget);
+    expect(find.byKey(const Key('m-alldates')), findsNothing, reason: 'no dates – nothing to clear');
     expect(find.text('Papers: 1 expired'), findsOneWidget);
     expect(find.text('earlier: 01-06-2026 – 31-07-2026'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/18_asset_master.png'));
-    await t.tap(find.byKey(const Key('m-alldates')));
-    await settle(t, 300);
     expect(find.byKey(const Key('m-OLD-9')), findsOneWidget);
     await t.tap(find.byKey(const Key('vc-none')));
     await settle(t, 300);
@@ -1669,9 +1668,7 @@ void main() {
     expect((c['mode'], c['id']), ('edit', 'MH-25-AJ-2169'));
     expect((c['m'] as Map)['kmStd'], 4);
     expect((c['m'] as Map)['earlier'], [{'from': '2026-06-01', 'until': '2026-08-01'}]);
-    // OLD-9 (left on 01-10-2026) made Active again
-    await t.tap(find.byKey(const Key('m-alldates')));
-    await settle(t, 300);
+    // OLD-9 (left on 01-10-2026) made Active again – listed: the dates are empty (3.212.0)
     await t.tap(find.text('OLD-9'));
     await settle(t, 800);
     await tapK(t, 'md-edit');
