@@ -1,0 +1,19 @@
+{
+ "note": "LION MEET – made by the Portal (lib/meet.js seal) with a made-up key: the app must open it (test/meet_test.dart)",
+ "key": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+ "box": {
+  "v": 1,
+  "iv": "NH+hr5Ox2yTZB2bA",
+  "d": "jiUzORwpT2c/L8LfLFNwOutJ6tAt62HvSmk7gE5TV9qiN/xf6kipF0tiHIqfXY/RpH7TXMupFBBHLqCmgjvQ0hv/ztbmS7eOZXJCOFtuyKXGZOnhEG2CXB3dcJbc1lp3s6a6iZJD+ZgsUHUJT9uSpe+Z96dYri1SjqiMyPjdOl1T"
+ },
+ "obj": {
+  "t": "invite",
+  "call": "cfixture0001",
+  "kind": "video",
+  "from": {
+   "uid": "u0",
+   "name": "Rig Person"
+  },
+  "sdp": "v=0 web-offer"
+ }
+}

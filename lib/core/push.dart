@@ -71,6 +71,20 @@ PushNote? pushNoteOf(Map<String, dynamic> d, {int myBuild = 0}) {
     case 'done':
       final call = '${d['call'] ?? ''}';
       return call.isEmpty ? null : PushNote(id: -1, cancel: pushCallId(call));
+    case 'meet':
+      // (3.216.0) LION MEET (the Portal's api/meet – a data message of the highest priority): a call rings with the app closed – the same
+      // ring notification as a call of before (the whole screen, Answer / Decline); a meeting he is asked to now; one he is invited to later
+      final a = '${d['a'] ?? ''}', name = '${d['name'] ?? ''}';
+      if (a == 'ring') {
+        final call = '${d['call'] ?? ''}';
+        if (call.isEmpty) return null;
+        return PushNote(id: pushCallId(call), title: tr('$name is calling'), body: tr('${d['kind'] ?? ''}' == 'video' ? 'Video call – Lion Meet' : 'Voice call – Lion Meet'), channel: 'rcl_calls', ring: true,
+            payload: jsonEncode({'t': 'meet', 'site': '', 'call': call, 'ev': 'meet'}));
+      }
+      final code = '${d['code'] ?? ''}', title = '${d['title'] ?? ''}';
+      if (code.isEmpty || (a != 'meetring' && a != 'scheduled')) return null;
+      return PushNote(id: _n('meet|$code') ^ 0x3e3e, title: tr(a == 'meetring' ? '$name asks you to a meeting now' : '$name invites you to a meeting'), body: title,
+          channel: a == 'meetring' ? 'rcl_calls' : 'rcl_approvals', payload: jsonEncode({'t': 'meet', 'site': '', 'id': code, 'ev': 'meetinvite'}));
     case 'missed':
       final call = '${d['call'] ?? ''}';
       if (call.isEmpty) return null;

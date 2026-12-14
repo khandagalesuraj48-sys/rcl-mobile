@@ -22,6 +22,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/rtc.dart';
+import 'meet_screens.dart' show MeetHomeScreen;
 import '../ui/goo_toast.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
@@ -279,6 +280,9 @@ class _CallPickScreenState extends State<CallPickScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // (3.216.0) LION MEET on for him (the Portal's switch – testers first): the calls of the whole ERP; off: exactly as before
+    final lm = SessionScope.of(context).meet;
+    if (lm != null && lm.on) return MeetHomeScreen(meet: lm);
     final rr = r;
     // (3.92.0) a user of another site: on the list while he is at the app (or picked)
     final list = rr == null ? <RtcUser>[] : rr.users.where((u) => (!u.far || rr.online(u.uid) || sel == u.uid) && (q.isEmpty || u.name.toLowerCase().contains(q.toLowerCase()))).toList();

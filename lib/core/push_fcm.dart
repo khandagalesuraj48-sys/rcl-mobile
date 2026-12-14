@@ -107,6 +107,11 @@ class Fcm {
   static Future<void> foreground(Session s, Map<String, dynamic> d) async {
     final t = '${d['t'] ?? ''}', site = '${d['site'] ?? ''}';
     final here = s.stage == Stage.ready && (site.isEmpty || s.site?.code == site || pushAnySite(d)); // (3.92.0) a call of any site comes here
+    // (3.216.0) LION MEET with the app open: the live channel has brought it – asked again only in case it was down
+    if (t == 'meet' && s.meet != null && '${d['a'] ?? ''}' == 'ring') {
+      unawaited(s.meet!.recover());
+      return;
+    }
     if ((t == 'ring' || t == 'missed') && here) {
       unawaited(s.liveTick()); // the app's own ring screen / its "missed" – asked now, not at the next beat
       return;
@@ -142,6 +147,16 @@ class Fcm {
   /// A notification pressed (or its Answer / Decline) while the app runs, or the one it was opened with.
   static void tapped(Session s, PushTap? t) {
     if (t == null) return;
+    // (3.216.0) LION MEET: Decline – said to the Portal; pressed / Answer – the app is open: the call that rings is picked up (its screen opens)
+    if (t.ev == 'meet' || t.ev == 'meetinvite') {
+      final m = s.meet;
+      if (t.decline && t.call.isNotEmpty) {
+        unawaited(s.api.meet('act', {'call': t.call, 'step': 'decline', 'device': m?.dev ?? 'a-open'}).catchError((Object _) => <String, dynamic>{}));
+      } else {
+        unawaited(m?.recover());
+      }
+      return;
+    }
     if (t.t == 'upd') {
       pushUpdateTick.value++;
       return;

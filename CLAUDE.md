@@ -331,3 +331,14 @@ Store; the short version:
 * HR: **Ask Lion** (`lib/screens/lion_ask.dart` – `LionAskScreen`, `LionAskWay`, `LionDoor`), the HR menu's row `me-ask` – only when the door
   is on for him ("My HR" had no Ask before). Nothing runs on the phone; Ask saves nothing; the conversation kept while the app runs.
 * Test: `test/lion_ask_test.dart`. What's new 34.
+
+## 3.216.0 (not released) – LION MEET in the app (15-12-2026, his brief "MASTER IMPLEMENTATION PROMPT – LION MEET")
+* `lib/core/meet.dart` (`LionMeet`, `MeetSock`, `MeetSeal`): the Portal's calls (rcl-portal `api/meet`, `public/meet/core.js` – the same
+  messages): the live channel (Supabase Realtime, Phoenix over one WebSocket), sealed (AES-256-GCM – the Portal's and the web's layout), ring
+  first, "Ringing" only on the other device's receipt, 'sync' / 'hello' for a late side, `recover()` ('state') for a ring that came while the
+  app was closed. Media: the app's `RtcKit` (flutter_webrtc). Started with the session's calls (`Session._meetOn` – only when the Portal says
+  it is on for him; `Api.meet`).
+* `lib/screens/meet_screens.dart`: `MeetLayer` (over every screen – a ring → `MeetIncomingScreen`, a call → `MeetCallScreen`), `MeetHomeScreen`
+  (the old calls' entry `CallPickScreen` opens it when Lion Meet is on). The ring with the app closed: Firebase data `meet` (`push.dart`) →
+  the app's existing whole-screen ring notification with Answer / Decline (Decline told to the Portal from the background).
+* Not built: meetings in the app, Core-Telecom / CallStyle (the existing ring notification is used), iPhone. Test: `test/meet_test.dart`.

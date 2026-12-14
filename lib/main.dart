@@ -38,6 +38,7 @@ import 'screens/call.dart';
 import 'screens/lock.dart';
 import 'screens/login.dart';
 import 'screens/module_home.dart';
+import 'screens/meet_screens.dart' show MeetLayer;
 import 'screens/note_layer.dart' show NoteLayer;
 import 'screens/scan_link_layer.dart';
 import 'screens/hr_shell.dart';
@@ -107,6 +108,16 @@ Future<void> pushInBackground(RemoteMessage m) async {
 @pragma('vm:entry-point')
 void pushActionInBackground(NotificationResponse r) {
   final t = PushTap.of(r.payload, r.actionId);
+  // (3.216.0) LION MEET: "Decline" said to the Portal (the caller hears it at once) – with the Portal sign-in kept on this phone
+  if (t != null && t.decline && t.ev == 'meet' && t.call.isNotEmpty) {
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      final api = Api(portalUrl: kPortalUrl, keep: SecureKeep());
+      await api.load();
+      await api.meet('act', {'call': t.call, 'step': 'decline', 'device': 'a-closed'});
+    }().catchError((Object _) {});
+    return;
+  }
   if (t == null || !t.decline || t.call.isEmpty || t.from.isEmpty) return;
   () async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -331,7 +342,7 @@ class RclApp extends StatelessWidget {
               // (3.41.0) a "Scan with Mobile" QR code waiting: opened as soon as he is signed in, unlocked and at its site
               // (3.171.0 patch 4 – SNI) NetHost: the network's rhythm while the app is in front, its line under the header (picture 4) and the
               // chip hanging on a full header (picture 2) – under the lock and the call's layers
-              child: LockLayer(lock: lock, nav: appNav, child: ScanLinkLayer(nav: appNav, lock: lock, child: NoteLayer(nav: appNav, child: CallLayer(nav: appNav, child: VoiceLayer(child: NetHost(child: child!)))))),      // (3.196.0) NoteLayer: the one notification engine, the set-up, the version rule
+              child: LockLayer(lock: lock, nav: appNav, child: ScanLinkLayer(nav: appNav, lock: lock, child: NoteLayer(nav: appNav, child: CallLayer(nav: appNav, child: MeetLayer(nav: appNav, child: VoiceLayer(child: NetHost(child: child!))))))),      // (3.196.0) NoteLayer: the one notification engine, the set-up, the version rule
             );
             return k == 1.0 ? app : MediaQuery(data: m.copyWith(textScaler: TextScaler.linear(m.textScaler.scale(1) * k)), child: app);
           },
