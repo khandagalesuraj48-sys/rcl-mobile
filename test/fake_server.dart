@@ -992,6 +992,10 @@ class FakeServer {
   // (3.9.0) Administration: the users and their access, the activity, the rules, Read Me; what was sent
   final adminSent = <Map<String, dynamic>>[];
   // (3.76.0, Mechanical update-203) a site's Day & tank check (the Portal) and a tank check due with a fill (Mechanical's tankDue)
+  // (3.213.0, Mechanical update-338) Sites → the site → Modules: each module ON / OFF; Mechanical's switch says "still being made" once
+  // when siteModPending is set
+  final siteMods = <String, Map<String, bool>>{};
+  bool siteModPending = false;
   Map<String, dynamic> siteRules = {
     'dayStart': '06:00',
     'tank': {'since': '', 'groups': {'Own': '', 'Rental': '', 'Hired': ''}, 'machines': []},
@@ -1654,6 +1658,29 @@ class FakeServer {
           final pg = ((x['pages'] as Map?) ?? const {}).cast<String, dynamic>();
           y['pages'] = y['role'] == 'admin' ? {for (final p in kStorePages) if (p['admin'] == true && pg.containsKey(p['key'])) '${p['key']}': pg[p['key']]} : pg;
           return _j({'ok': true, 'pages': y['pages']});
+        }
+      // (3.213.0, Mechanical update-338) Sites → the site → Modules
+      case 'siteModsGet':
+        {
+          if (!siteOk(site)) return _no('This site is not in the list.', 404);
+          final m = siteMods.putIfAbsent(site, () => {'mechanical': true, 'store': true, 'hr': true});
+          return _j({'site': site, 'step6': true, 'mechReady': true, 'modules': [
+            {'key': 'mechanical', 'name': 'Mechanical', 'on': m['mechanical'], 'set': '', 'own': true},
+            {'key': 'store', 'name': 'Store', 'on': m['store'], 'set': '', 'own': true},
+            {'key': 'hr', 'name': 'HR', 'on': m['hr'], 'set': '', 'own': false},
+          ]});
+        }
+      case 'siteModSet':
+        {
+          if (!siteOk(site)) return _no('This site is not in the list.', 404);
+          final k = '${x['module'] ?? ''}', m = siteMods.putIfAbsent(site, () => {'mechanical': true, 'store': true, 'hr': true});
+          if (!m.containsKey(k)) return _no('This module is not live – make it live under Modules first.');
+          if (siteModPending && (k == 'mechanical' || k == 'store')) {
+            siteModPending = false;
+            return _j({'ok': false, 'pending': true, 'site': site, 'module': k, 'note': 'The site\'s own part is still being made (step 30 of 59)'});
+          }
+          m[k] = x['on'] == true;
+          return _j({'ok': true, 'site': site, 'module': k, 'on': m[k], 'made': false});
         }
       // (3.76.0, Mechanical update-203) Sites → Day & tank check
       case 'siteRulesGet':
