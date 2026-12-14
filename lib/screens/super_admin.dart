@@ -19,6 +19,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart';
 import '../core/format.dart';
+import '../core/ds.dart';      // (3.213.0) the ERP's sizes for a new screen
 import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) where its code (S1) was shown
 import '../ui/fields.dart';
 import '../ui/goo_toast.dart';
@@ -1098,6 +1099,15 @@ class _SaSiteScreenState extends State<SaSiteScreen> {
             icon: const Icon(Icons.local_gas_station_rounded),
             label: const Text('Diesel places'),
           ),
+        if (!closed) ...[      // (3.213.0, Mechanical update-338) each module ON / OFF for this site
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const Key('sa-st-mods'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SaSiteModsScreen(console: widget.console, site: code))),
+            icon: const Icon(Icons.toggle_on_rounded),
+            label: const Text('Modules'),
+          ),
+        ],
         if (!closed) ...[
           const SizedBox(height: 10),
           OutlinedButton.icon(      // (3.76.0, Mechanical update-203)
@@ -1314,6 +1324,128 @@ class SaRuleLine {
   String no = '';
   bool on = true;
   final days = TextEditingController();
+}
+
+/* ======================================== (3.213.0, Mechanical update-338 – his words of 14-12-2026: "mi kontya hii site sathi mechanical
+ * enable kru shaku as baanw pratek weli mi sql run nahi krnar ek setting konte site la konta modual deycha ki nahi only on and off as thew on
+ * mhanje chalu of mhanje non actice off kela ki data safe rahil") a site's MODULES: each live module ON or OFF for the site, asked first – the
+ * web's Sites → the site → Modules (the Portal's siteModsGet / siteModSet). Mechanical / the Store ON on a site with no database of theirs:
+ * Mechanical makes the site's own part in the one database – asked again while it is being made. ======================================== */
+class SaSiteModsScreen extends StatefulWidget {
+  const SaSiteModsScreen({super.key, required this.console, required this.site});
+  final SuperAdminState console;
+  final String site;
+  @override
+  State<SaSiteModsScreen> createState() => _SaSiteModsScreenState();
+}
+
+class _SaSiteModsScreenState extends State<SaSiteModsScreen> {
+  Map<String, dynamic>? r;
+  String err = '', say = '';
+  bool busy = false, started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (started) return;
+    started = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final x = await widget.console.api.admin({'action': 'siteModsGet', 'site': widget.site});
+      if (mounted) setState(() => r = x);
+    } catch (e) {
+      if (mounted && !portalSignInEnded(context, e)) setState(() => err = portalMsg(e));
+    }
+  }
+
+  Future<void> _switch(Map m, bool on) async {
+    final d = widget.console.d!, where = '${d.siteName(widget.site)} (${siteShow(widget.site)})';
+    final make = on && m['own'] == true && r?['mechReady'] == false;
+    final yes = await ask(context, '${on ? 'Switch ON' : 'Switch OFF'}: ${m['name']}?',
+        !on
+            ? 'Nobody opens ${m['name']} on $where any more – the Super Admin neither. Nothing is deleted: its data and everybody\'s access stay, and ON brings it back exactly as it was.'
+            : make
+                ? '$where gets its own part in the one database now: its own tables and files, empty – nothing of another site, and nothing of it is another site\'s. It takes up to a minute.\nNobody gets access by this: give it to people in Users & Roles.'
+                : '${m['name']} opens again on $where for the people given it in Users & Roles – with its data as it was.',
+        yes: on ? 'Switch ON' : 'Switch OFF', danger: !on);
+    if (!yes || !mounted) return;
+    setState(() {
+      busy = true;
+      say = make ? 'Making the site\'s own part in the one database… (up to a minute – keep this screen open)' : 'Switching ${m['name']} ${on ? 'ON' : 'OFF'}…';
+    });
+    try {
+      Map<String, dynamic> x = const {};
+      for (var tries = 0;; tries++) {
+        x = await widget.console.api.admin({'action': 'siteModSet', 'site': widget.site, 'module': m['key'], 'on': on});
+        if (x['ok'] == true || x['pending'] != true || tries >= 5) break;
+        if (mounted) setState(() => say = '${x['note'] ?? 'Still being made'} – asking again…');
+        await Future<void>.delayed(const Duration(milliseconds: 2500));
+      }
+      if (!mounted) return;
+      if (x['ok'] != true) {
+        setState(() {
+          busy = false;
+          say = '';
+          err = '${x['note'] ?? 'It was not switched.'}';
+        });
+        return;
+      }
+      toast(context, '${m['name']} is ${on ? 'ON' : 'OFF'} for $where${x['made'] == true ? ' – the site has its own part in the one database now. Give it to people in Users & Roles.' : '.'}');
+      setState(() {
+        busy = false;
+        say = '';
+        err = '';
+      });
+      await widget.console.load();
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        say = '';
+      });
+      widget.console.failed(e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.console.d!, x = r, w = MediaQuery.sizeOf(context).width;
+    final mods = SaData._l(x?['modules']).cast<Map<String, dynamic>>();
+    final mk = mods.where((m) => m['key'] == 'mechanical').isNotEmpty;
+    return Scaffold(
+      appBar: AppBar(actions: withAsk(), title: mt.Text('${tr('Modules')} – ${d.siteName(widget.site)} (${siteShow(widget.site)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+      body: ListView(padding: EdgeInsets.fromLTRB(DS.page(w), DS.s2, DS.page(w), DS.s8), children: [
+        if (x == null && err.isEmpty)
+          const Padding(padding: EdgeInsets.all(DS.s8), child: Center(child: Text('Loading the modules of this site…', style: TextStyle(color: C.muted))))
+        else ...[
+          const Text('Each module ON or OFF for this site. ON: it works here for the people given it in Users & Roles. OFF: nobody opens it on this site – the Super Admin neither; nothing is deleted – its data and everybody\'s access stay, and ON brings it back as it was. "My HR" goes with HR.',
+              style: TextStyle(fontSize: DS.fsSm, color: C.muted, height: 1.4)),
+          const SizedBox(height: DS.s3),
+          if (x != null && x['step6'] == false) const InfoLine('This needs the Portal\'s database step 6 first: run sql/portal_step6_rules.sql once in the Portal\'s Supabase → SQL Editor.', bad: true),
+          for (final m in mods)
+            Card(
+              margin: const EdgeInsets.only(bottom: DS.s2),
+              child: SwitchListTile(
+                key: Key('sm-${m['key']}'),
+                title: mt.Text('${m['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: mt.Text(m['on'] == true ? 'ON' : 'OFF', style: TextStyle(fontWeight: FontWeight.w700, color: m['on'] == true ? C.green : C.muted)),
+                value: m['on'] == true,
+                onChanged: busy || x?['step6'] == false ? null : (v) => _switch(m, v),
+              ),
+            ),
+          if (mk && x?['mechReady'] == false)
+            const Padding(padding: EdgeInsets.only(top: DS.s2), child: Text('Mechanical is not set up on this site yet. Switching it (or the Store) ON gives the site its own part in the one database – its own tables and files, empty, nothing of another site. It takes up to a minute. No SQL, no new Supabase project.', style: TextStyle(fontSize: DS.fsSm, height: 1.4))),
+          if (mk && x != null && x['mechReady'] == null) InfoLine('Mechanical could not be asked now${'${x['mechWhy'] ?? ''}'.isNotEmpty ? ' (${x['mechWhy']})' : ''} – Mechanical and the Store are shown as they were. Try again in a minute.', bad: true),
+          if (say.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: mt.Text(say, key: const Key('sm-say'), style: const TextStyle(fontWeight: FontWeight.w700))),
+          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true)),
+        ],
+      ]),
+    );
+  }
 }
 
 class SaSiteRulesScreen extends StatefulWidget {

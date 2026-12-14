@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(32, '14-12-2026', [
+    'Super Admin → Sites → a site → Modules: each module ON or OFF for that site. Mechanical switched ON for a new site gets the site\'s own part in the one database by itself – no SQL. OFF keeps all its data.',
+  ], [
+    'Super Admin → Sites → site → Modules: प्रत्येक module त्या site साठी ON किंवा OFF. नवीन site साठी Mechanical ON केले की त्या site चा स्वतःचा भाग एकाच database मध्ये आपोआप बनतो – SQL नाही. OFF केले तरी सगळा data सुरक्षित राहतो.',
+  ]),
   News(31, '14-12-2026', [
     'Asset Master: the On site from / to dates start empty – every machinery is listed until you choose dates.',
   ], [

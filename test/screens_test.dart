@@ -6632,6 +6632,32 @@ void main() {
     expect(find.textContaining('On since 14-10-2026.'), findsOneWidget);
     await t.pageBack();
     await net(t);
+    // (3.213.0, Mechanical update-338) Modules: each module ON / OFF for the site – asked first; "still being made" is asked again by itself
+    await tapK(t, 'sa-st-mods');
+    await net(t);
+    expect(saves(srv).last, {'action': 'siteModsGet', 'site': 'S1'});
+    expect(find.text('Mechanical'), findsOneWidget);
+    expect(find.text('HR'), findsOneWidget);
+    await tapK(t, 'sm-hr');
+    await settle(t, 600);
+    expect(find.text('Switch OFF: HR?'), findsOneWidget);
+    expect(find.textContaining('Nothing is deleted'), findsOneWidget);
+    await t.tap(find.text('Switch OFF'));
+    await net(t);
+    expect(saves(srv).where((x) => x['action'] == 'siteModSet').last, {'action': 'siteModSet', 'site': 'S1', 'module': 'hr', 'on': false});
+    expect(find.textContaining('HR is OFF for'), findsOneWidget);
+    srv.siteModPending = true;
+    await tapK(t, 'sm-store');
+    await settle(t, 600);
+    await t.tap(find.text('Switch OFF'));
+    await t.pump(const Duration(milliseconds: 300));
+    await net(t);
+    await t.pump(const Duration(seconds: 3));
+    await net(t);
+    expect(saves(srv).where((x) => x['action'] == 'siteModSet' && x['module'] == 'store').length, 2, reason: 'asked again after "still being made"');
+    expect(srv.siteMods['S1'], {'mechanical': true, 'store': false, 'hr': false});
+    await t.pageBack();
+    await net(t);
     await t.pageBack();
     await net(t);
     // New site: the key is not in Vercel yet → the tables are not there → Ready

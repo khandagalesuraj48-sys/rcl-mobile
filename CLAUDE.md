@@ -284,3 +284,13 @@ Store; the short version:
   (`vehicle_booking.dart`), the fuel average mail's hour (`avg_actions.dart`), the Settings' shift starts (`admin.dart`), the Super Admin's day
   start (`super_admin.dart`). **A NEW time box goes in an `AmPm`.** The value and what is saved as before. HR's time sheet shows AM / PM already.
   What's new 28. Test: `test/ampm_test.dart`.
+
+## 3.213.0 – a site's modules ON / OFF (14-12-2026, the Portal's Sites → the site → Modules; Mechanical update-338)
+* His words: "mi kontya hii site sathi mechanical enable kru shaku as baanw pratek weli mi sql run nahi krnar ek setting konte site la konta modual
+  deycha ki nahi only on and off as thew on mhanje chalu of mhanje non actice off kela ki data safe rahil".
+* `super_admin.dart` `SaSiteModsScreen` (Super Admin → Sites → the site → Modules, key `sa-st-mods`): each live module with its switch (`sm-<key>`),
+  asked first (what ON / OFF does), the Portal's `siteModsGet` / `siteModSet`; Mechanical / the Store ON on a site with no database of theirs: the
+  site's own part is made in the one database – "still being made" is asked again by itself (up to 5 times). What's new 32.
+* Test: `test/screens_test.dart` (the Super Admin's site screens) – `FakeServer.siteMods`, `siteModPending`.
+* `ui/goo_toast.dart`: a message taken away by a new one and ending its own time in the same frame was removed twice (Flutter's "An OverlayEntry
+  should be removed only once" – the screens test of the switches hit it); each entry is removed once (`_gooRemove`).

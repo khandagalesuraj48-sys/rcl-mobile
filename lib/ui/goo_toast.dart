@@ -53,7 +53,7 @@ void gooToast(BuildContext context, String text,
           _gooEntry = null;
           gooOn.value = false;
         }
-        if (e.mounted) e.remove();
+        _gooRemove(e);
       },
     ),
   );
@@ -67,7 +67,16 @@ void gooClear() {
   final e = _gooEntry;
   _gooEntry = null;
   gooOn.value = false;
-  if (e != null && e.mounted) e.remove();
+  if (e != null) _gooRemove(e);
+}
+
+/* (3.213.0) a message taken away by a new one (gooClear) and ending its own time in the SAME frame was removed twice – an entry stays
+ * "mounted" until the next frame after its removal (Flutter: "An OverlayEntry should be removed only once"). Each entry is removed once. */
+final _gooGone = Expando<bool>('goo-removed');
+void _gooRemove(OverlayEntry e) {
+  if (_gooGone[e] == true || !e.mounted) return;
+  _gooGone[e] = true;
+  e.remove();
 }
 
 class _Goo extends StatefulWidget {
