@@ -46,6 +46,7 @@ import 'wa_connect.dart';
 import 'hr_more.dart';
 import 'hr_office.dart';
 import 'hr_shell.dart' show initials;
+import 'lion_ask.dart' show LionAskRow;
 import 'lion_check.dart';
 import 'my_docs.dart' show verifyOrAdd;
 import 'my_details.dart' show MyProfileSection;
@@ -349,6 +350,12 @@ class HrMeTab extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               decoration: _boxOf(),
               child: Column(children: [
+                // (3.215.0, 14-12-2026) Ask Lion – only when the Portal says Lion Ask is on for him (lion_ask.dart)
+                LionAskRow(
+                    row: (tap) => Column(mainAxisSize: MainAxisSize.min, children: [
+                          _row('me-ask', Icons.auto_awesome_outlined, 'Ask Lion', 'Lion ला विचारा', onTap: tap),
+                          Divider(height: 1, thickness: 1, color: dark ? const Color(0x0FFFFFFF) : const Color(0xFFECEFF5)),
+                        ])),
                 for (var i = 0; i < rows.length; i++) ...[
                   if (i > 0) Divider(height: 1, thickness: 1, color: dark ? const Color(0x0FFFFFFF) : const Color(0xFFECEFF5)),
                   rows[i],

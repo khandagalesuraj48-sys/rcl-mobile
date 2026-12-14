@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(34, '15-12-2026', [
+    'Lion Ask – one Ask for the whole ERP, tried by the testers first: it knows every module and answers from your own access. In HR, "Ask Lion" comes in the ☰ menu once it is switched on for you.',
+  ], [
+    'Lion Ask – संपूर्ण ERP साठी एकच Ask, आधी testers साठी: ते प्रत्येक module जाणते आणि तुमच्याच access नुसार उत्तर देते. HR मध्ये, तुमच्यासाठी सुरू झाल्यावर ☰ menu मध्ये "Lion ला विचारा" येईल.',
+  ]),
   News(33, '14-12-2026', [
     'HR Home: your whole name at the top, a smaller punch circle, your work locations beside a small map (they slide inside their card), and Quick actions in one line – Leave, Regularize, Documents, Salary slip – every one the same size.',
     'The bar: Home · Attendance · Leave in one pill, and a round ☰ button for the menu – My details, My documents, Company policies, your team, settings and sign out. ✕ or Back closes it.',

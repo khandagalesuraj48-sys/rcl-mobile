@@ -10,7 +10,7 @@ import 'package:flutter/material.dart' as mt show Text;
 import 'package:flutter/services.dart';
 
 import '../core/ai_chat.dart';
-import '../core/api.dart' show ApiError;
+import '../core/api.dart' show ApiError, apiAppTag;
 import '../core/assistant.dart';
 import '../core/kinds.dart';
 import '../core/session.dart';
@@ -89,6 +89,19 @@ AiChat chatFor(Session s) {
     ..helpLang = helpLangOf(s)
     ..tabs = assistantTabs(s);
   c.aiOn = s.aiOn;
+  // (3.215.0, 14-12-2026) Lion Ask's one door (the Portal): asked when the screen opens; his screen goes with each question
+  c.doorState ??= () => s.api.askOn();
+  c.doorAsk ??= (body, onLine) => s.api.askStream(body, onLine);
+  c.doorContext = () => {
+        'platform': 'app',
+        if (apiAppTag.isNotEmpty) 'app_version': apiAppTag,
+        'module': 'mechanical',
+        'page': c.a.page,
+        'page_title': c.pageTitle,
+        'site': s.site?.code ?? '',
+        if (c.a.picked.isNotEmpty) 'picked': c.a.picked,
+        if (c.a.page == 'log') 'date': c.a.aiDay,
+      };
   return c;
 }
 
@@ -158,6 +171,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     };
     c.addListener(_changed);
     if (c.msgs.isEmpty) c.reset();
+    unawaited(c.doorCheck()); // (3.215.0) Lion Ask's one door – on for him? (Nobody by default: as before)
     if (widget.question.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) c.ask(widget.question, onlyAi: true);
@@ -685,7 +699,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final c = chat, s = SessionScope.of(context);
-    final ready = c.busy ? const <AiReady>[] : c.a.readyFor();
+    final ready = c.busy || c.doorOn ? const <AiReady>[] : c.a.readyFor(); // (3.215.0) no ⚡ cards with Lion Ask's one door – his answer
     return Scaffold(
       appBar: AppBar(
         title: const TwoLang('Assistant', 'सहाय्यक', size: 20, weight: FontWeight.w700),

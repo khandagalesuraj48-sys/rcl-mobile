@@ -659,6 +659,72 @@ class Api {
     return last;
   }
 
+  /* ---------------- (3.215.0, 14-12-2026) LION ASK – THE PORTAL'S ONE DOOR (his briefs "MASTER PROMPT – COMPLETE ERP INTELLIGENT ASK
+   * ASSISTANT" and "PERMANENT AUTOMATIC ERP KNOWLEDGE SYNCHRONIZATION"; rcl-portal api/ask.js) ----------------
+   * Every module's guide, messages and read-only look-ups are known there (each module's Ask kit); each look-up runs AS HIM through that
+   * module's own door. The app asks only with its Portal sign-in. Off for him (the Portal's console → Notifications → Lion Ask: Nobody by
+   * default): 409 askoff – the assistant asks as before. */
+
+  /// GET <portal>/api/ask → is Lion Ask's one door on for him now (false: not signed in to the Portal, off, no answer)
+  Future<bool> askOn() async {
+    if (!hasPortal) return false;
+    try {
+      final r = await _c.get(Uri.parse('$portalUrl/api/ask'), headers: _portalHeaders);
+      await _keepCookie(r);
+      final j = jsonDecode(r.body);
+      return r.statusCode == 200 && j is Map && j['on'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// POST <portal>/api/ask { contents, context, client, stream: true } – each line as it comes ({t: 'd', x} · {t: 'clear'} · {t: 'look'})
+  /// is handed to [onLine]; gives the last one ({t: 'end', parts, turns} / {t: 'err', e, code, cut}; null: the line was lost before the
+  /// end). Refused before the first line: an [ApiError] with the Portal's words (askoff: code 'askoff' – the assistant asks as before).
+  Future<Map<String, dynamic>?> askStream(Map<String, dynamic> body, void Function(Map<String, dynamic> line) onLine) async {
+    if (!hasPortal) throw ApiError('Lion Ask is not switched on for you yet.', status: 409, code: 'askoff');
+    final rq = http.Request('POST', Uri.parse('$portalUrl/api/ask'))
+      ..headers.addAll(_portalHeaders)
+      ..body = jsonEncode({...body, 'stream': true});
+    http.StreamedResponse r;
+    try {
+      r = await _c.send(rq).timeout(timeout);
+    } on TimeoutException {
+      throw ApiError('The server did not answer in time – check the network and try again.', code: 'net');
+    } catch (e) {
+      if (e is ApiError) rethrow;
+      throw ApiError('No connection – check the internet and try again.', code: 'net');
+    }
+    if (!(r.headers['content-type'] ?? '').contains('ndjson')) {
+      var text = '';
+      try {
+        text = await r.stream.bytesToString().timeout(timeout);
+      } catch (_) {/* nothing readable */}
+      Map? j;
+      try {
+        final d = jsonDecode(text);
+        if (d is Map) j = d;
+      } catch (_) {/* not JSON */}
+      if (r.statusCode == 409 && j?['code'] == 'askoff') throw ApiError('${j?['error'] ?? 'Lion Ask is not switched on for you yet.'}', status: 409, code: 'askoff');
+      if (r.statusCode == 401) throw ApiError('SESSION_EXPIRED', status: 401);
+      throw ApiError('${j?['error'] ?? 'Lion could not answer now (${r.statusCode}).'}', status: r.statusCode, code: '${j?['code'] ?? ''}');
+    }
+    Map<String, dynamic>? last;
+    try {
+      await for (final l in r.stream.transform(utf8.decoder).transform(const LineSplitter()).timeout(const Duration(seconds: 115))) {
+        aiStreamLine(l, (m) {
+          if (last != null) return;
+          onLine(m);
+          if (m['t'] == 'end' || m['t'] == 'err') last = m;
+        });
+        if (last != null) break;
+      }
+    } catch (e) {
+      if (e is ApiError) rethrow; // (the line lost or too slow: what came is what there is)
+    }
+    return last;
+  }
+
   // ---------------- the Store (3.10.0) ----------------
   String _storeCookie = '', _storeKey = '';
 
