@@ -79,31 +79,38 @@ class Sk {
     shadowColor: Color(0x14141E3C),
   );
 
+  /// (3.214.0 – his words of 14-12-2026: "dark mode … buleish colour madhe jatey ti proper dark premium nahi … purn dark nahi normal
+  /// grey mix premium feel"; then "golden colour khup highlight hotoy") GRAPHITE: neutral greys – no blue – with a quiet gold. Its
+  /// name stays 'gold' (what the look is called everywhere).
   static const gold = Sk(
     name: 'gold',
     classic: false,
     dark: true,
-    bg: Color(0xFF070B1C),
-    bgTop: Color(0xFF16215A),
-    card: Color(0xFF141A30),
-    cardLine: Color(0xFF283152),
-    ink: Color(0xFFF4F6FC),
-    muted: Color(0xFFA7B0CA),
-    faint: Color(0xFF727B9A),
-    line: Color(0xFF2B3454),
-    hair: Color(0xFF222A45),
-    blank: Color(0xFF1B2240),
-    blankInk: Color(0xFF5E6788),
-    accent: Color(0xFFE6B94E),
-    onAccent: Color(0xFF2A1D00),
-    link: Color(0xFFE6B94E),
-    shadowColor: Color(0x66000000),
+    bg: Color(0xFF121214),
+    bgTop: Color(0xFF1D1B18),
+    card: Color(0xFF1E1E21),
+    cardLine: Color(0x12FFFFFF),
+    ink: Color(0xFFF2F2F4),
+    muted: Color(0xFFA3A3AB),
+    faint: Color(0xFF6F6F78),
+    line: Color(0xFF2C2C31),
+    hair: Color(0xFF26262A),
+    blank: Color(0xFF2A2A2F),
+    blankInk: Color(0xFF5E5E66),
+    accent: Color(0xFFC8A664),
+    onAccent: Color(0xFF1A1406),
+    link: Color(0xFFC8A664),
+    shadowColor: Color(0x99000000),
   );
 
   /// The gold of the main button and of IN; the red of OUT.
   static const goldFill = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF7DE8E), Color(0xFFDDAD40), Color(0xFFB07C19)], stops: <double>[0, .55, 1]);
   static const redFill = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF8E84), Color(0xFFE5484D), Color(0xFFAE241D)], stops: <double>[0, .55, 1]);
   static const goldInk = Color(0xFF2A1D00);
+
+  /// (3.214.0) the gold of a main button in THIS look: as it was on the light one, quieter on the dark one
+  static const goldQuiet = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFDCC48E), Color(0xFFC2A162), Color(0xFF93773D)], stops: <double>[0, .55, 1]);
+  LinearGradient get fill => dark ? goldQuiet : goldFill;
 
   List<BoxShadow> get shadow => [BoxShadow(color: shadowColor, blurRadius: dark ? 18 : 12, offset: Offset(0, dark ? 8 : 3))];
 

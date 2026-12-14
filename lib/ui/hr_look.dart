@@ -139,7 +139,7 @@ Widget hrButton(String en, String mr, {required Key key, required VoidCallback? 
   return SizedBox(
     width: double.infinity,
     height: 52,
-    child: s.classic ? btn : DecoratedBox(decoration: BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Color(0x55C8962B), blurRadius: 16, offset: Offset(0, 6))]), child: btn),
+    child: s.classic ? btn : DecoratedBox(decoration: BoxDecoration(gradient: s.fill, borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Color(0x55C8962B), blurRadius: 16, offset: Offset(0, 6))]), child: btn),
   );
 }
 

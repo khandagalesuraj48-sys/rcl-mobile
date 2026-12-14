@@ -48,7 +48,7 @@ class HomeDial extends StatelessWidget {
       width: size,
       height: size * .89,
       child: Stack(alignment: Alignment.topCenter, children: [
-        Positioned(top: 0, left: 0, child: SizedBox(width: size, height: size, child: CustomPaint(painter: _HomeDialPaint(now: dim ? null : now, start: start, end: end, k: k, track: s.dark ? const Color(0xFF222A45) : const Color(0xFFEDF0F7), tick: s.dark ? const Color(0xFF3A4468) : const Color(0xFFC9D0E0), ink: s.ink, passed: s.link, faint: s.faint, knob: s.card)))),
+        Positioned(top: 0, left: 0, child: SizedBox(width: size, height: size, child: CustomPaint(painter: _HomeDialPaint(now: dim ? null : now, start: start, end: end, k: k, track: s.dark ? const Color(0xFF26262A) : const Color(0xFFEDF0F7), tick: s.dark ? const Color(0xFF45454C) : const Color(0xFFC9D0E0), ink: s.ink, passed: s.link, faint: s.faint, knob: s.card)))),
         Positioned(
           top: size / 2 - disc / 2,
           child: Container(
@@ -57,7 +57,7 @@ class HomeDial extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(center: const Alignment(-.3, -.45), radius: .95, colors: fill ?? (s.dark ? const [Color(0xFF2C3A75), Color(0xFF1A2350), Color(0xFF101737)] : const [Colors.white, Color(0xFFEEF0FB), Color(0xFFD6DAF3)]), stops: const <double>[0, .5, 1]),
+              gradient: RadialGradient(center: const Alignment(-.3, -.45), radius: .95, colors: fill ?? (s.dark ? const [Color(0xFF3A3A40), Color(0xFF26262B), Color(0xFF18181B)] : const [Colors.white, Color(0xFFEEF0FB), Color(0xFFD6DAF3)]), stops: const <double>[0, .5, 1]),
               border: on ? Border.all(color: Colors.white.withValues(alpha: .55), width: 2 * k) : s.dark ? Border.all(color: _gold.withValues(alpha: .6), width: 1.5) : null,
               boxShadow: [BoxShadow(color: on ? fill[1].withValues(alpha: .42) : s.dark ? const Color(0x8C000000) : const Color(0x2E3C468C), blurRadius: 30 * k, offset: Offset(0, 16 * k))],
             ),

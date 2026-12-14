@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(33, '14-12-2026', [
+    'HR Home: your whole name at the top, a smaller punch circle, your work locations beside a small map (they slide inside their card), and Quick actions in one line – Leave, Regularize, Documents, Salary slip – every one the same size.',
+    'The bar: Home · Attendance · Leave in one pill, and a round ☰ button for the menu – My details, My documents, Company policies, your team, settings and sign out. ✕ or Back closes it.',
+    'Dark mode: a quiet graphite grey with soft gold – no more blue.',
+  ], [
+    'HR Home: वर तुमचे पूर्ण नाव, लहान punch circle, तुमची कामाची ठिकाणं लहान map शेजारी (त्या card मध्येच slide होतात), आणि Quick actions एकाच ओळीत – रजा, Regularize, कागदपत्रे, पगार पावती – सगळी एकाच size ची.',
+    'खालची bar: Home · हजेरी · रजा एका pill मध्ये, आणि menu साठी गोल ☰ button – माझी माहिती, माझी कागदपत्रे, Company policies, तुमची टीम, settings आणि sign out. ✕ किंवा Back ने बंद होते.',
+    'Dark mode: निळा रंग नाही – शांत graphite grey आणि सौम्य सोनेरी.',
+  ]),
   News(32, '14-12-2026', [
     'Super Admin → Sites → a site → Modules: each module ON or OFF for that site. Mechanical switched ON for a new site gets the site\'s own part in the one database by itself – no SQL. OFF keeps all its data.',
   ], [

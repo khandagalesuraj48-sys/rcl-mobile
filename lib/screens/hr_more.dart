@@ -250,7 +250,7 @@ class _NewEmployeesScreenState extends State<NewEmployeesScreen> {
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF1B2437) : const Color(0xFFF4F6FB), borderRadius: BorderRadius.circular(14)),
+                          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFF4F6FB), borderRadius: BorderRadius.circular(14)),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                             Text('Employee code', mr: 'Employee code', style: TextStyle(fontSize: 12, color: sk.muted)),
                             m.Text('${(d['result'] as Map)['code'] ?? ''}', key: Key('ne-code-${d['id']}'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
@@ -726,7 +726,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
                   margin: EdgeInsets.only(right: i == 3 ? 0 : 6),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: step == i + 1 ? const Color(0xFF0F1F3D) : i + 1 < step ? const Color(0xFFE3F4EA) : (sk.dark ? const Color(0xFF1B2437) : const Color(0xFFE6E9F2)), borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: step == i + 1 ? const Color(0xFF0F1F3D) : i + 1 < step ? const Color(0xFFE3F4EA) : (sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFE6E9F2)), borderRadius: BorderRadius.circular(10)),
                   child: m.Text('${i + 1} ${_t(n.$1, n.$2)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: step == i + 1 ? Colors.white : i + 1 < step ? const Color(0xFF14673A) : sk.muted)),
                 ),
               ),
