@@ -91,7 +91,7 @@ void main() {
         admin: true,
       );
       c
-        ..doorState = () async => true
+        ..doorState = (() async => true)
         ..doorAsk = door
         ..doorContext = () => {'platform': 'app', 'module': 'mechanical', 'page': 'dash', 'site': 'S1'};
       return c;

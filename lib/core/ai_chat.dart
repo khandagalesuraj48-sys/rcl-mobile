@@ -405,7 +405,9 @@ class AiChat extends ChangeNotifier {
         final parts = r['parts'] is List ? r['parts'] as List : const [];
         // (3.215.0) the one door's own steps before a turn it hands back (its look-ups and their answers)
         for (final q in (r['turns'] is List ? r['turns'] as List : const [])) {
-          if (q is Map && (q['role'] == 'user' || q['role'] == 'model') && q['parts'] is List) turns.add(q.cast<String, Object?>());
+          if (q is Map && (q['role'] == 'user' || q['role'] == 'model') && q['parts'] is List) {
+            turns.add(q.cast<String, Object?>());
+          }
         }
         turns.add({'role': 'model', 'parts': r['parts']}); // exactly as it came (the service wants its own parts back)
         final calls = parts.whereType<Map>().where((p) => p['functionCall'] != null).toList();
@@ -415,17 +417,19 @@ class AiChat extends ChangeNotifier {
           _sayFeed(t, true);
           final asOf = snap?['asOf'];
           // (3.215.0) an answer of the one door: no line of where it came from (nothing of the service behind Lion is shown)
-          if (r['door'] != true) _add(AiMsg(
-            AiKind.src,
-            used.isNotEmpty
-                ? 'Looked up:'
-                : a.aiL({'en': 'From the figures of ${asOf ?? 'now'}', 'mr': '${asOf ?? 'आत्ता'} च्या आकड्यांवरून', 'hi': '${asOf ?? 'अभी'} के आँकड़ों से'}),
-            chips: [
-              ...used,
-              if (admin)
-                '${r['model'] ?? ''} · ${js((DateTime.now().difference(t0).inMilliseconds / 100).round() / 10)} s${jsN(r['first']) > 0 ? ' · first words ${js((jsN(r['first']) / 100).round() / 10)} s' : ''}',
-            ],
-          ));
+          if (r['door'] != true) {
+            _add(AiMsg(
+              AiKind.src,
+              used.isNotEmpty
+                  ? 'Looked up:'
+                  : a.aiL({'en': 'From the figures of ${asOf ?? 'now'}', 'mr': '${asOf ?? 'आत्ता'} च्या आकड्यांवरून', 'hi': '${asOf ?? 'अभी'} के आँकड़ों से'}),
+              chips: [
+                ...used,
+                if (admin)
+                  '${r['model'] ?? ''} · ${js((DateTime.now().difference(t0).inMilliseconds / 100).round() / 10)} s${jsN(r['first']) > 0 ? ' · first words ${js((jsN(r['first']) / 100).round() / 10)} s' : ''}',
+              ],
+            ));
+          }
           _add(AiMsg(AiKind.bot, t.isEmpty ? '–' : t));
           // (3.61.0, update-186) what it just kept in its memory is shown, with "Take it out" – a note is never kept unseen (not kept
           // with the chat)
