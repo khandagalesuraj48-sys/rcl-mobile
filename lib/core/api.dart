@@ -321,6 +321,21 @@ class Api {
     return j;
   }
 
+  /// (3.216.0) LION MEET – <portal>/api/meet: [act] null = GET (is it on for him, his inbox, the network's keys), else POST {act, …}
+  /// (people, ring, act, state, ice, history, fav, voip …). Not on for him: the GET says on: false; a POST 409 meetoff.
+  Future<Map<String, dynamic>> meet(String? act, Map<String, dynamic> body) async {
+    if (!hasPortal) return {'on': false};
+    final u = Uri.parse('$portalUrl/api/meet');
+    final r = await _send(() => act == null ? _c.get(u, headers: _portalHeaders) : _c.post(u, headers: _portalHeaders, body: jsonEncode({...body, 'act': act})),
+        safe: act == null || act == 'people' || act == 'state' || act == 'history');
+    await _keepCookie(r);
+    final j = _json(r, 'The Portal');
+    if (r.statusCode >= 400 || j['error'] != null) {
+      throw ApiError(j['error']?.toString() ?? 'Error ${r.statusCode}', status: r.statusCode, code: (j['code'] ?? (r.statusCode == 401 ? 'signin' : '')).toString(), data: j);
+    }
+    return j;
+  }
+
   /// (3.196.0, the Portal's step 24) POST <portal>/api/notify { action, … } – his own notifications and phones (the one engine):
   /// info, register, unregister, health, list, counts, pending, read / unread / archive / unarchive / clear, readAll, clearRead,
   /// opened, ack, test, config. An error carries its code ('step24' – the Portal's database step is not run yet).

@@ -14,6 +14,7 @@ import 'api.dart';
 import 'net_cfg.dart'; // (06-12-2026) the network settings of the Portal's step 25
 import 'app_kind.dart';
 import 'code_words.dart';
+import 'meet.dart';
 import 'rtc.dart';
 import 'format.dart';
 import 'fuel.dart';
@@ -1553,14 +1554,44 @@ class Session extends ChangeNotifier {
     if (rtc != null || callKit == null || stage != Stage.ready) return;
     rtc = Rtc((fn, args) => api.call(fn, args), callKit!(), onBeat: liveTick);
     notifyListeners();
+    _meetOn();
   }
 
   /// Another site / signed out: a call ends, nothing rings any more.
   void rtcOff() {
+    meetOff();
     final r = rtc;
     if (r == null) return;
     rtc = null;
     r.close();
+  }
+
+  /* (3.216.0) LION MEET (core/meet.dart): the Portal's calls – on only when the Portal says so for him (Nobody / Testers / Everybody); its own
+   * media kit (the same flutter_webrtc). Started with the old calls; ended with them. */
+  LionMeet? meet;
+  void _meetOn() {
+    if (meet != null || callKit == null || stage != Stage.ready || !api.hasPortal) return;
+    final m = LionMeet((act, body) => api.meet(act, body), callKit!());
+    meet = m;
+    LionMeet.i = m;
+    m.start().then((on) {
+      if (!on && meet == m) {
+        meet = null;
+        if (LionMeet.i == m) LionMeet.i = null;
+      }
+      notifyListeners();
+    });
+  }
+
+  void meetOff() {
+    final m = meet;
+    if (m == null) return;
+    meet = null;
+    if (LionMeet.i == m) LionMeet.i = null;
+    final c = m.call;
+    if (c != null) m.hangup(c);
+    m.sock?.close();
+    m.dispose();
   }
 
   void stopLive() {
