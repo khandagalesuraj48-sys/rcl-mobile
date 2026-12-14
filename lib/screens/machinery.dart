@@ -68,7 +68,8 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
       final s = SessionScope.read(context);
       _ls = s..dataTick.addListener(_live);
       setState(() {
-        f.from = f.to = s.today; // (update-115, as the web) at first: the machinery on site today
+        // (3.212.0, Mechanical update-337 – his words: "ethe ji date yete ti auto yetey aajchi ethe nehmi blank asawa") the On site from / to dates
+        // start EMPTY, as the web: every machinery listed (also the machinery that left) until dates are chosen
         if (widget.find.isNotEmpty) {
           q.text = widget.find;
           f.q = widget.find;

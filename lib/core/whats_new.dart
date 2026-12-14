@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(31, '14-12-2026', [
+    'Asset Master: the On site from / to dates start empty – every machinery is listed until you choose dates.',
+  ], [
+    'Asset Master: On site from / to च्या तारखा रिकाम्या उघडतात – तारखा निवडेपर्यंत सगळी machinery दिसते.',
+  ]),
   News(30, '14-12-2026', [
     'A report printed or saved as PDF: its heading – the company, the site, the title and the dates – is at the top of every page, and a row of a table is never cut over two pages.',
   ], [
