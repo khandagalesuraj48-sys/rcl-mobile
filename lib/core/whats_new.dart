@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(30, '14-12-2026', [
+    'A report printed or saved as PDF: its heading – the company, the site, the title and the dates – is at the top of every page, and a row of a table is never cut over two pages.',
+  ], [
+    'Print किंवा PDF केलेला report: त्याचे heading – company, site, नाव आणि तारखा – प्रत्येक page च्या वर येते, आणि table ची एकही ओळ दोन pages मध्ये कापली जात नाही.',
+  ]),
   News(29, '13-12-2026', [
     'Maintenance Log Book: the lines the Store gave a vehicle (its outward register, imported on the web) show with no rate and no amount – blank, not "FOC" – and "Store" as who paid. Changing such a bill keeps them "Store".',
     'Machinery Billing: after "bill(s) verified and submitted" the screen starts fresh for the next bill – no vendor picked, last month\'s dates.',
