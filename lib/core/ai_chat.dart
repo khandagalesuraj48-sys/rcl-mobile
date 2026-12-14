@@ -12,6 +12,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'api.dart' show ApiError;
 import 'assistant.dart';
 import 'start_gap.dart';
 import 'web_help.dart';
@@ -97,6 +98,35 @@ class AiChat extends ChangeNotifier {
   AiCmd? partial;
   String lastAnswer = '', lastLang = '';
 
+  /* (3.215.0, 14-12-2026) LION ASK – THE PORTAL'S ONE DOOR (his briefs of one ERP assistant; his answers: one brain in the Portal, the
+   * "prepare an entry" stays, the ⚡ cards "काढून टाका"). When the Portal says it is on for him (Api.askOn – Nobody by default), a typed
+   * question goes there ([doorAsk] – Api.askStream): every module's guide, messages and look-ups are known there and each look-up runs AS
+   * HIM through its module's own door; only this phone's own four ([kAiClient] – prepare an entry, the memory notes) come back here,
+   * with the steps before them ('turns'). What is on his screen goes with it ([doorContext]). Off / askoff: exactly as before. */
+  Future<bool> Function()? doorState;
+  Future<Map<String, dynamic>?> Function(Map<String, dynamic> body, void Function(Map<String, dynamic> line) onLine)? doorAsk;
+  Map<String, Object?> Function()? doorContext;
+  bool doorOn = false;
+
+  /// Asks the Portal whether the one door is on for him (the screen, when it opens); told to the screen when it changed.
+  Future<void> doorCheck() async {
+    final f = doorState;
+    if (f == null) return;
+    var on = false;
+    try {
+      on = await f();
+    } catch (_) {
+      on = false;
+    }
+    if (on == doorOn) return;
+    doorOn = on;
+    if (msgs.length == 1 && msgs.first.kind == AiKind.bot && !busy) {
+      reset(); // (the greeting of the way it now answers)
+    } else {
+      notifyListeners();
+    }
+  }
+
   AiMsg _add(AiMsg m) {
     msgs.add(m);
     notifyListeners();
@@ -129,6 +159,16 @@ class AiChat extends ChangeNotifier {
     msgs.clear();
     pending = null;
     partial = null;
+    if (doorOn) {
+      _add(AiMsg(
+          AiKind.bot,
+          a.aiL(const {
+            'en': 'Ask me anything about the ERP – how to do something, what a message means, or the figures of your sites.',
+            'mr': 'ERP बद्दल काहीही विचारा – एखादे काम कसे करायचे, एखाद्या message चा अर्थ, किंवा तुमच्या sites चे आकडे.',
+            'hi': 'ERP के बारे में कुछ भी पूछें – कोई काम कैसे करें, किसी message का मतलब, या आपकी sites के आंकड़े।',
+          })));
+      return;
+    }
     _add(AiMsg(
         AiKind.bot,
         a.aiL(const {
@@ -345,7 +385,7 @@ class AiChat extends ChangeNotifier {
         return;
       }
       // 2. the AI service
-      if (!aiOn) throw AiStop('The assistant is not set up yet: the Admin has to put the Lion key (ANTHROPIC_API_KEY – Claude) in the server\'s settings.');
+      if (!aiOn && !doorOn) throw AiStop('The assistant is not set up yet: the Admin has to put the Lion key in the server\'s settings.');
       _waitSays(wait, '…'); // (3.61.0, update-186) no "Thinking…": its words come as they are written
       Map<String, Object?>? snap;
       try {
@@ -363,6 +403,12 @@ class AiChat extends ChangeNotifier {
         _sayStart();
         final r = await _step(ctx, wait);
         final parts = r['parts'] is List ? r['parts'] as List : const [];
+        // (3.215.0) the one door's own steps before a turn it hands back (its look-ups and their answers)
+        for (final q in (r['turns'] is List ? r['turns'] as List : const [])) {
+          if (q is Map && (q['role'] == 'user' || q['role'] == 'model') && q['parts'] is List) {
+            turns.add(q.cast<String, Object?>());
+          }
+        }
         turns.add({'role': 'model', 'parts': r['parts']}); // exactly as it came (the service wants its own parts back)
         final calls = parts.whereType<Map>().where((p) => p['functionCall'] != null).toList();
         if (calls.isEmpty) {
@@ -370,17 +416,20 @@ class AiChat extends ChangeNotifier {
           _drop(wait);
           _sayFeed(t, true);
           final asOf = snap?['asOf'];
-          _add(AiMsg(
-            AiKind.src,
-            used.isNotEmpty
-                ? 'Looked up:'
-                : a.aiL({'en': 'From the figures of ${asOf ?? 'now'}', 'mr': '${asOf ?? 'आत्ता'} च्या आकड्यांवरून', 'hi': '${asOf ?? 'अभी'} के आँकड़ों से'}),
-            chips: [
-              ...used,
-              if (admin)
-                '${r['model'] ?? ''} · ${js((DateTime.now().difference(t0).inMilliseconds / 100).round() / 10)} s${jsN(r['first']) > 0 ? ' · first words ${js((jsN(r['first']) / 100).round() / 10)} s' : ''}',
-            ],
-          ));
+          // (3.215.0) an answer of the one door: no line of where it came from (nothing of the service behind Lion is shown)
+          if (r['door'] != true) {
+            _add(AiMsg(
+              AiKind.src,
+              used.isNotEmpty
+                  ? 'Looked up:'
+                  : a.aiL({'en': 'From the figures of ${asOf ?? 'now'}', 'mr': '${asOf ?? 'आत्ता'} च्या आकड्यांवरून', 'hi': '${asOf ?? 'अभी'} के आँकड़ों से'}),
+              chips: [
+                ...used,
+                if (admin)
+                  '${r['model'] ?? ''} · ${js((DateTime.now().difference(t0).inMilliseconds / 100).round() / 10)} s${jsN(r['first']) > 0 ? ' · first words ${js((jsN(r['first']) / 100).round() / 10)} s' : ''}',
+              ],
+            ));
+          }
           _add(AiMsg(AiKind.bot, t.isEmpty ? '–' : t));
           // (3.61.0, update-186) what it just kept in its memory is shown, with "Take it out" – a note is never kept unseen (not kept
           // with the chat)
@@ -457,11 +506,13 @@ class AiChat extends ChangeNotifier {
         turns.removeLast();
         _add(AiMsg(AiKind.err, why,
             retry: text,
-            small: a.aiL(const {
-              'en': 'The ⚡ questions below are answered by the app itself and work now.',
-              'mr': 'खालचे ⚡ प्रश्न app स्वतः उत्तरते; ते आत्ताही चालतात.',
-              'hi': 'नीचे के ⚡ सवाल app खुद जवाब देता है; वे अभी भी चलते हैं।',
-            })));
+            small: doorOn
+                ? ''
+                : a.aiL(const {
+                    'en': 'The ⚡ questions below are answered by the app itself and work now.',
+                    'mr': 'खालचे ⚡ प्रश्न app स्वतः उत्तरते; ते आत्ताही चालतात.',
+                    'hi': 'नीचे के ⚡ सवाल app खुद जवाब देता है; वे अभी भी चलते हैं।',
+                  })));
       } else if (admin && !notSet) {
         _add(AiMsg(AiKind.src, 'Admin: ${why.length > 110 ? why.substring(0, 110) : why}'));
       }
@@ -482,6 +533,47 @@ class AiChat extends ChangeNotifier {
   /// rest of this conversation), the stream cut after some words ({t: 'err', cut: true} – asked once more), a line lost. The
   /// service's own refusal (busy before a word, no credit, a key it did not take …) is the answer, as getAiReply says it.
   Future<Map> _step(Map<String, Object?> ctx, AiMsg wait) async {
+    final da = doorAsk;
+    if (doorOn && da != null) {
+      var text = '';
+      var drawn = DateTime.fromMillisecondsSinceEpoch(0);
+      try {
+        final end = await da({'contents': List.of(turns), 'context': {...?doorContext?.call(), if (_doorExtra(ctx).isNotEmpty) 'extra': _doorExtra(ctx)}, 'client': kAiClient}, (j) {
+          final t = j['t'];
+          if (t == 'd' && '${j['x'] ?? ''}'.isNotEmpty) {
+            final now = DateTime.now();
+            wait.writing = true;
+            text += '${j['x']}';
+            wait.text = text;
+            _sayFeed(text, false);
+            if (now.difference(drawn).inMilliseconds >= 66) {
+              drawn = now;
+              notifyListeners();
+            }
+          } else if (t == 'clear') {
+            text = '';
+            _writingOff(wait);
+            _sayCut();
+          } else if (t == 'look') {
+            _writingOff(wait);
+            _waitSays(wait, a.aiL(const {'en': 'Looking up…', 'mr': 'पाहत आहे…', 'hi': 'देख रहा है…'}));
+          }
+        });
+        if (end != null && end['t'] == 'end') {
+          notifyListeners();
+          return {...end, 'door': true};
+        }
+        _writingOff(wait);
+        _sayCut();
+        if (end != null && end['t'] == 'err') throw AiStop('${end['e'] ?? ''}');
+        throw AiStop(a.aiL(const {'en': 'The answer stopped half-way – please ask again.', 'mr': 'उत्तर मध्येच थांबले – कृपया पुन्हा विचारा.', 'hi': 'जवाब बीच में रुक गया – कृपया फिर से पूछें।'}));
+      } on ApiError catch (e) {
+        _writingOff(wait);
+        _sayCut();
+        if (e.code != 'askoff') throw AiStop(aiErr(e));
+        doorOn = false; // (not on for him any more: the way of before, at once)
+      }
+    }
     final x = <String, dynamic>{'contents': turns, 'context': ctx}, f = a.stream;
     if (streamOn && f != null) {
       var text = '', first = 0;
@@ -524,6 +616,21 @@ class AiChat extends ChangeNotifier {
     }
     final r0 = await a.call('getAiReply', [x]);
     return r0 is Map ? r0 : const {};
+  }
+
+  /// (3.215.0) the day's few figures this phone has already, for the one door ('the page also says') – never more
+  static Map<String, Object?> _doorExtra(Map<String, Object?> ctx) {
+    Object? d(Object? v) => v is Map && v['notAllowed'] == null ? {'entries': v['entries'], 'litres': v['totalLitres']} : null;
+    final o = <String, Object?>{
+      if (d(ctx['dieselIssuedToday']) != null) 'dieselIssuedToday': d(ctx['dieselIssuedToday']),
+      if (d(ctx['dieselIssuedYesterday']) != null) 'dieselIssuedYesterday': d(ctx['dieselIssuedYesterday']),
+      if (ctx['pendingLogBookToday'] is Map && (ctx['pendingLogBookToday'] as Map)['notAllowed'] == null) 'machineryWithoutLogBookToday': (ctx['pendingLogBookToday'] as Map)['machinery'],
+      if (ctx['dieselStockNow'] is Map && (ctx['dieselStockNow'] as Map)['notAllowed'] == null)
+        'dieselStockNow': (ctx['dieselStockNow'] as Map)['onFuelCards'] == true ? 'on fuel cards' : (ctx['dieselStockNow'] as Map)['litres'],
+      if (ctx['aboutTheMachineryInTheQuestion'] is Map) 'machineryInTheQuestion': (ctx['aboutTheMachineryInTheQuestion'] as Map)['machinery'],
+    };
+    if (o.isNotEmpty && ctx['asOf'] != null) o['asOf'] = ctx['asOf'];
+    return o;
   }
 
   void _writingOff(AiMsg w) {
@@ -683,6 +790,9 @@ class AiChat extends ChangeNotifier {
 }
 
 bool jsTrueS(Object? v) => !(v == null || v == false || v == '' || v == 0);
+
+/// (3.215.0) the look-ups this phone runs itself when the one door hands a turn back (Mechanical's kit marks them client)
+const kAiClient = ['prepare_diesel_issue', 'prepare_log_entry', 'remember', 'forget'];
 
 /// (3.61.0) a chat's own number, as the web's: C + the time in base 36 + 6 random letters / digits
 String newChatId([Random? r]) {

@@ -317,3 +317,17 @@ Store; the short version:
 * **Dark** (`ui/hr_skin.dart` `Sk.gold`): graphite (bg 0xFF121214, card 0xFF1E1E21), the gold muted (`sk.fill` → `Sk.goldQuiet` in the dark); no blue
   on any HR page. The sign-in and the splash keep their approved look. What's new 33.
 * Test: `test/screens_test.dart` – the HR tests (the one-line dock, ☰ / ✕ / Back, the menu's keys).
+
+## 3.215.0 – Lion Ask through the Portal's one door (14-12-2026)
+* His briefs "MASTER PROMPT – COMPLETE ERP INTELLIGENT ASK ASSISTANT" and "PERMANENT AUTOMATIC ERP KNOWLEDGE SYNCHRONIZATION"; his answers: one
+  brain in the Portal, "prepare an entry" stays (Save is his), his own payslip and its working (never on WhatsApp), the ⚡ cards "काढून टाका",
+  "all phase ek sath kam kr". The Portal decides who has it (console → Notifications → Lion Ask: Nobody / Testers / Everybody – Nobody by
+  default); off = every screen exactly as before.
+* `Api.askOn` / `Api.askStream` (GET / POST `<portal>/api/ask` – the Portal's sign-in only; lines of JSON; 409 `askoff`).
+* Mechanical's assistant (`AiChat`): with the door on a typed question goes there (`doorState`, `doorAsk`, `doorContext` – set in
+  `chatFor`); every module's look-ups run there as him; only the phone's own four (`kAiClient`: prepare an entry, the memory notes) come back
+  and run here, with the door's steps before them (`turns`); no line of where an answer came from; no ⚡ cards, no ⚡ in the greeting;
+  `askoff` → the way of before at once. The "not set up" words name no service.
+* HR: **Ask Lion** (`lib/screens/lion_ask.dart` – `LionAskScreen`, `LionAskWay`, `LionDoor`), the HR menu's row `me-ask` – only when the door
+  is on for him ("My HR" had no Ask before). Nothing runs on the phone; Ask saves nothing; the conversation kept while the app runs.
+* Test: `test/lion_ask_test.dart`. What's new 34.
