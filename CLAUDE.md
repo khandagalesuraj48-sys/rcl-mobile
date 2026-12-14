@@ -292,3 +292,5 @@ Store; the short version:
   asked first (what ON / OFF does), the Portal's `siteModsGet` / `siteModSet`; Mechanical / the Store ON on a site with no database of theirs: the
   site's own part is made in the one database – "still being made" is asked again by itself (up to 5 times). What's new 32.
 * Test: `test/screens_test.dart` (the Super Admin's site screens) – `FakeServer.siteMods`, `siteModPending`.
+* `ui/goo_toast.dart`: a message taken away by a new one and ending its own time in the same frame was removed twice (Flutter's "An OverlayEntry
+  should be removed only once" – the screens test of the switches hit it); each entry is removed once (`_gooRemove`).
