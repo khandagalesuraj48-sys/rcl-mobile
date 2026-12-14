@@ -26,9 +26,15 @@ String reportHtml(RDoc doc, {required String company, required String site, requ
       'td.n{text-align:right;white-space:nowrap}tr.g td{background:#E6F4E8;font-weight:700}tr.s td{background:#F3F4F6;font-weight:700}tr.t td{background:#E5E7EB;font-weight:700}tr.u td{background:#FFF7ED}thead{display:table-header-group}tr{page-break-inside:avoid}'
       'p.l{font-size:9.5pt;line-height:1.45;margin:5px 0;white-space:pre-line}p.ob{font-size:9.5pt;font-weight:700;margin:14px 0 0}'
       '.sign{display:flex;gap:30px;margin-top:40px}.sign div{flex:1;border-top:1px solid #111827;text-align:center;padding-top:3px;font-size:8.5pt}.sign small{display:block;color:#6B7280}'
-      '</style></head><body>');
+      // (3.211.0, Mechanical update-336 – his words: "pdf banwatana … header mala pratek page war haway pratek page perfect yeyla haw") the heading
+      // is the head of a table around the page: printed again at the top of EVERY page; a row is never cut over two pages
+      'thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'
+      'table.pg{border:0;margin:0;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}table.pg>thead>tr>td,table.pg>tbody>tr>td{border:0;padding:0;white-space:normal;vertical-align:top}'
+      'table.pg>tbody>tr{break-inside:auto;page-break-inside:auto}'
+      '</style></head><body><table class="pg"><thead><tr><td>');
   b.write('<div class="h">${logo.isNotEmpty ? '<img src="$logo" alt="">' : ''}<div class="t"><h1>${_e(name)}</h1>${site.isNotEmpty ? '<div class="s">${_e(site)}</div>' : ''}<h2>${_e(doc.title)}</h2></div>'
       '<div class="m">${doc.period.isNotEmpty ? 'Period: <b>${_e(doc.period)}</b><br>' : ''}Printed: ${_e(printed)}</div></div>');
+  b.write('</td></tr></thead><tbody><tr><td>');
   if (doc.meta.isNotEmpty) b.write('<div class="meta">${_e(doc.meta)}</div>');
   if (doc.kpis.isNotEmpty) b.write('<div class="k">${doc.kpis.map((k) => '<div><span>${_e(k.$1)}</span><b>${_e(k.$2)}</b></div>').join()}</div>');
   for (final x in doc.blocks) {
@@ -62,6 +68,6 @@ String reportHtml(RDoc doc, {required String company, required String site, requ
   }
   final signs = doc.signs.isNotEmpty ? doc.signs : const [('Prepared by', 'Name, Sign & Date'), ('Checked by', 'Name, Sign & Date'), ('Approved by', 'Name, Sign & Date')];
   if (doc.onBehalf) b.write('<p class="ob">For and on behalf of ${_e(name.toUpperCase())}.</p>');
-  b.write('<div class="sign">${signs.map((s) => '<div><b>${_e(s.$1)}</b><small>${_e(s.$2)}</small></div>').join()}</div></body></html>');
+  b.write('<div class="sign">${signs.map((s) => '<div><b>${_e(s.$1)}</b><small>${_e(s.$2)}</small></div>').join()}</div></td></tr></tbody></table></body></html>');
   return b.toString();
 }

@@ -172,6 +172,16 @@ void main() {
     expect(reportHtml(kDailyReport.build(fx('getDailyInwardIssueReport')), company: 'Rachana Construction Limited', site: '', printed: ''), contains('size:A4 portrait'));
   });
 
+  test('(3.211.0, Mechanical update-336) the print: the heading – the name, the site, the title, the dates – at the top of EVERY page (the head of a table around the page); a row never cut over two pages', () {
+    final h = reportHtml(kAvgReport.build(fx('getMonthlyAvgReport')), company: 'Sketchline Industries', site: 'VTR Site – NH 848', printed: '16-10-2026 16:16');
+    expect(h, contains('<body><table class="pg"><thead><tr><td><div class="h">'));
+    expect(h.indexOf('<h1>SKETCHLINE INDUSTRIES</h1>') < h.indexOf('</td></tr></thead><tbody><tr><td>'), true, reason: 'the heading in the head');
+    expect(h.indexOf('</td></tr></thead><tbody><tr><td>') < h.indexOf('<th>Total diesel (Ltr)</th>'), true, reason: 'the tables in the body');
+    expect(h, endsWith('</div></td></tr></tbody></table></body></html>'));
+    expect(h, contains('thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'));
+    expect(h, contains('table.pg>tbody>tr{break-inside:auto;page-break-inside:auto}'));
+  });
+
   test('(3.38.0 – Mechanical update-159) the daily report at 18B: a "Received from" and a "Sent to" column for EACH other stock point', () {
     const cp = 'CAMP PUMP', ze = 'DISPENSER - MH12ZE-1739', wj = 'DISPENSER - MH12WJ-1381';
     final doc = kDailyReport.build(<String, dynamic>{
