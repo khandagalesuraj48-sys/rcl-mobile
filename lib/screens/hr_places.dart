@@ -61,7 +61,10 @@ String awayText(int metres) {
 
 /// One place of the list: its sign (green inside, red outside, grey while the phone's place is not known), its name, where he
 /// stands, and "Inside" or "Directions".
-Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first}) {
+///
+/// (3.214.0 – his words: "my work location madeh map left side la asel ani right side la locations name astil te tyach tab madhe slide hou
+/// shaktil") [compact]: the narrow list beside Home's map – the name on two lines when it is long, a smaller sign, Directions as its sign only.
+Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact = false}) {
   final inside = hit != null && hit.inside, known = hit != null, dist = hit == null ? 0 : hit.distance;
   final (Color c, Color soft) = !known ? (sk.muted, sk.blank) : inside ? sk.tint(_green, _greenSoft) : sk.tint(_red, _redSoft);
   final (Color bc, Color bsoft) = sk.tint(_blue, _blueSoft);
@@ -71,31 +74,33 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first}) {
     padding: EdgeInsets.only(top: first ? 0 : 9, bottom: 9),
     decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: sk.hair))),
     child: Row(children: [
-      Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(11)), child: Icon(Icons.location_on_rounded, size: 18, color: c)),
-      const SizedBox(width: 11),
+      Container(width: compact ? 30 : 34, height: compact ? 30 : 34, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(compact ? 10 : 11)), child: Icon(Icons.location_on_rounded, size: compact ? 16 : 18, color: c)),
+      SizedBox(width: compact ? 8 : 11),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          m.Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink)),
-          m.Text(!known ? _t('Finding your place…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c)),
+          m.Text(p.name, maxLines: compact ? 2 : 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 12.5 : 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: compact ? 1.2 : null)),
+          m.Text(!known ? _t('Finding your place…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 11 : 11.5, fontWeight: FontWeight.w600, color: c)),
         ]),
       ),
-      const SizedBox(width: 8),
+      SizedBox(width: compact ? 6 : 8),
       if (inside)
-        Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6), decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)))
+        Container(padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 11, vertical: compact ? 5 : 6), decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)))
       else if (at != null)
         GestureDetector(
           key: Key('pl-dir-${p.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () => openDirections(at.latitude, at.longitude),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(color: bsoft, borderRadius: BorderRadius.circular(99)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.directions_rounded, size: 14, color: bc),
-              const SizedBox(width: 4),
-              Text('Directions', mr: 'रस्ता', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: bc)),
-            ]),
-          ),
+          child: compact
+              ? Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: bsoft, shape: BoxShape.circle), child: Icon(Icons.directions_rounded, size: 17, color: bc, semanticLabel: _t('Directions', 'रस्ता')))
+              : Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(color: bsoft, borderRadius: BorderRadius.circular(99)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.directions_rounded, size: 14, color: bc),
+                    const SizedBox(width: 4),
+                    Text('Directions', mr: 'रस्ता', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: bc)),
+                  ]),
+                ),
         ),
     ]),
   );
@@ -106,10 +111,13 @@ Map<String, PlaceHit> placeHits(List<WorkPlace> places, AttendFix? fix) => fix =
 
 /// The places on a map. [live]: it moves and zooms (the big map); else a picture that stays still (Home).
 class PlacesMap extends StatelessWidget {
-  const PlacesMap({super.key, required this.places, required this.fix, required this.live});
+  const PlacesMap({super.key, required this.places, required this.fix, required this.live, this.tall = false});
   final List<WorkPlace> places;
   final AttendFix? fix;
   final bool live;
+
+  /// (3.214.0) a narrow map standing upright (Home's, beside its list): the east–west spread weighs more when it is fitted
+  final bool tall;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +143,7 @@ class PlacesMap extends StatelessWidget {
         d = math.max(d, p.longitude);
       }
       mid = LatLng((a + b) / 2, (c + d) / 2);
-      final span = math.max(b - a, (d - c) * math.cos(mid.latitude * math.pi / 180) * (live ? 1.0 : .55));
+      final span = math.max(b - a, (d - c) * math.cos(mid.latitude * math.pi / 180) * (live ? 1.0 : tall ? 1.7 : .55));
       zoom = span <= 0.0004 ? 16.0 : (math.log(360 / span) / math.ln2 - 1.35).clamp(3.0, 17.0).toDouble();
     }
     Color hue(WorkPlace p) => hits[p.id]?.inside == true ? _green : _red;
@@ -179,7 +187,7 @@ class PlacesMap extends StatelessWidget {
       options: MapOptions(
         initialCenter: mid,
         initialZoom: zoom,
-        backgroundColor: sk.dark ? const Color(0xFF1D2646) : const Color(0xFFEAF0E6),
+        backgroundColor: sk.dark ? const Color(0xFF222226) : const Color(0xFFEAF0E6),
         interactionOptions: InteractionOptions(flags: live ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none),
       ),
       children: [

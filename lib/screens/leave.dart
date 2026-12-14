@@ -224,7 +224,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                             child: Container(
                               height: 42,
                               padding: const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(21), boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 7))]),
+                              decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(21), boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 7))]),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.add_rounded, size: 19, color: Sk.goldInk),
                                 const SizedBox(width: 4),
@@ -747,14 +747,17 @@ Widget leaveHero({Key? key, required Widget child, Color edge = const Color(0x8C
       key: key,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF070D24), Color(0xFF16286A), Color(0xFF24408A)], stops: <double>[0, .62, 1]),
+        // (3.214.0) on the dark look a graphite card – no blue – with its gold quieter
+        gradient: sk.dark
+            ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF18181B), Color(0xFF242428), Color(0xFF2E2D2A)], stops: <double>[0, .62, 1])
+            : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF070D24), Color(0xFF16286A), Color(0xFF24408A)], stops: <double>[0, .62, 1]),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: edge),
+        border: Border.all(color: sk.dark && edge == const Color(0x8CE6B94E) ? const Color(0x59C8A664) : edge),
         boxShadow: const [BoxShadow(color: Color(0x520B1733), blurRadius: 30, offset: Offset(0, 16))],
       ),
       child: LayoutBuilder(
         builder: (_, box) => CustomPaint(
-          painter: CrestLines(eddy: Offset(box.maxWidth * .84, 44), ring: 92, color: const Color(0x47E6B94E), depth: 1),
+          painter: CrestLines(eddy: Offset(box.maxWidth * .84, 44), ring: 92, color: sk.dark ? const Color(0x2EC8A664) : const Color(0x47E6B94E), depth: 1),
           child: Padding(padding: padding, child: child),
         ),
       ),
@@ -865,7 +868,7 @@ Widget leaveTrack(LeaveRoad road) {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: x.state == 'done' ? Sk.goldFill : null,
+                  gradient: x.state == 'done' ? sk.fill : null,
                   color: x.state == 'bad' ? _roadRed : x.state == 'done' ? null : sk.card,
                   border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? _roadRed : _roadGold, width: 2),
                   boxShadow: x.state == 'now' ? [BoxShadow(color: _roadGold.withValues(alpha: .28), spreadRadius: 4)] : null,
@@ -1110,7 +1113,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
                     width: 26,
                     height: 26,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: x.state == 'done' ? Sk.goldFill : null, color: x.state == 'bad' ? _roadRed : x.state == 'done' ? null : sk.card, border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? _roadRed : _roadGold, width: 2)),
+                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: x.state == 'done' ? sk.fill : null, color: x.state == 'bad' ? _roadRed : x.state == 'done' ? null : sk.card, border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? _roadRed : _roadGold, width: 2)),
                     child: Icon(x.state == 'done' ? Icons.check_rounded : x.state == 'bad' ? Icons.close_rounded : x.state == 'now' ? Icons.schedule_rounded : Icons.more_horiz_rounded, size: 14, color: x.state == 'done' ? Sk.goldInk : x.state == 'bad' ? Colors.white : x.state == 'now' ? sk.link : sk.faint),
                   ),
                   if (i < road.steps.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: x.state == 'done' ? _roadGold.withValues(alpha: .6) : sk.hair)),
@@ -1144,7 +1147,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
           FilledButton.icon(
             key: const Key('lvd-delete'),
             onPressed: busy ? null : _delete,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1A28) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
             icon: const Icon(Icons.delete_outline_rounded),
             label: const Text('Delete this leave', mr: 'ही रजा Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           ),

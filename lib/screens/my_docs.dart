@@ -265,7 +265,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
             m.Text(_t('$there of $total verified', '$total पैकी $there verified'), key: const Key('docs-sum-title'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
             const SizedBox(height: 2),
             m.Text(left == 0 ? _t('All your documents are verified', 'तुमची सर्व कागदपत्रे verified आहेत') : left == 1 ? _t('1 still to verify', 'अजून 1 verify करायचे') : _t('$left still to verify', 'अजून $left verify करायचे'),
-                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: left == 0 ? (sk.dark ? const Color(0xFF58D68D) : _green) : (sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A)))),
+                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: left == 0 ? (sk.dark ? const Color(0xFF58D68D) : _green) : (sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)))),
           ]),
         ),
       ]),
@@ -423,7 +423,7 @@ Widget goldButton(String key, IconData icon, String text, VoidCallback? onTap) =
         child: Container(
           height: DS.ctlTouch,
           padding: const EdgeInsets.symmetric(horizontal: DS.s4),
-          decoration: BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x33B07C19), blurRadius: 12, offset: Offset(0, 5))]),
+          decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x33B07C19), blurRadius: 12, offset: Offset(0, 5))]),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 18, color: Sk.goldInk),
             const SizedBox(width: 6),
@@ -862,7 +862,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
             const SizedBox(width: DS.s2),
             m.Text('${files.length}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.faint)),
             const Spacer(),
-            TextButton.icon(key: const Key('dockind-add'), onPressed: () => _verify(), icon: Icon(Icons.add_rounded, color: sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A)), label: Text('Add file', mr: 'File जोडा', style: TextStyle(fontWeight: FontWeight.w800, color: sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A)))),
+            TextButton.icon(key: const Key('dockind-add'), onPressed: () => _verify(), icon: Icon(Icons.add_rounded, color: sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)), label: Text('Add file', mr: 'File जोडा', style: TextStyle(fontWeight: FontWeight.w800, color: sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)))),
           ]),
         ),
         Container(

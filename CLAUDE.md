@@ -294,3 +294,26 @@ Store; the short version:
 * Test: `test/screens_test.dart` (the Super Admin's site screens) – `FakeServer.siteMods`, `siteModPending`.
 * `ui/goo_toast.dart`: a message taken away by a new one and ending its own time in the same frame was removed twice (Flutter's "An OverlayEntry
   should be removed only once" – the screens test of the switches hit it); each entry is removed once (`_gooRemove`).
+
+## 3.214.0 – HR Home, the bar with a menu, a graphite dark mode (14-12-2026, his approved pictures)
+* His words: "first employee ch name nit ani purn disaw … punch in ch jo tab aahe tyala thode small kr … my work location madeh map left side la
+  asel ani right side la locations name astil te tyach tab madhe slide … quick action … ek line madhe … card names small kr ek size thew … for you
+  section premium"; the bar – his pick "G" ("me button kadhun three line menu section"); the menu full screen ("pratek card che size same aswi text
+  same aswet") and then his own picture ("ha three line war click kel ki same as it is ani ajun normal premium" → Menu_premium, "yess"); the dark
+  mode "proper dark premium … grey mix", the gold not too bright. Look only – every server action, check and page as before.
+* **HR Home** (`hr_shell.dart`): the whole name (2 lines, 20 → 15 to fit – `hh-name`); the dial at most 208; My work locations – a small map on the
+  left (`hh-map-open`, `PlacesMap(tall: true)`) and the places beside it, sliding inside the card (`hh-locs-list`, `placeRow(compact: true)`);
+  **Quick actions in ONE line** (`hh-quick`): Approvals · Smart Onboarding · My Requests (only as rcl-hr `myQuick` says, as before) · Leave ·
+  Regularize · Documents · Salary slip – one width each, ONE size of name (the biggest, 11 → 7, at which every name stands whole in two lines),
+  what waits as a red count (`<key>-n`); the tiles of before are gone (their counts are the badges); For you (`hh-for`) – premium strips.
+* **The bar** (`_nav`, `hr-nav` 60): Home · Attendance · Leave in one pill – the page open is a capsule with its name; the menu is its own round
+  gold button (`nav-me`: ☰, ✕ while open, a red dot when a paper or a policy waits). The menu opens over the page he was on and closes back to it
+  (`_openMenu` / `_closeMenu`; ✕ of the menu `me-close`; the phone's Back – `PopScope`).
+* **The menu** (`HrMeTab`, `hr_me.dart`): a navy head (graphite in the dark) with a bridge in thin gold lines, his photo (`me-face`), name, designation
+  · code, site, "My details" (`me-details`); My documents (`me-docs`, Home's words – `docsLine`) and Company policies (`me-policies`) over its edge;
+  Company – round signs of one size (`me-team` / `me-ourteam`, `me-newemp`, `me-transfers`, `me-phones`); Settings – rows (`me-lang`, `me-account`,
+  `me-privacy`, `me-mods`, `me-site`, App update `me-update` – a touch checks); Sign out (`me-out` / `me-hr-out`). Not in it any more: the profile's %
+  and the person he reports to (`me-pct`, `me-boss`, `me-edit`).
+* **Dark** (`ui/hr_skin.dart` `Sk.gold`): graphite (bg 0xFF121214, card 0xFF1E1E21), the gold muted (`sk.fill` → `Sk.goldQuiet` in the dark); no blue
+  on any HR page. The sign-in and the splash keep their approved look. What's new 33.
+* Test: `test/screens_test.dart` – the HR tests (the one-line dock, ☰ / ✕ / Back, the menu's keys).

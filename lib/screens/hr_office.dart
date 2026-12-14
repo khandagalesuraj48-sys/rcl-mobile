@@ -59,7 +59,7 @@ Widget _face(Map p, {double size = 48}) {
     width: size,
     height: size,
     clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(shape: BoxShape.circle, color: sk.dark ? const Color(0xFF26324D) : const Color(0xFFE8ECF8)),
+    decoration: BoxDecoration(shape: BoxShape.circle, color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFE8ECF8)),
     alignment: Alignment.center,
     child: url.isEmpty
         ? m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))
@@ -75,7 +75,7 @@ Widget _title(String en, String mr) => Padding(
 /// The three parts of a page: Waiting · Approved · Rejected (or any others).
 Widget _tabs(List<(String, String, String)> tabs, String on, void Function(String) pick) => Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF1B2437) : const Color(0xFFE6E9F2), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFE6E9F2), borderRadius: BorderRadius.circular(14)),
       child: Row(children: [
         for (final t in tabs)
           Expanded(
@@ -86,7 +86,7 @@ Widget _tabs(List<(String, String, String)> tabs, String on, void Function(Strin
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: on == t.$1 ? (sk.dark ? const Color(0xFF2B3650) : Colors.white) : Colors.transparent, borderRadius: BorderRadius.circular(11)),
+                decoration: BoxDecoration(color: on == t.$1 ? (sk.dark ? const Color(0xFF2F2F35) : Colors.white) : Colors.transparent, borderRadius: BorderRadius.circular(11)),
                 child: Text(t.$2, mr: t.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: on == t.$1 ? sk.ink : sk.muted)),
               ),
             ),
@@ -184,7 +184,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
           width: 36,
           height: 36,
           margin: const EdgeInsets.only(bottom: 6),
-          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF26324D) : const Color(0xFFEEF1F8), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFEEF1F8), borderRadius: BorderRadius.circular(12)),
           child: Icon(icon, size: 18, color: sk.ink),
         ),
       );
@@ -222,7 +222,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
                     for (final (i, b) in days.take(8).indexed)
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: sk.dark ? const Color(0xFF26324D) : const Color(0xFFF3F5FA)))),
+                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFF3F5FA)))),
                         child: Row(children: [
                           _face(b, size: 40),
                           const SizedBox(width: 10),
@@ -958,7 +958,7 @@ class _ReleasePhoneScreenState extends State<ReleasePhoneScreen> {
                       Container(
                         key: Key('phone-${d['id']}'),
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: sk.dark ? const Color(0xFF26324D) : const Color(0xFFF3F5FA)))),
+                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFF3F5FA)))),
                         child: Row(children: [
                           _face(d, size: 42),
                           const SizedBox(width: 10),

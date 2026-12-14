@@ -23,7 +23,7 @@ import 'hr_me.dart' show kMeSky;
 typedef HrCall = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(String ymd) => ymd.length >= 10 && ymd[4] == '-' ? '${ymd.substring(8, 10)}-${ymd.substring(5, 7)}-${ymd.substring(0, 4)}' : ymd;
-Color get _gold => sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A);
+Color get _gold => sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A);
 Color get _blue => sk.dark ? const Color(0xFF8DB3FF) : const Color(0xFF2457C5);
 
 /// His details as he may fill them (rcl-hr myProfile) – shown in My details under his photo. [failed]: the server of before.

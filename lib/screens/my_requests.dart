@@ -572,7 +572,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
                                     Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(10)), child: Icon('${f['mime']}'.contains('pdf') ? Icons.picture_as_pdf_rounded : Icons.image_outlined, size: 20, color: sk.muted)),
                                     const SizedBox(width: DS.s2),
                                     Expanded(child: m.Text('${f['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: strong)),
-                                    Text('View', mr: 'पहा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A))),
+                                    Text('View', mr: 'पहा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A))),
                                   ]),
                                 ),
                               ),
@@ -626,7 +626,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: e.state == 'done' ? Sk.goldFill : null,
+        gradient: e.state == 'done' ? sk.fill : null,
         color: bad ? const Color(0xFFE5484D) : e.state == 'done' ? null : sk.card,
         border: Border.all(color: todo ? (sk.cardLine ?? sk.line) : bad ? const Color(0xFFE5484D) : gold, width: 2),
       ),
@@ -640,7 +640,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
           child: Padding(
             padding: EdgeInsets.only(bottom: last ? DS.s2 : DS.s4, top: 3),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(e.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: now ? (sk.dark ? const Color(0xFFF2CC62) : const Color(0xFFA9741A)) : bad ? (sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B)) : todo ? sk.faint : sk.ink)),
+              m.Text(e.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: now ? (sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)) : bad ? (sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B)) : todo ? sk.faint : sk.ink)),
               if (e.sub.isNotEmpty) m.Text(e.sub, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
               if (e.note.isNotEmpty)
                 Container(

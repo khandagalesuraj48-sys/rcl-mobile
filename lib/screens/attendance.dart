@@ -989,7 +989,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                 height: 58,
                 child: FilledButton(
                   key: const Key('att-punch'),
-                  style: FilledButton.styleFrom(shape: const StadiumBorder(), backgroundColor: sk.classic ? sk.accent : (sk.dark ? const Color(0xFF1D2547) : const Color(0xFF0F1F3D)), disabledBackgroundColor: sk.classic ? C.slateSoft : sk.blank, padding: const EdgeInsets.all(6)),
+                  style: FilledButton.styleFrom(shape: const StadiumBorder(), backgroundColor: sk.classic ? sk.accent : (sk.dark ? const Color(0xFF222226) : const Color(0xFF0F1F3D)), disabledBackgroundColor: sk.classic ? C.slateSoft : sk.blank, padding: const EdgeInsets.all(6)),
                   onPressed: off ? null : _punch,
                   child: busy
                       ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
@@ -1557,7 +1557,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
               ]),
             ),
             if (late(open))
-              chip(_t('Late ${open['late_min']} min', 'उशीर ${open['late_min']} मि'), sk.dark ? const Color(0xFFF2CC62) : const Color(0xFF9A6B00), amber.withValues(alpha: .18))
+              chip(_t('Late ${open['late_min']} min', 'उशीर ${open['late_min']} मि'), sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFF9A6B00), amber.withValues(alpha: .18))
             else if (oc.isNotEmpty)
               chip(tr(_names[oc] ?? oc), lk.$1, lk.$2),
           ]),

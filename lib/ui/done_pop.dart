@@ -137,7 +137,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
                                 child: Container(
                                   width: 84,
                                   height: 84,
-                                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: Sk.goldFill, boxShadow: [BoxShadow(color: Color(0x55DDAD40), blurRadius: 18, offset: Offset(0, 6))]),
+                                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill, boxShadow: const [BoxShadow(color: Color(0x55DDAD40), blurRadius: 18, offset: Offset(0, 6))]),
                                   child: TickMark(done: tick),
                                 ),
                               ),
