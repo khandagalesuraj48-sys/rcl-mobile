@@ -952,19 +952,20 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           child: m.Text(v > 99 ? '99+' : '$v', key: Key('$key-n'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
         );
     final body = LayoutBuilder(builder: (context, box) {
-      final cell = (box.maxWidth - 12) / items.length, room = cell - 4, scale = MediaQuery.textScalerOf(context);
-      // ONE size for every name: the biggest (11 down to 7.5) at which each name stands whole in two lines – no word cut
+      final cell = (box.maxWidth - 8) / items.length, room = cell - 2, scale = MediaQuery.textScalerOf(context);
+      // ONE size for every name: the biggest (11 down to 7) at which each name stands whole in two lines – no word cut (seven signs:
+      // "Smart Onboarding" was cut at 7.5 on a 360 phone – the build's picture of 14-12-2026)
       bool fits(String t, double f) {
         final st = TextStyle(fontSize: f, fontWeight: FontWeight.w600, height: 1.15);
         final all = TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2, textAlign: TextAlign.center)..layout(maxWidth: room);
         return !all.didExceedMaxLines && t.split(RegExp(r'\s+')).every((w) => (TextPainter(text: TextSpan(text: w, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout()).width <= room);
       }
       var f = 11.0;
-      while (f > 7.5 && !items.every((x) => fits(x.$5, f))) {
+      while (f > 7 && !items.every((x) => fits(x.$5, f))) {
         f -= .25;
       }
       return Container(
-        padding: const EdgeInsets.fromLTRB(6, 11, 6, 10),
+        padding: const EdgeInsets.fromLTRB(4, 11, 4, 10),
         decoration: sk.box(radius: 20),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final x in items)

@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show ComputeCallback;
 import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/screens/falcon_inside.dart';
@@ -9971,6 +9972,11 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('hq-appr')), 200, scrollable: find.byType(Scrollable).first);
     expect([for (final k in ['hq-appr-n', 'hq-onb-n', 'hq-req-n']) t.widget<Text>(find.byKey(Key(k))).data], ['5', '2', '1']);
     expect(t.getRect(find.byKey(const Key('hq-appr'))).top, t.getRect(find.byKey(const Key('hq-req'))).top, reason: 'three side by side');
+    // (3.214.0) seven signs in the one line: every name stands whole – none cut ("Smart Onboarding" was, at 7.5 on a 360 phone)
+    for (final k in ['hq-appr', 'hq-onb', 'hq-req', 'hh-leave', 'hh-reqs', 'hh-docs', 'hh-slip']) {
+      final para = t.renderObject<RenderParagraph>(find.descendant(of: find.byKey(Key('$k-name')), matching: find.byType(RichText)));
+      expect(para.didExceedMaxLines, isFalse, reason: '$k – its name whole');
+    }
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_hr_home_quick_all.png'));
     // ---- taken away again: gone at the next reading, the cards close up; a part the server could not say keeps what was shown

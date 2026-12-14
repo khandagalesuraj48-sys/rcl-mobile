@@ -304,7 +304,7 @@ Store; the short version:
 * **HR Home** (`hr_shell.dart`): the whole name (2 lines, 20 → 15 to fit – `hh-name`); the dial at most 208; My work locations – a small map on the
   left (`hh-map-open`, `PlacesMap(tall: true)`) and the places beside it, sliding inside the card (`hh-locs-list`, `placeRow(compact: true)`);
   **Quick actions in ONE line** (`hh-quick`): Approvals · Smart Onboarding · My Requests (only as rcl-hr `myQuick` says, as before) · Leave ·
-  Regularize · Documents · Salary slip – one width each, ONE size of name (the biggest, 11 → 7.5, at which every name stands whole in two lines),
+  Regularize · Documents · Salary slip – one width each, ONE size of name (the biggest, 11 → 7, at which every name stands whole in two lines),
   what waits as a red count (`<key>-n`); the tiles of before are gone (their counts are the badges); For you (`hh-for`) – premium strips.
 * **The bar** (`_nav`, `hr-nav` 60): Home · Attendance · Leave in one pill – the page open is a capsule with its name; the menu is its own round
   gold button (`nav-me`: ☰, ✕ while open, a red dot when a paper or a policy waits). The menu opens over the page he was on and closes back to it
