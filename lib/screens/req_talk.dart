@@ -1,0 +1,194 @@
+/* SEND BACK WITH A QUESTION – THE APP'S SIDE (3.218.0, 15-12-2026 – his words: "approval jyache kadhe yet te return pn pathau shakte karan
+ * vicharu shakte chatting kel sarke nantr approval and refuse kru shakte"; his pick "आधी Send back बनव, मग video").
+ * rcl-hr `lib/sendback.js`: whoever may decide a leave / a request to set a day right NOW sends it back with a question – the same action
+ * that decides it, the decision "back" (teamLeaveDecide, teamRegDecide: decision 'back'; wfDecide: back: true); it keeps waiting where it
+ * was; the employee answers in My Requests (`myReqAnswer`); it may go to and fro; then Approve / Refuse as before.
+ *   TalkView   – the questions and the answers as a chat, in their order (the server's `talk`; `ask` = the question that waits)
+ *   talkLine   – one small line for a card: "Asked: … – waits for his answer" / "He answered: …"
+ *   askSendBack – the approver's question (asked first: what happens after it); null = not sent
+ *   AnswerBox  – My Requests: his answer to the question that waits
+ * Nothing here decides anything – the server's checks do. */
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart' as m show Text;
+
+import '../core/ds.dart';
+import '../ui/hr_skin.dart';
+import '../ui/t.dart';
+import '../ui/widgets.dart';
+import 'attend_reqs.dart' show HrAsk;
+
+String _t(String en, String mr) => Lang.i.pair(en, mr);
+
+/// India's time of an ISO moment: "15-12 13:43"
+String _when(Object? at) {
+  final d = DateTime.tryParse('${at ?? ''}');
+  if (d == null) return '';
+  final i = d.toUtc().add(const Duration(hours: 5, minutes: 30));
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(i.day)}-${two(i.month)} ${two(i.hour)}:${two(i.minute)}';
+}
+
+List<Map> talkOf(Map q) => [for (final t in (q['talk'] as List? ?? const []).whereType<Map>()) t];
+Map? askOf(Map q) => q['ask'] is Map ? q['ask'] as Map : null;
+
+/// The questions and the answers of a request, as a chat. mine: the employee's own view ("You answered").
+class TalkView extends StatelessWidget {
+  const TalkView({super.key, required this.talk, this.ask, this.mine = false});
+  final List<Map> talk;
+  final Map? ask;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    if (talk.isEmpty) return const SizedBox.shrink();
+    final w = MediaQuery.sizeOf(context).width;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      for (final (i, t) in talk.indexed)
+        Align(
+          alignment: '${t['who']}' == 'asked' ? Alignment.centerLeft : Alignment.centerRight,
+          child: Container(
+            key: Key('talk-$i'),
+            constraints: BoxConstraints(maxWidth: w * .78),
+            margin: const EdgeInsets.only(bottom: DS.s2),
+            padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
+            decoration: BoxDecoration(
+              color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$2 : sk.tint(const Color(0xFF0B4A2E), const Color(0xFFE7F5EC)).$2,
+              borderRadius: BorderRadius.circular(DS.rCtl + 4),
+              border: Border.all(color: '${t['who']}' == 'asked' ? const Color(0xFFF1DFA6) : const Color(0xFFBFE3CD)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text(
+                [
+                  '${t['who']}' == 'asked'
+                      ? _t('${t['name'] ?? ''} asked', '${t['name'] ?? ''} यांनी विचारले')
+                      : mine
+                          ? _t('You answered', 'तुमचे उत्तर')
+                          : _t('${t['name'] ?? ''} answered', '${t['name'] ?? ''} यांचे उत्तर'),
+                  _when(t['at']),
+                ].where((x) => x.trim().isNotEmpty).join(' · '),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$1 : sk.tint(const Color(0xFF0B4A2E), const Color(0xFFE7F5EC)).$1),
+              ),
+              const SizedBox(height: 2),
+              m.Text('${t['note'] ?? ''}', style: TextStyle(fontSize: 14, color: sk.ink, height: 1.35)),
+            ]),
+          ),
+        ),
+      if (ask != null)
+        m.Text(mine ? _t('This waits for your answer.', 'याचे उत्तर तुम्ही द्यायचे आहे.') : _t('It waits for his answer – you may still approve or refuse.', 'त्याच्या उत्तराची वाट – तरीही मंजूर / नकार करू शकता.'),
+            key: const Key('talk-wait'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1)),
+    ]);
+  }
+}
+
+/// One small line for an approver's card – or nothing.
+Widget talkLine(Map q, {Key? key}) {
+  final a = askOf(q), t = talkOf(q), last = t.isEmpty ? null : t.last;
+  if (a != null) {
+    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('Asked: “${a['note'] ?? ''}” – waits for his answer', 'विचारले: “${a['note'] ?? ''}” – उत्तराची वाट'), key: key, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1, height: 1.35)));
+  }
+  if (last != null && '${last['who']}' == 'answered') {
+    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('He answered: “${last['note'] ?? ''}”', 'उत्तर: “${last['note'] ?? ''}”'), key: key, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF0B5A38), const Color(0xFFE7F5EC)).$1, height: 1.35)));
+  }
+  return const SizedBox.shrink();
+}
+
+/// The approver's question – asked first what happens after it. null = not sent.
+Future<String?> askSendBack(BuildContext context, String name) async {
+  final c = TextEditingController();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: m.Text(_t('Send back to $name with a question?', '$name यांना प्रश्न विचारून परत पाठवायचे?'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        m.Text(
+          _t('$name is told at once and answers in My Requests. It keeps waiting with you – nothing is approved or refused by it. His answer comes back to you; then approve, refuse or ask again.',
+              '$name यांना लगेच कळते आणि ते "माझ्या विनंत्या" मध्ये उत्तर देतात. विनंती तुमच्याकडेच थांबते – मंजूर किंवा नकार होत नाही. उत्तर तुमच्याकडे येते; मग मंजूर, नकार किंवा परत विचारा.'),
+          style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4),
+        ),
+        const SizedBox(height: DS.s3),
+        TextField(key: const Key('back-box'), controller: c, autofocus: true, maxLength: 300, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: _t('Your question', 'तुमचा प्रश्न'))),
+      ]),
+      actions: [
+        TextButton(key: const Key('back-no'), onPressed: () => Navigator.pop(d, false), child: const Text('Cancel', mr: 'रद्द')),
+        FilledButton(key: const Key('back-yes'), onPressed: () => Navigator.pop(d, true), child: const Text('Send back', mr: 'परत पाठवा')),
+      ],
+    ),
+  );
+  final v = c.text.trim();
+  if (ok != true) return null;
+  if (v.length < 3) {
+    if (context.mounted) toast(context, _t('Write your question.', 'तुमचा प्रश्न लिहा.'), bad: true);
+    return null;
+  }
+  return v;
+}
+
+/// My Requests: his answer to the question that waits. onSent(r): the server's answer (his requests again).
+class AnswerBox extends StatefulWidget {
+  const AnswerBox({super.key, required this.ask, required this.kind, required this.id, required this.asker, required this.onSent});
+  final HrAsk ask;
+  final String kind; // leave · regularize
+  final Object? id;
+  final String asker;
+  final void Function(Map<String, dynamic> r) onSent;
+  @override
+  State<AnswerBox> createState() => _AnswerBoxState();
+}
+
+class _AnswerBoxState extends State<AnswerBox> {
+  final c = TextEditingController();
+  bool busy = false;
+  String err = '';
+
+  Future<void> _send() async {
+    final v = c.text.trim();
+    if (v.length < 2) {
+      setState(() => err = _t('Write your answer first.', 'आधी उत्तर लिहा.'));
+      return;
+    }
+    setState(() {
+      busy = true;
+      err = '';
+    });
+    try {
+      final r = await widget.ask({'action': 'myReqAnswer', 'kind': widget.kind, 'id': widget.id, 'text': v});
+      if (!mounted) return;
+      c.clear();
+      setState(() => busy = false);
+      toast(context, _t('Your answer is sent.', 'तुमचे उत्तर पाठवले.'));
+      widget.onSent(r);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          err = errText(e);
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        const SizedBox(height: DS.s2),
+        TextField(
+          key: const Key('answer-box'),
+          controller: c,
+          maxLength: 300,
+          minLines: 2,
+          maxLines: 4,
+          textInputAction: TextInputAction.newline,
+          decoration: InputDecoration(labelText: _t('Your answer to ${widget.asker}', '${widget.asker} यांना तुमचे उत्तर'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(DS.rCtl))),
+        ),
+        if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton(key: const Key('answer-send'), onPressed: busy ? null : _send, style: FilledButton.styleFrom(minimumSize: Size(0, DS.ctl())), child: m.Text(busy ? _t('Sending…', 'पाठवत आहे…') : _t('Send answer', 'उत्तर पाठवा'))),
+        ),
+      ]);
+}

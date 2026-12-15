@@ -364,3 +364,17 @@ Store; the short version:
   gave their message a NEW `UniqueKey()` inside the entry's builder – so each rebuild made a new message that started again from its beginning.
   Now ONE key is made with the message and kept for its whole life. Look only – no words, time or action changed. What's new 36.
 * Test: `test/motion_test.dart` "(3.217.0) a page opened or closed while a message is on the screen …" (fails without the change).
+
+## 3.218.0 – Send back with a question (15-12-2026, rcl-hr `lib/sendback.js`)
+* His words: "approval jyache kadhe yet te return pn pathau shakte karan vicharu shakte chatting kel sarke nantr approval and refuse kru shakte"; his
+  pick "आधी Send back बनव, मग video". A leave and a request to set a day right: whoever may decide it NOW sends it back with a question – the same
+  action that decides it with the decision "back" (`teamLeaveDecide` / `teamRegDecide` `decision: 'back'`, `wfDecide` `back: true` – only where the
+  row says `back: true`); it keeps waiting where it was; the employee answers in My Requests (`myReqAnswer`); it may go to and fro; then Approve /
+  Refuse as before. The server's rows carry `ask` (the question that waits) and `talk` (the conversation); their `steps` / `history` leave them
+  out (an app of before reads a step without a decision as "Rejected").
+* `lib/screens/req_talk.dart`: `TalkView` (the chat), `talkLine`, `askSendBack` (asked first), `AnswerBox`. In: HR → Approvals (`team-back-…`,
+  `wf-back-…`, `team-talk-…`, `wf-talk-…`), Attendance → Regularization → To approve (`team-back-<id>` / `tl-back-<id>`), the history screen
+  (`th-back`), My Requests (`myreq-ask-…` on the card; `myreq-talk`, `answer-box`, `answer-send` in the request). A question's notification
+  (`req_back_leave` / `req_back_regularize`) opens My Requests at that request – also in an app of before. What's new 37.
+* Test: `test/send_back_test.dart` (+ pictures `s218_*`, tag golden). The test server: `_hrBack`, `myReqAnswer`, `hrAnswers`.
+

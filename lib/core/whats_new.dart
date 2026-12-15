@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(37, '15-12-2026', [
+    'Send back with a question: whoever approves your leave or regularize request can ask you a question. You see it in My Requests and answer there – like a chat. Then it is approved or refused.',
+    'For approvers: in Approvals and Regularization → To approve, "Send back with a question" beside Refuse and Approve; the question and the answer are shown on the request.',
+  ], [
+    'प्रश्न विचारून परत पाठवणे: तुमची रजा किंवा regularize मंजूर करणारी व्यक्ती तुम्हाला प्रश्न विचारू शकते. तो "माझ्या विनंत्या" मध्ये दिसतो आणि तिथेच उत्तर द्यायचे – chat सारखे. मग मंजूर किंवा नकार होतो.',
+    'मंजूर करणाऱ्यांसाठी: Approvals आणि Regularization → To approve मध्ये नकार आणि मंजूर शेजारी "प्रश्न विचारून परत पाठवा"; प्रश्न आणि उत्तर विनंतीवरच दिसतात.',
+  ]),
   News(36, '15-12-2026', [
     'A message such as "Saved." or "Accepted" no longer shows again on the next page – it goes at its own time.',
   ], [

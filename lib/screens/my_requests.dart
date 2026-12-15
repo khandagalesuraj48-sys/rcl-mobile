@@ -25,6 +25,7 @@ import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays, regRoad;
 import 'leave.dart' show LeaveRoad, leaveLine, leaveRoad;
 import 'my_docs.dart' show FileViewer, ViewFile, docWhen;
+import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;      // (3.218.0) Send back with a question
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const _mon = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -336,6 +337,19 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                   ]),
                 ),
               ]),
+              // (3.218.0) Send back: a question that waits for his answer
+              if (q.raw['ask'] is Map)
+                Container(
+                  key: Key('myreq-ask-${q.type}-${q.id}'),
+                  margin: const EdgeInsets.only(top: DS.s3),
+                  padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
+                  decoration: BoxDecoration(color: sk.tint(const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)).$2, borderRadius: BorderRadius.circular(14)),
+                  child: Row(children: [
+                    Icon(Icons.question_answer_outlined, size: 18, color: sk.tint(const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)).$1),
+                    const SizedBox(width: DS.s2),
+                    Expanded(child: m.Text(_t('${(q.raw['ask'] as Map)['name'] ?? ''} asked a question – tap to answer', '${(q.raw['ask'] as Map)['name'] ?? ''} यांनी प्रश्न विचारला – उत्तर द्या'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)).$1))),
+                  ]),
+                ),
               if (step.isNotEmpty)
                 Container(
                   key: Key('myreq-step-${q.type}-${q.id}'),
@@ -384,7 +398,15 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
   bool filesRead = false;
   String err = '';
 
-  MyReq get q => widget.req;
+  /// (3.218.0) after his answer: the request as the server says it now
+  late MyReq _q = widget.req;
+  MyReq get q => _q;
+
+  void _answered(Map<String, dynamic> r) {
+    final list = [for (final x in (r[q.type == 'leave' ? 'leaves' : 'regularize'] as List? ?? const []).whereType<Map>()) x];
+    final now = list.where((x) => '${x['id']}' == q.id).firstOrNull;
+    if (now != null && mounted) setState(() => _q = MyReq(q.type, now));
+  }
 
   @override
   void initState() {
@@ -518,6 +540,22 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
             ],
           ]),
         ),
+        // (3.218.0) Send back with a question: what was asked, his answers – and his answer to the question that waits
+        if ((q.raw['talk'] as List? ?? const []).isNotEmpty) ...[
+          const SizedBox(height: DS.s4),
+          Container(
+            key: const Key('myreq-talk'),
+            padding: EdgeInsets.fromLTRB(DS.card(w) + 3, DS.s4, DS.card(w) + 3, DS.s3),
+            decoration: sk.box(radius: 22),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              Text('Questions and answers', mr: 'प्रश्न आणि उत्तरे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+              const SizedBox(height: DS.s3),
+              TalkView(talk: talkOf(q.raw), ask: askOf(q.raw), mine: true),
+              if (q.raw['ask'] is Map && q.status == 'pending' && q.type != 'outside')
+                AnswerBox(key: Key('myreq-answer-${q.id}'), ask: widget.ask, kind: q.type == 'leave' ? 'leave' : 'regularize', id: q.raw['id'], asker: '${(q.raw['ask'] as Map)['name'] ?? ''}', onSent: _answered),
+            ]),
+          ),
+        ],
         const SizedBox(height: DS.s4),
         // what was asked
         Container(

@@ -23,6 +23,7 @@ import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leaveTrack, roadFace, roadTone;
+import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
@@ -470,6 +471,39 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     }
   }
 
+  /// (3.218.0) Send back with a question – it keeps waiting with him; the employee answers in My Requests. true = sent
+  Future<bool> _back(Map q, {bool leave = false, String? note}) async {
+    if (busy) return false;
+    final n = note ?? await askSendBack(context, '${q['name'] ?? ''}');
+    if (n == null || !mounted) return false;
+    setState(() {
+      busy = true;
+      err = '';
+    });
+    try {
+      final j = await widget.ask({'action': leave ? 'teamLeaveDecide' : 'teamRegDecide', 'id': q['id'], 'decision': 'back', 'note': n});
+      if (!mounted) return true;
+      setState(() {
+        if (leave) {
+          teamLeave = _rows(j);
+        } else {
+          team = _rows(j);
+        }
+        busy = false;
+      });
+      toast(context, _t('Sent back with your question.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
+      return true;
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          err = errText(e);
+        });
+      }
+      return false;
+    }
+  }
+
   /// (3.216.0) a request of his team opened with the person's last 1–3 months: decided there as on its card
   Future<void> _history(Map q, {bool leave = false}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
         ask: widget.ask,
@@ -482,6 +516,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
           await _decide(q, yes, leave: leave);
           return !(leave ? teamLeave : team).any((x) => x['id'] == q['id']);
         },
+        sendBack: (note) => _back(q, leave: leave, note: note),
       )));
 
   /// the part of the page that is open: 0 his own, 1 what waits for him of his team
@@ -555,6 +590,8 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
               ]),
             ),
             if ('${q['reason'] ?? ''}'.isNotEmpty) why('${q['reason']}'),
+            // (3.218.0) Send back: what was asked and answered
+            if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TalkView(key: Key('$p-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q))),
             // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
             teamStrip(q['h3'] as Map?, key: Key('$p-hist-${q['id']}'), onOpen: () => _history(q, leave: leave)),
             const SizedBox(height: 12),
@@ -584,6 +621,11 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                 ),
               ),
             ]),
+            // (3.218.0) Send back with a question
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(key: Key('$p-back-${q['id']}'), onPressed: busy ? null : () => _back(q, leave: leave), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.reply_rounded, size: 17), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800))),
+            ),
           ]),
         );
     return Scaffold(
