@@ -334,6 +334,16 @@ class FakeServer {
   Map<String, List<Map<String, dynamic>>> hrTeamDays = {};
   Map<String, dynamic>? Function(Map<String, dynamic> asked)? hrHistory;
   List<Map<String, dynamic>>? hrWfRows;
+
+  /// (3.218.0) Send back with a question: his answers sent (myReqAnswer)
+  final List<Map<String, dynamic>> hrAnswers = [];
+
+  /// (3.218.0) a question written on a request – as rcl-hr's rows carry it (`ask`, `talk`)
+  void _hrBack(Map q, String note) {
+    final t = {'who': 'asked', 'name': 'Sujit Mule', 'note': note.trim(), 'at': '2026-10-14T05:00:00.000Z'};
+    q['talk'] = [...(q['talk'] as List? ?? const []), t];
+    q['ask'] = {'name': 'Sujit Mule', 'note': note.trim(), 'at': t['at']};
+  }
   final List<Map<String, dynamic>> hrHistAsked = [];
 
   /// (3.160.0, rcl-hr step 21) the things on their steps (a punch from outside, a new employee)
@@ -526,6 +536,11 @@ class FakeServer {
       case 'teamRegDecide':
         final q = hrRegs.firstWhere((x) => x['id'] == b['id'] && x['mine'] != true, orElse: () => <String, dynamic>{});
         if (q.isEmpty || q['status'] != 'pending' || q['level'] != 1) return _j({'error': 'This request does not wait for you any more.', 'code': 'decided'}, 409);
+        if (b['decision'] == 'back') {      // (3.218.0) Send back with a question – rcl-hr lib/sendback.js: it stays where it is
+          if ('${b['note'] ?? ''}'.trim().length < 3) return _j({'error': 'Your question: write what you want to know (at least 3 letters).', 'code': 'note'}, 400);
+          _hrBack(q, '${b['note']}');
+          return _j({'ok': true, 'team': hrTeam, 'rows': hrRegs.where((q) => q['mine'] != true && q['status'] == 'pending' && q['level'] == 1).toList()});
+        }
         if (b['decision'] == 'refused' && '${b['note']}'.length < 3) return _j({'error': 'Reason: write why it is refused.', 'code': 'note'}, 400);
         (q['steps'] as List).add({'level': 1, 'by': 'sujit@rcl.test', 'decision': b['decision'], 'note': b['note']});
         if (b['decision'] == 'approved') {
@@ -663,6 +678,18 @@ class FakeServer {
         return _j({'ok': true, 'request': b['request'], 'max': 5, 'maxMb': 10, 'canAdd': true, 'files': hrLeaveFiles[b['request']] ?? const []});
       case 'myLeaveFileLink' when hrV198:
         return _j({'ok': true, 'url': 'https://photos.test/hr-docs/leave-${b['file']}'});
+      case 'myReqAnswer' when hrV198:      // (3.218.0) his answer to the question that waits – rcl-hr lib/sendback.js answer()
+        final list = '${b['kind']}' == 'leave' ? hrLeaves : hrRegs;
+        final q = list.firstWhere((x) => '${x['id']}' == '${b['id']}' && x['mine'] == true, orElse: () => <String, dynamic>{});
+        if (q.isEmpty) return _j({'error': 'This request was not found.', 'code': 'notfound'}, 404);
+        if (q['ask'] == null) return _j({'error': 'Nothing is asked about this request now.', 'code': 'noask'}, 409);
+        if ('${b['text'] ?? ''}'.trim().length < 2) return _j({'error': 'Your answer: write it first.', 'code': 'text'}, 400);
+        q['talk'] = [...(q['talk'] as List? ?? const []), {'who': 'answered', 'name': 'Sujit Mule', 'note': '${b['text']}'.trim(), 'at': '2026-10-14T05:10:00.000Z'}];
+        q['ask'] = null;
+        hrAnswers.add({'kind': b['kind'], 'id': b['id'], 'text': b['text']});
+        return _j({'ok': true, 'answered': true, 'today': '2026-10-14', 'leave': true, 'regs': true, 'answer': true,
+          'leaves': [for (final q in hrLeaves.where((q) => q['mine'] == true)) {'asked_at': '2026-10-13T04:30:00.000Z', ...q}],
+          'regularize': [for (final q in hrRegs.where((q) => q['mine'] == true)) {'asked_at': '2026-10-13T04:40:00.000Z', 'recorded': hrRecorded, ...q}]});
       case 'myRequests' when hrV198:
         return _j({'ok': true, 'today': '2026-10-14', 'leave': true, 'regs': true,
           'leaves': [for (final q in hrLeaves.where((q) => q['mine'] == true)) {'asked_at': '2026-10-13T04:30:00.000Z', ...q}],
@@ -756,6 +783,13 @@ class FakeServer {
       case 'wfMine' when hrWfRows != null:
         return _j({'ready': true, 'on': true, 'rows': hrWfRows});
       case 'wfDecide' when hrWfRows != null:
+        if (b['back'] == true) {      // (3.218.0) Send back with a question – the step stays where it is
+          if ('${b['note'] ?? ''}'.trim().length < 3) return _j({'error': 'Your question: write what you want to know (at least 3 letters).', 'code': 'note'}, 400);
+          final q = hrWfRows!.firstWhere((x) => x['kind'] == b['kind'] && '${x['ref']}' == '${b['ref']}', orElse: () => <String, dynamic>{});
+          if (q.isEmpty) return _j({'error': 'This request was already decided.', 'code': 'decided'}, 409);
+          _hrBack(q, '${b['note']}');
+          return _j({'done': true, 'back': true, 'ready': true, 'on': true, 'rows': hrWfRows});
+        }
         hrWfRows!.removeWhere((x) => x['kind'] == b['kind'] && '${x['ref']}' == '${b['ref']}');
         return _j({'done': true, 'final': true, 'ready': true, 'on': true, 'rows': hrWfRows});
       case 'teamLeaves':
@@ -763,7 +797,10 @@ class FakeServer {
       case 'teamLeaveDecide':
         final q = hrLeaves.firstWhere((x) => x['id'] == b['id'] && x['mine'] != true, orElse: () => <String, dynamic>{});
         if (q.isEmpty || q['status'] != 'pending' || q['level'] != 1) return _j({'error': 'This request does not wait for you any more.', 'code': 'decided'}, 409);
-        if (b['decision'] == 'approved') {
+        if (b['decision'] == 'back') {      // (3.218.0) Send back with a question
+          if ('${b['note'] ?? ''}'.trim().length < 3) return _j({'error': 'Your question: write what you want to know (at least 3 letters).', 'code': 'note'}, 400);
+          _hrBack(q, '${b['note']}');
+        } else if (b['decision'] == 'approved') {
           q['level'] = 2;
         } else {
           q['status'] = 'refused';

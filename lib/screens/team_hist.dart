@@ -21,6 +21,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
 import 'leave.dart' show roadFace;
+import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -96,7 +97,7 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen}) {
 }
 
 class TeamHistoryScreen extends StatefulWidget {
-  const TeamHistoryScreen({super.key, required this.ask, required this.id, required this.name, this.code = '', this.request, this.leave = false, this.decide});
+  const TeamHistoryScreen({super.key, required this.ask, required this.id, required this.name, this.code = '', this.request, this.leave = false, this.decide, this.sendBack});
   final HrAsk ask;
   final Object? id;
   final String name, code;
@@ -105,6 +106,9 @@ class TeamHistoryScreen extends StatefulWidget {
   final Map? request;
   final bool leave;
   final Future<bool> Function(bool yes)? decide;
+
+  /// (3.218.0) Send back with a question – where the page that opened it can; true = it is done here (the page closes)
+  final Future<bool> Function(String question)? sendBack;
 
   @override
   State<TeamHistoryScreen> createState() => _TeamHistoryScreenState();
@@ -141,6 +145,18 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         });
       }
     }
+  }
+
+  Future<void> _back() async {
+    final b = widget.sendBack;
+    if (b == null || busy) return;
+    final note = await askSendBack(context, widget.name);
+    if (note == null || !mounted) return;
+    setState(() => busy = true);
+    final done = await b(note);
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (done) Navigator.of(context).pop(true);
   }
 
   Future<void> _decide(bool yes) async {
@@ -208,6 +224,8 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
             decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
             child: m.Text('${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
           ),
+        // (3.218.0) Send back: what was asked and answered
+        if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: TalkView(talk: talkOf(q), ask: askOf(q))),
         Container(
           key: const Key('th-fact'),
           margin: const EdgeInsets.only(top: DS.s2),
@@ -505,7 +523,13 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3),
           decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.line))),
-          child: Row(children: [
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // (3.218.0) Send back with a question – it keeps waiting with him; the employee answers in My Requests
+          if (widget.sendBack != null) ...[
+            OutlinedButton.icon(key: const Key('th-back'), onPressed: busy ? null : _back, style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.reply_rounded, size: 18), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800))),
+            const SizedBox(height: DS.s2),
+          ],
+          Row(children: [
             Expanded(
               flex: 10,
               child: FilledButton.icon(
@@ -530,6 +554,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
                 ),
               ),
             ),
+          ]),
           ]),
         ),
       );

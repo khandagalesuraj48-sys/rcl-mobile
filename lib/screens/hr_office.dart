@@ -26,6 +26,7 @@ import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) whe
 import '../ui/design.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../core/ds.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
@@ -33,6 +34,7 @@ import 'attend_reqs.dart' show HrAsk, leaveDays;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
+import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -330,6 +332,46 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     }
   }
 
+  /// (3.218.0) Send back with a question – his team's request (teamLeaveDecide / teamRegDecide 'back') or a step of an Approval Workflow
+  /// (wfDecide back: true). It keeps waiting with him; the employee answers in My Requests. true = sent
+  Future<bool> _back(Map q, {bool? leave, String? note}) async {
+    final n = note ?? await askSendBack(context, '${q['name'] ?? ''}');
+    if (n == null || !mounted) return false;
+    final id = leave == null ? '${q['kind']}:${q['ref']}' : '${leave ? 'tl' : 'tr'}:${q['id']}';
+    setState(() => busy = id);
+    try {
+      final r = leave == null
+          ? await widget.ask({'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], 'back': true, 'note': n})
+          : await widget.ask({'action': leave ? 'teamLeaveDecide' : 'teamRegDecide', 'id': q['id'], 'decision': 'back', 'note': n});
+      if (!mounted) return true;
+      toast(context, _t('Sent back with your question.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
+      if (leave == null) {
+        setState(() {
+          busy = '';
+          err = '';
+          steps = [for (final x in (r['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] != true) x];
+        });
+      } else {
+        busy = '';
+        await _load();
+      }
+      return true;
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = '';
+          err = errText(e);
+        });
+      }
+      return false;
+    }
+  }
+
+  Widget _backButton(Key key, VoidCallback go) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: OutlinedButton.icon(key: key, onPressed: busy.isNotEmpty ? null : go, style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), padding: const EdgeInsets.symmetric(vertical: 10)), icon: const Icon(Icons.reply_rounded, size: 17), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा')),
+      );
+
   Widget _teamCard(Map q, {required bool leave}) {
     final id = '${leave ? 'tl' : 'tr'}:${q['id']}';
     final what = leave ? '${_t('Leave', 'रजा')} · ${leaveDays(q)}' : '${_t('Set a day right', 'दिवस बरोबर करणे')} · ${dayName('${q['day']}', week: true)}${'${q['in_time'] ?? ''}'.isEmpty ? '' : ' · IN ${q['in_time']}'}${'${q['out_time'] ?? ''}'.isEmpty ? '' : ' · OUT ${q['out_time']}'}';
@@ -348,19 +390,22 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           stateChip(_t('Your team', 'तुमची टीम'), 'w'),
         ]),
         // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
-        teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']))),
+        // (3.218.0) Send back: what was asked and answered
+        if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q))),
+        teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']))),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(key: Key('team-no-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, false, leave: leave), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
           const SizedBox(width: 10),
           Expanded(child: FilledButton(key: Key('team-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, true, leave: leave), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : _t('Approve', 'मंजूर')))),
         ]),
+        _backButton(Key('team-back-$id'), () => _back(q, leave: leave)),
       ]),
     );
   }
 
   /// (3.216.0) a leave / regularize request opened with its person's attendance of a period – decided there as on its card
-  Future<void> _history(Map q, {required bool leave, required Future<void> Function(bool yes) decide, required bool Function() gone}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
+  Future<void> _history(Map q, {required bool leave, required Future<void> Function(bool yes) decide, Future<bool> Function(String note)? back, required bool Function() gone}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
         ask: widget.ask,
         id: q['employee_id'],
         name: '${q['name'] ?? ''}',
@@ -371,6 +416,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           await decide(yes);
           return gone();
         },
+        sendBack: back,
       )));
 
   Future<void> _stepDecide(Map q, bool ok) async {
@@ -420,13 +466,16 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           stateChip(_t('Step $n of $of', 'Step $n / $of'), 'w'),
         ]),
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
-          teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
+          teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
+        // (3.218.0) Send back: what was asked and answered
+        if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q))),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(key: Key('wf-no-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, false), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
           const SizedBox(width: 10),
           Expanded(child: FilledButton(key: Key('wf-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, true), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : n == of ? _t('Approve (final)', 'मंजूर (final)') : _t('Approve', 'मंजूर')))),
         ]),
+        if (q['back'] == true) _backButton(Key('wf-back-$id'), () => _back(q)),
       ]),
     );
   }
