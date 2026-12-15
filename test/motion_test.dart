@@ -191,6 +191,44 @@ void main() {
     expect(find.text('Saved'), findsNothing);
   });
 
+  // (3.217.0, his "HO FIX KR" – the video of 15-12-2026 showed "Saved." and "Accepted" again on the page opened after them) a page opened or
+  // closed while a message is on the screen does not start it again: it goes at its own time, and only once.
+  testWidgets('(3.217.0) a page opened or closed while a message is on the screen: it is not started again – it goes at its own time', (t) async {
+    Future<void> open() async {
+      t.state<NavigatorState>(find.byType(Navigator)).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Center(child: Text('Next page')))));
+      await t.pump();
+    }
+    Future<void> close() async {
+      t.state<NavigatorState>(find.byType(Navigator)).pop();
+      await t.pump();
+    }
+    // the message at the top: 3 s and its coming and going (< 1.5 s)
+    await t.pumpWidget(host(say: (c) => gooToast(c, 'Saved.', stay: const Duration(seconds: 3)), underTap: () {}));
+    await t.tap(find.byKey(const Key('say')));
+    await t.pump();
+    await settle(t, 2500);
+    expect(find.text('Saved.'), findsOneWidget);
+    await open();
+    await settle(t, 2000);
+    expect(find.text('Saved.'), findsNothing, reason: 'gone at its own time – a new page did not start it again');
+    expect(find.text('Next page'), findsOneWidget);
+    await close();
+    await settle(t, 1500);
+    expect(find.text('Saved.'), findsNothing, reason: 'and back on the page before: it is not there again');
+    // a thing that went well, in the middle: 2.4 s and its coming (1 s) and going
+    await t.pumpWidget(host(say: (c) => donePop(c, 'Accepted'), underTap: () {}));
+    await t.tap(find.byKey(const Key('say')));
+    await t.pump();
+    await settle(t, 2600);
+    expect(find.byKey(const Key('done-pop')), findsOneWidget);
+    await open();
+    await settle(t, 600);
+    await close();
+    await settle(t, 1400);
+    expect(find.byKey(const Key('done-pop')), findsNothing, reason: 'gone at its own time – the pages opened and closed over it did not start it again');
+    expect(find.text('Accepted'), findsNothing);
+  });
+
   testWidgets('pictures: the pop-up of a thing that went well – as the tick draws itself, and when it is there', (t) async {
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3;

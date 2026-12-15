@@ -357,3 +357,10 @@ Store; the short version:
   adho hoti tashich thew"): Quick actions (`hr_shell.dart` `_quick`) – Approvals · Smart Onboarding · My Requests (as rcl-hr `myQuick` says) ·
   Regularize · Salary slip; Leave (the bar's) and Documents (the ☰ menu's `me-docs`, For you) are not in it; the names up to 12.5. The punch circle
   (`HomeDial`) 256 again, as before 3.214.0.
+
+## 3.217.0 – a message is not started again on the next page (15-12-2026)
+* His "HO FIX KR" (the HR training video of the same day showed "Saved." and "Accepted" again on the page opened after them): the root screen
+  layer builds its entries again whenever a page opens or closes over them; `gooToast` (`ui/goo_toast.dart`) and `donePop` (`ui/done_pop.dart`)
+  gave their message a NEW `UniqueKey()` inside the entry's builder – so each rebuild made a new message that started again from its beginning.
+  Now ONE key is made with the message and kept for its whole life. Look only – no words, time or action changed. What's new 36.
+* Test: `test/motion_test.dart` "(3.217.0) a page opened or closed while a message is on the screen …" (fails without the change).

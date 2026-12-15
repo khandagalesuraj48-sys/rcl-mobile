@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(36, '15-12-2026', [
+    'A message such as "Saved." or "Accepted" no longer shows again on the next page – it goes at its own time.',
+  ], [
+    '"Saved." किंवा "Accepted" सारखा message आता पुढच्या page वर पुन्हा दिसत नाही – तो त्याच्या वेळेला जातो.',
+  ]),
   News(35, '15-12-2026', [
     'My team (for whoever has people reporting to him): any day of your team – who came in, how late, where the first IN was marked, who is on leave or not in yet. Tap a person for his attendance.',
     'Before you approve a leave or a regularize request: his attendance and his requests for this month, last month, 1, 2 or 3 months, or dates you choose – day by day, with his leave balance today.',
