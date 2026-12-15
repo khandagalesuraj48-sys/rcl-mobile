@@ -332,7 +332,8 @@ Store; the short version:
   is on for him ("My HR" had no Ask before). Nothing runs on the phone; Ask saves nothing; the conversation kept while the app runs.
 * Test: `test/lion_ask_test.dart`. What's new 34.
 
-## 3.216.0 (not released) – LION MEET in the app (15-12-2026, his brief "MASTER IMPLEMENTATION PROMPT – LION MEET")
+## 3.216.0 – LION MEET in the app; My team on a day and a person's history when approving (15-12-2026)
+* LION MEET – his brief "MASTER IMPLEMENTATION PROMPT – LION MEET":
 * `lib/core/meet.dart` (`LionMeet`, `MeetSock`, `MeetSeal`): the Portal's calls (rcl-portal `api/meet`, `public/meet/core.js` – the same
   messages): the live channel (Supabase Realtime, Phoenix over one WebSocket), sealed (AES-256-GCM – the Portal's and the web's layout), ring
   first, "Ringing" only on the other device's receipt, 'sync' / 'hello' for a late side, `recover()` ('state') for a ring that came while the
@@ -342,3 +343,12 @@ Store; the short version:
   (the old calls' entry `CallPickScreen` opens it when Lion Meet is on). The ring with the app closed: Firebase data `meet` (`push.dart`) →
   the app's existing whole-screen ring notification with Answer / Decline (Decline told to the Portal from the background).
 * Not built: meetings in the app, Core-Telecom / CallStyle (the existing ring notification is used), iPhone. Test: `test/meet_test.dart`.
+* **My team; his history when approving** (rcl-hr `myTeam { day }`, `teamHistory`, `h3` – his words: "reporting manager … tyanche team che daily
+  attendace baghta yaw ani jewa employee leave apply krto regularize krto tya weli tya employee cha histery … las 3 month 2 month 1 month"; "option
+  thew last month current month or manual pn … period wise"): **My team** (`hr_me.dart` `MyTeamScreen`) – a day bar (‹ › the day, Today – never a
+  day to come), the counts as filters (`team-count-in|late|leave|not|off`), a row a person (IN / OUT, late, where his first IN was – outside said in
+  red); a row opens **`TeamHistoryScreen`** (`lib/screens/team_hist.dart`): This month · Last month · 1 · 2 · 3 months · Choose dates
+  (`th-p-<period>`, `teamHistory` `period` / `from` / `to`), the span, six counts, a calendar a month, his leave and regularize requests, his
+  balance today; opened from a request (Approvals' team cards and Approval Workflow steps, the team's leave / regularize lists – `teamStrip`,
+  his last 3 months asked with `h3: true`) it also shows the request with what his balance becomes, and Approve / Reject (the same actions as
+  before). An HR server of before (no `teamHistory`): its error is shown, nothing else changes. Test: `test/team_hist_test.dart`. What's new 35.

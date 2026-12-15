@@ -23,6 +23,7 @@ import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leaveTrack, roadFace, roadTone;
+import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -411,14 +412,14 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     }
     // his team's – asked quietly: a server without them, or a person nobody reports to, simply shows nothing
     try {
-      final t = await widget.ask({'action': 'teamRegs'});
+      final t = await widget.ask({'action': 'teamRegs', 'h3': true}); // (3.216.0) with each person's last 3 months
       if (!mounted) return;
       setState(() {
         people = t['team'] is num ? (t['team'] as num).toInt() : 0;
         team = _rows(t);
       });
       if (people > 0) {
-        final l = await widget.ask({'action': 'teamLeaves'});
+        final l = await widget.ask({'action': 'teamLeaves', 'h3': true});
         if (mounted) setState(() => teamLeave = _rows(l));
       }
     } catch (_) {/* nothing to show */}
@@ -468,6 +469,20 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
       }
     }
   }
+
+  /// (3.216.0) a request of his team opened with the person's last 1–3 months: decided there as on its card
+  Future<void> _history(Map q, {bool leave = false}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
+        ask: widget.ask,
+        id: q['employee_id'],
+        name: '${q['name'] ?? ''}',
+        code: '${q['code'] ?? ''}',
+        request: q,
+        leave: leave,
+        decide: (yes) async {
+          await _decide(q, yes, leave: leave);
+          return !(leave ? teamLeave : team).any((x) => x['id'] == q['id']);
+        },
+      )));
 
   /// the part of the page that is open: 0 his own, 1 what waits for him of his team
   int part = 0;
@@ -540,6 +555,8 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
               ]),
             ),
             if ('${q['reason'] ?? ''}'.isNotEmpty) why('${q['reason']}'),
+            // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
+            teamStrip(q['h3'] as Map?, key: Key('$p-hist-${q['id']}'), onOpen: () => _history(q, leave: leave)),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(

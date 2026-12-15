@@ -329,6 +329,12 @@ class FakeServer {
   final hrNotices = <Map<String, dynamic>>[];
   // (3.139.0, rcl-hr Phase 6) the people who report to him – "My team"
   List<Map<String, dynamic>> hrTeamPeople = [];
+  // (3.216.0) My team on a day gone; a person's last 1–3 months
+  String hrTeamToday = '2026-10-14';
+  Map<String, List<Map<String, dynamic>>> hrTeamDays = {};
+  Map<String, dynamic>? Function(Map<String, dynamic> asked)? hrHistory;
+  List<Map<String, dynamic>>? hrWfRows;
+  final List<Map<String, dynamic>> hrHistAsked = [];
 
   /// (3.160.0, rcl-hr step 21) the things on their steps (a punch from outside, a new employee)
   List<Map<String, dynamic>> hrFlows = [];
@@ -549,10 +555,19 @@ class FakeServer {
           'notices': {'unread': hrNotices.where((n) => n['seen_at'] == null).length}, 'team': hrTeamPeople.length});
       case 'myTeam':
         final counts = <String, int>{};
-        for (final p in hrTeamPeople) {
+        // (3.216.0) a day chosen: that day's people (hrTeamDays), else today's
+        final dayAsked = '${b['day'] ?? ''}', today = hrTeamToday;
+        final ppl = dayAsked.isNotEmpty && dayAsked != today && hrTeamDays[dayAsked] != null ? hrTeamDays[dayAsked]! : hrTeamPeople;
+        for (final p in ppl) {
           counts['${p['now']}'] = (counts['${p['now']}'] ?? 0) + 1;
         }
-        return _j({'ok': true, 'team': hrTeamPeople.length, 'today': '2026-10-14', 'people': hrTeamPeople, 'counts': counts, 'waiting': {'attendance': 1, 'leave': 1}, 'papers_missing': hrTeamPeople.where((p) => (p['papers_missing'] as int? ?? 0) > 0).length});
+        return _j({'ok': true, 'team': ppl.length, 'today': today, 'day': dayAsked.isEmpty ? today : dayAsked, 'people': ppl, 'counts': counts, 'waiting': {'attendance': 1, 'leave': 1}, 'papers_missing': ppl.where((p) => (p['papers_missing'] as int? ?? 0) > 0).length});
+      // (3.216.0) a person of his team: his last 1, 2 or 3 months
+      case 'teamHistory':
+        hrHistAsked.add(Map<String, dynamic>.from(b));
+        final h = hrHistory?.call(Map<String, dynamic>.from(b));
+        if (h == null) return _j({'error': 'Only a person who reports to you.', 'code': 'team'}, 403);
+        return _j(h);
       // (3.160.0, rcl-hr step 21) Our team, Approvals, Release phone, Transfers, the proof of a punch from outside
       case 'teamAll':
         return _j({'ok': true, 'today': '2026-10-14', 'total': 412, 'sites': [{'code': 'S1', 'count': 180}, {'code': 'HO', 'count': 32}],
@@ -737,6 +752,12 @@ class FakeServer {
         if (q.isEmpty) return _j({'error': 'Only a request that still waits can be taken back.', 'code': 'decided'}, 409);
         q['status'] = 'cancelled';
         return _j(_hrLeave());
+      // (3.216.0) HR's Approval Workflow: the steps that wait for him – only when a test gives them (hrWfRows)
+      case 'wfMine' when hrWfRows != null:
+        return _j({'ready': true, 'on': true, 'rows': hrWfRows});
+      case 'wfDecide' when hrWfRows != null:
+        hrWfRows!.removeWhere((x) => x['kind'] == b['kind'] && '${x['ref']}' == '${b['ref']}');
+        return _j({'done': true, 'final': true, 'ready': true, 'on': true, 'rows': hrWfRows});
       case 'teamLeaves':
         return _j({'ok': true, 'team': hrTeam, 'rows': hrLeaves.where((q) => q['mine'] != true && q['status'] == 'pending' && q['level'] == 1).toList()});
       case 'teamLeaveDecide':
