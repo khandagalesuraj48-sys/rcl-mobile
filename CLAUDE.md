@@ -352,3 +352,8 @@ Store; the short version:
   balance today; opened from a request (Approvals' team cards and Approval Workflow steps, the team's leave / regularize lists – `teamStrip`,
   his last 3 months asked with `h3: true`) it also shows the request with what his balance becomes, and Approve / Reject (the same actions as
   before). An HR server of before (no `teamHistory`): its error is shown, nothing else changes. Test: `test/team_hist_test.dart`. What's new 35.
+* **HR Home** (his words of 15-12-2026: "quick action madhun leave and document he 2 option remove kr fkt approvals smart onbording my request
+  regulariz salari slip ethkech thew mhanje he proper distil text nit distil … punch in out ch to je aahe tyachi sieze apan kal kami keleli so jashi
+  adho hoti tashich thew"): Quick actions (`hr_shell.dart` `_quick`) – Approvals · Smart Onboarding · My Requests (as rcl-hr `myQuick` says) ·
+  Regularize · Salary slip; Leave (the bar's) and Documents (the ☰ menu's `me-docs`, For you) are not in it; the names up to 12.5. The punch circle
+  (`HomeDial`) 256 again, as before 3.214.0.

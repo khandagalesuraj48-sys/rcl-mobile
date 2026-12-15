@@ -764,7 +764,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             behavior: HitTestBehavior.opaque,
             onTap: go,
             onLongPress: go,
-            child: Bounce(to: .96, child: HomeDial(size: math.min(208.0, box.maxWidth), // (3.214.0 – his words: "punch in ch jo tab aahe tyala thode small kr") 256 → 208
+            // (3.214.0 – "punch in ch jo tab aahe tyala thode small kr": 256 → 208; 3.216.0 – his words of 15-12-2026: "punch in out ch to je aahe
+            // tyachi sieze apan kal kami keleli so jashi adho hoti tashich thew") 256 again, as before 3.214.0
+            child: Bounce(to: .96, child: HomeDial(size: math.min(256.0, box.maxWidth),
                  now: at(india.hour * 60 + india.minute), start: a, end: b0, dim: sky == Sky.grey || sky == Sky.dusk, clock: _nowMs, big: big, under: under, tone: sky == Sky.day ? 'out' : sky == Sky.dusk || sky == Sky.grey ? null : 'in')),
           ),
         ),
@@ -926,21 +928,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   //      (3.214.0 – his words of 14-12-2026: "quick action tab sagle tab card chi size ek sarkhi"; "etke mothe nkot"; "slide nkoy small kr";
   //      "card names small kr ek size thew") with Leave · Regularize · Documents · Salary slip in ONE line, every one the same size, every
   //      name the same size (the biggest that lets every name stand whole), what waits as a red count on its sign; nothing slides
+  //      (3.216.0 – his words of 15-12-2026: "quick action madhun leave and document he 2 option remove kr fkt approvals smart onbording my
+  //      request regulariz salari slip ethkech thew mhanje he proper distil text nit distil") Leave (the bar's own) and Documents (the ☰
+  //      menu's "My documents", For you) are not in it: Approvals · Smart Onboarding · My Requests (as the server says) · Regularize ·
+  //      Salary slip – fewer signs, so the names stand bigger (up to 12.5)
   List<Widget> _quick() {
     Map? part(String k) => quick[k] is Map && (quick[k] as Map)['may'] == true ? quick[k] as Map : null;
     int n(Map? p, String k) => p?[k] is num ? (p![k] as num).toInt() : 0;
     final ap = part('approvals'), on = part('onboarding'), rq = part('requests');
     final waiting = regs.where((q) => q['status'] == 'pending').length + teamWait;
-    final miss = ((mine?['docs'] as Map?)?['missing'] as List? ?? const []).length, toVerify = docState == null ? -1 : docsToVerify(docState).length;
-    final docsWait = toVerify >= 0 ? toVerify : miss;
     const red = Color(0xFFD93025);
     final items = <(String, IconData, Color, Color, String, int, Color, VoidCallback)>[
       if (ap != null) ('hq-appr', Icons.fact_check_outlined, const Color(0xFFC22A1B), const Color(0xFFFFE6E3), _t('Approvals', 'Approvals'), n(ap, 'count'), red, () => _quickOpen(ApprovalsScreen(ask: _hr))),
       if (on != null) ('hq-onb', Icons.how_to_reg_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Smart Onboarding', n(on, 'count'), const Color(0xFFC98A0B), () => _quickOpen(SmartOfficeScreen(ask: _hr))),
       if (rq != null) ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), _t('My Requests', 'माझ्या विनंत्या'), n(rq, 'pending'), sk.dark ? const Color(0xFF5A5A62) : const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
-      ('hh-leave', Icons.event_available_rounded, kPurple, const Color(0xFFF1E8F6), _t('Leave', 'रजा'), 0, red, () => _go(2)),
       ('hh-reqs', Icons.fact_check_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularize', waiting, const Color(0xFFC98A0B), _requests),
-      ('hh-docs', Icons.description_outlined, const Color(0xFF0F7A45), const Color(0xFFE3F7EC), _t('Documents', 'कागदपत्रे'), docsWait, red, _docs),
       ('hh-slip', Icons.payments_outlined, const Color(0xFF0B5FA5), const Color(0xFFE3EEFB), _t('Salary slip', 'पगार पावती'), 0, red, _slips),
     ];
     Widget badge(String key, int v, Color c) => Container(
@@ -960,7 +962,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         final all = TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2, textAlign: TextAlign.center)..layout(maxWidth: room);
         return !all.didExceedMaxLines && t.split(RegExp(r'\s+')).every((w) => (TextPainter(text: TextSpan(text: w, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout()).width <= room);
       }
-      var f = 11.0;
+      var f = 12.5;
       while (f > 7 && !items.every((x) => fits(x.$5, f))) {
         f -= .25;
       }
