@@ -287,6 +287,21 @@ class LogEdit {
   bool get meterHr => Machine.fmtModes[mach.lbFormat]?.any(hasHr) ?? (worksOf(m).contains('Hrs') || worksOf(m).contains('KM + Hrs'));
   bool get ho => meterHr && !meterKm; // update-77: read by the hour meter only
 
+  /// (Mechanical update-349, 15-12-2026 – a car on KM whose BOQ pays "Over time" per hour; his words: "km pn haw aste ani time pn haw aste … 2 ni pn
+  /// save krta yaw") a row by Time (its overtime) on a date whose BOQ pays a work per hour and fewer than two per KM – without Time ticked (the
+  /// server's otTimeOk_); its Asset Master, averages and the monthly report stay by KM.
+  bool otTime(String date) {
+    final its = boqOf(date);
+    return !ho && mach.lbFormat != 'I' && modes.contains('KM') && !modes.contains('Time') &&
+        its.any((it) => itemKind('${it['basis']}') == 'hr') && its.where((it) => itemKind('${it['basis']}') == 'km').length < 2;
+  }
+
+  /// (update-349) rows by KM and rows by Time in one shift – one entry by KM: its KM from the rows by KM, its hours from the rows by Time
+  /// (a KM meter, not on hours only, fewer than two works paid per KM in its BOQ – as the server's logRowsKind_).
+  bool kt(List<LxRow> grp) =>
+      !ho && grp.length > 1 && grp.any((x) => way(x) == 'KM') && grp.any((x) => way(x) == 'Time') && grp.every((x) => way(x) == 'KM' || way(x) == 'Time') &&
+      boqOf(grp.first.date).where((it) => itemKind('${it['basis']}') == 'km').length < 2;
+
   String way(LxRow r) => r.mode.isNotEmpty ? r.mode : unit;
   String slot(LxRow r) => '${r.date}|${r.shift}';
   List<LxRow> slotRows(LxRow r) => rows.where((x) => x.date == r.date && x.shift == r.shift).toList();
@@ -320,7 +335,7 @@ class LogEdit {
   num rowQty(LxRow r, String k) {
     if (k == 'trip') return asNum(r.trip) ?? 0;
     if (k == 'day') return 1;
-    if (k == 'hr' && way(r) == 'Time') return asNum(lgTimeHrs(r.tStart, r.tEnd, r.tBrk)) ?? 0;
+    if (way(r) == 'Time') return asNum(lgTimeHrs(r.tStart, r.tEnd, r.tBrk)) ?? 0; // (update-349: also a row by Time among the rows by KM)
     if (k == 'hr') return r.ohr != '' && r.chr != '' ? r2(_n0(r.chr) - _n0(r.ohr)) : 0;
     return r.okm != '' && r.ckm != '' ? r2(_n0(r.ckm) - _n0(r.okm)) : 0;
   }
@@ -375,9 +390,9 @@ class LogEdit {
     final st = grp.map(way).where(kDayStatus.contains).firstOrNull;
     if (st != null) return '$st is the whole shift – it cannot be one of two rows of the same shift. Keep one row for it (or make one Day and the other Night).';
     if (grp.any((x) => way(x) == kNoReading)) return 'a row without a meter reading ($kNoReading) cannot be one of two rows of the same shift – keep one row, with the estimated work of the whole shift.';
-    final mixOk = ho && grp.every((x) => hasHr(way(x)) || way(x) == 'Time');
+    final kmT = kt(grp), mixOk = kmT || (ho && grp.every((x) => hasHr(way(x)) || way(x) == 'Time')); // (update-349: KM and Time rows)
     if (!mixOk && grp.any((x) => way(x) != way(grp.first))) return 'the rows of one shift must be measured the same way (${way(grp.first)}).';
-    final k = partKind(grp.first);
+    final k = kmT ? 'km' : partKind(grp.first);
     if (k.isEmpty) return null;
     final allTime = grp.every((x) => way(x) == 'Time'); // (update-144: every row by Time – any machinery)
     final j = grp.indexOf(r), names = boqOf(r.date).where((it) => itemKind('${it['basis']}') == k).map((it) => '${it['name']}').join(' / ');
@@ -390,6 +405,13 @@ class LogEdit {
         final o2 = grp.where((x) => x != r && x.tStart.isNotEmpty && x.tEnd.isNotEmpty && spansMeet(mine, timeSpans([[x.tStart, x.tEnd]], x.shift))).firstOrNull;
         if (o2 != null) return 'this row (${slotsSay([[r.tStart, r.tEnd]])}) is at the same time as row ${grp.indexOf(o2) + 1} of this shift (${slotsSay([[o2.tStart, o2.tEnd]])}) – a machinery does one work at a time: correct the in / out time.';
       }
+    }
+    // (update-349) its rows by Time beside its rows by KM – never at the same time as another of them; no work to pick
+    if (kmT) {
+      if (way(r) != 'Time') return '';
+      List<List<String>> sl(LxRow x) => slotsParse(timePart(x)['ts']);
+      final mine = timeSpans(sl(r), r.shift), o = grp.where((x) => x != r && way(x) == 'Time' && rowQty(x, k) > 0 && spansMeet(mine, timeSpans(sl(x), x.shift))).firstOrNull;
+      return o == null ? '' : 'this row (${slotsSay(sl(r))}) is at the same time as row ${grp.indexOf(o) + 1} of this shift (${slotsSay(sl(o))}) – the same time is not counted twice: correct the From – To.';
     }
     // update-144: every row of the shift by Time (no row by Hrs) – each row its own From – To, never at the same time as another row
     if (allTime) {
@@ -493,11 +515,12 @@ class LogEdit {
         continue;
       }
       // the entry holds the rows of its shift: one grid row for each work, its Start / Close worked out from the entry's Start
-      var at = _n0(ps.first['k'] == 'hr' ? r['ohr'] : r['okm']);
+      final k0 = (ps.where((p) => p['m'] != 'T').firstOrNull ?? ps.first)['k']; // (update-349: a row by Time may come first)
+      var at = _n0(k0 == 'hr' ? r['ohr'] : r['okm']);
       final lastR = [for (var j = 0; j < ps.length; j++) if (ps[j]['m'] != 'T') j].lastOrNull;
       // (Mechanical update-146) read in KM + Hrs: each row its other meter too (o)
       final two = ps.any((p) => p['o'] != null);
-      var at2 = _n0(ps.first['k'] == 'km' ? r['ohr'] : r['okm']);
+      var at2 = _n0(k0 == 'km' ? r['ohr'] : r['okm']);
       // (review) rows without a work picked: each row gets back what was typed on it (x); rows saved before it had that: the entry's
       // typed items are shared out over its rows in order, each up to its own quantity (as the web)
       final plainP = ps.every((p) => _s(p['n']).isEmpty), hasX = plainP && ps.any((p) => p['x'] is Map), hasTr = ps.any((p) => p['tr'] != null);
@@ -742,7 +765,8 @@ class LogEdit {
       f.wk = km && r.okm != '' && r.ckm != '' ? r2(_n0(r.ckm) - _n0(r.okm)) : '';
       f.wh = hr && r.ohr != '' && r.chr != '' ? r2(_n0(r.chr) - _n0(r.ohr)) : tm ? lgTimeHrs(r.tStart, r.tEnd, r.tBrk) : '';
       final wk = f.wk is num ? f.wk as num : null, wh = f.wh is num ? f.wh as num : null;
-      f.need = r2((km && (wk ?? 0) > 0 && kmStd > 0 ? wk! / kmStd : 0) + ((hr || tm) && (wh ?? 0) > 0 && hrStd > 0 ? wh! * hrStd : 0));
+      final ktT = tm && kt(slotRows(r)); // (update-349: a row by Time beside the rows by KM – its hours are paid, its diesel is that of the KM)
+      f.need = r2((km && (wk ?? 0) > 0 && kmStd > 0 ? wk! / kmStd : 0) + ((hr || tm) && !ktT && (wh ?? 0) > 0 && hrStd > 0 ? wh! * hrStd : 0));
       f.odBox = r.date.endsWith('-01') && !later(r);
       f.odTyped = f.odBox && r.odSet != '';
       if (r.date.isNotEmpty) {
@@ -1107,7 +1131,8 @@ class LogEdit {
     final out = <Map<String, dynamic>>[];
     for (final g in groups) {
       final r = g.first, own = owner[g] ?? '', hg = g.where((x) => hasHr(way(x))).toList(), mix = g.length > 1 && ho && hg.isNotEmpty && hg.length < g.length;
-      final rr = mix ? hg.first : r, z = mix ? hg.last : g.last, w = way(rr), k = hasKm(w), h = hasHr(w);
+      final kmT = kt(g), kg = kmT ? g.where((x) => way(x) == 'KM').toList() : <LxRow>[]; // (update-349: rows by KM and by Time – the entry by KM)
+      final rr = mix ? hg.first : kmT ? kg.first : r, z = mix ? hg.last : kmT ? kg.last : g.last, w = way(rr), k = hasKm(w), h = hasHr(w);
       final odSet = r.date.endsWith('-01') ? r.odSet : '';
       // update-144: every row of the shift by Time – ONE entry by Time: its times are the rows' times in the order of the shift, its break
       // the breaks typed on the rows; the rows go in that order too
@@ -1132,12 +1157,13 @@ class LogEdit {
       }
       final tB = allT ? r2(gg.fold<num>(0, (a, x) => a + _n0(timePart(x)['tb']))) : 0;
       if (g.length > 1) {
-        final kind = partKind(r), parts = <Map<String, Object?>>[];
+        final kind = kmT ? 'km' : partKind(r), parts = <Map<String, Object?>>[];
+        bool plainX(LxRow x) => kmT || plain(x);
         // (review) an entry not touched is sent back as it was loaded – nothing new is added to its rows
         final pk0 = pk[own], fresh = g.any((x) => x.isNew || changed(x)) || (pc[own] ?? 1) != g.length;
         for (var j = 0; j < gg.length; j++) {
           final x = gg[j], ph = gg.sublist(0, j).where((y) => hasHr(way(y))).lastOrNull;
-          final p = <String, Object?>{'n': plain(x) ? '' : pickOf(x, kind), 'q': rowQty(x, kind), 'c': x.challan, 'p': x.remark, 'f': x.chFrom, 't': x.chTo, 'w': x.work};
+          final p = <String, Object?>{'n': plainX(x) ? '' : pickOf(x, kind), 'q': rowQty(x, kind), 'c': x.challan, 'p': x.remark, 'f': x.chFrom, 't': x.chTo, 'w': x.work};
           if (way(x) == 'Time') {
             p.addAll(timePart(x));
           } else if (ph != null && kind == 'hr' && ho && _n0(x.ohr) > _n0(ph.chr)) {
@@ -1145,12 +1171,12 @@ class LogEdit {
           }
           // (Mechanical update-146) a plain row says its measure (KM, trips, the day); a row read in KM + Hrs keeps its other meter (o);
           // a row by trips its in / out time
-          if (way(x) != 'Time' && ((plain(x) && kind != 'hr') || kind == 'trip')) p['k'] = kind;
+          if (way(x) != 'Time' && ((plainX(x) && kind != 'hr') || kind == 'trip')) p['k'] = kind;
           if (k && h && (kind == 'km' || kind == 'hr') && way(x) != 'Time' && (fresh || (pk0?.o ?? false))) p['o'] = rowQty(x, kind == 'km' ? 'hr' : 'km');
           if (kind == 'trip' && x.tStart.isNotEmpty && x.tEnd.isNotEmpty) p['ti'] = '${x.tStart}-${x.tEnd}';
           // (review) a plain row keeps what was typed on it; a row of Format B its trips
           final rx = rowX(x);
-          if (plain(x) && (fresh || (pk0?.x ?? false)) && rx.isNotEmpty) p['x'] = rx;
+          if (plainX(x) && (fresh || (pk0?.x ?? false)) && rx.isNotEmpty) p['x'] = rx;
           if (kind != 'trip' && fmtB && '${x.trip}'.isNotEmpty && (fresh || (pk0?.tr ?? false))) p['tr'] = asNum(x.trip) ?? 0;
           parts.add(p);
         }
@@ -1170,7 +1196,7 @@ class LogEdit {
           'work': joinTxt(gg.map((x) => x.work)), 'odSet': odSet,
           'items': {
             if (_s(r.items['_day']).isNotEmpty) '_day': r.items['_day'],
-            ...otherItems(g, plain(r) ? '' : kind),
+            ...otherItems(g, plainX(r) ? '' : kind),
             '_parts': parts,
           },
         });
@@ -1251,7 +1277,9 @@ class LogEdit {
   /// The ways a row may be put in (a saved entry keeps a way the format no longer offers).
   List<String> waysOf(LxRow r) {
     final o = _s(r.orig?['mode']);
-    return kWaysAll.contains(o) && !modesAll.contains(o) ? [o, ...modesAll] : modesAll;
+    // (update-349) Time for its overtime on a date whose BOQ pays a work per hour
+    final all = otTime(r.date) ? [...modes.take(modes.indexOf('KM') + 1), 'Time', ...modes.skip(modes.indexOf('KM') + 1), ...kDayStatus] : modesAll;
+    return kWaysAll.contains(o) && !all.contains(o) ? [o, ...all] : all;
   }
 
   /// The words of "work 2 of this day".
