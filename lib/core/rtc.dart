@@ -102,6 +102,18 @@ abstract class RtcPc {
   /// What a picture / the voice may use: [kind] screen / cam / audio; [low]: low data.
   Future<void> limit(Object sender, String kind, bool low);
   Future<void> close();
+
+  /* (3.221.0 – Lion Meet, his words of 15-12-2026: "call lge jato but connection screen share krtana problem … sagle kahi fix kr ekdach")
+   * The lines of a call: a voice line and a picture line from its start, both "send and receive" – a camera or a screen later only puts its
+   * track on the line (replaceTrack): no new connection. */
+  /// A line of [kind] ('audio' / 'video') of its own – "send and receive", under the call's stream (nothing on it yet).
+  Future<void> addLine(String kind);
+  /// There is a line of [kind].
+  Future<bool> hasLine(String kind);
+  /// Every voice / picture line may send (set before an answer).
+  Future<void> openLines();
+  /// The line of [kind] carries [media] now (null: nothing). False: no such line, or it cannot send yet – a new offer is needed.
+  Future<bool> putOn(String kind, RtcLocal? media);
 }
 
 const rtcReplies = {1: 'I will call you back in 5 minutes.', 2: 'I am in a meeting – later, please.', 3: 'Please call me on the phone.'};

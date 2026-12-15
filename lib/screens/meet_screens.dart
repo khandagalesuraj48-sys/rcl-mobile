@@ -1,5 +1,7 @@
 /* LION MEET – THE APP'S SCREENS (3.216.0, 15-12-2026): the app's own (never the web's): Lion Meet (people of his company – search, voice,
  * video; missed calls), a call coming in (whole screen – Accept / Decline), the call (his name, the time, the picture, the controls).
+ * (3.221.0) the call: the other side's screen shown WHOLE with pinch to zoom (a voice call too), his camera when he turns it on; my camera
+ * also in a voice call; my phone's screen (Android); a plain word when his app / browser cannot take a picture in a voice call.
  * [MeetLayer] over every screen opens them when the engine (core/meet.dart) rings or a call starts – the call goes on while he moves
  * between screens; "back" from the call keeps it on (the notification "Call is on" brings him back). Off for him: nothing of it is shown. */
 import 'dart:async';
@@ -244,7 +246,7 @@ class MeetCallScreen extends StatefulWidget {
 }
 
 class _MeetCallScreenState extends State<MeetCallScreen> {
-  Timer? _t;
+  Timer? _t, _noteT;
 
   @override
   void initState() {
@@ -267,6 +269,7 @@ class _MeetCallScreenState extends State<MeetCallScreen> {
   @override
   void dispose() {
     _t?.cancel();
+    _noteT?.cancel();
     widget.meet.removeListener(_on);
     super.dispose();
   }
@@ -280,17 +283,33 @@ class _MeetCallScreenState extends State<MeetCallScreen> {
     return _states[c.state] ?? c.state;
   }
 
+  static const _notes = {
+    'noline': 'His app cannot show a picture in a voice call yet – ask him to update LION, or start a video call.',
+    'camera': 'The camera could not be started.',
+    'screen': 'The picture could not be started – please try again.',
+  };
+
   @override
   Widget build(BuildContext context) {
     final c = widget.call, m = widget.meet;
-    final video = c.remote.where((x) => x.id.isNotEmpty).toList();
-    final showVideo = c.kind == 'video' && video.isNotEmpty && c.state == 'connected';
+    final showVideo = c.seesPicture;
+    if (c.note.isNotEmpty && _noteT == null) {
+      _noteT = Timer(const Duration(seconds: 6), () {
+        c.note = '';
+        _noteT = null;
+        if (mounted) setState(() {});
+      });
+    }
     return Scaffold(
       key: const Key('meet-call'),
       backgroundColor: _graphite,
       body: SafeArea(
         child: Stack(children: [
-          if (showVideo) Positioned.fill(child: m.kit.view(video.last, cover: true)),
+          if (showVideo && c.peerShare)
+            Positioned.fill(
+              child: InteractiveViewer(key: const Key('meet-peer-screen'), minScale: 1, maxScale: 5, child: m.kit.view(c.video!, cover: false)),
+            ),
+          if (showVideo && !c.peerShare) Positioned.fill(child: m.kit.view(c.video!, cover: true)),
           if (!showVideo)
             Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -307,18 +326,43 @@ class _MeetCallScreenState extends State<MeetCallScreen> {
               left: 16,
               child: Text('${c.peer.name} · $_status', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 6)])),
             ),
-          if (c.cam != null && !c.camOff)
+          if (c.cam != null && !c.camOff && !c.sharing)
             Positioned(right: 16, top: 48, width: 110, height: 160, child: ClipRRect(borderRadius: BorderRadius.circular(14), child: m.kit.view(c.cam!, mirror: true, cover: true))),
+          if (c.sharing)
+            Positioned(
+              top: 48,
+              left: 16,
+              right: 16,
+              child: Center(
+                child: Container(
+                  key: const Key('meet-sharing'),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(20)),
+                  child: const Text('You are sharing your screen', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+          if (c.note.isNotEmpty)
+            Positioned(
+              top: 92,
+              left: 16,
+              right: 16,
+              child: Container(
+                key: const Key('meet-note'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: const Color(0xFF3A2A0A), borderRadius: BorderRadius.circular(12)),
+                child: Text(_notes[c.note] ?? c.note, style: const TextStyle(color: Color(0xFFFDE68A))),
+              ),
+            ),
           Positioned(
-            left: 0,
-            right: 0,
+            left: 12,
+            right: 12,
             bottom: 24,
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 12, children: [
               _ctl(const Key('meet-mute'), c.muted ? Icons.mic_off : Icons.mic, c.muted, () => m.mute(c, !c.muted)),
-              const SizedBox(width: 14),
               _ctl(const Key('meet-speaker'), c.speaker ? Icons.volume_up : Icons.hearing, c.speaker, () => m.speaker(c, !c.speaker)),
-              if (c.kind == 'video') ...[const SizedBox(width: 14), _ctl(const Key('meet-cam'), c.camOff ? Icons.videocam_off : Icons.videocam, c.camOff, () => m.camera(c, c.camOff))],
-              const SizedBox(width: 14),
+              _ctl(const Key('meet-cam'), c.cam == null || c.camOff ? Icons.videocam_off : Icons.videocam, c.cam == null || c.camOff, () => m.camera(c, c.cam == null || c.camOff)),
+              if (m.kit.canScreen) _ctl(const Key('meet-share'), c.sharing ? Icons.stop_screen_share : Icons.screen_share, c.sharing, () => _share(c, m)),
               SizedBox(
                 width: 64,
                 height: 64,
@@ -329,6 +373,23 @@ class _MeetCallScreenState extends State<MeetCallScreen> {
         ]),
       ),
     );
+  }
+
+  /// His screen: asked first in words (then Android asks too); stopped at once.
+  Future<void> _share(MeetCall c, LionMeet m) async {
+    if (c.sharing) return m.share(c, false);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Share your screen?'),
+        content: const Text('Everything on your phone\'s screen is shown to the other person until you stop. Android asks you once more.'),
+        actions: [
+          TextButton(key: const Key('meet-share-no'), onPressed: () => Navigator.of(d).pop(false), child: const Text('Back')),
+          FilledButton(key: const Key('meet-share-yes'), onPressed: () => Navigator.of(d).pop(true), child: const Text('Share')),
+        ],
+      ),
+    );
+    if (ok == true) await m.share(c, true);
   }
 
   Widget _ctl(Key k, IconData i, bool on, VoidCallback f) => SizedBox(

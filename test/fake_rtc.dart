@@ -57,6 +57,7 @@ class FakePc extends RtcPc {
   @override
   Future<Object> add(RtcLocal media) async {
     added.add(media.id);
+    lines.putIfAbsent(media.id.startsWith('mic') ? 'audio' : 'video', () => '');
     return 's:${media.id}';
   }
 
@@ -79,6 +80,9 @@ class FakePc extends RtcPc {
   Future<Map<String, dynamic>> answer() async {
     answers++;
     sig = 'stable';
+    for (final k in lines.keys.toList()) {
+      if (lines[k] == 'want') lines[k] = 'sendrecv';
+    }
     return {'type': 'answer', 'sdp': 'v=0 app-answer'};
   }
 
@@ -86,6 +90,16 @@ class FakePc extends RtcPc {
   Future<void> remote(Map<String, dynamic> d) async {
     remotes.add(d);
     sig = d['type'] == 'offer' ? 'have-remote-offer' : 'stable';
+    final sdp = '${d['sdp']}';
+    if (d['type'] == 'offer') {
+      for (final k in ['audio', 'video']) {
+        if (sdp.contains('m=$k')) lines.putIfAbsent(k, () => 'recvonly');
+      }
+    } else {
+      for (final k in lines.keys.toList()) {
+        if (lines[k] == '' || lines[k] == 'want') lines[k] = 'sendrecv';
+      }
+    }
   }
 
   @override
@@ -128,6 +142,31 @@ class FakePc extends RtcPc {
 
   /// A picture of the other side comes ([sid] = its stream).
   void picture(String sid) => onTrack?.call('video', RtcIn(sid, 't-$sid', sid));
+
+  /// (3.221.0) the lines: kind → '' (not offered yet) · 'recvonly' · 'sendrecv'; what each carries
+  final lines = <String, String>{}, carries = <String, String?>{};
+  @override
+  Future<void> addLine(String kind) async {
+    lines.putIfAbsent(kind, () => '');
+  }
+
+  @override
+  Future<bool> hasLine(String kind) async => lines.containsKey(kind);
+  @override
+  Future<void> openLines() async {
+    for (final k in lines.keys.toList()) {
+      lines[k] = 'sendrecv';
+    }
+  }
+
+  @override
+  Future<bool> putOn(String kind, RtcLocal? media) async {
+    if (!lines.containsKey(kind)) return false;
+    carries[kind] = media?.id;
+    if (media == null || lines[kind] == 'sendrecv') return true;
+    lines[kind] = 'want';
+    return false;
+  }
 }
 
 class FakeKit implements RtcKit {

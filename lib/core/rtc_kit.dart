@@ -193,8 +193,8 @@ class _Local implements RtcLocal {
 
   @override
   Future<void> enable(bool on) async {
-    for (final t in s.getAudioTracks()) {
-      t.enabled = on;
+    for (final t in s.getTracks()) {
+      t.enabled = on; // (3.221.0) a camera's picture too – it was only the sound, so "camera off" kept sending the picture
     }
   }
 
@@ -283,9 +283,18 @@ class _Pc extends RtcPc {
       if (cand.contains(' typ relay')) _relaySeen = true;
       onIce?.call({'candidate': cand, 'sdpMid': c.sdpMid, 'sdpMLineIndex': c.sdpMLineIndex});
     };
-    pc.onTrack = (e) {
-      final s = e.streams.isNotEmpty ? e.streams.first : null;
-      if (s == null) return;
+    pc.onTrack = (e) async {
+      var s = e.streams.isNotEmpty ? e.streams.first : null;
+      // (3.221.0) a track sent without a stream (a line the other side filled later – its screen / camera): a stream of our own for it, so it
+      // can be shown – it was dropped before (the web's pictures never reached the phone)
+      if (s == null) {
+        try {
+          s = await createLocalMediaStream('rx-${e.track.id ?? DateTime.now().microsecondsSinceEpoch}');
+          await s.addTrack(e.track);
+        } catch (_) {
+          return;
+        }
+      }
       onTrack?.call(e.track.kind ?? '', RtcIn(s.id, e.track.id ?? '', s));
     };
     pc.onRemoveTrack = (s, t) => onTrackGone?.call(s.id, t.id ?? '');
@@ -453,6 +462,50 @@ class _Pc extends RtcPc {
     prm.encodings = [enc];
     if (kind != 'audio') prm.degradationPreference = kind == 'screen' ? RTCDegradationPreference.MAINTAIN_RESOLUTION : RTCDegradationPreference.BALANCED;
     await s.setParameters(prm);
+  }
+
+  MediaStream? _out;
+  Future<RTCRtpTransceiver?> _line(String kind) async {
+    for (final x in await pc.getTransceivers()) {
+      if (x.stoped) continue;
+      if ((x.receiver.track?.kind ?? x.sender.track?.kind) == kind) return x;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> addLine(String kind) async {
+    if (await _line(kind) != null) return;
+    _out ??= await createLocalMediaStream('lm-out');
+    await pc.addTransceiver(
+        kind: kind == 'video' ? RTCRtpMediaType.RTCRtpMediaTypeVideo : RTCRtpMediaType.RTCRtpMediaTypeAudio,
+        init: RTCRtpTransceiverInit(direction: TransceiverDirection.SendRecv, streams: [_out!]));
+  }
+
+  @override
+  Future<bool> hasLine(String kind) async => await _line(kind) != null;
+
+  @override
+  Future<void> openLines() async {
+    for (final x in await pc.getTransceivers()) {
+      if (x.stoped) continue;
+      final k = x.receiver.track?.kind;
+      if (k != 'audio' && k != 'video') continue;
+      if (await x.getDirection() != TransceiverDirection.SendRecv) await x.setDirection(TransceiverDirection.SendRecv);
+    }
+  }
+
+  @override
+  Future<bool> putOn(String kind, RtcLocal? media) async {
+    final x = await _line(kind);
+    if (x == null) return false;
+    final t = media is _Local ? media.track : null;
+    await x.sender.replaceTrack(t);
+    if (t == null) return true;
+    final cur = await x.getCurrentDirection();
+    if (cur == TransceiverDirection.SendRecv || cur == TransceiverDirection.SendOnly) return true;
+    await x.setDirection(TransceiverDirection.SendRecv);
+    return false;
   }
 
   @override

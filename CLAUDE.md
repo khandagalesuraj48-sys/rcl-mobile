@@ -399,3 +399,20 @@ Store; the short version:
   rows (`_parts`: `k: 'km'` / `m: 'T'`), two Time rows at the same time red, no hour standard for the Time row; an entry whose Time row came first
   opens with its KM row from the entry's Start. The print rows (`lb_print.dart` `lbWorkRows`): the KM on the KM row, the hours on the Time row.
   What's new 39. Test: `test/log_edit_test.dart` "(Mechanical update-349) …".
+
+## 3.221.0 – Lion Meet: screen share and the camera without a new connection (15-12-2026, rcl-portal's fix of the same day)
+* His words: "ok ata lion meet ch je kam baki aahe te krayla ghe ata sadhya call lge jato but connection screen share krtana problem ani baki
+  adhani khup aahet sagle kahi fix kr ekdach".
+* **Every call has a voice line and a picture line from its start** (a voice call too – `dial` → `RtcPc.addLine('video')`); the one called
+  lets every line send before his answer (`openLines`). A camera or the phone's screen only goes ON the picture line (`putOn` = replaceTrack,
+  `_putPicture`) – no new connection, no ICE restart, never "Reconnecting". A line the other side did not offer: the one called asks `'reneg'`
+  (then `'rejoin'` after 2.5 s for a web / app of before) and the caller makes a PLAIN new offer (`_negotiate` – `'offer'` with a higher `ov`).
+* **The other side's picture** (`MeetCall.video`, `seesPicture`): shown while he shares (`'share'`) or his camera is on (`'state'` `cam`; a video
+  call until he says it is off); his screen WHOLE with pinch to zoom (`meet-peer-screen`). A track that comes without a stream (the web's lines)
+  gets a stream of the app's own (`_Pc.onTrack` – it was dropped: no picture from the web reached the phone).
+* **The call's controls** (`meet_screens.dart`): the camera also in a voice call (`meet-cam`); the phone's screen on Android (`meet-share`, asked
+  first, "You are sharing your screen" `meet-sharing`, the foreground service with the screen – `_keep`); a plain word when his app / browser
+  cannot take a picture in a voice call (`meet-note`). `RtcLocal.enable` switches a camera's picture too ("camera off" kept sending it).
+  The caller's call keeps "Call is on" too (`_keep` at connected).
+* Test: `test/meet_test.dart` "(3.221.0) …". What's new 40.
+

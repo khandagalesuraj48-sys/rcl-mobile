@@ -4,7 +4,11 @@
  * and WebCrypto alike). Ring first: the offer goes WITH the ring (no wait for the network's paths); the paths follow one by one (trickle);
  * "Ringing" only when his device said so; a slow side asks again ('sync' / 'hello'). The phone with the app closed is rung by Firebase
  * (a data message 'meet' – push_fcm.dart) and picks the call up here ('state' → the call's topic → 'hello' → the offer again).
- * The media and the connections are the app's [RtcKit] (flutter_webrtc; a pretend one in the tests). Off for him: nothing of it is shown. */
+ * The media and the connections are the app's [RtcKit] (flutter_webrtc; a pretend one in the tests). Off for him: nothing of it is shown.
+ * (3.221.0 – his words of 15-12-2026: "call lge jato but connection screen share krtana problem ani baki adhani khup aahet sagle kahi fix kr
+ * ekdach") every call has a voice line AND a picture line from its start (a voice call too) – a camera or a screen (Android) later only puts
+ * its track on the picture line: no new connection, never "Reconnecting". A line the other side did not offer: the one called asks 'reneg'
+ * and the caller makes a PLAIN new offer ('offer' with a higher number). His screen / camera is shown when he says so ('share' / 'state'). */
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -224,6 +228,16 @@ class MeetCall {
   final List<Map<String, dynamic>> outQ = [];
   Timer? ringT, aliveT;
   Completer<void>? accepting;
+  /* (3.221.0) the picture: his own screen ([screen], Android) while [sharing]; the other side's picture ([video]) – shown while he shares
+   * ([peerShare]) or his camera is on ([peerCam]; a video call: until he says it is off); [pcState] the connection's own state; [note] a word
+   * for the screen ('noline' – his app / browser cannot take a picture in a voice call; 'camera'; 'screen') */
+  RtcLocal? screen;
+  bool sharing = false, peerShare = false, negBusy = false, negAgain = false;
+  bool? peerCam;
+  RtcIn? video;
+  String pcState = 'new', note = '';
+  Completer<bool>? lineWait;
+  bool get seesPicture => video != null && state == 'connected' && (peerShare || peerCam == true || (kind == 'video' && peerCam != false));
 }
 
 /// The engine – one a phone ([LionMeet.i]); the screens listen to it.
@@ -356,12 +370,15 @@ class LionMeet extends ChangeNotifier {
     };
     pc.onTrack = (kind, media) {
       c.remote.add(media);
+      if (kind == 'video') c.video = media;
       notifyListeners();
     };
     pc.onState = (s) {
+      c.pcState = s;
       if (s == 'connected') {
         _set(c, 'connected');
         _alive(c);
+        unawaited(_keep(c)); // (3.221.0) the caller's call too: "Call is on" keeps his microphone while another app is open
       } else if ((s == 'disconnected' || s == 'failed') && !c.ended) {
         _set(c, 'reconnecting');
         if (c.role == 'caller') _restart(c);
@@ -391,6 +408,7 @@ class LionMeet extends ChangeNotifier {
         c.camOff = true;
       }
     }
+    await pc.addLine('video'); // (3.221.0) a voice call too: a camera / screen later needs no new connection
     final o = await pc.offer();
     c.offerSdp = '${o['sdp']}';
     c.ov = 1;
@@ -457,8 +475,10 @@ class LionMeet extends ChangeNotifier {
     if (t == 'answer' && c.role == 'caller') {
       if (c.answerDev != null && c.answerDev != m['dev']) return;
       c.answerDev = '${m['dev']}';
-      if (c.state != 'connected') _set(c, 'connecting');
+      if (c.state != 'connected' && c.pcState != 'connected') _set(c, 'connecting');
       if (c.pc != null && c.pc!.signaling == 'have-local-offer') await _remote(c, 'answer', '${m['sdp']}');
+      if (c.pcState == 'connected' && c.state != 'connected') _set(c, 'connected');
+      if (c.negAgain) await _negotiate(c);
       return;
     }
     if (t == 'offer' && c.role == 'callee') {
@@ -470,10 +490,28 @@ class LionMeet extends ChangeNotifier {
       if (c.pc == null) return;
       await _remote(c, 'offer', c.remoteOffer!);
       if (c.accepted) {
+        await c.pc!.openLines();
         final a = await c.pc!.answer();
         c.lastAnswer = '${a['sdp']}';
         await _sendC(c, {'t': 'answer', 'sdp': c.lastAnswer});
       }
+      final w = c.lineWait;
+      c.lineWait = null;
+      if (w != null && !w.isCompleted) w.complete(true);
+      return;
+    }
+    if (t == 'reneg' && c.role == 'caller' && c.pc != null) {
+      await c.pc!.addLine('video');
+      return _negotiate(c);
+    }
+    if (t == 'share') {
+      c.peerShare = m['on'] == true;
+      notifyListeners();
+      return;
+    }
+    if (t == 'state') {
+      if (m['cam'] is bool) c.peerCam = m['cam'] as bool;
+      notifyListeners();
       return;
     }
     if (t == 'sync' && c.role == 'callee') {
@@ -566,6 +604,7 @@ class LionMeet extends ChangeNotifier {
         }
       }
       if (r.pc != null && r.pc!.signaling == 'have-remote-offer') {
+        await r.pc!.openLines(); // (3.221.0) his camera / screen later goes on the picture line – no new offer
         final a = await r.pc!.answer();
         r.lastAnswer = '${a['sdp']}';
         await _sendC(r, {'t': 'answer', 'sdp': r.lastAnswer});
@@ -622,6 +661,11 @@ class LionMeet extends ChangeNotifier {
     c.aliveT?.cancel();
     unawaited(c.mic?.stop());
     unawaited(c.cam?.stop());
+    unawaited(c.screen?.stop());
+    c.sharing = false;
+    final w = c.lineWait;
+    c.lineWait = null;
+    if (w != null && !w.isCompleted) w.complete(false);
     unawaited(c.pc?.close());
     c.chan?.leave();
     if (call == c) call = null;
@@ -639,11 +683,134 @@ class LionMeet extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// His camera on / off – also in a voice call (3.221.0): it goes on the picture line; while his screen is shared the line keeps the screen.
   Future<void> camera(MeetCall c, bool on) async {
+    if (on && c.cam == null) {
+      try {
+        c.cam = await kit.camera('user');
+      } catch (_) {
+        c.note = 'camera';
+        notifyListeners();
+        return;
+      }
+    }
     c.camOff = !on;
     await c.cam?.enable(on);
+    if (!c.sharing) await _putPicture(c);
     await _sendC(c, {'t': 'state', 'mic': !c.muted, 'cam': on});
+    unawaited(_keep(c));
     notifyListeners();
+  }
+
+  /// His phone's screen (Android – Android asks him first) on the picture line; off: his camera again, or nothing.
+  Future<void> share(MeetCall c, bool on) async {
+    if (c.ended || c.pc == null) return;
+    if (!on) {
+      final s = c.screen;
+      c.screen = null;
+      c.sharing = false;
+      await _putPicture(c);
+      await s?.stop();
+      await _sendC(c, {'t': 'share', 'on': false});
+      unawaited(_keep(c));
+      notifyListeners();
+      return;
+    }
+    if (c.sharing || !kit.canScreen) return;
+    RtcLocal? s;
+    try {
+      s = await kit.screen();
+    } catch (_) {
+      s = null;
+    }
+    if (s == null) return; // he said no – never shared without his yes
+    if (c.ended) return s.stop();
+    c.screen = s;
+    c.sharing = true;
+    notifyListeners();
+    if (!await _putPicture(c)) {
+      c.sharing = false;
+      c.screen = null;
+      await s.stop();
+      await _putPicture(c);
+      notifyListeners();
+      return;
+    }
+    await _sendC(c, {'t': 'share', 'on': true, 'tab': false});
+    unawaited(_keep(c));
+    notifyListeners();
+  }
+
+  Future<void> _keep(MeetCall c) => kit.keep(!c.ended, mic: c.mic != null, cam: c.cam != null && !c.camOff, screen: c.sharing, title: c.peer.name, text: 'Lion Meet – tap to go back to the call');
+
+  RtcLocal? _picture(MeetCall c) => c.sharing && c.screen != null ? c.screen : (c.cam != null && !c.camOff ? c.cam : null);
+
+  /// The picture line carries what it should; a line that cannot send yet: a new offer (the caller) or asked for (the one called) –
+  /// never a new connection.
+  Future<bool> _putPicture(MeetCall c) async {
+    final pc = c.pc;
+    if (pc == null) return false;
+    final m = _picture(c);
+    if (!await pc.hasLine('video')) {
+      if (m == null) return true;
+      if (c.role == 'caller') {
+        await pc.addLine('video');
+      } else {
+        await _askLine(c);
+        if (!await pc.hasLine('video')) {
+          c.note = 'noline';
+          notifyListeners();
+          return false;
+        }
+      }
+    }
+    final sending = await pc.putOn('video', m);
+    if (m != null && !sending) {
+      if (c.role == 'caller') {
+        await _negotiate(c);
+      } else {
+        await _askLine(c);
+      }
+    }
+    return true;
+  }
+
+  /// The caller: a PLAIN new offer on the same connection (no ICE restart), one at a time.
+  Future<void> _negotiate(MeetCall c) async {
+    final pc = c.pc;
+    if (pc == null || c.ended) return;
+    if (c.negBusy || pc.signaling != 'stable') {
+      c.negAgain = true;
+      return;
+    }
+    c.negBusy = true;
+    c.negAgain = false;
+    try {
+      final o = await pc.offer();
+      c.offerSdp = '${o['sdp']}';
+      c.ov += 1;
+      await _sendC(c, {'t': 'offer', 'sdp': c.offerSdp, 'ov': c.ov});
+    } catch (_) {
+      c.note = 'screen';
+    } finally {
+      c.negBusy = false;
+    }
+  }
+
+  /// The one called: the caller offers again ('reneg' – a web / app of now; 'rejoin' after 2.5 s – one of before: its offer again).
+  Future<bool> _askLine(MeetCall c) {
+    final w0 = c.lineWait;
+    if (w0 != null) return w0.future;
+    final w = Completer<bool>();
+    c.lineWait = w;
+    unawaited(_sendC(c, {'t': 'reneg'}));
+    Timer(const Duration(milliseconds: 2500), () {
+      if (c.lineWait == w) unawaited(_sendC(c, {'t': 'rejoin'}));
+    });
+    return w.future.timeout(const Duration(seconds: 9), onTimeout: () {
+      if (c.lineWait == w) c.lineWait = null;
+      return false;
+    });
   }
 
   Future<void> speaker(MeetCall c, bool on) async {
