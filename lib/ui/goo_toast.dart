@@ -38,10 +38,13 @@ void gooToast(BuildContext context, String text,
     return;
   }
   gooClear();
+  // (3.217.0) ONE key for the whole life of this message: the screen layer builds its entries again when a page opens or closes over
+  // it – a new key there made a new message, which started again from its beginning on the next page ("Saved.", "Accepted")
+  final key = UniqueKey();
   late final OverlayEntry e;
   e = OverlayEntry(
     builder: (_) => _Goo(
-      key: UniqueKey(),
+      key: key,
       text: text,
       color: color,
       stay: stay,
