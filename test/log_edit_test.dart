@@ -535,10 +535,12 @@ void main() {
       {'n': '', 'q': 50, 'k': 'km'},
     ];
     final e = LogEdit(d, superUser: false, today: '2026-10-16');
-    String say(LxRow r) => '${r.date.substring(8)} ${e.way(r)} ${r.okm}-${r.ckm} ${r.tStart}-${r.tEnd}';
+    // a number as the page shows it: 1100.0 → 1100 (the Start of a row worked out from the entry's Start is a double)
+    String n(Object? v) => v is num && v == v.roundToDouble() ? '${v.toInt()}' : '${v ?? ''}';
+    String say(LxRow r) => '${r.date.substring(8)} ${e.way(r)} ${n(r.okm)}-${n(r.ckm)} ${r.tStart}-${r.tEnd}';
     expect(e.rows.map(say).toList(), ['28 KM 1000-1100 -', '29 KM 1100-1150 -', '29 Time - 18:00-20:30', '30 Time - 06:00-07:30', '30 KM 1150-1200 -']);
     expect(e.calc().bad, 0);
     final pr = lbWorkRows({...r1, 'itemQty': [{'n': 'Monthly rent', 'q': 1, 'k': 'day'}, {'n': 'Over time', 'q': 2.5, 'k': 'hr'}], 'wkm': 50})!;
-    expect([for (final y in pr) '${y['mode']} ${y['okm']}-${y['ckm']} km ${y['wkm']} hr ${y['whr']}'], ['KM 1100-1150 km 50 hr ', 'Time - km  hr 2.5']);
+    expect([for (final y in pr) '${y['mode']} ${n(y['okm'])}-${n(y['ckm'])} km ${n(y['wkm'])} hr ${n(y['whr'])}'], ['KM 1100-1150 km 50 hr ', 'Time - km  hr 2.5']);
   });
 }
