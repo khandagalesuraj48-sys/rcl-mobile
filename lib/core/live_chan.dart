@@ -145,11 +145,18 @@ class LiveChan {
     final ctx = r is ModalRoute ? r.subtreeContext : null;
     if (ctx == null || ctx is! Element) return const [];
     final out = <RefreshCallback>[];
+    final hidden = Set<Widget>.identity(); // the children an IndexedStack keeps but does not show (a tab kept under another)
     void walk(Element e) {
       final w = e.widget;
+      if (hidden.contains(w)) return;
       if (w is Offstage && w.offstage) return;
       if (w is TickerMode && !w.enabled) return;
-      if (w is Visibility && !w.visible) return; // (a tab kept under another – IndexedStack keeps it so)
+      if (w is Visibility && !w.visible) return;
+      if (w is IndexedStack) {
+        for (var k = 0; k < w.children.length; k++) {
+          if (k != w.index) hidden.add(w.children[k]);
+        }
+      }
       if (w is RefreshIndicator) out.add(w.onRefresh);
       e.visitChildElements(walk);
     }
