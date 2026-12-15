@@ -215,6 +215,18 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("notes", e.message ?: e.toString(), null)
             }
         }
+        // (3.223.0) do the ERP's links open in this app – read from Android; its "Open by default" page (AppLinkKit.kt)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/links").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "state" -> result.success(AppLinkKit.state(this))
+                    "open" -> result.success(AppLinkKit.open(this))
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("links", e.message ?: e.toString(), null)
+            }
+        }
         // (3.198.0) a PDF of his own papers drawn inside the app – Android's PdfRenderer, off the screen's thread (PdfKit.kt)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/pdf").setMethodCallHandler { call, result ->
             val path = call.argument<String>("path") ?: ""

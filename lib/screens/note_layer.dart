@@ -8,7 +8,9 @@
  *     Google's own immediate flow, the "Update required" screen until it is in; Google Play without it yet: never locked, said once;
  *     a maintenance message once; the move to Google Play (a phone NOT from Google Play, only while he switched it on) – Open Google Play
  *     Store / Remind me later, at most every N hours
- * Nothing of this shows while the Portal has no step 24 (Notes.there). */
+ * Nothing of this shows while the Portal has no step 24 (Notes.there).
+ * (3.223.0) and the App Links check (screens/app_link_prompt.dart) – at the opening and every coming back; one box at a time: the
+ * notification set-up / reminder first, the "Enable App Links" box only when that did not show (it does not need step 24). */
 import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
@@ -24,6 +26,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'app_link_prompt.dart';
 import 'notes_screens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -39,7 +42,7 @@ class NoteLayer extends StatefulWidget {
 
 class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   String _who = '';
-  bool _busy = false, _required = false, _waitSaid = false, _applying = false;
+  bool _busy = false, _required = false, _waitSaid = false, _applying = false, _linksAtStart = false;
   Session? _s;
 
   @override
@@ -53,6 +56,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     Notes.i.removeListener(_rule);
+    AppLinkPrompt.i.stop();
     super.dispose();
   }
 
@@ -69,7 +73,18 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     _live(s); // (3.222.0) the Portal's channel again; away for more than 30 s: the screen on top reads again (what came meanwhile)
     unawaited(Notes.i.refresh());
     unawaited(Notes.i.register(s.api, s.email)); // (every 6 hours at most – inside)
-    unawaited(_permission());
+    // (3.223.0) one box at a time: the notification reminder first; when it did not show, the App Links check (also back from Android's
+    // "Open by default" page – the open "Enable App Links" box reads Android again and closes itself when the links are on)
+    unawaited(() async {
+      if (!await _permission()) await _links();
+    }());
+  }
+
+  /// (3.223.0, his brief "AUTOMATIC APP LINK PERMISSION DETECTION") do the ERP's links open in the app – screens/app_link_prompt.dart
+  Future<void> _links() async {
+    final s = _s;
+    if (!mounted || s == null || s.email.isEmpty) return;
+    await AppLinkPrompt.i.check(widget.nav, s.api.keep, fresh: true);
   }
 
   /* (3.222.0) LION LIVE (core/live_chan.dart): a save of any module at his site – on the web, on another phone – is heard at once and the screen on
@@ -86,6 +101,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   Future<void> _ready(Session s) async {
     if (_busy) return;
     _busy = true;
+    var shown = false; // (3.223.0) one box at an opening: the notification set-up / reminder first
     try {
       await Notes.i.register(s.api, s.email, force: _who != s.email);
       _who = s.email;
@@ -96,34 +112,43 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
         // (3.197.0) only what this phone still needs; nothing to do (all allowed, a phone that does not stop apps): not shown at all
         final steps = setupSteps(await NoteKit.kit.health(), play: onPlay(), passed: await setupPassed());
         final c = widget.nav.currentState;
-        if (c != null && steps.any((k) => k != 'test')) await c.push(MaterialPageRoute<void>(builder: (_) => NoteSetupScreen(steps: steps)));
+        if (c != null && steps.any((k) => k != 'test')) {
+          shown = true;
+          await c.push(MaterialPageRoute<void>(builder: (_) => NoteSetupScreen(steps: steps)));
+        }
         await keep.write(kNoteSetupDone, '1'); // once (killed inside it: shown again, only what is left); later only the reminder of a setting that went off
       } else {
-        await _permission();
+        shown = await _permission();
       }
       _rule();
     } finally {
       _busy = false;
+      // (3.223.0) the App Links check at the app's opening – once a run of the app (every coming back checks again: didChangeAppLifecycleState)
+      if (!shown && !_linksAtStart) {
+        _linksAtStart = true;
+        unawaited(_links());
+      }
     }
   }
 
   /// (3.197.0 – "If a required permission is disabled later, display only the relevant permission reminder") a REQUIRED setting switched
   /// OFF since – notifications, the urgent / approvals type, the background: one quiet box about THAT one only, its own "Open settings" –
   /// at most once a day; never again after "Don't remind me" (for that one). It never stops the app.
-  Future<void> _permission() async {
+  /// (3.223.0) true: its box was shown (then the App Links check waits for the next coming back – one box at a time).
+  Future<bool> _permission() async {
     final s = _s, ctx = widget.nav.currentContext;
-    if (s == null || ctx == null || !Notes.i.there || _required) return;
+    if (s == null || ctx == null || !Notes.i.there || _required || AppLinkPrompt.i.showing) return false;
     final keep = s.api.keep;
     final h = await NoteKit.kit.health();
     int? imp(String id) => (h.channel(id)?['importance'] as num?)?.toInt();
     final kind = h.notifications == false ? 'perm' : (imp('sl_urgent') == 0 || imp('sl_approvals') == 0) ? 'types' : h.bgRestricted == true ? 'background' : '';
-    if (kind.isEmpty) return;
+    if (kind.isEmpty) return false;
     final never = kind == 'perm' ? _kPermNever : '${_kPermNever}_$kind', asked = kind == 'perm' ? _kPermAsked : '${_kPermAsked}_$kind';
-    if (await keep.read(never) == '1') return;
+    if (await keep.read(never) == '1') return false;
     final at = int.tryParse(await keep.read(asked) ?? '') ?? 0, now = DateTime.now().millisecondsSinceEpoch;
-    if (now - at < 24 * 3600000) return;
+    if (now - at < 24 * 3600000) return false;
     await keep.write(asked, '$now');
-    if (!ctx.mounted) return;
+    if (!ctx.mounted) return false;
     final (tEn, tMr, bEn, bMr) = switch (kind) {
       'types' => ('Urgent notifications are off', 'तातडीच्या सूचना बंद आहेत', 'Urgent actions or approvals are switched off for Sketchline Lion on this phone. Switch them on in Android\'s settings.',
           'या phone वर Sketchline Lion च्या तातडीच्या कामांच्या किंवा मंजुरीच्या सूचना बंद आहेत. Android च्या settings मध्ये चालू करा.'),
@@ -147,13 +172,14 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
       ),
     );
     if (r == 'never') await keep.write(never, '1');
-    if (r != 'open') return;
+    if (r != 'open') return true;
     if (kind == 'perm') {
       await Alerts.init(ask: true);
       if ((await NoteKit.kit.health()).notifications == false) await NoteKit.kit.open('notifications');
     } else {
       await NoteKit.kit.open(kind == 'background' ? 'app' : (imp('sl_urgent') == 0 ? 'channel:sl_urgent' : 'channel:sl_approvals'));
     }
+    return true;
   }
 
   /// The version rule of the Portal – checked when it changes (Notes notifies) and at each opening.
