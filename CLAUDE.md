@@ -416,3 +416,16 @@ Store; the short version:
   The caller's call keeps "Call is on" too (`_keep` at connected).
 * Test: `test/meet_test.dart` "(3.221.0) …". What's new 40.
 
+## 3.222.0 – LION LIVE in the app (15-12-2026, his words: "HO APP AMDEH PN SAME MHANJE APP WARUN JR KONI UPDET KEL TR LAGECH WEB WAR ANI WEB WARUN KEL KI LAGECH APP MADEH REFRESH KRAYCHI WELCH ALI NAHI PAHIJE")
+* `lib/core/live_chan.dart` (`LiveChan`, `liveNav`): the Portal's live channel (api/notify `live` – the topics of HIS sites; Supabase Realtime,
+  Phoenix on one WebSocket) while the app is in front (`note_layer.dart` starts / stops it with the sign-in and the app's lifecycle). A word
+  `{m, s, at, f}` of a save at his site now: **the screen on top reads again by itself** – the lists it shows, as his pull-to-refresh does (its
+  RefreshIndicators' `onRefresh`, found in the route's own subtree; a tab kept under another – `Visibility` hidden – not), only when that screen
+  asked the module that saved (`core/net.dart` NetClient counts every request of our servers for the screen on top), at most once in 4 s; he
+  types in a box: when he has left it; a window / a sheet / a form on top: when the screen on top changes; back from 30 s in the background:
+  read again. Mechanical's heartbeat asks at once (`Session.liveTick`). **A NEW list screen needs nothing** – its pull-to-refresh is its reading.
+* App → web: every request of our servers carries this app's word (`X-Live-From`) – the servers tell the Portal with it (`from`) and this phone
+  leaves its own save alone. The app's own background questions (the heartbeat, HR's location) are not counted for a screen
+  (`LiveChan.quietly`). No channel (an older Portal, no network at the opening): the screens as before, tried again at the next opening.
+* Test: `test/live_chan_test.dart`. What's new 41.
+

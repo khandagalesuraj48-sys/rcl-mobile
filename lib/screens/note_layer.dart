@@ -15,6 +15,7 @@ import 'package:flutter/material.dart' hide Text;
 
 import '../core/alerts.dart';
 import '../core/lang.dart' show Lang;
+import '../core/live_chan.dart';
 import '../core/note_kit.dart';
 import '../core/notes.dart';
 import '../core/play_update.dart';
@@ -58,13 +59,28 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState st) {
     final s = _s;
-    if (st == AppLifecycleState.paused) Notes.i.liveStop();
+    if (st == AppLifecycleState.paused) {
+      Notes.i.liveStop();
+      LiveChan.i.stop(); // (3.222.0) nothing open in the background
+    }
     if (st != AppLifecycleState.resumed || s == null || s.email.isEmpty) return;
     unawaited(s.stillSignedIn()); // (3.200.0) relieved / deleted in HR: signed out when the app comes back
     Notes.i.liveStart();
+    _live(s); // (3.222.0) the Portal's channel again; away for more than 30 s: the screen on top reads again (what came meanwhile)
     unawaited(Notes.i.refresh());
     unawaited(Notes.i.register(s.api, s.email)); // (every 6 hours at most – inside)
     unawaited(_permission());
+  }
+
+  /* (3.222.0) LION LIVE (core/live_chan.dart): a save of any module at his site – on the web, on another phone – is heard at once and the screen on
+   * top reads again by itself. His site now; Mechanical's heartbeat asks at once. */
+  void _live(Session s) {
+    LiveChan.i
+      ..siteOf = (() => s.api.site ?? '')
+      ..onMech = (() {
+        if (s.siteMods.contains('mechanical')) unawaited(s.liveTick());
+      })
+      ..start(() => s.api.notify({'action': 'live'}));
   }
 
   Future<void> _ready(Session s) async {
@@ -73,6 +89,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     try {
       await Notes.i.register(s.api, s.email, force: _who != s.email);
       _who = s.email;
+      _live(s);
       if (!Notes.i.there || !mounted) return;
       final keep = s.api.keep;
       if (await keep.read(kNoteSetupDone) != '1') {
@@ -205,6 +222,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     if (s.stage == Stage.signedOut && _who.isNotEmpty) {
       _who = '';
       Notes.i.liveStop();
+      LiveChan.i.stop();
     }
     return widget.child;
   }
