@@ -30,6 +30,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
+import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
@@ -346,6 +347,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           const SizedBox(width: 8),
           stateChip(_t('Your team', 'तुमची टीम'), 'w'),
         ]),
+        // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
+        teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']))),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(key: Key('team-no-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, false, leave: leave), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
@@ -355,6 +358,20 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       ]),
     );
   }
+
+  /// (3.216.0) a leave / regularize request opened with its person's attendance of a period – decided there as on its card
+  Future<void> _history(Map q, {required bool leave, required Future<void> Function(bool yes) decide, required bool Function() gone}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
+        ask: widget.ask,
+        id: q['employee_id'],
+        name: '${q['name'] ?? ''}',
+        code: '${q['code'] ?? ''}',
+        request: q,
+        leave: leave,
+        decide: (yes) async {
+          await decide(yes);
+          return gone();
+        },
+      )));
 
   Future<void> _stepDecide(Map q, bool ok) async {
     var note = '';
@@ -402,6 +419,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           const SizedBox(width: 8),
           stateChip(_t('Step $n of $of', 'Step $n / $of'), 'w'),
         ]),
+        if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
+          teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(key: Key('wf-no-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, false), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
@@ -421,11 +440,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _load() async {
     try {
       // (3.186.0) the steps of HR's Approval Workflow that wait for him – a server of before does not know it: nothing of it then
-      final w = tab == 'waiting' ? await widget.ask({'action': 'wfMine'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
+      final w = tab == 'waiting' ? await widget.ask({'action': 'wfMine', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};      // (3.216.0) h3: a leave / regularize request's person – his last 3 months
       final r = await widget.ask({'action': 'flowList', 'tab': tab});
       // (3.198.0) his team's – asked quietly: a person nobody reports to (or a server of before) has none
-      final tl = tab == 'waiting' ? await widget.ask({'action': 'teamLeaves'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
-      final tr2 = tab == 'waiting' ? await widget.ask({'action': 'teamRegs'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
+      final tl = tab == 'waiting' ? await widget.ask({'action': 'teamLeaves', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
+      final tr2 = tab == 'waiting' ? await widget.ask({'action': 'teamRegs', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
       if (!mounted) return;
       setState(() {
         teamLeave = [for (final x in (tl['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] == null) x];

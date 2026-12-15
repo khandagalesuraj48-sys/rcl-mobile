@@ -50,6 +50,8 @@ import 'lion_ask.dart' show LionAskRow;
 import 'lion_check.dart';
 import 'my_docs.dart' show verifyOrAdd;
 import 'my_details.dart' show MyProfileSection;
+import 'leave.dart' show roadFace;
+import 'team_hist.dart' show TeamHistoryScreen;
 export 'my_docs.dart' show MyDocsScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -808,6 +810,9 @@ class _MyNoticesScreenState extends State<MyNoticesScreen> {
 
 /// (3.139.0, rcl-hr Phase 6) MY TEAM – a reporting manager's own team (read only): today (in, late, on leave, not marked, off), what
 /// waits for him (attendance corrections, leave – approved on their own screens), this month's counts, papers still missing.
+/// (3.216.0 – his words of 15-12-2026: "reporting manager … tyanche team che daily attendace baghta yaw") any DAY he chooses
+/// (‹ › and the date – never a day to come): each person's IN and OUT with where, late by how much, the day's mark; a count tapped
+/// shows only those people; a person tapped opens his last 1, 2 or 3 months (team_hist.dart). rcl-hr `myTeam` { day }.
 class MyTeamScreen extends StatefulWidget {
   const MyTeamScreen({super.key, required this.ask});
   final HrAsk ask;
@@ -818,7 +823,7 @@ class MyTeamScreen extends StatefulWidget {
 class _MyTeamScreenState extends State<MyTeamScreen> {
   Map j = const {};
   bool loading = true;
-  String err = '';
+  String err = '', day = '', only = '';
 
   @override
   void initState() {
@@ -828,10 +833,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
 
   Future<void> _load() async {
     try {
-      final r = await widget.ask({'action': 'myTeam'});
+      final r = await widget.ask({'action': 'myTeam', if (day.isNotEmpty) 'day': day});
       if (!mounted) return;
       setState(() {
         j = r;
+        day = '${r['day'] ?? r['today'] ?? day}';
         loading = false;
         err = '';
       });
@@ -845,73 +851,216 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     }
   }
 
-  static const _now = {'in': ('In', 'आत', 'a'), 'late': ('Late', 'उशीर', 'w'), 'leave': ('On leave', 'रजेवर', 'i'), 'off': ('Off today', 'आज सुट्टी', 'i'), 'not': ('Not marked', 'हजेरी नाही', 'x')};
+  void _go(String d) {
+    final today = '${j['today'] ?? ''}';
+    if (d.isEmpty || (today.isNotEmpty && d.compareTo(today) > 0)) return;
+    setState(() {
+      day = d;
+      only = '';
+    });
+    _load();
+  }
 
-  Widget _count(String key, String en, String mr, Object? n, Color c) => Expanded(
-        child: Container(
-          key: Key('team-count-$key'),
+  String _shift(int n) {
+    final d = DateTime.tryParse('${day}T00:00:00Z');
+    return d == null ? '' : d.add(Duration(days: n)).toIso8601String().substring(0, 10);
+  }
+
+  Future<void> _pick() async {
+    final today = DateTime.tryParse('${j['today'] ?? ''}T00:00:00') ?? DateTime.now(), at = DateTime.tryParse('${day}T00:00:00') ?? today;
+    final d = await showDatePicker(context: context, initialDate: at, firstDate: today.subtract(const Duration(days: 366)), lastDate: today);
+    if (d != null) _go(d.toIso8601String().substring(0, 10));
+  }
+
+  static const _now = {
+    'in': ('In', 'आत', 'a'),
+    'present': ('Present', 'हजर', 'a'),
+    'late': ('Late', 'उशीर', 'w'),
+    'half': ('Half day', 'अर्धा दिवस', 'w'),
+    'leave': ('On leave', 'रजेवर', 'i'),
+    'off': ('Off', 'सुट्टी', 's'),
+    'absent': ('Absent', 'गैरहजर', 'x'),
+    'not': ('Not marked', 'हजेरी नाही', 'x'),
+  };
+
+  Widget _count(String key, String en, String mr, Object? n, Color c) {
+    final on = only == key;
+    return Expanded(
+      child: GestureDetector(
+        key: Key('team-count-$key'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => only = on ? '' : key),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10),
           margin: const EdgeInsets.symmetric(horizontal: 3),
-          decoration: BoxDecoration(color: c.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: c.withValues(alpha: on ? .18 : .08), borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? c.withValues(alpha: .7) : Colors.transparent, width: 1.4)),
           child: Column(children: [
             m.Text('${n ?? 0}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: c)),
-            m.Text(_t(en, mr), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: sk.muted)),
+            FittedBox(fit: BoxFit.scaleDown, child: m.Text(_t(en, mr), maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted))),
           ]),
         ),
-      );
+      ),
+    );
+  }
+
+  Widget _dayBar() {
+    final today = '${j['today'] ?? ''}', isToday = day == today, d = DateTime.tryParse('${day}T00:00:00Z');
+    const wd = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], wdMr = ['सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'];
+    const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    Widget arrow(String key, IconData icon, bool can, VoidCallback go) => IconButton(
+          key: Key(key),
+          onPressed: can ? go : null,
+          icon: Icon(icon, size: 26),
+          color: sk.ink,
+          disabledColor: sk.blankInk,
+          style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+        );
+    return Container(
+      key: const Key('team-daybar'),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      decoration: sk.box(radius: 20),
+      child: Row(children: [
+        arrow('team-day-prev', Icons.chevron_left_rounded, true, () => _go(_shift(-1))),
+        Expanded(
+          child: GestureDetector(
+            key: const Key('team-day'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _pick,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              m.Text(d == null ? day : '${_t(wd[d.weekday - 1], wdMr[d.weekday - 1])}, ${d.day} ${mon[d.month - 1]} ${d.year}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.calendar_month_rounded, size: 14, color: sk.link),
+                const SizedBox(width: 4),
+                Text(isToday ? 'Today · choose a day' : 'Choose a day', mr: isToday ? 'आज · दिवस निवडा' : 'दिवस निवडा', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.link)),
+              ]),
+            ]),
+          ),
+        ),
+        if (!isToday)
+          TextButton(key: const Key('team-day-today'), onPressed: () => _go(today), child: Text('Today', mr: 'आज', style: TextStyle(fontWeight: FontWeight.w700, color: sk.link))),
+        arrow('team-day-next', Icons.chevron_right_rounded, !isToday, () => _go(_shift(1))),
+      ]),
+    );
+  }
+
+  Widget _person(Map p, bool last) {
+    final n = _now['${p['now']}'] ?? _now['not']!, late = (p['late_min'] as num?) ?? 0;
+    final times = [
+      if ('${p['in'] ?? ''}'.isNotEmpty) 'IN ${p['in']}',
+      if ('${p['out'] ?? ''}'.isNotEmpty) 'OUT ${p['out']}',
+    ].join('  ·  ');
+    final mo = (p['month'] as Map?) ?? const {};
+    return InkWell(
+      key: Key('team-${p['code']}'),
+      onTap: () => Navigator.of(context).push(hrRoute<void>(TeamHistoryScreen(ask: widget.ask, id: p['id'], name: '${p['name'] ?? ''}', code: '${p['code'] ?? ''}'))),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          roadFace('${p['name'] ?? ''}', size: 40),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Row(children: [
+                Expanded(child: m.Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))),
+                stateChip(_t(n.$1, n.$2), n.$3),
+              ]),
+              m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+              const SizedBox(height: 5),
+              Row(children: [
+                Icon(Icons.schedule_rounded, size: 14, color: times.isEmpty ? sk.faint : sk.ink),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: m.Text(times.isEmpty ? _t('No IN', 'IN नाही') : times,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: times.isEmpty ? sk.faint : sk.ink)),
+                ),
+                if (late > 0)
+                  Container(
+                    margin: const EdgeInsets.only(left: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: sk.tint(C.amber, C.amberSoft).$2, borderRadius: BorderRadius.circular(8)),
+                    child: m.Text(_t('$late min late', '$late मि. उशीर'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.tint(C.amber, C.amberSoft).$1)),
+                  ),
+              ]),
+              if ('${p['place'] ?? ''}'.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Row(children: [
+                    Icon(Icons.place_rounded, size: 14, color: p['outside'] == true ? C.red : sk.muted),
+                    const SizedBox(width: 5),
+                    Expanded(child: m.Text('${p['place']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: p['outside'] == true ? C.red : sk.muted))),
+                  ]),
+                ),
+              if ('${p['why'] ?? ''}'.isNotEmpty)
+                Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${p['why']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted))),
+              const SizedBox(height: 4),
+              m.Text(
+                  _t('this month: ${mo['present'] ?? 0} present · ${mo['absent'] ?? 0} absent · ${mo['late'] ?? 0} late', 'या महिन्यात: ${mo['present'] ?? 0} हजर · ${mo['absent'] ?? 0} गैरहजर · ${mo['late'] ?? 0} उशीर'),
+                  style: TextStyle(fontSize: 11.5, color: sk.faint)),
+            ]),
+          ),
+          Padding(padding: const EdgeInsets.only(left: 4, top: 8), child: Icon(Icons.chevron_right_rounded, size: 20, color: sk.blankInk)),
+        ]),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final people = (j['people'] as List? ?? const []).whereType<Map>().toList(), c = (j['counts'] as Map?) ?? const {}, w = (j['waiting'] as Map?) ?? const {};
+    final all = (j['people'] as List? ?? const []).whereType<Map>().toList(), c = (j['counts'] as Map?) ?? const {}, w = (j['waiting'] as Map?) ?? const {};
+    final isToday = day == '${j['today'] ?? ''}';
     final waits = ((w['attendance'] as num?) ?? 0) + ((w['leave'] as num?) ?? 0);
+    num n(String k) => (c[k] as num?) ?? 0;
+    // a count tapped: only those people ('in' – everybody who came, late too; 'not' – not marked today, absent on a day gone)
+    bool shown(Map p) {
+      final s = '${p['now']}';
+      return switch (only) { '' => true, 'in' => s == 'in' || s == 'late' || s == 'present' || s == 'half', 'not' => s == 'not' || s == 'absent', _ => s == only };
+    }
+
+    final people = all.where(shown).toList();
+    final label = {'in': ('In', 'आत'), 'late': ('Late', 'उशीर'), 'leave': ('On leave', 'रजेवर'), 'not': isToday ? ('Not marked', 'हजेरी नाही') : ('Absent', 'गैरहजर'), 'off': ('Off', 'सुट्टी')}[only];
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'My team', mr: 'माझी टीम', height: 64),
       body: loading
           ? const SkeletonList(tiles: 0, rows: 4)
           : RefreshIndicator(
               onRefresh: _load,
-              child: ListView(key: const Key('team-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
+              child: ListView(key: const Key('team-page'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 40), children: [
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('team-err')),
                 if (err.isEmpty) ...[
+                  _dayBar(),
+                  const SizedBox(height: 12),
                   Row(children: [
-                    _count('in', 'In', 'आत', ((c['in'] as num?) ?? 0) + ((c['late'] as num?) ?? 0), const Color(0xFF0F7A45)),
-                    _count('late', 'Late', 'उशीर', c['late'], const Color(0xFF8A5A00)),
-                    _count('leave', 'On leave', 'रजेवर', c['leave'], const Color(0xFF1F5FBF)),
-                    _count('not', 'Not marked', 'हजेरी नाही', c['not'], const Color(0xFFC22A1B)),
+                    _count('in', isToday ? 'In' : 'Present', isToday ? 'आत' : 'हजर', n('in') + n('late') + n('present') + n('half'), const Color(0xFF0F7A45)),
+                    _count('late', 'Late', 'उशीर', n('late'), const Color(0xFF8A5A00)),
+                    _count('leave', 'On leave', 'रजेवर', n('leave'), const Color(0xFF1F5FBF)),
+                    _count('not', isToday ? 'Not marked' : 'Absent', isToday ? 'हजेरी नाही' : 'गैरहजर', n('not') + n('absent'), const Color(0xFFC22A1B)),
+                    _count('off', 'Off', 'सुट्टी', n('off'), const Color(0xFF59647E)),
                   ]),
                   const SizedBox(height: 10),
-                  if (waits > 0)
+                  if (label != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(children: [
+                        Expanded(child: m.Text(_t('Showing: ${label.$1} (${people.length})', 'दाखवत आहे: ${label.$2} (${people.length})'), key: const Key('team-only'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.ink))),
+                        TextButton(key: const Key('team-only-x'), onPressed: () => setState(() => only = ''), child: Text('Show all', mr: 'सगळे दाखवा', style: TextStyle(fontWeight: FontWeight.w700, color: sk.link))),
+                      ]),
+                    ),
+                  if (waits > 0 && only.isEmpty)
                     InfoLine(_t('$waits requests of your team wait for your decision.', 'तुमच्या टीमच्या $waits विनंत्या तुमच्या निर्णयाची वाट बघत आहेत.'), key: const Key('team-waiting')),
-                  if ((j['papers_missing'] as num? ?? 0) > 0)
+                  if ((j['papers_missing'] as num? ?? 0) > 0 && only.isEmpty)
                     InfoLine(_t('${j['papers_missing']} of your team still have papers missing.', 'तुमच्या टीममधल्या ${j['papers_missing']} जणांची कागदपत्रं अजून बाकी.'), key: const Key('team-papers')),
                   const SizedBox(height: 4),
-                  hrCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), [
-                    for (final (i, p) in people.indexed)
-                      Container(
-                        key: Key('team-${p['code']}'),
-                        padding: const EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(border: i == people.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF3F5FA)))),
-                        child: Row(children: [
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-                              m.Text(
-                                  [
-                                    '${p['code'] ?? ''}',
-                                    if ('${p['in'] ?? ''}'.isNotEmpty) _t('in ${p['in']}', 'आत ${p['in']}'),
-                                    _t('this month: ${(p['month'] as Map?)?['present'] ?? 0} present · ${(p['month'] as Map?)?['absent'] ?? 0} absent · ${(p['month'] as Map?)?['late'] ?? 0} late',
-                                        'या महिन्यात: ${(p['month'] as Map?)?['present'] ?? 0} हजर · ${(p['month'] as Map?)?['absent'] ?? 0} गैरहजर · ${(p['month'] as Map?)?['late'] ?? 0} उशीर'),
-                                  ].join(' · '),
-                                  style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            ]),
-                          ),
-                          () {
-                            final n = _now['${p['now']}'] ?? _now['not']!;
-                            return stateChip(_t(n.$1, n.$2), n.$3);
-                          }(),
-                        ]),
-                      ),
+                  hrCard(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2), [
+                    if (people.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('Nobody here.', mr: 'इथे कोणी नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint))),
+                    for (final (i, p) in people.indexed) _person(p, i == people.length - 1),
                   ]),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10, left: 4),
+                    child: Text('Tap a person to see his last 1, 2 or 3 months.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                  ),
                 ],
               ]),
             ),
