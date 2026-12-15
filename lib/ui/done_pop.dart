@@ -38,7 +38,7 @@ void donePop(BuildContext context, String title, {String detail = '', Duration s
       stay: stay,
       onDone: () {
         if (identical(_doneEntry, e)) _doneEntry = null;
-        if (e.mounted) e.remove();
+        _doneRemove(e);
       },
     ),
   );
@@ -51,7 +51,17 @@ void donePop(BuildContext context, String title, {String detail = '', Duration s
 void doneClear() {
   final e = _doneEntry;
   _doneEntry = null;
-  if (e != null && e.mounted) e.remove();
+  if (e != null) _doneRemove(e);
+}
+
+/* (3.217.0) as the message at the top (goo_toast.dart `_gooRemove`): a pop-up taken away by a new one (doneClear) and ending its own time in
+ * the SAME frame must be removed once – an entry stays "mounted" until the next frame after its removal ("An OverlayEntry should be removed
+ * only once"). With one key for its whole life it now reaches its end where before it was started again. */
+final _doneGone = Expando<bool>('done-removed');
+void _doneRemove(OverlayEntry e) {
+  if (_doneGone[e] == true || !e.mounted) return;
+  _doneGone[e] = true;
+  e.remove();
 }
 
 class _Done extends StatefulWidget {
@@ -76,7 +86,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
     // preserve: its time is how long it is read – the phone's "remove animations" must not cut it to a blink
     _c = AnimationController(vsync: this, duration: Duration(milliseconds: _total), animationBehavior: AnimationBehavior.preserve)
       ..addStatusListener((s) {
-        if (s == AnimationStatus.completed) widget.onDone();
+        if (s == AnimationStatus.completed && mounted) widget.onDone();
       })
       ..forward();
   }
