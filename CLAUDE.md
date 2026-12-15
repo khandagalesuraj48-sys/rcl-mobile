@@ -378,3 +378,12 @@ Store; the short version:
   (`req_back_leave` / `req_back_regularize`) opens My Requests at that request – also in an app of before. What's new 37.
 * Test: `test/send_back_test.dart` (+ pictures `s218_*`, tag golden). The test server: `_hrBack`, `myReqAnswer`, `hrAnswers`.
 
+## 3.219.0 – the brand name in Cormorant Garamond (15-12-2026)
+* His words: "Use Cormorant Garamond for the SKETCHLINE brand name, matching the approved font weight, letter spacing and capitalisation. Apply it
+  consistently across all existing websites, applications and systems, including future developments … Change only the brand name typography".
+* `lib/ui/brand.dart` – `brandWord(style)` (Cormorant Garamond 500, letter-spacing .08 of its size; the spot's own size, colour, height, shadows
+  kept) and `brandText(name)` (capitals) – the web's `.sl-word`. In: the ≡ menu (`brand-name`), the lock (`lock-name`), the sign-in (`ProductName
+  upper`), the opening (`splash.dart` `_title`). The font: `assets/fonts/CormorantGaramond_500Medium.ttf` (Latin, SIL OFL). Not changed: the line
+  under the name ("Version Lion"), the name inside a sentence, the launcher's label. **A NEW spot of the brand name** uses `brandWord` +
+  `brandText` – never a font of its own. What's new 38. Test: `test/brand_word_test.dart`.
+

@@ -14,7 +14,7 @@ import 'package:flutter/services.dart';
 
 import '../core/product_brand.dart';
 import '../core/update.dart' show appVersion;
-import '../ui/brand.dart' show Product;
+import '../ui/brand.dart' show Product, brandWord;
 import '../ui/crest.dart';
 import '../ui/t.dart';
 import '../ui/sys_bars.dart';
@@ -257,7 +257,8 @@ class _Brand extends StatelessWidget {
     ));
   }
 
-  static TextStyle _title(double size, Color c) => TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: size, height: 1, letterSpacing: size * .04, color: c);
+  // (3.219.0) the name in the approved wordmark – Cormorant Garamond 500, capitals, .08 of its size (brand.dart brandWord); size and colour as before
+  static TextStyle _title(double size, Color c) => brandWord(TextStyle(fontSize: size, height: 1, color: c));
 }
 
 /// "Version 3.154.0" under the bar (nothing until it is read).

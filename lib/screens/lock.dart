@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 import '../core/applock.dart';
 import '../core/product_brand.dart';
 import '../core/session.dart';
-import '../ui/brand.dart' show Product, ProductMark;
+import '../ui/brand.dart' show Product, ProductMark, brandText, brandWord;
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
@@ -262,7 +262,7 @@ class _LockBodyState extends State<_LockBody> {
         child: const ProductMark(key: Key('lock-mark'), size: 96, radius: 28),
       ),
       const SizedBox(height: 14),
-      Text(Product.name, key: const Key('lock-name'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 28, fontWeight: FontWeight.w800, color: _L.ink, letterSpacing: .4)),
+      Text(brandText(Product.name), key: const Key('lock-name'), style: brandWord(const TextStyle(fontSize: 28, color: _L.ink))), // (3.219.0) the approved wordmark
       if (line.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 3, 24, 0),
