@@ -26,10 +26,12 @@ const kNews = <News>[
     'My team (for whoever has people reporting to him): any day of your team – who came in, how late, where the first IN was marked, who is on leave or not in yet. Tap a person for his attendance.',
     'Before you approve a leave or a regularize request: his attendance and his requests for this month, last month, 1, 2 or 3 months, or dates you choose – day by day, with his leave balance today.',
     'LION MEET – calls inside the app: the call rings even when the app is closed, with Answer / Decline.',
+    'HR Home: Quick actions are Approvals, Smart Onboarding, My Requests, Regularize and Salary slip, with bigger names (Leave stays in the bar, My documents in the ☰ menu), and the punch circle is its full size again.',
   ], [
     'माझी टीम (ज्यांना कोणी report करतात त्यांच्यासाठी): तुमच्या टीमचा कोणताही दिवस – कोण आले, किती उशिरा, पहिला IN कुठून केला, कोण रजेवर, कोण अजून आले नाही. एखाद्यावर tap केले की त्याची हजेरी.',
     'रजा किंवा regularize मंजूर करण्यापूर्वी: त्याची हजेरी आणि त्याच्या requests – हा महिना, मागचा महिना, 1, 2 किंवा 3 महिने, किंवा तुम्ही निवडलेल्या तारखा – दिवसागणिक, आजच्या रजा शिल्लकसह.',
     'LION MEET – app मधूनच call: app बंद असले तरी call वाजतो, Answer / Decline सह.',
+    'HR Home: Quick actions मध्ये Approvals, Smart Onboarding, माझ्या विनंत्या, Regularize आणि पगार पावती – नावे मोठी (रजा खालच्या bar मध्ये, माझी कागदपत्रे ☰ menu मध्ये), आणि punch circle पुन्हा पूर्वीच्या size चे.',
   ]),
   News(34, '15-12-2026', [
     'Lion Ask – one Ask for the whole ERP, tried by the testers first: it knows every module and answers from your own access. In HR, "Ask Lion" comes in the ☰ menu once it is switched on for you.',

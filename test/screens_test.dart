@@ -9263,14 +9263,17 @@ void main() {
     // (3.214.0 – his words: "quick action … ek line madhe … card names small kr ek size thew") Leave · Regularize · Documents · Salary slip in
     // the ONE line of Quick actions – one size each, one size of name; what waits as a red count (four papers missing)
     await t.scrollUntilVisible(find.byKey(const Key('hh-quick')), 200, scrollable: find.byType(Scrollable).first);
-    for (final k in ['hh-leave', 'hh-reqs', 'hh-docs', 'hh-slip']) {
+    for (final k in ['hh-reqs', 'hh-slip']) {
       expect(find.descendant(of: find.byKey(const Key('hh-quick')), matching: find.byKey(Key(k))), findsOneWidget, reason: k);
     }
-    expect(t.widget<Text>(find.byKey(const Key('hh-docs-n'))).data, '4');
-    final dock = [for (final k in ['hh-leave', 'hh-reqs', 'hh-docs', 'hh-slip']) t.getRect(find.byKey(Key(k)))];
+    // (3.216.0 – his words of 15-12-2026: "quick action madhun leave and document he 2 option remove kr") not in the line any more
+    for (final k in ['hh-leave', 'hh-docs']) {
+      expect(find.byKey(Key(k)), findsNothing, reason: '$k – not in Quick actions');
+    }
+    final dock = [for (final k in ['hh-reqs', 'hh-slip']) t.getRect(find.byKey(Key(k)))];
     expect(dock.map((r) => r.top).toSet().length, 1, reason: 'one line');
     expect(dock.map((r) => r.width.round()).toSet().length, 1, reason: 'one size');
-    expect({for (final k in ['hh-leave', 'hh-reqs', 'hh-docs', 'hh-slip']) t.widget<Text>(find.byKey(Key('$k-name'))).style?.fontSize}.length, 1, reason: 'one size of name');
+    expect({for (final k in ['hh-reqs', 'hh-slip']) t.widget<Text>(find.byKey(Key('$k-name'))).style?.fontSize}.length, 1, reason: 'one size of name');
     expect(find.byKey(const Key('hh-w-2026-10-13')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('hh-w-2026-10-13')), matching: find.text('P')), findsOneWidget);
     await t.scrollUntilVisible(find.byKey(const Key('hh-n-day-2026-10-12')), 200, scrollable: find.byType(Scrollable).first);
@@ -9961,8 +9964,8 @@ void main() {
     // (his pick "2") under "This week", above the tiles
     final wk = t.getRect(find.byKey(const Key('hh-week'))), q = t.getRect(find.byKey(const Key('hh-quick')));
     expect(wk.bottom < q.top, true, reason: 'under This week');
-    expect(find.descendant(of: find.byKey(const Key('hh-quick')), matching: find.byKey(const Key('hh-leave'))), findsOneWidget, reason: '(3.214.0) Leave · Regularize · Documents · Salary slip in the same line');
-    expect(t.getRect(find.byKey(const Key('hq-req'))).top, t.getRect(find.byKey(const Key('hh-leave'))).top, reason: 'one line');
+    expect(find.descendant(of: find.byKey(const Key('hh-quick')), matching: find.byKey(const Key('hh-reqs'))), findsOneWidget, reason: '(3.216.0) My Requests · Regularize · Salary slip in the same line');
+    expect(t.getRect(find.byKey(const Key('hq-req'))).top, t.getRect(find.byKey(const Key('hh-reqs'))).top, reason: 'one line');
     expect(srv.hrSent.where((x) => x['action'] == 'myQuick').isNotEmpty, true);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_hr_home_requests.png'));
@@ -9972,8 +9975,8 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('hq-appr')), 200, scrollable: find.byType(Scrollable).first);
     expect([for (final k in ['hq-appr-n', 'hq-onb-n', 'hq-req-n']) t.widget<Text>(find.byKey(Key(k))).data], ['5', '2', '1']);
     expect(t.getRect(find.byKey(const Key('hq-appr'))).top, t.getRect(find.byKey(const Key('hq-req'))).top, reason: 'three side by side');
-    // (3.214.0) seven signs in the one line: every name stands whole – none cut ("Smart Onboarding" was, at 7.5 on a 360 phone)
-    for (final k in ['hq-appr', 'hq-onb', 'hq-req', 'hh-leave', 'hh-reqs', 'hh-docs', 'hh-slip']) {
+    // (3.216.0) five signs in the one line: every name stands whole – none cut
+    for (final k in ['hq-appr', 'hq-onb', 'hq-req', 'hh-reqs', 'hh-slip']) {
       final para = t.renderObject<RenderParagraph>(find.descendant(of: find.byKey(Key('$k-name')), matching: find.byType(RichText)));
       expect(para.didExceedMaxLines, isFalse, reason: '$k – its name whole');
     }
@@ -10042,7 +10045,12 @@ void main() {
 
     // ---- MY DOCUMENTS: Lion not switched on – the paper is saved as before and stays "Not verified" (never a false "Verified")
     srv.hrLionOff = true;
-    await tapKey('hh-docs');
+    // (3.216.0) My documents: from the ☰ menu (no more in Quick actions)
+    Future<void> openDocs() async {
+      if (find.byKey(const Key('me-page')).evaluate().isEmpty) await tapKey('nav-me');
+      await tapKey('me-docs');
+    }
+    await openDocs();
     await tapKey('doc-add-education');
     await t.tap(find.byKey(const Key('doc-camera')));
     await net(t);
@@ -10058,7 +10066,7 @@ void main() {
     srv.hrDocs.first['verified_at'] = '2026-10-14T05:30:00.000Z';
     await t.pageBack();
     await net(t);
-    await tapKey('hh-docs');
+    await openDocs();
     await tapKey('doc-view-education');
     expect(find.byKey(const Key('viewer-err-0')), findsOneWidget);
     expect(find.text('This file could not be opened.'), findsOneWidget);
