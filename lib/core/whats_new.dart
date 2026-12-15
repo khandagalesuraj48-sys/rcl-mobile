@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(42, '16-12-2026', [
+    'App Links – if this phone does not open ERP links and QR codes in Sketchline Lion, the app asks once ("Enable App Links") and opens the right Android settings page. "Not Now" is kept for a day; nothing else stops.',
+  ], [
+    'App Links – हा phone ERP च्या links आणि QR codes Sketchline Lion मध्ये उघडत नसेल तर app एकदा विचारते ("App Links चालू करा") आणि Android चे योग्य settings पान उघडते. "आत्ता नाही" दाबले तर एक दिवस विचारत नाही; बाकी काहीही थांबत नाही.',
+  ]),
   News(41, '15-12-2026', [
     'Live – what someone saves on the web or on another phone now shows on your screen by itself, at once: no need to pull down or open the page again. What you are typing is never touched.',
   ], [

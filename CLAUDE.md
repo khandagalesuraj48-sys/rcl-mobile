@@ -429,3 +429,17 @@ Store; the short version:
   (`LiveChan.quietly`). No channel (an older Portal, no network at the opening): the screens as before, tried again at the next opening.
 * Test: `test/live_chan_test.dart`. What's new 41.
 
+## 3.223.0 – App Links: the app asks when the ERP's links do not open in it (16-12-2026)
+* His brief "AUTOMATIC APP LINK PERMISSION DETECTION" (after the site's `assetlinks.json` was fixed – Mechanical update-354): at the opening
+  (signed in) and every coming back the app reads Android – `android/…/AppLinkKit.kt`, channel "sl/links", `lib/core/app_links.dart`:
+  Android 12+ `DomainVerificationManager` (`isLinkHandlingAllowed`, `hostToStateMap`: verified / selected / none); before 12 which app
+  Android opens `https://oneclicksolution-erp.vercel.app/scan` with (this one / the chooser / another – another app's name is never kept).
+* Off (and only when Android SAYS off): the box "Enable App Links" (`lib/screens/app_link_prompt.dart`, keys `al-box`, `al-enable`,
+  `al-later`, `al-hint`, `al-still`, `al-path`) – the phone's light / dark (Pearl / Graphite), up to 420 wide. "Enable Now" opens
+  `ACTION_APP_OPEN_BY_DEFAULT_SETTINGS` of this package (12+), else the app's page, else Android's settings; the box stays; back from
+  the settings Android is read again – on: it closes by itself (only when it is on top) and "App Links are on" is shown; still off: it
+  says so. "Not Now" / Back / a touch outside: not asked for a day (`kAppLinkQuiet`, `applink_later` on the phone). One box at a time:
+  never over another box or sheet (it waits for it, every 3 s up to a minute); the notification reminder first, this box only when that
+  did not show. Not readable / on: never shown. Not in Elephant. Nothing of the ERP stops.
+* Test: `test/app_links_test.dart` (+ pictures `s223_applinks_light / dark / tablet`, tag golden). NOT checked on a real phone. What's new 42.
+
