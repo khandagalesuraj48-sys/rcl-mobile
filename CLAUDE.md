@@ -387,3 +387,15 @@ Store; the short version:
   under the name ("Version Lion"), the name inside a sentence, the launcher's label. **A NEW spot of the brand name** uses `brandWord` +
   `brandText` – never a font of its own. What's new 38. Test: `test/brand_word_test.dart`.
 
+
+## 3.220.0 – a car's KM and its overtime by Time in one shift (15-12-2026, Mechanical update-349)
+* His words (a TUV on KM whose BOQ pays "Over time" per hour – "2.5 hr too many"): "ashya weli mala km pn haw aste ani time pn haw aste … same day
+  madhe km and overtime as 2 entry krtoy … erro nakoy 2 ni pn save krta yaw".
+* The server (Mechanical update-349): a machinery read in KM whose BOQ of that date pays a work per hour (and fewer than two per KM) may have a
+  row by TIME without Time ticked (`otTimeOk_`); rows by KM and by Time of one shift are ONE entry by KM – its KM from the KM rows, its hours from
+  the Time rows (the work per hour takes them). Its Asset Master, averages and monthly report stay by KM.
+* The app: the entry screen offers Time for it (`logbook.dart` `_otTime`) – a second entry of a saved KM shift goes as "add" (as before);
+  Edit Log Book (`core/log_edit.dart` `otTime`, `kt`, `waysOf`): a KM row and a Time row in one shift – no red, saved as one entry by KM with both
+  rows (`_parts`: `k: 'km'` / `m: 'T'`), two Time rows at the same time red, no hour standard for the Time row; an entry whose Time row came first
+  opens with its KM row from the entry's Start. The print rows (`lb_print.dart` `lbWorkRows`): the KM on the KM row, the hours on the Time row.
+  What's new 39. Test: `test/log_edit_test.dart` "(Mechanical update-349) …".

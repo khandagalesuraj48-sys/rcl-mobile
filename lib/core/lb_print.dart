@@ -149,8 +149,10 @@ List<Map<String, dynamic>>? lbWorkRows(Map<String, dynamic> r) {
   final kept = parts.length > 1;
   var k = '';
   List<Map> ws;
+  // (Mechanical update-349) rows by Time – its overtime – beside its rows by KM: the measure of the shift is its KM
+  final kmT = kept && parts.any((p) => p['m'] == 'T') && parts.any((p) => p['k'] == 'km');
   if (kept) {
-    k = _s(parts.first['k']);
+    k = kmT ? 'km' : _s(parts.first['k']);
     ws = parts;
   } else {
     k = ['hr', 'km', 'trip'].where((kk) => q0.where((x) => x['k'] == kk && _n(x['q']) > 0).length > 1).firstOrNull ?? '';
@@ -237,6 +239,19 @@ List<Map<String, dynamic>>? lbWorkRows(Map<String, dynamic> r) {
       y['tBrk'] = b == 0 ? '' : b;
       y['_gross'] = p['q'];
       y.remove('_grossLess');
+    }
+    if (kmT) {
+      // (update-349) its hours on its rows by Time, its KM on its rows by KM
+      if (isT(p)) {
+        y['okm'] = '';
+        y['ckm'] = '';
+        y['wkm'] = '';
+        y['whr'] = p['q'];
+        y['itemQty'] = [{'n': p['n'], 'q': p['q'], 'k': 'hr'}];
+      } else {
+        y['whr'] = '';
+        if (j == 0) y['itemQty'] = (y['itemQty'] as List).where((x) => x is Map && x['k'] != 'hr').toList();
+      }
     }
     out.add(y);
   }

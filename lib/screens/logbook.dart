@@ -1026,6 +1026,16 @@ class _LogFormState extends State<LogForm> {
   String v(String k) => t(k).text.trim();
   num? n(String k) => asNum(v(k));
   List<_Item> get items => [for (final x in (p?['boqItems'] as List? ?? []).whereType<Map>()) _Item('${x['name']}', '${x['basis']}', '${x['qty']}')];
+
+  /// (Mechanical update-349, 15-12-2026 – a car on KM whose BOQ pays "Over time" per hour; his words: "km pn haw aste ani time pn haw aste … 2 ni
+  /// pn save krta yaw") Time is offered for this entry (its overtime) without Time ticked in Asset Master – the server's otTimeOk_: read in KM,
+  /// the BOQ of this date pays a work per hour and fewer than two per KM. The overtime saved on a KM day becomes a row of that day's entry.
+  bool get _otTime {
+    final m = machine;
+    if (m == null || m.lbFormat == 'I' || !m.modes.contains('KM') || m.modes.contains('Time')) return false;
+    final its = items;
+    return its.any((i) => i.kind == 'hr') && its.where((i) => i.kind == 'km').length < 2;
+  }
   FmtNeeds get needs => needsOf(machine?.lbFormat ?? 'A');
   bool get status => kDayStatus.contains(way);
   bool get off => way == kNoReading;
@@ -1773,7 +1783,7 @@ class _LogFormState extends State<LogForm> {
     final s = SessionScope.of(context);
     final m = machine;
     final fmt = needs;
-    final ways = m == null ? <String>[] : [...m.modes, ...kDayStatus, if (m.modes.any((w) => hasKm(w) || hasHr(w))) kNoReading];
+    final ways = m == null ? <String>[] : [...m.modes, if (_otTime) 'Time', ...kDayStatus, if (m.modes.any((w) => hasKm(w) || hasHr(w))) kNoReading];      // (update-349: Time for its overtime)
     final canNewMeter = !editing && p != null && !off && (hasKm(way) || hasHr(way)) && !((hasKm(way) && p!['firstKm'] == true) || (hasHr(way) && !hasKm(way) && p!['firstHr'] == true));
     final multiRows = editing && (p?['itemParts'] as List?) != null && (p!['itemParts'] as List).length > 1;
     if (_draftReady) _draft?.put(_snap());

@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(39, '15-12-2026', [
+    'Log Book – a car on KM whose BOQ pays Over time per hour: its overtime can be entered by Time (From – To) on the same day as its KM – as a second entry or a second row. Both are saved as ONE entry: the KM from the KM row, the hours from the Time row (they go to Over time in the bill). Time need not be ticked in Asset Master.',
+  ], [
+    'Log Book – KM वर चालणारी गाडी जिच्या BOQ मध्ये Over time तासावर आहे: तिचा overtime त्याच दिवशी KM सोबत Time (From – To) ने भरता येतो – दुसरी entry किंवा दुसरी ओळ म्हणून. दोन्ही एकाच entry मध्ये save होतात: KM, KM च्या ओळीतून; तास, Time च्या ओळीतून (bill मध्ये Over time ला जातात). Asset Master मध्ये Time tick करण्याची गरज नाही.',
+  ]),
   News(38, '15-12-2026', [
     'The name SKETCHLINE now appears in its own lettering (Cormorant Garamond) – on the opening screen, the sign-in, the lock and the ≡ menu. Nothing else has changed.',
   ], [

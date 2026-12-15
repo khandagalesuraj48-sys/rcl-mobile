@@ -477,4 +477,68 @@ void main() {
     expect(p.html.replaceFirst(n, ''), q.html);
     expect(p.html, contains('.ev-note { font: 9pt/1.35 Arial, sans-serif;'));
   });
+
+  /* (Mechanical update-349, 15-12-2026) a car read in KM whose BOQ pays "Over time" per hour – his words: "km pn haw aste ani time pn haw aste …
+   * same day madhe km and overtime as 2 entry krtoy … erro nakoy 2 ni pn save krta yaw": Time is offered for that date (Time NOT ticked), its
+   * overtime by Time beside its KM in the same shift – no red, saved as ONE entry by KM that keeps both rows (the server's update-349). */
+  Map<String, dynamic> otData() {
+    final d = kmData();
+    final ot = [
+      {'name': 'Monthly rent', 'basis': 'Monthly', 'qty': ''},
+      {'name': 'Over time', 'basis': 'Per Hour', 'qty': 'typed'},
+    ];
+    d['boqItems'] = {'2026-09-29': ot, '2026-09-30': ot};
+    return d;
+  }
+
+  test('(Mechanical update-349) a car on KM: + work in this shift by Time – its overtime 18:00 – 20:30, Over time 2.5: no red, ONE entry by KM with both rows', () {
+    final e = LogEdit(otData(), superUser: false, today: '2026-10-16');
+    expect(e.waysOf(e.rows[0]).contains('Time'), false, reason: '28-09: its BOQ pays nothing per hour that day');
+    expect(e.waysOf(e.rows[1]).take(2).toList(), ['KM', 'Time'], reason: '29-09: Time offered for its overtime (not ticked in Asset Master)');
+    final n = e.addWork(e.rows[1])!;
+    e.change(n, 'mode', 'Time');
+    e.type(n, 'tStart', '18:00');
+    e.type(n, 'tEnd', '20:30');
+    n.items['Over time'] = 2.5;
+    final c = e.calc(), i = e.rows.indexOf(n);
+    expect((c.bad, c.figs[i].slotNote, c.figs[e.rows.indexOf(e.rows[1])].slotNote), (0, '', ''));
+    expect(c.figs[i].need, 0, reason: 'its diesel is that of the KM – no hour standard for the row by Time');
+    final row = (e.save().body['rows'] as List).firstWhere((r) => r['date'] == '2026-09-29') as Map;
+    expect((row['mode'], row['openingKm'], row['closingKm']), ('KM', 1100, 1150));
+    final its = row['items'] as Map;
+    expect(its['Over time'], 2.5);
+    expect(its['_parts'], [
+      {'n': '', 'q': 50, 'c': '', 'p': '', 'f': '', 't': '', 'w': '', 'k': 'km'},
+      {'n': '', 'q': 2.5, 'c': '', 'p': '', 'f': '', 't': '', 'w': '', 'm': 'T', 'ts': '18:00-20:30', 'tb': 0, 'x': {'Over time': 2.5}},
+    ]);
+    // two rows by Time at the same time: red
+    final n2 = e.addWork(n)!;
+    e.change(n2, 'mode', 'Time');
+    e.type(n2, 'tStart', '19:00');
+    e.type(n2, 'tEnd', '21:00');
+    expect(e.calc().figs[e.rows.indexOf(n2)].slotNote, contains('is at the same time as row 2 of this shift'));
+  });
+
+  test('(Mechanical update-349) such an entry opens as its rows – also when its row by Time came first; printed: its KM on its KM row, its hours on its row by Time', () {
+    final d = otData();
+    final r1 = (d['rows'] as List)[1] as Map<String, dynamic>, r2 = (d['rows'] as List)[2] as Map<String, dynamic>;
+    r1['whr'] = 2.5;
+    r1['itemWork'] = {'Over time': 2.5, '_parts': []};
+    r1['itemParts'] = [
+      {'n': '', 'q': 50, 'k': 'km'},
+      {'n': '', 'q': 2.5, 'k': 'hr', 'm': 'T', 'ts': '18:00-20:30', 'x': {'Over time': 2.5}},
+    ];
+    r2['whr'] = 1.5;
+    r2['itemWork'] = {'Over time': 1.5, '_parts': []};
+    r2['itemParts'] = [
+      {'n': '', 'q': 1.5, 'k': 'hr', 'm': 'T', 'ts': '06:00-07:30', 'x': {'Over time': 1.5}},
+      {'n': '', 'q': 50, 'k': 'km'},
+    ];
+    final e = LogEdit(d, superUser: false, today: '2026-10-16');
+    String say(LxRow r) => '${r.date.substring(8)} ${e.way(r)} ${r.okm}-${r.ckm} ${r.tStart}-${r.tEnd}';
+    expect(e.rows.map(say).toList(), ['28 KM 1000-1100 -', '29 KM 1100-1150 -', '29 Time - 18:00-20:30', '30 Time - 06:00-07:30', '30 KM 1150-1200 -']);
+    expect(e.calc().bad, 0);
+    final pr = lbWorkRows({...r1, 'itemQty': [{'n': 'Monthly rent', 'q': 1, 'k': 'day'}, {'n': 'Over time', 'q': 2.5, 'k': 'hr'}], 'wkm': 50})!;
+    expect([for (final y in pr) '${y['mode']} ${y['okm']}-${y['ckm']} km ${y['wkm']} hr ${y['whr']}'], ['KM 1100-1150 km 50 hr ', 'Time - km  hr 2.5']);
+  });
 }
