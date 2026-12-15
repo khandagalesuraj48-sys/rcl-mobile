@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(40, '15-12-2026', [
+    'Lion Meet – screen sharing in a call: your screen (Android) or the other person\'s screen is shown at once, in a voice call too – the call no longer goes "Reconnecting". The other person\'s screen is shown whole; pinch to zoom.',
+    'Lion Meet – the camera can be turned on in a voice call, and "camera off" now really stops your picture.',
+    'Lion Meet – a picture sent from the computer now appears on the phone.',
+  ], [
+    'Lion Meet – call मध्ये screen share: तुमची (Android) किंवा समोरच्याची screen लगेच दिसते, voice call मध्ये सुद्धा – call आता "Reconnecting" होत नाही. समोरच्याची screen पूर्ण दिसते; दोन बोटांनी zoom करता येते.',
+    'Lion Meet – voice call मध्ये camera चालू करता येतो, आणि "camera off" केल्यावर तुमचे चित्र खरोखर थांबते.',
+    'Lion Meet – computer वरून आलेले चित्र आता phone वर दिसते.',
+  ]),
   News(39, '15-12-2026', [
     'Log Book – a car on KM whose BOQ pays Over time per hour: its overtime can be entered by Time (From – To) on the same day as its KM – as a second entry or a second row. Both are saved as ONE entry: the KM from the KM row, the hours from the Time row (they go to Over time in the bill). Time need not be ticked in Asset Master.',
   ], [

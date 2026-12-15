@@ -5,9 +5,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/core/meet.dart';
 import 'package:rcl_mobile/core/push.dart';
+import 'package:rcl_mobile/core/rtc.dart';
+import 'package:rcl_mobile/screens/meet_screens.dart';
 
 import 'fake_rtc.dart';
 
@@ -236,5 +239,169 @@ void main() {
     expect(m.ring, isFalse);
     expect(m.body, 'Site review');
     expect(pushNoteOf({'t': 'meet', 'a': 'ring'}), isNull); // no call: nothing
+  });
+
+  /* (3.221.0 – his words of 15-12-2026: "call lge jato but connection screen share krtana problem ani baki adhani khup aahet sagle kahi fix kr
+   * ekdach") a screen / camera never makes a new connection: every call has its picture line from the start */
+  Future<(LionMeet, WebSide, FakeKit, MeetCall)> calledBy(Hub hub, String sdp, {String kind = 'audio'}) async {
+    final kit = FakeKit();
+    final lm = LionMeet((act, body) async {
+      if (act == null) return bootOf();
+      if (act == 'state') return {'calls': []};
+      return {'ok': true};
+    }, kit, connect: (_) async => hub.connect(), device: 'a-test000009');
+    await lm.start();
+    await settle();
+    final web = WebSide(hub, 'mt-c-pic', ckey);
+    await web.join();
+    hub.server('mt-u-app', await MeetSeal.seal(ukey, {'t': 'invite', 'call': 'pic1', 'kind': kind, 'from': {'uid': 'webuid', 'name': 'Web Person'}, 'key': base64Encode(ckey), 'ctopic': 'mt-c-pic', 'sdp': sdp, 'ring_s': 45}));
+    await settle(150);
+    await lm.accept(lm.rings['pic1']!);
+    await settle(100);
+    kit.pcs.single.onState?.call('connected');
+    return (lm, web, kit, lm.call!);
+  }
+
+  test('(3.221.0) the app calls by voice: a picture line from the start; the web asks "reneg" → a PLAIN new offer with a higher number', () async {
+    final hub = Hub(), kit = FakeKit();
+    final lm = LionMeet((act, body) async {
+      if (act == null) return bootOf();
+      if (act == 'state') return {'calls': []};
+      if (act == 'ring') return {'ok': true, 'call': body['id'], 'key': base64Encode(ckey), 'ctopic': 'mt-c-out2'};
+      return {'ok': true};
+    }, kit, connect: (_) async => hub.connect(), device: 'a-test000003');
+    await lm.start();
+    await settle();
+    final web = WebSide(hub, 'mt-c-out2', ckey);
+    await web.join();
+    final c = await lm.dial(MeetPerson('webuid', 'web@rig', 'Web Person', const []), 'audio');
+    await settle(150);
+    final pc = kit.pcs.single;
+    expect(pc.lines.keys.toSet(), {'audio', 'video'}, reason: 'a voice call has its picture line too');
+    await web.say({'t': 'answer', 'sdp': 'v=0 web-answer'});
+    pc.onState?.call('connected');
+    expect(c.state, 'connected');
+    web.got.clear();
+    await web.say({'t': 'reneg'});
+    await settle();
+    final o = web.got.where((m) => m['t'] == 'offer').toList();
+    expect(o.length, 1);
+    expect(o.single['ov'], 2);
+    expect('${o.single['sdp']}', isNot(contains('restart')), reason: 'never an ICE restart for a picture');
+    expect(c.state, 'connected', reason: 'never "Reconnecting" for a new offer');
+    await web.say({'t': 'answer', 'sdp': 'v=0 web-answer2'});
+    expect(c.state, 'connected');
+    await lm.hangup(c);
+    await lm.sock?.close();
+    await web.close();
+  });
+
+  test('(3.221.0) the one called turns his camera on in a voice call: it goes on the picture line – no offer, no restart; "state" told; off: nothing on it', () async {
+    final hub = Hub();
+    final (lm, web, kit, c) = await calledBy(hub, 'v=0 web-offer m=audio m=video');
+    final pc = kit.pcs.single;
+    expect(pc.lines['video'], 'sendrecv', reason: 'every line may send from the answer on');
+    web.got.clear();
+    await lm.camera(c, true);
+    await settle();
+    expect(pc.carries['video'], 'cam-1');
+    expect(pc.offers, 0);
+    expect(web.kinds, isNot(contains('reneg')));
+    expect(web.got.lastWhere((m) => m['t'] == 'state')['cam'], true);
+    await lm.camera(c, false);
+    await settle();
+    expect(pc.carries['video'], isNull, reason: 'camera off: nothing on the line (the picture stops)');
+    expect(web.got.lastWhere((m) => m['t'] == 'state')['cam'], false);
+    await lm.hangup(c);
+    await lm.sock?.close();
+    await web.close();
+  });
+
+  test('(3.221.0) the phone shares its screen: on the picture line, "share" told, "Call is on" with the screen; stopped: off the line', () async {
+    final hub = Hub();
+    final (lm, web, kit, c) = await calledBy(hub, 'v=0 web-offer m=audio m=video');
+    final pc = kit.pcs.single;
+    web.got.clear();
+    await lm.share(c, true);
+    await settle();
+    expect(c.sharing, isTrue);
+    expect(pc.carries['video'], 'scr-1');
+    expect(web.got.lastWhere((m) => m['t'] == 'share')['on'], true);
+    expect(kit.keeps.last, contains('screen:true'));
+    expect(pc.offers, 0);
+    await lm.share(c, false);
+    await settle();
+    expect(c.sharing, isFalse);
+    expect(pc.carries['video'], isNull);
+    expect(web.got.lastWhere((m) => m['t'] == 'share')['on'], false);
+    expect(kit.keeps.last, contains('screen:false'));
+    await lm.hangup(c);
+    await lm.sock?.close();
+    await web.close();
+  });
+
+  test('(3.221.0) no picture line in the caller\'s offer (an app of before): the one called asks "reneg"; the new offer brings the line; the camera goes on it', () async {
+    final hub = Hub();
+    final (lm, web, kit, c) = await calledBy(hub, 'v=0 old-offer m=audio');
+    final pc = kit.pcs.single;
+    expect(pc.lines.containsKey('video'), isFalse);
+    web.got.clear();
+    final on = lm.camera(c, true);
+    await settle();
+    expect(web.kinds, contains('reneg'));
+    await web.say({'t': 'offer', 'sdp': 'v=0 web-offer2 m=audio m=video', 'ov': 2});
+    await on;
+    await settle();
+    expect(pc.lines['video'], 'sendrecv');
+    expect(pc.carries['video'], 'cam-1');
+    expect(web.kinds, contains('answer'));
+    await lm.hangup(c);
+    await lm.sock?.close();
+    await web.close();
+  });
+
+  test('(3.221.0) his screen / camera: shown only while he sends one; his screen shown whole with pinch to zoom', () async {
+    final hub = Hub();
+    final (lm, web, kit, c) = await calledBy(hub, 'v=0 web-offer m=audio m=video');
+    kit.pcs.single.picture('w-out');
+    expect(c.video, isNotNull);
+    expect(c.seesPicture, isFalse, reason: 'a voice call: nothing until he shares or turns his camera on');
+    await web.say({'t': 'share', 'on': true, 'tab': false});
+    expect(c.peerShare, isTrue);
+    expect(c.seesPicture, isTrue);
+    await web.say({'t': 'share', 'on': false});
+    expect(c.seesPicture, isFalse);
+    await web.say({'t': 'state', 'mic': true, 'cam': true});
+    expect(c.seesPicture, isTrue);
+    await web.say({'t': 'state', 'mic': true, 'cam': false});
+    expect(c.seesPicture, isFalse);
+    await lm.hangup(c);
+    await lm.sock?.close();
+    await web.close();
+  });
+
+  testWidgets('(3.221.0) the call screen: his shared screen whole (pinch to zoom); my camera in a voice call; my screen (Android); his old app – a plain word', (t) async {
+    final kit = FakeKit();
+    final lm = LionMeet((act, body) async => {'ok': true}, kit);
+    final c = MeetCall('pic2', 'callee', 'audio', MeetPerson('webuid', 'web@rig', 'Web Person', const []))
+      ..state = 'connected'
+      ..connAt = DateTime.now().millisecondsSinceEpoch
+      ..video = RtcIn('w-out', 't-w-out', 'w-out')
+      ..peerShare = true;
+    await t.pumpWidget(MaterialApp(home: MeetCallScreen(meet: lm, call: c)));
+    await t.pump();
+    expect(find.byKey(const Key('meet-peer-screen')), findsOneWidget);
+    expect(find.byKey(const ValueKey('fake-view-w-out')), findsOneWidget);
+    expect(find.byKey(const Key('meet-cam')), findsOneWidget, reason: 'the camera also in a voice call');
+    expect(find.byKey(const Key('meet-share')), findsOneWidget, reason: 'the phone\'s screen (Android)');
+    c.peerShare = false;
+    c.note = 'noline';
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('meet-peer-screen')), findsNothing);
+    expect(find.byKey(const Key('meet-note')), findsOneWidget);
+    expect(find.textContaining('update LION'), findsOneWidget);
+    await t.pump(const Duration(seconds: 7));
+    expect(find.byKey(const Key('meet-note')), findsNothing);
+    await t.pumpWidget(const SizedBox());
   });
 }
