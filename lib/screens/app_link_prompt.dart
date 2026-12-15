@@ -18,7 +18,6 @@ import '../core/api.dart' show Keep;
 import '../core/app_kind.dart';
 import '../core/app_links.dart';
 import '../core/ds.dart';
-import '../core/lang.dart' show Lang;
 import '../ui/goo_toast.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart' show popDialog;
@@ -26,12 +25,21 @@ import '../ui/t.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
+/// What Android said last. EVERY reading is told to the open box – also one equal to the last (still off after the settings).
+class AppLinkNow extends ChangeNotifier {
+  AppLinkState value = AppLinkState.unknown;
+  void seen(AppLinkState st) {
+    value = st;
+    notifyListeners();
+  }
+}
+
 class AppLinkPrompt {
   AppLinkPrompt._();
   static final AppLinkPrompt i = AppLinkPrompt._();
 
   /// What Android said last – an open box listens to it.
-  final ValueNotifier<AppLinkState> now = ValueNotifier<AppLinkState>(AppLinkState.unknown);
+  final AppLinkNow now = AppLinkNow();
 
   /// true while the box is on the screen
   bool showing = false;
@@ -65,7 +73,7 @@ class AppLinkPrompt {
     _checking = true;
     try {
       final st = await AppLinkKit.kit.state();
-      now.value = st; // an open box: on → it closes itself; still off → it says so
+      now.seen(st); // an open box: on → it closes itself; still off → it says so
       if (showing) return true;
       final laterAt = int.tryParse(await keep.read(kAppLinkLater) ?? '') ?? 0;
       if (!appLinkAsk(st, laterAt: laterAt, now: clock())) return false;
@@ -125,7 +133,7 @@ class AppLinkPrompt {
 /// The box. It follows the phone's light / dark mode (the app's own looks – Pearl, Graphite) and fits from a folded phone to a tablet.
 class AppLinkBox extends StatefulWidget {
   const AppLinkBox({super.key, required this.now});
-  final ValueNotifier<AppLinkState> now;
+  final AppLinkNow now;
   @override
   State<AppLinkBox> createState() => _AppLinkBoxState();
 }
