@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'alerts.dart';
 import 'api.dart';
+import 'live_chan.dart';
 import 'net_cfg.dart'; // (06-12-2026) the network settings of the Portal's step 25
 import 'app_kind.dart';
 import 'code_words.dart';
@@ -1622,7 +1623,10 @@ class Session extends ChangeNotifier {
     } catch (_) {/* the alarm asks as before */}
   }
 
-  Future<void> liveTick() async {
+  /// (3.222.0) the heartbeat is the app's own question – never counted for the screen on top (core/live_chan.dart)
+  Future<void> liveTick() => LiveChan.quietly(_liveTickNow);
+
+  Future<void> _liveTickNow() async {
     if (stage != Stage.ready || _ticking) return;
     _ticking = true;
     try {

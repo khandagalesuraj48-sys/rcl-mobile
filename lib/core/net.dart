@@ -45,6 +45,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'lang.dart';
+import 'live_chan.dart';
 import 'net_cfg.dart';
 import 'site_show.dart';      // (3.189.0) the site's short name (VTR) in the server's name, not its code (S1)
 
@@ -557,9 +558,13 @@ class NetClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
+    final key = serverOf(request.url);
+    if (key.isNotEmpty) {
+      request.headers['X-Live-From'] = LiveChan.id; // (3.222.0, LION LIVE) this app's word: its own save comes back with it and is left alone
+      LiveChan.i.saw(key); // the screen on top asked this module – a save of it is read again there (core/live_chan.dart)
+    }
     busy++;
     final f = _inner.send(request).whenComplete(() => busy--);
-    final key = serverOf(request.url);
     if (key.isEmpty) return f;
     final segs = request.url.pathSegments, door = segs.isEmpty ? '' : segs.last;
     final lim = limitOf?.call(request.url) ?? (NetCfg.i.on ? Duration(seconds: NetCfg.i.timeoutS) : limit);

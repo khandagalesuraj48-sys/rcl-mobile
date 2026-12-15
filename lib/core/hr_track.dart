@@ -30,6 +30,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'api.dart';
 import 'hr_vault.dart';
+import 'live_chan.dart';
 import 'vl_gps.dart';
 
 /// The HR call of his sign-in (hr_shell's hrCall): { action, … } → the answer.
@@ -366,7 +367,10 @@ class HrTrack extends ChangeNotifier {
   void take(Position p) => _got(p);
 
   /// Sends what waits (one call; at most 500 points – the rest at the next one). Nothing sent: kept for later.
-  Future<void> flush() async {
+  /// (3.222.0) the app's own sending – never counted for the screen on top (core/live_chan.dart)
+  Future<void> flush() => LiveChan.quietly(_flushNow);
+
+  Future<void> _flushNow() async {
     final ask = _ask;
     if (ask == null || _sending || _q.isEmpty) return;
     _sending = true;

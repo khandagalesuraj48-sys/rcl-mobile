@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(41, '15-12-2026', [
+    'Live – what someone saves on the web or on another phone now shows on your screen by itself, at once: no need to pull down or open the page again. What you are typing is never touched.',
+  ], [
+    'Live – web वर किंवा दुसऱ्या phone वर कोणी save केले की ते तुमच्या screen वर लगेच आपोआप दिसते: खाली ओढायची किंवा पान पुन्हा उघडायची गरज नाही. तुम्ही जे type करत आहात त्याला हात लागत नाही.',
+  ]),
   News(40, '15-12-2026', [
     'Lion Meet – screen sharing in a call: your screen (Android) or the other person\'s screen is shown at once, in a voice call too – the call no longer goes "Reconnecting". The other person\'s screen is shown whole; pinch to zoom.',
     'Lion Meet – the camera can be turned on in a voice call, and "camera off" now really stops your picture.',

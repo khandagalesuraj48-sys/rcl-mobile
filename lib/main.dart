@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'config.dart';
 import 'core/alerts.dart';
 import 'core/api.dart';
+import 'core/live_chan.dart' show liveNav;
 import 'core/notes.dart' show kNoteInstall;
 import 'core/applock.dart';
 import 'core/hr_vault.dart';
@@ -319,7 +320,7 @@ class RclApp extends StatelessWidget {
         child: LangScope(child: ValueListenableBuilder<bool>(valueListenable: session.siteMode, builder: (_, site, __) => ListenableBuilder(listenable: HrSkin.i, builder: (_, __) => MaterialApp(
           navigatorKey: appNav,
           scaffoldMessengerKey: netMessenger, // (SNI) the network's line under the header (ui/net_chip.dart NetHost)
-          navigatorObservers: [appRoutes], // (update-155) a tab under a closed screen loads if it is old (ui/live.dart)
+          navigatorObservers: [appRoutes, liveNav], // (update-155) a tab under a closed screen loads if it is old (ui/live.dart); (3.222.0) the screen on top (core/live_chan.dart)
           title: 'Sketchline', // (3.124.0) the product's name
           debugShowCheckedModeBanner: false,
           // (3.114.0) the attendance app (a person with HR only): the look he chose – Pearl or Midnight Gold (ui/hr_skin.dart)
