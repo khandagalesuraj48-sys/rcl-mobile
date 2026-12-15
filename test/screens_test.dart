@@ -7311,7 +7311,7 @@ void main() {
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await settle(t, 600);
     expect(find.byKey(const Key('lock-screen')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('lock-screen')), matching: find.text('Sketchline')), findsOneWidget, reason: 'the product\'s name');
+    expect(find.descendant(of: find.byKey(const Key('lock-screen')), matching: find.text('SKETCHLINE')), findsOneWidget, reason: 'the product\'s name – (3.219.0) in capitals, the approved wordmark');
     expect(find.byKey(const Key('lock-line')), findsOneWidget, reason: 'the line of the Portal\'s Branding under the name');
     expect(find.byKey(const Key('lock-mark')), findsOneWidget);
     expect(find.text('Sujit Mule'), findsWidgets);
@@ -7445,7 +7445,7 @@ void main() {
     await t.tap(find.byKey(const Key('home-menu')));
     await settle(t, 800);
     expect(find.byKey(const Key('menu-brand')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('menu-brand')), matching: find.text('Sketchline')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('menu-brand')), matching: find.text('SKETCHLINE')), findsOneWidget, reason: '(3.219.0) in capitals, the approved wordmark');
     expect(find.byKey(const Key('brand-line')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/13b_menu_brand.png'));

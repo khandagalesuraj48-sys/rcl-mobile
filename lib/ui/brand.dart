@@ -48,6 +48,17 @@ class ProductMark extends StatelessWidget {
 }
 
 /// The product's name (or, [line]: the line under it) as text – written again when the Portal's "Branding" changes it.
+/// (3.219.0, 15-12-2026 – his words: "Use Cormorant Garamond for the SKETCHLINE brand name, matching the approved font weight, letter
+/// spacing and capitalisation. Apply it consistently across all existing websites, applications and systems, including future
+/// developments … Change only the brand name typography") THE BRAND NAME'S TYPE – the approved wordmark: Cormorant Garamond 500,
+/// capitals, letter-spacing .08 of its size (the web's `.sl-word`). [brandWord] keeps the spot's own size, colour, height and shadows;
+/// [brandText] writes the name in capitals. A NEW spot of the brand name uses both – never a font of its own. The name inside a
+/// sentence is not changed.
+const kBrandFont = 'CormorantGaramond';
+TextStyle brandWord(TextStyle style) =>
+    style.copyWith(fontFamily: kBrandFont, fontWeight: FontWeight.w500, fontStyle: FontStyle.normal, letterSpacing: (style.fontSize ?? 14) * .08);
+String brandText(String name) => name.toUpperCase();
+
 class ProductName extends StatelessWidget {
   const ProductName({super.key, this.style, this.line = false, this.upper = false, this.prefix = '', this.suffix = ''});
   final TextStyle? style;
@@ -75,7 +86,7 @@ class ProductBlock extends StatelessWidget {
               child: const ProductMark(size: 88, radius: 26),
             ),
             const SizedBox(height: 12),
-            Text(Product.name, key: const Key('brand-name'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, color: Color(0xFF111111), letterSpacing: .3)),
+            Text(brandText(Product.name), key: const Key('brand-name'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: brandWord(const TextStyle(fontSize: 25, color: Color(0xFF111111)))),
             if (line.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 3),

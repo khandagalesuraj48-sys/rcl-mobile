@@ -833,7 +833,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Arrive(anim: _open, at: 0, scale: true, child: CrestLion(key: const Key('login-logo'), size: lion, dark: true)), // (3.124.0) the product's lion – the client is known only after the sign-in
                         SizedBox(height: small ? 8 : 14),
-                        Arrive(anim: _open, at: .12, child: ProductName(style: TextStyle(fontFamily: 'Montserrat', fontSize: small ? 25 : 34, fontWeight: FontWeight.w800, color: Colors.white, height: 1.05, shadows: const [Shadow(color: Color(0x66000000), blurRadius: 12)]))),
+                        Arrive(anim: _open, at: .12, child: ProductName(upper: true, style: brandWord(TextStyle(fontSize: small ? 25 : 34, color: Colors.white, height: 1.05, shadows: const [Shadow(color: Color(0x66000000), blurRadius: 12)])))),
                         const SizedBox(height: 6),
                         Arrive(anim: _open, at: .18, child: const FittedBox(fit: BoxFit.scaleDown, child: ProductName(line: true, upper: true, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, color: kCrestGold, fontWeight: FontWeight.w800, letterSpacing: 3.6)))), // (a long line grows smaller – never cut)
                       ]),

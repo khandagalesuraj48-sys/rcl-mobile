@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(38, '15-12-2026', [
+    'The name SKETCHLINE now appears in its own lettering (Cormorant Garamond) – on the opening screen, the sign-in, the lock and the ≡ menu. Nothing else has changed.',
+  ], [
+    'SKETCHLINE हे नाव आता त्याच्या स्वतःच्या अक्षरशैलीत (Cormorant Garamond) दिसते – सुरुवातीच्या screen वर, sign-in, lock आणि ≡ menu मध्ये. बाकी काहीही बदललेले नाही.',
+  ]),
   News(37, '15-12-2026', [
     'Send back with a question: whoever approves your leave or regularize request can ask you a question. You see it in My Requests and answer there – like a chat. Then it is approved or refused.',
     'For approvers: in Approvals and Regularization → To approve, "Send back with a question" beside Refuse and Approve; the question and the answer are shown on the request.',
