@@ -186,6 +186,7 @@ void main() {
 
   // (3.228.0 – his picture Salary_6: "ok he final aahe fkt subject to final approval as note thew") the salary in the top of the attendance card
   Future<double> cardHeight(WidgetTester t) async => t.getSize(find.byKey(const Key('att-hero'))).height;
+  String? amount(WidgetTester t, String key) => (t.widget(find.byKey(Key(key))) as Text).data; // (the gold amount – drawn through a shader)
 
   testWidgets('(3.228.0) Attendance card: his salary where the ring and the big days were – the card the same height; "Subject to final approval"', (t) async {
     phone(t);
@@ -199,7 +200,7 @@ void main() {
     expect(find.byKey(const Key('att-m-total')), findsOneWidget, reason: 'the counts stay');
     expect(find.text('MY SALARY · OCTOBER'), findsOneWidget);
     expect(find.text('LIVE'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('pl-top')), matching: find.text('${_rs}10,619')), findsOneWidget);
+    expect(amount(t, 'pl-net'), '${_rs}10,619');
     expect(find.text('13 of 31 days paid · Earned ${_rs}11,574'), findsOneWidget);
     expect(find.byKey(const Key('pl-subject')), findsOneWidget);
     expect(find.text('Subject to final approval'), findsOneWidget);
@@ -227,7 +228,7 @@ void main() {
     expect(find.byKey(const Key('ms-page')), findsOneWidget);
     expect(find.text('My salary'), findsWidgets);
     expect(find.text('October 2026 · so far'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('ms-hero')), matching: find.text('${_rs}10,619')), findsOneWidget);
+    expect(amount(t, 'ms-net'), '${_rs}10,619');
     expect(find.text('13 of 31 days paid · 1 – 14 Oct'), findsOneWidget);
     expect(find.byKey(const Key('ms-subject')), findsOneWidget);
     // 1 his paid days
@@ -263,7 +264,7 @@ void main() {
     await start(t, pay: withMore());
     await tapKey(t, 'nav-att');
     await net(t);
-    expect(find.descendant(of: find.byKey(const Key('pl-top')), matching: find.text('${_rs}8,509')), findsOneWidget);
+    expect(amount(t, 'pl-net'), '${_rs}8,509');
     await tapKey(t, 'pl-top');
     await settle(t, 800);
     phone(t, tall: 2340 * 2.8);
@@ -304,7 +305,7 @@ void main() {
     expect(find.text('October 2026'), findsOneWidget);
     expect(find.byKey(const Key('ms-subject')), findsNothing);
     expect(find.byKey(const Key('ms-days')), findsNothing, reason: 'a payslip – its days are in it, not counted again');
-    expect(find.descendant(of: find.byKey(const Key('ms-hero')), matching: find.text('${_rs}10,619')), findsOneWidget);
+    expect(amount(t, 'ms-net'), '${_rs}10,619');
   });
 
   testWidgets('(3.226.0) pictures: My Team ⋮, the sheet, asked once, after', (t) async {

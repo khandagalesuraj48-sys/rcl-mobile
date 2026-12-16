@@ -200,7 +200,7 @@ class _MySalaryState extends State<MySalaryScreen> {
           ]),
         );
     Widget card(String key, List<Widget> kids) => Padding(padding: const EdgeInsets.only(top: DS.s3), child: hrCard(kids, key: Key('ms-$key')));
-    final red = C.red, blue = const Color(0xFF1D3FA8);
+    const red = C.red, blue = Color(0xFF1D3FA8);
 
     return [
       // the month and LIVE / SAVED
