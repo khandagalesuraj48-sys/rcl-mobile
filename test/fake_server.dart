@@ -341,6 +341,11 @@ class FakeServer {
   Map<String, dynamic>? hrPayLive;
   final List<String> hrPayAsked = [];
 
+  /// (3.227.0) his record not complete: what myAttend says is missing ('dob', 'contact' – null: a server of before says nothing);
+  /// what was sent to complete it (myRecordSave)
+  List<String>? hrMissing;
+  final List<Map<String, dynamic>> hrRecordSaved = [];
+
   /// (3.218.0) Send back with a question: his answers sent (myReqAnswer)
   final List<Map<String, dynamic>> hrAnswers = [];
 
@@ -456,6 +461,7 @@ class FakeServer {
   Map<String, dynamic> _hrDay(String device) => {
         'employee': {'code': 'E00012', 'name': 'Sujit Mule', 'category': 'staff'},
         'may': hrMay,
+        if (hrMissing != null) 'missing': hrMay ? <String>[] : hrMissing,
         'now': DateTime.utc(2026, 10, 14, 5).millisecondsSinceEpoch,
         'anchor_sig': 'seal-of-the-server-time-0000000a', // (rcl-hr step 14) the server's seal of 'now'
         'integrity': hrIntegrity == null ? null : {'project': hrIntegrity},
@@ -592,6 +598,13 @@ class FakeServer {
         if ('${b['manager']}' == '54') return _j({'error': 'Reporting person: Mahendra Thorat (E-0990) already reports to this employee – a circle is not allowed.', 'code': 'reports_to'}, 400);
         hrTeamPeople = hrTeamPeople.where((p) => p['id'] != b['id']).toList();
         return _j({'ok': true, 'emp': {'code': who['code'], 'name': who['name']}, 'manager': {'code': 'E-0815', 'name': 'Mahesh Pawar'}, 'from': hrTeamToday});
+      case 'myRecordSave' when hrMissing != null:
+        hrRecordSaved.add(b);
+        if (hrMissing!.contains('dob') && '${b['dob'] ?? ''}'.isEmpty) return _j({'error': 'Date of birth: choose your date of birth.', 'code': 'dob'}, 400);
+        final filled = [if (hrMissing!.contains('dob')) 'date of birth', if (hrMissing!.contains('contact')) 'mobile number (of his sign-in)'];
+        hrMay = true;
+        hrMissing = [];
+        return _j({'ok': true, 'status': 'pending', 'filled': filled, 'missing': <String>[]});
       case 'myPayLive' when hrPayLive != null:
         hrPayAsked.add('${b['month']}');
         return _j(hrPayLive!);

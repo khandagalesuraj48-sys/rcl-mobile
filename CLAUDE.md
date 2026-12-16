@@ -494,3 +494,14 @@ Store; the short version:
   company's PF / ESIC, a full month. `on: false` or an HR server of before: no card. Nothing of it is kept on the phone.
 * **The attendance PDF** (`core/attend_pdf.dart`): Date · Day · Work place · Status · Late – no In Time / Out Time.
 * Tests: `test/team_pay_test.dart` (+ pictures `t226_*`, tag golden), `test/attend_pdf_test.dart`. What's new 45.
+
+## 3.227.0 – "Cannot be marked": his record not complete – he completes it himself (16-12-2026)
+* His words with a picture of HR Home's "Cannot be marked": "jya jya user la sign in sathi punch in out option nahiye jewa he press krtil tyanch ky
+  pending aahe tyana te fill krun submit krta yaw jene krun swatach punch in out te chalu swata karu shaktil … urgent fix haway".
+* rcl-hr (its PR #233): `myAttend` says `missing` ('dob', 'contact') for a record without a date of birth / without both e-mail and mobile;
+  `myRecordSave` writes only what is empty (the contact = his own sign-in's – never typed) and makes his status pending – IN / OUT at once.
+* `lib/screens/record_fix.dart` (`recordMissing`, `completeRecord`): the sheet (`rf-sheet`) – what is missing (`rf-missing`), his date of birth
+  (`rf-dob` – a calendar opening on the years, never less than 18 years back), the contact said (`rf-contact`), Submit (`rf-save`) / Cancel. Opened by
+  HR Home's grey circle (`hh-slide` – "Tap – fill details"; `hr_shell.dart` `_complete` → Home read again) and the Attendance page's "Complete it now"
+  (`att-complete`). Another phone / no work place: as before. A server of before (no `missing`): as before. What's new 46.
+* Tests: `test/record_fix_test.dart` (+ pictures `t227_*`, tag golden).
