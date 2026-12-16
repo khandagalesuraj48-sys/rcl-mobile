@@ -195,6 +195,39 @@ void main() {
     expect(find.textContaining('If every day to 31 Oct is paid: gross ${_rs}27,600, in hand ${_rs}25,600.'), findsOneWidget);
   });
 
+  testWidgets('(3.228.0) a fixed deduction of the Salary structure: its own line by its name on the card and in How it is counted', (t) async {
+    phone(t);
+    final pay = livePay();
+    (pay['now'] as Map)
+      ..['fixed'] = [
+        {'name': 'Other Charges', 'amount': 50}
+      ]
+      ..['deductions'] = 1005
+      ..['net'] = 10569;
+    await start(t, pay: pay);
+    await tapKey(t, 'nav-att');
+    await net(t);
+    expect(find.byKey(const Key('pl-fx-0')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('pl-fx-0')), matching: find.text('Other Charges')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('pl-fx-0')), matching: find.text('− ${_rs}50')), findsOneWidget);
+    expect(find.text('${_rs}10,569'), findsWidgets, reason: 'in hand after it');
+    await tapKey(t, 'pl-how');
+    await settle(t, 800);
+    phone(t, tall: 2340 * 2.4);
+    await settle(t, 600);
+    expect(find.byKey(const Key('ph-fx-0')), findsOneWidget);
+    expect(find.text('a fixed deduction every month'), findsOneWidget);
+  });
+
+  testWidgets('(3.228.0) no fixed deduction (an HR server of before): no line of it', (t) async {
+    phone(t);
+    await start(t, pay: livePay());
+    await tapKey(t, 'nav-att');
+    await net(t);
+    expect(find.byKey(const Key('pl-card')), findsOneWidget);
+    expect(find.byKey(const Key('pl-fx-0')), findsNothing);
+  });
+
   testWidgets('(3.226.0) no Payroll settings / an HR server of before: no salary card – the month as before', (t) async {
     phone(t);
     await start(t, pay: {'ok': true, 'on': false, 'why': 'settings', 'month': '2026-10'});

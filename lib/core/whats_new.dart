@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(47, '16-12-2026', [
+    'Attendance → "My salary – this month so far": a fixed deduction of the company\'s salary structure (for example Other Charges) is shown as its own line, after TDS.',
+  ], [
+    'Attendance → "My salary – this month so far": कंपनीच्या salary structure मधली ठराविक कपात (उदा. Other Charges) TDS नंतर तिच्या नावाने वेगळ्या ओळीत दिसते.',
+  ]),
   News(46, '16-12-2026', [
     'Attendance "Cannot be marked" because your record is not complete? Press the circle on HR Home (or "Complete it now" on Attendance), choose your date of birth and press Submit – you can punch in at once. A missing mobile number or e-mail is taken from your sign-in.',
   ], [

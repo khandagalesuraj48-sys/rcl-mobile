@@ -505,3 +505,11 @@ Store; the short version:
   HR Home's grey circle (`hh-slide` – "Tap – fill details"; `hr_shell.dart` `_complete` → Home read again) and the Attendance page's "Complete it now"
   (`att-complete`). Another phone / no work place: as before. A server of before (no `missing`): as before. What's new 46.
 * Tests: `test/record_fix_test.dart` (+ pictures `t227_*`, tag golden).
+
+## 3.228.0 – a fixed deduction of the Salary structure on the salary card (16-12-2026)
+* His words: "ata he fix set krta yawe ani he pratekaceh pagaratun deduct oil"; "he deduction lawta yeyla pahije ekala aso ki all sathi by default on
+  asel saglena" (rcl-hr PR #234 – the company's Salary structure may have a Deduction, a fixed ₹ a month; ON for everybody, off for one person in Who
+  it applies to). The payslip comes from the server (`slipView`) – nothing to change for it. **Attendance → My salary – this month so far**
+  (`pay_live.dart`): `fixed` [{ name, amount }] of `myPayLive` – a line a deduction by its name after TDS (`pl-fx-<i>`), and in How it is counted
+  (`ph-fx-<i>`, "a fixed deduction every month"). An HR server of before (no `fixed`): as before. What's new 47.
+* Test: `test/team_pay_test.dart` "(3.228.0) …".

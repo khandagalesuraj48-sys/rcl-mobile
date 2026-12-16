@@ -5,7 +5,9 @@
  *     the month's days, each deduction with how, the company's PF / ESIC beside it (never from his pay), a full month's salary;
  *   – a month whose salary is saved: its payslip ("Saved").
  * rcl-hr `myPayLive` { month } – his own, read only, counted by the server's own salary rules; `on: false` (no Payroll settings in force, no
- * approved salary) = no card. Nothing is kept on the phone. */
+ * approved salary) = no card. Nothing is kept on the phone.
+ * (3.228.0 – his words of 16-12-2026: "ata he fix set krta yawe ani he pratekaceh pagaratun deduct oil") a fixed deduction of the company's Salary
+ *   structure (e.g. Other Charges) – `fixed` [{ name, amount }] – is a line of its own by its name, after TDS. */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
@@ -92,6 +94,8 @@ Widget? payLiveCard(BuildContext context, Map pay) {
       line('pt', 'Professional Tax', 'Professional Tax', minus(n['pt'])),
       if (_n(n['lwf']) > 0) line('lwf', 'LWF', 'LWF', minus(n['lwf'])),
       if (_n(n['tds']) > 0) line('tds', 'TDS (income tax)', 'TDS (income tax)', minus(n['tds'])),
+      for (final (i, x) in ((n['fixed'] as List?) ?? const []).whereType<Map>().indexed)
+        if (_n(x['amount']) > 0) line('fx-$i', '${x['name']}', '${x['name']}', minus(x['amount'])),
       if (_n(n['advance']) > 0) line('adv', 'Salary advance', 'पगार advance', minus(n['advance'])),
       if (_n(n['other_ded']) > 0) line('oth', 'Other deduction', 'इतर कपात', minus(n['other_ded'])),
       Container(margin: const EdgeInsets.only(top: 8), height: 1, color: const Color(0x29FFFFFF)),
@@ -186,6 +190,8 @@ class _PayHow extends StatelessWidget {
         row('pt', 'Professional Tax', 'Professional Tax', minus(n['pt']), sub: '${how['pt'] ?? ''}', neg: _n(n['pt']) > 0),
         if (_n(n['lwf']) > 0) row('lwf', 'LWF', 'LWF', minus(n['lwf']), neg: true),
         row('tds', 'TDS', 'TDS', minus(n['tds']), sub: '${how['tds'] ?? ''}', neg: _n(n['tds']) > 0),
+        for (final (i, x) in ((n['fixed'] as List?) ?? const []).whereType<Map>().indexed)
+          if (_n(x['amount']) > 0) row('fx-$i', '${x['name']}', '${x['name']}', minus(x['amount']), sub: _t('a fixed deduction every month', 'दर महिन्याची ठराविक कपात'), neg: true),
         if (_n(n['advance']) > 0) row('adv', 'Salary advance', 'पगार advance', minus(n['advance']), neg: true),
         if (_n(n['other_ded']) > 0) row('oth', 'Other deduction', 'इतर कपात', minus(n['other_ded']), neg: true),
         row('net', saved ? 'In hand' : 'In hand so far', saved ? 'हातात' : 'आतापर्यंत हातात', _rs(n['net']), tot: true),
