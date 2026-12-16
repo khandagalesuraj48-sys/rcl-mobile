@@ -33,6 +33,13 @@ void main() {
     for (final w in ['(Rachana Construction Limited)', '(Attendance for the Month October-2026)', '(VTR Site - NH 848)', '(01/10/2026 to 31/10/2026)', '(E00012)', '(31/10/2026)', '(Saturday)', '(Site office)', '(Late 12 min)', '(Half day)', '(Total Paid Days)', '(29.5)', '(Rules of attendance)', 'Full day: 9 working hours or more.', '(HR)', '(Accounts)', '(Director)']) {
       expect(text.contains(w), true, reason: w);
     }
+    // (3.226.0, his word of 16-12-2026: "attendace pdf download krtana fkt in adn out time dakhau nko baki asa it is haway") no IN / OUT times
+    for (final w in ['(In Time)', '(Out Time)', '(08:31)', '(17:40)']) {
+      expect(text.contains(w), false, reason: 'not on the sheet: $w');
+    }
+    for (final w in ['(Date)', '(Day)', '(Work place)', '(Status)', '(Late)', '(Present)', '(No OUT)']) {
+      expect(text.contains(w), true, reason: 'still on it: $w');
+    }
     expect(text.contains('/Im1'), false, reason: 'no logo given: no picture in the file');
     expect(RegExp(r'startxref\n(\d+)\n%%EOF').hasMatch(text), true);
     // … and with a picture in its head
