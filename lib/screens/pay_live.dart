@@ -211,7 +211,10 @@ class _MySalaryState extends State<MySalaryScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(color: saved ? sk.tint(const Color(0xFF8A6A1F), const Color(0xFFF8F3E6)).$2 : sk.tint(C.greenDark, C.greenSoft).$2, borderRadius: BorderRadius.circular(99)),
-          child: m.Text(saved ? _t('SAVED', 'SAVED') : '● ${_t('LIVE', 'LIVE')}', key: const Key('ms-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: saved ? const Color(0xFF8A6A1F) : C.greenDark)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (!saved) Container(width: 7, height: 7, margin: const EdgeInsets.only(right: 5), decoration: BoxDecoration(color: C.greenDark, shape: BoxShape.circle)),
+            m.Text(saved ? _t('SAVED', 'SAVED') : _t('LIVE', 'LIVE'), key: const Key('ms-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: saved ? const Color(0xFF8A6A1F) : C.greenDark)),
+          ]),
         ),
       ]),
       const SizedBox(height: DS.s2),
