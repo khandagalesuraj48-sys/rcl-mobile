@@ -506,10 +506,19 @@ Store; the short version:
   (`att-complete`). Another phone / no work place: as before. A server of before (no `missing`): as before. What's new 46.
 * Tests: `test/record_fix_test.dart` (+ pictures `t227_*`, tag golden).
 
-## 3.228.0 – a fixed deduction of the Salary structure on the salary card (16-12-2026)
-* His words: "ata he fix set krta yawe ani he pratekaceh pagaratun deduct oil"; "he deduction lawta yeyla pahije ekala aso ki all sathi by default on
-  asel saglena" (rcl-hr PR #234 – the company's Salary structure may have a Deduction, a fixed ₹ a month; ON for everybody, off for one person in Who
-  it applies to). The payslip comes from the server (`slipView`) – nothing to change for it. **Attendance → My salary – this month so far**
-  (`pay_live.dart`): `fixed` [{ name, amount }] of `myPayLive` – a line a deduction by its name after TDS (`pl-fx-<i>`), and in How it is counted
-  (`ph-fx-<i>`, "a fixed deduction every month"). An HR server of before (no `fixed`): as before. What's new 47.
-* Test: `test/team_pay_test.dart` "(3.228.0) …".
+## 3.228.0 – My salary in the attendance card; the My salary screen (16-12-2026)
+* His words: "attendance madhe te khup mothe distey apan option deu ki employe swatachi live salary tithun bghu shakel and ha employeer pf employee pf je
+  kahi aahe sagle bghu shakel if tyala te apply asel salay advance ghetla asel tr disel nahi tr nahi"; "fkt all calculatin proper dakhaw … earn kashi ali";
+  "card chi ata ji size aahe tich thew"; "te 13 days etke mothe nko … present hald absent he show keley nantr te 94 nko"; his picture Salary_6: "ok he final
+  aahe fkt subject to final approval as note thew".
+* **The attendance card** (`attendance.dart` `att-hero`): with his salary (`myPayLive` `on`) its top – where the ring and the big days were – is `payTop`
+  (`pay_live.dart`, key `pl-top`, at least the ring's 84, so the card keeps its size): MY SALARY · <month>, LIVE / SAVED, in hand, "n of N days paid ·
+  Earned", "Subject to final approval" (not on a saved month); pressed → **My salary**. No salary counted: the ring and the days as before. The big
+  card of 3.226.0 above it is gone.
+* **My salary** (`MySalaryScreen`, keys `ms-…`): in hand (earned, taken from pay, a full month), "Subject to final approval", then 1 his paid days
+  (the server's counts), 2 how his earned came (a month's gross ÷ the month's days = a day (`now.day`, else gross ÷ days) × the days paid; each part ×
+  days ÷ days), 3 taken from his pay, 4 the company pays for him (PF – employer with the pension inside, ESIC – employer), 5 a full month (CTC → Gross →
+  in hand). A line shows ONLY when it applies (> 0): ESIC, LWF, TDS, a fixed deduction of the Salary structure, an advance ("given on" – rcl-hr
+  `advance_on`), another deduction. Every figure is the server's; the app divides only to show a day's pay. A saved month: its payslip, no days, no note.
+* rcl-hr (the same day): `myPayLive` `advance_on`, `employer.eps`, `how.pf_er`, `how.esic_er`. An HR server of before: those lines without their words.
+* Test: `test/team_pay_test.dart` "(3.228.0) …" + pictures `t228_*` (tag golden). What's new 47.
