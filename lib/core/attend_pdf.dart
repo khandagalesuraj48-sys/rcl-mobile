@@ -8,7 +8,7 @@
  * employee id … tyachi khali ek dark line … company logo pn … saglyat adhi date nantr day nantr work place … late asel tr late
  * as lihun … kiti minute … sign la thodi space … niyam hawe aahet je rules apan set kelet te"): the logo and the company's
  * name in the head, "Attendance for the Month …", the employee, his ID, the site and the period, a dark line; the days in a
- * ruled table – Date · Day · Work place (where IN was marked) · In Time · Out Time · Total Hrs · Status · Late ("Late 12 min");
+ * ruled table – Date · Day · Work place (where IN was marked) · Status · Late ("Late 12 min") – no IN / OUT times (3.226.0) and no Total Hrs (3.184.0);
  * the Summary; the site's rules in words (as the HR server says them); room to sign – HR · Accounts · Director.
  * (3.117.1) Written here, by hand, as a plain PDF (two of the PDF's own types, boxes and words) – no package: the package `pdf`
  * pulled an older `archive` in, with which the package `image` no longer builds. */
@@ -185,10 +185,11 @@ Future<Uint8List> attendancePdf({required String company, required String site, 
   p.text('Period :', 330, 100, 9.5, ink, bold: true);
   p.text(period, 396, 100, 9.5, ink);
   p.across(l, 108, r, navy, 1.8);
-  // ---- the days, ruled: Date · Day · Work place · In Time · Out Time · Status · Late (3.184.0: no "Total Hrs" – his word of 02-12-2026:
-  //      "total hours kuth nko dakhau")
-  const cols = <double>[30, 92, 150, 290, 348, 406, 488, 565];
-  const heads = ['Date', 'Day', 'Work place', 'In Time', 'Out Time', 'Status', 'Late'];
+  // ---- the days, ruled: Date · Day · Work place · Status · Late (3.184.0: no "Total Hrs" – his word of 02-12-2026: "total hours kuth nko
+  //      dakhau"; 3.226.0: no "In Time" / "Out Time" – his word of 16-12-2026: "attendace pdf download krtana fkt in adn out time dakhau nko baki
+  //      asa it is haway")
+  const cols = <double>[30, 95, 165, 375, 470, 565];
+  const heads = ['Date', 'Day', 'Work place', 'Status', 'Late'];
   double c(int i) => (cols[i] + cols[i + 1]) / 2;
   const top = 116.0, headH = 20.0, rowH = 14.6;
   p.box(l, top, r - l, headH, grey);
@@ -203,10 +204,8 @@ Future<Uint8List> attendancePdf({required String company, required String site, 
     p.text(_dmy(day), c(0), base, 8.5, ink, mid: true);
     p.text(dt == null ? '' : _week[dt.weekday - 1], cols[1] + 5, base, 8.5, ink);
     p.text(pdfFit(pdfWords(d['place']), cols[3] - cols[2] - 9, 8.5), cols[2] + 5, base, 8.5, ink);
-    p.text('${d['in'] ?? ''}', c(3), base, 8.5, ink, mid: true);
-    p.text('${d['out'] ?? ''}', c(4), base, 8.5, ink, mid: true);
-    p.text(pdfFit(_status[code0] ?? code0, cols[6] - cols[5] - 6, 8.5, bold: true), c(5), base, 8.5, hue(code0), bold: true, mid: true);
-    p.text(late > 0 ? 'Late $late min' : d['auto'] == true ? 'No OUT' : '', c(6), base, 8.5, red, bold: true, mid: true);
+    p.text(pdfFit(_status[code0] ?? code0, cols[4] - cols[3] - 6, 8.5, bold: true), c(3), base, 8.5, hue(code0), bold: true, mid: true);
+    p.text(late > 0 ? 'Late $late min' : d['auto'] == true ? 'No OUT' : '', c(4), base, 8.5, red, bold: true, mid: true);
     y += rowH;
     p.across(l, y, r, rule, .4);
   }

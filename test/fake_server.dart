@@ -336,6 +336,11 @@ class FakeServer {
   Map<String, dynamic>? Function(Map<String, dynamic> asked)? hrHistory;
   List<Map<String, dynamic>>? hrWfRows;
 
+  /// (3.226.0) My Team → change reporting person: what was sent (teamBossSet); his salary of the month so far (myPayLive – null: Unknown action)
+  final List<Map<String, dynamic>> hrBossSet = [];
+  Map<String, dynamic>? hrPayLive;
+  final List<String> hrPayAsked = [];
+
   /// (3.218.0) Send back with a question: his answers sent (myReqAnswer)
   final List<Map<String, dynamic>> hrAnswers = [];
 
@@ -569,6 +574,27 @@ class FakeServer {
           'docs': {'have': hrDocs.length, 'missing': docsMissing()}, 'phone': {'bound': hrBound.isNotEmpty, 'model': hrBound.isEmpty ? '' : 'Test Phone'},
           'policies': {'pending': hrPolicies.where((p) => p['mandatory'] == true && p['accepted_at'] == null).length}, 'doc_rule': hrDocRule,
           'notices': {'unread': hrNotices.where((n) => n['seen_at'] == null).length}, 'team': hrTeamPeople.length});
+      // (3.226.0) the company's list to choose his new reporting person from; who reports to him: shown, cannot be chosen
+      case 'teamBossPick':
+        final q = '${b['q'] ?? ''}'.toLowerCase().trim(), who = hrTeamPeople.firstWhere((p) => p['id'] == b['id'], orElse: () => const {});
+        if (who.isEmpty) return _j({'error': 'Only a person of your team (who reports to you now).', 'code': 'team'}, 403);
+        final all = <Map<String, dynamic>>[
+          {'id': 51, 'code': 'E-0815', 'name': 'Mahesh Pawar', 'designation': 'Site Engineer', 'department': '', 'site': 'S1', 'site_name': 'VTR', 'photo': ''},
+          {'id': 52, 'code': 'E-0922', 'name': 'Mahesh Deshmukh', 'designation': 'Supervisor', 'department': '', 'site': '18B', 'site_name': '18B', 'photo': ''},
+          {'id': 53, 'code': 'E-0310', 'name': 'Mahadev Kale', 'designation': 'HR Executive', 'department': '', 'site': 'HO', 'site_name': 'HO', 'photo': ''},
+          {'id': 54, 'code': 'E-0990', 'name': 'Mahendra Thorat', 'designation': 'Helper', 'department': '', 'site': 'S1', 'site_name': 'VTR', 'photo': '', 'no': 'Reports to ${who['name']} – cannot be his'},
+        ];
+        return _j({'ok': true, 'emp': {'id': who['id'], 'code': who['code'], 'name': who['name']}, 'rows': all.where((p) => q.isEmpty || '${p['name']} ${p['code']} ${p['designation']}'.toLowerCase().contains(q)).toList()});
+      case 'teamBossSet':
+        hrBossSet.add(Map<String, dynamic>.from(b));
+        final who = hrTeamPeople.firstWhere((p) => p['id'] == b['id'], orElse: () => const {});
+        if (who.isEmpty) return _j({'error': 'He does not report to you any more – open My Team again.', 'code': 'team'}, 409);
+        if ('${b['manager']}' == '54') return _j({'error': 'Reporting person: Mahendra Thorat (E-0990) already reports to this employee – a circle is not allowed.', 'code': 'reports_to'}, 400);
+        hrTeamPeople = hrTeamPeople.where((p) => p['id'] != b['id']).toList();
+        return _j({'ok': true, 'emp': {'code': who['code'], 'name': who['name']}, 'manager': {'code': 'E-0815', 'name': 'Mahesh Pawar'}, 'from': hrTeamToday});
+      case 'myPayLive' when hrPayLive != null:
+        hrPayAsked.add('${b['month']}');
+        return _j(hrPayLive!);
       case 'myTeam':
         final counts = <String, int>{};
         // (3.216.0) a day chosen: that day's people (hrTeamDays), else today's

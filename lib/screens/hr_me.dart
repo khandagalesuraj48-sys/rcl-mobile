@@ -42,6 +42,7 @@ import 'consent_gate.dart' show showConsent;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show attendPdfLogo, attendPdfOut, hrModule, hrSite;
 import 'email_verify.dart';
+import 'team_boss.dart' show changeReportingPerson;
 import 'wa_connect.dart';
 import 'hr_more.dart';
 import 'hr_office.dart';
@@ -954,7 +955,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     final mo = (p['month'] as Map?) ?? const {};
     return InkWell(
       key: Key('team-${p['code']}'),
-      onTap: () => Navigator.of(context).push(hrRoute<void>(TeamHistoryScreen(ask: widget.ask, id: p['id'], name: '${p['name'] ?? ''}', code: '${p['code'] ?? ''}'))),
+      onTap: () => _history(p),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
@@ -1001,10 +1002,51 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                   style: TextStyle(fontSize: 11.5, color: sk.faint)),
             ]),
           ),
-          Padding(padding: const EdgeInsets.only(left: 4, top: 8), child: Icon(Icons.chevron_right_rounded, size: 20, color: sk.blankInk)),
+          // (3.226.0 – his words of 16-12-2026, his picture Team_1) ⋮ – Change reporting person · His attendance (history)
+          PopupMenuButton<String>(
+            key: Key('team-more-${p['code']}'),
+            tooltip: _t('More', 'अधिक'),
+            icon: Icon(Icons.more_vert_rounded, color: sk.muted),
+            color: sk.card,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 220),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            onSelected: (v) => v == 'boss' ? _boss(p) : _history(p),
+            itemBuilder: (_) => [
+              PopupMenuItem<String>(
+                value: 'boss',
+                key: Key('team-boss-${p['code']}'),
+                child: Row(children: [
+                  Icon(Icons.swap_horiz_rounded, size: 20, color: sk.ink),
+                  const SizedBox(width: 10),
+                  Text('Change reporting person', mr: 'Reporting person बदला', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                ]),
+              ),
+              PopupMenuItem<String>(
+                value: 'hist',
+                key: Key('team-hist-${p['code']}'),
+                child: Row(children: [
+                  Icon(Icons.calendar_month_rounded, size: 20, color: sk.ink),
+                  const SizedBox(width: 10),
+                  Text('His attendance (history)', mr: 'त्याची हजेरी (history)', style: TextStyle(fontSize: 14.5, color: sk.ink)),
+                ]),
+              ),
+            ],
+          ),
         ]),
       ),
     );
+  }
+
+  void _history(Map p) => Navigator.of(context).push(hrRoute<void>(TeamHistoryScreen(ask: widget.ask, id: p['id'], name: '${p['name'] ?? ''}', code: '${p['code'] ?? ''}')));
+
+  /// (3.226.0) his reporting person changed – no approval; he leaves this list at once (rcl-hr teamBossSet; both told by the server)
+  Future<void> _boss(Map p) async {
+    final r = await changeReportingPerson(context, ask: widget.ask, person: p);
+    if (r == null || !mounted) return;
+    final to = '${(r['manager'] as Map?)?['name'] ?? ''}';
+    donePop(context, _t('Reporting person changed', 'Reporting person बदलला'), detail: _t('${p['name']} now reports to $to – from today.', '${p['name']} आता $to कडे report करतो – आजपासून.'));
+    await _load();
   }
 
   @override
@@ -1059,7 +1101,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                   ]),
                   Padding(
                     padding: const EdgeInsets.only(top: 10, left: 4),
-                    child: Text('Tap a person to see his last 1, 2 or 3 months.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                    child: Text('Tap a person to see his last 1, 2 or 3 months; his three dots – change his reporting person.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting person बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
                   ),
                 ],
               ]),

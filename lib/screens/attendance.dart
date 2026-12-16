@@ -45,6 +45,7 @@ import 'hr_me.dart' show MyDocsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
+import 'pay_live.dart' show payLiveCard;
 import 'punch_look.dart';
 import '../core/cam_image.dart' show camInput;
 import '../core/ml_ready.dart' show mlWaiting;
@@ -1254,6 +1255,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   Map total = const {};
   int regDays = 0;
   Map reg = const {}; // (3.204.0, rcl-hr of 09-12-2026) this month closed for a request – his salary of it paid / the HO HR approved it
+  Map pay = const {}; // (3.226.0, rcl-hr myPayLive) his salary of the month so far – never kept on the phone
   bool loading = true, making = false;
 
   @override
@@ -1279,8 +1281,20 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
 
   /// (3.154.0, asked 21-11-2026: "attendance tab nehmi server kadhun data ghetoy … cache data dakhwel … new lagech disel") the
   /// month as it was read the last time is shown at once; the server is asked in the same moment and its answer takes its place.
+  /// (3.226.0 – his words of 16-12-2026: "attendace madehch employee la live tyachi salary disat rahil with all pf asel tr pt te sagle") his salary of
+  /// the month as it stands – asked beside the month; a fault or an HR server of before: no card (nothing kept on the phone)
+  Future<void> _pay(String asked) async {
+    try {
+      final j = await widget.ask({'action': 'myPayLive', 'month': asked});
+      if (mounted && month == asked) setState(() => pay = j);
+    } catch (_) {
+      if (mounted && month == asked) setState(() => pay = const {});
+    }
+  }
+
   Future<void> _load() async {
     final asked = month, key = 'myMonth:$asked', kept = HrCache.now(key);
+    unawaited(_pay(asked));
     setState(() {
       err = '';
       _src = kept != null ? 'saved' : ''; // (3.171.0 patch 4 – SNI picture 5)
@@ -1329,6 +1343,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     if (by > 0 && '${d.year}-${d.month.toString().padLeft(2, '0')}'.compareTo(indiaDay(AttendKit.kit.now()).substring(0, 7)) > 0) return; // not a month to come
     month = '${d.year}-${d.month.toString().padLeft(2, '0')}';
     sel = '';
+    pay = const {};
     _load();
   }
 
@@ -1689,6 +1704,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
         if (loading) const SkeletonList(tiles: 1, rows: 5),      // (3.203.0) the month's shape while a month without a kept copy comes
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         if (!loading && err.isEmpty) ...[
+          if (payLiveCard(context, pay) case final c?) ...[c, const SizedBox(height: 12)], // (3.226.0) my salary – this month so far
           leaveHero(
             key: const Key('att-hero'),
             child: Column(mainAxisSize: MainAxisSize.min, children: [

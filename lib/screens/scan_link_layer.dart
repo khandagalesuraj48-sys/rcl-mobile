@@ -19,7 +19,7 @@ import 'approvals.dart' show ApprovalsScreen;
 import 'attach_box.dart' show CaptureScreen;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite;
-import 'hr_me.dart' show MyNoticesScreen, MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen;
+import 'hr_me.dart' show MyNoticesScreen, MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen, MyTeamScreen;
 import 'my_requests.dart' show MyRequestsScreen;
 import 'hr_office.dart' as hro show ApprovalsScreen;
 import 'hr_shell.dart' show hrAsk;
@@ -196,6 +196,7 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'policies' => CompanyPoliciesScreen(ask: hr()),
           'attendance' => AttendMonthScreen(ask: hr()),
           'slip' => SalarySlipsScreen(ask: hr()),
+          'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
           _ => MyNoticesScreen(ask: hr()),
         };
       case 'store' || 'purchase' || 'engineering':

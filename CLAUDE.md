@@ -478,3 +478,19 @@ Store; the short version:
   `test/fixtures/bill/web_overtime.json`).
 * Tests: `test/overtime_time_test.dart`, `test/log_edit_test.dart` (update-357), `test/screens_test.dart` (3.225.0). NOT checked on a real phone.
   What's new 44.
+
+## 3.226.0 – My Team: change reporting person; my salary this month so far; the attendance PDF without IN / OUT (16-12-2026)
+* His words: "my team madhe 10 lok aahet ata mala watle suraj mazya team madeh nko aahe tr mi direct without approval change reporting person krta yaw
+  compy madehe all list asel search krel … tyaal notification plus tya employee la notification"; "app amdhun attendace pdf download krtana fkt in adn
+  out time dakhau nko baki asa it is haway"; "aplela attendace madehch employee la live tyachi salary disat rahil with all pf asel tr pt te sagle"; his
+  pictures approved: "yess he asach haway".
+* **My Team** (`hr_me.dart` `MyTeamScreen`): ⋮ on a row (`team-more-<code>`) – Change reporting person (`team-boss-<code>`) · His attendance
+  (`team-hist-<code>`). `lib/screens/team_boss.dart` `changeReportingPerson`: the sheet (`tb-sheet`) – the company's list (rcl-hr `teamBossPick`, searched
+  as he types – `tb-q`; who reports to that person shown with the server's `no`, cannot be chosen), From today, Change → asked once (`tb-sure`) →
+  `teamBossSet`; he leaves the list at once (My Team read again), the server tells both. A notification of the new person opens My Team (route `team`).
+* **Attendance** (`attendance.dart` `AttendMonthScreen`): `myPayLive` { month } beside `myMonth`; `lib/screens/pay_live.dart` `payLiveCard` – on top of
+  the month (`pl-card`): in hand, the days paid of the month, earned, PF, ESIC, PT (LWF, TDS, an advance, another deduction when there are);
+  `showPayHow` (`ph-sheet`) – the CTC, the Gross of a month, each part × days ÷ the month's days, each deduction with the server's `how`, the
+  company's PF / ESIC, a full month. `on: false` or an HR server of before: no card. Nothing of it is kept on the phone.
+* **The attendance PDF** (`core/attend_pdf.dart`): Date · Day · Work place · Status · Late – no In Time / Out Time.
+* Tests: `test/team_pay_test.dart` (+ pictures `t226_*`, tag golden), `test/attend_pdf_test.dart`. What's new 45.
