@@ -519,7 +519,9 @@ void main() {
     expect(e.calc().figs[e.rows.indexOf(n2)].slotNote, contains('is at the same time as row 2 of this shift'));
   });
 
-  test('(Mechanical update-349) such an entry opens as its rows – also when its row by Time came first; printed: its KM on its KM row, its hours on its row by Time', () {
+  /* (3.225.0, Mechanical update-357) such an entry – a KM row and a row by Time in one shift, the BOQ paying its Over time per hour – opens as ONE
+   * KM row with its overtime From – To (the web's lxOtMerge); printed as before: its KM on its KM row, its hours on its row by Time. */
+  test('(Mechanical update-349 / 357) such an entry opens as ONE KM row with its overtime From – To – also when its row by Time came first; printed: its KM on its KM row, its hours on its row by Time', () {
     final d = otData();
     final r1 = (d['rows'] as List)[1] as Map<String, dynamic>, r2 = (d['rows'] as List)[2] as Map<String, dynamic>;
     r1['whr'] = 2.5;
@@ -538,7 +540,8 @@ void main() {
     // a number as the page shows it: 1100.0 → 1100 (the Start of a row worked out from the entry's Start is a double)
     String n(Object? v) => v is num && v == v.roundToDouble() ? '${v.toInt()}' : '${v ?? ''}';
     String say(LxRow r) => '${r.date.substring(8)} ${e.way(r)} ${n(r.okm)}-${n(r.ckm)} ${r.tStart}-${r.tEnd}';
-    expect(e.rows.map(say).toList(), ['28 KM 1000-1100 -', '29 KM 1100-1150 -', '29 Time - 18:00-20:30', '30 Time - 06:00-07:30', '30 KM 1150-1200 -']);
+    expect(e.rows.map(say).toList(), ['28 KM 1000-1100 -', '29 KM 1100-1150 -', '30 KM 1150-1200 -']);
+    expect([for (final r in e.rows) '${r.otOn} ${r.otFrom}-${r.otTo}'], ['false -', 'true 18:00-20:30', 'true 06:00-07:30']);
     expect(e.calc().bad, 0);
     final pr = lbWorkRows({...r1, 'itemQty': [{'n': 'Monthly rent', 'q': 1, 'k': 'day'}, {'n': 'Over time', 'q': 2.5, 'k': 'hr'}], 'wkm': 50})!;
     expect([for (final y in pr) '${y['mode']} ${n(y['okm'])}-${n(y['ckm'])} km ${n(y['wkm'])} hr ${n(y['whr'])}'], ['KM 1100-1150 km 50 hr ', 'Time - km  hr 2.5']);
@@ -562,7 +565,8 @@ void main() {
     expect((c.bad, c.figs[1].box?.bad ?? '', c.figs[1].ot, e.rows[1].items['Over time'], c.tot), (0, '', 3, 3, 3));
     expect(c.figs[1].total, '50 km\n+ 3 hr OT');
     final row = (e.save().body['rows'] as List).firstWhere((r) => r['date'] == '2026-09-29') as Map;
-    expect((row['mode'], row['openingKm'], row['closingKm'], row['items']), ('KM', 1100, 1150, {'Over time': 3, '_otT': '18:00-21:00'}));
+    expect((row['mode'], row['openingKm'], row['closingKm']), ('KM', 1100, 1150));
+    expect(row['items'], {'Over time': 3, '_otT': '18:00-21:00'});
     // past midnight: 22:00 – 01:30 = 3.5
     e.type(e.rows[1], 'otFrom', '22:00');
     e.type(e.rows[1], 'otTo', '01:30');
@@ -611,7 +615,8 @@ void main() {
     final e = LogEdit(d, superUser: false, today: '2026-10-16');
     expect(e.rows.length, 3, reason: 'one row, not two');
     final r = e.rows[1];
-    expect((r.mode, r.otOn, r.otFrom, r.otTo, r.items), ('KM', true, '18:00', '20:00', {'Over time': 2}));
+    expect((r.mode, r.otOn, r.otFrom, r.otTo), ('KM', true, '18:00', '20:00'));
+    expect(r.items, {'Over time': 2});
     var c = e.calc();
     expect((c.bad, c.chg, c.figs[1].ot), (0, 0, 2), reason: 'nothing changed');
     var row = (e.save().body['rows'] as List).firstWhere((x) => x['date'] == '2026-09-29') as Map;
