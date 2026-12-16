@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(48, '17-12-2026', [
+    'My salary: a fixed charge of the salary (Other Charges) is now shown on its own – "Taken from pay" is only PF, ESIC, Professional Tax, an advance and such.',
+    'Attendance → Download PDF: your salary of the month is on the sheet too, beside the Summary – gross, paid days, earned, taken from pay, fixed charges and in hand.',
+  ], [
+    'My salary: पगाराचा ठराविक charge (Other Charges) आता वेगळा दिसतो – "Taken from pay" मध्ये फक्त PF, ESIC, Professional Tax, advance असे.',
+    'हजेरी → Download PDF: त्या महिन्याचा तुमचा पगारही आता PDF मध्ये, Summary शेजारी – gross, पगारी दिवस, कमावलेला, कापलेला, ठराविक charges आणि हातात.',
+  ]),
   News(47, '16-12-2026', [
     'Attendance: your salary of the month is now on top of the attendance card – what comes in hand so far, the days paid and what you earned (subject to final approval).',
     'Press it for "My salary": your paid days, how your earned came (a month\'s gross ÷ the month\'s days × the days paid), what is taken from your pay – PF, ESIC, Professional Tax, Other Charges, a salary advance, only what applies to you – and what the company pays for you (employer PF and ESIC).',

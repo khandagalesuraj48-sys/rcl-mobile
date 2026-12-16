@@ -522,3 +522,16 @@ Store; the short version:
   `advance_on`), another deduction. Every figure is the server's; the app divides only to show a day's pay. A saved month: its payslip, no days, no note.
 * rcl-hr (the same day): `myPayLive` `advance_on`, `employer.eps`, `how.pf_er`, `how.esic_er`. An HR server of before: those lines without their words.
 * Test: `test/team_pay_test.dart` "(3.228.0) …" + pictures `t228_*` (tag golden). What's new 47.
+
+## 3.229.0 – the fixed charges on their own; the month's salary on the attendance PDF (17-12-2026)
+* His words: "taken from pay madeh ata 50 aahe bhai he other fix deduction ahe re mg te ethe yat nko n" – his pick "वेगळ्या ओळीत"; and "attendance madhun
+  pdf jewa download krto tithe pn salary sturture show kr mini salary structure" – his pick "A – उजवीकडे" (picture Attendance_PDF_salary_options).
+* **My salary** (`pay_live.dart`): a FIXED deduction of the Salary structure (rcl-hr `now.fixed` – Other Charges …) is not in "Taken from pay": the top's
+  figure is the server's deductions less the fixed ones; a line "Fixed charges · <names>" under the figures (`ms-fixed-line`); "Taken from your pay"
+  without them ("Nothing is taken from your pay so far" – `ms-none` – when nothing applies) and a part "FIXED CHARGES" (`ms-fixed`) with "In hand" at
+  its end; the parts numbered as they are shown. The figures are the server's – only where they are shown changed.
+* **The attendance PDF** (`attend_pdf.dart` `attendancePdf(pay:)` – the attendance screen gives its `myPayLive` answer when `payOn`): on the right,
+  beside the Summary and above the rules, "Salary – <month>" – Gross a month · Paid days · Earned for the days (its parts) · Taken from pay (what
+  applies) · Fixed charges · In hand ("so far, subject to final approval" / "saved – the salary slip of the month"); the days' rows 13.4 pt then, and
+  the rules as many lines as leave room to sign ("…" on the last). Not on: the sheet exactly as before. What's new 48.
+* Tests: `test/team_pay_test.dart` (3.229.0 – + picture `t229_my_salary_fixed`), `test/attend_pdf_test.dart` (3.229.0).

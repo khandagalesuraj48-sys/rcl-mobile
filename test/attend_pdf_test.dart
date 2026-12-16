@@ -49,6 +49,37 @@ void main() {
     expect(await pdfLogo('Some Other Company'), null, reason: 'the logo is Rachana\'s: not put on another company\'s sheet');
   });
 
+  test('(3.229.0) his salary of the month on the sheet: on the right beside the Summary, above the rules – Gross, paid days, earned and its parts, taken from pay, the fixed charges apart, in hand; none without the Payroll settings', () async {
+    final days = [for (var d = 1; d <= 31; d++) {'day': '2026-12-${d.toString().padLeft(2, '0')}', 'code': d == 2 || d == 3 ? 'P' : d <= 16 ? 'A' : '', 'place': d == 2 || d == 3 ? 'Site office' : ''}];
+    const total = {'P': 2, 'HD': 0, 'A': 14, 'L': 0, 'WO': 0, 'H': 0, 'late': 0, 'paid': 2};
+    const rules = ['Full day: 9 working hours or more.', 'Weekly off: Sunday.'];
+    final pay = {
+      'on': true, 'state': 'live', 'month': '2026-12', 'month_days': 31,
+      'now': {'pay_days': 2, 'earned': 1935.48, 'gross': 1935.48, 'parts': [{'name': 'Basic', 'amount': 967.74}, {'name': 'HRA', 'amount': 483.87}, {'name': 'Special allowance', 'amount': 483.87}],
+        'pf': 0, 'esic': 0, 'pt': 0, 'lwf': 0, 'tds': 0, 'advance': 0, 'other_ded': 0, 'fixed': [{'name': 'Other Charges', 'amount': 50}], 'deductions': 50, 'net': 1885},
+      'full': {'gross': 30000},
+    };
+    final text = String.fromCharCodes(await attendancePdf(company: 'Test Company', site: 'Site', name: 'Test Person', code: 'E1', month: '2026-12', days: days, total: total, rules: rules, pay: pay));
+    for (final w in ['(Salary - December 2026)', '(so far, subject to final approval)', '(Gross a month)', '(Rs. 30,000)', '(Paid days)', '(2 of 31)', '(Earned for the days)', '(Rs. 1,935)', '(Basic 968 - HRA 484 - Special allowance 484)',
+      '(Taken from pay)', '(Rs. 0)', '(Fixed charges \\(Other Charges\\))', '(Rs. 50)', '(In hand so far)', '(Rs. 1,885)', '(Rules of attendance)', '(2\\) Weekly off: Sunday.)', '(31/12/2026)', '(Total Paid Days)']) {
+      expect(text.contains(w), true, reason: w);
+    }
+    // what is taken from his pay is named; a saved month says so
+    final more = Map<String, dynamic>.from(pay)
+      ..['state'] = 'saved'
+      ..['now'] = {...(pay['now'] as Map), 'pf': 232, 'pt': 200, 'advance': 2000, 'deductions': 2482, 'net': 0};
+    final t2 = String.fromCharCodes(await attendancePdf(company: 'Test Company', site: 'Site', name: 'Test Person', code: 'E1', month: '2026-12', days: days, total: total, rules: rules, pay: more));
+    for (final w in ['(Taken from pay \\(PF, PT, advance\\))', '(Rs. 2,432)', '(In hand)', '(saved - the salary slip of the month)']) {
+      expect(t2.contains(w), true, reason: w);
+    }
+    // no Payroll settings (on: false) / nothing given: the sheet as it was
+    for (final p in [const <String, dynamic>{}, {'ok': true, 'on': false}]) {
+      final t3 = String.fromCharCodes(await attendancePdf(company: 'Test Company', site: 'Site', name: 'Test Person', code: 'E1', month: '2026-12', days: days, total: total, rules: rules, pay: p));
+      expect(t3.contains('(Salary - '), false);
+      expect(t3.contains('(Rules of attendance)'), true);
+    }
+  });
+
   test('(3.119.0) a month\'s salary slip as a PDF: the head, what was earned, what was deducted, the net pay – as the server gave them', () async {
     expect([pdfAmount(127400), pdfAmount(122548.39), pdfAmount(496), pdfAmount('1800'), pdfAmount(-250.5), pdfAmount(null)], ['1,27,400', '1,22,548.39', '496', '1,800', '-250.50', '0']);
     const slip = {
