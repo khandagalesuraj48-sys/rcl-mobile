@@ -23,11 +23,11 @@ class News {
 /// The newest first.
 const kNews = <News>[
   News(45, '16-12-2026', [
-    'My Team: ⋮ on a person → "Change reporting person" – search anybody of the company, choose and confirm; no approval. He leaves your My Team at once and is in the new person\'s; both are told.',
+    'My Team: a person\'s three dots → "Change reporting person" – search anybody of the company, choose and confirm; no approval. He leaves your My Team at once and is in the new person\'s; both are told.',
     'Attendance: "My salary – this month so far" on top – what comes in hand for the days paid so far, with PF, ESIC and Professional Tax; "How it is counted" shows the whole working.',
     'The attendance PDF has no IN and OUT times any more – the date, day, work place, status and late stay.',
   ], [
-    'My Team: व्यक्तीवर ⋮ → "Reporting person बदला" – कंपनीतील कोणालाही शोधा, निवडा आणि confirm करा; approval लागत नाही. तो तुमच्या My Team मधून लगेच जातो आणि नवीन व्यक्तीच्या My Team मध्ये येतो; दोघांना कळवले जाते.',
+    'My Team: व्यक्तीचे तीन ठिपके → "Reporting person बदला" – कंपनीतील कोणालाही शोधा, निवडा आणि confirm करा; approval लागत नाही. तो तुमच्या My Team मधून लगेच जातो आणि नवीन व्यक्तीच्या My Team मध्ये येतो; दोघांना कळवले जाते.',
     'Attendance: वर "माझा पगार – आतापर्यंत" – आतापर्यंतच्या पगारी दिवसांचे हातात येणारे पैसे, PF, ESIC आणि Professional Tax सह; "कसा मोजला" मध्ये पूर्ण हिशोब.',
     'हजेरीच्या PDF मध्ये आता IN आणि OUT वेळ नाही – तारीख, वार, work place, status आणि उशीर तसेच.',
   ]),
