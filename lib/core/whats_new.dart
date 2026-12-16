@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(46, '16-12-2026', [
+    'Attendance "Cannot be marked" because your record is not complete? Press the circle on HR Home (or "Complete it now" on Attendance), choose your date of birth and press Submit – you can punch in at once. A missing mobile number or e-mail is taken from your sign-in.',
+  ], [
+    'तुमची माहिती अपूर्ण असल्यामुळे हजेरी "लावता येत नाही"? HR Home वरचे वर्तुळ दाबा (किंवा Attendance मध्ये "आता पूर्ण करा"), तुमची जन्मतारीख निवडा आणि Submit दाबा – लगेच Punch in करता येईल. Mobile नंबर किंवा e-mail नसेल तर तुमच्या sign-in चा घेतला जातो.',
+  ]),
   News(45, '16-12-2026', [
     'My Team: a person\'s three dots → "Change reporting person" – search anybody of the company, choose and confirm; no approval. He leaves your My Team at once and is in the new person\'s; both are told.',
     'Attendance: "My salary – this month so far" on top – what comes in hand for the days paid so far, with PF, ESIC and Professional Tax; "How it is counted" shows the whole working.',

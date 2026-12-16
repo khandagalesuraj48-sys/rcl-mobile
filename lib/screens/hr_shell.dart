@@ -54,6 +54,7 @@ import 'leave.dart';
 import 'hr_office.dart' show ApprovalsScreen;
 import 'my_docs.dart' show docsToVerify;
 import 'my_requests.dart';
+import 'record_fix.dart' show completeRecord, recordMissing;
 import 'smart_onboard.dart' show SmartOfficeScreen;
 import '../ui/skeleton.dart';
 
@@ -722,16 +723,19 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }
 
     final closed = '${day?['closed'] ?? ''}'.isNotEmpty;
+    // (3.227.0 – his words of 16-12-2026: "jewa he press krtil tyanch ky pending aahe tyana te fill krun submit krta yaw") his record not complete:
+    // the circle pressed asks what is missing (record_fix.dart) – a server of before (no `missing`): Attendance as before
+    final miss = recordMissing(day);
     final (String state, String big, String under) = switch (sky) {
       Sky.day => (_t('On duty since $lastIn', '$lastIn पासून कामावर'), 'PUNCH OUT', _t('Tap to mark', 'दाबा')), // (3.159.0, asked 21-11-2026: "sign in and sign out diste – tyache jagi punch in and punch out as banaw")
       Sky.dusk => closed
           ? (_t('Closed by itself – absent', 'आपोआप बंद – गैरहजर'), _t('ABSENT', 'गैरहजर'), _t('Regularize the day', 'Regularize करा'))
           : (_t('Today is done', 'आजची हजेरी पूर्ण'), _t('DONE', 'पूर्ण'), _t('See your month', 'महिना पहा')),
-      Sky.grey => (_t('Cannot be marked', 'लावता येत नाही'), '–', _t('Open Attendance', 'Attendance उघडा')),
+      Sky.grey => (_t('Cannot be marked', 'लावता येत नाही'), '–', miss != null ? _t('Tap – fill details', 'दाबा – माहिती भरा') : _t('Open Attendance', 'Attendance उघडा')),
       _ => (_t('Not marked yet', 'अजून लावलेली नाही'), 'PUNCH IN', _t('Tap to mark', 'दाबा')),
     };
     // the day done or stopped: the Attendance page says it all; else the marking page
-    final VoidCallback go = sky == Sky.dusk || sky == Sky.grey ? () => _go(1) : _mark;
+    final VoidCallback go = miss != null ? _complete : sky == Sky.dusk || sky == Sky.grey ? () => _go(1) : _mark;
     Widget stat(String key, String v, String en, String mr, {int flex = 10}) => Expanded(
           flex: flex,
           child: Container(
@@ -776,6 +780,16 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         Row(children: [stat('hh-in', tin, 'Check in', 'Check in'), const SizedBox(width: 8), stat('hh-out', tout, 'Check out', 'Check out')]),
       ]),
     );
+  }
+
+  // (3.227.0) his record not complete: he fills what is missing, then Home reads his day again – the circle says PUNCH IN
+  Future<void> _complete() async {
+    final miss = recordMissing(day);
+    if (miss == null) return;
+    final ok = await completeRecord(context, ask: _hr, missing: miss);
+    if (!ok || !mounted) return;
+    donePop(context, _t('Saved', 'Save झाले'), detail: _t('You can mark your attendance now.', 'आता तुम्ही हजेरी लावू शकता.'));
+    await _load();
   }
 
   // ---- MY WORK LOCATIONS: a small map that stays still (a touch opens the big one), each place with where he stands

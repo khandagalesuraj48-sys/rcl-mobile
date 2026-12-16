@@ -47,6 +47,7 @@ import 'leave.dart';
 import 'lion_check.dart';
 import 'pay_live.dart' show payLiveCard;
 import 'punch_look.dart';
+import 'record_fix.dart' show completeRecord, missingWords, recordMissing;
 import '../core/cam_image.dart' show camInput;
 import '../core/ml_ready.dart' show mlWaiting;
 
@@ -241,6 +242,16 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     _faceIn = true;
     if (mounted) donePop(context, _t('Your face is registered', 'तुमचा चेहरा नोंदवला'));
     return true;
+  }
+
+  // (3.227.0) his record not complete: filled by himself (record_fix.dart), then his day is read again – the slide comes
+  Future<void> _complete() async {
+    final miss = recordMissing(me);
+    if (miss == null) return;
+    final ok = await completeRecord(context, ask: _hr, missing: miss);
+    if (!ok || !mounted) return;
+    donePop(context, _t('Saved', 'Save झाले'), detail: _t('You can mark your attendance now.', 'आता तुम्ही हजेरी लावू शकता.'));
+    await _load(quiet: true);
   }
 
   Future<void> _load({bool quiet = false}) async {
@@ -674,7 +685,14 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                 if (me != null) ...[
                   if (offline) InfoLine(_t('No network – shown as read last. Attendance is marked only with the network on.', 'Network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
                   // ---- what stops a punch on this phone
-                  if (!may) InfoLine(_t('Your employee record is not complete (date of birth, e-mail, mobile) – ask the HR office.', 'तुमची employee माहिती अपूर्ण आहे (जन्मतारीख, e-mail, mobile) – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-incomplete')),
+                  // (3.227.0 – his words of 16-12-2026: "tyanch ky pending aahe tyana te fill krun submit krta yaw") what is missing – filled by himself
+                  if (!may && recordMissing(me) != null) ...[
+                    InfoLine(_t('Your employee record is not complete – missing: ${missingWords(recordMissing(me)!)}. Fill it and you can mark attendance at once.', 'तुमची employee माहिती अपूर्ण आहे – बाकी: ${missingWords(recordMissing(me)!)}. ती भरा, लगेच हजेरी लावता येईल.'), bad: true, help: false, key: const Key('att-incomplete')),
+                    const SizedBox(height: 8),
+                    hrButton('Complete it now', 'आता पूर्ण करा', key: const Key('att-complete'), onTap: _complete),
+                    const SizedBox(height: 10),
+                  ] else if (!may)
+                    InfoLine(_t('Your employee record is not complete (date of birth, e-mail, mobile) – ask the HR office.', 'तुमची employee माहिती अपूर्ण आहे (जन्मतारीख, e-mail, mobile) – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-incomplete')),
                   if (dev) InfoLine(_t('Developer Options are ON in this phone. Switch them off (Settings › Developer options), then come back – attendance cannot be marked until then.', 'या phone मध्ये Developer Options चालू आहेत. ते बंद करा (Settings › Developer options) आणि परत या – तोपर्यंत हजेरी लावता येणार नाही.'), bad: true, help: false, key: const Key('att-dev')),
                   if (phone == 'other')
                     InfoLine(_t('Your attendance is tied to another phone (${me?['phone_model'] ?? ''}). Only the HR Admin can release it – then this phone will work.', 'तुमची हजेरी दुसऱ्या phone ला बांधलेली आहे (${me?['phone_model'] ?? ''}). फक्त HR Admin तो सोडू शकतो – मग हा phone चालेल.'), bad: true, help: false, key: const Key('att-other')),
