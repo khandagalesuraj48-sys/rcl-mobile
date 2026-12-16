@@ -1757,7 +1757,7 @@ void main() {
     expect((s.machine('MH-25-AJ-2169')!.otOn('KM'), s.machine('MH-25-AJ-2169')!.otOn('Idle')), (true, false));
   });
 
-  testWidgets('(3.224.0, update-355) Log Book: a car with Overtime ticked – its KM and the overtime typed in "Over time" in ONE entry; not ticked: no hours of its own', (t) async {
+  testWidgets('(3.225.0, update-357) Log Book: a car with Overtime ticked – "+ Overtime", only its From – To; Over time fills by itself; sent with its From – To', (t) async {
     phone(t);
     final srv = FakeServer()
       ..perms['Log Book'] = 'Edit'
@@ -1780,19 +1780,81 @@ void main() {
     await t.enterText(find.widgetWithText(TextField, 'Close'), '15350');
     await settle(t, 300);
     expect(find.text('Work: 120 km'), findsOneWidget);
-    final ot = find.widgetWithText(TextField, 'Over time');
-    await t.scrollUntilVisible(ot, 200, scrollable: find.byType(Scrollable).first);
-    await t.enterText(ot, '2.5');
+    expect(find.widgetWithText(TextField, 'Over time'), findsNothing, reason: 'its Over time is not typed – it comes from the time');
+    await t.scrollUntilVisible(find.byKey(const Key('lg-ot-add')), 200, scrollable: find.byType(Scrollable).first);
+    await tapK(t, 'lg-ot-add');
     await settle(t, 300);
-    expect(find.text('Work: 2.5 hr OT'), findsOneWidget, reason: 'its hours are the overtime typed');
+    // From: the picker's 18:00 as it opens; To: 20:00 – OK
+    await tapK(t, 'lg-ot-otA');
+    await settle(t, 500);
+    await t.tap(find.text('OK'));
+    await settle(t, 400);
+    await tapK(t, 'lg-ot-otB');
+    await settle(t, 500);
+    await t.tap(find.text('OK'));
+    await settle(t, 400);
+    expect(find.text('= 2 hr overtime'), findsOneWidget);
+    expect((find.text('06:00 PM').evaluate().length, find.text('08:00 PM').evaluate().length), (1, 1), reason: 'AM / PM under each box');
+    await t.scrollUntilVisible(find.byKey(const Key('lg-ot-auto-Over time')), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.descendant(of: find.byKey(const Key('lg-ot-auto-Over time')), matching: find.text('2')), findsOneWidget, reason: 'by itself, from the time');
+    expect(find.text('Work: 2 hr OT'), findsOneWidget);
     await t.scrollUntilVisible(find.text('Save Log Book'), 300, scrollable: find.byType(Scrollable).first);
     await t.tap(find.text('Save Log Book'));
     await net(t);
     final row = srv.logSaved.single;
     expect([row['mode'], row['openingKm'], row['closingKm'], row['openingHr'], row['closingHr']], ['KM', 15230, 15350, '', '']);
-    expect((row['items'] as Map)['Over time'], 2.5, reason: 'sent as typed – the server works out its hours (otPrep_), never the page');
-    expect((row['items'] as Map).containsKey('_ot'), false);
+    expect(row['items'], {'Over time': 2, '_otT': '18:00-20:00'}, reason: 'its From – To with its works – the server works out its hours (otByTime_), never the page');
     expect(find.text('Log Book saved'), findsOneWidget);
+  });
+
+  testWidgets('(3.225.0, update-357) a car ticked whose BOQ has no works: its From – To alone is sent; × takes it off', (t) async {
+    phone(t);
+    final srv = FakeServer()..perms['Log Book'] = 'Edit';
+    srv.master[1]['overtime'] = true;
+    srv.master[1]['otRate'] = 200;
+    final s = await ready(t, srv);
+    expect(s.machine('MH-25-AJ-2169')!.otRate, 200);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await t.tap(find.text('Logbook').last);
+    await net(t);
+    await t.tap(find.text('New Entry'));
+    await net(t);
+    await t.tap(find.text('Pick the machinery'));
+    await settle(t, 800);
+    await t.tap(find.text('MH-25-AJ-2169'));
+    await net(t);
+    await t.enterText(find.widgetWithText(TextField, 'Close'), '15350');
+    await settle(t, 300);
+    await t.scrollUntilVisible(find.byKey(const Key('lg-ot-add')), 200, scrollable: find.byType(Scrollable).first);
+    await tapK(t, 'lg-ot-add');
+    await settle(t, 300);
+    await tapK(t, 'lg-ot-otA');
+    await settle(t, 500);
+    await t.tap(find.text('OK'));
+    await settle(t, 400);
+    await t.scrollUntilVisible(find.text('Save Log Book'), 300, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Save Log Book'));
+    await settle(t, 600);
+    expect(srv.logSaved, isEmpty, reason: 'only its From: not saved');
+    expect(find.text('Overtime: type both its From and its To (or press × – no overtime).'), findsWidgets);
+    await t.scrollUntilVisible(find.byKey(const Key('lg-ot-rem')), -200, scrollable: find.byType(Scrollable).first);
+    await tapK(t, 'lg-ot-rem');
+    await settle(t, 300);
+    await tapK(t, 'lg-ot-add');
+    await settle(t, 300);
+    await tapK(t, 'lg-ot-otA');
+    await settle(t, 500);
+    await t.tap(find.text('OK'));
+    await settle(t, 400);
+    await tapK(t, 'lg-ot-otB');
+    await settle(t, 500);
+    await t.tap(find.text('OK'));
+    await settle(t, 400);
+    await t.scrollUntilVisible(find.text('Save Log Book'), 300, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Save Log Book'));
+    await net(t);
+    expect(srv.logSaved.single['items'], {'_otT': '18:00-20:00'});
   });
 
   testWidgets('(3.224.0, update-355) not ticked: the "Over time" typed on a KM entry is sent as before – no hours of its own (the server says how to tick it)', (t) async {
@@ -1822,6 +1884,7 @@ void main() {
     await settle(t, 300);
     expect(find.textContaining('hr OT'), findsNothing);
     expect(find.text('Work: 120 km'), findsOneWidget);
+    expect(find.byKey(const Key('lg-ot-add')), findsNothing, reason: '(3.225.0) not ticked: no "+ Overtime"');
   });
 
   testWidgets('(3.4.0) Vendor Master: the list; a new vendor – the GST number gives the State and the PAN, the IFSC the bank and branch – saveVendor', (t) async {

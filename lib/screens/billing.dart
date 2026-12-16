@@ -1026,6 +1026,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         final unit = '${l['unit'] ?? ''}', item = '${l['item'] ?? ''}', note = '${l['note'] ?? ''}', d26 = note == '26-day month', monthly = _nm(l['monthly']), rate = _nm(l['rate']);
         final base = item.isNotEmpty ? item : unit == 'Days' ? (monthly > 0 ? 'Monthly rent' : 'Per day') : unit == 'Hrs' ? 'Per hour' : unit == 'KM' ? 'Per KM' : unit == 'Night trips' ? 'Night trip' : unit == 'Trips' ? 'Per trip' : unit;
         final how = <String>[if (unit == 'Days' && monthly > 0 && rate > 0) '₹${n2(monthly)} ÷ ${d26 ? 26 : (monthly / rate).round()} = ₹${n2(rate)} a day'];
+        if (l['ot'] == true) how.add('${fmt(l['qty'])} hr of overtime in the Log Book (its overtime From – To) × its rate of Asset Master');      // (3.225.0, Mechanical update-357)
         final cw = item.isNotEmpty ? 'I:$item' : 'L';
         if (d26 && said.add(cw)) {
           for (final c in (m['cut26'] as List? ?? const []).whereType<Map>().where((c) => c['what'] == cw)) {

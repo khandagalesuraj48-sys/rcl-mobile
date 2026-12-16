@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import '../core/assets.dart';
+import '../core/ds.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../ui/fields.dart';
@@ -29,7 +30,7 @@ class MachineFormScreen extends StatefulWidget {
 }
 
 class _MachineFormScreenState extends State<MachineFormScreen> {
-  final t = <String, TextEditingController>{for (final k in ['no', 'name', 'type', 'make', 'kmStd', 'hrStd', 'tankCap', 'owner', 'engineNo', 'chassisNo', 'engineMake', 'svcKm', 'svcHrs', 'svcMon']) k: TextEditingController()};
+  final t = <String, TextEditingController>{for (final k in ['no', 'name', 'type', 'make', 'kmStd', 'hrStd', 'tankCap', 'owner', 'engineNo', 'chassisNo', 'engineMake', 'svcKm', 'svcHrs', 'svcMon', 'otRate']) k: TextEditingController()};
   final works = <String>{};
   String ownership = '', supply = 'Company', status = 'Active', activeFrom = '', inactiveFrom = '';
   String fuel = 'Diesel';      // (3.44.0, Mechanical update-163) Diesel / Petrol / CNG / Electric
@@ -63,6 +64,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
       ownership = kOwnerships.contains(v('ownership')) ? v('ownership') : '';
       fuel = kFuels.contains(v('fuel')) ? v('fuel') : 'Diesel';
       overtime = m['overtime'] == true;
+      t['otRate']!.text = overtime && (num.tryParse('${m['otRate'] ?? ''}') ?? 0) > 0 ? '${m['otRate']}' : '';      // (3.225.0, Mechanical update-357)
       wasOwn = ownership;
       supply = v('supply').isEmpty ? 'Company' : v('supply');
       supplyTouched = true;
@@ -172,6 +174,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
       for (final d in kDocs) d.$3: docs[d.$1] ?? '',
       'supply': supply, 'status': status, 'activeFrom': activeFrom, 'inactiveFrom': status == 'Inactive' ? inactiveFrom : '',
       'overtime': overtime ? 'Yes' : 'No',      // (3.224.0, Mechanical update-355) written with the save, as the web
+      'otRate': overtime ? _num('otRate') : '',      // (3.225.0, Mechanical update-357) its overtime rate, ₹ an hour – as the web
     };
     if (widget.edit != null) m['earlier'] = [for (final p in earlier) if (p.from.isNotEmpty || p.until.isNotEmpty) {'from': p.from, 'until': p.until}];
     return m;
@@ -257,8 +260,8 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
         TextBox(key: const Key('mf-hrstd'), label: 'Standard Average (${fuelUnit(fuel)}/Hr)${fuel == 'Electric' ? ' – not for Electric' : ''}', controller: t['hrStd']!, enabled: hasHr(unit), kb: const TextInputType.numberWithOptions(decimal: true)),
         gap(),
         TextBox(key: const Key('mf-tcap'), label: 'Tank Capacity (Ltr)', controller: t['tankCap']!, hint: 'Optional – for reference', kb: TextInputType.number),
-        // (3.224.0, Mechanical update-355) a vehicle read in KM: its overtime hours are typed on its KM entry – paid at its BOQ's "per hour" rate
-        const FormHead('Overtime', sub: 'A vehicle read in KM: its overtime hours are typed on its KM entry – the BOQ\'s "per hour" rate'),
+        // (3.224.0, Mechanical update-355; 3.225.0, update-357) a vehicle read in KM: on its KM entry only its overtime From – To is typed; its rate here
+        const FormHead('Overtime', sub: 'A vehicle read in KM: on its KM entry only the overtime From – To is typed – the hours are worked out'),
         CheckboxListTile(
           key: const Key('mf-ot'),
           value: overtime,
@@ -268,6 +271,10 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
           contentPadding: EdgeInsets.zero,
           dense: true,
         ),
+        if (overtime) ...[      // (3.225.0, Mechanical update-357 – picture Overtime_1) its rate, only while ticked
+          TextBox(key: const Key('mf-otrate'), label: 'Overtime rate (₹ per hour)', controller: t['otRate']!, hint: 'e.g. 150', kb: const TextInputType.numberWithOptions(decimal: true)),
+          const Padding(padding: EdgeInsets.only(top: DS.s1, left: DS.s1), child: Text('The bill pays its overtime hours at this rate. A BOQ that has its own Over time work keeps its own rate.', style: TextStyle(fontSize: DS.fsSm, color: C.muted))),
+        ],
         gap(),
         TextBox(key: const Key('mf-owner'), label: 'Vendor (Owner Name)', controller: t['owner']!, options: vendors, hint: 'Pick from Vendor Master', onChanged: _ownerChanged),
         gap(),

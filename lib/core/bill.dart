@@ -78,6 +78,10 @@ String billNoEntry(Map b) => [for (final m in _maps(b['machines'])) for (final x
 // =====================================================================================================================
 //  ONE MACHINERY'S BILL FOR THE DATES (mbMachine) – the same rules as the Log Book print
 // =====================================================================================================================
+/// (3.225.0, Mechanical update-357) the BOQ of a day pays hours (a line per hour, or a work per hour of an Item-wise BOQ) – then it pays the
+/// overtime itself (the web's boqPaysHr / the server's boqPaysHr_).
+bool boqPaysHr(Map? b) => b != null && (b['basis'] == 'Per Hour' || (b['items'] as List? ?? const []).any((it) => it is Map && it['basis'] == 'Per Hour'));
+
 Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map extra, String from, String to, Map<String, dynamic>? Function(String) machine, {String vt = '', bool idlePaid = true, bool rnd = false}) {
   final m = machine(no) ?? <String, dynamic>{'id': no};
   final u = _s(m['unit']).isNotEmpty ? _s(m['unit']) : (list0.isNotEmpty && _s(list0.first['unit']).isNotEmpty ? _s(list0.first['unit']) : 'KM');
@@ -108,10 +112,22 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   }
 
   String ways(List<Map> rows) => rows.map(_mode).toSet().join('/');
+  final otRate = _n(m['otRate']) > 0 ? _n(m['otRate']) : 0;      // (3.225.0, Mechanical update-357) its overtime rate of Asset Master
+  num otNoRate = 0;
   for (final d in units.keys.toList()..sort()) {
     final x = units[d]!, n = x['day']! + x['night']!, b = bday[d] as Map?;
     final dayRows = list.where((r) => r['date'] == d).toList();
     final hrs = dayRows.fold<num>(0, (s, r) => s + _n(r['whr'])), km = dayRows.fold<num>(0, (s, r) => s + _n(r['wkm'])), trips = dayRows.fold<num>(0, (s, r) => s + _n(r['trip']));
+    // (3.225.0, Mechanical update-357) OVERTIME AT ITS ASSET MASTER RATE – the web's mbMachine / the server's billMachineCalc_: the hours of its
+    // entries by KM on a day whose BOQ pays no hour – a line "Overtime" of its own; a BOQ with a work per hour pays them at its own rate
+    final otH = r2(dayRows.fold<num>(0, (s, r) => s + (_mode(r) == 'KM' && _n(r['whr']) > 0 ? _n(r['whr']) : 0)));
+    if (otH > 0 && (b != null || _n(m['monthlyRate']) != 0) && !boqPaysHr(b)) {
+      if (otRate > 0) {
+        add(seg('OT', {'unit': 'Hrs', 'rate': otRate, 'item': 'Overtime', 'ot': true}), otH, otRate * otH);
+      } else {
+        otNoRate = r2(otNoRate + otH);
+      }
+    }
     final basis = _s(b?['basis']);
     // a BOQ paid per hour / KM / trip on a day whose Log Book has none of that → the day earns nothing: noted for checking
     if (b != null && ((basis == 'Per Hour' && !(hrs > 0)) || (basis == 'Per KM' && !(km > 0)) || (basis == 'Per Trip' && !(trips > 0)))) {
@@ -178,7 +194,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   }
   final lines = [
     for (final x in segs.values)
-      {'unit': x['unit'], 'qty': r2(_n(x['qty'])), 'rate': r2(_n(x['rate'])), 'amount': rnd ? r0(x['amount']) : r2(_n(x['amount'])), 'monthly': _blank(x['monthly']) || x['monthly'] == 0 ? '' : x['monthly'], 'note': _s(x['note']), 'item': _s(x['item'])},
+      {'unit': x['unit'], 'qty': r2(_n(x['qty'])), 'rate': r2(_n(x['rate'])), 'amount': rnd ? r0(x['amount']) : r2(_n(x['amount'])), 'monthly': _blank(x['monthly']) || x['monthly'] == 0 ? '' : x['monthly'], 'note': _s(x['note']), 'item': _s(x['item']), if (x['ot'] == true) 'ot': true},
   ].where((x) => _n(x['qty']) != 0 || _n(x['amount']) != 0).toList();
   final zeroWork = [for (final k in zero.keys) {'basis': k, 'days': zero[k]}];
   // (3.207.0, Mechanical update-329) a 26-day month that had more days: the days after the 26th paid day were not paid
@@ -226,6 +242,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
     'final': fin ? leftOn : '', 'tank': tank != null && _n(tank['applied']) > 0 ? tank : null, 'tc': tc, 'rawExcess': rawExcess, 'est': est, 'noEntry': noEntry,
     'no': _s(m['id']).isNotEmpty ? m['id'] : no, 'type': _s(m['type']), 'name': _s(m['name']), 'unit': u, 'supply': _s(m['supply']),
     'workDays': workDays, 'nights': nights, 'holidays': holidays, 'idleDays': idleDays, 'itemNotes': itemNotes, 'lines': lines, 'amount': amount, 'zeroWork': zeroWork, if (cut26.isNotEmpty) 'cut26': cut26,      // only when a month stopped at 26 – the web's
+    if (otNoRate > 0) 'otNoRate': otNoRate,      // (3.225.0, Mechanical update-357) overtime hours not paid: no Overtime rate in Asset Master
     'issued': issued, 'stdQty': stdQty, 'excessQty': excessQty, 'debitQty': debitQty, 'dieselRate': dRate, 'autoRate': autoRate, 'rateManual': manRate > 0, 'excessAmt': excessAmt, 'days': units.length,
     'gstPct': last != null && !_blank(last['gstPct']) ? _n(last['gstPct']) : 0,
     'tdsPct': last != null && !_blank(last['tdsPct']) ? _n(last['tdsPct']) : _n(m['tdsRate']),
@@ -285,6 +302,9 @@ Map<String, dynamic> mbFill(Map<String, dynamic> b, BillLogs l, Map<String, dyna
       final what = _s(c['what']), ym = _s(c['month']);
       w.add('${x['no']}${what == 'L' ? '' : ' – ${what.substring(2)}'}: 26-day month – ${fmt(c['days'])} days in ${mon[int.parse(ym.substring(5, 7)) - 1]} ${ym.substring(0, 4)}, 26 paid (the full Monthly rent)');
     }
+  }
+  for (final x in machines) {      // (3.225.0, Mechanical update-357) the web's words
+    if (_n(x['otNoRate']) > 0) w.add('${x['no']}: ${fmt(x['otNoRate'])} hr of overtime in the Log Book – its Overtime rate is not set in Asset Master, so it is not billed. Set the rate (Asset Master → Overtime) and build the bill again.');
   }
   for (final x in machines) {
     if (_s(x['final']).isNotEmpty) w.add('${x['no']}: FINAL BILL – the machinery left the site on ${showDate(_s(x['final']))}; the diesel in its tank is debited, and every open debit note of the vendor should be deducted');

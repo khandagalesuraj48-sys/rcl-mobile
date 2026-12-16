@@ -214,6 +214,10 @@ class Machine {
 
   /// The hours of an entry by [way] are the overtime typed on it (the web's otOn): ticked, by KM, a KM meter, not a water tanker.
   bool otOn(String way) => overtime && way == 'KM' && modes.any(hasKm) && !waterTanker;
+
+  /// (3.225.0, Mechanical update-357) its Overtime rate of Asset Master, ₹ an hour (0 = not set) – the bill's line "Overtime" where its BOQ
+  /// pays no hour.
+  num get otRate => (asNum(m['otRate']) ?? 0) > 0 ? asNum(m['otRate'])! : 0;
   bool get hasMeter => modes.any((w) => hasKm(w) || hasHr(w));
   num? get tankCap => asNum(m['tankCap']);
   String get label => [id, if (name.isNotEmpty && name != id) name, type].where((s) => s.isNotEmpty).join(' · ');

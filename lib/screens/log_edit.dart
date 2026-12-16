@@ -217,7 +217,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
   }
 
   Future<void> _time(LxRow r, String f) async {
-    final cur = tMin(f == 'tStart' ? r.tStart : r.tEnd);
+    final cur = tMin('${r[f] ?? ''}');      // (3.225.0: also its overtime From / To)
     final t = await showTimePicker(context: context, initialTime: cur == null ? const TimeOfDay(hour: 8, minute: 0) : TimeOfDay(hour: cur ~/ 60, minute: cur % 60));
     if (t == null || !mounted) return;
     ed!.type(r, f, '${_two(t.hour)}:${_two(t.minute)}');
@@ -888,6 +888,39 @@ class _LogEditScreenState extends State<LogEditScreen> {
                   : null),
         if (f.gapNote.isNotEmpty) _note(f.gapNote, tone: C.muted),
         if (f.overNote.isNotEmpty) _note(f.overNote),
+        // (3.225.0, Mechanical update-357) its overtime From – To – only the time is typed
+        if (r.otOn) ...[
+          const SizedBox(height: 10),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _timeBox(r, 'otFrom', 'Overtime from', i, on)),
+            const SizedBox(width: 8),
+            Expanded(child: _timeBox(r, 'otTo', 'Overtime to', i, on)),
+            if (on)
+              IconButton(
+                key: Key('lxot-x-$i'),
+                tooltip: tr('No overtime on this entry'),
+                onPressed: () {
+                  e.otSet(r, false);
+                  _re();
+                },
+                icon: const Icon(Icons.close_rounded, color: C.muted),
+              ),
+          ]),
+          if (f.ot > 0 && e.otT(r).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4, left: 2), child: Text('= ${fmtNum(f.ot)} hr overtime', key: Key('lxot-h-$i'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.amber))),
+          if (f.otBad.isNotEmpty) _note(f.otBad),
+        ] else if (on && e.otCan(r) && m.overtime)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: Key('lxot-add-$i'),
+              onPressed: () {
+                e.otSet(r, true);
+                _re();
+              },
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text('Overtime'),
+            ),
+          ),
         // time / trips / day
         if (w == 'Time') ...[
           const SizedBox(height: 10),
@@ -991,11 +1024,11 @@ class _LogEditScreenState extends State<LogEditScreen> {
                   child: TextField(
                     key: Key('lxit-$i-$n'),
                     controller: _c(r, 'it:$n', () => _txt(r.items[n])),
-                    enabled: on,
+                    enabled: on && e.otAutoName(r) != n,      // (3.225.0, update-357) by itself, from its overtime From – To
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
                     onChanged: (v) => _type(r, 'it:$n', v),
-                    decoration: InputDecoration(labelText: n, hintText: kItemWords[k.k], isDense: true, fillColor: Colors.white),
+                    decoration: InputDecoration(labelText: n, hintText: kItemWords[k.k], isDense: true, fillColor: Colors.white, helperText: e.otAutoName(r) == n ? tr('From the overtime From – To – not typed') : null),
                   ),
                 ),
             if (k.restSay.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(k.restSay, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: k.restBad ? C.red : C.ink))),

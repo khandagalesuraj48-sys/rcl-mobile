@@ -128,8 +128,11 @@ class LxRow {
   Map<String, Object?>? orig; // as loaded (a new row: {})
   Map? lock; // the submitted bill that holds its date
   num? fixK, fixH; // "Use it": the Start it should have
+  /// (3.225.0, Mechanical update-357) its overtime From – To on a row by KM (otOn: shown); otTyped: an entry of before whose hours were typed
+  bool otOn = false, otTyped = false;
+  String otFrom = '', otTo = '';
 
-  static const compared = ['shift', 'mode', 'half', 'okm', 'ckm', 'ohr', 'chr', 'tStart', 'tEnd', 'tBrk', 'trip', 'challan', 'remark', 'chFrom', 'chTo', 'work', 'odSet', 'itemSig'];
+  static const compared = ['shift', 'mode', 'half', 'okm', 'ckm', 'ohr', 'chr', 'tStart', 'tEnd', 'tBrk', 'trip', 'challan', 'remark', 'chFrom', 'chTo', 'work', 'odSet', 'itemSig', 'otOn', 'otFrom', 'otTo'];
 
   Object? operator [](String f) => switch (f) {
         'key' => key,
@@ -153,6 +156,9 @@ class LxRow {
         'work' => work,
         'odSet' => odSet,
         'itemSig' => itemSig,
+        'otOn' => otOn,
+        'otFrom' => otFrom,
+        'otTo' => otTo,
         _ => null,
       };
 
@@ -186,6 +192,10 @@ class LxRow {
         chTo = _s(v);
       case 'work':
         work = _s(v);
+      case 'otFrom':
+        otFrom = _s(v);
+      case 'otTo':
+        otTo = _s(v);
     }
   }
 
@@ -216,6 +226,10 @@ class LxRow {
     ..odSet = odSet
     ..items = {...items}
     ..itemSig = itemSig
+    ..otOn = otOn
+    ..otTyped = otTyped
+    ..otFrom = otFrom
+    ..otTo = otTo
     ..pick = pick == null ? null : {...pick!};
 }
 
@@ -243,11 +257,13 @@ class LxFig {
   bool bad = false, changed = false, odBox = false, odTyped = false, overCap = false, misK = false, misH = false, fixable = false;
   String total = '–', note = '', gapNote = '', slotNote = '', overNote = '';
   LxBox? box;
+  num ot = 0; // (3.225.0, update-357) its overtime hours
+  String otBad = '';
 }
 
 class LxCalc {
   final figs = <LxFig>[];
-  num tk = 0, th = 0, ti = 0, tc = 0, closing = 0;
+  num tk = 0, th = 0, ti = 0, tc = 0, closing = 0, tot = 0; // tot: the overtime hours (3.225.0, update-357)
   int bad = 0, chg = 0, slots = 0, pbad = 0, mis = 0, entries = 0, deleted = 0;
   bool canSave = false;
   String sum = '', badSay = '';
@@ -344,6 +360,53 @@ class LogEdit {
   num otTyped(LxRow r) => r2(boqOf(r.date).where((it) => itemKind('${it['basis']}') == 'hr' && it['qty'] != 'rest').fold<num>(0, (a, it) => a + (_n0(r.items['${it['name']}']) > 0 ? _n0(r.items['${it['name']}']) : 0)));
 
   /// (update-355) a vehicle read in KM whose Overtime is not ticked: the way to it, under its "too many" (the web's otHint; the server says it too).
+  /* (3.225.0, Mechanical update-357) the overtime of a row: a row by KM of a vehicle on KM, alone in its shift (its From – To; "+ Overtime" – only
+   * when "Overtime" is ticked in its Asset Master) – the web's lxOtCan; an old shift of a row by KM and ONE row by Time with nothing of its own
+   * (no break, challan, chainage, work) is shown as that one row with its From – To (lxOtMerge). */
+  bool otCan(LxRow r) => way(r) == 'KM' && !ho && mach.lbFormat != 'I' && slotRows(r).length <= 1;
+  ({String a, String b, Map k})? otMerge(List<Map> ps) {
+    if (ps.length != 2) return null;
+    bool isT(Map p) => p['m'] == 'T';
+    final t = ps.where(isT).firstOrNull, k = ps.where((p) => !isT(p)).firstOrNull;
+    if (t == null || k == null || k['k'] != 'km' || _n0(k['g']) > 0 || k['o'] != null || _n0(t['tb']) > 0 || ['c', 'p', 'f', 't', 'w'].any((f) => _s(t[f]).trim().isNotEmpty)) return null;
+    final sl = slotsParse(_s(t['ts']).replaceAll(',', ', '));
+    return sl.length == 1 && sl[0][0].isNotEmpty && sl[0][1].isNotEmpty ? (a: sl[0][0], b: sl[0][1], k: k) : null;
+  }
+  /// its From – To as the server takes it ("19:30-22:30"), '' = none (or not both / the same / not on such a row)
+  String otT(LxRow r) => r.otOn && otCan(r) && r.otFrom.isNotEmpty && r.otTo.isNotEmpty && r.otFrom != r.otTo ? '${r.otFrom}-${r.otTo}' : '';
+  num otH(LxRow r) => otT(r).isEmpty ? 0 : r2((slotMin(r.otFrom, r.otTo) ?? 0) / 60);
+  /// its ONLY work per hour fills by itself (shown, not typed) – '' = none (several: typed as shares; an entry of before: typed)
+  String otAutoName(LxRow r) {
+    if (!(otCan(r) && (mach.overtime || r.otOn) && !r.otTyped)) return '';
+    final hr = boqOf(r.date).where((it) => itemKind('${it['basis']}') == 'hr').toList();
+    return hr.length == 1 && hr.first['qty'] != 'rest' ? '${hr.first['name']}' : '';
+  }
+  String otBad(LxRow r) => !r.otOn
+      ? ''
+      : !otCan(r)
+          ? 'Overtime is kept on an entry by KM of one row – take the overtime off (×) or the other row of this shift.'
+          : r.otFrom.isEmpty || r.otTo.isEmpty
+              ? 'Overtime: type both its From and its To (or × – no overtime).'
+              : r.otFrom == r.otTo
+                  ? 'Overtime: its From and To are the same – type when it ended.'
+                  : '';
+  /// "+ Overtime" / ×
+  void otSet(LxRow r, bool on) {
+    r.otOn = on;
+    if (!on) {
+      r.otFrom = '';
+      r.otTo = '';
+    }
+  }
+  /// its works as they are sent (its overtime From – To with them) – the web's lxItemsOut
+  Map<String, Object?>? itemsOut(LxRow r, String own) {
+    final base = boqOf(r.date).isNotEmpty ? <String, Object?>{...r.items} : (pc[own] ?? 1) > 1 ? <String, Object?>{} : null;
+    final ot = r.otOn && otCan(r) && r.otFrom.isNotEmpty && r.otTo.isNotEmpty ? '${r.otFrom}-${r.otTo}' : '';
+    if (ot.isNotEmpty) return {...?base, '_otT': ot};
+    if (r.orig?['otOn'] == true && !r.otOn) return base ?? <String, Object?>{};      // its overtime taken off: its works go without it
+    return base;
+  }
+
   String otHint(String bad, String w) =>
       bad.isNotEmpty && w == 'KM' && !mach.overtime && bad.contains(' hr but the entry has only 0 hr.') ? '$bad For overtime on its KM entry: tick "Overtime" in its Asset Master.' : bad;
 
@@ -511,9 +574,33 @@ class LogEdit {
         ..odSet = lxN(r['odSet'])
         ..items = {...((r['itemWork'] as Map?) ?? const {}).cast<String, Object?>()};
       x.items.remove('_parts');
-      x.itemSig = sig(x);
+      // (3.225.0, Mechanical update-357) its overtime by time (From – To) on the entry by KM: one row with its From – To; (update-355) hours typed before it stay typed
+      final ot = _s(x.items['_otT']).split('-');
+      x.otOn = ot.length == 2 && ot[0].isNotEmpty;
+      x.otFrom = x.otOn ? ot[0] : '';
+      x.otTo = x.otOn ? ot[1] : '';
+      x.otTyped = !x.otOn && _n0(x.items['_ot']) > 0;
+      x.items
+        ..remove('_otT')
+        ..remove('_ot');
       final ps0 = (r['itemParts'] as List?)?.whereType<Map>().toList();
-      final ps = ps0 != null && ps0.length > 1 ? ps0 : null, its = boqOf(x.date);
+      // (update-357) an entry of before: its KM and its overtime as a row by Time (update-349) – shown as ONE row with its overtime From – To; saved
+      // as it is while nothing of it changes (changed: saved as the KM entry with its overtime From – To – the same hours, its Over time by itself)
+      final otM = ps0 != null && ps0.length > 1 && x.mode == 'KM' ? otMerge(ps0) : null;
+      if (otM != null) {
+        x
+          ..otOn = true
+          ..otFrom = otM.a
+          ..otTo = otM.b;
+        final k = otM.k;
+        if (_s(k['c']).isNotEmpty) x.challan = _s(k['c']);
+        if (_s(k['p']).isNotEmpty) x.remark = _s(k['p']);
+        if (_s(k['f']).isNotEmpty) x.chFrom = _s(k['f']);
+        if (_s(k['t']).isNotEmpty) x.chTo = _s(k['t']);
+        if (_s(k['w']).isNotEmpty) x.work = _s(k['w']);
+      }
+      x.itemSig = sig(x);
+      final ps = otM == null && ps0 != null && ps0.length > 1 ? ps0 : null, its = boqOf(x.date);
       pc[x.key] = ps?.length ?? 1;
       if (ps == null) {
         x.orig = x.snap();
@@ -805,14 +892,23 @@ class LogEdit {
         f.gapNote = [if (gapK > 0) '${fmtNum(gapK)} km', if (gapH > 0) '${fmtNum(gapH)} hr'].join(' + ') + (inShift ? ' not worked between the rows – not counted' : ' ran elsewhere before this entry – not counted');
       }
       String itemBad = '';
+      // (3.225.0, Mechanical update-357) its overtime From – To: the hours worked out; its only work per hour takes them by itself. (update-355) hours typed before it stay typed
+      final otB = otBad(r), otN = otAutoName(r), otHr = otH(r);
+      if (otN.isNotEmpty) {
+        final v = otHr > 0 ? otHr : '';
+        if (js(r.items[otN]) != js(v)) r.items[otN] = v;
+      }
+      final otR = otT(r).isNotEmpty ? otHr : km && !hr && mach.otOn(w) && grp.length <= 1 && r.otTyped ? otTyped(r) : 0;
+      f.ot = otR;
       if (itemCol) {
-        // (3.224.0, Mechanical update-355) a vehicle with "Overtime" ticked, a row by KM alone in its shift: its hours are the overtime typed on it
-        final otR = km && !hr && mach.otOn(w) && grp.length <= 1 ? otTyped(r) : 0;
         f.box = _box(r, {'hr': otR > 0 ? otR : (wh ?? 0), 'km': wk ?? 0, 'trip': _n0(r.trip)});
-        itemBad = otHint(f.box?.bad ?? '', w);
+        itemBad = otB.isNotEmpty ? otB : otHint(f.box?.bad ?? '', w);
         if (f.box != null) f.box!.bad = itemBad;
         r.itemSig = sig(r);
+      } else {
+        itemBad = otB;
       }
+      f.otBad = otB;
       // one entry per shift on a date, and a Full Day entry stands alone (a row for each work: see partsProblem)
       final oth = rows.where((x) => x != r && x.date == r.date && x.shift != r.shift).toList();
       final partBad = grp.length > 1 ? partsProblem(grp, r) : '';
@@ -829,7 +925,7 @@ class LogEdit {
       if (overNext) f.overNote = 'Close cannot be more than ${fmtNum(_n0(nh['ohr']))} – the Start of the entry of ${showDate(_s(nh['date']))} (${nh['shift']}), which is not changed by itself. Correct one of them.';
       f.bad = slotBad.isNotEmpty || (partBad ?? '').isNotEmpty || misK || misH || overNext || (wk != null && wk < 0) || (wh != null && wh < 0) || (km && r.ckm == '') || (hr && r.chr == '') ||
           (tm && (r.tStart.isEmpty || r.tEnd.isEmpty || !((wh ?? 0) > 0))) || (tp && !(_n0(r.trip) > 0)) || itemBad.isNotEmpty;
-      final tot = [if (wk != null) '${fmtNum(wk)} km', if (wh != null) '${fmtNum(wh)} hr', if (tp) '${fmtNum(_n0(r.trip))} trips', if (w == 'Day') 'day'].join('\n');
+      final tot = [if (wk != null) '${fmtNum(wk)} km', if (wh != null) '${fmtNum(wh)} hr', if (otR > 0) '+ ${fmtNum(otR)} hr OT', if (tp) '${fmtNum(_n0(r.trip))} trips', if (w == 'Day') 'day'].join('\n');
       f.total = tot.isEmpty ? '–' : tot;
       f.overCap = capX > 0 && f.close > capX;
       f.changed = changed(r);
@@ -837,6 +933,7 @@ class LogEdit {
       if (f.changed) c.chg++;
       c.tk += (wk ?? 0) > 0 ? wk! : 0;
       c.th += (wh ?? 0) > 0 ? wh! : 0;
+      c.tot += otR > 0 ? otR : 0;      // (update-357) its overtime
       c.ti += f.iss;
       c.tc += f.need;
       open = f.close;
@@ -845,6 +942,7 @@ class LogEdit {
     c.closing = open;
     c.tk = r2(c.tk);
     c.th = r2(c.th);
+    c.tot = r2(c.tot);
     c.ti = r2(c.ti);
     c.tc = r2(c.tc);
     c.entries = rows.map(slot).toSet().length;
@@ -1222,7 +1320,7 @@ class LogEdit {
         'tStart': w == 'Time' || w == 'Trip' ? r.tStart : '', 'tEnd': w == 'Time' || w == 'Trip' ? r.tEnd : '', 'tBreak': w == 'Time' ? r.tBrk : '',
         'remark': r.remark, 'trip': w == 'Trip' || (fmtB && !kDayStatus.contains(w)) ? r.trip : '', 'challan': r.challan,
         'chFrom': r.chFrom, 'chTo': r.chTo, 'work': r.work, 'odSet': odSet,
-        if (boqOf(r.date).isNotEmpty) 'items': r.items else if (one) 'items': <String, Object?>{}, // (an entry that had rows and has one now: its rows go – update-146: any machinery)
+        if (itemsOut(r, own) case final io?) 'items': io, // (an entry that had rows and has one now: its rows go – update-146: any machinery; update-357: its overtime From – To)
       });
     }
     // (Mechanical update-145) every entry of the grid as it was opened – one changed by someone else since: nothing is saved
