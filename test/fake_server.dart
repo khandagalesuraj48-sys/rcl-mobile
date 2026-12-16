@@ -73,6 +73,7 @@ class FakeServer {
   final List<Map> consentSent = [];
   /// (3.31.2 – update-143) the date and shift asked for is already saved: the server's prefill says so (addTo) and the save adds to it
   Map<String, dynamic>? addTo;
+  List<Map<String, dynamic>>? lbBoq; // (3.224.0, Mechanical update-355) the BOQ items of a new Log Book entry (none = no BOQ)
   String newPassword = '';
   String expireOnce = ''; // an action that first answers SESSION_EXPIRED (a Mechanical sign-in that ended)
   // (3.132.0, Mechanical update-263) THE SMART LOG BOOK: on (the site's step 1zo run) or not (Unknown action – Home as before); his
@@ -2756,11 +2757,13 @@ class FakeServer {
             m['svc'] = sv.values.every((v) => v == '') ? null : sv;
           }
           final id = '${m['no'] ?? ''}'.isNotEmpty ? '${m['no']}' : '${m['name']}';
+          // (3.224.0, Mechanical update-355) "Overtime": kept as the server keeps it (otOf_ → true, or none)
+          final ot = m.containsKey('overtime') ? {'overtime': m['overtime'] == 'Yes' ? true : null} : const <String, dynamic>{};
           if (a[1] == 'add') {
-            master.add({...m, 'id': id, 'worksOn': _works(m['worksOn'])});
+            master.add({...m, ...ot, 'id': id, 'worksOn': _works(m['worksOn'])});
           } else {
             final i = master.indexWhere((x) => x['id'] == a[2]);
-            master[i] = {...master[i], ...m, 'id': id, 'worksOn': _works(m['worksOn'])};
+            master[i] = {...master[i], ...m, ...ot, 'id': id, 'worksOn': _works(m['worksOn'])};
           }
           return _j({'result': {'ok': true, 'master': _master, 'renamed': a[1] == 'edit' && id != a[2] ? {'from': a[2], 'to': id, 'text': '3 diesel issues'} : null}});
         case 'saveMasterBulk':
@@ -2785,7 +2788,7 @@ class FakeServer {
           final ids = (a[0] as List).map((e) => '$e').toList(), ch = (a[1] as Map).cast<String, dynamic>();
           masterCalls.add({'fn': action, 'ids': ids, 'changes': ch});
           for (final m in master.where((x) => ids.contains(x['id']))) {
-            m.addAll(ch);
+            m.addAll({...ch, if (ch.containsKey('overtime')) 'overtime': ch['overtime'] == 'Yes' ? true : null});
           }
           return _j({'result': {'ok': true, 'count': ids.length, 'master': _master}});
         case 'deleteMasterMany':
@@ -3378,7 +3381,7 @@ class FakeServer {
           final no = a[0] as String, askAdd = a.length > 3 && a[3] is Map && (a[3] as Map)['add'] == 1;      // (3.31.2: the app asks for the "add" answer)
           if (addTo != null && !askAdd) throw StateError('getLogRowPrefill without {add: 1}');
           return _j({'result': {'machine': {'id': no}, 'problem': '', 'first': false, 'openingKm': no == 'MH-25-AJ-2169' ? 15230 : '', 'openingHr': no.startsWith('Sany') ? (addTo != null ? addTo!['closeHr'] : 4700) : '', 'firstKm': false, 'firstHr': false,
-            'lastDate': '2026-10-13', 'lastShift': 'Full Day', 'diesel': 80, 'dieselText': 'DI-000520', 'reads': [], 'boqItems': [], 'avgWork': {'km': 120, 'hr': '', 'src': 'own'},
+            'lastDate': '2026-10-13', 'lastShift': 'Full Day', 'diesel': 80, 'dieselText': 'DI-000520', 'reads': [], 'boqItems': lbBoq ?? [], 'avgWork': {'km': 120, 'hr': '', 'src': 'own'},
             if (addTo != null) 'addTo': addTo}});
         case 'saveLogRows':
           final rows = ((a[0] as Map)['rows'] as List).map((x) => (x as Map).cast<String, dynamic>()).toList();

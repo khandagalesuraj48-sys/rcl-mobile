@@ -340,6 +340,13 @@ class LogEdit {
     return r.okm != '' && r.ckm != '' ? r2(_n0(r.ckm) - _n0(r.okm)) : 0;
   }
 
+  /// (3.224.0, Mechanical update-355) the hours typed in a row's works per hour (the web's otTyped) – the overtime of a KM row.
+  num otTyped(LxRow r) => r2(boqOf(r.date).where((it) => itemKind('${it['basis']}') == 'hr' && it['qty'] != 'rest').fold<num>(0, (a, it) => a + (_n0(r.items['${it['name']}']) > 0 ? _n0(r.items['${it['name']}']) : 0)));
+
+  /// (update-355) a vehicle read in KM whose Overtime is not ticked: the way to it, under its "too many" (the web's otHint; the server says it too).
+  String otHint(String bad, String w) =>
+      bad.isNotEmpty && w == 'KM' && !mach.overtime && bad.contains(' hr but the entry has only 0 hr.') ? '$bad For overtime on its KM entry: tick "Overtime" in its Asset Master.' : bad;
+
   /// The ONE work of a row ('' = none picked yet, or Split).
   String pickOf(LxRow r, String k) {
     final its = boqOf(r.date).where((it) => itemKind('${it['basis']}') == k).toList(), pk = r.pick?[k];
@@ -799,8 +806,11 @@ class LogEdit {
       }
       String itemBad = '';
       if (itemCol) {
-        f.box = _box(r, {'hr': wh ?? 0, 'km': wk ?? 0, 'trip': _n0(r.trip)});
-        itemBad = f.box?.bad ?? '';
+        // (3.224.0, Mechanical update-355) a vehicle with "Overtime" ticked, a row by KM alone in its shift: its hours are the overtime typed on it
+        final otR = km && !hr && mach.otOn(w) && grp.length <= 1 ? otTyped(r) : 0;
+        f.box = _box(r, {'hr': otR > 0 ? otR : (wh ?? 0), 'km': wk ?? 0, 'trip': _n0(r.trip)});
+        itemBad = otHint(f.box?.bad ?? '', w);
+        if (f.box != null) f.box!.bad = itemBad;
         r.itemSig = sig(r);
       }
       // one entry per shift on a date, and a Full Day entry stands alone (a row for each work: see partsProblem)

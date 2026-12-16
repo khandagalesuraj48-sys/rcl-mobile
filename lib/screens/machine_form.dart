@@ -33,6 +33,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
   final works = <String>{};
   String ownership = '', supply = 'Company', status = 'Active', activeFrom = '', inactiveFrom = '';
   String fuel = 'Diesel';      // (3.44.0, Mechanical update-163) Diesel / Petrol / CNG / Electric
+  bool overtime = false;       // (3.224.0, Mechanical update-355) Overtime – Paid per hour
   bool ownAuto = false, supplyTouched = false;
   String wasOwn = '';
   final docs = <String, String>{for (final d in kDocs) d.$1: ''}; // a date · 'NA' · 'LIFETIME' · ''
@@ -61,6 +62,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
       t['svcMon']!.text = '${sv['months'] ?? ''}';
       ownership = kOwnerships.contains(v('ownership')) ? v('ownership') : '';
       fuel = kFuels.contains(v('fuel')) ? v('fuel') : 'Diesel';
+      overtime = m['overtime'] == true;
       wasOwn = ownership;
       supply = v('supply').isEmpty ? 'Company' : v('supply');
       supplyTouched = true;
@@ -169,6 +171,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
       'svcKm': hasKm(unit) ? _num('svcKm') : '', 'svcHrs': hasHr(unit) ? _num('svcHrs') : '', 'svcMon': _num('svcMon'),
       for (final d in kDocs) d.$3: docs[d.$1] ?? '',
       'supply': supply, 'status': status, 'activeFrom': activeFrom, 'inactiveFrom': status == 'Inactive' ? inactiveFrom : '',
+      'overtime': overtime ? 'Yes' : 'No',      // (3.224.0, Mechanical update-355) written with the save, as the web
     };
     if (widget.edit != null) m['earlier'] = [for (final p in earlier) if (p.from.isNotEmpty || p.until.isNotEmpty) {'from': p.from, 'until': p.until}];
     return m;
@@ -254,6 +257,17 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
         TextBox(key: const Key('mf-hrstd'), label: 'Standard Average (${fuelUnit(fuel)}/Hr)${fuel == 'Electric' ? ' – not for Electric' : ''}', controller: t['hrStd']!, enabled: hasHr(unit), kb: const TextInputType.numberWithOptions(decimal: true)),
         gap(),
         TextBox(key: const Key('mf-tcap'), label: 'Tank Capacity (Ltr)', controller: t['tankCap']!, hint: 'Optional – for reference', kb: TextInputType.number),
+        // (3.224.0, Mechanical update-355) a vehicle read in KM: its overtime hours are typed on its KM entry – paid at its BOQ's "per hour" rate
+        const FormHead('Overtime', sub: 'A vehicle read in KM: its overtime hours are typed on its KM entry – the BOQ\'s "per hour" rate'),
+        CheckboxListTile(
+          key: const Key('mf-ot'),
+          value: overtime,
+          onChanged: (x) => setState(() => overtime = x == true),
+          title: const Text('Paid per hour'),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+        ),
         gap(),
         TextBox(key: const Key('mf-owner'), label: 'Vendor (Owner Name)', controller: t['owner']!, options: vendors, hint: 'Pick from Vendor Master', onChanged: _ownerChanged),
         gap(),

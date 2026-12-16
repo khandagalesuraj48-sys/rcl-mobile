@@ -443,3 +443,17 @@ Store; the short version:
   did not show. Not readable / on: never shown. Not in Elephant. Nothing of the ERP stops.
 * Test: `test/app_links_test.dart` (+ pictures `s223_applinks_light / dark / tablet`, tag golden). NOT checked on a real phone. What's new 42.
 
+
+## 3.224.0 – a car's overtime typed on its KM entry – "Overtime" in Asset Master (16-12-2026, Mechanical update-355)
+* His words (with a picture of Edit Log Book, a KM row and a separate Time row for the overtime): "ASE NKO AHE EK EK NKO LOG BOKK MADHECH ENTRY KRTA
+  YAWI EK KAM KR ASSET MADEHCH OVERTIME ASA OPTION DE TITH AMOUNT AUTO SET HOTIL"; his pick: the tick in Asset Master, the rate the BOQ's.
+* Asset Master → "Overtime – Paid per hour" (`machine_form.dart` `mf-ot`; sent `overtime: 'Yes' / 'No'` with the save – the server's setting
+  `OVERTIME`; not sent by an app of before = left as it is); the change is shown first ("Overtime" No → Yes – `masterChanges`); Edit selected
+  `overtime` (Yes / No – `kMeFields`, `meVal`). `Machine.overtime`, `Machine.otOn(way)` (the web's otOn: ticked, by KM, a KM meter, not a
+  water tanker).
+* Its KM entry alone in its shift (Log Book – `logbook.dart` `_ot`: not added to a saved entry, not one of several rows, a reading; Edit Log
+  Book – `log_edit.dart` `otTyped`): its hours = what is typed in its BOQ's works per hour ("Over time") – no "too many", no work to pick for
+  them; "Work: 2.5 hr OT". The typed works are sent as before; the server alone works out the hours (`otPrep_` – never `_ot` from a page).
+  Not ticked: "too many" as before, with "For overtime on its KM entry: tick "Overtime" in its Asset Master." (`otHint`; the server says it too).
+* Tests: `test/overtime_km_test.dart`, `test/log_edit_test.dart` (update-355), `test/screens_test.dart` (3.224.0). NOT checked on a real phone.
+  What's new 43.
