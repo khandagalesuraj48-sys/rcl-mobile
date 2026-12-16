@@ -1101,7 +1101,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                   ]),
                   Padding(
                     padding: const EdgeInsets.only(top: 10, left: 4),
-                    child: Text('Tap a person to see his last 1, 2 or 3 months. ⋮ – change his reporting person.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा. ⋮ – त्याचा reporting person बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                    child: Text('Tap a person to see his last 1, 2 or 3 months; his three dots – change his reporting person.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting person बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
                   ),
                 ],
               ]),

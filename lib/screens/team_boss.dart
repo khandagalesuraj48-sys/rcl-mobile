@@ -110,7 +110,7 @@ class _BossPickState extends State<_BossPick> {
               m.Text.rich(TextSpan(style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink), children: [
                 TextSpan(text: _t('Now: ', 'आता: '), style: const TextStyle(fontWeight: FontWeight.w800)),
                 TextSpan(text: _t('You', 'तुम्ही')),
-                const TextSpan(text: '  →  '),
+                WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward_rounded, size: 16, color: sk.ink))),
                 TextSpan(text: _t('New: ', 'नवीन: '), style: const TextStyle(fontWeight: FontWeight.w800)),
                 TextSpan(text: to),
               ])),
@@ -212,9 +212,8 @@ class _BossPickState extends State<_BossPick> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9),
         child: Column(key: const Key('tb-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: Container(margin: const EdgeInsets.only(top: 10, bottom: 6), width: 40, height: 4, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(4)))),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 0), // (the sheet's own handle is above it)
             child: Text('Change reporting person', mr: 'Reporting person बदला', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
           ),
           Container(
@@ -289,9 +288,13 @@ class _BossPickState extends State<_BossPick> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(border: Border.all(color: sk.line), borderRadius: BorderRadius.circular(14)),
               child: Row(children: [
-                Text('From', mr: 'कधीपासून', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
-                const SizedBox(width: 10),
-                Expanded(child: m.Text(_t('Today · ${_dmy(_today)}', 'आज · ${_dmy(_today)}'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text('From', mr: 'कधीपासून', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)),
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_t('Today · ${_dmy(_today)}', 'आज · ${_dmy(_today)}'), maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+                  ]),
+                ),
+                const SizedBox(width: 8),
                 Text('no approval needed', mr: 'approval लागत नाही', style: TextStyle(fontSize: 12, color: sk.muted)),
               ]),
             ),

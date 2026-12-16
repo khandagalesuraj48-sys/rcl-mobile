@@ -153,8 +153,7 @@ class _PayHow extends StatelessWidget {
     final full = {for (final p in ((f?['parts'] as List?) ?? const []).whereType<Map>()) '${p['name']}': p['amount']};
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .92),
-      child: ListView(key: const Key('ph-sheet'), shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 10, 18, 24), children: [
-        Center(child: Container(margin: const EdgeInsets.only(bottom: 10), width: 40, height: 4, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(4)))),
+      child: ListView(key: const Key('ph-sheet'), shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 14, 18, 24), children: [ // (the sheet's own handle is above it)
         m.Text(saved ? _t('${_mName(month)} – how it was counted', '${_mName(month)} – कसा मोजला') : live ? _t('${_mName(month)} so far – how it is counted', '${_mName(month)} आतापर्यंत – कसा मोजला') : _t('${monthName(month)} – how it is counted', '${monthName(month)} – कसा मोजला'),
             style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
         const SizedBox(height: 4),
