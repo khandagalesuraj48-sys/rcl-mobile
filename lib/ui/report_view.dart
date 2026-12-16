@@ -12,8 +12,11 @@ import 't.dart';
 Color toneColor(String tone) => switch (tone) { 'bad' => C.red, 'warn' => C.amber, 'good' => C.greenDark, 'info' => C.blue, 'muted' => C.muted, _ => C.ink };
 
 class ReportView extends StatelessWidget {
-  const ReportView(this.doc, {super.key, this.onKpi});
+  const ReportView(this.doc, {super.key, this.onKpi, this.onShare, this.sharing = false});
   final RDoc doc;
+  /// (3.230.0, Mechanical update-359) Share of what is shown (the doc's share) – in the page, under "Showing …"; [sharing]: being made
+  final VoidCallback? onShare;
+  final bool sharing;
   /// (3.230.0, Mechanical update-359) a figure on top that is a filter was pressed (its key – 'all' = all)
   final void Function(String key)? onKpi;
   bool get _on => doc.picked.isNotEmpty && doc.picked != 'all';
@@ -71,8 +74,22 @@ class ReportView extends StatelessWidget {
             decoration: BoxDecoration(color: _on ? _tone(doc.picked).withValues(alpha: .07) : const Color(0xFFF4F6F8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _on ? _tone(doc.picked).withValues(alpha: .35) : C.line)),
             child: Row(children: [
               Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(doc.shown, style: TextStyle(fontSize: 13, height: 1.3, color: _on ? _tone(doc.picked) : C.ink, fontWeight: FontWeight.w600)))),
-              if (_on && onKpi != null) TextButton(key: const Key('rep-showall'), onPressed: () => onKpi!('all'), child: const Text('✕ Show all')),
+              if (_on && onKpi != null) TextButton.icon(key: const Key('rep-showall'), onPressed: () => onKpi!('all'), icon: const Icon(Icons.close_rounded, size: 18), label: const Text('Show all')),
             ]),
+          ),
+        if (doc.share != null && onShare != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const Key('rep-share'),
+                onPressed: sharing ? null : onShare,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), foregroundColor: C.ink, side: const BorderSide(color: C.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                icon: sharing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2)) : const Icon(Icons.share_rounded, size: 20),
+                label: const Text('Share – PDF · WhatsApp'),
+              ),
+            ),
           ),
         for (final b in doc.blocks)
           if (b is RNote)
@@ -119,7 +136,7 @@ class RTableView extends StatelessWidget {
       if (c < w.length) kids.add(SizedBox(width: w.sublist(c).fold<double>(0, (s, x) => s + x)));
       final bg = head
           ? C.slateSoft
-          : switch (kind) { RKind.group => C.greenSoft, RKind.sub => const Color(0xFFF6F7F9), RKind.grand => const Color(0xFFEDEFF3), RKind.sunday => const Color(0xFFFFF8EE), _ => Colors.white };
+          : switch (kind) { RKind.group => cells.isNotEmpty && cells.first.tone.isNotEmpty ? toneColor(cells.first.tone).withValues(alpha: .1) : C.greenSoft, RKind.sub => const Color(0xFFF6F7F9), RKind.grand => const Color(0xFFEDEFF3), RKind.sunday => const Color(0xFFFFF8EE), _ => Colors.white };
       return DecoratedBox(decoration: BoxDecoration(color: bg, border: const Border(bottom: BorderSide(color: C.line))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: kids));
     }
 

@@ -257,7 +257,7 @@ class _ReportScreenState extends State<ReportScreen> {
   /// straight to WhatsApp, the PDF in Downloads – only what is shown, in its order.
   Future<void> _share() async {
     final sh = doc?.share;
-    if (sh == null) return;
+    if (sh == null || out.isNotEmpty) return;
     final k = await showSheet<String>(
       context: context,
       builder: (c) => Padding(
@@ -528,7 +528,6 @@ class _ReportScreenState extends State<ReportScreen> {
         actions: withAsk([GuideButton(const ['rdaily', 'rmonthly', 'ravg'].contains(def.key) ? def.key : 'rp-${def.key}'), 
           if (d != null) IconButton(key: const Key('rep-xlsx'), tooltip: tr('Export to Excel'), onPressed: out.isEmpty ? _excel : null, icon: out == 'x' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : const Icon(Icons.grid_on_rounded)),
           if (d != null) IconButton(key: const Key('rep-pdf'), tooltip: tr('Print'), onPressed: out.isEmpty ? _pdf : null, icon: out == 'p' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : const Icon(Icons.print_rounded)),
-          if (d?.share != null) IconButton(key: const Key('rep-share'), tooltip: tr('Share'), onPressed: out.isEmpty ? _share : null, icon: out == 's' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : const Icon(Icons.share_rounded)),      // (3.230.0, Mechanical update-359)
         ]),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
@@ -626,7 +625,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 label: Text('Hide log book'),
               ),
             ),
-          ReportView(d, onKpi: def.pick != null ? _pickCard : null),
+          ReportView(d, onKpi: def.pick != null ? _pickCard : null, onShare: _share, sharing: out == 's'),
         ],
       ]),
     );

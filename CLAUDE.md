@@ -546,7 +546,8 @@ Store; the short version:
 * `report_view.dart` – a card with a key is pressed (`kpi-tap-<key>-<i>`): `ReportDef.pick` builds the doc again from the report read – nothing asked;
   the chosen one marked; "Showing …" (`rep-shown`) with "✕ Show all" (`rep-showall`). The print (`rprint.dart`) and the sheet's heading
   (`outputs.dart` `sheetTop`) say "Showing: …"; the Excel and the print are the doc's own blocks – the same machinery, the same order.
-* **Share** (`rep-share` → `sh-pdf`, `sh-text`, `sh-save`): `RDoc.share` (`RShare` – the PDF's lines, the WhatsApp message in parts, the file
+* The part's heading in its status' tone (the screen and the print). **Share** – a button in the page under "Showing …" (`rep-share`; the bar's title keeps its
+  room) → `sh-pdf`, `sh-text`, `sh-save`: `RDoc.share` (`RShare` – the PDF's lines, the WhatsApp message in parts, the file
   `Diesel_Average_<All|Bad|…>_<from>_to_<to>.pdf`); `report_pdf.dart` `reportSharePdf` (A4, as many pages as it takes, the heading row on each);
   `report_share.dart` – `shareFileOut` (cache/share), `shareSend` (Android: `ShareKit.kt`, channel "sl/share" – WhatsApp, else WhatsApp Business,
   else the share sheet; the FileProvider of the update, `cache-path` "share/"; the manifest's `<queries>` names both), `shareDownload`

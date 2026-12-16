@@ -871,7 +871,7 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', Strin
   final shownRows = [for (final b in view) ...b.$3];
   if (withAvg && gs.isNotEmpty) {
     for (final b in view) {
-      rows.add(grp('${b.$2} – ${b.$3.length}', head.length));
+      rows.add(RRow([RCell('${b.$2} – ${b.$3.length}', bold: true, span: head.length, tone: tone[b.$1] ?? 'muted')], kind: RKind.group));      // a part's heading in its status' tone
       for (final r in b.$3) {
         one(r);
       }
