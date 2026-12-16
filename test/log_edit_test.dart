@@ -625,7 +625,8 @@ void main() {
     c = e.calc();
     expect((c.bad, c.chg, r.items['Over time']), (0, 1, 3));
     row = (e.save().body['rows'] as List).firstWhere((x) => x['date'] == '2026-09-29') as Map;
-    expect((row['same'], row['items']), (false, {'Over time': 3, '_otT': '18:00-21:00'}), reason: 'one KM entry with its From – To – no rows any more');
+    expect(row['same'], false);
+    expect(row['items'], {'Over time': 3, '_otT': '18:00-21:00'}, reason: 'one KM entry with its From – To – no rows any more');
     // a row by Time with something of its own (a challan): not merged – two rows, as before
     final d2 = otData();
     final r2x = (d2['rows'] as List)[1] as Map;
