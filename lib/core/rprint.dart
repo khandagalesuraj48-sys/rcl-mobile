@@ -36,6 +36,7 @@ String reportHtml(RDoc doc, {required String company, required String site, requ
       '<div class="m">${doc.period.isNotEmpty ? 'Period: <b>${_e(doc.period)}</b><br>' : ''}Printed: ${_e(printed)}</div></div>');
   b.write('</td></tr></thead><tbody><tr><td>');
   if (doc.meta.isNotEmpty) b.write('<div class="meta">${_e(doc.meta)}</div>');
+  if (doc.shown.isNotEmpty) b.write('<div class="meta"><b>${_e(doc.shown.replaceFirst('Showing ', 'Showing: '))}</b></div>');      // (3.230.0, Mechanical update-359) what is shown
   if (doc.kpis.isNotEmpty) b.write('<div class="k">${doc.kpis.map((k) => '<div><span>${_e(k.$1)}</span><b>${_e(k.$2)}</b></div>').join()}</div>');
   for (final x in doc.blocks) {
     if (x is RNote) {

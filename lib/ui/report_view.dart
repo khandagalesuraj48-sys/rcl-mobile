@@ -12,8 +12,46 @@ import 't.dart';
 Color toneColor(String tone) => switch (tone) { 'bad' => C.red, 'warn' => C.amber, 'good' => C.greenDark, 'info' => C.blue, 'muted' => C.muted, _ => C.ink };
 
 class ReportView extends StatelessWidget {
-  const ReportView(this.doc, {super.key});
+  const ReportView(this.doc, {super.key, this.onKpi});
   final RDoc doc;
+  /// (3.230.0, Mechanical update-359) a figure on top that is a filter was pressed (its key – 'all' = all)
+  final void Function(String key)? onKpi;
+  bool get _on => doc.picked.isNotEmpty && doc.picked != 'all';
+  String _key(int i) => i < doc.kpiKeys.length ? doc.kpiKeys[i] : '';
+  static Color _tone(String k) => switch (k) { 'bad' => C.red, 'more' => C.amber, 'good' => C.greenDark, 'check' => const Color(0xFFC2410C), _ => C.ink };
+
+  /// One figure on top – a filter when it has a key: pressed, only its machinery; the one chosen marked (its colour, ✓).
+  Widget _kpi(int i) {
+    final k = _key(i), on = k.isNotEmpty && k != 'all' && k == doc.picked;
+    final tone = _tone(k);
+    final box = Container(
+      key: Key('kpi-$i'),
+      constraints: BoxConstraints(minWidth: 96, minHeight: k.isNotEmpty ? 48 : 0),
+      padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+      decoration: BoxDecoration(
+        color: on ? tone.withValues(alpha: .08) : (i == 0 ? C.greenSoft : Colors.white),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: on ? tone : C.line, width: on ? 2 : 1),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(doc.kpis[i].$1, style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 2),
+          Text(doc.kpis[i].$2, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: i == 0 ? C.greenDark : (k.isNotEmpty && k != 'all' ? tone : C.ink))),
+        ]),
+        if (on) Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.check_circle_rounded, size: 18, color: tone)),
+      ]),
+    );
+    if (k.isEmpty || onKpi == null) return box;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(key: Key('kpi-tap-$k-$i'), borderRadius: BorderRadius.circular(16), onTap: () => onKpi!(k == doc.picked ? 'all' : k), child: box),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(doc.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
@@ -21,20 +59,21 @@ class ReportView extends StatelessWidget {
         if (doc.kpis.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (var i = 0; i < doc.kpis.length; i++)
-              Container(
-                key: Key('kpi-$i'),
-                constraints: const BoxConstraints(minWidth: 96),
-                padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                decoration: BoxDecoration(color: i == 0 ? C.greenSoft : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(doc.kpis[i].$1, style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(doc.kpis[i].$2, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: i == 0 ? C.greenDark : C.ink)),
-                ]),
-              ),
+            for (var i = 0; i < doc.kpis.length; i++) _kpi(i),
           ]),
         ],
+        // (3.230.0, Mechanical update-359) what is shown – and "Show all" when a card is chosen
+        if (doc.shown.isNotEmpty)
+          Container(
+            key: const Key('rep-shown'),
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+            decoration: BoxDecoration(color: _on ? _tone(doc.picked).withValues(alpha: .07) : const Color(0xFFF4F6F8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _on ? _tone(doc.picked).withValues(alpha: .35) : C.line)),
+            child: Row(children: [
+              Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(doc.shown, style: TextStyle(fontSize: 13, height: 1.3, color: _on ? _tone(doc.picked) : C.ink, fontWeight: FontWeight.w600)))),
+              if (_on && onKpi != null) TextButton(key: const Key('rep-showall'), onPressed: () => onKpi!('all'), child: const Text('✕ Show all')),
+            ]),
+          ),
         for (final b in doc.blocks)
           if (b is RNote)
             Padding(

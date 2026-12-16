@@ -119,6 +119,9 @@
     <queries>
         <!-- (23-11-2026) FALCON, the site mess: opened with HR's pass (MainActivity, channel "rcl/falcon") -->
         <package android:name="si.sketchline.falcon"/>
+        <!-- (3.230.0, Mechanical update-359) a report straight to WhatsApp / WhatsApp Business (ShareKit.kt) -->
+        <package android:name="com.whatsapp"/>
+        <package android:name="com.whatsapp.w4b"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
