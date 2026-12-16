@@ -41,6 +41,26 @@ Map<String, dynamic> livePay({String state = 'live'}) => {
       'problem': '',
     };
 
+/// (3.228.0) ESIC, an advance and Other Charges of the Salary structure apply (made-up amounts – the server's own count stands in)
+Map<String, dynamic> withMore() {
+  final p = livePay();
+  (p['now'] as Map)
+    ..['esic'] = 60
+    ..['advance'] = 2000
+    ..['advance_on'] = '2026-10-05'
+    ..['fixed'] = [
+      {'name': 'Other Charges', 'amount': 50}
+    ]
+    ..['deductions'] = 3065
+    ..['net'] = 8509
+    ..['employer'] = {'pf': 755, 'eps': 524, 'edli': 0, 'pf_admin': 0, 'esic': 260, 'lwf': 0};
+  (p['how'] as Map)
+    ..['esic'] = '0.75 % of ₹ 11,574'
+    ..['pf_er'] = '12 % of ₹ 6,290 (Basic)'
+    ..['esic_er'] = '3.25 % of ₹ 11,574';
+  return p;
+}
+
 void main() {
   setUpAll(loadFonts);
 
@@ -164,55 +184,128 @@ void main() {
     expect(find.byKey(const Key('tb-sheet')), findsOneWidget, reason: 'the sheet stays – he reads why');
   });
 
-  testWidgets('(3.226.0) Attendance → My salary – this month so far: in hand, PF, ESIC, PT; How it is counted – the CTC, the Gross, each part, each deduction, the company\'s PF', (t) async {
+  // (3.228.0 – his picture Salary_6: "ok he final aahe fkt subject to final approval as note thew") the salary in the top of the attendance card
+  Future<double> cardHeight(WidgetTester t) async => t.getSize(find.byKey(const Key('att-hero'))).height;
+  String? amount(WidgetTester t, String key) => (t.widget(find.byKey(Key(key))) as Text).data; // (the gold amount – drawn through a shader)
+
+  testWidgets('(3.228.0) Attendance card: his salary where the ring and the big days were – the card the same height; "Subject to final approval"', (t) async {
     phone(t);
     final srv = await start(t, pay: livePay());
     await tapKey(t, 'nav-att');
     await net(t);
     expect(srv.hrPayAsked, isNotEmpty, reason: 'asked with the month');
-    expect(find.byKey(const Key('pl-card')), findsOneWidget);
-    expect(find.text('MY SALARY – OCTOBER SO FAR'), findsOneWidget);
+    expect(find.byKey(const Key('pl-top')), findsOneWidget);
+    expect(find.byKey(const Key('att-m-pct')), findsNothing, reason: 'no ring – Present / Half day / Absent / Leave say the days');
+    expect(find.byKey(const Key('att-m-paid')), findsNothing, reason: 'no big days');
+    expect(find.byKey(const Key('att-m-total')), findsOneWidget, reason: 'the counts stay');
+    expect(find.text('MY SALARY · OCTOBER'), findsOneWidget);
     expect(find.text('LIVE'), findsOneWidget);
-    expect(find.text('${_rs}10,619'), findsWidgets);
-    expect(find.text('in hand for 13 of 31 days paid so far (1 – 14 Oct)'), findsOneWidget);
-    expect(find.text('${_rs}11,574'), findsOneWidget, reason: 'earned (gross)');
-    expect(find.text('− ${_rs}755'), findsOneWidget, reason: 'PF – his');
-    expect(find.text('not for you'), findsOneWidget, reason: 'ESIC 0');
-    expect(find.text('− ${_rs}200'), findsOneWidget, reason: 'PT');
-    await tapKey(t, 'pl-how');
-    await settle(t, 800);
-    phone(t, tall: 2340 * 2.4); // (the whole sheet on the screen: a list draws only what is on it)
-    await settle(t, 600);
-    expect(find.byKey(const Key('ph-sheet')), findsOneWidget);
-    expect(find.text('October so far – how it is counted'), findsOneWidget);
-    expect(find.text('${_rs}29,400'), findsOneWidget, reason: 'the monthly CTC');
-    expect(find.text('${_rs}27,600'), findsOneWidget, reason: 'the Gross of a month');
-    expect(find.text('CTC − the company\'s PF ${_rs}1,800'), findsOneWidget);
-    expect(find.text('${_rs}15,000 × 13 / 31'), findsOneWidget, reason: 'Basic of a month × the days paid ÷ the month\'s days');
-    expect(find.text('12 % of ₹ 6,290 (Basic)'), findsOneWidget, reason: 'how his PF is counted');
-    expect(find.text('Maharashtra – slab ₹ 10,001 and above'), findsOneWidget);
-    expect(find.byKey(const Key('ph-er-pf')), findsOneWidget, reason: 'the company\'s PF – never from his pay');
-    expect(find.textContaining('If every day to 31 Oct is paid: gross ${_rs}27,600, in hand ${_rs}25,600.'), findsOneWidget);
+    expect(amount(t, 'pl-net'), '${_rs}10,619');
+    expect(find.text('13 of 31 days paid · Earned ${_rs}11,574'), findsOneWidget);
+    expect(find.byKey(const Key('pl-subject')), findsOneWidget);
+    expect(find.text('Subject to final approval'), findsOneWidget);
+    final withPay = await cardHeight(t);
+    // the same month again without his salary (no Payroll settings): the ring and the days come back – the card's height is the same
+    srv.hrPayLive = {'ok': true, 'on': false, 'why': 'settings', 'month': '2026-10'};
+    await tapKey(t, 'att-m-prev');
+    await net(t);
+    await tapKey(t, 'att-m-next');
+    await net(t);
+    expect(find.byKey(const Key('pl-top')), findsNothing);
+    expect(find.byKey(const Key('att-m-pct')), findsOneWidget);
+    expect((await cardHeight(t)) - withPay, moreOrLessEquals(0, epsilon: .5), reason: 'the card keeps its size: $withPay');
   });
 
-  testWidgets('(3.226.0) no Payroll settings / an HR server of before: no salary card – the month as before', (t) async {
+  testWidgets('(3.228.0) the card pressed → My salary: in hand, 1 paid days, 2 how his earned came, 3 taken from his pay, 4 the company pays, 5 a full month', (t) async {
+    phone(t);
+    await start(t, pay: livePay());
+    await tapKey(t, 'nav-att');
+    await net(t);
+    await tapKey(t, 'pl-top');
+    await settle(t, 800);
+    phone(t, tall: 2340 * 2.6); // (the whole page on the screen: a list draws only what is on it)
+    await settle(t, 600);
+    expect(find.byKey(const Key('ms-page')), findsOneWidget);
+    expect(find.text('My salary'), findsWidgets);
+    expect(find.text('October 2026 · so far'), findsOneWidget);
+    expect(amount(t, 'ms-net'), '${_rs}10,619');
+    expect(find.text('13 of 31 days paid · 1 – 14 Oct'), findsOneWidget);
+    expect(find.byKey(const Key('ms-subject')), findsOneWidget);
+    // 1 his paid days
+    expect(find.descendant(of: find.byKey(const Key('ms-d-present')), matching: find.text('11')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-d-off')), matching: find.text('2')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-d-absent')), matching: find.text('Absent – not paid')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-paid')), matching: find.text('13 of 31')), findsOneWidget);
+    // 2 how his earned came: a month's gross ÷ the month's days × the days paid, each part
+    expect(find.descendant(of: find.byKey(const Key('ms-gross-month')), matching: find.text('${_rs}27,600')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-day-rate')), matching: find.text('${_rs}890.32')), findsOneWidget, reason: '27,600 ÷ 31');
+    expect(find.text('× 13 paid days'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-earned')), matching: find.text('${_rs}11,574')), findsOneWidget);
+    expect(find.text('${_rs}15,000 a month × 13 ÷ 31'), findsOneWidget);
+    // 3 taken from his pay – only what applies to him
+    expect(find.descendant(of: find.byKey(const Key('ms-pf')), matching: find.text('− ${_rs}755')), findsOneWidget);
+    expect(find.text('12 % of ₹ 6,290 (Basic)'), findsOneWidget, reason: 'how his PF is counted');
+    expect(find.byKey(const Key('ms-esic')), findsNothing, reason: 'ESIC not his – no line');
+    expect(find.descendant(of: find.byKey(const Key('ms-pt')), matching: find.text('− ${_rs}200')), findsOneWidget);
+    expect(find.byKey(const Key('ms-tds')), findsNothing, reason: 'no TDS – no line');
+    expect(find.byKey(const Key('ms-adv')), findsNothing, reason: 'no advance – no line');
+    expect(find.descendant(of: find.byKey(const Key('ms-in')), matching: find.text('${_rs}10,619')), findsOneWidget);
+    // 4 the company pays – never from his pay
+    expect(find.descendant(of: find.byKey(const Key('ms-er-pf')), matching: find.text('${_rs}755')), findsOneWidget);
+    expect(find.byKey(const Key('ms-er-esic')), findsNothing);
+    // 5 a full month
+    expect(find.descendant(of: find.byKey(const Key('ms-ctc')), matching: find.text('${_rs}29,400')), findsOneWidget);
+    expect(find.text('CTC ${_rs}29,400 − PF – employer ${_rs}1,800'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-full-net')), matching: find.text('${_rs}25,600')), findsOneWidget);
+  });
+
+  testWidgets('(3.228.0) ESIC, an advance and Other Charges of the Salary structure apply to him – each its line; the company\'s ESIC and the pension', (t) async {
+    phone(t);
+    await start(t, pay: withMore());
+    await tapKey(t, 'nav-att');
+    await net(t);
+    expect(amount(t, 'pl-net'), '${_rs}8,509');
+    await tapKey(t, 'pl-top');
+    await settle(t, 800);
+    phone(t, tall: 2340 * 2.8);
+    await settle(t, 600);
+    expect(find.descendant(of: find.byKey(const Key('ms-esic')), matching: find.text('− ${_rs}60')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-fx-0')), matching: find.text('Other Charges')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-fx-0')), matching: find.text('− ${_rs}50')), findsOneWidget);
+    expect(find.text('a fixed deduction every month'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-adv')), matching: find.text('− ${_rs}2,000')), findsOneWidget);
+    expect(find.text('given on 05-10-2026'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-er-esic')), matching: find.text('${_rs}260')), findsOneWidget);
+    expect(find.text('3.25 % of ₹ 11,574'), findsOneWidget);
+    expect(find.text('12 % of ₹ 6,290 (Basic) · pension ${_rs}524 inside'), findsOneWidget);
+  });
+
+  testWidgets('(3.228.0) no Payroll settings / an HR server of before: the card as it was – the ring and the days', (t) async {
     phone(t);
     await start(t, pay: {'ok': true, 'on': false, 'why': 'settings', 'month': '2026-10'});
     await tapKey(t, 'nav-att');
     await net(t);
-    expect(find.byKey(const Key('pl-card')), findsNothing);
+    expect(find.byKey(const Key('pl-top')), findsNothing);
+    expect(find.byKey(const Key('att-m-pct')), findsOneWidget);
     expect(find.byKey(const Key('att-hero')), findsOneWidget);
   });
 
-  testWidgets('(3.226.0) a saved month: its payslip, "SAVED"', (t) async {
+  testWidgets('(3.228.0) a saved month: "SAVED", no note of approval; My salary shows its payslip', (t) async {
     phone(t);
-    final pay = livePay(state: 'saved')..['full'] = null;
+    final pay = livePay(state: 'saved')
+      ..['full'] = null
+      ..['counts'] = null;
     await start(t, pay: pay);
     await tapKey(t, 'nav-att');
     await net(t);
-    expect(find.text('MY SALARY – OCTOBER'), findsOneWidget);
     expect(find.text('SAVED'), findsOneWidget);
-    expect(find.text('in hand – 13 paid days of 31'), findsOneWidget);
+    expect(find.byKey(const Key('pl-subject')), findsNothing);
+    await tapKey(t, 'pl-top');
+    await settle(t, 800);
+    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.byKey(const Key('ms-subject')), findsNothing);
+    expect(find.byKey(const Key('ms-days')), findsNothing, reason: 'a payslip – its days are in it, not counted again');
+    expect(amount(t, 'ms-net'), '${_rs}10,619');
   });
 
   testWidgets('(3.226.0) pictures: My Team ⋮, the sheet, asked once, after', (t) async {
@@ -240,18 +333,31 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t226_team_after.png'));
   }, tags: ['golden']);
 
-  testWidgets('(3.226.0) pictures: My salary – this month so far, and how it is counted', (t) async {
+  testWidgets('(3.228.0) pictures: the attendance card with his salary; My salary – PF only, and with ESIC, an advance and Other Charges', (t) async {
     phone(t);
     await start(t, pay: livePay());
     await tapKey(t, 'nav-att');
     await net(t);
     await pics(t);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t226_salary_card.png'));
-    await tapKey(t, 'pl-how');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t228_att_card.png'));
+    await tapKey(t, 'pl-top');
     await settle(t, 800);
-    phone(t, tall: 2340 * 1.6);
+    phone(t, tall: 2340 * 2.6);
     await settle(t, 600);
     await pics(t);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t226_salary_how.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t228_my_salary.png'));
+  }, tags: ['golden']);
+
+  testWidgets('(3.228.0) pictures: My salary with ESIC, an advance and Other Charges', (t) async {
+    phone(t);
+    await start(t, pay: withMore());
+    await tapKey(t, 'nav-att');
+    await net(t);
+    await tapKey(t, 'pl-top');
+    await settle(t, 800);
+    phone(t, tall: 2340 * 2.8);
+    await settle(t, 600);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t228_my_salary_more.png'));
   }, tags: ['golden']);
 }

@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(47, '16-12-2026', [
+    'Attendance: your salary of the month is now on top of the attendance card – what comes in hand so far, the days paid and what you earned (subject to final approval).',
+    'Press it for "My salary": your paid days, how your earned came (a month\'s gross ÷ the month\'s days × the days paid), what is taken from your pay – PF, ESIC, Professional Tax, Other Charges, a salary advance, only what applies to you – and what the company pays for you (employer PF and ESIC).',
+  ], [
+    'Attendance: या महिन्याचा तुमचा पगार आता हजेरीच्या card वरच – आतापर्यंत हातात किती, पगारी दिवस आणि कमावलेला (अंतिम मंजुरीच्या अधीन).',
+    'तो दाबा – "My salary": तुमचे पगारी दिवस, कमावलेला पगार कसा आला (महिन्याचा gross ÷ महिन्याचे दिवस × पगारी दिवस), पगारातून काय कापले – PF, ESIC, Professional Tax, Other Charges, पगार advance, जे लागू आहे तेच – आणि कंपनी तुमच्यासाठी काय भरते (employer PF आणि ESIC).',
+  ]),
   News(46, '16-12-2026', [
     'Attendance "Cannot be marked" because your record is not complete? Press the circle on HR Home (or "Complete it now" on Attendance), choose your date of birth and press Submit – you can punch in at once. A missing mobile number or e-mail is taken from your sign-in.',
   ], [

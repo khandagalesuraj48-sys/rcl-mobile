@@ -45,7 +45,7 @@ import 'hr_me.dart' show MyDocsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
-import 'pay_live.dart' show payLiveCard;
+import 'pay_live.dart' show openMySalary, payTop;
 import 'punch_look.dart';
 import 'record_fix.dart' show completeRecord, missingWords, recordMissing;
 import '../core/cam_image.dart' show camInput;
@@ -1722,10 +1722,14 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
         if (loading) const SkeletonList(tiles: 1, rows: 5),      // (3.203.0) the month's shape while a month without a kept copy comes
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         if (!loading && err.isEmpty) ...[
-          if (payLiveCard(context, pay) case final c?) ...[c, const SizedBox(height: 12)], // (3.226.0) my salary – this month so far
           leaveHero(
             key: const Key('att-hero'),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
+              // (3.228.0 – his picture Salary_6: "ok he final aahe") his salary of the month in the place of the ring and the big days – at their height,
+              // so the card keeps its size; pressed → MY SALARY. A person whose salary is not counted keeps the ring and the days as before.
+              if (payTop(context, pay, onOpen: () => openMySalary(context, pay, ask: widget.ask)) case final top?)
+                top
+              else
               Row(children: [
                 if (pct != null) ...[
                   SizedBox(
