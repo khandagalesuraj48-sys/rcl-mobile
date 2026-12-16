@@ -181,6 +181,8 @@ void main() {
     expect(find.text('− ${_rs}200'), findsOneWidget, reason: 'PT');
     await tapKey(t, 'pl-how');
     await settle(t, 800);
+    phone(t, tall: 2340 * 2.4); // (the whole sheet on the screen: a list draws only what is on it)
+    await settle(t, 600);
     expect(find.byKey(const Key('ph-sheet')), findsOneWidget);
     expect(find.text('October so far – how it is counted'), findsOneWidget);
     expect(find.text('${_rs}29,400'), findsOneWidget, reason: 'the monthly CTC');
