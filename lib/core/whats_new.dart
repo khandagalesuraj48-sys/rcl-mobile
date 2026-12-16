@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(43, '16-12-2026', [
+    'Overtime of a car on its KM entry – tick "Overtime – Paid per hour" in its Asset Master, then type the overtime hours in the KM entry\'s "Over time" box: one entry, its km and its overtime together. The bill pays them at the BOQ\'s per-hour rate.',
+  ], [
+    'गाडीचा overtime KM नोंदीतच – Asset Master मध्ये "Overtime – Paid per hour" tick करा, मग KM नोंदीच्या "Over time" box मध्ये overtime चे तास टाका: एकच नोंद, km आणि overtime दोन्ही. Bill BOQ च्या per hour rate ने देते.',
+  ]),
   News(42, '16-12-2026', [
     'App Links – if this phone does not open ERP links and QR codes in Sketchline Lion, the app asks once ("Enable App Links") and opens the right Android settings page. "Not Now" is kept for a day; nothing else stops.',
   ], [

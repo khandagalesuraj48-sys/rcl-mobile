@@ -207,6 +207,13 @@ class Machine {
     return k && h && md.contains('KM + Hrs') ? 'KM + Hrs' : k ? 'KM' : h ? 'Hrs' : '';
   }
   bool get waterTanker => lbFormat == 'I';
+
+  /// (3.224.0, Mechanical update-355 – his words: "ASSET MADEHCH OVERTIME ASA OPTION DE"; his pick: the tick in Asset Master, the rate the BOQ's)
+  /// Asset Master → "Overtime – Paid per hour": its overtime hours are typed on its KM entry, in its BOQ's work per hour.
+  bool get overtime => m['overtime'] == true;
+
+  /// The hours of an entry by [way] are the overtime typed on it (the web's otOn): ticked, by KM, a KM meter, not a water tanker.
+  bool otOn(String way) => overtime && way == 'KM' && modes.any(hasKm) && !waterTanker;
   bool get hasMeter => modes.any((w) => hasKm(w) || hasHr(w));
   num? get tankCap => asNum(m['tankCap']);
   String get label => [id, if (name.isNotEmpty && name != id) name, type].where((s) => s.isNotEmpty).join(' · ');

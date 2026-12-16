@@ -1728,6 +1728,102 @@ void main() {
     expect(s.machine('MH-25-AJ-2169'), isNull);
   });
 
+  /* (3.224.0, Mechanical update-355 – his words: "ASE NKO AHE EK EK NKO LOG BOKK MADHECH ENTRY KRTA YAWI EK KAM KR ASSET MADEHCH OVERTIME ASA OPTION
+   * DE"; his pick: the tick in Asset Master, the rate the BOQ's) "Overtime – Paid per hour" in Asset Master; its KM entry takes the hours typed. */
+  testWidgets('(3.224.0, update-355) Asset Master: "Overtime – Paid per hour" ticked – shown first as a change, sent as Yes', (t) async {
+    phone(t);
+    final srv = editor();
+    final s = await ready(t, srv);
+    await openMaster(t, s, 'Asset Master');
+    await t.tap(find.text('MH-25-AJ-2169'));
+    await settle(t, 800);
+    await tapK(t, 'md-edit');
+    await net(t);
+    await t.scrollUntilVisible(find.byKey(const Key('mf-ot')), 200, scrollable: find.byType(Scrollable).first);
+    expect(t.widget<CheckboxListTile>(find.byKey(const Key('mf-ot'))).value, false, reason: 'not ticked: as before');
+    await tapK(t, 'mf-ot');
+    await settle(t, 300);
+    await t.scrollUntilVisible(find.byKey(const Key('mf-save')), 300, scrollable: find.byType(Scrollable).first);
+    await tapK(t, 'mf-save');
+    await settle(t, 600);
+    expect(find.text('Update MH-25-AJ-2169?'), findsOneWidget);
+    final dlg = find.byType(AlertDialog);
+    expect([for (final x in ['Overtime', 'No', 'Yes']) find.descendant(of: dlg, matching: find.text(x)).evaluate().length], [1, 1, 1], reason: 'the change is shown first – No → Yes');
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await net(t);
+    final c = srv.masterCalls.last;
+    expect((c['mode'], (c['m'] as Map)['overtime']), ('edit', 'Yes'));
+    expect(s.machine('MH-25-AJ-2169')!.overtime, true, reason: 'kept as the server keeps it');
+    expect((s.machine('MH-25-AJ-2169')!.otOn('KM'), s.machine('MH-25-AJ-2169')!.otOn('Idle')), (true, false));
+  });
+
+  testWidgets('(3.224.0, update-355) Log Book: a car with Overtime ticked – its KM and the overtime typed in "Over time" in ONE entry; not ticked: no hours of its own', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..perms['Log Book'] = 'Edit'
+      ..lbBoq = [
+        {'name': 'Monthly rent', 'basis': 'Monthly', 'qty': ''},
+        {'name': 'Over time', 'basis': 'Per Hour', 'qty': ''},
+      ];
+    srv.master[1]['overtime'] = true;
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await t.tap(find.text('Logbook').last);
+    await net(t);
+    await t.tap(find.text('New Entry'));
+    await net(t);
+    await t.tap(find.text('Pick the machinery'));
+    await settle(t, 800);
+    await t.tap(find.text('MH-25-AJ-2169'));
+    await net(t);
+    await t.enterText(find.widgetWithText(TextField, 'Close'), '15350');
+    await settle(t, 300);
+    expect(find.text('Work: 120 km'), findsOneWidget);
+    final ot = find.widgetWithText(TextField, 'Over time');
+    await t.scrollUntilVisible(ot, 200, scrollable: find.byType(Scrollable).first);
+    await t.enterText(ot, '2.5');
+    await settle(t, 300);
+    expect(find.text('Work: 2.5 hr OT'), findsOneWidget, reason: 'its hours are the overtime typed');
+    await t.scrollUntilVisible(find.text('Save Log Book'), 300, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Save Log Book'));
+    await net(t);
+    final row = srv.logSaved.single;
+    expect([row['mode'], row['openingKm'], row['closingKm'], row['openingHr'], row['closingHr']], ['KM', 15230, 15350, '', '']);
+    expect((row['items'] as Map)['Over time'], 2.5, reason: 'sent as typed – the server works out its hours (otPrep_), never the page');
+    expect((row['items'] as Map).containsKey('_ot'), false);
+    expect(find.text('Log Book saved'), findsOneWidget);
+  });
+
+  testWidgets('(3.224.0, update-355) not ticked: the "Over time" typed on a KM entry is sent as before – no hours of its own (the server says how to tick it)', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..perms['Log Book'] = 'Edit'
+      ..lbBoq = [
+        {'name': 'Monthly rent', 'basis': 'Monthly', 'qty': ''},
+        {'name': 'Over time', 'basis': 'Per Hour', 'qty': ''},
+      ];
+    final s = await ready(t, srv);
+    expect(s.machine('MH-25-AJ-2169')!.otOn('KM'), false);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await t.tap(find.text('Logbook').last);
+    await net(t);
+    await t.tap(find.text('New Entry'));
+    await net(t);
+    await t.tap(find.text('Pick the machinery'));
+    await settle(t, 800);
+    await t.tap(find.text('MH-25-AJ-2169'));
+    await net(t);
+    await t.enterText(find.widgetWithText(TextField, 'Close'), '15350');
+    final ot = find.widgetWithText(TextField, 'Over time');
+    await t.scrollUntilVisible(ot, 200, scrollable: find.byType(Scrollable).first);
+    await t.enterText(ot, '2');
+    await settle(t, 300);
+    expect(find.textContaining('hr OT'), findsNothing);
+    expect(find.text('Work: 120 km'), findsOneWidget);
+  });
+
   testWidgets('(3.4.0) Vendor Master: the list; a new vendor – the GST number gives the State and the PAN, the IFSC the bank and branch – saveVendor', (t) async {
     phone(t);
     final srv = editor();

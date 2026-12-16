@@ -212,6 +212,11 @@ List<(String, String, String)> masterChanges(Map<String, dynamic> before, Map<St
     return t.isEmpty ? 'none' : t;
   }
 
+  // (3.224.0, Mechanical update-355) "Overtime – Paid per hour" as the web's review: Yes / No
+  if (after.containsKey('overtime')) {
+    final o0 = before['overtime'] == true ? 'Yes' : 'No', o1 = _s(after['overtime']) == 'Yes' ? 'Yes' : 'No';
+    if (o0 != o1) out.add(('Overtime', o0, o1));
+  }
   final a0 = pt(before['earlier']), a1 = pt(after['earlier']);
   if (a0 != a1) out.add(('Earlier periods on site', a0, a1));
   if (before['status'] == 'Inactive' && _s(before['inactiveFrom']).isNotEmpty && after['status'] == 'Active') {
@@ -252,13 +257,17 @@ const kMeFields = [
   MeField('supply', 'Diesel Supply', 'pick', kSupplies), MeField('status', 'Status', 'pick', ['Active', 'Inactive']),
   MeField('activeFrom', 'Active From (made Active again: the day it came back)', 'date'), MeField('inactiveFrom', 'Inactive From (when Inactive)', 'date'),
   MeField('monthlyRate', 'Monthly Rate (₹) – Rental / Hired', 'number'), MeField('tdsRate', 'TDS Rate (%) – Rental / Hired', 'number'),
+  MeField('overtime', 'Overtime – hours on its KM entry (Yes / No)', 'pick', ['Yes', 'No']),      // (3.224.0, Mechanical update-355)
 ];
+
+/// A field's value as Edit selected shows it (Overtime: Yes / No – the web's meVal).
+String meVal(Map<String, dynamic> m, String k) => k == 'overtime' ? (m['overtime'] == true ? 'Yes' : 'No') : _s(m[k]);
 
 /// Per field: the value all the picked machinery share (same = true), or different.
 Map<String, ({bool same, String v})> meCommon(List<Map<String, dynamic>> list) => {
       for (final f in kMeFields)
         f.key: (() {
-          final vals = list.map((m) => _s(m[f.key])).toSet();
+          final vals = list.map((m) => meVal(m, f.key)).toSet();
           return vals.length == 1 ? (same: true, v: vals.first) : (same: false, v: '');
         })(),
     };

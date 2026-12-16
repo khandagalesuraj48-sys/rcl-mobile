@@ -1313,8 +1313,13 @@ class _LogFormState extends State<LogForm> {
   num? get workKm => hasKm(way) && n('ckm') != null && n('okm') != null ? ((n('ckm')! - n('okm')!) * 100).round() / 100 : (off ? n('estKm') : null);
   num? get workHr => hasHr(way) && n('chr') != null && n('ohr') != null ? ((n('chr')! - n('ohr')!) * 100).round() / 100 : (off ? n('estHr') : null);
   num? get timeHrs => way == 'Time' ? slotsHrs(slots, v('brk')) : null;
+  /// (3.224.0, Mechanical update-355) a vehicle with "Overtime" ticked in Asset Master, by KM, alone in its shift (not added to a saved entry,
+  /// not one of several rows, a reading): the hours of the entry are the overtime typed in its BOQ's works per hour – the web's otOn.
+  bool get _ot => (machine?.otOn(way) ?? false) && addTo == null && !off && !_multi;
+  bool get _multi => editing && (p?['itemParts'] as List?) != null && (p!['itemParts'] as List).length > 1;
+  num get _otTyped => ((_of('hr').where((i) => !i.rest).fold<num>(0, (a, i) => a + ((asNum(v('it:${i.name}')) ?? 0) > 0 ? asNum(v('it:${i.name}'))! : 0))) * 100).round() / 100;
   num total(String kind) => switch (kind) {
-        'hr' => (way == 'Time' ? timeHrs : workHr) ?? 0,
+        'hr' => _ot ? _otTyped : (way == 'Time' ? timeHrs : workHr) ?? 0,
         'km' => workKm ?? 0,
         _ => way == 'Trip' || needs.tripAll ? (n('trip') ?? 0) : (asNum(p?['trip']) ?? 0),
       };
@@ -1325,7 +1330,7 @@ class _LogFormState extends State<LogForm> {
   void _pickFromTyped() {
     for (final k in ['hr', 'km', 'trip']) {
       final its = _of(k);
-      if (its.length < 2) continue;
+      if (its.length < 2 || (k == 'hr' && _ot)) continue;
       final typed = its.where((i) => !i.rest && (asNum(v('it:${i.name}')) ?? 0) > 0).toList();
       final tot = total(k);
       final rest = its.where((i) => i.rest).toList();
@@ -1341,7 +1346,7 @@ class _LogFormState extends State<LogForm> {
       if (its.isEmpty || way == 'Idle') continue;
       final pk = pick[k] ?? '', tot = total(k);
       for (final it in its.where((i) => !i.rest)) {
-        if (its.length > 1 && pk != '_split') {
+        if (its.length > 1 && pk != '_split' && !(k == 'hr' && _ot)) {
           o[it.name] = pk == it.name && tot > 0 ? tot : '';
         } else {
           o[it.name] = asNum(v('it:${it.name}')) ?? '';
@@ -1357,6 +1362,7 @@ class _LogFormState extends State<LogForm> {
     if (items.isEmpty || way == 'Holiday' || way == 'Breakdown' || way == 'Idle') return null;
     for (final k in ['hr', 'km', 'trip']) {
       final its = _of(k);
+      if (k == 'hr' && _ot) continue; // (update-355) its overtime: typed, no work to pick
       if (its.length > 1 && (pick[k] ?? '').isEmpty && !editing) return 'Pick the work of this entry (${its.map((i) => i.name).join(' / ')})${addTo == null ? ' – or Split' : ''}.';
       final add = addTo;
       if (add != null && its.length > 1 && '${add['kind']}' == k) {
@@ -1630,7 +1636,7 @@ class _LogFormState extends State<LogForm> {
           const SizedBox(height: 12),
           const TwoLang('Log Book saved', 'नोंद झाली', size: 21, weight: FontWeight.w700, align: CrossAxisAlignment.center),
           const SizedBox(height: 6),
-          Text('${m.id} · ${showDate(date)} · $shift · ${workText({'mode': way, 'wkm': workKm, 'whr': way == 'Time' ? timeHrs : workHr, 'trip': n('trip')})}', textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontWeight: FontWeight.w500)),
+          Text('${m.id} · ${showDate(date)} · $shift · ${workText({'mode': way, 'wkm': workKm, 'whr': way == 'Time' ? timeHrs : _ot && _otTyped > 0 ? _otTyped : workHr, 'trip': n('trip')})}', textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontWeight: FontWeight.w500)),
           // (3.31.2 – update-143) it went into the entry already saved for this shift, as its next work
           if (lastAdded > 0) ...[
             const SizedBox(height: 6),
@@ -1747,8 +1753,9 @@ class _LogFormState extends State<LogForm> {
       for (final k in ['hr', 'km', 'trip']) {
         final its = _of(k);
         if (its.isEmpty) continue;
-        final pk = pick[k] ?? '';
-        if (its.length > 1) {
+        final ot = k == 'hr' && _ot; // (update-355) its overtime: a box for each work per hour, nothing to pick
+        final pk = ot ? '_split' : pick[k] ?? '';
+        if (its.length > 1 && !ot) {
           out.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('Work (${kItemWord[k]}) – ${fmtNum(total(k))} ${kItemWord[k]}', style: const TextStyle(fontSize: 13, color: C.muted))));
           out.add(_chips([...its.map((i) => i.name), if (addTo == null) 'Split'], pk == '_split' ? 'Split' : pk, (x) => setState(() => pick[k] = x == 'Split' ? '_split' : x), enabled: true));
         }
@@ -1760,7 +1767,8 @@ class _LogFormState extends State<LogForm> {
             ));
           }
           final rest = its.where((i) => i.rest).toList();
-          if (rest.isNotEmpty && pk == '_split') {
+          if (ot && _otTyped > 0) out.add(_work('${fmtNum(_otTyped)} hr OT'));
+          if (rest.isNotEmpty && pk == '_split' && !ot) {
             final typed = its.where((i) => !i.rest).fold<num>(0, (a, i) => a + (asNum(v('it:${i.name}')) ?? 0));
             out.add(Padding(padding: const EdgeInsets.only(top: 6), child: Text('${rest.first.name}: ${fmtNum((total(k) - typed).clamp(0, 1e9))} ${kItemWord[k]} (the rest)', style: const TextStyle(fontSize: 13, color: C.muted))));
           }
