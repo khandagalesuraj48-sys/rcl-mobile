@@ -25,7 +25,7 @@ import 'attend_reqs.dart' show HrAsk;
 import 'leave.dart' show leaveHero;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-String _rs(Object? v) => '₹ ${pdfAmount((v is num ? v : num.tryParse('${v ?? ''}') ?? 0).round())}';
+String _rs(Object? v) => '₹ ${pdfAmount((v is num ? v : num.tryParse('${v ?? ''}') ?? 0).round())}';
 num _n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
 String _days(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
 const _monFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -38,7 +38,7 @@ String _span(String ym, String upto) => upto.length >= 10 ? '1 – ${int.parse(u
 /// ₹ 890.32 – a day's pay, to the paisa (as it is divided)
 String _paise(num v) {
   final p = (v * 100).round();
-  return '₹ ${pdfAmount(p ~/ 100)}.${(p % 100).toString().padLeft(2, '0')}';
+  return '₹ ${pdfAmount(p ~/ 100)}.${(p % 100).toString().padLeft(2, '0')}';
 }
 String _dmy(String ymd) => ymd.length >= 10 ? '${ymd.substring(8, 10)}-${ymd.substring(5, 7)}-${ymd.substring(0, 4)}' : ymd;
 
