@@ -2,12 +2,15 @@
 // press krtil tyanch ky pending aahe tyana te fill krun submit krta yaw jene krun swatach punch in out te chalu swata karu shaktil … urgent fix haway")
 // his record not complete: Home's grey circle pressed (and the Attendance page's "Complete it now") asks what is missing – his date of birth; a missing
 // mobile / e-mail is his sign-in's, nothing typed – Submit, and the circle says PUNCH IN. A server of before: as before. Pictures: t227_* (tag golden).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendKit;
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
+import 'package:rcl_mobile/screens/attendance.dart' show AttendanceScreen;
 
 import 'fake_attend.dart';
 import 'fake_server.dart';
@@ -53,11 +56,12 @@ void main() {
     final y = DateTime.now().year - 25;
     await t.tap(find.byKey(const Key('rf-dob')));
     await settle(t, 600);
-    await t.tap(find.text('$y'));
+    Finder inPicker(String x) => find.descendant(of: find.byType(DatePickerDialog), matching: find.text(x));
+    await t.tap(inPicker('$y'));
     await settle(t, 600);
-    await t.tap(find.text('15'));
+    await t.tap(inPicker('15'));
     await settle(t, 300);
-    await t.tap(find.text('OK'));
+    await t.tap(inPicker('OK'));
     await settle(t, 600);
     return '$y-01-15';
   }
@@ -89,10 +93,17 @@ void main() {
     expect(find.text('PUNCH IN'), findsOneWidget);
   });
 
-  testWidgets('(3.227.0) Attendance: the red line says what is missing, "Complete it now"; Cancel sends nothing', (t) async {
+  // the marking page (opened from Home's circle while it can mark, or from the strip of a person with other modules)
+  Future<void> markingPage(WidgetTester t) async {
+    unawaited(Navigator.of(t.element(find.byKey(const Key('hh-hero')))).push(MaterialPageRoute<void>(builder: (_) => const AttendanceScreen())));
+    await net(t);
+    await net(t);
+  }
+
+  testWidgets('(3.227.0) the marking page: the red line says what is missing, "Complete it now"; Cancel sends nothing', (t) async {
     phone(t);
     final srv = await start(t);
-    await tapKey(t, 'nav-att');
+    await markingPage(t);
     expect(find.textContaining('missing: Date of birth'), findsOneWidget);
     await tapKey(t, 'att-complete');
     expect(find.byKey(const Key('rf-sheet')), findsOneWidget);
@@ -126,14 +137,18 @@ void main() {
     expect(find.text('PUNCH IN'), findsOneWidget);
   });
 
-  testWidgets('(3.227.0) a server of before (no "missing"): the circle opens Attendance, "ask the HR office" – as before', (t) async {
+  testWidgets('(3.227.0) a server of before (no "missing"): the circle opens Attendance; the marking page says "ask the HR office" – as before', (t) async {
     phone(t);
-    await start(t, missing: null);
+    final srv = await start(t, missing: null);
     expect(find.text('Open Attendance'), findsOneWidget);
-    await tapKey(t, 'hh-slide');
-    expect(find.byKey(const Key('rf-sheet')), findsNothing);
+    await markingPage(t);
     expect(find.textContaining('ask the HR office'), findsOneWidget);
     expect(find.byKey(const Key('att-complete')), findsNothing);
+    Navigator.of(t.element(find.byKey(const Key('att-page')))).pop();
+    await net(t);
+    await tapKey(t, 'hh-slide');
+    expect(find.byKey(const Key('rf-sheet')), findsNothing);
+    expect(srv.hrRecordSaved, isEmpty);
   });
 
   testWidgets('(3.227.0) pictures: Home, the sheet, the Attendance page', (t) async {
@@ -149,9 +164,9 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t227_sheet_dob.png'));
     await t.tap(find.byKey(const Key('rf-cancel')));
     await settle(t, 600);
-    await tapKey(t, 'nav-att');
+    await markingPage(t);
     await pics(t);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t227_attendance.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t227_marking_page.png'));
   }, tags: ['golden']);
 
   testWidgets('(3.227.0) picture: only the contact missing', (t) async {
