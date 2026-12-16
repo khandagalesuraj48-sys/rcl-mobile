@@ -1144,9 +1144,10 @@ class _LogFormState extends State<LogForm> {
   }
 
   void _clearFigures() {
-    for (final k in ['okm', 'ckm', 'ohr', 'chr', 'brk', 'trip', 'challan', 'part', 'estKm', 'estHr', 'meterNote', 'odsl']) {
+    for (final k in ['okm', 'ckm', 'ohr', 'chr', 'brk', 'trip', 'challan', 'part', 'estKm', 'estHr', 'meterNote', 'odsl', 'otA', 'otB']) {
       t(k).clear();
     }
+    otOpen = false;
     for (final k in c.keys.where((k) => k.startsWith('it:'))) {
       c[k]!.clear();
     }
@@ -1253,6 +1254,12 @@ class _LogFormState extends State<LogForm> {
         for (final it in items) {
           if (!it.rest && asNum(iw[it.name]) != null) t('it:${it.name}').text = '${asNum(iw[it.name])}';
         }
+        final ot = '${iw['_otT'] ?? ''}'.split('-');      // (3.225.0, update-357) its overtime From – To
+        if (ot.length == 2 && ot[0].isNotEmpty) {
+          t('otA').text = ot[0];
+          t('otB').text = ot[1];
+          otOpen = true;
+        }
         dayItem = '${iw['_day'] ?? ''}';
         _pickFromTyped();
         atts
@@ -1318,8 +1325,40 @@ class _LogFormState extends State<LogForm> {
   bool get _ot => (machine?.otOn(way) ?? false) && addTo == null && !off && !_multi;
   bool get _multi => editing && (p?['itemParts'] as List?) != null && (p!['itemParts'] as List).length > 1;
   num get _otTyped => ((_of('hr').where((i) => !i.rest).fold<num>(0, (a, i) => a + ((asNum(v('it:${i.name}')) ?? 0) > 0 ? asNum(v('it:${i.name}'))! : 0))) * 100).round() / 100;
+
+  /* (3.225.0, Mechanical update-357 – his words: "over time user fkt time fill krel baki tr auto asel"; his approved picture Overtime_5) ITS
+   * OVERTIME AS ITS FROM – TO: "+ Overtime" under the KM reading – only its From and To are typed (past midnight = the next day); the hours
+   * are worked out, its BOQ's ONLY work per hour takes them by itself (shown, not typed); sent as "_otT" with its works – the server works
+   * the hours out again (otByTime_). An entry saved before with its hours typed (update-355) keeps them typed until a From – To is given. */
+  bool otOpen = false;
+  bool get _otShown => _ot && (otOpen || v('otA').isNotEmpty || v('otB').isNotEmpty);
+  Map get _iw => editing ? ((p?['itemWork'] as Map?) ?? const {}) : const {};
+  bool get _otOld => editing && (asNum(_iw['_ot']) ?? 0) > 0 && '${_iw['_otT'] ?? ''}'.isEmpty;
+  bool get _hadOtT => editing && '${_iw['_otT'] ?? ''}'.isNotEmpty;
+  /// its From – To as the server takes it ("19:30-22:30"), '' = none (or not both / the same)
+  String get _otT => _otShown && v('otA').isNotEmpty && v('otB').isNotEmpty && v('otA') != v('otB') ? '${v('otA')}-${v('otB')}' : '';
+  num get _otH => _otT.isEmpty ? 0 : (slotHrs(v('otA'), v('otB')) ?? 0);
+  /// the hours of this entry by KM: its From – To; an entry of before: what was typed
+  num get _otHrs => _otT.isNotEmpty ? _otH : (_otOld ? _otTyped : 0);
+  /// its ONLY work per hour fills by itself (several: typed as shares; an entry of before: typed until a From – To is given)
+  bool get _otAuto => _ot && !(_otOld && _otT.isEmpty) && _of('hr').where((i) => !i.rest).length == 1;
+  String? _otProblem() {
+    if (!_otShown) return null;
+    final a = v('otA'), b = v('otB');
+    if (a.isEmpty && b.isEmpty) return null;
+    if (a.isEmpty || b.isEmpty) return 'Overtime: type both its From and its To (or press × – no overtime).';
+    if (a == b) return 'Overtime: its From and To are the same – type when it ended.';
+    return null;
+  }
+
+  Future<void> _pickOtTime(String k) async {
+    final cur = _min(v(k));
+    final tm = await showTimePicker(context: context, initialTime: cur == null ? TimeOfDay(hour: k == 'otA' ? 18 : 20, minute: 0) : TimeOfDay(hour: cur ~/ 60, minute: cur % 60));
+    if (tm != null && mounted) setState(() => t(k).text = '${_two(tm.hour)}:${_two(tm.minute)}');
+  }
+
   num total(String kind) => switch (kind) {
-        'hr' => _ot ? _otTyped : (way == 'Time' ? timeHrs : workHr) ?? 0,
+        'hr' => _ot ? _otHrs : (way == 'Time' ? timeHrs : workHr) ?? 0,
         'km' => workKm ?? 0,
         _ => way == 'Trip' || needs.tripAll ? (n('trip') ?? 0) : (asNum(p?['trip']) ?? 0),
       };
@@ -1339,14 +1378,17 @@ class _LogFormState extends State<LogForm> {
   }
 
   Map<String, dynamic>? _itemsOut() {
-    if (items.isEmpty || way == 'Holiday' || way == 'Breakdown') return null;
+    if (items.isEmpty) return _ot && (_otT.isNotEmpty || _hadOtT) ? {if (_otT.isNotEmpty) '_otT': _otT} : null;      // (3.225.0, update-357) a BOQ with no items: its From – To alone ({} = taken off)
+    if (way == 'Holiday' || way == 'Breakdown') return null;
     final o = <String, dynamic>{};
     for (final k in ['hr', 'km', 'trip']) {
       final its = _of(k);
       if (its.isEmpty || way == 'Idle') continue;
       final pk = pick[k] ?? '', tot = total(k);
       for (final it in its.where((i) => !i.rest)) {
-        if (its.length > 1 && pk != '_split' && !(k == 'hr' && _ot)) {
+        if (k == 'hr' && _otAuto) {
+          o[it.name] = _otH > 0 ? _otH : '';      // (update-357) by itself, from its From – To
+        } else if (its.length > 1 && pk != '_split' && !(k == 'hr' && _ot)) {
           o[it.name] = pk == it.name && tot > 0 ? tot : '';
         } else {
           o[it.name] = asNum(v('it:${it.name}')) ?? '';
@@ -1355,6 +1397,7 @@ class _LogFormState extends State<LogForm> {
     }
     final days = _of('day');
     if (days.length > 1) o['_day'] = dayItem.isNotEmpty ? dayItem : days.first.name;
+    if (_otT.isNotEmpty) o['_otT'] = _otT;      // (3.225.0, update-357) its overtime From – To
     return o;
   }
 
@@ -1422,7 +1465,7 @@ class _LogFormState extends State<LogForm> {
     if (way == 'Trip' && !((n('trip') ?? 0) > 0)) return 'Enter the number of trips.';
     if (off && v('meterNote').isEmpty) return 'Say why there is no reading (e.g. meter not working).';
     if (newMeter && v('meterNote').isEmpty) return 'Say why the meter is new (e.g. meter changed).';
-    return _itemProblem();
+    return _otProblem() ?? _itemProblem();
   }
 
   num? _num(String k) => v(k).isEmpty ? null : asNum(v(k));
@@ -1636,7 +1679,7 @@ class _LogFormState extends State<LogForm> {
           const SizedBox(height: 12),
           const TwoLang('Log Book saved', 'नोंद झाली', size: 21, weight: FontWeight.w700, align: CrossAxisAlignment.center),
           const SizedBox(height: 6),
-          Text('${m.id} · ${showDate(date)} · $shift · ${workText({'mode': way, 'wkm': workKm, 'whr': way == 'Time' ? timeHrs : _ot && _otTyped > 0 ? _otTyped : workHr, 'trip': n('trip')})}', textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontWeight: FontWeight.w500)),
+          Text('${m.id} · ${showDate(date)} · $shift · ${workText({'mode': way, 'wkm': workKm, 'whr': way == 'Time' ? timeHrs : _ot && _otHrs > 0 ? _otHrs : workHr, 'trip': n('trip')})}', textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontWeight: FontWeight.w500)),
           // (3.31.2 – update-143) it went into the entry already saved for this shift, as its next work
           if (lastAdded > 0) ...[
             const SizedBox(height: 6),
@@ -1746,6 +1789,54 @@ class _LogFormState extends State<LogForm> {
         ), slots[i][j]),      // (3.209.0) 01:30 PM under it
       );
 
+  /// (3.225.0, Mechanical update-357 – picture Overtime_5) "+ Overtime" → From | To (each with its AM / PM), "= 4 hr", ×.
+  Widget _otBlock() {
+    Widget box(String k, String lb) => Expanded(
+          child: AmPm(Press(
+            key: Key('lg-ot-$k'),
+            onTap: () => _pickOtTime(k),
+            radius: 16,
+            shadow: false,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            child: Row(children: [
+              Icon(k == 'otA' ? Icons.play_circle_outline_rounded : Icons.stop_circle_outlined, color: C.blue, size: 20),
+              const SizedBox(width: 8),
+              Flexible(child: Text(v(k).isEmpty ? lb : v(k), overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: v(k).isEmpty ? C.faint : C.ink))),
+            ]),
+          ), v(k)),
+        );
+    if (!_otShown) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(key: const Key('lg-ot-add'), onPressed: () => setState(() => otOpen = true), icon: const Icon(Icons.add_rounded), label: const Text('Overtime')),
+        ),
+      );
+    }
+    final bad = _otProblem();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _label('Overtime', 'ओव्हरटाइम'),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        box('otA', 'From'),
+        const SizedBox(width: 8),
+        box('otB', 'To'),
+        IconButton(
+          key: const Key('lg-ot-rem'),
+          tooltip: tr('No overtime on this entry'),
+          onPressed: () => setState(() {
+            t('otA').clear();
+            t('otB').clear();
+            otOpen = false;
+          }),
+          icon: const Icon(Icons.close_rounded, color: C.muted),
+        ),
+      ]),
+      if (_otH > 0) Padding(padding: const EdgeInsets.only(top: 6, left: 2), child: Text('= ${fmtNum(_otH)} hr overtime', key: const Key('lg-ot-h'), style: const TextStyle(fontWeight: FontWeight.w700, color: C.amber))),
+      if (bad != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(bad, style: const TextStyle(fontSize: 12.5, color: C.red))),
+    ]);
+  }
+
   Widget _items() {
     if (items.isEmpty || way.isEmpty || way == 'Holiday' || way == 'Breakdown') return const SizedBox.shrink();
     final out = <Widget>[];
@@ -1761,13 +1852,24 @@ class _LogFormState extends State<LogForm> {
         }
         if (its.length == 1 || pk == '_split') {
           for (final it in its.where((i) => !i.rest)) {
+            if (ot && _otAuto) {      // (3.225.0, update-357) by itself, from its From – To – not typed
+              out.add(Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: InputDecorator(
+                  key: Key('lg-ot-auto-${it.name}'),
+                  decoration: InputDecoration(labelText: tr(it.name), suffixText: kItemWord[k], helperText: tr('From the overtime From – To – not typed'), filled: true),
+                  child: Text(_otH > 0 ? fmtNum(_otH) : '–', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                ),
+              ));
+              continue;
+            }
             out.add(Padding(
               padding: const EdgeInsets.only(top: 8),
               child: TextField(controller: t('it:${it.name}'), keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: tr(it.name), suffixText: kItemWord[k])),
             ));
           }
           final rest = its.where((i) => i.rest).toList();
-          if (ot && _otTyped > 0) out.add(_work('${fmtNum(_otTyped)} hr OT'));
+          if (ot && _otHrs > 0) out.add(_work('${fmtNum(_otHrs)} hr OT'));
           if (rest.isNotEmpty && pk == '_split' && !ot) {
             final typed = its.where((i) => !i.rest).fold<num>(0, (a, i) => a + (asNum(v('it:${i.name}')) ?? 0));
             out.add(Padding(padding: const EdgeInsets.only(top: 6), child: Text('${rest.first.name}: ${fmtNum((total(k) - typed).clamp(0, 1e9))} ${kItemWord[k]} (the rest)', style: const TextStyle(fontSize: 13, color: C.muted))));
@@ -1924,6 +2026,7 @@ class _LogFormState extends State<LogForm> {
               // ---------- the figures of the way picked ----------
               if (way.isNotEmpty && !multiRows) ...[
                 if (hasKm(way)) ...[_label('KM reading', 'KM'), _num2('okm', 'Start', 'ckm', 'Close', unit: 'km'), if (workKm != null) _work('${fmtNum(workKm)} km')],
+                if (_ot) _otBlock(),      // (3.225.0, Mechanical update-357) its overtime From – To
                 if (hasHr(way)) ...[_label('Hour meter', 'तास'), _num2('ohr', 'Start', 'chr', 'Close', unit: 'hr'), if (workHr != null) _work('${fmtNum(workHr)} hr')],
                 if (canNewMeter)
                   CheckboxListTile(

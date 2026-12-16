@@ -217,6 +217,11 @@ List<(String, String, String)> masterChanges(Map<String, dynamic> before, Map<St
     final o0 = before['overtime'] == true ? 'Yes' : 'No', o1 = _s(after['overtime']) == 'Yes' ? 'Yes' : 'No';
     if (o0 != o1) out.add(('Overtime', o0, o1));
   }
+  // (3.225.0, Mechanical update-357) its overtime rate, as the web compares it
+  if (after.containsKey('otRate')) {
+    final r0 = before['overtime'] == true && (num.tryParse('${before['otRate'] ?? ''}') ?? 0) > 0 ? '${before['otRate']}' : '', r1 = _s(after['otRate']);
+    if ((num.tryParse(r0) ?? r0) != (num.tryParse(r1) ?? r1)) out.add(('Overtime rate (₹ / hr)', r0.isEmpty ? 'none' : r0, r1.isEmpty ? 'none' : r1));
+  }
   final a0 = pt(before['earlier']), a1 = pt(after['earlier']);
   if (a0 != a1) out.add(('Earlier periods on site', a0, a1));
   if (before['status'] == 'Inactive' && _s(before['inactiveFrom']).isNotEmpty && after['status'] == 'Active') {
@@ -257,7 +262,7 @@ const kMeFields = [
   MeField('supply', 'Diesel Supply', 'pick', kSupplies), MeField('status', 'Status', 'pick', ['Active', 'Inactive']),
   MeField('activeFrom', 'Active From (made Active again: the day it came back)', 'date'), MeField('inactiveFrom', 'Inactive From (when Inactive)', 'date'),
   MeField('monthlyRate', 'Monthly Rate (₹) – Rental / Hired', 'number'), MeField('tdsRate', 'TDS Rate (%) – Rental / Hired', 'number'),
-  MeField('overtime', 'Overtime – hours on its KM entry (Yes / No)', 'pick', ['Yes', 'No']),      // (3.224.0, Mechanical update-355)
+  MeField('overtime', 'Overtime – its From – To on its KM entry (Yes / No)', 'pick', ['Yes', 'No']),      // (3.224.0, Mechanical update-355; 3.225.0 – the web's words)
 ];
 
 /// A field's value as Edit selected shows it (Overtime: Yes / No – the web's meVal).

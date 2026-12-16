@@ -544,26 +544,48 @@ void main() {
     expect([for (final y in pr) '${y['mode']} ${n(y['okm'])}-${n(y['ckm'])} km ${n(y['wkm'])} hr ${n(y['whr'])}'], ['KM 1100-1150 km 50 hr ', 'Time - km  hr 2.5']);
   });
 
-  /* (3.224.0, Mechanical update-355 – his words: "ASE NKO AHE EK EK NKO LOG BOKK MADHECH ENTRY KRTA YAWI EK KAM KR ASSET MADEHCH OVERTIME ASA OPTION
-   * DE") a car with "Overtime – Paid per hour" ticked in Asset Master: its KM row alone in its shift takes the hours typed in "Over time" – no red,
-   * sent as typed (the server works out its hours); not ticked: "too many" as before, with the way to the tick. */
-  test('(Mechanical update-355) Overtime ticked: Over time 3 on a KM row – no red, sent as typed; not ticked: too many + how to tick it', () {
+  /* (3.224.0, Mechanical update-355; 3.225.0, update-357 – his words: "over time user fkt time fill krel baki tr auto asel … km ani overtime mix zaley
+   * tr he proper de") a car with "Overtime" ticked in Asset Master: its KM row alone in its shift takes ONE overtime From – To; its only work per
+   * hour fills by itself; sent as "_otT" (the server works out its hours); an entry of before keeps its typed hours; not ticked: "too many" as
+   * before, with the way to the tick; update-349's KM + Time rows of one shift are ONE row with its From – To. */
+  test('(Mechanical update-357) Overtime ticked: From 18:00 To 21:00 on a KM row – Over time 3 by itself, sent with its From – To; an entry of before typed; not ticked: too many + how to tick it', () {
     final d = otData();
     (d['machine'] as Map)['overtime'] = true;
     final e = LogEdit(d, superUser: false, today: '2026-10-16');
-    e.typeItem(e.rows[1], 'Over time', 3);
+    expect((e.otCan(e.rows[1]), e.otAutoName(e.rows[1])), (true, 'Over time'));
+    e.otSet(e.rows[1], true);
+    e.type(e.rows[1], 'otFrom', '18:00');
+    e.type(e.rows[1], 'otTo', '18:00');
+    expect(e.calc().figs[1].otBad, 'Overtime: its From and To are the same – type when it ended.');
+    e.type(e.rows[1], 'otTo', '21:00');
     final c = e.calc();
-    expect((c.bad, c.figs[1].box?.bad ?? ''), (0, ''));
-    final it = c.figs[1].box!.kinds.firstWhere((x) => x.k == 'hr');
-    expect((it.restSay, it.restBad), ('', false));
+    expect((c.bad, c.figs[1].box?.bad ?? '', c.figs[1].ot, e.rows[1].items['Over time'], c.tot), (0, '', 3, 3, 3));
+    expect(c.figs[1].total, '50 km\n+ 3 hr OT');
     final row = (e.save().body['rows'] as List).firstWhere((r) => r['date'] == '2026-09-29') as Map;
-    expect((row['mode'], row['openingKm'], row['closingKm'], (row['items'] as Map)['Over time']), ('KM', 1100, 1150, 3));
-    expect((row['items'] as Map).containsKey('_ot'), false, reason: 'its hours are the server\'s (otPrep_) – never sent by the page');
-    // the same row on a car NOT ticked: as before – red, with the way to the tick
+    expect((row['mode'], row['openingKm'], row['closingKm'], row['items']), ('KM', 1100, 1150, {'Over time': 3, '_otT': '18:00-21:00'}));
+    // past midnight: 22:00 – 01:30 = 3.5
+    e.type(e.rows[1], 'otFrom', '22:00');
+    e.type(e.rows[1], 'otTo', '01:30');
+    expect((e.calc().figs[1].ot, e.rows[1].items['Over time']), (3.5, 3.5));
+    // taken off (×): sent without it – the works with nothing in Over time
+    e.otSet(e.rows[1], false);
+    e.calc();
+    final off = (e.save().body['rows'] as List).firstWhere((r) => r['date'] == '2026-09-29') as Map;
+    expect((off['items'] as Map).containsKey('_otT'), false);
+    // an entry of before (update-355): its hours typed stay typed until a From – To is given
+    final d2 = otData();
+    (d2['machine'] as Map)['overtime'] = true;
+    ((d2['rows'] as List)[1] as Map)['itemWork'] = {'Over time': 2, '_ot': 2};
+    final o = LogEdit(d2, superUser: false, today: '2026-10-16');
+    expect((o.rows[1].otTyped, o.rows[1].items.containsKey('_ot'), o.otAutoName(o.rows[1])), (true, false, ''));
+    final oc = o.calc();
+    expect((oc.bad, oc.figs[1].ot, oc.figs[1].changed), (0, 2, false));
+    // the same row on a car NOT ticked: as before – red, with the way to the tick; no "+ Overtime"
     final n = LogEdit(otData(), superUser: false, today: '2026-10-16');
     n.typeItem(n.rows[1], 'Over time', 3);
     final nb = n.calc().figs[1].box!.bad;
     expect(nb, 'Items have 3 hr but the entry has only 0 hr. For overtime on its KM entry: tick "Overtime" in its Asset Master.');
+    expect(n.otAutoName(n.rows[1]), '');
     // ticked, but the KM row is one of two rows of its shift (update-349's row by Time beside it): its hours are those of its rows, as before
     final g = LogEdit(otData()..['machine'] = {...(otData()['machine'] as Map), 'overtime': true}, superUser: false, today: '2026-10-16');
     final w2 = g.addWork(g.rows[1])!;
@@ -571,6 +593,41 @@ void main() {
     g.type(w2, 'tStart', '18:00');
     g.type(w2, 'tEnd', '20:00');
     g.typeItem(g.rows[1], 'Over time', 3);
-    expect(g.calc().figs[1].box!.bad, 'Items have 3 hr but the entry has only 0 hr.', reason: 'not alone in its shift: no hours of its own (and ticked – no hint)');
+    expect((g.otCan(g.rows[1]), g.calc().figs[1].box!.bad), (false, 'Items have 3 hr but the entry has only 0 hr.'), reason: 'not alone in its shift: no hours of its own (and ticked – no hint)');
+  });
+
+  test('(Mechanical update-357) an entry of before – its KM and its overtime as a row by Time – is ONE row with its From – To; unchanged it stays as saved; changed: one KM entry with its From – To', () {
+    final d = otData();
+    (d['machine'] as Map)['overtime'] = true;
+    final r1 = (d['rows'] as List)[1] as Map;
+    r1['itemWork'] = {'Over time': 2, '_parts': [
+      {'n': '', 'q': 50, 'k': 'km'},
+      {'n': '', 'q': 2, 'm': 'T', 'ts': '18:00-20:00', 'x': {'Over time': 2}},
+    ]};
+    r1['itemParts'] = [
+      {'n': '', 'q': 50, 'k': 'km'},
+      {'n': '', 'q': 2, 'm': 'T', 'ts': '18:00-20:00', 'x': {'Over time': 2}},
+    ];
+    final e = LogEdit(d, superUser: false, today: '2026-10-16');
+    expect(e.rows.length, 3, reason: 'one row, not two');
+    final r = e.rows[1];
+    expect((r.mode, r.otOn, r.otFrom, r.otTo, r.items), ('KM', true, '18:00', '20:00', {'Over time': 2}));
+    var c = e.calc();
+    expect((c.bad, c.chg, c.figs[1].ot), (0, 0, 2), reason: 'nothing changed');
+    var row = (e.save().body['rows'] as List).firstWhere((x) => x['date'] == '2026-09-29') as Map;
+    expect((row['same'], row.containsKey('joinRows')), (true, false), reason: 'kept exactly as it was saved');
+    e.type(r, 'otTo', '21:00');
+    c = e.calc();
+    expect((c.bad, c.chg, r.items['Over time']), (0, 1, 3));
+    row = (e.save().body['rows'] as List).firstWhere((x) => x['date'] == '2026-09-29') as Map;
+    expect((row['same'], row['items']), (false, {'Over time': 3, '_otT': '18:00-21:00'}), reason: 'one KM entry with its From – To – no rows any more');
+    // a row by Time with something of its own (a challan): not merged – two rows, as before
+    final d2 = otData();
+    final r2x = (d2['rows'] as List)[1] as Map;
+    r2x['itemParts'] = [
+      {'n': '', 'q': 50, 'k': 'km'},
+      {'n': '', 'q': 2, 'm': 'T', 'ts': '18:00-20:00', 'c': 'CH-9', 'x': {'Over time': 2}},
+    ];
+    expect(LogEdit(d2, superUser: false, today: '2026-10-16').rows.length, 4);
   });
 }

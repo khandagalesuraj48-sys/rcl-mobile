@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(44, '16-12-2026', [
+    'Overtime as its From – To – on a ticked car\'s KM entry press "+ Overtime" and pick only its From and To (past midnight counts: 22:00 – 02:00 = 4 hours); the hours and the BOQ\'s Over time box fill by themselves. Asset Master has its Overtime rate (₹ an hour): the bill pays the overtime on a line "Overtime" at that rate where the BOQ pays no hour. Edit Log Book shows a KM row and its overtime row of before as one row.',
+  ], [
+    'Overtime From – To ने – tick असलेल्या गाडीच्या KM नोंदीवर "+ Overtime" दाबा आणि फक्त From व To निवडा (मध्यरात्रीनंतरही चालते: 22:00 – 02:00 = 4 तास); तास आणि BOQ चा Over time box आपोआप भरतात. Asset Master मध्ये Overtime rate (एका तासाचे ₹): ज्या दिवशी BOQ तासाने देत नाही तिथे bill "Overtime" या ओळीवर त्या दराने देते. Edit Log Book मध्ये आधीची KM ओळ आणि overtime ची ओळ एकाच ओळीत दिसते.',
+  ]),
   News(43, '16-12-2026', [
     'Overtime of a car on its KM entry – tick "Overtime – Paid per hour" in its Asset Master, then type the overtime hours in the KM entry\'s "Over time" box: one entry, its km and its overtime together. The bill pays them at the BOQ\'s per-hour rate.',
   ], [

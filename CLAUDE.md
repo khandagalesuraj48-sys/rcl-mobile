@@ -457,3 +457,24 @@ Store; the short version:
   Not ticked: "too many" as before, with "For overtime on its KM entry: tick "Overtime" in its Asset Master." (`otHint`; the server says it too).
 * Tests: `test/overtime_km_test.dart`, `test/log_edit_test.dart` (update-355), `test/screens_test.dart` (3.224.0). NOT checked on a real phone.
   What's new 43.
+
+## 3.225.0 – a car's overtime as its From – To; its rate in Asset Master; the bill's "Overtime" line (16-12-2026, Mechanical update-357)
+* His words: "over time user fkt time fill krel baki tr auto asel … km ani overtime mix zaley tr he proper de … ha BOQ mi ekdach banwel jo standerd
+  aahe to overtime cha BOQ nahi banwanar … fkt asset master amdhe mi tick krel"; his pick: the rate in Asset Master; his pictures Overtime_1–5.
+* Asset Master: "Overtime rate (₹ per hour)" under the tick, only while ticked (`mf-otrate`; sent `otRate` – '' when not ticked; the change
+  shown first – `masterChanges`); `Machine.otRate`. Edit selected's words: "Overtime – its From – To on its KM entry".
+* Log Book (`logbook.dart` `_otBlock`): a ticked car's KM entry – "+ Overtime" (`lg-ot-add`) → From | To (`lg-ot-otA` / `lg-ot-otB`, the time
+  picker, AM / PM under each), "= 2 hr overtime" (`lg-ot-h`), × (`lg-ot-rem`); past midnight = the next day. Its BOQ's ONLY work per hour is
+  filled by itself, read only (`lg-ot-auto-<name>`); sent as `_otT` ("18:00-20:00") with its works – also with no BOQ items (`{_otT}`; an
+  entry that had one and lost it: `{}`); the server works out the hours (`otByTime_`). An entry of before (`_ot` typed, no `_otT`) stays typed
+  until a From – To is given. Kept in the draft (controllers `otA` / `otB`).
+* Edit Log Book (`log_edit.dart` `otCan`, `otT`, `otH`, `otAutoName`, `otBad`, `otSet`, `itemsOut`, `otMerge`): the row's "Overtime from / to"
+  (`lxt-otFrom-<i>` / `lxt-otTo-<i>`), "+ Overtime" (`lxot-add-<i>`), × (`lxot-x-<i>`), "= 3 hr overtime"; its total "+ 3 hr OT"; update-349's
+  KM row + ONE row by Time with nothing of its own is ONE row with its From – To (unchanged: `same`, kept as saved; changed: one KM entry with
+  `_otT`). The web's lxOtCan / lxOtMerge / lxItemsOut.
+* The bill (`bill.dart` `boqPaysHr`, `mbMachine`, `mbFill`; `billing.dart` `_calcBox`): a line "Overtime" = the hours of its KM entries × the
+  Asset Master rate on a day whose BOQ pays no hour – the web's and the server's; `otNoRate` (only when > 0) and its warning in the web's words.
+  **The app's bill, the web's `mbMachine` and the server's `billMachineCalc_` stay the same** (`test/overtime_time_test.dart` against
+  `test/fixtures/bill/web_overtime.json`).
+* Tests: `test/overtime_time_test.dart`, `test/log_edit_test.dart` (update-357), `test/screens_test.dart` (3.225.0). NOT checked on a real phone.
+  What's new 44.
