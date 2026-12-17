@@ -84,6 +84,13 @@
         <receiver android:name="sk.fourq.otaupdate.InstallResultReceiver" android:exported="false">
             <intent-filter><action android:name="${applicationId}.ACTION_INSTALL_COMPLETE"/></intent-filter>
         </receiver>
+        <!-- (3.230.0) a report's PDF handed to WhatsApp (ShareKit.kt) – the app's OWN provider: the update's (above) is taken out of the
+             Play Store's app (src/play/AndroidManifest.xml), so a shared PDF never goes through it. Only the cache's folder share/. -->
+        <provider android:name="si.sketchline.lion.ShareFileProvider"
+            android:authorities="${applicationId}.sl_share"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/sl_share_paths"/>
+        </provider>
         <provider android:name="com.pichillilorenzo.flutter_inappwebview_android.InAppWebViewFileProvider"
             android:authorities="${applicationId}.flutter_inappwebview_android.fileprovider"
             android:exported="false" android:grantUriPermissions="true">

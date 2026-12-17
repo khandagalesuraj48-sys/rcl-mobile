@@ -252,6 +252,8 @@ jobs:
           echo "$B" | grep -q "^package: name='si.sketchline.lion'" || { echo "::error::the Play Store's app is not the package si.sketchline.lion"; exit 1; }
           echo "$B" | grep -q "^application-label:'Sketchline Lion'" || { echo "::error::the Play Store's app is not named Sketchline Lion"; exit 1; }
           if echo "$B" | grep -q "REQUEST_INSTALL_PACKAGES"; then echo "::error::the Play Store's app still asks to install files (REQUEST_INSTALL_PACKAGES)"; exit 1; fi
+          # (3.230.0) a report's PDF to WhatsApp needs the app's own provider – the update's is taken out of the Play Store's app
+          "${AS}aapt2" dump xmltree --file AndroidManifest.xml build/app/outputs/flutter-apk/app-release.apk | grep -q 'si.sketchline.lion.sl_share' || { echo "::error::the Play Store's app has no provider for a shared PDF (si.sketchline.lion.sl_share)"; exit 1; }
           echo "::notice::The Play Store's app: si.sketchline.lion · Sketchline Lion · no install permission · $(( $(stat -c %s build/app/outputs/flutter-apk/app-release.apk) / 1048576 )) MB (64-bit)"
 
   # (3.19.0) THE WINDOWS APP: built on Windows, the Visual C++ files put next to it, its setup made (windows/installer.iss)

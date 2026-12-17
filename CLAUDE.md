@@ -550,7 +550,8 @@ Store; the short version:
   room) → `sh-pdf`, `sh-text`, `sh-save`: `RDoc.share` (`RShare` – the PDF's lines, the WhatsApp message in parts, the file
   `Diesel_Average_<All|Bad|…>_<from>_to_<to>.pdf`); `report_pdf.dart` `reportSharePdf` (A4, as many pages as it takes, the heading row on each);
   `report_share.dart` – `shareFileOut` (cache/share), `shareSend` (Android: `ShareKit.kt`, channel "sl/share" – WhatsApp, else WhatsApp Business,
-  else the share sheet; the FileProvider of the update, `cache-path` "share/"; the manifest's `<queries>` names both), `shareDownload`
+  else the share sheet; the app's OWN provider `ShareFileProvider` – `<package>.sl_share`, `res/xml/sl_share_paths.xml`, the cache's `share/` – never
+  the update's, which the Play Store's app does not have; the build checks the Play app carries it; the manifest's `<queries>` names both), `shareDownload`
   (`AttendKit.saveDownload` – Downloads). Nothing is sent by the app itself – he chooses the contact or group in WhatsApp. **A NEW report with a
   Share** gives its `RShare` from its own doc. What's new 49.
 * Tests: `test/avg_share_test.dart` (+ pictures `s230_avg_bad`, `s230_avg_share`); `FakeServer.avgReportFile` (`test/fixtures/reports/avg359.json` –

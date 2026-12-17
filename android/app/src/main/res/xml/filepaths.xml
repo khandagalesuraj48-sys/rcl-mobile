@@ -2,6 +2,4 @@
 <paths>
     <files-path name="internal_apk_storage" path="ota_update/"/>
     <external-files-path name="rcl_update" path="Download/"/>
-    <!-- (3.230.0) a report's PDF handed to WhatsApp (ShareKit.kt) – the app's cache, its folder share/ only -->
-    <cache-path name="sl_share" path="share/"/>
 </paths>
