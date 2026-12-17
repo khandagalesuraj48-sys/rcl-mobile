@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(50, '17-12-2026', [
+    'My documents: a paper you do not have – press "Not available" under it and write why (every paper but Aadhaar, the bank paper and your photo). It counts as done and HR sees it; "Undo" if you get it later.',
+  ], [
+    'माझी कागदपत्रे: जो कागद तुमच्याकडे नाही – त्याखाली "उपलब्ध नाही" दाबा आणि कारण लिहा (Aadhaar, Bank चा कागद आणि तुमचा photo सोडून). ते पूर्ण धरले जाते आणि HR ला दिसते; नंतर मिळाला तर "रद्द करा".',
+  ]),
   News(49, '17-12-2026', [
     'Monthly Diesel & Average: the cards on top are filters now – press Bad, More diesel, Good, Check reading or No status to see only those machinery; press it again or "Show all" for all.',
     'Every view is in parts – Bad first, then More diesel, Good, Very good, Check reading, No status – the highest % first. The table, Print, Excel and the PDF show the same machinery in the same order.',
