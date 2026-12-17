@@ -483,6 +483,22 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
   }
 }
 
+/// (3.235.0 – his words: "leave … apply krtat n tewa je attchment jodtat tya weli te attchment kadhi kadhi je verification and approval krnar aahet
+/// tyanann nahi disat") a leave's papers for whoever decides it: "Papers n" on its card, opened TO LOOK (rcl-hr `myLeaveFiles` – the people of its
+/// Approval Workflow, the person he reports to, the HR office of his site; its PR #251) – nothing to attach or remove there. [id]: the request's id
+/// (a workflow step carries it as `ref`). Nothing when the server says no paper (or an HR server of before says nothing).
+Widget leavePapersChip(BuildContext context, HrAsk ask, Map q, {Object? id, Key? key}) {
+  final n = q['files'] is num ? (q['files'] as num).toInt() : 0, rid = id ?? q['id'];
+  if (n <= 0 || rid == null) return const SizedBox.shrink();
+  return Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: stateChip(_t('Papers $n', 'कागद $n'), 'w', key: key, onTap: () => Navigator.of(context).push<void>(hrRoute(LeavePapersScreen(ask: ask, request: {...q, 'id': rid})))),
+    ),
+  );
+}
+
 /// (3.121.0) THE PAPERS OF ONE LEAVE REQUEST: a photo or a PDF. He attaches (camera, gallery, PDF), opens and – while the request
 /// still waits – removes his own (3.147.0: never the last one – the server says so); a paper the HR office attached is only opened.
 class LeavePapersScreen extends StatefulWidget {

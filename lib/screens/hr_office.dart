@@ -31,6 +31,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
+import 'leave.dart' show leavePapersChip;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
@@ -389,6 +390,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           const SizedBox(width: 8),
           stateChip(_t('Your team', 'तुमची टीम'), 'w'),
         ]),
+        if (leave) leavePapersChip(context, widget.ask, q, key: Key('team-papers-$id')),      // (3.235.0) his leave's papers – to look
         // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q))),
@@ -465,6 +467,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           const SizedBox(width: 8),
           stateChip(_t('Step $n of $of', 'Step $n / $of'), 'w'),
         ]),
+        if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('wf-papers-$id')),      // (3.235.0) the leave's papers – to look
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
           teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
         // (3.218.0) Send back: what was asked and answered

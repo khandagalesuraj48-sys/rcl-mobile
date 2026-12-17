@@ -1374,43 +1374,53 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   bool loading = true;
   String err = '';
 
+  static String get _month => DateTime.now().toUtc().add(const Duration(minutes: 330)).toIso8601String().substring(0, 7);
+
   @override
   void initState() {
     super.initState();
+    // (3.235.0) what HR Home asked ahead (memory only) is shown at once; the server is asked again behind
+    final p = HrCache.now('payLive'), sl = HrCache.now('mySlips');
+    if (p != null) pay = p;
+    if (sl != null) _slipsOf(sl);
     _load();
   }
 
-  // (3.232.0) this month's salary so far – asked beside the slips; a fault or an HR server of before: no card
+  void _slipsOf(Map<String, dynamic> j) {
+    slips = (j['slips'] as List? ?? const []).whereType<Map>().toList();
+    who = j['employee'] is Map ? j['employee'] as Map : const {};
+    loading = false;
+    err = '';
+  }
+
+  // (3.232.0) this month's salary so far – asked beside the slips; a fault or an HR server of before: no card (what was shown stays – 3.235.0)
   Future<void> _pay() async {
     try {
-      final now = DateTime.now().toUtc().add(const Duration(minutes: 330)).toIso8601String().substring(0, 7);
-      final j = await widget.ask({'action': 'myPayLive', 'month': now});
+      final now = _month, j = await widget.ask({'action': 'myPayLive', 'month': now});
+      HrCache.putMem('payLive', j);
       if (mounted) setState(() => pay = j);
     } catch (_) {
-      if (mounted) setState(() => pay = const {});
+      if (mounted && pay.isEmpty) setState(() => pay = const {});
     }
   }
 
   Future<void> _load() async {
     unawaited(_pay());
+    final had = slips.isNotEmpty || !loading;
     try {
       final j = await widget.ask({'action': 'mySlips'});
+      HrCache.putMem('mySlips', j);
       if (!mounted) return;
-      setState(() {
-        slips = (j['slips'] as List? ?? const []).whereType<Map>().toList();
-        who = j['employee'] is Map ? j['employee'] as Map : const {};
-        loading = false;
-        err = '';
-      });
+      setState(() => _slipsOf(j));
     } on ApiError catch (e) {
-      if (mounted) {
+      if (mounted && !had) {
         setState(() {
           loading = false;
           err = e.message;
         });
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && !had) {
         setState(() {
           loading = false;
           err = 'Something went wrong – please try again.';

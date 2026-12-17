@@ -605,6 +605,25 @@ Store; the short version:
   his photo) and no file of it stands; marked, it moves under "Verified · Not available" with his words and Undo (as 3.231.0). No server change.
   Test: `test/doc_na_test.dart` (3.234.0) + picture `s234_docs_also_na` (tag golden). What's new 53. NOT checked on a real phone.
 
+## 3.235.0 – Salary at once; TDS says why; notifications swiped away, Clear all takes every one; a leave's papers for who approves it (17-12-2026)
+* His words with the beta: "app madhe salary show krtana load hote mg yete he salary khup fast yeyela haw sujit sir new regimi dilay tr tyana not
+  applicable yete … clear all notifivctaion yet nahi"; his answers: "दोन्ही करा", "आधी कारण शोधा, मग शब्द बरोबर करा", "Clear all ने सगळे जावे"; and
+  "action required asle tri te remove hotana confirmation ghyawe ani ek ek notification remove krta yaw right side or left side la slide kel ki nighun
+  jail"; "attchment kadhi kadhi je verification and approval krnar aahet tyanann nahi disat". The servers of the same day: rcl-hr #250 (myPayLive
+  faster, `applies.tds` / `tds_why`), #251 (a leave's papers to LOOK for who decides it), rcl-portal #167 (clearAll takes every one).
+* **Salary** (`hr_shell.dart` `_warmSalary`, `hr_me.dart` `SalarySlipsScreen`): HR Home asks `myPayLive` and `mySlips` once it is read (not again within
+  3 minutes) and keeps them in MEMORY only (`HrCache.putMem` – never written on the phone); the Salary page shows them at once and reads them again
+  behind (a fault keeps what is shown). **TDS** (`pay_live.dart`): by `tds_why` – off "Not applicable", noset "Not set by HR yet" (`ms-tds-noset`),
+  zero "₹ 0" + "Nothing due this month"; no `tds_why` (a server of before): as 3.233.0.
+* **Notifications** (`notes_screens.dart`): ✕ and the menu's Clear on every row; a swipe left or right (`note-swipe-<id>`, `Dismissible`) clears one;
+  one that asks for his action is asked first ("Remove this notification?" – the work stays in Approvals / For my approval); "Clear all" whenever
+  the list has one – asked first, saying how many ask for his action – every one goes to History.
+* **A leave's papers for who approves it** (`leave.dart` `leavePapersChip` → `LeavePapersScreen`, to look – rcl-hr returns `canAdd: false`, no Remove):
+  HR → Approvals – his team's leave (`team-papers-tl:<id>`) and a workflow step (`wf-papers-leave:<ref>`), Attendance → To approve (`tl-papers-<id>`),
+  the history screen's request (`th-papers`). No paper: no chip.
+* Tests: `test/leave_papers_look_test.dart`, `team_pay_test.dart` (3.235.0 – TDS's reasons, asked ahead), `screens_test.dart` (3.235.0 – Clear,
+  swipe, Clear all; `FakeServer` clearAll takes every one). What's new 54. NOT checked on a real phone.
+
 ## Google Play's beta; every Sunday the newest beta to everybody (17-12-2026)
 * His words: "ethun pudhe app warti je kahi updet jatil sagle beta madhun jatil play store la je beta madhe aahet tyanach beta milel joining from
   play store asel ok join zal ki lagech beta updets miltil … every sunday auto all beta automatic stable version sathi push hoil sunday morning 6

@@ -1,10 +1,19 @@
-# 3.234.0
+# 3.235.0
 <en-US>
-• My documents: "Not available" also under "You can also add" – for a paper you do not have (not Aadhaar, the bank paper or your photo). Undo is there too.
+• Salary opens at once.
+• My salary: TDS says why – Not applicable, Not set by HR yet, or ₹ 0 when nothing is due.
+• Notifications: swipe left or right to clear one; Clear all clears every one (action ones asked first).
+• Approvals: a leave shows its Papers to the people who approve it.
 </en-US>
 <mr-IN>
-• माझी कागदपत्रे: "हेही जोडू शकता" मध्येही "उपलब्ध नाही" – तुमच्याकडे नसलेल्या कागदासाठी (आधार, बँकेचा कागद आणि फोटो सोडून). रद्दही करता येते.
+• पगार लगेच उघडतो.
+• माझा पगार: TDS कारण सांगतो – लागू नाही, HR ने अजून set केले नाही, किंवा काही कापायचे नसेल तर ₹ 0.
+• सूचना: डावीकडे किंवा उजवीकडे सरकवून एक काढा; "सगळ्या काढा" ने सगळ्या जातात (कृती हवी असलेल्या आधी विचारून).
+• Approvals: मंजूर करणाऱ्यांना रजेचे कागद दिसतात.
 </mr-IN>
 <hi-IN>
-• मेरे दस्तावेज़: "You can also add" में भी "Not available" – जो कागज़ आपके पास नहीं है उसके लिए (आधार, बैंक का कागज़ और फोटो को छोड़कर)। Undo भी है।
+• वेतन तुरंत खुलता है।
+• मेरा वेतन: TDS कारण बताता है – लागू नहीं, HR ने अभी set नहीं किया, या कुछ नहीं कटना हो तो ₹ 0।
+• सूचनाएँ: बाएँ या दाएँ सरकाकर एक हटाएँ; "Clear all" से सभी हटती हैं (कार्रवाई वाली पहले पूछकर)।
+• Approvals: मंज़ूरी देने वालों को छुट्टी के कागज़ दिखते हैं।
 </hi-IN>

@@ -13344,9 +13344,11 @@ void main() {
     expect(srv.notes!.where((n) => n['cleared_at'] == null).map((n) => n['id']).toList(), ['n1', 'n2'], reason: 'clear read: the work that still waits stays');
   });
 
-  // (3.232.0) the Notification Centre: Clear in sight on every row but the work that waits; Clear all asked first, the work stays; History keeps
-  // what was cleared (no Clear there); a notification of History pressed still opens its place
-  testWidgets('(3.232.0) Notifications · History: Clear one, Clear all keeps the work that waits, History shows them with when they were cleared', (t) async {
+  // (3.232.0) the Notification Centre: Notifications · History; (3.235.0 – his words: "Clear all ने सगळे जावे"; "action required asle tri te remove
+  // hotana confirmation ghyawe ani ek ek notification remove krta yaw right side or left side la slide kel ki nighun jail") Clear on EVERY row – one
+  // that asks for his action is asked first; a swipe left or right clears one; Clear all takes every one (asked first, saying how many ask for his
+  // action); History keeps what was cleared, with when (no Clear there); the work itself is not touched
+  testWidgets('(3.235.0) Notifications · History: Clear one (an action one asked first), swipe to clear, Clear all takes every one, History shows them with when they were cleared', (t) async {
     phone(t);
     addTearDown(Notes.i.reset);
     final srv = FakeServer()..notes = notesOf();
@@ -13357,31 +13359,50 @@ void main() {
     await net(t);
     Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
     await net(t);
-    expect(find.byKey(const Key('note-clear-n1')), findsNothing, reason: 'work that waits for him – no Clear');
-    expect(find.byKey(const Key('note-clear-n2')), findsNothing);
+    expect(find.byKey(const Key('note-clear-n1')), findsOneWidget, reason: '(3.235.0) Clear also on the work that waits for him');
     expect(find.byKey(const Key('note-clear-n3')), findsOneWidget);
+    // an ordinary one: cleared at once
     await t.tap(find.byKey(const Key('note-clear-n3')));
     await net(t);
     expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'ids': ['n3']});
     expect(find.byKey(const Key('note-n3')), findsNothing);
-    // Clear all – asked first; the work that waits stays
+    // one that asks for his action: asked first – "No" keeps it
+    await t.tap(find.byKey(const Key('note-clear-n1')));
+    await settle(t, 600);
+    expect(find.text('Remove this notification?'), findsOneWidget);
+    expect(find.textContaining('The work stays in Approvals / For my approval'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await settle(t, 600);
+    expect(find.byKey(const Key('note-n1')), findsOneWidget, reason: 'Cancel: it stays');
+    expect(srv.noteSent.where((x) => x['action'] == 'clear').length, 1);
+    // a swipe to the left on an action one: asked, Yes – gone
+    await t.drag(find.byKey(const Key('note-swipe-n2')), const Offset(-600, 0));
+    await settle(t, 800);
+    expect(find.text('Remove this notification?'), findsOneWidget);
+    await t.tap(find.text('Yes'));
+    await net(t);
+    expect(find.byKey(const Key('note-n2')), findsNothing, reason: 'swiped away');
+    expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'ids': ['n2']});
+    expect(srv.notes!.firstWhere((n) => n['id'] == 'n2')['action'], 'pending', reason: 'the work itself is not touched');
+    // Clear all – asked first, says how many ask for his action; every one goes
     await t.tap(find.byKey(const Key('notes-clearall')));
     await settle(t, 600);
     expect(find.text('Clear all?'), findsOneWidget);
+    expect(find.textContaining('1 of them asks for your action'), findsOneWidget);
     await t.tap(find.text('Yes'));
     await net(t);
-    expect(srv.notes!.where((n) => n['cleared_at'] == null).map((n) => n['id']).toList(), ['n1', 'n2'], reason: 'Clear all: the work that still waits stays');
-    expect(find.byKey(const Key('notes-clearall')), findsNothing, reason: 'only work that waits is left – nothing to clear');
+    expect(srv.notes!.where((n) => n['cleared_at'] == null), isEmpty, reason: 'Clear all: every one – the action ones too');
+    expect(find.byKey(const Key('notes-clearall')), findsNothing, reason: 'nothing left to clear');
     await settle(t, 3000); // (the toast's time)
     // History: what he cleared, when; no Clear, no filters
     await t.tap(find.byKey(const Key('notes-tab-history')));
     await net(t);
     expect(srv.noteSent.where((x) => x['action'] == 'list').last['filter'], 'history');
     expect(find.byKey(const Key('note-n3')), findsOneWidget);
-    expect(find.byKey(const Key('note-n4'), skipOffstage: false), findsOneWidget);
-    expect(find.byKey(const Key('note-n1')), findsNothing, reason: 'the work that waits is not in History');
+    expect(find.byKey(const Key('note-n1'), skipOffstage: false), findsOneWidget, reason: 'the action one cleared is in History too');
     expect(find.byKey(const Key('note-cleared-n3')), findsOneWidget);
     expect(find.byKey(const Key('note-clear-n3')), findsNothing);
+    expect(find.byKey(const Key('note-swipe-n3')), findsNothing, reason: 'no swipe in History');
     expect(find.byKey(const Key('notes-f-all')), findsNothing, reason: 'the filters are the list\'s');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s232_notes_history.png'));
@@ -13389,7 +13410,6 @@ void main() {
     await t.tap(find.byKey(const Key('notes-tab-list')));
     await net(t);
     expect(srv.noteSent.where((x) => x['action'] == 'list').last['filter'], 'all');
-    expect(find.byKey(const Key('note-n2')), findsOneWidget);
   }, tags: ['golden']);
 
   /* (3.197.0 – his brief "SKETCHLINE LION – URGENT PRODUCTION IMPROVEMENTS" §1) the set-up: one step at a time, only what this phone

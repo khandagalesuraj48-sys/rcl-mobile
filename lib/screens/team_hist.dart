@@ -20,7 +20,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
-import 'leave.dart' show roadFace;
+import 'leave.dart' show leavePapersChip, roadFace;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -224,6 +224,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
             decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
             child: m.Text('${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
           ),
+        if (widget.leave) leavePapersChip(context, widget.ask, q, id: q['ref'] ?? q['id'], key: const Key('th-papers')),      // (3.235.0) his leave's papers – to look
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: TalkView(talk: talkOf(q), ask: askOf(q))),
         Container(

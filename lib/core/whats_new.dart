@@ -22,6 +22,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(54, '17-12-2026', [
+    'Salary opens at once – your salary is ready when you open HR, and is read again behind.',
+    'My salary – TDS says why: "Not applicable" when the company has it off, "Not set by HR yet" when HR has not set the income-tax rules, ₹ 0 with "Nothing due this month" when nothing is due.',
+    'Notifications: swipe one left or right to clear it, or press ✕. One that asks for your action is asked first. "Clear all" clears every one – the work itself stays in Approvals.',
+    'Approvals: a leave shows "Papers" – the people who approve it can open the papers that came with it.',
+  ], [
+    'पगार लगेच उघडतो – HR उघडताच तुमचा पगार तयार असतो, आणि मागून पुन्हा वाचला जातो.',
+    'माझा पगार – TDS कारण सांगतो: कंपनीने बंद केले असेल तर "लागू नाही", HR ने income-tax चे नियम set केले नसतील तर "HR ने अजून set केले नाही", काही कापायचे नसेल तर ₹ 0 आणि "या महिन्यात काही कापले जात नाही".',
+    'सूचना: एखादी डावीकडे किंवा उजवीकडे सरकवा, किंवा ✕ दाबा – ती निघून जाते. तुमची कृती हवी असलेली सूचना काढताना आधी विचारले जाते. "सगळ्या काढा" ने सगळ्या जातात – काम Approvals मध्ये राहते.',
+    'Approvals: रजेवर "कागद" दिसतात – मंजूर करणारे त्यासोबत आलेले कागद उघडू शकतात.',
+  ]),
   News(53, '17-12-2026', [
     'My documents: "Not available" is now also under "You can also add" – for a paper you do not have (never Aadhaar, the bank paper or your photo). You can Undo it.',
   ], [

@@ -22,7 +22,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
-import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leaveTrack, roadFace, roadTone;
+import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leavePapersChip, leaveTrack, roadFace, roadTone;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 
@@ -590,6 +590,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
               ]),
             ),
             if ('${q['reason'] ?? ''}'.isNotEmpty) why('${q['reason']}'),
+            if (leave) leavePapersChip(context, widget.ask, q, key: Key('$p-papers-${q['id']}')),      // (3.235.0) his leave's papers – to look
             // (3.218.0) Send back: what was asked and answered
             if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TalkView(key: Key('$p-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q))),
             // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
