@@ -724,8 +724,8 @@ class Session extends ChangeNotifier {
         return;
       }
       // the site is not his any more, or it is not an HR-only site now: opened the normal way
-      if (s != null) return chooseSite(code);
-      if (sites.length == 1) return chooseSite(sites.first.code);
+      if (s != null) return await chooseSite(code);
+      if (sites.length == 1) return await chooseSite(sites.first.code);
       _go(Stage.pickSite);
     } on ApiError catch (e) {
       if (e.code == 'mustchange') return _go(Stage.setPassword);
