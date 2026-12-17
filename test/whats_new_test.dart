@@ -52,7 +52,7 @@ void main() {
   });
 
   testWidgets('"Last update": the newest entry on top, every earlier one below', (t) async {
-    await t.binding.setSurfaceSize(const Size(800, 12000)); // (the whole list at once – the list is longer with every update; 3.218.0: 12000)
+    await t.binding.setSurfaceSize(const Size(800, 16000)); // (the whole list at once – the list is longer with every update; 3.218.0: 12000; 3.234.0: 16000)
     addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpWidget(const MaterialApp(home: NewsScreen()));
     await t.pumpAndSettle();
