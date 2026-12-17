@@ -10,6 +10,7 @@
  *   Language      – English / मराठी / हिन्दी: the whole app in one language
  *   E-mail and password – verify my e-mail, change my password (the Portal's – one for everything)
  * The server (rcl-hr, lib/act_self.js) gives only the record of the employee the sign-in is. */
+import 'dart:async' show unawaited;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart' hide Text;
@@ -51,7 +52,8 @@ import 'lion_ask.dart' show LionAskRow;
 import 'lion_check.dart';
 import 'my_docs.dart' show verifyOrAdd;
 import 'my_details.dart' show MyProfileSection;
-import 'leave.dart' show roadFace;
+import 'leave.dart' show leaveHero, roadFace;
+import 'pay_live.dart' show openMySalary, payTop;
 import 'team_hist.dart' show TeamHistoryScreen;
 export 'my_docs.dart' show MyDocsScreen;
 
@@ -1361,8 +1363,12 @@ class SalarySlipsScreen extends StatefulWidget {
 
 /// (3.112.0, rcl-hr step 12) his own salary slips: one card a locked month, the newest first – what was earned, what was
 /// deducted, the net pay. Read only; made by the HO HR on the web.
+/// (3.232.0 – his words of 17-12-2026: "SALARY CHE APAN ATTENDACE MADEH SHOW KEL AAHE TYALA TITHE NAKO … TE SALARY SLIP AAHE N TYAT GHE ANI SALARY
+/// SLIP CH NAME FKT SALARY DE") the page is "Salary": on top his salary of this month so far (rcl-hr myPayLive – the card of 3.228.0, pressed → My
+/// salary), then his slips. No salary counted for him (or an HR server of before): the slips as before.
 class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   List<Map> slips = const [];
+  Map pay = const {}; // his salary of this month so far – never kept on the phone
   Map who = const {}; // (3.119.0) his name and code, as the server says them – the PDF's head
   int making = -1; // which slip's PDF is being made
   bool loading = true;
@@ -1374,7 +1380,19 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
     _load();
   }
 
+  // (3.232.0) this month's salary so far – asked beside the slips; a fault or an HR server of before: no card
+  Future<void> _pay() async {
+    try {
+      final now = DateTime.now().toUtc().add(const Duration(minutes: 330)).toIso8601String().substring(0, 7);
+      final j = await widget.ask({'action': 'myPayLive', 'month': now});
+      if (mounted) setState(() => pay = j);
+    } catch (_) {
+      if (mounted) setState(() => pay = const {});
+    }
+  }
+
   Future<void> _load() async {
+    unawaited(_pay());
     try {
       final j = await widget.ask({'action': 'mySlips'});
       if (!mounted) return;
@@ -1500,10 +1518,15 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: hrHead(context, sky: kMeSky, title: 'Salary slips', mr: 'पगार पावत्या', height: 64),
+        appBar: hrHead(context, sky: kMeSky, title: 'Salary', mr: 'पगार', height: 64),
         body: loading
             ? const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
             : ListView(key: const Key('slips-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
+                if (payTop(context, pay, onOpen: () => openMySalary(context, pay, ask: widget.ask)) case final top?) ...[
+                  leaveHero(key: const Key('slips-pay'), child: top),
+                  const SizedBox(height: 16),
+                  if (slips.isNotEmpty) hrTitle('Salary slips', 'पगार पावत्या'),
+                ],
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: hrNote(err, key: const Key('slips-err'))),
                 if (slips.isEmpty && err.isEmpty)
                   hrCard([

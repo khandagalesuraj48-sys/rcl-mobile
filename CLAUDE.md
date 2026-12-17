@@ -565,3 +565,23 @@ Store; the short version:
   `myDocNa`; it stands under "Verified · Not available" with his words (`doc-na-note-<key>`) and Undo (`doc-na-undo-<key>` – `myDocNa` `na: false`).
   The HR office's own "Not applicable" (`na_self` false) as before, no Undo. An HR server of before (no `allow_na`): as before. What's new 50.
 * Test: `test/doc_na_test.dart` (+ pictures `s231_docs_na`, `s231_docs_na_done`, tag golden); `FakeServer.hrDocNaOffice`, `hrNaOld`.
+
+## 3.232.0 – one mobile number, the OTP only; why IN / OUT stops and "Tell HR"; one Notifications page with History; Salary (17-12-2026)
+* His words: "ATTENDANCE SIGN IN OUT LA KAY PROBLEM AAHE KONTE DETAIL MISSING AAHE TE EMPLOYEE SWATAA FILL KREL … APP MADHE NOTIFICATION MADHE … CLEAR CHA
+  OPTON DE ANI HA NOTIFICATIION HISTRY HE EK TAB BANW BELL ICON … SALARY CHE APAN ATTENDACE MADEH SHOW KEL AAHE TYALA TITHE NAKO … SALARY SLIP CH NAME FKT
+  SALARY DE HOME WARUN THIS WEEK HE TAB REMOVE KR"; his answer for what only HR can put right: "'HR ला कळवा' button – HR ला लगेच notification". The
+  servers of the same day: rcl-portal #166 (no password, the OTP; one number), rcl-hr #240 (every employee's sign-in by HR's server) and #241 (`myAskHr`).
+* **The grey circle** (`hr_shell.dart` `_whyStop`, `lib/screens/why_stop.dart` – `stopReasons`, `whyStop`, `TellHr`): only his record to fill – straight
+  to it (3.227.0); anything else – the sheet (`ws-sheet`) with every reason: his record (`ws-record`, "Fill now" `ws-fill`), another phone (`ws-phone`)
+  and no work place (`ws-place`) – each "Tell HR" (`tell-hr-<kind>` → rcl-hr `myAskHr` with this phone's id; `tell-hr-done-<kind>`; once a day – "HR was
+  told today at …"; `notso`: said, nothing told), "Open Attendance" (`ws-att`). The Attendance page: Tell HR under `att-other` / `att-noplace`. A
+  notification of it opens the HR office's Release phone (`scan_link_layer.dart` `phones`).
+* **The bell** opens the ONE Notification Centre (`NotesScreen`; its dot = the Portal's unread – `Notes.i.there`, else HR's own as before): two tabs
+  (`notes-tab-list` · `notes-tab-history` – rcl-portal `list` `filter: 'history'`, "· cleared …" `note-cleared-<id>`, no Clear, no filters); Clear in
+  sight on every row but the work that waits (`note-clear-<id>`); "Clear all" (`notes-clearall` – asked first, rcl-portal `clearAll`, the work that
+  waits stays). An HR notification with no page of its own opens it (`MyNoticesScreen` is not opened any more).
+* **Salary** (`hr_me.dart` `SalarySlipsScreen` – "Salary", Home's quick action `hh-slip` "Salary"): this month so far on top (`slips-pay` – `payTop`, →
+  My salary), then the slips. Attendance (`att-hero`) and its PDF: no salary – as before 3.228.0 (`myPayLive` not asked there). Home: no "This week"
+  (`hh-week`, `hh-month` gone).
+* Tests: `test/why_stop_test.dart` (+ pictures `s232_why_stop`, `s232_why_told`), `screens_test.dart` (3.232.0 – the bell, Notifications · History,
+  + `9z_notices`, `s232_notes_history`), `team_pay_test.dart` (the Salary page, + `t232_salary_page`). What's new 51. NOT checked on a real phone.

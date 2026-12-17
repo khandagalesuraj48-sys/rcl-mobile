@@ -19,9 +19,9 @@ import 'approvals.dart' show ApprovalsScreen;
 import 'attach_box.dart' show CaptureScreen;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite;
-import 'hr_me.dart' show MyNoticesScreen, MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen, MyTeamScreen;
+import 'hr_me.dart' show MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen, MyTeamScreen;
 import 'my_requests.dart' show MyRequestsScreen;
-import 'hr_office.dart' as hro show ApprovalsScreen;
+import 'hr_office.dart' as hro show ApprovalsScreen, ReleasePhoneScreen;
 import 'hr_shell.dart' show hrAsk;
 import 'leave.dart' show LeaveScreen;
 import 'notes_screens.dart' show NotesScreen;
@@ -191,13 +191,17 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
                   ? MyRequestsScreen(ask: hr(), type: 'outside', openId: t.id)
                   : ev.contains('leave') && !ev.contains('extra')
                       ? MyRequestsScreen(ask: hr(), type: 'leave', openId: t.id)
-                      : MyNoticesScreen(ask: hr()),
+                      : const NotesScreen(),
           'documents' => MyDocsScreen(ask: hr()),
           'policies' => CompanyPoliciesScreen(ask: hr()),
           'attendance' => AttendMonthScreen(ask: hr()),
           'slip' => SalarySlipsScreen(ask: hr()),
           'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
-          _ => MyNoticesScreen(ask: hr()),
+          // (3.232.0) an employee told HR his attendance is tied to another phone (rcl-hr myAskHr) – the HR office's Release phone; the server
+          // checks who may release it
+          'phones' => hro.ReleasePhoneScreen(ask: hr()),
+          // (3.232.0 – his words: "BELL ICON … ONE PAGE") anything else of HR: the ONE Notification Centre (a work place is given on the web)
+          _ => const NotesScreen(),
         };
       case 'store' || 'purchase' || 'engineering':
         if (s.siteHome) s.pickModule(mod); // its own Home – where its lists and approvals are

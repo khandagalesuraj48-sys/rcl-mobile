@@ -9433,8 +9433,10 @@ void main() {
     expect(dock.map((r) => r.top).toSet().length, 1, reason: 'one line');
     expect(dock.map((r) => r.width.round()).toSet().length, 1, reason: 'one size');
     expect({for (final k in ['hh-reqs', 'hh-slip']) t.widget<Text>(find.byKey(Key('$k-name'))).style?.fontSize}.length, 1, reason: 'one size of name');
-    expect(find.byKey(const Key('hh-w-2026-10-13')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('hh-w-2026-10-13')), matching: find.text('P')), findsOneWidget);
+    // (3.232.0 – his words of 17-12-2026: "HOME WARUN THIS WEEK HE TAB REMOVE KR KARAN ATTENDACE AMDHUN SAGLE DISTEY") no "This week" on Home
+    expect(find.byKey(const Key('hh-week'), skipOffstage: false), findsNothing);
+    expect(find.byKey(const Key('hh-month'), skipOffstage: false), findsNothing);
+    expect(t.widget<Text>(find.byKey(const Key('hh-slip-name'))).data, 'Salary', reason: '(3.232.0) "Salary slip" is "Salary"');
     await t.scrollUntilVisible(find.byKey(const Key('hh-n-day-2026-10-12')), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('12 Oct has no punch'), findsOneWidget);
     // (3.154.0, asked 21-11-2026) scrolled down: his name and the bell stay at the top
@@ -9761,7 +9763,7 @@ void main() {
     await tapKey('nav-home');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_gold_home.png'));
-    await tapKey('hh-month'); // ("My month" of Home: the Attendance page of the bar)
+    await tapKey('nav-att'); // (3.232.0 – no "This week" / "My month" on Home: the Attendance page of the bar)
     expect(find.byKey(const Key('att-month-page')), findsOneWidget);
     expect(find.byKey(const Key('hr-nav')), findsOneWidget);
     await pics(t);
@@ -10120,9 +10122,10 @@ void main() {
     expect(find.byKey(const Key('hq-appr')), findsNothing, reason: 'nothing can wait for his decision: no Approvals – not even greyed out');
     expect(find.byKey(const Key('hq-onb')), findsNothing);
     expect(t.widget<Text>(find.byKey(const Key('hq-req-n'))).data, '1', reason: '(3.214.0) what waits: the red count on its sign');
-    // (his pick "2") under "This week", above the tiles
-    final wk = t.getRect(find.byKey(const Key('hh-week'))), q = t.getRect(find.byKey(const Key('hh-quick')));
-    expect(wk.bottom < q.top, true, reason: 'under This week');
+    // (his pick "2") above the tiles – (3.232.0) "This week" is not on Home: under the dial and his work locations
+    final hero = t.getRect(find.byKey(const Key('hh-hero'))), q = t.getRect(find.byKey(const Key('hh-quick')));
+    expect(hero.bottom < q.top, true, reason: 'under the dial');
+    expect(find.byKey(const Key('hh-week'), skipOffstage: false), findsNothing);
     expect(find.descendant(of: find.byKey(const Key('hh-quick')), matching: find.byKey(const Key('hh-reqs'))), findsOneWidget, reason: '(3.216.0) My Requests · Regularize · Salary slip in the same line');
     expect(t.getRect(find.byKey(const Key('hq-req'))).top, t.getRect(find.byKey(const Key('hh-reqs'))).top, reason: 'one line');
     expect(srv.hrSent.where((x) => x['action'] == 'myQuick').isNotEmpty, true);
@@ -10319,21 +10322,23 @@ void main() {
     expect(srv.hrDocNa.keys.toSet(), {'pan', 'licence', 'education'});
   });
 
-  // (3.137.0, rcl-hr step 17) his messages from HR: Me says how many are new; the list marks them seen
-  testWidgets('(3.137.0) HR – Notifications: Me counts the new ones; the list shows them, new ones marked; opening it marks them seen', (t) async {
+  // (3.137.0, rcl-hr step 17) his messages from HR. (3.232.0 – his words of 17-12-2026: "BELL ICON APP MADHUN … CLEAR … HISTRY") the bell opens the
+  // ONE Notification Centre (the Portal's engine – HR's messages are in it); its dot is that list's unread
+  testWidgets('(3.232.0) HR – the bell: its dot is the one list\'s unread; it opens the Notification Centre (Notifications · History)', (t) async {
     phone(t);
+    addTearDown(Notes.i.reset);
     AttendKit.kit = FakeAttendKit();
     addTearDown(() => AttendKit.kit = AttendKit());
     final srv = FakeServer()
       ..hrSite = true
       ..hrKey = 'hrme'
-      ..hrOnlyUser = true;
-    srv.hrNotices.addAll([
-      {'id': 12, 'kind': 'shift_reminder', 'title': 'Sign in: your shift General starts at 08:30', 'body': 'Dear Sujit Mule, your shift General starts at 08:30 – mark your IN in the RCL app.', 'created_at': '2026-10-14T02:45:00.000Z', 'seen_at': null},
-      {'id': 11, 'kind': 'policy_accept', 'title': 'Please read and accept: Code of conduct', 'body': '', 'created_at': '2026-10-12T06:00:00.000Z', 'seen_at': '2026-10-12T07:00:00.000Z'},
-    ]);
+      ..hrOnlyUser = true
+      ..notes = [
+        {'id': 'h1', 'module': 'hr', 'event': 'shift_reminder', 'priority': 'reminder', 'title': 'Sign in: your shift General starts at 08:30', 'body': 'Mark your IN in the app.', 'route': {'m': 'hr', 'p': 'attendance', 'site': 'S1'}, 'site': 'S1', 'action': null, 'created_at': '2026-10-14T02:45:00.000Z', 'read_at': null, 'archived_at': null},
+      ];
     final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: srv.client), langRead: (p) async => '{}')..clock = () => DateTime(2026, 10, 14, 10, 30);
     await t.runAsync(() => s.signIn('sujit@rcl.test', 'Nashik#Road848!'));
+    await s.api.keep.write(kNoteSetupDone, '1');
     await t.pumpWidget(RclApp(session: s));
     await net(t);
     await net(t);
@@ -10346,20 +10351,26 @@ void main() {
       await net(t);
     }
 
-    // (3.153.0) the bell of Home is the one way to his notifications; it is lit while one is not seen yet
-    expect(find.byKey(const Key('hh-dot')), findsOneWidget);
+    expect(Notes.i.unread, 1);
+    expect(find.byKey(const Key('hh-dot')), findsOneWidget, reason: 'one unread in the list');
     await tapKey('nav-me');
     expect(find.byKey(const Key('me-team')), findsNothing, reason: '(3.139.0) nobody reports to him: no "My team"');
     await tapKey('nav-home');
     await tapKey('hh-bell');
-    expect(find.byKey(const Key('notices-page')), findsOneWidget);
+    expect(find.byKey(const Key('notes-page')), findsOneWidget, reason: 'the one Notification Centre');
+    expect(find.byKey(const Key('notes-tab-list')), findsOneWidget);
+    expect(find.byKey(const Key('notes-tab-history')), findsOneWidget);
     expect(find.text('Sign in: your shift General starts at 08:30'), findsOneWidget);
-    expect(srv.hrNoticeSeen, 1, reason: 'opening the list marks them seen');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_notices.png'));
+    // cleared: it leaves the list, the dot goes – it is in History
+    await t.tap(find.byKey(const Key('note-clear-h1')));
+    await net(t);
+    expect(find.byKey(const Key('note-h1')), findsNothing);
+    expect(Notes.i.unread, 0);
     await t.pageBack();
     await net(t);
-    expect(find.byKey(const Key('hh-dot')), findsNothing, reason: 'nothing new any more');
+    expect(find.byKey(const Key('hh-dot')), findsNothing, reason: 'nothing unread any more');
   }, tags: ['golden']);
 
   testWidgets('(3.139.0) HR – My team: only a manager sees it; his team today, the counts, what waits for him', (t) async {
@@ -13332,6 +13343,54 @@ void main() {
     await net(t);
     expect(srv.notes!.where((n) => n['cleared_at'] == null).map((n) => n['id']).toList(), ['n1', 'n2'], reason: 'clear read: the work that still waits stays');
   });
+
+  // (3.232.0) the Notification Centre: Clear in sight on every row but the work that waits; Clear all asked first, the work stays; History keeps
+  // what was cleared (no Clear there); a notification of History pressed still opens its place
+  testWidgets('(3.232.0) Notifications · History: Clear one, Clear all keeps the work that waits, History shows them with when they were cleared', (t) async {
+    phone(t);
+    addTearDown(Notes.i.reset);
+    final srv = FakeServer()..notes = notesOf();
+    final s = await ready(t, srv);
+    await s.api.keep.write(kNoteSetupDone, '1');
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
+    await net(t);
+    expect(find.byKey(const Key('note-clear-n1')), findsNothing, reason: 'work that waits for him – no Clear');
+    expect(find.byKey(const Key('note-clear-n2')), findsNothing);
+    expect(find.byKey(const Key('note-clear-n3')), findsOneWidget);
+    await t.tap(find.byKey(const Key('note-clear-n3')));
+    await net(t);
+    expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'ids': ['n3']});
+    expect(find.byKey(const Key('note-n3')), findsNothing);
+    // Clear all – asked first; the work that waits stays
+    await t.tap(find.byKey(const Key('notes-clearall')));
+    await settle(t, 600);
+    expect(find.text('Clear all?'), findsOneWidget);
+    await t.tap(find.text('Yes'));
+    await net(t);
+    expect(srv.notes!.where((n) => n['cleared_at'] == null).map((n) => n['id']).toList(), ['n1', 'n2'], reason: 'Clear all: the work that still waits stays');
+    expect(find.byKey(const Key('notes-clearall')), findsNothing, reason: 'only work that waits is left – nothing to clear');
+    await settle(t, 3000); // (the toast's time)
+    // History: what he cleared, when; no Clear, no filters
+    await t.tap(find.byKey(const Key('notes-tab-history')));
+    await net(t);
+    expect(srv.noteSent.where((x) => x['action'] == 'list').last['filter'], 'history');
+    expect(find.byKey(const Key('note-n3')), findsOneWidget);
+    expect(find.byKey(const Key('note-n4'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const Key('note-n1')), findsNothing, reason: 'the work that waits is not in History');
+    expect(find.byKey(const Key('note-cleared-n3')), findsOneWidget);
+    expect(find.byKey(const Key('note-clear-n3')), findsNothing);
+    expect(find.byKey(const Key('notes-f-all')), findsNothing, reason: 'the filters are the list\'s');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s232_notes_history.png'));
+    // back to Notifications
+    await t.tap(find.byKey(const Key('notes-tab-list')));
+    await net(t);
+    expect(srv.noteSent.where((x) => x['action'] == 'list').last['filter'], 'all');
+    expect(find.byKey(const Key('note-n2')), findsOneWidget);
+  }, tags: ['golden']);
 
   /* (3.197.0 – his brief "SKETCHLINE LION – URGENT PRODUCTION IMPROVEMENTS" §1) the set-up: one step at a time, only what this phone
    * still needs; back from Android's page it is read again and moves on by itself; nothing Android does not let the app read is ever
