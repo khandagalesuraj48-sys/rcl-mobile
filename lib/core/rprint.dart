@@ -5,6 +5,7 @@ import 'rdoc.dart';
 
 String _e(String s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const _tone = {'bad': '#C62828', 'warn': '#B45309', 'good': '#0E5A2A', 'info': '#1543B8', 'muted': '#6B7280'};
+const _soft = {'bad': '#FDECEC', 'warn': '#FEF3C7', 'good': '#E6F4E8', 'info': '#E3ECFB', 'muted': '#F1F3F5'};      // (3.230.0) a part's heading (Bad, More diesel …) in its tone
 
 /// The page to print. [logo]: a data: address of the logo (empty = the name only).
 String reportHtml(RDoc doc, {required String company, required String site, required String printed, String logo = ''}) {
@@ -36,6 +37,7 @@ String reportHtml(RDoc doc, {required String company, required String site, requ
       '<div class="m">${doc.period.isNotEmpty ? 'Period: <b>${_e(doc.period)}</b><br>' : ''}Printed: ${_e(printed)}</div></div>');
   b.write('</td></tr></thead><tbody><tr><td>');
   if (doc.meta.isNotEmpty) b.write('<div class="meta">${_e(doc.meta)}</div>');
+  if (doc.shown.isNotEmpty) b.write('<div class="meta"><b>${_e(doc.shown.replaceFirst('Showing ', 'Showing: '))}</b></div>');      // (3.230.0, Mechanical update-359) what is shown
   if (doc.kpis.isNotEmpty) b.write('<div class="k">${doc.kpis.map((k) => '<div><span>${_e(k.$1)}</span><b>${_e(k.$2)}</b></div>').join()}</div>');
   for (final x in doc.blocks) {
     if (x is RNote) {
@@ -50,7 +52,7 @@ String reportHtml(RDoc doc, {required String company, required String site, requ
       b.write('<tr${cls.isEmpty ? '' : ' class="$cls"'}>');
       for (final cell in r.cells) {
         final right = cell.n || (cell.span == 1 && x.numCols.contains(c));
-        final st = [if (cell.bold) 'font-weight:700', if (_tone[cell.tone] != null) 'color:${_tone[cell.tone]}'].join(';');
+        final st = [if (cell.bold) 'font-weight:700', if (_tone[cell.tone] != null) 'color:${_tone[cell.tone]}', if (cls == 'g' && _soft[cell.tone] != null) 'background:${_soft[cell.tone]}'].join(';');
         b.write('<td${cell.span > 1 ? ' colspan="${cell.span}"' : ''}${right ? ' class="n"' : ''}${st.isEmpty ? '' : ' style="$st"'}>${_e(cell.text)}</td>');
         c += cell.span;
       }

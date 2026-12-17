@@ -4,7 +4,10 @@
 import 'rdoc.dart';
 
 class ReportDef {
-  const ReportDef({required this.key, required this.label, required this.mr, required this.fn, required this.filters, required this.note, required this.build, this.portrait = true, this.pic = 'bar_chart', this.perm = 'Reports'});
+  const ReportDef({required this.key, required this.label, required this.mr, required this.fn, required this.filters, required this.note, required this.build, this.portrait = true, this.pic = 'bar_chart', this.perm = 'Reports', this.pick});
+  /// (3.230.0, Mechanical update-359) a report whose figures on top are filters (Monthly Diesel & Average): made again for the card chosen
+  /// ([sel] – 'all' = all) and the site's name (for Share); none: [build] as before
+  final RDoc Function(Map<String, dynamic> d, String sel, String site)? pick;
   final String key, label, mr, fn, note, pic, perm;
   /// range · vendor · rate · owns · pump · location · location1 · machine · months · monthly (source, shift, supply, zero, machinery) · dloc
   /// · (3.31.7) party (Debit to) · machine0 (one machinery, or blank = all)
@@ -780,7 +783,47 @@ final kDailyReport = ReportDef(
 );
 
 /* ================= MONTHLY DIESEL ISSUE (rmonthly) / MONTHLY DIESEL & AVERAGE (ravg) ================= */
-RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg) {
+/* (3.230.0, Mechanical update-359 – his brief "Monthly Diesel & Average Report Enhancement" and his words: "share pdf kel ki te auto whats app war
+ * jayla haw … jas bad diley tas good ani ajun kay asel tr te pn de saglet adhi all asel tyat bad warti helthy or good bvery good as step by step")
+ * THE VIEW of Monthly Diesel & Average – the web's view(d), the same order: a card chosen = its machinery only; every view in parts – Bad, More
+ * diesel, Good, Very good, Check reading, No status – Bad, More diesel, Good and Very good by the server's % (the litres against the standard –
+ * km/L and L/hr alike), the highest first; Check reading the most doubtful first; No status as listed. The screen, Excel, the print, the PDF
+ * and the WhatsApp message all take it. Nothing is asked of the server for a card. */
+const kAvgParts = [('bad', 'Bad (over 30% more diesel)'), ('more', 'More diesel (10–30%)'), ('ok', 'Good'), ('less', 'Very good'), ('check', 'Check reading'), ('na', 'No status (no readings)')];
+const kAvgCards = {'bad': ['bad'], 'more': ['more'], 'good': ['ok', 'less'], 'check': ['check'], 'na': ['na']};
+const kAvgCardT = {'bad': 'Bad (over 30% more diesel)', 'more': 'More diesel (10–30%)', 'good': 'Good / Very good', 'check': 'Check reading', 'na': 'No status (no readings)'};
+const _avgFileT = {'bad': 'Bad', 'more': 'More_diesel', 'good': 'Good', 'check': 'Check_reading', 'na': 'No_status'};
+
+String avgCode(Map r) => kAvgParts.any((p) => p.$1 == '${r['statusCode'] ?? ''}') ? '${r['statusCode']}' : 'na';
+
+/// The parts (key, name, machinery) of the view – [sel] 'all' or a card's key.
+List<(String, String, List<Map<String, dynamic>>)> avgView(List<Map<String, dynamic>> all, String sel) {
+  final keep = kAvgCards[sel];
+  num? pc(Map r) => blankV(r['pct']) ? null : num.tryParse('${r['pct']}');
+  int hi(Map a, Map b) {
+    final x = pc(a), y = pc(b);
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return y.compareTo(x);
+  }
+
+  List<Map<String, dynamic>> stable(List<Map<String, dynamic>> l, int Function(Map, Map) cmp) {
+    final ix = [for (var i = 0; i < l.length; i++) (i, l[i])]..sort((a, b) {
+        final c = cmp(a.$2, b.$2);
+        return c != 0 ? c : a.$1.compareTo(b.$1);
+      });
+    return [for (final x in ix) x.$2];
+  }
+
+  return [
+    for (final p in kAvgParts)
+      if (keep == null || keep.contains(p.$1))
+        (p.$1, p.$2, p.$1 == 'na' ? [for (final r in all) if (avgCode(r) == 'na') r] : stable([for (final r in all) if (avgCode(r) == p.$1) r], p.$1 == 'check' ? (a, b) => hi(b, a) : hi)),
+  ].where((b) => b.$3.isNotEmpty).toList();
+}
+
+RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', String site = ''}) {
   final days = listOf(d['days']), gs = listOf(d['groups']);
   final title = withAvg ? 'Monthly Diesel & Average Report' : 'Monthly Diesel Issue Report';
   String two(dynamic a, dynamic b, dynamic unit) {
@@ -798,10 +841,7 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg) {
   var no = 0;
   final rows = <RRow>[];
   final blankLead = withAvg ? 4 : 0;
-  for (final g in gs) {
-    final rs = listOf(g['rows']);
-    rows.add(grp('${g['ownership']} machinery – ${rs.length}', head.length));
-    for (final r in rs) {
+  void one(Map<String, dynamic> r) {
       final sub = [r['name'] != null && r['name'] != r['id'] ? r['name'] : '', r['type'], r['supply'] != null && r['supply'] != 'Company' ? r['supply'] : '', r['status'] == 'Inactive' ? 'Inactive${blankV(r['inactiveFrom']) ? '' : ' from ${dmy(r['inactiveFrom'])}'}' : ''].where((x) => '${x ?? ''}'.isNotEmpty).join('  |  ');
       final ds = (r['days'] is List ? r['days'] as List : const []);
       rows.add(RRow([
@@ -817,28 +857,116 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg) {
         if (withAvg) tc(blankV(r['standard']) ? '–' : r['standard']),
         if (withAvg) tc(blankV(r['status']) ? '–' : r['status'], bold: true, tone: tone['${r['statusCode']}'] ?? 'muted'),
       ]));
-    }
-    final dt = (g['dayTotals'] is List ? g['dayTotals'] as List : const []);
-    rows.add(RRow([RCell('${g['ownership']} total', bold: true, span: 3), if (blankLead > 0) RCell('', span: blankLead), for (final v in dt) RCell(nOf(v) != 0 ? fmt(v) : '', n: true, value: nOf(v) != 0 ? nOf(v) : null), nc(g['total'], bold: true), if (withAvg) const RCell('', span: 3)], kind: RKind.sub));
   }
+
+  RRow subOf(Map<String, dynamic> g) {
+    final dt = (g['dayTotals'] is List ? g['dayTotals'] as List : const []);
+    return RRow([RCell('${g['ownership']} total', bold: true, span: 3), if (blankLead > 0) RCell('', span: blankLead), for (final v in dt) RCell(nOf(v) != 0 ? fmt(v) : '', n: true, value: nOf(v) != 0 ? nOf(v) : null), nc(g['total'], bold: true), if (withAvg) const RCell('', span: 3)], kind: RKind.sub);
+  }
+
   final all = [for (final g in gs) ...listOf(g['rows'])];
-  int cnt(String c) => all.where((r) => r['statusCode'] == c).length;
-  final mm = withAvg ? [for (final r in all) if (!blankV(r['mm'])) r] : const <Map<String, dynamic>>[];
+  // (3.230.0, Mechanical update-359) Monthly Diesel & Average: in parts by status, the view's machinery only; all: each ownership's total under them
+  final view = withAvg ? avgView(all, kAvgCards.containsKey(sel) ? sel : 'all') : const <(String, String, List<Map<String, dynamic>>)>[];
+  final picked = withAvg && kAvgCards.containsKey(sel) ? sel : 'all', isAll = picked == 'all';
+  final shownRows = [for (final b in view) ...b.$3];
+  if (withAvg && gs.isNotEmpty) {
+    for (final b in view) {
+      rows.add(RRow([RCell('${b.$2} – ${b.$3.length}', bold: true, span: head.length, tone: tone[b.$1] ?? 'muted')], kind: RKind.group));      // a part's heading in its status' tone
+      for (final r in b.$3) {
+        one(r);
+      }
+    }
+    if (isAll) {
+      for (final g in gs) {
+        rows.add(subOf(g));
+      }
+    }
+  } else {
+    for (final g in gs) {
+      final rs = listOf(g['rows']);
+      rows.add(grp('${g['ownership']} machinery – ${rs.length}', head.length));
+      for (final r in rs) {
+        one(r);
+      }
+      rows.add(subOf(g));
+    }
+  }
+  int cnt(String c) => all.where((r) => avgCode(r) == c).length;
+  final mm = withAvg ? [for (final r in shownRows) if (!blankV(r['mm'])) r] : const <Map<String, dynamic>>[];
   final dt = (d['dayTotals'] is List ? d['dayTotals'] as List : const []);
+  final vDays = [for (var i = 0; i < days.length; i++) r2(shownRows.fold<num>(0, (a, r) => a + nOf((r['days'] is List && (r['days'] as List).length > i) ? (r['days'] as List)[i] : 0)))];
+  final vTot = r2(shownRows.fold<num>(0, (a, r) => a + nOf(r['total'])));
+  final label = isAll ? 'All' : kAvgCardT[picked]!;
+  final order = isAll ? 'in parts, Bad first, highest % first' : picked == 'na' ? 'as listed' : picked == 'check' ? 'most doubtful first' : 'highest % first';
+  final line = isAll ? 'All ${all.length} machinery – Bad first, then More diesel, Good, Very good, Check reading, No status (highest % first)' : '${shownRows.length} of ${all.length} machinery · $order';
+  // (3.230.0) what Share carries: the PDF's lines and the WhatsApp message – the same machinery, the same order
+  RShare? share;
+  if (withAvg) {
+    final chosen = [
+      if ('${f['source'] ?? 'All'}' != 'All') 'Diesel Source: ${f['source']}',
+      if ('${f['shift'] ?? 'All'}' != 'All') 'Shift: ${f['shift']}',
+      if ('${f['supply'] ?? 'All'}' != 'All') 'Diesel Supply: ${f['supply']}',
+      if (f['ownerships'] is List && (f['ownerships'] as List).length < 5 && !(f['ownerships'] as List).contains('All')) 'Ownership: ${(f['ownerships'] as List).join(', ')}',
+      if (f['machines'] != null && f['machines'] != 'All') 'Machinery: ${f['machines']} selected',
+    ];
+    final period = '${dmy(d['from'])} to ${dmy(d['to'])}';
+    final srows = <RShareRow>[];
+    final txt = <String>['*Monthly Diesel & Average – $label*', [if ('${d['company'] ?? ''}'.isNotEmpty) '${d['company']}', if (site.isNotEmpty) 'Site: $site', period].join(' · '),
+      '${isAll ? '${all.length} machinery' : '${shownRows.length} of ${all.length} machinery'} · $order'];
+    var n = 0;
+    for (final b in view) {
+      srows.add(RShareRow(['${b.$2} – ${b.$3.length}'], kind: 'part', tone: b.$1));
+      txt.addAll(['', '*${b.$2} – ${b.$3.length}*']);
+      for (final r in b.$3) {
+        n++;
+        final st = blankV(r['status']) ? (blankV(r['statusNote']) ? 'No status' : '${r['statusNote']}') : '${r['status']}';
+        srows.add(RShareRow(['$n', '${r['id']}', [if (r['name'] != null && r['name'] != r['id']) '${r['name']}', if (!blankV(r['type'])) '${r['type']}'].join(' · '), '${r['ownership'] ?? ''}', fmt(r['total']),
+          blankV(r['actual']) ? '–' : '${r['actual']}', blankV(r['standard']) ? '–' : '${r['standard']}', st], tone: avgCode(r)));
+        final hot = b.$1 == 'bad' || b.$1 == 'more';
+        txt.add('$n. *${r['id']}*${blankV(r['type']) ? '' : ' (${r['type']})'} – Actual ${blankV(r['actual']) ? '–' : r['actual']} · Std ${blankV(r['standard']) ? '–' : r['standard']} – ${hot ? '*$st*' : st}');
+      }
+    }
+    if (shownRows.isEmpty) {
+      srows.add(RShareRow(['No machinery is "$label" in this report.'], kind: 'none'));
+    } else if (isAll) {
+      for (final g in gs) {
+        srows.add(RShareRow(['${g['ownership']} machinery – total', '', '', fmt(g['total'])], kind: 'total'));
+      }
+      srows.add(RShareRow(['Total – all ${all.length} machinery', '', '', fmt(d['total'])], kind: 'grand'));
+    } else {
+      srows.add(RShareRow(['Total of these ${shownRows.length} machinery', '', '', fmt(vTot)], kind: 'grand'));
+    }
+    txt.addAll(['', 'Total diesel of these: ${fmt(isAll ? d['total'] : vTot)} Ltr', '_LION ERP · generated ${d['generated'] ?? ''}_']);
+    share = RShare(
+      file: 'Diesel_Average_${isAll ? 'All' : _avgFileT[picked]}_${dmy(d['from'])}_to_${dmy(d['to'])}.pdf',
+      title: 'Monthly Diesel & Average Report',
+      sub: [if ('${d['company'] ?? ''}'.isNotEmpty) '${d['company']}', if (site.isNotEmpty) 'Site: $site', 'Period: $period', 'Generated ${d['generated'] ?? ''}'].join(' · '),
+      chips: ['Showing: $label', isAll ? '${all.length} machinery' : '${shownRows.length} of ${all.length} machinery', '${order[0].toUpperCase()}${order.substring(1)}', ...chosen],
+      head: const ['Sr', 'Machinery', 'Ownership', 'Diesel (L)', 'Actual average', 'Standard average', 'Status'],
+      rows: srows,
+      short: 'Monthly Diesel & Average – $label – ${site.isNotEmpty ? '$site – ' : ''}$period',
+      text: txt.join('\n'),
+    );
+  }
   return RDoc(
     title: '$title – ${d['monthName'] ?? ''}',
     period: _period(d),
     portrait: false,
-    file: 'RCL_${withAvg ? 'Diesel_Average' : 'Diesel_Issue'}_${d['from'] ?? ''}_to_${d['to'] ?? ''}',
+    file: 'RCL_${withAvg ? 'Diesel_Average${isAll ? '' : '_${_avgFileT[picked]}'}' : 'Diesel_Issue'}_${d['from'] ?? ''}_to_${d['to'] ?? ''}',
     meta: '$filterText  |  Generated ${d['generated'] ?? ''}',
     kpis: [
       ('Total diesel', '${fmt(d['total'])} Ltr'), ('Machinery', '${d['machines'] ?? 0}'),
       if (withAvg) ...[('Bad (over 30% more diesel)', '${cnt('bad')}'), ('More diesel (10–30%)', '${cnt('more')}'), ('Good / Very good', '${cnt('ok') + cnt('less')}'), ('Check reading', '${cnt('check')}'), ('No status (no readings)', '${cnt('na')}')]
       else ...[('Entries', '${d['entries'] ?? 0}'), for (final g in gs) ('${g['ownership']}', fmt(g['total']))],
     ],
+    kpiKeys: withAvg ? const ['all', 'all', 'bad', 'more', 'good', 'check', 'na'] : const [],
+    picked: withAvg ? picked : '',
+    shown: withAvg && gs.isNotEmpty ? 'Showing $label – $line' : '',
+    share: gs.isNotEmpty ? share : null,
     blocks: [
-      RTable(sheet: withAvg ? 'Diesel & Average' : 'Monthly Diesel', head: head, numCols: {for (var i = lead.length; i < lead.length + days.length + 1; i++) i}, empty: 'No diesel issued for this selection in ${d['monthName'] ?? ''}.', rows: rows, foot: [
-        if (gs.isNotEmpty) RRow([const RCell('Day total – all machinery', bold: true, span: 3), if (blankLead > 0) RCell('', span: blankLead), for (final v in dt) RCell(nOf(v) != 0 ? fmt(v) : '', n: true, value: nOf(v) != 0 ? nOf(v) : null), nc(d['total'], bold: true), if (withAvg) const RCell('', span: 3)], kind: RKind.grand),
+      RTable(sheet: withAvg ? 'Diesel & Average' : 'Monthly Diesel', head: head, numCols: {for (var i = lead.length; i < lead.length + days.length + 1; i++) i}, empty: withAvg && gs.isNotEmpty && !isAll ? 'No machinery is "$label" in this report.' : 'No diesel issued for this selection in ${d['monthName'] ?? ''}.', rows: rows, foot: [
+        if (gs.isNotEmpty && (!withAvg || isAll)) RRow([const RCell('Day total – all machinery', bold: true, span: 3), if (blankLead > 0) RCell('', span: blankLead), for (final v in dt) RCell(nOf(v) != 0 ? fmt(v) : '', n: true, value: nOf(v) != 0 ? nOf(v) : null), nc(d['total'], bold: true), if (withAvg) const RCell('', span: 3)], kind: RKind.grand),
+        if (gs.isNotEmpty && withAvg && !isAll && shownRows.isNotEmpty) RRow([RCell('Total of these ${shownRows.length} machinery', bold: true, span: 3), if (blankLead > 0) RCell('', span: blankLead), for (final v in vDays) RCell(v != 0 ? fmt(v) : '', n: true, value: v != 0 ? v : null), nc(vTot, bold: true), const RCell('', span: 3)], kind: RKind.grand),
       ]),
       // (Mechanical update-313 / 314) where each reading needs a look – the same lines as the web's box, its print and its Excel sheet
       if (mm.isNotEmpty)
@@ -902,6 +1030,7 @@ final kAvgReport = ReportDef(
   filters: const ['range', 'monthly', 'owns'],
   note: 'The monthly diesel with the opening / closing reading, the KM / Hrs run and the actual average against the standard – Good, More diesel, Bad or Check reading.',
   build: (d) => monthlyDoc(d, true),
+  pick: (d, sel, site) => monthlyDoc(d, true, sel: sel, site: site),      // (3.230.0, Mechanical update-359) a card chosen; Share
 );
 
 /* (3.46.0, Mechanical update-165, asked 27-10-2026) THE MAINTENANCE LOG BOOK OF A CAR – at a site on fuel cards (HO): every fill (Diesel

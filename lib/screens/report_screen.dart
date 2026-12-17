@@ -10,6 +10,8 @@ import 'package:flutter/material.dart' hide Text;
 import '../core/format.dart';
 import '../core/rdoc.dart';
 import '../core/report_defs.dart';
+import '../core/report_pdf.dart' show reportSharePdf;
+import '../core/report_share.dart';
 import '../core/session.dart';
 import '../ui/outputs.dart';
 import '../ui/report_view.dart';
@@ -135,6 +137,7 @@ class _ReportScreenState extends State<ReportScreen> {
   final owner = TextEditingController(), fixed = TextEditingController(), pump = TextEditingController(), party = TextEditingController();
   List<String> parties = [];      // (3.31.7) the Vendor Master's parties, for "Debit to"
   RDoc? doc;
+  String sel = 'all';      // (3.230.0, Mechanical update-359) the card chosen ('all' = all)
   Map<String, dynamic>? data, made;      // made: the filters the report was made with (3.56.0: the log book read again after a line's change)
   bool busy = false, open = true;
   String err = '', out = '';
@@ -199,7 +202,8 @@ class _ReportScreenState extends State<ReportScreen> {
       setState(() {
         data = d;
         made = f;
-        doc = fuelDoc(def.build(d), '${f['fuel'] ?? ''}');      // (3.44.0) in the words of its fuel – the screen, the print and Excel
+        sel = 'all';      // (3.230.0, Mechanical update-359) a report made anew shows all
+        doc = fuelDoc(def.pick != null ? def.pick!(d, sel, s.siteLabel) : def.build(d), '${f['fuel'] ?? ''}');      // (3.44.0) in the words of its fuel – the screen, the print and Excel
         open = false;
         busy = false;
       });
@@ -231,6 +235,68 @@ class _ReportScreenState extends State<ReportScreen> {
     setState(() => out = 'p');
     try {
       await printDoc(context, s, d, printed: '${data?['generated'] ?? whenText(DateTime.now().toIso8601String())}');
+    } catch (e) {
+      if (mounted) toast(context, tr(errText(e)), bad: true);
+    } finally {
+      if (mounted) setState(() => out = '');
+    }
+  }
+
+  /// (3.230.0, Mechanical update-359) a card pressed: only its machinery (again / "Show all": all) – made from the report read, nothing asked
+  void _pickCard(String k) {
+    final d = data, pick = def.pick;
+    if (d == null || pick == null) return;
+    final s = SessionScope.read(context);
+    setState(() {
+      sel = k;
+      doc = fuelDoc(pick(d, sel, s.siteLabel), '${made?['fuel'] ?? ''}');
+    });
+  }
+
+  /// (3.230.0, Mechanical update-359 – "share pdf kel ki te auto whats app war jayla haw") Share: the PDF straight to WhatsApp, the message
+  /// straight to WhatsApp, the PDF in Downloads – only what is shown, in its order.
+  Future<void> _share() async {
+    final sh = doc?.share;
+    if (sh == null || out.isNotEmpty) return;
+    final k = await showSheet<String>(
+      context: context,
+      builder: (c) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Share this report', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text('Only what is shown: ${sh.chips.take(3).map((x) => x.replaceFirst('Showing: ', '')).join(' · ')}', key: const Key('sh-head'), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
+          const SizedBox(height: 10),
+          for (final (key, ic, tone, t, sub) in [
+            ('pdf', Icons.picture_as_pdf_rounded, C.red, 'Share PDF', 'Straight to WhatsApp – choose the contact or group'),
+            ('text', Icons.chat_rounded, C.greenDark, 'Share WhatsApp text', 'A message in parts – Bad first, then More diesel, Good …'),
+            ('save', Icons.download_rounded, C.ink, 'Download PDF', 'Saved in Downloads'),
+          ])
+            ListTile(
+              key: Key('sh-$key'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              minVerticalPadding: 10,
+              leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)), child: Icon(ic, color: tone)),
+              title: Text(t, style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text(sub),
+              onTap: () => Navigator.pop(c, key),
+            ),
+        ]),
+      ),
+    );
+    if (k == null || !mounted) return;
+    setState(() => out = 's');
+    try {
+      if (k == 'text') {
+        await shareSend(null, sh.text, sh.title);
+      } else {
+        final bytes = reportSharePdf(sh);
+        if (k == 'pdf') {
+          await shareSend(await shareFileOut(bytes, sh.file), sh.short, sh.title);
+        } else if (await shareDownload(bytes, sh.file, tr('Downloaded – touch to open')) && mounted) {
+          toast(context, tr('Saved in Downloads – ${sh.file}'));
+        }
+      }
     } catch (e) {
       if (mounted) toast(context, tr(errText(e)), bad: true);
     } finally {
@@ -559,7 +625,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 label: Text('Hide log book'),
               ),
             ),
-          ReportView(d),
+          ReportView(d, onKpi: def.pick != null ? _pickCard : null, onShare: _share, sharing: out == 's'),
         ],
       ]),
     );

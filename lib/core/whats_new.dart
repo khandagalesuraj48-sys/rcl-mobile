@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(49, '17-12-2026', [
+    'Monthly Diesel & Average: the cards on top are filters now – press Bad, More diesel, Good, Check reading or No status to see only those machinery; press it again or "Show all" for all.',
+    'Every view is in parts – Bad first, then More diesel, Good, Very good, Check reading, No status – the highest % first. The table, Print, Excel and the PDF show the same machinery in the same order.',
+    'Share: the PDF straight to WhatsApp, or a WhatsApp message in the same parts, or Download PDF – only what is shown.',
+  ], [
+    'Monthly Diesel & Average: वरची cards आता filter आहेत – Bad, More diesel, Good, Check reading किंवा No status दाबा, फक्त तीच machinery दिसतील; पुन्हा दाबा किंवा "Show all" – सगळी.',
+    'प्रत्येक view भागांमध्ये – आधी Bad, मग More diesel, Good, Very good, Check reading, No status – जास्त % आधी. Table, Print, Excel आणि PDF मध्ये तीच machinery त्याच क्रमाने.',
+    'Share: PDF थेट WhatsApp वर, किंवा त्याच भागांमधला WhatsApp message, किंवा Download PDF – फक्त जे दिसते तेच.',
+  ]),
   News(48, '17-12-2026', [
     'My salary: a fixed charge of the salary (Other Charges) is now shown on its own – "Taken from pay" is only PF, ESIC, Professional Tax, an advance and such.',
     'Attendance → Download PDF: your salary of the month is on the sheet too, beside the Summary – gross, paid days, earned, taken from pay, fixed charges and in hand.',

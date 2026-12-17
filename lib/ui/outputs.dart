@@ -19,7 +19,8 @@ import 'theme.dart';
 import 'motion.dart';
 
 /// The lines on top of every sheet: the company, the site, the title, the dates.
-List<String> sheetTop(Session s, RDoc d, [String? head]) => [head ?? s.printNames.first, if (s.siteLabel.isNotEmpty) s.siteLabel, d.title, if (d.period.isNotEmpty) d.period];
+List<String> sheetTop(Session s, RDoc d, [String? head]) => [head ?? s.printNames.first, if (s.siteLabel.isNotEmpty) s.siteLabel, d.title, if (d.period.isNotEmpty) d.period,
+      if (d.shown.isNotEmpty) d.shown.replaceFirst('Showing ', 'Showing: ')];      // (3.230.0, Mechanical update-359) what is shown
 
 /// (3.11.0) Where a made file goes instead of the phone's sharing (a test reads it back) – null: the phone's sharing.
 Future<void> Function(Uint8List bytes, String name, String mime)? fileSink;

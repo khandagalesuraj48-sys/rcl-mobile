@@ -279,6 +279,7 @@ class FakeServer {
   final detAsked = <List<String>>[]; // …and which numbers were asked for
   final rulesSaved = <Map<String, dynamic>>[];
   final reportAsked = <Map<String, dynamic>>[]; // (3.2.0) the reports asked, with their filters
+  String? avgReportFile; // (3.230.0) another answer of getMonthlyAvgReport (a file of test/fixtures/reports), e.g. 'avg359'
   bool down = false; // no network to Mechanical
   /// (3.85.0, Mechanical update-211) what came with the saves (the 4th part: {short, made, reason}); the stock cannot cover the next
   /// diesel issues / transfers ([short] – "Not enough …", or kept as stock short when {short: true} came); the photos sent
@@ -2662,7 +2663,8 @@ class FakeServer {
         // (3.2.0) the reports: the real answers of the test server (test/fixtures/reports)
         case 'rptDebit' || 'rptLogDebit' || 'rptMachineCost' || 'rptDriver' || 'rptCost' || 'rptPurchase' || 'rptLedger' || 'rptWatch' || 'rptOwner' || 'rptType' || 'rptStock' || 'rptDayBook' || 'rptCompare' || 'rptTank' || 'rptAverage' || 'getDailyInwardIssueReport' || 'getMonthlyDieselReport' || 'getMonthlyAvgReport':
           reportAsked.add({'fn': action, ...((a.isNotEmpty ? a[0] : const {}) as Map).cast<String, dynamic>()});
-          return _j({'result': jsonDecode(File('test/fixtures/reports/$action.json').readAsStringSync())});
+          final rf = action == 'getMonthlyAvgReport' && avgReportFile != null ? avgReportFile! : action;
+          return _j({'result': jsonDecode(File('test/fixtures/reports/$rf.json').readAsStringSync())});
         case 'saveDebitRates':
           return _j({'result': {'ok': true, 'count': (a[0] as List).length}});
         case 'saveLogDebits': // (3.31.7, update-149) the party + rate of Log Book entries

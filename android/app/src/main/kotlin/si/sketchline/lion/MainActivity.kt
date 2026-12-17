@@ -227,6 +227,17 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("links", e.message ?: e.toString(), null)
             }
         }
+        // (3.230.0, Mechanical update-359) a report straight to WhatsApp – the PDF and / or the message (ShareKit.kt)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/share").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "send" -> result.success(ShareKit.send(this, call.argument<String>("path"), call.argument<String>("text") ?: "", call.argument<String>("title") ?: "Share"))
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("share", e.message ?: e.toString(), null)
+            }
+        }
         // (3.198.0) a PDF of his own papers drawn inside the app – Android's PdfRenderer, off the screen's thread (PdfKit.kt)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/pdf").setMethodCallHandler { call, result ->
             val path = call.argument<String>("path") ?: ""

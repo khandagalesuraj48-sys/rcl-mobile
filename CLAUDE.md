@@ -535,3 +535,23 @@ Store; the short version:
   applies) · Fixed charges · In hand ("so far, subject to final approval" / "saved – the salary slip of the month"); the days' rows 13.4 pt then, and
   the rules as many lines as leave room to sign ("…" on the last). Not on: the sheet exactly as before. What's new 48.
 * Tests: `test/team_pay_test.dart` (3.229.0 – + picture `t229_my_salary_fixed`), `test/attend_pdf_test.dart` (3.229.0).
+
+## 3.230.0 – Monthly Diesel & Average: the cards are filters; in parts; Share to WhatsApp (17-12-2026, Mechanical update-359)
+* His brief "Monthly Diesel & Average Report Enhancement" and his words: "all machinery all site sathi … share pdf kel ki te auto whats app war jayla haw
+  mg text asla tri jas bad diley tas good ani ajun kay asel tr te pn de saglet adhi all asel tyat bad warti helthy or good bvery good as step by step".
+* `report_defs.dart` `monthlyDoc(d, true, sel:, site:)` (the web's `view(d)`): every view in parts – Bad · More diesel · Good · Very good · Check reading ·
+  No status – by the server's `statusCode`, the highest `pct` first (Check reading: the most doubtful first; No status as served); All: each
+  ownership's total under them and the day total; a card (`sel` bad / more / good = ok + less / check / na): only its machinery and "Total of these N
+  machinery". The cards count the whole report. `RDoc.kpiKeys` / `picked` / `shown`; the file name says the card. Monthly Diesel Issue: as before.
+* `report_view.dart` – a card with a key is pressed (`kpi-tap-<key>-<i>`): `ReportDef.pick` builds the doc again from the report read – nothing asked;
+  the chosen one marked; "Showing …" (`rep-shown`) with "✕ Show all" (`rep-showall`). The print (`rprint.dart`) and the sheet's heading
+  (`outputs.dart` `sheetTop`) say "Showing: …"; the Excel and the print are the doc's own blocks – the same machinery, the same order.
+* The part's heading in its status' tone (the screen and the print). **Share** – a button in the page under "Showing …" (`rep-share`; the bar's title keeps its
+  room) → `sh-pdf`, `sh-text`, `sh-save`: `RDoc.share` (`RShare` – the PDF's lines, the WhatsApp message in parts, the file
+  `Diesel_Average_<All|Bad|…>_<from>_to_<to>.pdf`); `report_pdf.dart` `reportSharePdf` (A4, as many pages as it takes, the heading row on each);
+  `report_share.dart` – `shareFileOut` (cache/share), `shareSend` (Android: `ShareKit.kt`, channel "sl/share" – WhatsApp, else WhatsApp Business,
+  else the share sheet; the FileProvider of the update, `cache-path` "share/"; the manifest's `<queries>` names both), `shareDownload`
+  (`AttendKit.saveDownload` – Downloads). Nothing is sent by the app itself – he chooses the contact or group in WhatsApp. **A NEW report with a
+  Share** gives its `RShare` from its own doc. What's new 49.
+* Tests: `test/avg_share_test.dart` (+ pictures `s230_avg_bad`, `s230_avg_share`); `FakeServer.avgReportFile` (`test/fixtures/reports/avg359.json` –
+  made-up machinery, the web's test/browser/avg359.js's eight).

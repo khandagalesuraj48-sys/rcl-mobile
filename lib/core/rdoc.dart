@@ -39,8 +39,33 @@ class RNote {
   final bool heading, letter;
 }
 
+/// (3.230.0, Mechanical update-359) what Share carries of a report – exactly what is shown, in its order: the PDF's name and its lines
+/// (a part's heading, a machinery, a total), the one line that goes with the PDF, and the WhatsApp message.
+class RShareRow {
+  const RShareRow(this.cells, {this.kind = 'row', this.tone = ''});
+  final List<String> cells;
+  /// 'part' (a heading: cells[0]) · 'row' · 'total' (cells[0] the words, cells[3] the litres)
+  final String kind;
+  /// the status' tone – 'bad' · 'more' · 'ok' · 'less' · 'check' · 'na'
+  final String tone;
+}
+
+class RShare {
+  const RShare({required this.file, required this.title, required this.sub, required this.chips, required this.head, required this.rows, required this.short, required this.text});
+  /// "Diesel_Average_Bad_01-11-2026_to_30-11-2026.pdf"
+  final String file, title, sub, short, text;
+  final List<String> chips, head;
+  final List<RShareRow> rows;
+}
+
 class RDoc {
-  RDoc({required this.title, this.meta = '', this.kpis = const [], this.blocks = const [], this.portrait = true, this.period = '', this.file = 'RCL_report', this.signs = const [], this.onBehalf = false});
+  RDoc({required this.title, this.meta = '', this.kpis = const [], this.blocks = const [], this.portrait = true, this.period = '', this.file = 'RCL_report', this.signs = const [], this.onBehalf = false,
+      this.kpiKeys = const [], this.picked = '', this.shown = '', this.share});
+  /// (3.230.0, Mechanical update-359) the figures on top that are filters: each tile's key ('' = not one, 'all' = all), the one chosen, the
+  /// line of what is shown; and what Share carries (null: no Share for this report)
+  final List<String> kpiKeys;
+  final String picked, shown;
+  final RShare? share;
   final String title, meta, period, file;
   /// (3.24.0, Mechanical update-133) "For and on behalf of <the name on top>." above the signatures (the BOQ amendment letter)
   final bool onBehalf;
@@ -75,6 +100,14 @@ RDoc fuelDoc(RDoc d, String f) {
     file: d.file,
     signs: d.signs,
     onBehalf: d.onBehalf,
+    kpiKeys: d.kpiKeys,
+    picked: d.picked,
+    shown: w(d.shown),
+    share: d.share == null
+        ? null
+        : RShare(
+            file: w(d.share!.file), title: w(d.share!.title), sub: w(d.share!.sub), chips: [for (final c in d.share!.chips) w(c)], head: [for (final h in d.share!.head) w(h)],
+            rows: [for (final r in d.share!.rows) RShareRow([for (final c in r.cells) w(c)], kind: r.kind, tone: r.tone)], short: w(d.share!.short), text: w(d.share!.text)),
   );
 }
 
