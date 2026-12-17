@@ -45,7 +45,7 @@ import 'hr_me.dart' show MyDocsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
-import 'pay_live.dart' show openMySalary, payTop;
+import 'pay_live.dart' show openMySalary, payOn, payTop;
 import 'punch_look.dart';
 import 'record_fix.dart' show completeRecord, missingWords, recordMissing;
 import '../core/cam_image.dart' show camInput;
@@ -1388,7 +1388,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
       final name = who.first.trim().isEmpty ? s.name : who.first.trim(), code = who.length > 1 ? who.last.trim() : '';
       final hs = hrSite(s) ?? s.site, company = (hs?.company ?? '').isNotEmpty ? hs!.company : (s.company.isNotEmpty ? s.company : 'Attendance');
       final now = DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now() + 19800000, isUtc: true).toIso8601String();
-      final bytes = await attendancePdf(company: company, site: hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
+      final bytes = await attendancePdf(company: company, site: hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}', pay: payOn(pay) ? pay : const {});
       await attendPdfOut(bytes, 'Attendance_${code.isEmpty ? name : code}_$month.pdf');
     } catch (_) {
       if (mounted) toast(context, _t('The PDF could not be made – try again.', 'PDF बनली नाही – पुन्हा करा.'));

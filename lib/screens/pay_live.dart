@@ -11,7 +11,11 @@
  *   – MY SALARY (`MySalaryScreen`): in hand so far, then in order – 1 his paid days, 2 how his earned came (a month's gross ÷ the month's days
  *     × the days paid, each part), 3 what is taken from his pay, 4 what the company pays for him (never from his pay), 5 a full month. A line
  *     shows only when it applies to him (ESIC, LWF, TDS, an advance, a fixed deduction of the Salary structure …).
- *   – a month whose salary is saved: its payslip ("Saved"), no note. */
+ *   – a month whose salary is saved: its payslip ("Saved"), no note.
+ * (3.229.0 – his words of 17-12-2026: "taken from pay madeh ata 50 aahe bhai he other fix deduction ahe re mg te ethe yat nko n"; his pick "वेगळ्या
+ * ओळीत") a FIXED deduction of the Salary structure (Other Charges …) is not in "Taken from pay": the top's "Taken from pay" is PF, ESIC, PT, LWF,
+ * TDS, the advance and the other deduction only; the fixed ones stand on a line of their own under it ("Fixed charges"), and in a part of their
+ * own after "Taken from your pay", with "In hand" at its end. The figures are the server's; only where they are shown changed. */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
@@ -25,6 +29,8 @@ import 'attend_reqs.dart' show HrAsk;
 import 'leave.dart' show leaveHero;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
+/// १ २ ३ … – a part's number in Marathi
+String _mrNum(int v) => String.fromCharCodes('$v'.codeUnits.map((u) => u >= 48 && u <= 57 ? 0x0966 + u - 48 : u));
 String _rs(Object? v) => '₹ ${pdfAmount((v is num ? v : num.tryParse('${v ?? ''}') ?? 0).round())}';
 num _n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
 String _days(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
@@ -161,6 +167,12 @@ class _MySalaryState extends State<MySalaryScreen> {
     final parts = ((n['parts'] as List?) ?? const []).whereType<Map>().toList(), fixed = ((n['fixed'] as List?) ?? const []).whereType<Map>().where((x) => _n(x['amount']) > 0).toList();
     final day = _n(n['day']) > 0 ? _n(n['day']) : (f != null && md > 0 ? _n(f['gross']) / md : 0);
     String minus(Object? v) => '− ${_rs(v)}';
+    // (3.229.0) the fixed charges apart from what is taken from his pay (the server's deductions hold both)
+    final fixedSum = fixed.fold<num>(0, (a, x) => a + _n(x['amount'])), taken = (_n(n['deductions']) - fixedSum) < 0 ? 0 : _n(n['deductions']) - fixedSum;
+    final takenAny = _n(n['pf']) + _n(n['vpf']) + _n(n['esic']) + _n(n['pt']) + _n(n['lwf']) + _n(n['tds']) + _n(n['advance']) + _n(n['other_ded']) > 0;
+    var sec = 0;
+    String no(String en) => c != null ? '${++sec} · $en' : en;
+    String noMr(String mr) => c != null ? '${_mrNum(sec)} · $mr' : mr;
 
     Widget head(String en, String mr, {String side = ''}) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -237,7 +249,7 @@ class _MySalaryState extends State<MySalaryScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final (i, x) in [
               ('Earned', 'कमावले', _rs(n['gross'])),
-              ('Taken from pay', 'पगारातून कापले', _rs(n['deductions'])),
+              ('Taken from pay', 'पगारातून कापले', _rs(taken)),      // (3.229.0) the fixed charges not in it
               if (f != null) ('A full month', 'पूर्ण महिना', _rs(f['net'])),
             ].indexed)
               Expanded(
@@ -251,6 +263,16 @@ class _MySalaryState extends State<MySalaryScreen> {
                 ),
               ),
           ]),
+          if (fixedSum > 0) ...[      // (3.229.0) the fixed charges – a line of their own
+            const SizedBox(height: 8),
+            Row(key: const Key('ms-fixed-line'), children: [
+              Expanded(
+                  child: m.Text(_t('Fixed charges · ${fixed.map((x) => '${x['name']}').join(', ')}', 'ठराविक charges · ${fixed.map((x) => '${x['name']}').join(', ')}'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _soft))),
+              const SizedBox(width: 8),
+              m.Text(minus(fixedSum), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
+            ]),
+          ],
         ]),
       ),
       if (!saved)
@@ -265,7 +287,7 @@ class _MySalaryState extends State<MySalaryScreen> {
       // 1 his paid days (the month's counts – a month that is saved shows its payslip only)
       if (c != null)
         card('days', [
-          head('1 · YOUR PAID DAYS', '१ · तुमचे पगारी दिवस', side: _span(month, upto)),
+          head(no('YOUR PAID DAYS'), noMr('तुमचे पगारी दिवस'), side: _span(month, upto)),
           Wrap(spacing: 6, runSpacing: 6, children: [
             chip('present', _n(c['present']), 'Present', 'हजर', sk.tint(C.greenDark, C.greenSoft)),
             chip('half', _n(c['half']), 'Half day', 'अर्धा दिवस', sk.tint(C.amber, C.amberSoft)),
@@ -279,7 +301,7 @@ class _MySalaryState extends State<MySalaryScreen> {
         ]),
       // 2 how his earned came
       card('earned', [
-        head(c != null ? '2 · HOW YOUR EARNED CAME' : 'HOW YOUR EARNED CAME', c != null ? '२ · कमावलेला पगार कसा आला' : 'कमावलेला पगार कसा आला'),
+        head(no('HOW YOUR EARNED CAME'), noMr('कमावलेला पगार कसा आला')),
         if (f != null && _n(f['gross']) > 0) ...[
           row('gross-month', 'Gross a month', 'महिन्याचा gross', _rs(f['gross'])),
           if (day > 0) row('day-rate', '÷ ${_days(md)} days of ${_mName(month)} = a day', '÷ ${_mName(month)} चे ${_days(md)} दिवस = एका दिवसाचा', _paise(day)),
@@ -295,23 +317,30 @@ class _MySalaryState extends State<MySalaryScreen> {
       ]),
       // 3 taken from his pay – only what applies to him
       card('taken', [
-        head(c != null ? '3 · TAKEN FROM YOUR PAY' : 'TAKEN FROM YOUR PAY', c != null ? '३ · तुमच्या पगारातून कापले' : 'तुमच्या पगारातून कापले'),
+        head(no('TAKEN FROM YOUR PAY'), noMr('तुमच्या पगारातून कापले')),
         row('t-gross', saved ? 'Earned' : 'Earned so far', saved ? 'कमावलेला' : 'आतापर्यंत कमावलेला', _rs(n['gross'])),
         if (_n(n['pf']) + _n(n['vpf']) > 0) row('pf', 'PF – employee', 'PF – कर्मचारी', minus(_n(n['pf']) + _n(n['vpf'])), sub: '${how['pf'] ?? ''}', color: red),
         if (_n(n['esic']) > 0) row('esic', 'ESIC – employee', 'ESIC – कर्मचारी', minus(n['esic']), sub: '${how['esic'] ?? ''}', color: red),
         if (_n(n['pt']) > 0) row('pt', 'Professional Tax', 'Professional Tax', minus(n['pt']), sub: '${how['pt'] ?? ''}', color: red),
         if (_n(n['lwf']) > 0) row('lwf', 'LWF', 'LWF', minus(n['lwf']), color: red),
         if (_n(n['tds']) > 0) row('tds', 'TDS (income tax)', 'TDS (income tax)', minus(n['tds']), sub: '${how['tds'] ?? ''}', color: red),
-        for (final (i, x) in fixed.indexed) row('fx-$i', '${x['name']}', '${x['name']}', minus(x['amount']), sub: _t('a fixed deduction every month', 'दर महिन्याची ठराविक कपात'), color: red),
         if (_n(n['advance']) > 0)
           row('adv', 'Salary advance', 'पगार advance', minus(n['advance']), sub: '${n['advance_on'] ?? ''}'.isEmpty ? '' : _t('given on ${_dmy('${n['advance_on']}')}', '${_dmy('${n['advance_on']}')} ला दिला'), color: red),
         if (_n(n['other_ded']) > 0) row('oth', 'Other deduction', 'इतर कपात', minus(n['other_ded']), color: red),
-        row('in', saved ? 'In hand' : 'In hand so far', saved ? 'हातात' : 'आतापर्यंत हातात', _rs(n['net']), tot: true),
+        if (!takenAny) row('none', saved ? 'Nothing was taken from your pay' : 'Nothing is taken from your pay so far', saved ? 'पगारातून काहीही कापले नाही' : 'आतापर्यंत पगारातून काहीही कापलेले नाही', _rs(0)),
+        if (fixedSum <= 0) row('in', saved ? 'In hand' : 'In hand so far', saved ? 'हातात' : 'आतापर्यंत हातात', _rs(n['net']), tot: true),
       ]),
+      // (3.229.0) the fixed charges of the Salary structure – a part of their own, not "taken from your pay"
+      if (fixedSum > 0)
+        card('fixed', [
+          head(no('FIXED CHARGES'), noMr('ठराविक charges'), side: _t('every month', 'दर महिन्याला')),
+          for (final (i, x) in fixed.indexed) row('fx-$i', '${x['name']}', '${x['name']}', minus(x['amount']), sub: _t('a fixed charge every month', 'दर महिन्याचा ठराविक charge'), color: red),
+          row('in', saved ? 'In hand' : 'In hand so far', saved ? 'हातात' : 'आतापर्यंत हातात', _rs(n['net']), tot: true),
+        ]),
       // 4 the company pays for him
       if (_n(ne['pf']) > 0 || _n(ne['esic']) > 0)
         card('company', [
-          head(c != null ? '4 · THE COMPANY PAYS FOR YOU' : 'THE COMPANY PAYS FOR YOU', c != null ? '४ · कंपनी तुमच्यासाठी भरते' : 'कंपनी तुमच्यासाठी भरते', side: _t('not from your pay', 'पगारातून नाही')),
+          head(no('THE COMPANY PAYS FOR YOU'), noMr('कंपनी तुमच्यासाठी भरते'), side: _t('not from your pay', 'पगारातून नाही')),
           if (_n(ne['pf']) > 0)
             row('er-pf', 'PF – employer', 'PF – कंपनी', _rs(ne['pf']),
                 sub: [if ('${how['pf_er'] ?? ''}'.isNotEmpty) '${how['pf_er']}', if (_n(ne['eps']) > 0) _t('pension ${_rs(ne['eps'])} inside', 'त्यात pension ${_rs(ne['eps'])}')].join(' · '), color: blue),
@@ -320,7 +349,7 @@ class _MySalaryState extends State<MySalaryScreen> {
       // 5 a full month
       if (f != null)
         card('full', [
-          head(c != null ? '5 · YOUR SALARY – A FULL MONTH' : 'YOUR SALARY – A FULL MONTH', c != null ? '५ · तुमचा पगार – पूर्ण महिना' : 'तुमचा पगार – पूर्ण महिना'),
+          head(no('YOUR SALARY – A FULL MONTH'), noMr('तुमचा पगार – पूर्ण महिना')),
           if (ctc != null) row('ctc', 'Monthly CTC', 'महिन्याचा CTC', _rs(ctc)),
           row('gross-full', 'Gross a month', 'महिन्याचा gross', _rs(f['gross']),
               sub: ctc == null

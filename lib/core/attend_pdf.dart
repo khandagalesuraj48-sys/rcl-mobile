@@ -155,7 +155,13 @@ class _Page {
 
 /// [rules]: the site's rules in words (the HR server's myMonth); [logo]: the picture of the head ([pdfLogo]). A day's `place`
 /// is the work place where its IN was marked.
-Future<Uint8List> attendancePdf({required String company, required String site, required String name, required String code, required String month, required List<Map> days, required Map total, String made = '', List<String> rules = const [], PdfLogo? logo}) async {
+/// (3.229.0 – his words of 17-12-2026: "attendance madhun pdf jewa download krto tithe pn salary sturture show kr mini salary structure"; his
+/// pick "A – उजवीकडे") [pay]: his salary of the month as the HR server said it (myPayLive – the same as "My salary"): a small part on the
+/// right, beside the Summary and above the rules – Gross a month · Paid days · Earned for the days (its parts) · Taken from pay (PF, ESIC, PT,
+/// LWF, TDS, an advance – what applies) · Fixed charges (Other Charges …) · In hand. Nothing is counted here; not on (no Payroll settings, an HR
+/// server of before): the page as it was. The days' rows a little lower then, so that the rules keep their room.
+Future<Uint8List> attendancePdf({required String company, required String site, required String name, required String code, required String month, required List<Map> days, required Map total, String made = '', List<String> rules = const [], PdfLogo? logo, Map pay = const {}}) async {
+  final payOk = pay['on'] == true && pay['now'] is Map;
   const ink = 0x111111, muted = 0x555555, navy = 0x0F1F3D, grey = 0xD9DCE3, rule = 0x333333, blue = 0x1D3FBF, red = 0xC22A1B, green = 0x146C2E, amber = 0x8A5A00;
   int hue(String c) => switch (c) { 'P' || 'WOP' || 'HP' || 'IN' => green, 'A' || 'MIS' => red, 'HD' => amber, 'L' || 'H' => blue, _ => muted };
   final (title, period) = pdfMonth(month);
@@ -191,7 +197,8 @@ Future<Uint8List> attendancePdf({required String company, required String site, 
   const cols = <double>[30, 95, 165, 375, 470, 565];
   const heads = ['Date', 'Day', 'Work place', 'Status', 'Late'];
   double c(int i) => (cols[i] + cols[i + 1]) / 2;
-  const top = 116.0, headH = 20.0, rowH = 14.6;
+  const top = 116.0, headH = 20.0;
+  final rowH = payOk ? 13.4 : 14.6;      // (3.229.0) a little lower with the salary part
   p.box(l, top, r - l, headH, grey);
   for (var i = 0; i < heads.length; i++) {
     p.text(heads[i], c(i), top + 13.5, 9, ink, bold: true, mid: true);
@@ -200,7 +207,7 @@ Future<Uint8List> attendancePdf({required String company, required String site, 
   final list = days.length > 31 ? days.sublist(0, 31) : days;
   for (final d in list) {
     final day = '${d['day'] ?? ''}', code0 = '${d['code'] ?? ''}', dt = DateTime.tryParse('${day}T00:00:00Z');
-    final late = d['late_min'] is num ? (d['late_min'] as num).round() : 0, base = y + 10.3;
+    final late = d['late_min'] is num ? (d['late_min'] as num).round() : 0, base = y + (payOk ? 9.5 : 10.3);
     p.text(_dmy(day), c(0), base, 8.5, ink, mid: true);
     p.text(dt == null ? '' : _week[dt.weekday - 1], cols[1] + 5, base, 8.5, ink);
     p.text(pdfFit(pdfWords(d['place']), cols[3] - cols[2] - 9, 8.5), cols[2] + 5, base, 8.5, ink);
@@ -233,22 +240,64 @@ Future<Uint8List> attendancePdf({required String company, required String site, 
   p.down(l + sw - 50, sy + 14, y, rule, .4);
   p.frame(l, sy, sw, y - sy, ink, .9);
   var low = y;
+  const nx = l + sw + 12;
+  var ry = sy;      // (3.229.0) where the rules begin – under the salary part when it is there
+  if (payOk) {
+    final now = pay['now'] as Map, full = pay['full'] is Map ? pay['full'] as Map : null, saved = pay['state'] == 'saved';
+    num v(Object? x) => x is num ? x : num.tryParse('${x ?? ''}') ?? 0;
+    String rs(Object? x) => 'Rs. ${pdfAmount(v(x).round())}';
+    String dn(num x) => x == x.roundToDouble() ? '${x.round()}' : '$x';
+    final fixed = ((now['fixed'] as List?) ?? const []).whereType<Map>().where((x) => v(x['amount']) > 0).toList(), fixedSum = fixed.fold<num>(0, (a, x) => a + v(x['amount']));
+    final takenSum = v(now['deductions']) - fixedSum < 0 ? 0 : v(now['deductions']) - fixedSum;
+    final takenOf = [if (v(now['pf']) + v(now['vpf']) > 0) 'PF', if (v(now['esic']) > 0) 'ESIC', if (v(now['pt']) > 0) 'PT', if (v(now['lwf']) > 0) 'LWF', if (v(now['tds']) > 0) 'TDS', if (v(now['advance']) > 0) 'advance', if (v(now['other_ded']) > 0) 'other'];
+    final parts = [for (final x in ((now['parts'] as List?) ?? const []).whereType<Map>()) if (v(x['amount']) > 0) '${x['name']} ${pdfAmount(v(x['amount']).round())}'];
+    final (mName, _) = pdfMonth('${pay['month'] ?? month}');
+    final rows = <(String, String, int)>[      // (words, amount, 0 a line · 1 a small line · 2 "In hand")
+      if (full != null && v(full['gross']) > 0) ('Gross a month', rs(full['gross']), 0),
+      ('Paid days', '${dn(v(now['pay_days']))} of ${dn(v(pay['month_days']))}', 0),
+      ('Earned for the days', rs(now['earned']), 0),
+      if (parts.isNotEmpty) (parts.join(' - '), '', 1),
+      if (v(now['gross']) != v(now['earned'])) ('Earned with extra days / overtime', rs(now['gross']), 0),
+      ('Taken from pay${takenOf.isEmpty ? '' : ' (${takenOf.join(', ')})'}', rs(takenSum), 0),
+      if (fixedSum > 0) ('Fixed charges (${fixed.map((x) => '${x['name']}').join(', ')})', rs(fixedSum), 0),
+      (saved ? 'In hand' : 'In hand so far', rs(now['net']), 2),
+    ];
+    const navy2 = 0x0F1F3D, line = 0xCCD2DC, tint = 0xF8F3E6, rw = r - nx;
+    p.box(nx, ry, rw, 15, navy2);
+    p.text('Salary - ${mName.replaceAll('-', ' ')}', nx + 6, ry + 10.6, 9, 0xFFFFFF, bold: true);
+    p.text(saved ? 'saved - the salary slip of the month' : 'so far, subject to final approval', r - 6, ry + 10.4, 6.8, 0xC9D3E6, right: true);
+    var yy = ry + 15;
+    for (final (w, a, k) in rows) {
+      final hh = k == 1 ? 9.0 : k == 2 ? 13.5 : 11.6;
+      if (k == 2) p.box(nx, yy, rw, hh, tint);
+      if (k != 1 && yy > ry + 15) p.across(nx, yy, r, k == 2 ? navy2 : line, k == 2 ? 1.0 : .4);
+      final fs = k == 1 ? 6.8 : k == 2 ? 9.2 : 8.2;
+      p.text(pdfFit(pdfWords(w), rw - 12 - (a.isEmpty ? 0 : pdfWidth(a, fs, bold: true) + 10), fs, bold: k == 2), nx + 6, yy + hh - (k == 1 ? 2.6 : 3.6), fs, k == 1 ? muted : ink, bold: k == 2);
+      if (a.isNotEmpty) p.text(a, r - 6, yy + hh - (k == 1 ? 2.6 : 3.6), fs, ink, bold: true, right: true);
+      yy += hh;
+    }
+    p.frame(nx, ry, rw, yy - ry, navy2, 1.1);
+    if (yy > low) low = yy;
+    ry = yy + 8;
+  }
   final notes = <String>[];
   for (var i = 0; i < rules.length; i++) {
     notes.addAll(pdfWrap(pdfWords('${i + 1}) ${rules[i]}'), r - (l + sw + 12) - 12, 7.6));
   }
   if (notes.isNotEmpty) {
-    const nx = l + sw + 12;
-    final lines = notes.length > 14 ? notes.sublist(0, 14) : notes, nh = 14 + lines.length * 9.6 + 5;
-    p.box(nx, sy, r - nx, 14, 0xCFE3FB);
-    p.text('Rules of attendance', nx + 5, sy + 10, 9, ink, bold: true);
-    var ny = sy + 14 + 9.2;
+    // (3.229.0) with the salary part: as many lines as leave room to sign (the signature lines at 796 at the lowest)
+    final room = payOk ? ((776 - 5 - (ry + 14 + 9.2)) / 9.6).floor() + 1 : 14;
+    final most = room < 14 ? (room < 1 ? 1 : room) : 14;
+    final lines = notes.length > most ? [...notes.sublist(0, most - 1), '${pdfFit(notes[most - 1], r - nx - 12 - pdfWidth(' ...', 7.6), 7.6)} ...'] : notes, nh = 14 + lines.length * 9.6 + 5;
+    p.box(nx, ry, r - nx, 14, 0xCFE3FB);
+    p.text('Rules of attendance', nx + 5, ry + 10, 9, ink, bold: true);
+    var ny = ry + 14 + 9.2;
     for (final t in lines) {
       p.text(t, nx + 6, ny, 7.6, ink);
       ny += 9.6;
     }
-    p.frame(nx, sy, r - nx, nh, ink, .9);
-    if (sy + nh > low) low = sy + nh;
+    p.frame(nx, ry, r - nx, nh, ink, .9);
+    if (ry + nh > low) low = ry + nh;
   }
   // ---- room to sign: HR · Accounts · Director
   final ly = (low + 46 > 796 ? 796 : low + 46).toDouble();

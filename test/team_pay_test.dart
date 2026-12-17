@@ -272,13 +272,51 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('ms-esic')), matching: find.text('− ${_rs}60')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('ms-fx-0')), matching: find.text('Other Charges')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('ms-fx-0')), matching: find.text('− ${_rs}50')), findsOneWidget);
-    expect(find.text('a fixed deduction every month'), findsOneWidget);
+    expect(find.text('a fixed charge every month'), findsOneWidget);
+    // (3.229.0) the fixed charge is not "Taken from pay": the top's figure is the rest (3,065 − 50); the charge on its own line and in its own part
+    expect(amount(t, 'ms-fig-1'), '${_rs}3,015');
+    expect(find.descendant(of: find.byKey(const Key('ms-fixed-line')), matching: find.text('Fixed charges · Other Charges')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-fixed-line')), matching: find.text('− ${_rs}50')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-taken')), matching: find.byKey(const Key('ms-fx-0'))), findsNothing, reason: 'not in "Taken from your pay"');
+    expect(find.descendant(of: find.byKey(const Key('ms-fixed')), matching: find.byKey(const Key('ms-fx-0'))), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-fixed')), matching: find.byKey(const Key('ms-in'))), findsOneWidget, reason: '"In hand" at the end of the fixed charges');
+    expect(find.text('3 · TAKEN FROM YOUR PAY'), findsOneWidget);
+    expect(find.text('4 · FIXED CHARGES'), findsOneWidget);
+    expect(find.text('5 · THE COMPANY PAYS FOR YOU'), findsOneWidget);
+    expect(find.text('6 · YOUR SALARY – A FULL MONTH'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('ms-adv')), matching: find.text('− ${_rs}2,000')), findsOneWidget);
     expect(find.text('given on 05-10-2026'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('ms-er-esic')), matching: find.text('${_rs}260')), findsOneWidget);
     expect(find.text('3.25 % of ₹ 11,574'), findsOneWidget);
     expect(find.text('12 % of ₹ 6,290 (Basic) · pension ${_rs}524 inside'), findsOneWidget);
   });
+
+  testWidgets('(3.229.0) only Other Charges (the advance closed): "Taken from pay" ₹ 0 and "Nothing is taken from your pay so far"; the charge on its own', (t) async {
+    phone(t);
+    final p = livePay();
+    (p['now'] as Map)
+      ..['pf'] = 0
+      ..['pt'] = 0
+      ..['fixed'] = [
+        {'name': 'Other Charges', 'amount': 50}
+      ]
+      ..['deductions'] = 50
+      ..['net'] = 11524;
+    await start(t, pay: p);
+    await tapKey(t, 'nav-att');
+    await net(t);
+    await tapKey(t, 'pl-top');
+    await settle(t, 800);
+    phone(t, tall: 2340 * 2.8);
+    await settle(t, 600);
+    expect(amount(t, 'ms-fig-1'), '${_rs}0');
+    expect(find.descendant(of: find.byKey(const Key('ms-none')), matching: find.text('Nothing is taken from your pay so far')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-fixed-line')), matching: find.text('− ${_rs}50')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ms-fixed')), matching: find.text('${_rs}11,524')), findsOneWidget);
+    expect(find.byKey(const Key('ms-in')), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t229_my_salary_fixed.png'));
+  }, tags: ['golden']);
 
   testWidgets('(3.228.0) no Payroll settings / an HR server of before: the card as it was – the ring and the days', (t) async {
     phone(t);
