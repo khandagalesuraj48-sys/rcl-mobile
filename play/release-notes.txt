@@ -1,19 +1,19 @@
-# 3.235.0
+# 3.236.0
 <en-US>
-• Salary opens at once.
-• My salary: TDS says why – Not applicable, Not set by HR yet, or ₹ 0 when nothing is due.
-• Notifications: swipe left or right to clear one; Clear all clears every one (action ones asked first).
-• Approvals: a leave shows its Papers to the people who approve it.
+• The app opens faster – an HR site opens at once.
+• Leave: Apply works at once.
+• HR works faster: the sign-in is renewed in the background.
+• Leave, Set a day right, punch from outside: if nobody is set to approve them on your site, the app tells you to contact HR.
 </en-US>
 <mr-IN>
-• पगार लगेच उघडतो.
-• माझा पगार: TDS कारण सांगतो – लागू नाही, HR ने अजून set केले नाही, किंवा काही कापायचे नसेल तर ₹ 0.
-• सूचना: डावीकडे किंवा उजवीकडे सरकवून एक काढा; "सगळ्या काढा" ने सगळ्या जातात (कृती हवी असलेल्या आधी विचारून).
-• Approvals: मंजूर करणाऱ्यांना रजेचे कागद दिसतात.
+• App लवकर उघडते – HR ची site लगेच उघडते.
+• रजा: "अर्ज" लगेच चालतो.
+• HR जलद चालते: sign-in मागच्या मागे नवे होते.
+• रजा, दिवस दुरुस्ती, बाहेरून punch: तुमच्या site वर approve करणारे कोणी set नसेल तर app HR शी संपर्क करायला सांगते.
 </mr-IN>
 <hi-IN>
-• वेतन तुरंत खुलता है।
-• मेरा वेतन: TDS कारण बताता है – लागू नहीं, HR ने अभी set नहीं किया, या कुछ नहीं कटना हो तो ₹ 0।
-• सूचनाएँ: बाएँ या दाएँ सरकाकर एक हटाएँ; "Clear all" से सभी हटती हैं (कार्रवाई वाली पहले पूछकर)।
-• Approvals: मंज़ूरी देने वालों को छुट्टी के कागज़ दिखते हैं।
+• App जल्दी खुलता है – HR की site तुरंत खुलती है।
+• छुट्टी: "Apply" तुरंत काम करता है।
+• HR तेज़ चलता है: sign-in पीछे से नया होता है।
+• छुट्टी, दिन सुधार, बाहर से punch: आपकी site पर approve करने वाला कोई set न हो तो app HR से संपर्क करने को कहता है।
 </hi-IN>

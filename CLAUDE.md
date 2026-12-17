@@ -644,3 +644,22 @@ Store; the short version:
   Google itself on 17-12-2026 (play.yml run #38: 3.233.0, version code 100038, in "beta" with its notes). The Open testing track was then found
   PAUSED in Play Console ("This track is paused" – nobody could join) and was resumed by him: a paused track is Play Console's own – the API
   cannot see or change it; when "Join the beta" is not offered, look there first.
+
+## 3.236.0 – no workflow, no request; the app opens faster; Apply at once; HR's sign-in renewed beside the requests (17-12-2026)
+* His words: "ekhada employee leave apply krayla gela ani workflow setch nahi tya site cha tr tyala apply ch krta ale nahi pahije direct message
+  screen la disel he set nahi ahe HR la contact kra … app opening slow aahe chek kr te pn fast hoyla haw leave madhe gelo app madhe lagech apply
+  button yet nahi te speed wadhaw … HR modual adkt aahe fast kam krtana te pn speed up kr".
+* **No workflow, no request** (rcl-hr `lib/wfroute.js`, its PR #260): `lib/ui/no_flow.dart` (`isNoFlow`, `NoFlowCard`, `showNoFlow`, `isNoFlowError`) –
+  Leave: myLeave `ask` {ok:false, words} → the card on the page (`leave-noflow`), Apply shows the words (`noflow-sheet`), the form's Send gives way
+  to them (`leave-ask-noflow`); "Set a day right": myMonth `reg.flow` → `reg-noflow`, no Send; the day sheet's Regularize shows them; a punch from
+  outside: myAttend `outside_ok` false → `att-outside-noflow` instead of "Punch … from here – with reason". A refusal 'noflow' puts the words in
+  place of Send. An HR server of before (none of these fields): as before.
+* **Apply at once** (`leave.dart`): also on what was read before (HrCache); the form takes the live balance when the answer comes (`LeaveAskScreen.live`).
+* **An HR-only site opens at once** (`session.dart` `kHrSnap`, `_openHrKept`, `_confirmKept`): its sites kept when it was opened (no HR data) –
+  the next opening is Stage.ready at once and the Portal's `me` confirms it beside: signed out → the sign-in (nothing kept); not his / Mechanical
+  now → opened the normal way; no network → it stays. Signing out removes it. A site with Mechanical: as before.
+* **HR's sign-in** (`api.dart` `kHrCookie`, `hrKeepFor` 13 min, `hrRenewAfter` 11 min): kept with the Portal's sign-in in the phone's safe and used
+  by an opening within 13 minutes (no ticket, no sso); after 11 minutes a new one is made BESIDE the requests – none waits (the old one stays good
+  90 s – rcl-hr api/sso). `forget()` (sign-out) and "Sign out of HR" forget it – before, sign-out left it in memory until the app closed.
+* Test: `test/no_flow_test.dart`. What's new 55.
+

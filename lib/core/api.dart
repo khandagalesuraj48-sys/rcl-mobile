@@ -148,6 +148,16 @@ class Api {
     _cookie = await keep.read(kCookie);
     token = await keep.read(kToken);
     site = await keep.read(kSite);
+    // (3.236.0) HR's sign-in of a few minutes ago: the app opened again does not ask the Portal and HR for a new one (two waits less)
+    try {
+      final h = jsonDecode(await keep.read(kHrCookie) ?? '{}');
+      final at = h is Map ? DateTime.tryParse('${h['at'] ?? ''}') : null;
+      if (h is Map && at != null && DateTime.now().difference(at) < hrKeepFor && '${h['c'] ?? ''}'.startsWith('rcl_hr=') && _hrCookie.isEmpty) {
+        _hrCookie = '${h['c']}';
+        _hrKey = '${h['k'] ?? ''}';
+        _hrAt = at;
+      }
+    } catch (_) {/* none kept */}
   }
 
   bool get hasPortal => (_cookie ?? '').isNotEmpty;
@@ -179,7 +189,13 @@ class Api {
     _engKey = '';
     _purCookie = '';
     _purKey = '';
-    for (final k in [kCookie, kToken, kSite, 'mech_url', 'alerts_seen', 'live_at']) {
+    // (3.236.0) HR's sign-in ends with the sign-out too – before, it stayed in memory until the app closed (another person signing in on this
+    // phone meanwhile would have used it for its last minutes)
+    _hrCookie = '';
+    _hrKey = '';
+    _hrOpening = null;
+    _hrRenew = null;
+    for (final k in [kCookie, kToken, kSite, 'mech_url', 'alerts_seen', 'live_at', kHrCookie]) {
       await keep.write(k, null);
     }
   }
@@ -846,6 +862,16 @@ class Api {
 
   // ---------------- HR (3.103.0) ----------------
   String _hrCookie = '', _hrKey = '';
+
+  /* (3.236.0 – his words of 17-12-2026: "app opening slow aahe … HR modual adkt aahe fast kam krtana te pn speed up kr") HR's sign-in lasts 15
+   * minutes (rcl-hr lib/session.js). Before, the request after its end waited for a new one (a ticket of the Portal, then HR's sign-in – two
+   * waits) every 15 minutes, and every opening of the app made a new one. Now it is kept on the phone ([kHrCookie], with the Portal's sign-in in
+   * the phone's safe) and used again by an opening within [hrKeepFor]; after [hrRenewAfter] a new one is made BESIDE the requests – none waits
+   * for it (the old one stays good 90 seconds after it is replaced – rcl-hr api/sso). Signing out / "Sign out of HR" forgets it. */
+  static const kHrCookie = 'hr_cookie_v1';
+  static const hrKeepFor = Duration(minutes: 13), hrRenewAfter = Duration(minutes: 11);
+  DateTime _hrAt = DateTime.fromMillisecondsSinceEpoch(0);
+  Future<void>? _hrRenew;
   // (20-11-2026) ONE sign-in at a time: the documents gate and Home ask HR in the same moment when the app opens – the second one
   // waits for the first one's sign-in instead of making its own (two tickets of the Portal for one opening).
   Future<void>? _hrOpening;
@@ -862,6 +888,10 @@ class Api {
     final m = RegExp(r'rcl_hr=([^;]*)').firstMatch(r.headers['set-cookie'] ?? '');
     _hrCookie = m == null ? '' : 'rcl_hr=${m.group(1)}';
     _hrKey = '$siteCode|$hrUrl|$module';
+    _hrAt = DateTime.now();
+    if (_hrCookie.isNotEmpty) {
+      keep.write(kHrCookie, jsonEncode({'c': _hrCookie, 'k': _hrKey, 'at': _hrAt.toIso8601String()})).catchError((_) {}); // (3.236.0)
+    }
     return j;
   }
 
@@ -879,6 +909,9 @@ class Api {
           });
         }
         await _hrOpening;
+      } else if (_hrRenew == null && _hrOpening == null && DateTime.now().difference(_hrAt) > hrRenewAfter) {
+        // (3.236.0) near its end: a new sign-in beside this request – this one goes with the one it has
+        _hrRenew = hrOpen(siteCode, hrUrl, module).then<void>((_) {}, onError: (Object _) {}).whenComplete(() => _hrRenew = null);
       }
       final r = await _send(() => _c.post(Uri.parse('$hrUrl/api/$path'), headers: {'Content-Type': 'application/json', 'X-RCL': '1', 'Cookie': _hrCookie}, body: jsonEncode(body)), safe: path == 'hr' && _hrSafe.contains(body['action']));
       final j = _json(r, 'HR');
@@ -901,6 +934,7 @@ class Api {
     final cookie = _hrCookie;
     _hrCookie = '';
     _hrKey = '';
+    keep.write(kHrCookie, null).catchError((_) {}); // (3.236.0)
     if (cookie.isEmpty) return;
     try {
       await _send(() => _c.post(Uri.parse('$hrUrl/api/logout'), headers: {'Content-Type': 'application/json', 'X-RCL': '1', 'Cookie': cookie}, body: '{}'));
