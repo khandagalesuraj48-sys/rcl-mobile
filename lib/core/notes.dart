@@ -42,6 +42,8 @@ class NoteItem {
   bool get pending => action == 'pending';
   bool get unread => j['read_at'] == null && j['archived_at'] == null;
   bool get archived => j['archived_at'] != null;
+  /// (3.232.0) cleared from his list – it is in History (the Portal keeps it, never deleted)
+  DateTime? get cleared => DateTime.tryParse('${j['cleared_at'] ?? ''}')?.toLocal();
   Map<String, dynamic> get route => (j['route'] is Map) ? (j['route'] as Map).cast<String, dynamic>() : const {};
   DateTime get at => DateTime.tryParse('${j['created_at'] ?? ''}')?.toLocal() ?? DateTime.now();
   /// urgent and approvals first in "what waits"
@@ -182,7 +184,7 @@ class Notes extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// His list – [filter] all · unread · read · important · action · archived; [before]: the next page. Without network: the
+  /// His list – [filter] all · unread · read · important · action · archived · history (3.232.0 – what he cleared); [before]: the next page. Without network: the
   /// copy kept on the phone (saved: true).
   Future<({List<NoteItem> rows, bool more, String? next, bool saved})> list({String filter = 'all', String module = '', String q = '', String? before}) async {
     final a = api;
@@ -219,7 +221,8 @@ class Notes extends ChangeNotifier {
     return (rows: rows, by: by);
   }
 
-  /// read · unread · archive · unarchive · clear (of [ids]) · readAll · clearRead
+  /// read · unread · archive · unarchive · clear (of [ids]) · readAll · clearRead · clearAll (3.232.0 – every one but the work that waits for him;
+  /// cleared ones go to History)
   Future<void> act(String action, [List<String> ids = const []]) async {
     final a = api;
     if (a == null) return;

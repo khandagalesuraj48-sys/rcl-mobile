@@ -345,6 +345,8 @@ class FakeServer {
   /// (3.227.0) his record not complete: what myAttend says is missing ('dob', 'contact' – null: a server of before says nothing);
   /// what was sent to complete it (myRecordSave)
   List<String>? hrMissing;
+  /// (3.232.0) rcl-hr myAskHr – what he told HR (the bodies), once a day a kind
+  final hrAskHr = <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> hrRecordSaved = [];
 
   /// (3.218.0) Send back with a question: his answers sent (myReqAnswer)
@@ -612,6 +614,13 @@ class FakeServer {
         hrMay = true;
         hrMissing = [];
         return _j({'ok': true, 'status': 'pending', 'filled': filled, 'missing': <String>[]});
+      case 'myAskHr': // (3.232.0) only while it is really so; once a day a kind – again: when it was told
+        final kind = '${b['kind']}', dev = '${b['device_id'] ?? ''}';
+        final so = kind == 'phone' ? hrBound.isNotEmpty && hrBound != dev : kind == 'place' && hrPlaces.isEmpty;
+        if (!so) return _j({'error': kind == 'phone' ? 'This phone is your attendance phone now – mark IN / OUT.' : 'A work place is given to you now – mark IN / OUT.', 'code': 'notso'}, 409);
+        final had = hrAskHr.any((x) => x['kind'] == kind);
+        hrAskHr.add(Map<String, dynamic>.from(b));
+        return _j({'ok': true, 'told': true, if (had) 'again': true, 'sent': !had, 'at': '2026-10-14T05:12:00.000Z'});
       case 'myPayLive' when hrPayLive != null:
         hrPayAsked.add('${b['month']}');
         return _j(hrPayLive!);
@@ -1963,7 +1972,9 @@ class FakeServer {
           return _j({'ok': notePush, 'push': notePush, 'devices': 1, 'delivery': {'accepted': notePush ? 1 : 0}});
         case 'list' || 'pending':
           final f = x['action'] == 'pending' ? 'action' : '${x['filter'] ?? 'all'}', q = '${x['q'] ?? ''}'.toLowerCase(), mod = '${x['module'] ?? ''}';
-          var rows = list.where((n) => n['cleared_at'] == null).where((n) => switch (f) {
+          // (3.232.0) history = what he cleared (the Portal's filter); every other filter leaves the cleared ones out
+          var rows = list.where((n) => f == 'history' ? n['cleared_at'] != null : n['cleared_at'] == null).where((n) => switch (f) {
+                'history' => true,
                 'unread' => n['read_at'] == null && n['archived_at'] == null,
                 'read' => n['read_at'] != null && n['archived_at'] == null,
                 'important' => (n['priority'] == 'urgent' || n['priority'] == 'approval') && n['archived_at'] == null,
@@ -1999,6 +2010,11 @@ class FakeServer {
           return _j({'ok': true, 'counts': cnt()});
         case 'clearRead':
           for (final n in list.where((n) => n['read_at'] != null && n['action'] != 'pending')) {
+            n['cleared_at'] = now;
+          }
+          return _j({'ok': true, 'counts': cnt()});
+        case 'clearAll': // (3.232.0) every one but the work that waits for him
+          for (final n in list.where((n) => n['cleared_at'] == null && n['action'] != 'pending')) {
             n['cleared_at'] = now;
           }
           return _j({'ok': true, 'counts': cnt()});

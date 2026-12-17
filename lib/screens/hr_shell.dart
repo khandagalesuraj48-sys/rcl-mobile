@@ -54,8 +54,10 @@ import 'leave.dart';
 import 'hr_office.dart' show ApprovalsScreen;
 import 'my_docs.dart' show docsToVerify;
 import 'my_requests.dart';
+import 'notes_screens.dart' show NotesScreen;
 import 'record_fix.dart' show completeRecord, recordMissing;
 import 'smart_onboard.dart' show SmartOfficeScreen;
+import 'why_stop.dart' show stopReasons, whyStop;
 import '../ui/skeleton.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -521,7 +523,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
 
   String get _who => '${(day?['employee'] as Map?)?['name'] ?? SessionScope.read(context).name} · ${(day?['employee'] as Map?)?['code'] ?? ''}';
   void _requests() => _push(AttendRegsScreen(ask: _hr));
-  void _notices() => _push(MyNoticesScreen(ask: _hr)); // (3.153.0) the bell: his notifications only
+  // (3.232.0 – his words of 17-12-2026: "NOTIFICATION MADHE … CLEAR CHA OPTON DE ANI HA NOTIFICATIION HISTRY HE EK TAB BANW BELL ICON APP MADHUN …
+  // NOTIFICATION WAR CLICK KEL KI TE KAY KASHYA RELATED AAHE TE OEPN HOYLA HAW") the bell: the ONE Notifications page (the Portal's engine –
+  // HR's notifications are in it since 05-12-2026): Notifications · History, Clear / Clear all, a notification pressed opens its place
+  void _notices() => _push(const NotesScreen());
   void _places() => _push(MyPlacesScreen(ask: _hr));
   void _docs() => _push(MyDocsScreen(ask: _hr));
   void _slips() => _push(SalarySlipsScreen(ask: _hr));
@@ -599,9 +604,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                     const SizedBox(height: 12),
                     Rise(order: 1, child: _hero(s)),
                     ..._placesCard(),
-                    const SizedBox(height: 16),
-                    Rise(order: 2, child: _week()),
-                    // (3.198.0 – his pick "2" of 06-12-2026) QUICK ACTIONS: under "This week", above the tiles – only what he may do
+                    // (3.232.0 – his words of 17-12-2026: "HOME WARUN THIS WEEK HE TAB REMOVE KR KARAN ATTENDACE AMDHUN SAGLE DISTEY") no "This week" –
+                    // his month is on Attendance (the bar)
+                    // (3.198.0 – his pick "2" of 06-12-2026) QUICK ACTIONS: above the tiles – only what he may do
                     ..._quick(), // (3.214.0) Leave · Regularize · Documents · Salary slip are in its one line
                     // (23-11-2026, picture N6) FALCON's Mess – nothing when FALCON is not connected or has no mess for his site
                     // (3.174.0, his pick of 27-11-2026: "Site home वर") HR opened from the site home: the Mess is there, not here –
@@ -640,7 +645,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           Row(children: [
             Expanded(child: Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))),
             Padding(padding: const EdgeInsets.only(right: 8), child: NetChip(dark: sk.dark)), // (3.171.0 patch 4 – SNI picture 2)
-            hrIconBox(Icons.notifications_none_rounded, key: const Key('hh-bell'), size: 40, icon: 20, dot: wait, onTap: _notices),
+            // (3.232.0) the bell opens the ONE Notification Centre: its dot is that list's unread (the Portal's counts); a Portal of before: HR's own
+            ListenableBuilder(listenable: Notes.i, builder: (_, __) => hrIconBox(Icons.notifications_none_rounded, key: const Key('hh-bell'), size: 40, icon: 20, dot: Notes.i.there ? Notes.i.unread > 0 : wait, onTap: _notices)),
           ]),
           const SizedBox(height: 2),
           LayoutBuilder(builder: (context, box) {
@@ -725,17 +731,32 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final closed = '${day?['closed'] ?? ''}'.isNotEmpty;
     // (3.227.0 – his words of 16-12-2026: "jewa he press krtil tyanch ky pending aahe tyana te fill krun submit krta yaw") his record not complete:
     // the circle pressed asks what is missing (record_fix.dart) – a server of before (no `missing`): Attendance as before
-    final miss = recordMissing(day);
+    // (3.232.0) the sheet only when one of its reasons has something to do ('office' alone – a server of before – opens Attendance as before)
+    final miss = recordMissing(day), why0 = sky == Sky.grey ? stopReasons(day) : const <String>[], why = why0.any((r) => r != 'office') ? why0 : const <String>[];
     final (String state, String big, String under) = switch (sky) {
       Sky.day => (_t('On duty since $lastIn', '$lastIn पासून कामावर'), 'PUNCH OUT', _t('Tap to mark', 'दाबा')), // (3.159.0, asked 21-11-2026: "sign in and sign out diste – tyache jagi punch in and punch out as banaw")
       Sky.dusk => closed
           ? (_t('Closed by itself – absent', 'आपोआप बंद – गैरहजर'), _t('ABSENT', 'गैरहजर'), _t('Regularize the day', 'Regularize करा'))
           : (_t('Today is done', 'आजची हजेरी पूर्ण'), _t('DONE', 'पूर्ण'), _t('See your month', 'महिना पहा')),
-      Sky.grey => (_t('Cannot be marked', 'लावता येत नाही'), '–', miss != null ? _t('Tap – fill details', 'दाबा – माहिती भरा') : _t('Open Attendance', 'Attendance उघडा')),
+      // (3.232.0 – his words of 17-12-2026: "KAY PROBLEM AAHE KONTE DETAIL MISSING AAHE TE EMPLOYEE SWATAA FILL KREL") pressed: why, with what to do
+      Sky.grey => (
+          _t('Cannot be marked', 'लावता येत नाही'),
+          '–',
+          why.length == 1 && miss != null ? _t('Tap – fill details', 'दाबा – माहिती भरा') : why.isNotEmpty ? _t('Tap – see why', 'दाबा – कारण पहा') : _t('Open Attendance', 'Attendance उघडा')
+        ),
       _ => (_t('Not marked yet', 'अजून लावलेली नाही'), 'PUNCH IN', _t('Tap to mark', 'दाबा')),
     };
     // the day done or stopped: the Attendance page says it all; else the marking page
-    final VoidCallback go = miss != null ? _complete : sky == Sky.dusk || sky == Sky.grey ? () => _go(1) : _mark;
+    // (3.232.0) only his record to fill: straight to it (3.227.0); anything else that stops it: the sheet that says why (why_stop.dart)
+    final VoidCallback go = why.length == 1 && miss != null
+        ? _complete
+        : why.isNotEmpty
+            ? _whyStop
+            : miss != null
+                ? _complete
+                : sky == Sky.dusk || sky == Sky.grey
+                    ? () => _go(1)
+                    : _mark;
     Widget stat(String key, String v, String en, String mr, {int flex = 10}) => Expanded(
           flex: flex,
           child: Container(
@@ -790,6 +811,16 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (!ok || !mounted) return;
     donePop(context, _t('Saved', 'Save झाले'), detail: _t('You can mark your attendance now.', 'आता तुम्ही हजेरी लावू शकता.'));
     await _load();
+  }
+
+  // (3.232.0) the grey circle: every reason, each with what he can do (fill his record, tell HR); the Attendance page from it too
+  Future<void> _whyStop() async {
+    final d = day;
+    if (d == null) return;
+    final r = await whyStop(context, ask: _hr, day: d);
+    if (!mounted) return;
+    if (r == 'fill') await _complete();
+    if (r == 'open') _go(1);
   }
 
   // ---- MY WORK LOCATIONS: a small map that stays still (a touch opens the big one), each place with where he stands
@@ -862,79 +893,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     ];
   }
 
-  // ---- this week, Monday first (asked 20-11-2026: "this week madhe correction kr nit samajw … date ani kay aahe te nit samjaw"):
-  //      the day, its date, what it counts as (the month's own letters) and the same in a word; today stands out
-  Widget _week() {
-    final today = '${day?['day'] ?? indiaDay(AttendKit.kit.now())}', t = DateTime.parse('${today}T00:00:00Z'), mon = t.subtract(Duration(days: t.weekday - 1));
-    final by = <String, String>{for (final d in (month?['all'] as List? ?? const []).whereType<Map>()) '${d['day']}': '${d['code'] ?? ''}'};
-    (Color, Color) look(String c) => switch (c) {
-          'P' || 'WOP' || 'HP' || 'IN' => sk.tint(const Color(0xFF146C2E), const Color(0xFFDDF3E4)),
-          'HD' => sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF3D1)),
-          'A' || 'MIS' => sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)),
-          'L' => sk.tint(kPurple, const Color(0xFFF1E8F6)),
-          _ => (sk.muted, sk.blank),
-        };
-    String word(String c) => switch (c) {
-          'P' => _t('Present', 'हजर'),
-          'HD' => _t('Half day', 'अर्धा दिवस'),
-          'A' => _t('Absent', 'गैरहजर'),
-          'L' => _t('Leave', 'रजा'),
-          'WO' => _t('Week off', 'सुट्टी'),
-          'H' => _t('Holiday', 'सुट्टी'),
-          'WOP' || 'HP' => _t('Worked', 'काम केले'),
-          'IN' => _t('On duty', 'कामावर'),
-          'MIS' => _t('No OUT', 'OUT नाही'),
-          _ => '',
-        };
-    const names = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(children: [
-          Expanded(child: Text('This week', mr: 'हा आठवडा', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-          GestureDetector(key: const Key('hh-month'), behavior: HitTestBehavior.opaque, onTap: () => _go(1), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4), child: Text('My month', mr: 'माझा महिना', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link)))),
-        ]),
-      ),
-      const SizedBox(height: 4),
-      Container(
-        padding: const EdgeInsets.fromLTRB(5, 10, 5, 10),
-        decoration: sk.box(radius: 22),
-        child: Row(key: const Key('hh-week'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var i = 0; i < 7; i++)
-            () {
-              final dt = mon.add(Duration(days: i)), d = dt.toIso8601String().substring(0, 10), c = by[d] ?? '', lk = look(c), now = d == today;
-              // (3.214.0) on the dark look today is a quiet graphite tile with a thin gold edge – not a gold block
-              final ink = now && !sk.dark ? sk.onAccent : sk.ink, soft = now ? (sk.dark ? sk.accent : sk.onAccent.withValues(alpha: .78)) : sk.faint;
-              return Expanded(
-                child: Rise(order: 2 + i, from: 14, child: Container(
-                  key: Key('hh-w-$d'),
-                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  decoration: now ? BoxDecoration(color: sk.dark ? const Color(0xFF2F2D29) : sk.accent, border: sk.dark ? Border.all(color: const Color(0x80C8A664)) : null, borderRadius: BorderRadius.circular(14)) : null,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    m.Text(names[i], maxLines: 1, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, letterSpacing: .3, color: soft)),
-                    const SizedBox(height: 2),
-                    m.Text('${dt.day}', maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: c.isEmpty && !now ? sk.faint : ink)),
-                    const SizedBox(height: 5),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 30),
-                      height: 22,
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: now ? (sk.dark ? const Color(0x14FFFFFF) : sk.onAccent.withValues(alpha: .16)) : lk.$2, borderRadius: BorderRadius.circular(8)),
-                      child: m.Text(c.isEmpty ? '–' : c == 'MIS' ? '!' : c, maxLines: 1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: now ? ink : lk.$1)),
-                    ),
-                    const SizedBox(height: 4),
-                    FittedBox(fit: BoxFit.scaleDown, child: m.Text(word(c).isEmpty ? ' ' : word(c), maxLines: 1, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: now ? ink : c.isEmpty ? sk.faint : lk.$1))),
-                  ]),
-                )),
-              );
-            }(),
-        ]),
-      ),
-    ]);
-  }
-
   // ---- (3.198.0 – his brief "… HR HOME, DYNAMIC ACCESS CONTROL AND MY REQUESTS"; pictures 01–03 and his pick "2") QUICK ACTIONS: only
   //      what he may do NOW (the server's word – rcl-hr myQuick): Approvals (something can wait for his decision), Smart Onboarding (he
   //      may start / verify / approve it), My Requests (an employee). Never a card shown greyed out; the cards close up when one goes.
@@ -957,7 +915,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       if (on != null) ('hq-onb', Icons.how_to_reg_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Smart Onboarding', n(on, 'count'), const Color(0xFFC98A0B), () => _quickOpen(SmartOfficeScreen(ask: _hr))),
       if (rq != null) ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), _t('My Requests', 'माझ्या विनंत्या'), n(rq, 'pending'), sk.dark ? const Color(0xFF5A5A62) : const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
       ('hh-reqs', Icons.fact_check_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularize', waiting, const Color(0xFFC98A0B), _requests),
-      ('hh-slip', Icons.payments_outlined, const Color(0xFF0B5FA5), const Color(0xFFE3EEFB), _t('Salary slip', 'पगार पावती'), 0, red, _slips),
+      // (3.232.0 – his words of 17-12-2026: "SALARY SLIP CH NAME FKT SALARY DE") – this month so far on top, then the slips
+      ('hh-slip', Icons.payments_outlined, const Color(0xFF0B5FA5), const Color(0xFFE3EEFB), _t('Salary', 'पगार'), 0, red, _slips),
     ];
     Widget badge(String key, int v, Color c) => Container(
           constraints: const BoxConstraints(minWidth: 18),

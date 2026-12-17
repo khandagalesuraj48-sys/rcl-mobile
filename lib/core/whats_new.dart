@@ -22,6 +22,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(51, '17-12-2026', [
+    'Cannot be marked: press the grey circle – it says every reason with what to do. Your record not complete: "Fill now". Tied to another phone or no work place: "Tell HR" – the HR office is told at once.',
+    'The bell: one Notifications page – "Clear" on each one, "Clear all" (the work that waits for you stays), and "History" keeps what you cleared. Press a notification – its own page opens.',
+    'Salary: "Salary slip" is now "Salary" – this month\'s salary so far on top, then your slips. Attendance and its PDF show your attendance only, as before.',
+    'Home: "This week" is gone – your month is on Attendance.',
+  ], [
+    'हजेरी लागत नाही: राखाडी वर्तुळ दाबा – प्रत्येक कारण आणि काय करायचे ते सांगते. माहिती अपूर्ण: "आता भरा". दुसऱ्या phone ला बांधलेली किंवा work place नाही: "HR ला कळवा" – HR office ला लगेच कळते.',
+    'घंटी: एकच सूचना पान – प्रत्येकावर "काढा", "सगळ्या काढा" (तुमच्यासाठी बाकी असलेले काम राहते), आणि काढलेल्या "History" मध्ये राहतात. सूचना दाबा – तिचे पान उघडते.',
+    'पगार: "Salary slip" आता "पगार" – वर या महिन्याचा आतापर्यंतचा पगार, खाली पावत्या. Attendance आणि त्याची PDF फक्त हजेरी दाखवतात, आधीसारखी.',
+    'Home: "हा आठवडा" काढला – तुमचा महिना Attendance मध्ये आहे.',
+  ]),
   News(50, '17-12-2026', [
     'My documents: a paper you do not have – press "Not available" under it and write why (every paper but Aadhaar, the bank paper and your photo). It counts as done and HR sees it; "Undo" if you get it later.',
   ], [

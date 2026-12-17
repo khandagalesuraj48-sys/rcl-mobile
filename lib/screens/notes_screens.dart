@@ -147,12 +147,60 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
+  // (3.232.0 – his words of 17-12-2026: "NOTIFICATION YETAT BUT TI EKA KHALI EK DISATACH RAHTAT CLEAR CHA OPTON DE ANI HA NOTIFICATIION HISTRY HE EK
+  // TAB BANW … CLEAR KEL KI HISTRY AMDEH SAVE ASTIL … NOTIFICATION WAR CLICK KEL KI TE KAY KASHYA RELATED AAHE TE OEPN HOYLA HAW") two tabs –
+  // Notifications · History (what he cleared, kept by the Portal); a Clear on every row but the work that still waits for him; Clear all
+  bool get _history => filter == 'history';
+
+  Future<void> _clearAll() async {
+    if (!await ask(context, _t('Clear all?', 'सगळ्या काढायच्या?'), _t('They move to History. Work that still waits for you stays here; nothing in the modules is changed.', 'त्या History मध्ये जातील. अजून बाकी असलेले काम इथेच राहील; module मध्ये काहीही बदलत नाही.'))) return;
+    await _act('clearAll');
+    if (mounted) toast(context, _t('Cleared – they are in History.', 'काढल्या – त्या History मध्ये आहेत.'));
+  }
+
+  Widget _tabs() {
+    Widget one(String key, String en, String mr, bool on, VoidCallback go) => Expanded(
+          child: GestureDetector(
+            key: Key('notes-tab-$key'),
+            behavior: HitTestBehavior.opaque,
+            onTap: on ? null : go,
+            child: Container(
+              height: DS.ctl(),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: on ? C.card : Colors.transparent, borderRadius: BorderRadius.circular(DS.rCtl), boxShadow: on ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))] : null),
+              child: Text(en, mr: mr, style: TextStyle(fontSize: DS.fs, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? C.ink : C.muted)),
+            ),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.all(DS.s1),
+      decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(DS.rCtl + DS.s1)),
+      child: Row(children: [
+        one('list', 'Notifications', 'सूचना', !_history, () {
+          setState(() {
+            filter = 'all';
+            rows = [];
+          });
+          _load();
+        }),
+        one('history', 'History', 'History', _history, () {
+          setState(() {
+            filter = 'history';
+            rows = [];
+          });
+          _load();
+        }),
+      ]),
+    );
+  }
+
   Widget _row(NoteItem n) {
     final p = _pri[n.priority] ?? _pri['general']!;
+    final hist = _history, cleared = n.cleared;
     return Container(
       key: Key('note-${n.id}'),
       margin: const EdgeInsets.only(bottom: DS.s2),
-      decoration: BoxDecoration(color: n.unread ? const Color(0xFFF5F8FF) : C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: n.unread ? const Color(0xFFC9D8F7) : C.line)),
+      decoration: BoxDecoration(color: n.unread && !hist ? const Color(0xFFF5F8FF) : C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: n.unread && !hist ? const Color(0xFFC9D8F7) : C.line)),
       child: InkWell(
         borderRadius: BorderRadius.circular(DS.rCard),
         onTap: () {
@@ -162,10 +210,10 @@ class _NotesScreenState extends State<NotesScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(DS.s3, DS.s3, DS.s1, DS.s3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 6, right: DS.s2), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: n.unread ? C.blue : Colors.transparent))),
+            Padding(padding: const EdgeInsets.only(top: 6, right: DS.s2), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: n.unread && !hist ? C.blue : Colors.transparent))),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text(n.title, style: TextStyle(fontSize: DS.fs, fontWeight: n.unread ? FontWeight.w800 : FontWeight.w600, color: C.ink, height: 1.3)),
+                m.Text(n.title, style: TextStyle(fontSize: DS.fs, fontWeight: n.unread && !hist ? FontWeight.w800 : FontWeight.w600, color: C.ink, height: 1.3)),
                 if (n.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text(n.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: DS.fsSm, color: C.muted, height: 1.4))),
                 const SizedBox(height: DS.s2),
                 Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -175,19 +223,26 @@ class _NotesScreenState extends State<NotesScreen> {
                   if (n.pending) _tag(_t('Action required', 'कृती हवी'), C.amber, C.amberSoft, key: Key('note-act-${n.id}')),
                   if (n.action == 'done') _tag(_t('Done', 'झाले'), C.greenDark, C.greenSoft),
                   m.Text(_when(n.at), style: const TextStyle(fontSize: 11.5, color: C.faint)),
+                  if (hist && cleared != null) m.Text(_t('· cleared ${_when(cleared)}', '· काढली ${_when(cleared)}'), key: Key('note-cleared-${n.id}'), style: const TextStyle(fontSize: 11.5, color: C.faint)),
                 ]),
               ]),
             ),
-            PopupMenuButton<String>(
-              key: Key('note-menu-${n.id}'),
-              tooltip: _t('More', 'अधिक'),
-              onSelected: (a) => _act(a, [n.id]),
-              itemBuilder: (_) => [
-                if (n.unread) PopupMenuItem(value: 'read', child: Text('Mark as read', mr: 'वाचले म्हणून खूण')) else if (!n.archived) PopupMenuItem(value: 'unread', child: Text('Mark as unread', mr: 'न वाचलेले करा')),
-                if (n.archived) PopupMenuItem(value: 'unarchive', child: Text('Back to the list', mr: 'यादीत परत')) else PopupMenuItem(value: 'archive', child: Text('Archive', mr: 'Archive करा')),
-                PopupMenuItem(value: 'clear', child: Text('Clear', mr: 'काढा')),
-              ],
-            ),
+            if (!hist)
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                // (3.232.0) Clear in sight – never on the work that still waits for him (it leaves by itself when it is done)
+                if (!n.pending)
+                  IconButton(key: Key('note-clear-${n.id}'), tooltip: _t('Clear', 'काढा'), visualDensity: VisualDensity.compact, icon: const Icon(Icons.close_rounded, size: 20, color: C.muted), onPressed: () => _act('clear', [n.id])),
+                PopupMenuButton<String>(
+                  key: Key('note-menu-${n.id}'),
+                  tooltip: _t('More', 'अधिक'),
+                  onSelected: (a) => _act(a, [n.id]),
+                  itemBuilder: (_) => [
+                    if (n.unread) PopupMenuItem(value: 'read', child: Text('Mark as read', mr: 'वाचले म्हणून खूण')) else if (!n.archived) PopupMenuItem(value: 'unread', child: Text('Mark as unread', mr: 'न वाचलेले करा')),
+                    if (n.archived) PopupMenuItem(value: 'unarchive', child: Text('Back to the list', mr: 'यादीत परत')) else PopupMenuItem(value: 'archive', child: Text('Archive', mr: 'Archive करा')),
+                    if (!n.pending) PopupMenuItem(value: 'clear', child: Text('Clear', mr: 'काढा')),
+                  ],
+                ),
+              ]),
           ]),
         ),
       ),
@@ -212,7 +267,8 @@ class _NotesScreenState extends State<NotesScreen> {
       appBar: AppBar(
         title: const TwoLang('Notifications', 'सूचना', size: 20, weight: FontWeight.w700),
         actions: [
-          PopupMenuButton<String>(
+          if (!_history && rows.any((n) => !n.pending)) TextButton(key: const Key('notes-clearall'), onPressed: _clearAll, child: Text('Clear all', mr: 'सगळ्या काढा')),
+          if (!_history) PopupMenuButton<String>(
             key: const Key('notes-menu'),
             onSelected: (a) async {
               if (a == 'clearRead' && !await ask(context, _t('Clear the read ones?', 'वाचलेल्या काढायच्या?'), _t('They leave your list. Work that still waits for you stays; nothing in the modules is changed.', 'त्या तुमच्या यादीतून जातील. अजून बाकी असलेले काम राहील; module मध्ये काहीही बदलत नाही.'))) return;
@@ -233,11 +289,15 @@ class _NotesScreenState extends State<NotesScreen> {
         child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(key: const Key('notes-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8), children: [
-            SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-              _chip('all', 'All', 'सर्व'), _chip('unread', 'Unread', 'न वाचलेल्या'), _chip('important', 'Important', 'महत्त्वाच्या'),
-              _chip('action', 'Action required', 'कृती हवी'), _chip('read', 'Read', 'वाचलेल्या'), _chip('archived', 'Archived', 'Archive'),
-            ])),
-            const SizedBox(height: DS.s2),
+            _tabs(),
+            const SizedBox(height: DS.s3),
+            if (!_history) ...[
+              SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+                _chip('all', 'All', 'सर्व'), _chip('unread', 'Unread', 'न वाचलेल्या'), _chip('important', 'Important', 'महत्त्वाच्या'),
+                _chip('action', 'Action required', 'कृती हवी'), _chip('read', 'Read', 'वाचलेल्या'), _chip('archived', 'Archived', 'Archive'),
+              ])),
+              const SizedBox(height: DS.s2),
+            ],
             Row(children: [
               Expanded(
                 child: TextField(
@@ -273,8 +333,8 @@ class _NotesScreenState extends State<NotesScreen> {
               Padding(
                   key: const Key('notes-none'),
                   padding: const EdgeInsets.symmetric(vertical: 48),
-                  child: Text(filter == 'unread' ? 'Nothing unread.' : filter == 'action' ? 'No work waits for you.' : 'No notifications here.',
-                      mr: filter == 'unread' ? 'न वाचलेले काही नाही.' : filter == 'action' ? 'तुमच्यासाठी कोणतेही काम बाकी नाही.' : 'इथे कोणतीही सूचना नाही.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
+                  child: Text(_history ? 'Nothing cleared yet – what you clear is kept here.' : filter == 'unread' ? 'Nothing unread.' : filter == 'action' ? 'No work waits for you.' : 'No notifications here.',
+                      mr: _history ? 'अजून काहीच काढलेले नाही – जे काढाल ते इथे राहील.' : filter == 'unread' ? 'न वाचलेले काही नाही.' : filter == 'action' ? 'तुमच्यासाठी कोणतेही काम बाकी नाही.' : 'इथे कोणतीही सूचना नाही.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
             ...list,
             if (more)
               Center(

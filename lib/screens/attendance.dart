@@ -45,8 +45,8 @@ import 'hr_me.dart' show MyDocsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
-import 'pay_live.dart' show openMySalary, payOn, payTop;
 import 'punch_look.dart';
+import 'why_stop.dart' show TellHr;
 import 'record_fix.dart' show completeRecord, missingWords, recordMissing;
 import '../core/cam_image.dart' show camInput;
 import '../core/ml_ready.dart' show mlWaiting;
@@ -694,9 +694,15 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                   ] else if (!may)
                     InfoLine(_t('Your employee record is not complete (date of birth, e-mail, mobile) – ask the HR office.', 'तुमची employee माहिती अपूर्ण आहे (जन्मतारीख, e-mail, mobile) – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-incomplete')),
                   if (dev) InfoLine(_t('Developer Options are ON in this phone. Switch them off (Settings › Developer options), then come back – attendance cannot be marked until then.', 'या phone मध्ये Developer Options चालू आहेत. ते बंद करा (Settings › Developer options) आणि परत या – तोपर्यंत हजेरी लावता येणार नाही.'), bad: true, help: false, key: const Key('att-dev')),
-                  if (phone == 'other')
+                  // (3.232.0 – his answer of 17-12-2026: "'HR ला कळवा' button – HR ला लगेच notification") what only the HR office puts right: Tell HR
+                  if (phone == 'other') ...[
                     InfoLine(_t('Your attendance is tied to another phone (${me?['phone_model'] ?? ''}). Only the HR Admin can release it – then this phone will work.', 'तुमची हजेरी दुसऱ्या phone ला बांधलेली आहे (${me?['phone_model'] ?? ''}). फक्त HR Admin तो सोडू शकतो – मग हा phone चालेल.'), bad: true, help: false, key: const Key('att-other')),
-                  if (_places.isEmpty) InfoLine(_t('No work place is set for you yet – ask the HR office.', 'तुमच्यासाठी अजून work place ठरवलेले नाही – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-noplace')),
+                    Padding(padding: const EdgeInsets.only(top: 8, bottom: 10), child: TellHr(ask: _hr, kind: 'phone')),
+                  ],
+                  if (_places.isEmpty) ...[
+                    InfoLine(_t('No work place is set for you yet – ask the HR office.', 'तुमच्यासाठी अजून work place ठरवलेले नाही – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-noplace')),
+                    Padding(padding: const EdgeInsets.only(top: 8, bottom: 10), child: TellHr(ask: _hr, kind: 'place')),
+                  ],
                   if (_onLeave != null) _leaveCard(_onLeave!),
                   // (3.191.0, rcl-hr step 31) Lion: his papers – why IN / OUT stops (or his one warning), in three languages; "Upload documents"
                   if (_docsStop != null)
@@ -1273,7 +1279,6 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   Map total = const {};
   int regDays = 0;
   Map reg = const {}; // (3.204.0, rcl-hr of 09-12-2026) this month closed for a request – his salary of it paid / the HO HR approved it
-  Map pay = const {}; // (3.226.0, rcl-hr myPayLive) his salary of the month so far – never kept on the phone
   bool loading = true, making = false;
 
   @override
@@ -1299,20 +1304,10 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
 
   /// (3.154.0, asked 21-11-2026: "attendance tab nehmi server kadhun data ghetoy … cache data dakhwel … new lagech disel") the
   /// month as it was read the last time is shown at once; the server is asked in the same moment and its answer takes its place.
-  /// (3.226.0 – his words of 16-12-2026: "attendace madehch employee la live tyachi salary disat rahil with all pf asel tr pt te sagle") his salary of
-  /// the month as it stands – asked beside the month; a fault or an HR server of before: no card (nothing kept on the phone)
-  Future<void> _pay(String asked) async {
-    try {
-      final j = await widget.ask({'action': 'myPayLive', 'month': asked});
-      if (mounted && month == asked) setState(() => pay = j);
-    } catch (_) {
-      if (mounted && month == asked) setState(() => pay = const {});
-    }
-  }
-
+  /// (3.232.0 – his words of 17-12-2026: "SALARY CHE APAN ATTENDACE MADEH SHOW KEL AAHE TYALA TITHE NAKO TITHE AS IT IS ATTENDACCE SARKEH ADHI JAS
+  /// HOT TAS RAHUDE") no salary on the attendance page or its PDF any more – it is on HR Home → Salary (hr_me.dart SalarySlipsScreen)
   Future<void> _load() async {
     final asked = month, key = 'myMonth:$asked', kept = HrCache.now(key);
-    unawaited(_pay(asked));
     setState(() {
       err = '';
       _src = kept != null ? 'saved' : ''; // (3.171.0 patch 4 – SNI picture 5)
@@ -1361,7 +1356,6 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     if (by > 0 && '${d.year}-${d.month.toString().padLeft(2, '0')}'.compareTo(indiaDay(AttendKit.kit.now()).substring(0, 7)) > 0) return; // not a month to come
     month = '${d.year}-${d.month.toString().padLeft(2, '0')}';
     sel = '';
-    pay = const {};
     _load();
   }
 
@@ -1388,7 +1382,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
       final name = who.first.trim().isEmpty ? s.name : who.first.trim(), code = who.length > 1 ? who.last.trim() : '';
       final hs = hrSite(s) ?? s.site, company = (hs?.company ?? '').isNotEmpty ? hs!.company : (s.company.isNotEmpty ? s.company : 'Attendance');
       final now = DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now() + 19800000, isUtc: true).toIso8601String();
-      final bytes = await attendancePdf(company: company, site: hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}', pay: payOn(pay) ? pay : const {});
+      final bytes = await attendancePdf(company: company, site: hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Attendance_${code.isEmpty ? name : code}_$month.pdf');
     } catch (_) {
       if (mounted) toast(context, _t('The PDF could not be made – try again.', 'PDF बनली नाही – पुन्हा करा.'));
@@ -1725,11 +1719,6 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           leaveHero(
             key: const Key('att-hero'),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              // (3.228.0 – his picture Salary_6: "ok he final aahe") his salary of the month in the place of the ring and the big days – at their height,
-              // so the card keeps its size; pressed → MY SALARY. A person whose salary is not counted keeps the ring and the days as before.
-              if (payTop(context, pay, onOpen: () => openMySalary(context, pay, ask: widget.ask)) case final top?)
-                top
-              else
               Row(children: [
                 if (pct != null) ...[
                   SizedBox(

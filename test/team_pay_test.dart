@@ -101,6 +101,13 @@ void main() {
     await net(t);
   }
 
+  // (3.232.0 – his words of 17-12-2026: "SALARY CHE APAN ATTENDACE MADEH SHOW KEL AAHE TYALA TITHE NAKO … TE SALARY SLIP AAHE N TYAT GHE ANI SALARY
+  // SLIP CH NAME FKT SALARY DE") his salary is on HR Home → Salary, not on Attendance
+  Future<void> toSalary(WidgetTester t) async {
+    await tapKey(t, 'hh-slip');
+    await net(t);
+  }
+
   Future<void> myTeam(WidgetTester t) async {
     await tapKey(t, 'nav-me');
     await tapKey(t, 'me-team');
@@ -184,43 +191,39 @@ void main() {
     expect(find.byKey(const Key('tb-sheet')), findsOneWidget, reason: 'the sheet stays – he reads why');
   });
 
-  // (3.228.0 – his picture Salary_6: "ok he final aahe fkt subject to final approval as note thew") the salary in the top of the attendance card
-  Future<double> cardHeight(WidgetTester t) async => t.getSize(find.byKey(const Key('att-hero'))).height;
+  // (3.228.0 – his picture Salary_6: "ok he final aahe fkt subject to final approval as note thew") the salary card – (3.232.0) on the Salary page
   String? amount(WidgetTester t, String key) => (t.widget(find.byKey(Key(key))) as Text).data; // (the gold amount – drawn through a shader)
 
-  testWidgets('(3.228.0) Attendance card: his salary where the ring and the big days were – the card the same height; "Subject to final approval"', (t) async {
+  testWidgets('(3.232.0) Salary (HR Home): his salary of this month on top – "Subject to final approval"; the Attendance card has none, as before 3.228.0', (t) async {
     phone(t);
     final srv = await start(t, pay: livePay());
-    await tapKey(t, 'nav-att');
-    await net(t);
-    expect(srv.hrPayAsked, isNotEmpty, reason: 'asked with the month');
+    await toSalary(t);
+    expect((t.widget(find.byKey(const Key('hh-slip-name'), skipOffstage: false)) as Text).data, 'Salary', reason: 'the quick action is "Salary" (not "Salary slip")');
+    expect(srv.hrPayAsked, isNotEmpty, reason: 'asked by the Salary page');
+    expect(find.byKey(const Key('slips-pay')), findsOneWidget);
     expect(find.byKey(const Key('pl-top')), findsOneWidget);
-    expect(find.byKey(const Key('att-m-pct')), findsNothing, reason: 'no ring – Present / Half day / Absent / Leave say the days');
-    expect(find.byKey(const Key('att-m-paid')), findsNothing, reason: 'no big days');
-    expect(find.byKey(const Key('att-m-total')), findsOneWidget, reason: 'the counts stay');
     expect(find.text('MY SALARY · OCTOBER'), findsOneWidget);
     expect(find.text('LIVE'), findsOneWidget);
     expect(amount(t, 'pl-net'), '${_rs}10,619');
     expect(find.text('13 of 31 days paid · Earned ${_rs}11,574'), findsOneWidget);
     expect(find.byKey(const Key('pl-subject')), findsOneWidget);
     expect(find.text('Subject to final approval'), findsOneWidget);
-    final withPay = await cardHeight(t);
-    // the same month again without his salary (no Payroll settings): the ring and the days come back – the card's height is the same
-    srv.hrPayLive = {'ok': true, 'on': false, 'why': 'settings', 'month': '2026-10'};
-    await tapKey(t, 'att-m-prev');
+    // the Attendance page: the ring and the days as before, no salary, not asked
+    await t.pageBack();
     await net(t);
-    await tapKey(t, 'att-m-next');
+    srv.hrPayAsked.clear();
+    await tapKey(t, 'nav-att');
     await net(t);
+    expect(srv.hrPayAsked, isEmpty, reason: 'the attendance page does not ask for his salary');
     expect(find.byKey(const Key('pl-top')), findsNothing);
     expect(find.byKey(const Key('att-m-pct')), findsOneWidget);
-    expect((await cardHeight(t)) - withPay, moreOrLessEquals(0, epsilon: .5), reason: 'the card keeps its size: $withPay');
+    expect(find.byKey(const Key('att-m-total')), findsOneWidget);
   });
 
   testWidgets('(3.228.0) the card pressed → My salary: in hand, 1 paid days, 2 how his earned came, 3 taken from his pay, 4 the company pays, 5 a full month', (t) async {
     phone(t);
     await start(t, pay: livePay());
-    await tapKey(t, 'nav-att');
-    await net(t);
+    await toSalary(t);
     await tapKey(t, 'pl-top');
     await settle(t, 800);
     phone(t, tall: 2340 * 2.6); // (the whole page on the screen: a list draws only what is on it)
@@ -262,8 +265,7 @@ void main() {
   testWidgets('(3.228.0) ESIC, an advance and Other Charges of the Salary structure apply to him – each its line; the company\'s ESIC and the pension', (t) async {
     phone(t);
     await start(t, pay: withMore());
-    await tapKey(t, 'nav-att');
-    await net(t);
+    await toSalary(t);
     expect(amount(t, 'pl-net'), '${_rs}8,509');
     await tapKey(t, 'pl-top');
     await settle(t, 800);
@@ -303,8 +305,7 @@ void main() {
       ..['deductions'] = 50
       ..['net'] = 11524;
     await start(t, pay: p);
-    await tapKey(t, 'nav-att');
-    await net(t);
+    await toSalary(t);
     await tapKey(t, 'pl-top');
     await settle(t, 800);
     phone(t, tall: 2340 * 2.8);
@@ -318,14 +319,13 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t229_my_salary_fixed.png'));
   }, tags: ['golden']);
 
-  testWidgets('(3.228.0) no Payroll settings / an HR server of before: the card as it was – the ring and the days', (t) async {
+  testWidgets('(3.232.0) no Payroll settings / an HR server of before: Salary shows his slips only – no card', (t) async {
     phone(t);
     await start(t, pay: {'ok': true, 'on': false, 'why': 'settings', 'month': '2026-10'});
-    await tapKey(t, 'nav-att');
-    await net(t);
+    await toSalary(t);
+    expect(find.byKey(const Key('slips-page')), findsOneWidget);
+    expect(find.byKey(const Key('slips-pay')), findsNothing);
     expect(find.byKey(const Key('pl-top')), findsNothing);
-    expect(find.byKey(const Key('att-m-pct')), findsOneWidget);
-    expect(find.byKey(const Key('att-hero')), findsOneWidget);
   });
 
   testWidgets('(3.228.0) a saved month: "SAVED", no note of approval; My salary shows its payslip', (t) async {
@@ -334,8 +334,7 @@ void main() {
       ..['full'] = null
       ..['counts'] = null;
     await start(t, pay: pay);
-    await tapKey(t, 'nav-att');
-    await net(t);
+    await toSalary(t);
     expect(find.text('SAVED'), findsOneWidget);
     expect(find.byKey(const Key('pl-subject')), findsNothing);
     await tapKey(t, 'pl-top');
@@ -371,13 +370,12 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t226_team_after.png'));
   }, tags: ['golden']);
 
-  testWidgets('(3.228.0) pictures: the attendance card with his salary; My salary – PF only, and with ESIC, an advance and Other Charges', (t) async {
+  testWidgets('(3.232.0) pictures: Salary with this month on top; My salary – PF only', (t) async {
     phone(t);
     await start(t, pay: livePay());
-    await tapKey(t, 'nav-att');
-    await net(t);
+    await toSalary(t);
     await pics(t);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t228_att_card.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t232_salary_page.png'));
     await tapKey(t, 'pl-top');
     await settle(t, 800);
     phone(t, tall: 2340 * 2.6);
@@ -389,8 +387,7 @@ void main() {
   testWidgets('(3.228.0) pictures: My salary with ESIC, an advance and Other Charges', (t) async {
     phone(t);
     await start(t, pay: withMore());
-    await tapKey(t, 'nav-att');
-    await net(t);
+    await toSalary(t);
     await tapKey(t, 'pl-top');
     await settle(t, 800);
     phone(t, tall: 2340 * 2.8);
