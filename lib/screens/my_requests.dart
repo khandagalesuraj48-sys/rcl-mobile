@@ -23,7 +23,7 @@ import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays, regRoad;
-import 'leave.dart' show LeaveRoad, leaveLine, leaveRoad;
+import 'leave.dart' show LeaveRoad, fyiStep, leaveLine, leaveRoad, stepLabel;
 import 'my_docs.dart' show FileViewer, ViewFile, docWhen;
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;      // (3.218.0) Send back with a question
 
@@ -90,11 +90,12 @@ class MyReq {
       (name: _t('Sent', 'पाठवली'), who: _t('You', 'तुम्ही'), state: 'done', when: docWhen(raw['asked_at'], time: true)),
       for (final (i, c) in chain.indexed)
         (
-          name: '${c['stage']}' == 'verify' ? 'Verification' : _t('Approval', 'मंजुरी'),
+          name: stepLabel(c), // (3.237.0) the server's label – "Verification + Final approval"
           who: '${c['name'] ?? ''}',
           state: st == 'rejected' && i == (raw['step'] as num? ?? 0).toInt() ? 'bad' : c['done'] == true ? 'done' : c['here'] == true ? 'now' : 'todo',
           when: '',
         ),
+      if (fyiStep(raw) != null) fyiStep(raw)!, // (3.237.0) told at the end, for information
     ];
     final at = chain.indexWhere((c) => c['here'] == true), who = at < 0 ? '' : '${chain[at]['name'] ?? ''}';
     return switch (st) {

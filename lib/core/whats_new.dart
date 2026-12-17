@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(56, '18-12-2026', [
+    'My Requests and Approvals: each step says what it is – "Verification + Final approval" when one person does both at once, "Final approval" for the last one.',
+    'The people who are only told at the end (for information) are shown as the last line – nothing waits for them.',
+  ], [
+    'माझ्या विनंत्या आणि Approvals: प्रत्येक पायरी ती काय आहे ते सांगते – एकच व्यक्ती दोन्ही एकदम करत असेल तर "Verification + अंतिम मंजुरी", शेवटच्या पायरीला "अंतिम मंजुरी".',
+    'ज्यांना फक्त शेवटी कळवले जाते (माहितीसाठी) ते शेवटच्या ओळीत दिसतात – त्यांच्यासाठी काहीही थांबत नाही.',
+  ]),
   News(55, '17-12-2026', [
     'The app opens faster – an HR site opens at once with what was read last time, and the rest comes behind.',
     'Leave: "Apply" works at once – the balance is updated when the server answers.',
