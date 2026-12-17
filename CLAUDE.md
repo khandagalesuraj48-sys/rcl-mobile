@@ -556,3 +556,12 @@ Store; the short version:
   Share** gives its `RShare` from its own doc. What's new 49.
 * Tests: `test/avg_share_test.dart` (+ pictures `s230_avg_bad`, `s230_avg_share`); `FakeServer.avgReportFile` (`test/fixtures/reports/avg359.json` –
   made-up machinery, the web's test/browser/avg359.js's eight).
+
+## 3.231.0 – "Not available" in My documents (17-12-2026, rcl-hr PR #239)
+* His words: "employee la document upload krtana not available ch option de jene kru ekhade kade nasel tr not available disel web and app war";
+  his answers: every paper but Aadhaar, Bank and the Photo; it counts at once, the HR office may ask him to upload it; shown on the HR office's web.
+* `my_docs.dart`: under a paper to verify that the server allows (`allow_na` of rcl-hr `myDocState`) and that has no file standing –
+  "Not available" (`doc-na-<key>`, a pill a finger's height) → asked first with his reason (`doc-na-reason`, `doc-na-ok`; Back sends nothing) →
+  `myDocNa`; it stands under "Verified · Not available" with his words (`doc-na-note-<key>`) and Undo (`doc-na-undo-<key>` – `myDocNa` `na: false`).
+  The HR office's own "Not applicable" (`na_self` false) as before, no Undo. An HR server of before (no `allow_na`): as before. What's new 50.
+* Test: `test/doc_na_test.dart` (+ pictures `s231_docs_na`, `s231_docs_na_done`, tag golden); `FakeServer.hrDocNaOffice`, `hrNaOld`.

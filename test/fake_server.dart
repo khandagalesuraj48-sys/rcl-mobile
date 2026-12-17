@@ -412,6 +412,10 @@ class FakeServer {
   /// `todo` (only what is still to upload) and `words`
   Map<String, dynamic>? hrGateTime;
   final hrDocNa = <String, String>{};
+  /// (3.231.0, rcl-hr myDocState) the kinds whose "na" is the HR office's own "Not applicable" (else his "Not available"); [hrNaOld] – an HR
+  /// server of before (no allow_na / na_self / na_note)
+  final hrDocNaOffice = <String>{};
+  bool hrNaOld = false;
   final hrDocFiles = <String, String>{};
   final hrLeaves = <Map<String, dynamic>>[];
 
@@ -442,7 +446,9 @@ class FakeServer {
         () {
           final k = g[0] as String, files = hrDocs.where((d) => d['kind'] == k).toList(), good = files.where((d) => d['status'] != 'rejected').toList(), ver = good.where((d) => d['status'] == 'verified').toList();
           final state = hrDocNa.containsKey(k) ? 'na' : ver.isNotEmpty ? 'verified' : files.isNotEmpty && good.isEmpty ? 'again' : good.isNotEmpty ? 'not_verified' : 'missing';
+          final naMine = hrDocNa.containsKey(k) && !hrDocNaOffice.contains(k);
           return {'key': k, 'name': g[1], 'needed': g[2], 'expires': false, 'state': state, 'at': ver.isEmpty ? null : ver.first['verified_at'], 'by': ver.isEmpty ? '' : 'lion', 'na_reason': hrDocNa[k] ?? '',
+            if (!hrNaOld) ...{'allow_na': !const ['photo', 'aadhaar', 'bank_passbook'].contains(k), 'na_self': naMine, 'na_note': naMine ? hrDocNa[k] ?? '' : ''},
             'reason': state == 'again' ? {'en': 'HR asked for it again: ${files.first['verify_note'] ?? ''}', 'mr': 'HR ने पुन्हा मागितले: ${files.first['verify_note'] ?? ''}', 'hi': 'HR ने फिर से माँगा: ${files.first['verify_note'] ?? ''}'} : null,
             'files': [for (final d in files) {'id': d['id'], 'mime': d['mime'], 'title': '', 'number': '${d['number'] ?? ''}'.length > 4 ? '•••• ${'${d['number']}'.substring('${d['number']}'.length - 4)}' : '${d['number'] ?? ''}', 'issued_on': null, 'expires_on': null, 'added_at': d['created_at'], 'verified': d['status'] == 'verified', 'verified_at': d['verified_at'], 'by': d['status'] == 'verified' ? 'lion' : '', 'again': d['status'] == 'rejected'}]};
         }()
@@ -787,6 +793,9 @@ class FakeServer {
         }
         return _j({'ok': true, 'ready': true, 'is_employee': true, 'required': !gdone, 'done': gdone, 'submit_ready': gdone, 'docs': gdocs});
       case 'myDocNa':
+        // (rcl-hr rules.js docMayNa) never Aadhaar, the bank paper, his photo
+        if (const ['photo', 'aadhaar', 'bank_passbook'].contains('${b['kind']}')) return _j({'error': 'This paper must be uploaded – it cannot be marked "Not available".', 'code': 'kind'}, 400);
+        hrDocNaOffice.remove('${b['kind']}');
         if (b['na'] == false) {
           hrDocNa.remove('${b['kind']}');
         } else {

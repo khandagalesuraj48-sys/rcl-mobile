@@ -7,6 +7,9 @@
  *   Verify      – = upload: the camera / a photo / a PDF → Lion reads it FIRST (rcl-hr `myDocVerify`): right → saved and Verified at
  *                 once ("Verify next"); not readable / another paper → NOTHING is saved and the reason is said at once (three languages),
  *                 with what to do; Lion not switched on → saved, "Not verified".
+ *   Not available – (3.231.0, his words of 17-12-2026) a paper he does not have: "Not available" with his reason (rcl-hr `myDocNa`;
+ *                 never Aadhaar, the bank paper, his photo – the server's `allow_na`); it counts as done and stands under Verified with
+ *                 his words and Undo; the HR office's own "Not applicable" as before.
  *   A paper     – its files, each with when it was added; View, Replace (verified by Lion first; the old one stays in his record), Add
  *                 file, its number and dates, Delete.
  *   The viewer  – inside the app, full screen: a photo with pinch / double-tap / − + zoom, swipe to the next file, the thumbnails; a PDF's
@@ -73,6 +76,8 @@ IconData docSign(String key) {
 List<Map> _kinds(Map? d) => [for (final k in (d?['kinds'] as List? ?? const []).whereType<Map>()) k];
 List<Map> _files(Map k) => [for (final f in (k['files'] as List? ?? const []).whereType<Map>()) f];
 bool _done(Map k) => k['state'] == 'verified' || k['state'] == 'na';
+// (3.231.0) a "Not available" HE said (the HR office's own is "Not applicable")
+bool _naMine(Map k) => k['state'] == 'na' && k['na_self'] == true;
 // what the page shows: what is needed of him, what he has, what the HR office marked "not applicable"
 bool _shown(Map k) => k['needed'] == true || _files(k).isNotEmpty || k['state'] == 'na';
 
@@ -88,7 +93,7 @@ class MyDocsScreen extends StatefulWidget {
 
 class _MyDocsScreenState extends State<MyDocsScreen> {
   Map<String, dynamic>? data, _lion;
-  String err = '', _src = '';
+  String err = '', _src = '', _busy = '';
   bool loading = true;
 
   @override
@@ -196,6 +201,51 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
     }
   }
 
+  /// (3.231.0 – his words of 17-12-2026: "employee la document upload krtana not available ch option de … ekhade kade nasel tr not available
+  /// disel") a paper he does not have: "Not available" with his reason (rcl-hr `myDocNa`) – every paper but Aadhaar, the bank paper and his
+  /// photo (the server says which: `allow_na`); it counts as done, the HR office sees it and may ask him to upload it.
+  Future<void> _na(Map k) async {
+    final ctrl = TextEditingController();
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${tr('${k['name']}')} will be marked "Not available". HR will see this — you can upload it later.',
+              mr: '${tr('${k['name']}')} "उपलब्ध नाही" असे लागेल. HR ला दिसेल — नंतर upload करता येईल.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
+          const SizedBox(height: DS.s3),
+          TextField(key: const Key('doc-na-reason'), controller: ctrl, maxLength: 120, decoration: InputDecoration(labelText: tr('Reason (short)'), border: const OutlineInputBorder(), counterText: '')),
+        ]),
+        actions: [
+          TextButton(key: const Key('doc-na-back'), onPressed: () => Navigator.pop(c, false), child: Text('Back', mr: 'मागे')),
+          FilledButton(key: const Key('doc-na-ok'), style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent), onPressed: () => Navigator.pop(c, true), child: Text('Mark not available', mr: 'उपलब्ध नाही')),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    if (await _naSend({'action': 'myDocNa', 'kind': k['key'], 'na': true, 'reason': ctrl.text.trim()}, k) && mounted) donePop(context, _t('Marked "Not available"', '"उपलब्ध नाही" केले'));
+  }
+
+  /// his own "Not available" taken back: the paper is to verify again (Verify = upload)
+  Future<void> _undoNa(Map k) => _naSend({'action': 'myDocNa', 'kind': k['key'], 'na': false}, k);
+
+  Future<bool> _naSend(Map<String, dynamic> body, Map k) async {
+    setState(() {
+      _busy = '${k['key']}';
+      err = '';
+    });
+    try {
+      await widget.ask(body);
+      await _load();
+      return true;
+    } catch (e) {
+      if (mounted) setState(() => err = errText(e));
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = '');
+    }
+  }
+
   Future<void> _openKind(Map k) async {
     await Navigator.of(context).push(hrRoute<void>(DocKindScreen(ask: widget.ask, kindKey: '${k['key']}', start: k)));
     if (mounted) _load();
@@ -227,7 +277,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
                       _box([for (final (i, k) in todo.indexed) _todoRow(k, i == todo.length - 1)]),
                     ],
                     if (ok.isNotEmpty) ...[
-                      _head('ok', sk.dark ? const Color(0xFF58D68D) : _green, 'Verified', 'Verified', ok.length),
+                      _head('ok', sk.dark ? const Color(0xFF58D68D) : _green, ok.any(_naMine) ? 'Verified · Not available' : 'Verified', ok.any(_naMine) ? 'Verified · उपलब्ध नाही' : 'Verified', ok.length),
                       _box([for (final (i, k) in ok.indexed) _okRow(k, i == ok.length - 1)]),
                     ],
                     if (also.isNotEmpty) ...[
@@ -316,6 +366,8 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
             m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.25)),
             _chip('doc-st-${k['key']}', chip, c, soft),
             if (line.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s1), child: m.Text(line, key: Key('doc-why-${k['key']}'), style: TextStyle(fontSize: 12.5, height: 1.3, color: st == 'again' ? (sk.dark ? const Color(0xFFFF7A70) : _red) : sk.muted))),
+            // (3.231.0) he does not have it: "Not available" – only where the server allows it and no file of it stands
+            if (k['allow_na'] == true && _files(k).every((f) => f['again'] == true)) _naButton(k),
           ]),
         ),
         const SizedBox(width: DS.s2),
@@ -324,9 +376,38 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
     );
   }
 
-  // a verified paper: the date once, how many files; View and ⋯
+  // "Not available" under a paper to verify – a quiet pill in a finger's height
+  Widget _naButton(Map k) {
+    final off = _busy.isNotEmpty;
+    return Semantics(
+      button: true,
+      label: _t('Not available', 'उपलब्ध नाही'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: Key('doc-na-${k['key']}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: off ? null : () => _na(k),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: DS.ctlTouch),
+          alignment: Alignment.centerLeft,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s1 + 2),
+            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(99), border: Border.all(color: sk.line)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.remove_circle_outline_rounded, size: 15, color: off ? sk.faint : sk.muted),
+              const SizedBox(width: DS.s1 + 2),
+              m.Text(_t('Not available', 'उपलब्ध नाही'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: off ? sk.faint : sk.muted)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // a verified paper: the date once, how many files; View and ⋯. (3.231.0) "Not available" – his own: his words and Undo; the HR office's:
+  // "Not applicable" as before
   Widget _okRow(Map k, bool last) {
-    final files = _files(k), na = k['state'] == 'na';
+    final files = _files(k), na = k['state'] == 'na', mine = _naMine(k), note = '${k['na_note'] ?? ''}'.trim();
     final green = sk.dark ? const Color(0xFF58D68D) : _green;
     return GestureDetector(
       key: Key('doc-${k['key']}'),
@@ -336,7 +417,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
         padding: const EdgeInsets.symmetric(vertical: DS.s3),
         decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
         child: Row(children: [
-          _tile(k, _green, _greenSoft),
+          na ? _tile(k, sk.muted, sk.blank) : _tile(k, _green, _greenSoft),
           const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -348,7 +429,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
                 Flexible(
                   child: m.Text.rich(
                     TextSpan(children: [
-                      TextSpan(text: na ? _t('Not applicable', 'लागू नाही') : _t('Verified', 'Verified'), style: TextStyle(fontWeight: FontWeight.w800, color: na ? sk.muted : green)),
+                      TextSpan(text: na ? (mine ? _t('Not available', 'उपलब्ध नाही') : _t('Not applicable', 'लागू नाही')) : _t('Verified', 'Verified'), style: TextStyle(fontWeight: FontWeight.w800, color: na ? sk.muted : green)),
                       if (!na && files.length > 1) TextSpan(text: ' · ${_t('${files.length} files', '${files.length} files')}'),
                       if (!na && '${k['at'] ?? ''}'.isNotEmpty) TextSpan(text: ' · ${docWhen(k['at'])}'),
                     ]),
@@ -359,12 +440,22 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
                   ),
                 ),
               ]),
+              if (mine && note.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: m.Text('“$note”', key: Key('doc-na-note-${k['key']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, height: 1.3, color: sk.muted)),
+                ),
             ]),
           ),
           if (!na && files.isNotEmpty) ...[
             const SizedBox(width: DS.s2),
             _iconBtn('doc-view-${k['key']}', Icons.visibility_outlined, _t('View', 'पहा'), () => _view(k)),
             _iconBtn('doc-more-${k['key']}', Icons.more_vert_rounded, _t('More', 'अधिक'), () => _openKind(k), quiet: true),
+          ],
+          // (3.231.0) his own "Not available": Undo – the paper is to verify again
+          if (mine) ...[
+            const SizedBox(width: DS.s2),
+            quietButton('doc-na-undo-${k['key']}', Icons.undo_rounded, _t('Undo', 'रद्द करा'), _busy.isNotEmpty ? null : () => _undoNa(k)),
           ],
         ]),
       ),
