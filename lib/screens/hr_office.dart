@@ -31,7 +31,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
-import 'leave.dart' show leavePapersChip;
+import 'leave.dart' show leavePapersChip, stepLabel;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
@@ -451,7 +451,9 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 
   Widget _stepCard(Map q) {
     final id = '${q['kind']}:${q['ref']}', n = (q['step'] as num? ?? 0).toInt() + 1, of = q['of'] ?? 1;
-    final chain = [for (final c in (q['chain'] as List? ?? const []).whereType<Map>()) '${c['done'] == true ? '✓' : c['here'] == true ? '●' : '○'} ${c['name'] ?? ''}'].join('  →  ');
+    // (3.237.0) each step with what it is ("Verification + Final approval" – one action), and who is told at the end
+    final fy = [for (final x in (q['fyi'] as List? ?? const [])) '$x'].where((x) => x.isNotEmpty).toList();
+    final chain = [for (final c in (q['chain'] as List? ?? const []).whereType<Map>()) '${c['done'] == true ? '✓' : c['here'] == true ? '●' : '○'} ${c['name'] ?? ''} (${stepLabel(c)})'].join('  →  ') + (fy.isEmpty ? '' : _t('  ·  then told: ${fy.join(', ')}', '  ·  नंतर कळवले: ${fy.join(', ')}'));
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: hrCard(key: Key('wf-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
@@ -720,7 +722,7 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
                     child: Row(children: [
                       stateChip('Step ${i + 1}', i < steps.length ? (steps[i]['ok'] == true ? 'a' : 'x') : c['here'] == true ? 'w' : ''),
                       const SizedBox(width: 8),
-                      Expanded(child: m.Text('${c['stage'] == 'verify' ? 'Verify' : 'Approve'} – ${c['name'] ?? ''}${i < steps.length ? ' · ${steps[i]['ok'] == true ? 'done' : 'rejected'}${'${steps[i]['note'] ?? ''}'.isEmpty ? '' : ' · ${steps[i]['note']}'}' : c['here'] == true ? ' · waiting' : ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35))),
+                      Expanded(child: m.Text('${c['label'] != null ? stepLabel(c) : c['stage'] == 'verify' ? 'Verify' : 'Approve'} – ${c['name'] ?? ''}${i < steps.length ? ' · ${steps[i]['ok'] == true ? 'done' : 'rejected'}${'${steps[i]['note'] ?? ''}'.isEmpty ? '' : ' · ${steps[i]['note']}'}' : c['here'] == true ? ' · waiting' : ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35))),
                     ]),
                   ),
               ]),

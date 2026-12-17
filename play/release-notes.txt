@@ -1,19 +1,13 @@
-# 3.236.0
+# 3.237.0
 <en-US>
-• The app opens faster – an HR site opens at once.
-• Leave: Apply works at once.
-• HR works faster: the sign-in is renewed in the background.
-• Leave, Set a day right, punch from outside: if nobody is set to approve them on your site, the app tells you to contact HR.
+• My Requests and Approvals: each step says what it is – "Verification + Final approval" when one person does both, "Final approval" for the last.
+• The people only told at the end (for information) are shown as the last line.
 </en-US>
 <mr-IN>
-• App लवकर उघडते – HR ची site लगेच उघडते.
-• रजा: "अर्ज" लगेच चालतो.
-• HR जलद चालते: sign-in मागच्या मागे नवे होते.
-• रजा, दिवस दुरुस्ती, बाहेरून punch: तुमच्या site वर approve करणारे कोणी set नसेल तर app HR शी संपर्क करायला सांगते.
+• माझ्या विनंत्या आणि Approvals: प्रत्येक पायरी ती काय आहे ते सांगते – एकच व्यक्ती दोन्ही करत असेल तर "Verification + अंतिम मंजुरी", शेवटच्या पायरीला "अंतिम मंजुरी".
+• ज्यांना फक्त शेवटी कळवले जाते (माहितीसाठी) ते शेवटच्या ओळीत दिसतात.
 </mr-IN>
 <hi-IN>
-• App जल्दी खुलता है – HR की site तुरंत खुलती है।
-• छुट्टी: "Apply" तुरंत काम करता है।
-• HR तेज़ चलता है: sign-in पीछे से नया होता है।
-• छुट्टी, दिन सुधार, बाहर से punch: आपकी site पर approve करने वाला कोई set न हो तो app HR से संपर्क करने को कहता है।
+• मेरे अनुरोध और Approvals: हर चरण बताता है कि वह क्या है – एक ही व्यक्ति दोनों करे तो "Verification + अंतिम मंज़ूरी", आख़िरी चरण "अंतिम मंज़ूरी"।
+• जिन्हें सिर्फ़ अंत में बताया जाता है (जानकारी के लिए) वे आख़िरी पंक्ति में दिखते हैं।
 </hi-IN>

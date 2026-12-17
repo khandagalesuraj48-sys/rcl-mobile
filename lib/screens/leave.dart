@@ -837,15 +837,38 @@ class LeaveRoad {
 /// (3.186.0 – HR's Approval Workflow, his words: "user la disayla hav konakade pending aahe with name") A REQUEST ON ITS APPROVAL
 /// WORKFLOW: every step with its person's NAME – done, the one it waits at, the ones still to come; "Step 2 of 4 – with (name)".
 /// null = not on a workflow (a request of before, a server of before): the road of before.
+/// (3.237.0, rcl-hr "Smart approvals" – lib/wfresolve.js) what a step of the Approval Workflow IS, in his language: the server's own label –
+/// "Verification + Final approval" when one person does both at once, "Final approval" for the last; an HR server of before says only
+/// Verification / Approval / Head Office.
+String stepLabel(Map c) => switch ('${c['label'] ?? c['what'] ?? ''}') {
+      'Verification' => 'Verification',
+      'Head Office' => 'Head Office',
+      'Final approval' => _t('Final approval', 'अंतिम मंजुरी'),
+      'Verification + Final approval' => _t('Verification + Final approval', 'Verification + अंतिम मंजुरी'),
+      'Verification + Approval' => _t('Verification + Approval', 'Verification + मंजुरी'),
+      'Approval' => _t('Approval', 'मंजुरी'),
+      _ => '${c['stage']}' == 'verify' ? 'Verification' : _t('Approval', 'मंजुरी'),
+    };
+
+/// (3.237.0) who is told at the end (for information) – the server's `fyi` names; empty = nobody / a server of before
+List<String> fyiOf(Map? f) => [for (final n in (f?['fyi'] as List? ?? const [])) if ('$n'.isNotEmpty) '$n'];
+
+/// the last line of a road: told at the end, for information (nothing for him to wait for)
+({String name, String who, String state, String when})? fyiStep(Map? f) {
+  final names = fyiOf(f);
+  return names.isEmpty ? null : (name: _t('Told at the end', 'शेवटी कळवले जाईल'), who: names.join(', '), state: 'todo', when: _t('For information', 'माहितीसाठी'));
+}
+
 LeaveRoad? flowRoad(Map q, ({String name, String who, String state, String when}) sent) {
   final f = q['flow'];
   if ('${q['status']}' != 'pending' || f is! Map) return null;
   final chain = [for (final c in (f['chain'] as List? ?? const []).whereType<Map>()) c];
   if (chain.isEmpty) return null;
   final at = chain.indexWhere((c) => c['here'] == true), who = at < 0 ? '' : '${chain[at]['name'] ?? ''}';
-  String nm(Map c) => switch ('${c['what']}') { 'Verification' => 'Verification', 'Head Office' => 'Head Office', _ => _t('Approval', 'मंजुरी') };
+  String nm(Map c) => stepLabel(c);
+  final fy = fyiStep(f);
   return LeaveRoad(
-    [sent, for (final c in chain) (name: nm(c), who: '${c['name'] ?? ''}', state: c['done'] == true ? 'done' : c['here'] == true ? 'now' : 'todo', when: c['done'] == true ? _t('Done', 'झाले') : c['here'] == true ? _t('Waiting', 'प्रलंबित') : '')],
+    [sent, for (final c in chain) (name: nm(c), who: '${c['name'] ?? ''}', state: c['done'] == true ? 'done' : c['here'] == true ? 'now' : 'todo', when: c['done'] == true ? _t('Done', 'झाले') : c['here'] == true ? _t('Waiting', 'प्रलंबित') : ''), if (fy != null) fy],
     _t('Step ${at + 1} of ${chain.length}', 'Step ${at + 1} / ${chain.length}'),
     who.isEmpty ? '' : _t('with $who', '$who कडे'),
     'w',

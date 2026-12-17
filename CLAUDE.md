@@ -663,3 +663,11 @@ Store; the short version:
   90 s – rcl-hr api/sso). `forget()` (sign-out) and "Sign out of HR" forget it – before, sign-out left it in memory until the app closed.
 * Test: `test/no_flow_test.dart`. What's new 55.
 
+## 3.237.0 – a step says what it is; who is told at the end (18-12-2026, rcl-hr "Smart approvals" – its PR #261)
+* His order "LION ERP HR – Intelligent Approval Engine: अंतिम अंमलबजावणी आदेश" (web and app on the same server logic; correct labels and step
+  numbers; backward compatible): rcl-hr `lib/wfresolve.js` works out ONE request's road – one person once, "Verification + Final approval" when he
+  does both, the final approver last, the people only told at the end in `flow.fyi`.
+* `leave.dart` – `stepLabel(c)` (the server's `label` / `what`: Verification · Final approval · Verification + Final approval · Verification + Approval ·
+  Approval · Head Office; a server of before: as before), `fyiOf`, `fyiStep` – `flowRoad` ends with "Told at the end – <names> · For information"
+  (not counted in "Step X of N"). In: My Requests (`my_requests.dart`), Leave, "Set a day right" (`regRoad`), HR → Approvals' chain line and a
+  flow's steps (`hr_office.dart` – "then told: …"). Nothing of what is sent changed. Test: `test/smart_steps_test.dart`. What's new 56.
