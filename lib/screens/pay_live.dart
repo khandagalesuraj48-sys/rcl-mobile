@@ -180,18 +180,23 @@ class _MySalaryState extends State<MySalaryScreen> {
     final erPf = _n(er['pf']) + _n(er['edli']) + _n(er['pf_admin']), erEsic = _n(er['esic']), earned = _n(n['earned']) > 0 ? _n(n['earned']) : _n(n['gross']);
     // does it apply to him? – the server's word (rcl-hr `applies`); a server / payslip that does not say: when it has an amount
     bool on(String k, num v) => ap != null && ap[k] is bool ? ap[k] == true : v > 0;
-    final pfOn = on('pf', _n(n['pf']) + _n(n['vpf']) + erPf), esicOn = on('esic', _n(n['esic']) + erEsic), ptOn = on('pt', _n(n['pt'])), tdsOn = _n(n['tds']) > 0;
+    final pfOn = on('pf', _n(n['pf']) + _n(n['vpf']) + erPf), esicOn = on('esic', _n(n['esic']) + erEsic), ptOn = on('pt', _n(n['pt']));
+    /* (3.235.0 – his words: "sujit sir new regimi dilay tr tyana not applicable yete te pn bghayla lagel"; his answer "आधी कारण शोधा, मग शब्द बरोबर करा")
+     * TDS by the server's reason (rcl-hr `applies.tds_why`): off – "Not applicable" (the company's switch); noset – "Not set by HR yet" (no income-tax
+     * rules for the month); zero – "₹ 0" with "nothing due this month"; an amount / the HR office's own – the amount. A server of before: as 3.233.0. */
+    final tdsWhy = ap != null && ap['tds_why'] is String ? ap['tds_why'] as String : null;
+    final tdsOn = tdsWhy == null ? _n(n['tds']) > 0 : tdsWhy != 'off' && tdsWhy != 'noset';
     final year = month.length >= 4 ? month.substring(0, 4) : '', extra = _n(n['extra']) + _n(n['overtime']) + _n(n['other_earn']);
     final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
     final red = sk.tint(C.red, C.redSoft).$1;
     String minus(Object? v) => '− ${_rs(v)}';
 
-    Widget na() => Container(
+    Widget na([String en = 'Not applicable', String mr = 'लागू नाही']) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(color: sk.tint(C.slate, C.slateSoft).$2, borderRadius: BorderRadius.circular(99)),
-          child: Text('Not applicable', mr: 'लागू नाही', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: sk.tint(C.slate, C.slateSoft).$1)),
+          child: Text(en, mr: mr, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: sk.tint(C.slate, C.slateSoft).$1)),
         );
-    Widget row(String key, String en, String mr, {String v = '', bool naOn = false, String sub = '', Color? color, bool indent = false, bool last = false}) => Container(
+    Widget row(String key, String en, String mr, {String v = '', bool naOn = false, Widget? chip, String sub = '', Color? color, bool indent = false, bool last = false}) => Container(
           key: Key('ms-$key'),
           padding: EdgeInsets.fromLTRB(indent ? 14 : 0, 9, 0, 9),
           decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
@@ -203,7 +208,7 @@ class _MySalaryState extends State<MySalaryScreen> {
               ]),
             ),
             const SizedBox(width: 10),
-            if (naOn) na() else m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: color ?? sk.ink)),
+            if (chip != null) chip else if (naOn) na() else m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: color ?? sk.ink)),
           ]),
         );
     Widget band(String key, String en, String mr, String v, (Color, Color) tone, {double size = 16}) => Container(
@@ -253,7 +258,9 @@ class _MySalaryState extends State<MySalaryScreen> {
       row('esic', 'ESIC – employee', 'ESIC – कर्मचारी', v: minus(n['esic']), naOn: !esicOn, color: red),
       row('pt', 'Professional Tax', 'Professional Tax', v: minus(n['pt']), naOn: !ptOn, color: red),
       if (_n(n['lwf']) > 0) row('lwf', 'LWF', 'LWF', v: minus(n['lwf']), color: red),
-      row('tds', 'TDS (income tax)', 'TDS (income tax)', v: minus(n['tds']), naOn: !tdsOn, color: red),
+      row('tds', 'TDS (income tax)', 'TDS (income tax)', v: tdsWhy == 'zero' ? _rs(0) : minus(n['tds']), naOn: !tdsOn, color: tdsWhy == 'zero' ? sk.ink : red,
+          chip: tdsWhy == 'noset' ? KeyedSubtree(key: const Key('ms-tds-noset'), child: na('Not set by HR yet', 'HR ने अजून set केले नाही')) : null,
+          sub: tdsWhy == 'zero' ? _t('Nothing due this month', 'या महिन्यात काही कापले जात नाही') : ''),
       for (final (i, x) in fixed.indexed) row('fx-$i', '${x['name']}', '${x['name']}', v: minus(x['amount']), sub: _t('fixed – every month', 'ठरलेले – दर महिन्याला'), color: red),
       if (_n(n['advance']) > 0)
         row('adv', 'Salary advance', 'पगार advance', v: minus(n['advance']), sub: '${n['advance_on'] ?? ''}'.isEmpty ? '' : _t('given on ${_dmy('${n['advance_on']}')}', '${_dmy('${n['advance_on']}')} ला दिला'), color: red),

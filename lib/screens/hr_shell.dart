@@ -447,6 +447,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     for (var i = 1; i < _kept.length; i++) {
       if (got[i] != null) HrCache.put(_kept[i], got[i]!);
     }
+    unawaited(_warmSalary(today));
     if (!mounted) return;
     setState(() {
       // (a part that could not be read stays as it was shown – nothing blinks away)
@@ -461,6 +462,18 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         HrCache.put('myDocState', got[6]!);
       }
     });
+  }
+
+  /// (3.235.0 – his words: "salary show krtana load hote mg yete he salary khup fast yeyela haw"; his answer "दोन्ही करा") his salary of this month
+  /// and his slips are asked when HR Home is read – kept in MEMORY only (`HrCache.putMem`, never on the phone) – so the Salary page shows them at
+  /// once and reads them again behind. Not asked again within 3 minutes.
+  Future<void> _warmSalary(String today) async {
+    const key = 'payLive';      // (this month's – the Salary page's own question)
+    final at = HrCache.savedAt(key);
+    if (at != null && DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now()).difference(at) < const Duration(minutes: 3)) return;
+    final got = await Future.wait([_quiet({'action': 'myPayLive', 'month': today.substring(0, 7)}), _quiet({'action': 'mySlips'})]);
+    if (got[0] != null) HrCache.putMem(key, got[0]!);
+    if (got[1] != null) HrCache.putMem('mySlips', got[1]!);
   }
 
   /// the server's word of now for each part; a part it could not say ("ok": false) keeps what was shown

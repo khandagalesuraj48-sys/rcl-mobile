@@ -152,10 +152,45 @@ class _NotesScreenState extends State<NotesScreen> {
   // Notifications · History (what he cleared, kept by the Portal); a Clear on every row but the work that still waits for him; Clear all
   bool get _history => filter == 'history';
 
+  /* (3.235.0 – his words: "clear all notifivctaion yet nahi may be actio mule asu shakte"; his answer "Clear all ने सगळे जावे"; and "action required
+   * asle tri te remove hotana confirmation ghyawe ani ek ek notification remove krta yaw right side or left side la slide kel ki nighun jail")
+   * Clear all takes EVERY one to History (rcl-portal `clearAll`, its PR #167) – asked first, saying how many ask for his action; one notification
+   * leaves by its ✕, its menu or a swipe left / right; one that asks for his action is asked first. The work itself is never touched: it stays in
+   * Approvals / For my approval and is decided there. */
   Future<void> _clearAll() async {
-    if (!await ask(context, _t('Clear all?', 'सगळ्या काढायच्या?'), _t('They move to History. Work that still waits for you stays here; nothing in the modules is changed.', 'त्या History मध्ये जातील. अजून बाकी असलेले काम इथेच राहील; module मध्ये काहीही बदलत नाही.'))) return;
+    final act = rows.where((n) => n.pending).length;
+    if (!await ask(
+        context,
+        _t('Clear all?', 'सगळ्या काढायच्या?'),
+        act > 0
+            ? _t('They move to History. $act of them ${act == 1 ? 'asks' : 'ask'} for your action – the work stays in Approvals / For my approval; only the notification goes.',
+                'त्या History मध्ये जातील. त्यांपैकी $act वर तुमची कृती हवी आहे – ते काम Approvals / For my approval मध्ये राहील; फक्त सूचना जाईल.')
+            : _t('They move to History. Nothing in the modules is changed.', 'त्या History मध्ये जातील. module मध्ये काहीही बदलत नाही.'))) {
+      return;
+    }
     await _act('clearAll');
     if (mounted) toast(context, _t('Cleared – they are in History.', 'काढल्या – त्या History मध्ये आहेत.'));
+  }
+
+  /// One that asks for his action: asked first (true = clear it).
+  Future<bool> _sure(NoteItem n) async => !n.pending ||
+      await ask(context, _t('Remove this notification?', 'ही सूचना काढायची?'),
+          _t('It asks for your action. The work stays in Approvals / For my approval and is not decided – only the notification goes to History.', 'यावर तुमची कृती हवी आहे. ते काम Approvals / For my approval मध्ये राहील, निर्णय होत नाही – फक्त सूचना History मध्ये जाईल.'));
+
+  Future<void> _clear(NoteItem n) async {
+    if (!await _sure(n)) return;
+    await _act('clear', [n.id]);
+  }
+
+  // a swipe: gone from the list at once, then the Portal is told; a fault – said, and the list read again
+  Future<void> _swiped(NoteItem n) async {
+    setState(() => rows = [for (final r in rows) if (r.id != n.id) r]);
+    try {
+      await Notes.i.act('clear', [n.id]);
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+      await _load();
+    }
   }
 
   Widget _tabs() {
@@ -195,6 +230,26 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Widget _row(NoteItem n) {
+    final card = _card(n);
+    if (_history) return card;
+    Widget under(Alignment a) => Container(
+          alignment: a,
+          margin: const EdgeInsets.only(bottom: DS.s2),
+          padding: const EdgeInsets.symmetric(horizontal: DS.s5),
+          decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(DS.rCard)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.delete_sweep_rounded, size: 20, color: C.slate), const SizedBox(width: 6), Text('Clear', mr: 'काढा', style: const TextStyle(fontWeight: FontWeight.w800, color: C.slate))]),
+        );
+    return Dismissible(
+      key: Key('note-swipe-${n.id}'),
+      background: under(Alignment.centerLeft),
+      secondaryBackground: under(Alignment.centerRight),
+      confirmDismiss: (_) => _sure(n),
+      onDismissed: (_) => _swiped(n),
+      child: card,
+    );
+  }
+
+  Widget _card(NoteItem n) {
     final p = _pri[n.priority] ?? _pri['general']!;
     final hist = _history, cleared = n.cleared;
     return Container(
@@ -229,17 +284,16 @@ class _NotesScreenState extends State<NotesScreen> {
             ),
             if (!hist)
               Column(mainAxisSize: MainAxisSize.min, children: [
-                // (3.232.0) Clear in sight – never on the work that still waits for him (it leaves by itself when it is done)
-                if (!n.pending)
-                  IconButton(key: Key('note-clear-${n.id}'), tooltip: _t('Clear', 'काढा'), visualDensity: VisualDensity.compact, icon: const Icon(Icons.close_rounded, size: 20, color: C.muted), onPressed: () => _act('clear', [n.id])),
+                // (3.232.0) Clear in sight; (3.235.0) also on one that asks for his action – asked first
+                IconButton(key: Key('note-clear-${n.id}'), tooltip: _t('Clear', 'काढा'), visualDensity: VisualDensity.compact, icon: const Icon(Icons.close_rounded, size: 20, color: C.muted), onPressed: () => _clear(n)),
                 PopupMenuButton<String>(
                   key: Key('note-menu-${n.id}'),
                   tooltip: _t('More', 'अधिक'),
-                  onSelected: (a) => _act(a, [n.id]),
+                  onSelected: (a) => a == 'clear' ? _clear(n) : _act(a, [n.id]),
                   itemBuilder: (_) => [
                     if (n.unread) PopupMenuItem(value: 'read', child: Text('Mark as read', mr: 'वाचले म्हणून खूण')) else if (!n.archived) PopupMenuItem(value: 'unread', child: Text('Mark as unread', mr: 'न वाचलेले करा')),
                     if (n.archived) PopupMenuItem(value: 'unarchive', child: Text('Back to the list', mr: 'यादीत परत')) else PopupMenuItem(value: 'archive', child: Text('Archive', mr: 'Archive करा')),
-                    if (!n.pending) PopupMenuItem(value: 'clear', child: Text('Clear', mr: 'काढा')),
+                    PopupMenuItem(value: 'clear', child: Text('Clear', mr: 'काढा')),
                   ],
                 ),
               ]),
@@ -267,7 +321,7 @@ class _NotesScreenState extends State<NotesScreen> {
       appBar: AppBar(
         title: const TwoLang('Notifications', 'सूचना', size: 20, weight: FontWeight.w700),
         actions: [
-          if (!_history && rows.any((n) => !n.pending)) TextButton(key: const Key('notes-clearall'), onPressed: _clearAll, child: Text('Clear all', mr: 'सगळ्या काढा')),
+          if (!_history && rows.isNotEmpty) TextButton(key: const Key('notes-clearall'), onPressed: _clearAll, child: Text('Clear all', mr: 'सगळ्या काढा')),
           if (!_history) PopupMenuButton<String>(
             key: const Key('notes-menu'),
             onSelected: (a) async {

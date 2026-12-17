@@ -325,6 +325,49 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t233_my_salary_na.png'));
   }, tags: ['golden']);
 
+  // (3.235.0 – his words: "sujit sir new regimi dilay tr tyana not applicable yete te pn bghayla lagel"; his answer "आधी कारण शोधा, मग शब्द बरोबर करा")
+  // TDS by the server's reason (rcl-hr `applies.tds_why`, its PR #250)
+  for (final c in [
+    ('off', 'Not applicable', 'the company switched TDS off'),
+    ('noset', 'Not set by HR yet', 'no income-tax rules for the month'),
+    ('zero', 'Nothing due this month', 'counted – nothing due this month'),
+  ]) {
+    testWidgets('(3.235.0) TDS says why – ${c.$1}: "${c.$2}" (${c.$3})', (t) async {
+      phone(t);
+      final p = livePay()..['applies'] = {'pf': true, 'esic': false, 'pt': true, 'tds': c.$1 == 'zero', 'tds_why': c.$1};
+      (p['now'] as Map)['tds'] = 0;
+      await start(t, pay: p);
+      await toSalary(t);
+      await mySalary(t);
+      expect(find.descendant(of: find.byKey(const Key('ms-tds')), matching: find.text(c.$2)), findsOneWidget, reason: c.$3);
+      expect(find.byKey(const Key('ms-tds-noset')), c.$1 == 'noset' ? findsOneWidget : findsNothing);
+      if (c.$1 == 'zero') expect(txt('ms-tds'), contains('${_rs}0'), reason: 'it applies – ₹ 0 this month, never "Not applicable"');
+      if (c.$1 != 'off') expect(na('ms-tds'), isFalse);
+    });
+  }
+
+  // (3.235.0 – his words: "salary show krtana load hote mg yete he salary khup fast yeyela haw"; his answer "दोन्ही करा") HR Home asks his salary
+  // ahead (memory only): the Salary page shows it at once – the first frame – and reads it again behind
+  testWidgets('(3.235.0) HR Home asks the salary ahead: the Salary page shows it at once', (t) async {
+    phone(t);
+    final srv = await start(t, pay: livePay());
+    await net(t);
+    expect(srv.hrSent.where((x) => x['action'] == 'myPayLive'), isNotEmpty, reason: 'asked when HR Home was read – before Salary is pressed');
+    expect(srv.hrSent.where((x) => x['action'] == 'mySlips'), isNotEmpty);
+    final before = srv.hrSent.where((x) => x['action'] == 'myPayLive').length;
+    if (find.byKey(const Key('hh-slip')).evaluate().isEmpty) await t.scrollUntilVisible(find.byKey(const Key('hh-slip')), 250, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.byKey(const Key('hh-slip')));
+    await settle(t, 300);
+    await clearOfBar(t, find.byKey(const Key('hh-slip')));
+    await t.tap(find.byKey(const Key('hh-slip')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400)); // the page's way in – no answer of the server yet
+    expect(find.byKey(const Key('pl-top')), findsOneWidget, reason: 'the salary is there at once');
+    await net(t);
+    expect(srv.hrSent.where((x) => x['action'] == 'myPayLive').length, greaterThan(before), reason: 'and read again behind');
+    expect(find.byKey(const Key('pl-top')), findsOneWidget);
+  });
+
   testWidgets('(3.232.0) no Payroll settings / an HR server of before: Salary shows his slips only – no card', (t) async {
     phone(t);
     await start(t, pay: {'ok': true, 'on': false, 'why': 'settings', 'month': '2026-10'});

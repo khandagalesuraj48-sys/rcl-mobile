@@ -731,7 +731,9 @@ class FakeServer {
         return _j({'ok': true, 'saved': true, 'verified': !hrLionOff, 'id': hrDocs.first['id'], 'kind': b['kind'], 'left': (st['counts'] as Map)['to_verify'], 'state': st,
           'words': hrLionOff ? {'en': 'Saved – Lion is not checking papers now, so it stays "Not verified".', 'mr': 'Save झाले – Lion आत्ता कागद तपासत नाही, म्हणून "Verified नाही" असेच राहील.', 'hi': 'Save हुआ'} : {'en': 'Verified – saved.', 'mr': 'Verified – save झाले.', 'hi': 'Verified – save हुआ।'}});
       case 'myLeaveFiles' when hrV198:
-        return _j({'ok': true, 'request': b['request'], 'max': 5, 'maxMb': 10, 'canAdd': true, 'files': hrLeaveFiles[b['request']] ?? const []});
+        // (3.235.0, rcl-hr #251) a request that is not his (a team's, a step's): to LOOK – nothing to add or remove
+        final lq = hrLeaves.firstWhere((x) => '${x['id']}' == '${b['request']}', orElse: () => <String, dynamic>{}), look = lq.isNotEmpty && lq['mine'] != true || hrWfRows != null && hrWfRows!.any((x) => x['kind'] == 'leave' && '${x['ref']}' == '${b['request']}');
+        return _j({'ok': true, 'request': b['request'], 'max': 5, 'maxMb': 10, 'canAdd': !look, 'look': look, 'files': [for (final f in (hrLeaveFiles[b['request']] ?? const <Map<String, dynamic>>[])) look ? {...f, 'canRemove': false} : f]});
       case 'myLeaveFileLink' when hrV198:
         return _j({'ok': true, 'url': 'https://photos.test/hr-docs/leave-${b['file']}'});
       case 'myReqAnswer' when hrV198:      // (3.218.0) his answer to the question that waits – rcl-hr lib/sendback.js answer()
@@ -2013,8 +2015,8 @@ class FakeServer {
             n['cleared_at'] = now;
           }
           return _j({'ok': true, 'counts': cnt()});
-        case 'clearAll': // (3.232.0) every one but the work that waits for him
-          for (final n in list.where((n) => n['cleared_at'] == null && n['action'] != 'pending')) {
+        case 'clearAll': // (3.235.0, rcl-portal #167) every one – the work that waits for him too (it stays in its module)
+          for (final n in list.where((n) => n['cleared_at'] == null)) {
             n['cleared_at'] = now;
           }
           return _j({'ok': true, 'counts': cnt()});

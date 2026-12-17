@@ -101,6 +101,18 @@ class HrCache {
     }();
   }
 
+  /// (3.235.0 – his words: "salary show krtana load hote mg yete he salary khup fast yeyela haw"; his answer: asked ahead, in memory only) an
+  /// answer kept in MEMORY ONLY – never written on the phone (his salary). Gone with another person / site, sign-out or the app closed.
+  static void putMem(String key, Map<String, dynamic> answer) {
+    if (_who.isEmpty) return;
+    if (!identical(_kit, AttendKit.kit)) {
+      _kit = AttendKit.kit;
+      _mem.clear();
+    }
+    _mem[key] = answer;
+    _at[key] = DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now());
+  }
+
   /// Signed out: nothing stays in memory.
   static void clear() {
     _mem.clear();
