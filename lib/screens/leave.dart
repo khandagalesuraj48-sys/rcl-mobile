@@ -34,6 +34,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
+import '../ui/no_flow.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/design.dart';
@@ -73,6 +74,10 @@ class _LeaveScreenState extends State<LeaveScreen> {
   /// (3.171.0 patch 4 – SNI picture 5) what the page shows: 'saved' (the copy, the server asked), 'live', 'stale' (no answer), ''.
   String _src = '';
 
+  /// (3.236.0 – his words: "leave madhe gelo app madhe lagech apply button yet nahi te speed wadhaw") the server's answer on its way: Apply opens
+  /// at once on what was read before, and the form takes the live balance when it comes
+  Future<Map<String, dynamic>?>? _live;
+
   @override
   void initState() {
     super.initState();
@@ -93,7 +98,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
       }
     }
     try {
-      final j = await widget.ask({'action': 'myLeave'});
+      final f = widget.ask({'action': 'myLeave'});
+      _live = f.then<Map<String, dynamic>?>((j) => j, onError: (_) => null);
+      final j = await f;
       HrCache.put('myLeave', j);
       if (!mounted) return;
       setState(() {
@@ -115,7 +122,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
   }
 
   Future<void> _new() async {
-    final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveAskScreen(ask: widget.ask, today: '${me?['today'] ?? indiaDay(AttendKit.kit.now())}', available: me?['available'], paper: me?['paper'] == true)));
+    // (3.236.0, rcl-hr lib/wfroute.js) nobody is set to decide a leave on his site: the words, no form
+    if (isNoFlow(me?['ask'])) return showNoFlow(context, (me!['ask'] as Map)['words']);
+    final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveAskScreen(ask: widget.ask, today: '${me?['today'] ?? indiaDay(AttendKit.kit.now())}', available: me?['available'], paper: me?['paper'] == true, live: _src == 'live' ? null : _live)));
     if (j == null || !mounted) return;
     setState(() => me = j);
     donePop(context, _t('Leave request sent', 'रजेचा अर्ज पाठवला'), detail: _t('It counts when it is approved.', 'मंजूर झाल्यावर धरले जाईल.'));
@@ -217,9 +226,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
                         GestureDetector(
                           key: const Key('leave-new'),
                           behavior: HitTestBehavior.opaque,
-                          // (3.171.0 patch 4 – SNI picture 5) Apply waits for the server's answer: the balance shown must be the live one
-                          onTap: _src == 'saved' || _src == 'stale' ? null : _new,
-                          child: Opacity(opacity: _src == 'saved' || _src == 'stale' ? .45 : 1, child: Bounce(
+                          // (3.236.0) Apply at once – also on what was read before; the form takes the live balance when it comes (LeaveAskScreen.live)
+                          onTap: _new,
+                          child: Opacity(opacity: isNoFlow(me?['ask']) ? .55 : 1, child: Bounce(
                             to: .94,
                             child: Container(
                               height: 42,
@@ -249,6 +258,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                   ]),
                 ),
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true, help: false, key: const Key('leave-err'))),
+                if (isNoFlow(me?['ask'])) NoFlowCard((me!['ask'] as Map)['words'], key: const Key('leave-noflow')),
                 if (me != null) ...[
                   // the parts of the page: his requests, the ledger (a person with a leave policy), how it is counted
                   Container(
@@ -320,10 +330,13 @@ class _LeaveScreenState extends State<LeaveScreen> {
 
 /// APPLY FOR LEAVE – the form. Gives the server's answer (his leave, read again) when it was sent.
 class LeaveAskScreen extends StatefulWidget {
-  const LeaveAskScreen({super.key, required this.ask, required this.today, this.available, this.paper = false});
+  const LeaveAskScreen({super.key, required this.ask, required this.today, this.available, this.paper = false, this.live});
   final HrAsk ask;
   final String today;
   final Object? available;
+
+  /// (3.236.0) the Leave page's answer still on its way: its balance (and whether a leave can be asked at all) when it comes
+  final Future<Map<String, dynamic>?>? live;
 
   /// (3.147.0) the server asks a paper with every leave
   final bool paper;
@@ -337,6 +350,20 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
   final why = TextEditingController();
   final papers = <LeavePaper>[];
   bool busy = false;
+  late Object? have = widget.available;
+  Object? noFlow;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.live?.then((j) {
+      if (!mounted || j == null) return;
+      setState(() {
+        have = j['available'];
+        if (isNoFlow(j['ask'])) noFlow = (j['ask'] as Map)['words'] ?? const {};
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -388,7 +415,8 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
       if (mounted) {
         setState(() {
           busy = false;
-          err = e is ApiError ? e.message : 'Something went wrong – please try again.';
+          if (isNoFlowError(e)) noFlow = (e as ApiError).data['words'] ?? const {};      // (3.236.0) refused: nobody set – the words in place of Send
+          err = isNoFlowError(e) ? '' : e is ApiError ? e.message : 'Something went wrong – please try again.';
         });
       }
     }
@@ -397,7 +425,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
   @override
   Widget build(BuildContext context) {
     final a = DateTime.parse('${from}T00:00:00Z'), b = DateTime.parse('${to}T00:00:00Z');
-    final num days = part == 'full' ? b.difference(a).inDays + 1 : .5, have = widget.available is num ? widget.available as num : 0;
+    final num days = part == 'full' ? b.difference(a).inDays + 1 : .5, have = this.have is num ? this.have as num : 0;
     Widget day(String key, String ymd, bool isFrom) => GestureDetector(
           key: Key(key),
           behavior: HitTestBehavior.opaque,
@@ -476,7 +504,8 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
           ],
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('leave-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
           const SizedBox(height: 14),
-          hrButton('Send', 'पाठवा', key: const Key('leave-send'), onTap: _send, busy: busy),
+          // (3.236.0) the live answer says nobody is set to decide a leave on his site: the words, no Send
+          if (noFlow != null) NoFlowCard(noFlow, key: const Key('leave-ask-noflow'), margin: EdgeInsets.zero) else hrButton('Send', 'पाठवा', key: const Key('leave-send'), onTap: _send, busy: busy),
         ]),
       ),
     );

@@ -22,6 +22,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(55, '17-12-2026', [
+    'The app opens faster – an HR site opens at once with what was read last time, and the rest comes behind.',
+    'Leave: "Apply" works at once – the balance is updated when the server answers.',
+    'HR works faster: your HR sign-in is renewed in the background – nothing waits for it.',
+    'Leave, Set a day right and a punch from outside: when nobody is set to approve them on your site, the app says so – "contact the HR office" – instead of a form.',
+  ], [
+    'App लवकर उघडते – HR ची site मागच्या वेळी वाचलेल्या माहितीसह लगेच उघडते, बाकी मागून येते.',
+    'रजा: "अर्ज" लगेच चालतो – server चे उत्तर आल्यावर शिल्लक अद्ययावत होते.',
+    'HR जलद चालते: तुमचे HR sign-in मागच्या मागे नवे होते – त्यासाठी काहीही थांबत नाही.',
+    'रजा, दिवस दुरुस्ती आणि बाहेरून punch: तुमच्या site वर approve करणारे कोणी set नसेल तर app तसे सांगते – "HR office शी संपर्क करा" – form ऐवजी.',
+  ]),
   News(54, '17-12-2026', [
     'Salary opens at once – your salary is ready when you open HR, and is read again behind.',
     'My salary – TDS says why: "Not applicable" when the company has it off, "Not set by HR yet" when HR has not set the income-tax rules, ₹ 0 with "Nothing due this month" when nothing is due.',

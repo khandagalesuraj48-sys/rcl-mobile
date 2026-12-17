@@ -35,6 +35,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/no_flow.dart';
 import '../web/files.dart' show handOver;
 import 'attend_reqs.dart';
 import 'consent_gate.dart' show showConsent;
@@ -632,7 +633,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         setState(() {
           _shot = null;
           err = _t(e.en, e.mr);
-          outsideOffer = e.code == 'outside' && hit != null; // (3.160.0) outside his work place: he may punch from here with a reason
+          outsideOffer = e.code == 'outside' && hit != null; // (3.160.0) outside his work place: he may punch from here with a reason (3.236.0: where somebody decides it – outsideNoFlow)
         });
       }
     } on ApiError catch (e) {
@@ -746,7 +747,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                 ],
                 if (done.isNotEmpty) InfoLine(done, icon: Icons.check_circle_rounded, key: const Key('att-done')),
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('att-err')),
-                if (outsideOffer && !busy)
+                // (3.236.0, rcl-hr lib/wfroute.js – myAttend outside_ok) nobody is set to decide a punch from outside on his site: the words, no button
+                if (outsideOffer && !busy && me?['outside_ok'] == false)
+                  NoFlowCard(me?['outside_words'], key: const Key('att-outside-noflow'))
+                else if (outsideOffer && !busy)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: FilledButton.icon(
@@ -1367,6 +1371,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   }
 
   Future<void> _ask(Map d) async {
+    if (isNoFlow(reg['flow'])) return showNoFlow(context, (reg['flow'] as Map)['words']);      // (3.236.0, rcl-hr lib/wfroute.js) nobody set to decide it: the words
     final ok = await askRegularize(context, widget.ask, '${d['day']}', inNow: '${d['in'] ?? ''}', outNow: '${d['out'] ?? ''}', code: '${d['code'] ?? ''}');
     if (!ok || !mounted) return;
     donePop(context, _t('Request sent', 'विनंती पाठवली'), detail: _t('It counts when it is approved.', 'मंजूर झाल्यावर धरले जाईल.'));

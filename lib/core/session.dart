@@ -661,6 +661,84 @@ class Session extends ChangeNotifier {
    * removes what was kept. Without those lists (the first opening on this phone): the waiting screen, as before (3.20.1). */
   bool offline = false;
   static const kSnap = 'snap_v1', kStamp = 'stamp_v1';
+
+  /* (3.236.0 – his words of 17-12-2026: "app opening slow aahe chek kr te pn fast hoyla haw") AN HR SITE OPENS AT ONCE. A site with HR only
+   * (My HR – most employees) waited every time for the Portal's "is he still signed in, which sites" before the first screen. Now its
+   * sites, kept when it was opened ([kHrSnap] – his e-mail, name, sites; no HR data – HR's own screens show what HrCache kept), open it at
+   * once while the Portal is asked in the same moment ([_confirmKept]): signed out / switched off → the sign-in; the site no longer his, or
+   * it has Mechanical now → it is opened the normal way; no network → it stays (HR's screens say so). Signing out removes it. */
+  static const kHrSnap = 'hrsnap_v1';
+  Future<void> _keepHrSnap() async {
+    final c = site?.code ?? '';
+    if (c.isEmpty || email.isEmpty || !hrOnly) return;
+    try {
+      await api.keep.write(kHrSnap, jsonEncode({'email': email, 'name': name, 'tester': tester, 'consent': consentNeed, 'site': c, 'sites': [for (final x in sites) x.toJson()], 'company': companyCode}));
+    } catch (_) {/* only for opening faster */}
+  }
+
+  /// opens the HR-only site [code] from what this phone kept; false = nothing kept for it
+  Future<bool> _openHrKept(String code) async {
+    if (code.isEmpty || (api.token ?? '').isEmpty || !api.hasPortal) return false;
+    Map? j;
+    try {
+      final v = await api.keep.read(kHrSnap);
+      final x = v == null ? null : jsonDecode(v);
+      j = x is Map ? x : null;
+    } catch (_) {
+      j = null;
+    }
+    if (j == null || j['site'] != code || '${j['email'] ?? ''}'.isEmpty) return false;
+    final list = [for (final x in (j['sites'] as List? ?? const [])) SiteChoice.fromJson(x)].whereType<SiteChoice>().toList();
+    final sc = list.where((x) => x.code == code).firstOrNull;
+    if (sc == null || (sc.module('hr') == null && sc.module('hrme') == null) || (!isElephant && sc.module('mechanical') != null)) return false;
+    if (site?.code != code) clearMemory();
+    sites = list;
+    site = sc;
+    siteName = sc.name;
+    api.mechUrl = '';
+    email = '${j['email']}';
+    if ('${j['name'] ?? ''}'.isNotEmpty) name = '${j['name']}';
+    tester = j['tester'] == true;
+    consentNeed = '${j['consent'] ?? ''}';
+    modPick = null;
+    hrPaused.value = null;
+    startPageDone = false;
+    offline = false;
+    boot = 1;
+    _go(Stage.ready);
+    return true;
+  }
+
+  /// the Portal's answer for an opening from [kHrSnap]: what it says now wins
+  Future<void> _confirmKept(Future<Map<String, dynamic>> meF, String code) async {
+    final no = _openNo;
+    try {
+      await _loadSites(meF);
+      if (no != _openNo) return; // another site was opened meanwhile
+      final s = sites.where((x) => x.code == code).firstOrNull;
+      if (s != null && (s.module('hr') != null || s.module('hrme') != null) && (isElephant || s.module('mechanical') == null)) {
+        site = s;
+        siteName = s.name;
+        await _keepHrSnap();
+        notifyListeners();
+        return;
+      }
+      // the site is not his any more, or it is not an HR-only site now: opened the normal way
+      if (s != null) return chooseSite(code);
+      if (sites.length == 1) return chooseSite(sites.first.code);
+      _go(Stage.pickSite);
+    } on ApiError catch (e) {
+      if (e.code == 'mustchange') return _go(Stage.setPassword);
+      if (e.needsSignIn || e.status == 401) {
+        await api.forget();
+        await api.keep.write(kSnap, null);
+        await api.keep.write(kHrSnap, null);
+        return _go(Stage.signedOut);
+      }
+      if (notReached(e)) return; // no network: it stays open – HR's screens say what they could not read
+      _go(Stage.signedOut, e.toString());
+    } catch (_) {/* an answer of another shape: it stays as it is – the next opening asks again */}
+  }
   Future<void> _keepSnap(Map<String, dynamic> d) async {
     final c = site?.code ?? '';
     if (c.isEmpty || email.isEmpty) return;
@@ -769,6 +847,7 @@ class Session extends ChangeNotifier {
         offline = false;
         await api.forget();
         await api.keep.write(kSnap, null);
+        await api.keep.write(kHrSnap, null); // (3.236.0)
         _go(Stage.signedOut, 'Your sign-in has ended – please sign in again.');
       } // else: still no network – it stays as it is
     } finally {
@@ -842,6 +921,8 @@ class Session extends ChangeNotifier {
     siteMode.value = await api.keep.read(kSiteMode) == '1';      // (3.97.0)
     companyCode = await api.keep.read(kCompany) ?? ''; // (3.173.0) the company code typed on this phone
     if (!api.hasPortal) return _go(Stage.signedOut);
+    // (3.236.0) an HR-only site opened before: at once, the Portal confirms it meanwhile
+    if (meF != null && await _openHrKept(keptSite)) return _confirmKept(meF, keptSite);
     _boot(.15);
     try {
       await _loadSites(meF);
@@ -859,7 +940,8 @@ class Session extends ChangeNotifier {
       if (e.code == 'mustchange') return _go(Stage.setPassword);
       if (e.needsSignIn || e.status == 401) {
         await api.forget();
-        await api.keep.write(kSnap, null); // (3.85.0) not his any more: not opened with no network either
+        await api.keep.write(kSnap, null);
+        await api.keep.write(kHrSnap, null); // (3.236.0) // (3.85.0) not his any more: not opened with no network either
         return _go(Stage.signedOut);
       }
       if (notReached(e)) {
@@ -1208,7 +1290,8 @@ class Session extends ChangeNotifier {
       offline = false;
       await api.keepSite(code);
       boot = 1;
-      return _go(Stage.ready);
+      _go(Stage.ready);
+      return _keepHrSnap(); // (3.236.0) the next opening of this site is at once
     }
     api.mechUrl = s.module('mechanical')!.url;
     await api.keepSite(code);
@@ -1244,7 +1327,8 @@ class Session extends ChangeNotifier {
       _slowEnd();
       if (e.needsSignIn) {
         await api.forget();
-        await api.keep.write(kSnap, null); // (3.85.0)
+        await api.keep.write(kSnap, null);
+        await api.keep.write(kHrSnap, null); // (3.236.0) // (3.85.0)
         return _go(Stage.signedOut, 'Your sign-in has ended – please sign in again.');
       }
       if (notReached(e)) {
@@ -1994,7 +2078,8 @@ class Session extends ChangeNotifier {
     mail = null;
     offline = false;
     try {
-      await api.keep.write(kSnap, null); // (3.85.0) what was kept for opening with no network
+      await api.keep.write(kSnap, null);
+        await api.keep.write(kHrSnap, null); // (3.236.0) // (3.85.0) what was kept for opening with no network
       await api.keep.write('hr_signed_out', null); // (3.161.0) the main sign-out: "signed out of HR" (hr_more.dart kHrOut) is forgotten with it
       await api.keep.write(kStamp, null);
     } catch (_) {/* signing out never waits for it */}

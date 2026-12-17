@@ -22,6 +22,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/no_flow.dart';
 import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leavePapersChip, leaveTrack, roadFace, roadTone;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
@@ -278,7 +279,8 @@ class _RegAskScreenState extends State<RegAskScreen> {
       if (mounted) {
         setState(() {
           busy = false;
-          err = e is ApiError ? e.message : 'Something went wrong – please try again.';
+          if (isNoFlowError(e)) reg = {...reg, 'flow': {'ok': false, 'words': (e as ApiError).data['words'] ?? const {}}};      // (3.236.0) refused: nobody set
+          err = isNoFlowError(e) ? '' : e is ApiError ? e.message : 'Something went wrong – please try again.';
         });
       }
     }
@@ -356,12 +358,15 @@ class _RegAskScreenState extends State<RegAskScreen> {
           // (3.204.0) a closed month: said, no Send; past the month's limit: where this one goes – before he sends
           if (reg['closed'] == true)
             regRedNote(regClosedWords(reg), key: const Key('reg-closed'))
+          // (3.236.0, rcl-hr lib/wfroute.js) nobody is set to decide it on his site: the words, no Send
+          else if (isNoFlow(reg['flow']))
+            NoFlowCard((reg['flow'] as Map)['words'], key: const Key('reg-noflow'), margin: EdgeInsets.zero)
           else if (regOverWords(reg).isNotEmpty)
             regRedNote(regOverWords(reg), key: const Key('reg-over'))
           else
             hrNote(_t('Goes for approval – your reporting person (when you have one), then the HR office.', 'मंजुरीसाठी जाते – reporting person (असल्यास), मग HR office.')),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
-          if (reg['closed'] != true) ...[
+          if (reg['closed'] != true && !isNoFlow(reg['flow'])) ...[
             const SizedBox(height: 14),
             hrButton('Send', 'पाठवा', key: const Key('reg-send'), onTap: _send, busy: busy),
           ],
