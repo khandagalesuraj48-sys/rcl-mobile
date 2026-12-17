@@ -1,22 +1,10 @@
-# 3.233.0
+# 3.234.0
 <en-US>
-• My salary in one card: CTC, the company's PF and ESIC, Gross salary with Basic and HRA, Deductions (PF, ESIC, Professional Tax, TDS – "Not applicable" when not yours) and Net in hand.
-• Cannot mark IN / OUT? Tap the grey circle – it shows why; "Tell HR" informs HR at once.
-• Notifications: Clear, Clear all and History.
-• My documents: "Not available" for a paper you do not have.
-• "Salary slip" is now "Salary".
+• My documents: "Not available" also under "You can also add" – for a paper you do not have (not Aadhaar, the bank paper or your photo). Undo is there too.
 </en-US>
 <mr-IN>
-• माझा पगार एकाच card मध्ये: CTC, कंपनीचा PF आणि ESIC, Basic-HRA सह Gross पगार, कपात (PF, ESIC, Professional Tax, TDS – लागू नसेल तर "लागू नाही") आणि हातात येणारा पगार.
-• IN / OUT होत नाही? राखाडी वर्तुळ दाबा – कारण दिसते; "HR ला कळवा" ने HR ला लगेच कळते.
-• सूचना: Clear, Clear all आणि History.
-• माझी कागदपत्रे: नसलेल्या कागदासाठी "उपलब्ध नाही".
-• "Salary slip" आता "पगार".
+• माझी कागदपत्रे: "हेही जोडू शकता" मध्येही "उपलब्ध नाही" – तुमच्याकडे नसलेल्या कागदासाठी (आधार, बँकेचा कागद आणि फोटो सोडून). रद्दही करता येते.
 </mr-IN>
 <hi-IN>
-• मेरी सैलरी एक ही card में: CTC, कंपनी का PF और ESIC, Basic-HRA के साथ Gross सैलरी, कटौती (PF, ESIC, Professional Tax, TDS – लागू न हो तो "Not applicable") और हाथ में आने वाली सैलरी।
-• IN / OUT नहीं हो रहा? धूसर गोले को दबाएँ – कारण दिखता है; "Tell HR" से HR को तुरंत पता चलता है।
-• सूचनाएँ: Clear, Clear all और History।
-• मेरे दस्तावेज़: जो कागज़ नहीं है उसके लिए "Not available"।
-• "Salary slip" अब "Salary"।
+• मेरे दस्तावेज़: "You can also add" में भी "Not available" – जो कागज़ आपके पास नहीं है उसके लिए (आधार, बैंक का कागज़ और फोटो को छोड़कर)। Undo भी है।
 </hi-IN>

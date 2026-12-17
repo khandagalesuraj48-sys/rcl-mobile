@@ -599,6 +599,12 @@ Store; the short version:
 * Tests: `test/team_pay_test.dart` (3.233.0) + pictures `t233_salary_page`, `t233_my_salary`, `t233_my_salary_more`, `t233_my_salary_na` (tag golden).
   What's new 52. NOT checked on a real phone.
 
+## 3.234.0 – "Not available" also under "You can also add" (17-12-2026)
+* His words: "you can also add mdhe pn te ooptions hawet not availble che re". `my_docs.dart` `_alsoRow`: the same "Not available" pill
+  (`doc-na-<key>`, `_naButton` → `myDocNa` with his reason) under a paper he may add, where rcl-hr says `allow_na` (never Aadhaar, the bank paper,
+  his photo) and no file of it stands; marked, it moves under "Verified · Not available" with his words and Undo (as 3.231.0). No server change.
+  Test: `test/doc_na_test.dart` (3.234.0) + picture `s234_docs_also_na` (tag golden). What's new 53. NOT checked on a real phone.
+
 ## Google Play's beta; every Sunday the newest beta to everybody (17-12-2026)
 * His words: "ethun pudhe app warti je kahi updet jatil sagle beta madhun jatil play store la je beta madhe aahet tyanach beta milel joining from
   play store asel ok join zal ki lagech beta updets miltil … every sunday auto all beta automatic stable version sathi push hoil sunday morning 6
@@ -615,5 +621,7 @@ Store; the short version:
 * The key: the GitHub secret **`PLAY_SERVICE_ACCOUNT_JSON`** (a Google Cloud service account with "Google Play Android Developer API", invited in
   Play Console with release rights for Sketchline Lion) – in the Environment `release`; never in a file, never in chat. Not set: play.yml keeps the
   bundle with the run as before (he uploads it), play-promote fails and says where to put it. Open testing itself is set up once in Play Console.
-* Test: `tool/play_publish.test.mjs` (a stand-in of Google – token, edits, tracks; nothing reaches Google) – in `build.yml`. NOT tried against
-  Google itself until the secret is set.
+* Test: `tool/play_publish.test.mjs` (a stand-in of Google – token, edits, tracks; nothing reaches Google) – in `build.yml`. Tried against
+  Google itself on 17-12-2026 (play.yml run #38: 3.233.0, version code 100038, in "beta" with its notes). The Open testing track was then found
+  PAUSED in Play Console ("This track is paused" – nobody could join) and was resumed by him: a paused track is Play Console's own – the API
+  cannot see or change it; when "Join the beta" is not offered, look there first.
