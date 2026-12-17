@@ -15,7 +15,17 @@
  * (3.229.0 – his words of 17-12-2026: "taken from pay madeh ata 50 aahe bhai he other fix deduction ahe re mg te ethe yat nko n"; his pick "वेगळ्या
  * ओळीत") a FIXED deduction of the Salary structure (Other Charges …) is not in "Taken from pay": the top's "Taken from pay" is PF, ESIC, PT, LWF,
  * TDS, the advance and the other deduction only; the fixed ones stand on a line of their own under it ("Fixed charges"), and in a part of their
- * own after "Taken from your pay", with "In hand" at its end. The figures are the server's; only where they are shown changed. */
+ * own after "Taken from your pay", with "In hand" at its end. The figures are the server's; only where they are shown changed.
+ * (3.233.0 – his words of 17-12-2026: "salary madeh salary dakhwat aahot t eas proper nahi samjat … ekdam simple"; "ekach card madeh ctc asel tyache
+ * khali employeer pf employeer esic nantr mg ek amount yete ti nantr basaic hra other … nantr pf tds tax je asel te nantr last net in hand ani ha
+ * ekhadela pf nahi tax nahi tr not applicable dakhaw ani ha cut nahi deduction bol"; his picture My_salary_one_card: "ok aahe he asach banaw")
+ *   – MY SALARY is ONE card: the month and its days paid on top; CTC (for the days paid – the month's CTC under it) − PF – employer − ESIC –
+ *     employer = Gross salary, its parts (Basic, HRA …); DEDUCTIONS – PF, ESIC, Professional Tax, TDS (each "Not applicable" when it is not
+ *     his – rcl-hr `applies`, else when it has no amount), LWF / the fixed charges / an advance / another deduction when there; Total
+ *     deductions; Net in hand. The CTC of the days is the Gross + the company's PF and ESIC as the server counted them – nothing else is counted
+ *     by the app. The 3.228.0 – 3.229.0 parts (paid days, how the earned came, taken from your pay, fixed charges, the company pays, a full
+ *     month) are replaced by it.
+ *   – the Salary page's card (`payTop`): Net in hand (so far), the days paid, Gross · Deductions, "Final after HR approval", "See how ›". */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
@@ -26,11 +36,8 @@ import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import 'attend_reqs.dart' show HrAsk;
-import 'leave.dart' show leaveHero;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-/// १ २ ३ … – a part's number in Marathi
-String _mrNum(int v) => String.fromCharCodes('$v'.codeUnits.map((u) => u >= 48 && u <= 57 ? 0x0966 + u - 48 : u));
 String _rs(Object? v) => '₹ ${pdfAmount((v is num ? v : num.tryParse('${v ?? ''}') ?? 0).round())}';
 num _n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
 String _days(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
@@ -38,14 +45,8 @@ const _monFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July'
 const _monShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _goldText = Color(0xFFF3D889), _soft = Color(0xFFC9D3EE), _green = Color(0xFF58D68D);
 
-/// The month's own name ("December"), "1 – 15 Dec", and "05-12-2026"
+/// The month's own name ("December") and "05-12-2026"
 String _mName(String ym) => ym.length >= 7 ? _monFull[(int.tryParse(ym.substring(5, 7)) ?? 1) - 1] : ym;
-String _span(String ym, String upto) => upto.length >= 10 ? '1 – ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(ym.substring(5, 7)) ?? 1) - 1]}' : '';
-/// ₹ 890.32 – a day's pay, to the paisa (as it is divided)
-String _paise(num v) {
-  final p = (v * 100).round();
-  return '₹ ${pdfAmount(p ~/ 100)}.${(p % 100).toString().padLeft(2, '0')}';
-}
 String _dmy(String ymd) => ymd.length >= 10 ? '${ymd.substring(8, 10)}-${ymd.substring(5, 7)}-${ymd.substring(0, 4)}' : ymd;
 
 /// Is his salary of the month there to be shown?
@@ -67,11 +68,16 @@ Widget _stateChip(bool saved, {Key? key}) => Container(
       ]),
     );
 
-/// The top of the attendance card: his salary – at the height of the ring it takes the place of (84), so the card stays its size.
-/// null when there is nothing to show (the card keeps its ring and days).
+/// The Salary page's card: Net in hand (so far), the days paid, Gross · Deductions, "See how ›" (3.233.0 – his approved picture).
+/// null when there is nothing to show.
 Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
   if (!payOn(pay)) return null;
-  final n = pay['now'] as Map, saved = pay['state'] == 'saved', month = '${pay['month'] ?? ''}', md = _n(pay['month_days']), pd = _n(n['pay_days']);
+  final n = pay['now'] as Map, saved = pay['state'] == 'saved', month = '${pay['month'] ?? ''}', md = _n(pay['month_days']), pd = _n(n['pay_days']), upto = '${pay['upto'] ?? ''}';
+  final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
+  Widget fig(String en, String mr, String v, Key key, Color c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _soft)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, key: key, style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: c))),
+      ]);
   return Semantics(
     button: true,
     label: _t('My salary – open how it is counted', 'माझा पगार – कसा मोजला ते उघडा'),
@@ -79,39 +85,46 @@ Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
       key: const Key('pl-top'),
       onTap: onOpen,
       borderRadius: BorderRadius.circular(16),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 84),
-        child: Row(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                Expanded(
-                    child: m.Text(_t('MY SALARY · ${_mName(month).toUpperCase()}', 'माझा पगार · ${_mName(month).toUpperCase()}'),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: _soft))),
-                const SizedBox(width: 6),
-                _stateChip(saved, key: const Key('pl-state')),
-              ]),
-              const SizedBox(height: 2),
-              Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _goldAmount(_rs(n['net']), key: const Key('pl-net'), size: 28))),
-                const SizedBox(width: 8),
-                Flexible(child: Text(saved ? 'in hand' : 'in hand so far', mr: saved ? 'हातात' : 'आतापर्यंत हातात', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _soft))),
-              ]),
-              m.Text(_t('${_days(pd)} of ${_days(md)} days paid · Earned ${_rs(n['gross'])}', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस · कमावले ${_rs(n['gross'])}'),
-                  key: const Key('pl-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _goldText)),
-              if (!saved)
-                const Text('Subject to final approval', mr: 'अंतिम मंजुरीच्या अधीन', key: Key('pl-subject'), maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, fontStyle: FontStyle.italic, color: _soft)),
-            ]),
-          ),
-          const SizedBox(width: 10),
+              child: m.Text(_t('${_mName(month).toUpperCase()} SALARY$till', '${_mName(month).toUpperCase()} चा पगार$till'),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: _soft))),
+          const SizedBox(width: 6),
+          _stateChip(saved, key: const Key('pl-state')),
+        ]),
+        const SizedBox(height: 8),
+        Text(saved ? 'Net in hand' : 'Net in hand so far', mr: saved ? 'हातात येणारा पगार' : 'आतापर्यंत हातात येणारा पगार', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _soft)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _goldAmount(_rs(n['net']), key: const Key('pl-net'), size: 34)),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(value: md > 0 ? (pd / md).clamp(0.0, 1.0).toDouble() : 0, minHeight: 6, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62)),
+        ),
+        const SizedBox(height: 6),
+        m.Text(_t('${_days(pd)} of ${_days(md)} days paid', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस'), key: const Key('pl-sub'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+        const SizedBox(height: 10),
+        Container(height: 1, color: const Color(0x1FFFFFFF)),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: fig('Gross', 'Gross', _rs(n['gross']), const Key('pl-gross'), Colors.white)),
+          Container(width: 1, height: 34, color: const Color(0x26FFFFFF), margin: const EdgeInsets.only(right: 12)),
+          Expanded(child: fig('Deductions', 'कपात', '− ${_rs(n['deductions'])}', const Key('pl-ded'), const Color(0xFFFF9DA8))),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+              child: saved
+                  ? const SizedBox.shrink()
+                  : const Text('Final after HR approval', mr: 'HR मंजुरीनंतर अंतिम', key: Key('pl-subject'), maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _soft))),
           Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x1FF2CC62), border: Border.all(color: const Color(0x66F2CC62))),
-            child: const Icon(Icons.chevron_right_rounded, color: _goldText, size: 26),
+            key: const Key('pl-see'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: const Color(0xFFF2C15A), borderRadius: BorderRadius.circular(99)),
+            child: const Text('See how ›', mr: 'कसा मोजला ›', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1A1F33))),
           ),
         ]),
-      ),
+      ]),
     ),
   );
 }
@@ -158,228 +171,154 @@ class _MySalaryState extends State<MySalaryScreen> {
     );
   }
 
+  // (3.233.0) ONE card – CTC − the company's PF / ESIC = Gross, its parts, the deductions ("Not applicable" when not his), Net in hand
   List<Widget> _parts() {
-    final n = (pay['now'] as Map?) ?? const {}, f = pay['full'] is Map ? pay['full'] as Map : null, how = (pay['how'] as Map?) ?? const {};
-    final c = pay['counts'] is Map ? pay['counts'] as Map : null;
+    final n = (pay['now'] as Map?) ?? const {};
     final saved = pay['state'] == 'saved', month = '${pay['month'] ?? ''}', md = _n(pay['month_days']), pd = _n(n['pay_days']), upto = '${pay['upto'] ?? ''}';
-    final ctc = pay['ctc'], ne = (n['employer'] as Map?) ?? const {}, fe = (f?['employer'] as Map?) ?? const {};
-    final full = {for (final p in ((f?['parts'] as List?) ?? const []).whereType<Map>()) '${p['name']}': p['amount']};
+    final ap = pay['applies'] is Map ? pay['applies'] as Map : null, ctc = pay['ctc'], er = (n['employer'] as Map?) ?? const {};
     final parts = ((n['parts'] as List?) ?? const []).whereType<Map>().toList(), fixed = ((n['fixed'] as List?) ?? const []).whereType<Map>().where((x) => _n(x['amount']) > 0).toList();
-    final day = _n(n['day']) > 0 ? _n(n['day']) : (f != null && md > 0 ? _n(f['gross']) / md : 0);
+    final erPf = _n(er['pf']) + _n(er['edli']) + _n(er['pf_admin']), erEsic = _n(er['esic']), earned = _n(n['earned']) > 0 ? _n(n['earned']) : _n(n['gross']);
+    // does it apply to him? – the server's word (rcl-hr `applies`); a server / payslip that does not say: when it has an amount
+    bool on(String k, num v) => ap != null && ap[k] is bool ? ap[k] == true : v > 0;
+    final pfOn = on('pf', _n(n['pf']) + _n(n['vpf']) + erPf), esicOn = on('esic', _n(n['esic']) + erEsic), ptOn = on('pt', _n(n['pt'])), tdsOn = _n(n['tds']) > 0;
+    final year = month.length >= 4 ? month.substring(0, 4) : '', extra = _n(n['extra']) + _n(n['overtime']) + _n(n['other_earn']);
+    final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
+    final red = sk.tint(C.red, C.redSoft).$1;
     String minus(Object? v) => '− ${_rs(v)}';
-    // (3.229.0) the fixed charges apart from what is taken from his pay (the server's deductions hold both)
-    final fixedSum = fixed.fold<num>(0, (a, x) => a + _n(x['amount'])), taken = (_n(n['deductions']) - fixedSum) < 0 ? 0 : _n(n['deductions']) - fixedSum;
-    final takenAny = _n(n['pf']) + _n(n['vpf']) + _n(n['esic']) + _n(n['pt']) + _n(n['lwf']) + _n(n['tds']) + _n(n['advance']) + _n(n['other_ded']) > 0;
-    var sec = 0;
-    String no(String en) => c != null ? '${++sec} · $en' : en;
-    String noMr(String mr) => c != null ? '${_mrNum(sec)} · $mr' : mr;
 
-    Widget head(String en, String mr, {String side = ''}) => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Row(children: [
-            Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .5, color: sk.ink))),
-            if (side.isNotEmpty) m.Text(side, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFFB8860B))),
-          ]),
+    Widget na() => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(color: sk.tint(C.slate, C.slateSoft).$2, borderRadius: BorderRadius.circular(99)),
+          child: Text('Not applicable', mr: 'लागू नाही', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: sk.tint(C.slate, C.slateSoft).$1)),
         );
-    Widget row(String key, String en, String mr, String v, {String sub = '', Color? color, bool tot = false, bool tint = false}) => Container(
+    Widget row(String key, String en, String mr, {String v = '', bool naOn = false, String sub = '', Color? color, bool indent = false, bool last = false}) => Container(
           key: Key('ms-$key'),
-          margin: EdgeInsets.symmetric(vertical: tot ? 4 : 0),
-          padding: EdgeInsets.symmetric(vertical: 8, horizontal: tot || tint ? 10 : 0),
-          decoration: BoxDecoration(
-            color: tot ? sk.tint(const Color(0xFF8A6A1F), const Color(0xFFF8F3E6)).$2 : (tint ? sk.tint(C.red, C.redSoft).$2.withValues(alpha: .45) : null),
-            borderRadius: tot || tint ? BorderRadius.circular(12) : null,
-            border: tot || tint ? null : Border(bottom: BorderSide(color: sk.hair)),
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          padding: EdgeInsets.fromLTRB(indent ? 14 : 0, 9, 0, 9),
+          decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(en, mr: mr, style: TextStyle(fontSize: 14.5, fontWeight: tot ? FontWeight.w800 : FontWeight.w600, color: sk.ink)),
+                Text(en, mr: mr, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: indent ? sk.muted : sk.ink)),
                 if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 12, color: sk.muted, height: 1.35)),
               ]),
             ),
             const SizedBox(width: 10),
-            m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: tot ? 15.5 : 14.5, fontWeight: FontWeight.w800, color: color ?? sk.ink)),
+            if (naOn) na() else m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: color ?? sk.ink)),
           ]),
         );
-    Widget chip(String key, num v, String en, String mr, (Color, Color) tone) => Container(
-          key: Key('ms-d-$key'),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(color: tone.$2, borderRadius: BorderRadius.circular(10)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            m.Text(_days(v), style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, fontWeight: FontWeight.w800, color: tone.$1)),
-            const SizedBox(width: 5),
-            Text(en, mr: mr, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: tone.$1)),
+    Widget band(String key, String en, String mr, String v, (Color, Color) tone, {double size = 16}) => Container(
+          key: Key('ms-$key'),
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          color: tone.$2,
+          child: Row(children: [
+            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, color: tone.$1))),
+            m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: size + 1, fontWeight: FontWeight.w800, color: tone.$1)),
           ]),
         );
-    Widget card(String key, List<Widget> kids) => Padding(padding: const EdgeInsets.only(top: DS.s3), child: hrCard(kids, key: Key('ms-$key')));
-    const red = C.red, blue = Color(0xFF1D3FA8);
-
-    return [
-      // the month and LIVE / SAVED
-      Row(children: [
-        Expanded(
-            child: m.Text(saved ? _t('${_mName(month)} ${month.length >= 4 ? month.substring(0, 4) : ''}', '${_mName(month)} ${month.length >= 4 ? month.substring(0, 4) : ''}') : _t('${_mName(month)} ${month.length >= 4 ? month.substring(0, 4) : ''} · so far', '${_mName(month)} ${month.length >= 4 ? month.substring(0, 4) : ''} · आतापर्यंत'),
-                key: const Key('ms-month'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
+    final body = <Widget>[
+      // the CTC of his days and the company's PF / ESIC out of it (none for a day's rate – it has no CTC)
+      if (ctc != null) ...[
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: saved ? sk.tint(const Color(0xFF8A6A1F), const Color(0xFFF8F3E6)).$2 : sk.tint(C.greenDark, C.greenSoft).$2, borderRadius: BorderRadius.circular(99)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (!saved) Container(width: 7, height: 7, margin: const EdgeInsets.only(right: 5), decoration: BoxDecoration(color: C.greenDark, shape: BoxShape.circle)),
-            m.Text(saved ? _t('SAVED', 'SAVED') : _t('LIVE', 'LIVE'), key: const Key('ms-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: saved ? const Color(0xFF8A6A1F) : C.greenDark)),
+          key: const Key('ms-ctc'),
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 9),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                m.Text('CTC', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
+                m.Text(pd >= md ? _t('${_rs(ctc)} a month', 'महिन्याला ${_rs(ctc)}') : _t('${_rs(ctc)} a month · for ${_days(pd)} days', 'महिन्याला ${_rs(ctc)} · ${_days(pd)} दिवसांचा'),
+                    key: const Key('ms-ctc-month'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
+              ]),
+            ),
+            m.Text(_rs(earned + erPf + erEsic), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
           ]),
         ),
-      ]),
-      const SizedBox(height: DS.s2),
-      // in hand
-      leaveHero(
-        key: const Key('ms-hero'),
+        row('er-pf', 'PF – employer', 'PF – कंपनी', v: minus(erPf), naOn: !pfOn, color: red),
+        row('er-esic', 'ESIC – employer', 'ESIC – कंपनी', v: minus(erEsic), naOn: !esicOn, color: red, last: true),
+      ],
+      band('gross', 'Gross salary', 'Gross पगार', _rs(earned), sk.tint(const Color(0xFF8A6A1F), const Color(0xFFF6F1E6))),
+      for (final (i, p) in parts.indexed) row('part-$i', '${p['name']}', '${p['name']}', v: _rs(p['amount']), indent: true, last: i == parts.length - 1 && extra <= 0),
+      if (extra > 0) ...[
+        if (_n(n['extra']) > 0) row('extra', 'Extra days', 'जादा दिवस', v: '+ ${_rs(n['extra'])}'),
+        if (_n(n['overtime']) > 0) row('ot', 'Overtime', 'Overtime', v: '+ ${_rs(n['overtime'])}'),
+        if (_n(n['other_earn']) > 0) row('other-earn', 'Other earning', 'इतर कमाई', v: '+ ${_rs(n['other_earn'])}'),
+        band('total-earned', 'Total earned', 'एकूण कमाई', _rs(n['gross']), sk.tint(const Color(0xFF8A6A1F), const Color(0xFFF6F1E6)), size: 15),
+      ],
+      Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 2),
+        child: Text('DEDUCTIONS', mr: 'कपात', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: sk.muted)),
+      ),
+      row('pf', 'PF – employee', 'PF – कर्मचारी', v: minus(_n(n['pf']) + _n(n['vpf'])), naOn: !pfOn, color: red),
+      row('esic', 'ESIC – employee', 'ESIC – कर्मचारी', v: minus(n['esic']), naOn: !esicOn, color: red),
+      row('pt', 'Professional Tax', 'Professional Tax', v: minus(n['pt']), naOn: !ptOn, color: red),
+      if (_n(n['lwf']) > 0) row('lwf', 'LWF', 'LWF', v: minus(n['lwf']), color: red),
+      row('tds', 'TDS (income tax)', 'TDS (income tax)', v: minus(n['tds']), naOn: !tdsOn, color: red),
+      for (final (i, x) in fixed.indexed) row('fx-$i', '${x['name']}', '${x['name']}', v: minus(x['amount']), sub: _t('fixed – every month', 'ठरलेले – दर महिन्याला'), color: red),
+      if (_n(n['advance']) > 0)
+        row('adv', 'Salary advance', 'पगार advance', v: minus(n['advance']), sub: '${n['advance_on'] ?? ''}'.isEmpty ? '' : _t('given on ${_dmy('${n['advance_on']}')}', '${_dmy('${n['advance_on']}')} ला दिला'), color: red),
+      if (_n(n['other_ded']) > 0) row('oth', 'Other deduction', 'इतर कपात', v: minus(n['other_ded']), color: red),
+      band('ded', 'Total deductions', 'एकूण कपात', minus(n['deductions']), sk.tint(C.red, C.redSoft), size: 15.5),
+    ];
+    return [
+      Container(
+        key: const Key('ms-card'),
+        clipBehavior: Clip.antiAlias,
+        decoration: sk.box(radius: 22),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(saved ? 'IN HAND' : 'IN HAND SO FAR', mr: saved ? 'हातात' : 'आतापर्यंत हातात', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .8, color: _soft)),
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _goldAmount(_rs(n['net']), key: const Key('ms-net'), size: 34)),
-          m.Text(saved ? _t('${_days(pd)} of ${_days(md)} days paid', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस') : _t('${_days(pd)} of ${_days(md)} days paid · ${_span(month, upto)}', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस · ${_span(month, upto)}'),
-              key: const Key('ms-sub'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _soft)),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(value: md > 0 ? (pd / md).clamp(0.0, 1.0).toDouble() : 0, minHeight: 6, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62)),
-          ),
-          const SizedBox(height: 10),
-          Container(height: 1, color: const Color(0x1FFFFFFF)),
-          const SizedBox(height: 8),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final (i, x) in [
-              ('Earned', 'कमावले', _rs(n['gross'])),
-              ('Taken from pay', 'पगारातून कापले', _rs(taken)),      // (3.229.0) the fixed charges not in it
-              if (f != null) ('A full month', 'पूर्ण महिना', _rs(f['net'])),
-            ].indexed)
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
-                  decoration: BoxDecoration(border: i == 0 ? null : const Border(left: BorderSide(color: Color(0x1AFFFFFF)))),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(x.$1, mr: x.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _soft)),
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(x.$3, key: Key('ms-fig-$i'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white))),
-                  ]),
-                ),
+          // the month, LIVE / SAVED and the days paid
+          Container(
+            key: const Key('ms-hero'),
+            padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+            decoration: BoxDecoration(
+              gradient: sk.dark
+                  ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF18181B), Color(0xFF2A2A2E)])
+                  : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1638), Color(0xFF1D3A8A)]),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(
+                    child: m.Text('${_t(_mName(month).toUpperCase(), _mName(month).toUpperCase())} $year$till',
+                        key: const Key('ms-month'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .7, color: _soft))),
+                const SizedBox(width: 6),
+                _stateChip(saved, key: const Key('ms-state')),
+              ]),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(value: md > 0 ? (pd / md).clamp(0.0, 1.0).toDouble() : 0, minHeight: 6, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62)),
               ),
-          ]),
-          if (fixedSum > 0) ...[      // (3.229.0) the fixed charges – a line of their own
-            const SizedBox(height: 8),
-            Row(key: const Key('ms-fixed-line'), children: [
-              Expanded(
-                  child: m.Text(_t('Fixed charges · ${fixed.map((x) => '${x['name']}').join(', ')}', 'ठराविक charges · ${fixed.map((x) => '${x['name']}').join(', ')}'),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _soft))),
-              const SizedBox(width: 8),
-              m.Text(minus(fixedSum), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
+              const SizedBox(height: 6),
+              m.Text(_t('${_days(pd)} of ${_days(md)} days paid', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस'), key: const Key('ms-sub'), style: const TextStyle(fontSize: 13.5, color: Colors.white)),
             ]),
-          ],
+          ),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body)),
+          // Net in hand
+          Container(
+            key: const Key('ms-net-row'),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            color: sk.dark ? const Color(0xFF242428) : const Color(0xFF0F1F4D),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Net in hand', mr: 'हातात येणारा पगार', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                  m.Text('${pdfAmount(_n(n['gross']).round())} − ${pdfAmount(_n(n['deductions']).round())}${saved ? '' : _t(' · so far', ' · आतापर्यंत')}',
+                      key: const Key('ms-net-how'), style: const TextStyle(fontSize: 12.5, color: _soft)),
+                ]),
+              ),
+              FittedBox(fit: BoxFit.scaleDown, child: _goldAmount(_rs(n['net']), key: const Key('ms-net'), size: 28)),
+            ]),
+          ),
         ]),
       ),
-      if (!saved)
-        Padding(
-          padding: const EdgeInsets.only(top: DS.s2),
-          child: Row(children: [
-            Icon(Icons.info_outline_rounded, size: 16, color: sk.muted),
-            const SizedBox(width: 6),
-            Expanded(child: Text('Subject to final approval', mr: 'अंतिम मंजुरीच्या अधीन', key: const Key('ms-subject'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, fontStyle: FontStyle.italic, color: sk.muted))),
-          ]),
-        ),
-      // 1 his paid days (the month's counts – a month that is saved shows its payslip only)
-      if (c != null)
-        card('days', [
-          head(no('YOUR PAID DAYS'), noMr('तुमचे पगारी दिवस'), side: _span(month, upto)),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            chip('present', _n(c['present']), 'Present', 'हजर', sk.tint(C.greenDark, C.greenSoft)),
-            chip('half', _n(c['half']), 'Half day', 'अर्धा दिवस', sk.tint(C.amber, C.amberSoft)),
-            chip('leave', _n(c['leave']), 'Paid leave', 'पगारी रजा', sk.tint(C.blue, C.blueSoft)),
-            chip('off', _n(c['week_off']), 'Weekly off', 'साप्ताहिक सुट्टी', sk.tint(C.slate, C.slateSoft)),
-            chip('holiday', _n(c['holiday']), 'Holiday', 'सुट्टी', sk.tint(C.slate, C.slateSoft)),
-            if (_n(c['absent']) > 0) chip('absent', _n(c['absent']), 'Absent – not paid', 'गैरहजर – पगार नाही', sk.tint(C.red, C.redSoft)),
-          ]),
-          const SizedBox(height: 6),
-          row('paid', 'Paid days', 'पगारी दिवस', _t('${_days(pd)} of ${_days(md)}', '${_days(md)} पैकी ${_days(pd)}'), tot: true),
-        ]),
-      // 2 how his earned came
-      card('earned', [
-        head(no('HOW YOUR EARNED CAME'), noMr('कमावलेला पगार कसा आला')),
-        if (f != null && _n(f['gross']) > 0) ...[
-          row('gross-month', 'Gross a month', 'महिन्याचा gross', _rs(f['gross'])),
-          if (day > 0) row('day-rate', '÷ ${_days(md)} days of ${_mName(month)} = a day', '÷ ${_mName(month)} चे ${_days(md)} दिवस = एका दिवसाचा', _paise(day)),
-          row('times', '× ${_days(pd)} paid days', '× ${_days(pd)} पगारी दिवस', ''),
-        ],
-        row('earned', 'Earned for the days', 'दिवसांचा पगार', _rs(n['earned']), tot: true),
-        for (final (i, p) in parts.indexed)
-          row('part-$i', '${p['name']}', '${p['name']}', _rs(p['amount']), sub: full['${p['name']}'] == null || saved ? '' : _t('${_rs(full['${p['name']}'])} a month × ${_days(pd)} ÷ ${_days(md)}', 'महिन्याचे ${_rs(full['${p['name']}'])} × ${_days(pd)} ÷ ${_days(md)}')),
-        if (_n(n['extra']) > 0) row('extra', 'Extra days', 'जादा दिवस', _rs(n['extra'])),
-        if (_n(n['overtime']) > 0) row('ot', 'Overtime', 'Overtime', _rs(n['overtime'])),
-        if (_n(n['other_earn']) > 0) row('other-earn', 'Other earning', 'इतर कमाई', _rs(n['other_earn'])),
-        if (_n(n['gross']) != _n(n['earned'])) row('gross', saved ? 'Earned (gross)' : 'Earned so far (gross)', saved ? 'कमावलेला (gross)' : 'आतापर्यंत कमावलेला (gross)', _rs(n['gross']), tot: true),
-      ]),
-      // 3 taken from his pay – only what applies to him
-      card('taken', [
-        head(no('TAKEN FROM YOUR PAY'), noMr('तुमच्या पगारातून कापले')),
-        row('t-gross', saved ? 'Earned' : 'Earned so far', saved ? 'कमावलेला' : 'आतापर्यंत कमावलेला', _rs(n['gross'])),
-        if (_n(n['pf']) + _n(n['vpf']) > 0) row('pf', 'PF – employee', 'PF – कर्मचारी', minus(_n(n['pf']) + _n(n['vpf'])), sub: '${how['pf'] ?? ''}', color: red),
-        if (_n(n['esic']) > 0) row('esic', 'ESIC – employee', 'ESIC – कर्मचारी', minus(n['esic']), sub: '${how['esic'] ?? ''}', color: red),
-        if (_n(n['pt']) > 0) row('pt', 'Professional Tax', 'Professional Tax', minus(n['pt']), sub: '${how['pt'] ?? ''}', color: red),
-        if (_n(n['lwf']) > 0) row('lwf', 'LWF', 'LWF', minus(n['lwf']), color: red),
-        if (_n(n['tds']) > 0) row('tds', 'TDS (income tax)', 'TDS (income tax)', minus(n['tds']), sub: '${how['tds'] ?? ''}', color: red),
-        if (_n(n['advance']) > 0)
-          row('adv', 'Salary advance', 'पगार advance', minus(n['advance']), sub: '${n['advance_on'] ?? ''}'.isEmpty ? '' : _t('given on ${_dmy('${n['advance_on']}')}', '${_dmy('${n['advance_on']}')} ला दिला'), color: red),
-        if (_n(n['other_ded']) > 0) row('oth', 'Other deduction', 'इतर कपात', minus(n['other_ded']), color: red),
-        if (!takenAny) row('none', saved ? 'Nothing was taken from your pay' : 'Nothing is taken from your pay so far', saved ? 'पगारातून काहीही कापले नाही' : 'आतापर्यंत पगारातून काहीही कापलेले नाही', _rs(0)),
-        if (fixedSum <= 0) row('in', saved ? 'In hand' : 'In hand so far', saved ? 'हातात' : 'आतापर्यंत हातात', _rs(n['net']), tot: true),
-      ]),
-      // (3.229.0) the fixed charges of the Salary structure – a part of their own, not "taken from your pay"
-      if (fixedSum > 0)
-        card('fixed', [
-          head(no('FIXED CHARGES'), noMr('ठराविक charges'), side: _t('every month', 'दर महिन्याला')),
-          for (final (i, x) in fixed.indexed) row('fx-$i', '${x['name']}', '${x['name']}', minus(x['amount']), sub: _t('a fixed charge every month', 'दर महिन्याचा ठराविक charge'), color: red),
-          row('in', saved ? 'In hand' : 'In hand so far', saved ? 'हातात' : 'आतापर्यंत हातात', _rs(n['net']), tot: true),
-        ]),
-      // 4 the company pays for him
-      if (_n(ne['pf']) > 0 || _n(ne['esic']) > 0)
-        card('company', [
-          head(no('THE COMPANY PAYS FOR YOU'), noMr('कंपनी तुमच्यासाठी भरते'), side: _t('not from your pay', 'पगारातून नाही')),
-          if (_n(ne['pf']) > 0)
-            row('er-pf', 'PF – employer', 'PF – कंपनी', _rs(ne['pf']),
-                sub: [if ('${how['pf_er'] ?? ''}'.isNotEmpty) '${how['pf_er']}', if (_n(ne['eps']) > 0) _t('pension ${_rs(ne['eps'])} inside', 'त्यात pension ${_rs(ne['eps'])}')].join(' · '), color: blue),
-          if (_n(ne['esic']) > 0) row('er-esic', 'ESIC – employer', 'ESIC – कंपनी', _rs(ne['esic']), sub: '${how['esic_er'] ?? ''}', color: blue),
-        ]),
-      // 5 a full month
-      if (f != null)
-        card('full', [
-          head(no('YOUR SALARY – A FULL MONTH'), noMr('तुमचा पगार – पूर्ण महिना')),
-          if (ctc != null) row('ctc', 'Monthly CTC', 'महिन्याचा CTC', _rs(ctc)),
-          row('gross-full', 'Gross a month', 'महिन्याचा gross', _rs(f['gross']),
-              sub: ctc == null
-                  ? ''
-                  : [
-                      'CTC ${_rs(ctc)}',
-                      if (_n(fe['pf']) > 0) _t('PF – employer ${_rs(fe['pf'])}', 'PF – कंपनी ${_rs(fe['pf'])}'),
-                      if (_n(fe['esic']) > 0) _t('ESIC – employer ${_rs(fe['esic'])}', 'ESIC – कंपनी ${_rs(fe['esic'])}'),
-                    ].join(' − ')),
-          row('full-net', 'In hand – every day paid', 'हातात – सगळे दिवस पगारी', _rs(f['net']),
-              sub: [
-                _t('Gross', 'Gross'),
-                if (_n(f['pf']) > 0) 'PF ${_rs(f['pf'])}',
-                if (_n(f['esic']) > 0) 'ESIC ${_rs(f['esic'])}',
-                if (_n(f['pt']) > 0) 'PT ${_rs(f['pt'])}',
-                if (_n(f['lwf']) > 0) 'LWF ${_rs(f['lwf'])}',
-                if (_n(f['tds']) > 0) 'TDS ${_rs(f['tds'])}',
-                for (final x in ((f['fixed'] as List?) ?? const []).whereType<Map>()) if (_n(x['amount']) > 0) '${x['name']} ${_rs(x['amount'])}',
-                if (_n(f['advance']) > 0) _t('advance ${_rs(f['advance'])}', 'advance ${_rs(f['advance'])}'),
-                if (_n(f['other_ded']) > 0) _t('other ${_rs(f['other_ded'])}', 'इतर ${_rs(f['other_ded'])}'),
-              ].join(' − ')),
-        ]),
       Padding(
         padding: const EdgeInsets.fromLTRB(4, DS.s3, 4, 0),
         child: m.Text(
             saved
-                ? _t('This is your saved salary of the month (its payslip).', 'हा या महिन्याचा save झालेला पगार आहे (त्याची salary slip).')
-                : _t('Worked out live from your attendance – subject to final approval. Extra days are added by the HR office when the month is verified; the final salary is the one HR saves at the end of the month.',
-                    'तुमच्या हजेरीवरून live मोजलेला – अंतिम मंजुरीच्या अधीन. जादा दिवस HR office महिना verify करताना जोडते; अंतिम पगार HR महिन्याच्या शेवटी save करते तोच.'),
+                ? _t('The salary HR saved for ${_mName(month)}.', 'HR ने ${_mName(month)} साठी save केलेला पगार.')
+                : _t('Final after HR approval at the month end. Extra days are added by HR when the month is verified.', 'महिन्याच्या शेवटी HR मंजुरीनंतर अंतिम. जादा दिवस HR महिना verify करताना जोडते.'),
             key: const Key('ms-note'),
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12.5, height: 1.45, color: sk.muted)),
       ),
     ];
