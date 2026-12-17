@@ -8,7 +8,7 @@
  *                 once ("Verify next"); not readable / another paper → NOTHING is saved and the reason is said at once (three languages),
  *                 with what to do; Lion not switched on → saved, "Not verified".
  *   Not available – (3.231.0, his words of 17-12-2026) a paper he does not have: "Not available" with his reason (rcl-hr `myDocNa`;
- *                 never Aadhaar, the bank paper, his photo – the server's `allow_na`); it counts as done and stands under Verified with
+ *                 never Aadhaar, the bank paper, his photo – the server's `allow_na`; 3.234.0: also under "You can also add"); it counts as done and stands under Verified with
  *                 his words and Undo; the HR office's own "Not applicable" as before.
  *   A paper     – its files, each with when it was added; View, Replace (verified by Lion first; the old one stays in his record), Add
  *                 file, its number and dates, Delete.
@@ -462,7 +462,8 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
     );
   }
 
-  // a paper not asked of him: "Add" (verified by Lion like every other)
+  // a paper not asked of him: "Add" (verified by Lion like every other). (3.234.0 – his words of 17-12-2026: "you can also add mdhe pn te ooptions
+  // hawet not availble che") "Not available" here too – where the server allows it (`allow_na`); marked, it stands under Verified with Undo
   Widget _alsoRow(Map k, bool last) => Container(
         key: Key('doc-${k['key']}'),
         padding: const EdgeInsets.symmetric(vertical: DS.s3),
@@ -470,7 +471,12 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
         child: Row(children: [
           _tile(k, sk.muted, sk.blank),
           const SizedBox(width: DS.s3),
-          Expanded(child: m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25))),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
+              if (k['allow_na'] == true && _files(k).every((f) => f['again'] == true)) _naButton(k),
+            ]),
+          ),
           const SizedBox(width: DS.s2),
           quietButton('doc-add-${k['key']}', Icons.add_rounded, _t('Add', 'जोडा'), () => _verify(k)),
         ]),

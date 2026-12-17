@@ -2,7 +2,8 @@
 // not available disel web and app war"; his answers: every paper but Aadhaar, Bank and the Photo – it counts at once, HR may ask him to upload
 // it) My documents: under a paper to verify that the server allows (`allow_na`) "Not available" – asked first with his reason (myDocNa); it
 // moves under "Verified · Not available" with his words and Undo; Aadhaar, the bank paper and the photo never have it; the HR office's own
-// "Not applicable" has no Undo; an HR server of before (no allow_na): as before. Made-up data. Pictures: s231_docs_na, s231_docs_na_done.
+// "Not applicable" has no Undo; an HR server of before (no allow_na): as before. (3.234.0) "Not available" also under "You can also add".
+// Made-up data. Pictures: s231_docs_na, s231_docs_na_done, s234_docs_also_na.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/core/api.dart';
@@ -117,6 +118,33 @@ void main() {
     expect(find.byKey(const Key('doc-na-pan')), findsNothing, reason: 'an HR server of before: as before');
     expect(find.byKey(const Key('doc-verify-pan')), findsOneWidget);
   });
+
+  testWidgets('(3.234.0) "You can also add": "Not available" there too – marked, it stands under Verified with Undo', (t) async {
+    final srv = await open(t);
+    await docs(t);
+    expect(find.byKey(const Key('doc-add-other')), findsOneWidget, reason: '"Other document" is under "You can also add"');
+    await tapKey(t, 'doc-na-other');
+    expect(find.byKey(const Key('doc-na-reason')), findsOneWidget, reason: 'asked first with his reason');
+    await t.enterText(find.byKey(const Key('doc-na-reason')), 'I have no other paper');
+    await t.tap(find.byKey(const Key('doc-na-ok')));
+    await net(t);
+    expect(srv.hrDocNa['other'], 'I have no other paper', reason: 'myDocNa sent with his reason');
+    expect(find.byKey(const Key('doc-add-other')), findsNothing, reason: 'no longer under "You can also add"');
+    if (find.byKey(const Key('doc-na-undo-other')).evaluate().isEmpty) await t.scrollUntilVisible(find.byKey(const Key('doc-na-undo-other')), 250, scrollable: find.byType(Scrollable).first);
+    expect(text(t, 'doc-na-note-other'), '“I have no other paper”');
+    await tapKey(t, 'doc-na-undo-other');
+    expect(srv.hrDocNa.containsKey('other'), isFalse, reason: 'Undo');
+    expect(find.byKey(const Key('doc-add-other')), findsOneWidget, reason: 'back under "You can also add"');
+  });
+
+  testWidgets('(picture, 3.234.0) "You can also add" with "Not available"', (t) async {
+    await open(t);
+    await docs(t);
+    await t.scrollUntilVisible(find.byKey(const Key('doc-add-other')), 250, scrollable: find.byType(Scrollable).first);
+    await settle(t, 300);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s234_docs_also_na.png'));
+  }, tags: ['golden']);
 
   testWidgets('(picture) To verify with "Not available"', (t) async {
     await open(t);

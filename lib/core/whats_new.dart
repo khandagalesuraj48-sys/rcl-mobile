@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(53, '17-12-2026', [
+    'My documents: "Not available" is now also under "You can also add" – for a paper you do not have (never Aadhaar, the bank paper or your photo). You can Undo it.',
+  ], [
+    'माझी कागदपत्रे: "उपलब्ध नाही" आता "हेही जोडू शकता" मध्येही – तुमच्याकडे नसलेल्या कागदासाठी (आधार, बँकेचा कागद आणि फोटो सोडून). रद्दही करता येते.',
+  ]),
   News(52, '17-12-2026', [
     'My salary in one card, top to bottom: CTC, the company\'s PF and ESIC out of it, your Gross salary (Basic, HRA …), the Deductions (PF, ESIC, Professional Tax, TDS – "Not applicable" when it is not yours), and Net in hand.',
     'Salary: the card on top says Net in hand, the days paid, Gross and Deductions – press "See how" for the card.',
