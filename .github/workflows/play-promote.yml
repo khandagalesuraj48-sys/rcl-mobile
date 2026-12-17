@@ -1,0 +1,30 @@
+# PLAY-PROMOTE – every Sunday 06:00 India the newest Google Play beta goes to everybody (17-12-2026, his words: "every sunday auto all
+# beta automatic stable version sathi push hoil sunday morning 6 am as banwaych ahe"; his answer: to everybody at once – 100 %).
+# tool/play_publish.mjs promote: the newest COMPLETED release of the Open testing track ("beta") whose version code is higher than every
+# release of production → production, 100 %, with its release notes. Nothing newer in beta → nothing is done (the run says so). Google
+# reviews a production release as always – the phones get it after Google's review, not at 06:00 sharp; GitHub may start a scheduled
+# run some minutes late. Never a release taken away. Also by hand: Actions → play-promote → Run workflow.
+# The service account is the secret PLAY_SERVICE_ACCOUNT_JSON (as play.yml) – not set: the run fails and says where to put it.
+name: play-promote
+# (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
+on:
+  schedule:
+    - cron: '30 0 * * 0'   # Sunday 00:30 UTC = Sunday 06:00 India (IST, UTC+5:30)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: play
+  cancel-in-progress: false
+jobs:
+  promote:
+    # the same Environment as play.yml: the publishing key is given only to it, and only main / beta may use it
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: The newest beta to production, 100 %
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: timeout 300 node tool/play_publish.mjs promote --from beta --to production

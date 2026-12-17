@@ -6,8 +6,8 @@
 #   – signed with the Play Store's own UPLOAD key, in the name of Sketchline Industries (made once here, kept only in the
 #     private bucket app-keys – never in a file); Google makes and keeps the app's real signing key;
 #   – its number (version code) is 100000 + this workflow's run number: always higher than the one before, as Play asks.
-# The bundle is kept with the run for 14 days (Artifacts → play-bundle): he downloads it and puts it in the Play Console himself.
-# Nothing is sent to Google from here and no release of this repository is made – the phones of today are not touched.
+# The bundle is kept with the run for 14 days (Artifacts → play-bundle). (Until 17-12-2026 he put it in the Play Console himself and
+# nothing was sent to Google from here – see below.) No release of this repository is made.
 # (27-11-2026, his words: "ata play version peksha apan khup pudhe gelo aahot … aaj lagech prt ekda play store war new updet aab file
 # deu jene krun apk and play store same astil"; with his permanent rule of 25-11-2026: the app's updates without the store, for the
 # Play Store's app too) the bundle is made and RELEASED BY SHOREBIRD: the release "<version>+<100000 + run>" in Shorebird, so a later
@@ -16,6 +16,13 @@
 # (06-12-2026, his word: "shorbird purn use krayche band kruya … play madhun proper aab push kru") NO SHOREBIRD ANY MORE for the Play
 # Store's app: the bundle is a plain Flutter release build (`flutter build appbundle`) – every change reaches the phones as a new
 # version through Google Play. The same GitHub secrets as beta.yml / release.yml (SHOREBIRD_TOKEN is not used here).
+# (17-12-2026, his words: "ethun pudhe app warti je kahi updet jatil sagle beta madhun jatil … join zal ki lagech beta updets miltil …
+# every sunday auto all beta automatic stable version sathi push hoil sunday morning 6 am"; his answers: Open testing – anyone joins
+# from the Play Store page; to beta when he says "AAB de"; Sunday 100 %) THE BUNDLE GOES TO GOOGLE PLAY'S BETA BY ITSELF: after the
+# bundle is made, tool/play_publish.mjs puts it in the Open testing track ("beta") with play/release-notes.txt (its first line must be
+# this version) – Google reviews it, then everybody who joined the beta gets it. Every Sunday 06:00 India play-promote.yml moves the
+# newest beta to production, 100 %. The service account is the secret PLAY_SERVICE_ACCOUNT_JSON; not set = the bundle only stays with
+# the run, as before (he uploads it by hand).
 name: play
 # (04-12-2026, security audit M-10) every action is pinned to a commit (its version beside it): a moved tag cannot change what runs.
 on:
@@ -125,3 +132,8 @@ jobs:
           path: build/symbols
           if-no-files-found: ignore
           retention-days: 90
+      # (17-12-2026) into Google Play's Open testing ("beta") – after the bundle is kept with the run, so a refusal of Google never loses it
+      - name: Into Google Play's beta (Open testing)
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: timeout 1800 node tool/play_publish.mjs upload "lion-$VER-$BN.aab" --track beta --notes play/release-notes.txt --version "$VER"

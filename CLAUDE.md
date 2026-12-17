@@ -119,7 +119,7 @@ Store; the short version:
 * **Shorebird stopped (his word of 06-12-2026: "shorbird purn use krayche band kruya karan … ekda app open kra band kara … tya peksha play
   madhun proper aab push kru"):** a patch reaches a phone only at the opening AFTER the one that downloaded it – he does not want that. The
   Play Store's bundle is a plain Flutter release build (`play.yml`: `flutter build appbundle` – no Shorebird); every change goes out as a new
-  version through Google Play (he uploads the bundle himself). No new patch is made (`patch.yml` stays, unused). 3.199.0 carries the
+  version through Google Play (he uploaded the bundle himself until 17-12-2026 – see "Google Play's beta" below). No new patch is made (`patch.yml` stays, unused). 3.199.0 carries the
   Smart Onboarding / test notification patch and this work.
 * His decisions after the network analysis ("samanya Employee kiva Manager la Server Slow, Response Time, Milliseconds, Portal Error … disu
   naye"; "Diagnostics fkt Super Admin ani … adhikrut Testers na"; "Configuration Portal madhun"; "fkt Error lapvu nakos … Automatic Recovery";
@@ -598,3 +598,22 @@ Store; the short version:
 * **The Salary page's card** (`payTop`): Net in hand (so far), the days paid, Gross · Deductions (`pl-gross`, `pl-ded`), "Final after HR approval", "See how ›".
 * Tests: `test/team_pay_test.dart` (3.233.0) + pictures `t233_salary_page`, `t233_my_salary`, `t233_my_salary_more`, `t233_my_salary_na` (tag golden).
   What's new 52. NOT checked on a real phone.
+
+## Google Play's beta; every Sunday the newest beta to everybody (17-12-2026)
+* His words: "ethun pudhe app warti je kahi updet jatil sagle beta madhun jatil play store la je beta madhe aahet tyanach beta milel joining from
+  play store asel ok join zal ki lagech beta updets miltil … every sunday auto all beta automatic stable version sathi push hoil sunday morning 6
+  am"; his answers: Open testing – anyone joins from the app's Play Store page; a bundle goes to beta when he says "AAB de"; Sunday: everybody, 100 %.
+* `play.yml` (started on his "AAB de"): after the bundle is made and kept with the run, `tool/play_publish.mjs upload` puts it in the Open testing
+  track `beta` (Google Play Developer API v3, a new edit → the bundle → the track's release "completed" → commit) with **`play/release-notes.txt`**
+  – its first line `# <version>`, then `<en-US>` / `<mr-IN>` / `<hi-IN>` blocks of at most 500 letters. **Every new version writes its notes there
+  in the same piece of work** (the check build fails while the file is of another version than `pubspec.yaml`). Notes of another version are not
+  sent (said); a language Play refuses → English only (said); an app Google holds for review → committed without sending and the run says
+  "Send for review".
+* `play-promote.yml` – Sunday 00:30 UTC = 06:00 India (and by hand): the newest COMPLETED beta whose version code is higher than production's →
+  production, 100 %, with its notes; nothing newer → nothing (said). Google reviews both – the phones get it after the review, not at 06:00 sharp.
+  Never a release taken away; the app's version code stays 100000 + play.yml's run.
+* The key: the GitHub secret **`PLAY_SERVICE_ACCOUNT_JSON`** (a Google Cloud service account with "Google Play Android Developer API", invited in
+  Play Console with release rights for Sketchline Lion) – in the Environment `release`; never in a file, never in chat. Not set: play.yml keeps the
+  bundle with the run as before (he uploads it), play-promote fails and says where to put it. Open testing itself is set up once in Play Console.
+* Test: `tool/play_publish.test.mjs` (a stand-in of Google – token, edits, tracks; nothing reaches Google) – in `build.yml`. NOT tried against
+  Google itself until the secret is set.
