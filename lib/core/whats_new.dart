@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(52, '17-12-2026', [
+    'My salary in one card, top to bottom: CTC, the company\'s PF and ESIC out of it, your Gross salary (Basic, HRA …), the Deductions (PF, ESIC, Professional Tax, TDS – "Not applicable" when it is not yours), and Net in hand.',
+    'Salary: the card on top says Net in hand, the days paid, Gross and Deductions – press "See how" for the card.',
+  ], [
+    'माझा पगार एकाच card मध्ये, वरून खाली: CTC, त्यातून कंपनीचा PF आणि ESIC, तुमचा Gross पगार (Basic, HRA …), कपात (PF, ESIC, Professional Tax, TDS – तुम्हाला लागू नसेल तर "लागू नाही"), आणि हातात येणारा पगार.',
+    'पगार: वरचे card हातात येणारा पगार, पगारी दिवस, Gross आणि कपात सांगते – card साठी "कसा मोजला" दाबा.',
+  ]),
   News(51, '17-12-2026', [
     'Cannot be marked: press the grey circle – it says every reason with what to do. Your record not complete: "Fill now". Tied to another phone or no work place: "Tell HR" – the HR office is told at once.',
     'The bell: one Notifications page – "Clear" on each one, "Clear all" (the work that waits for you stays), and "History" keeps what you cleared. Press a notification – its own page opens.',

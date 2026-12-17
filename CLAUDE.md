@@ -585,3 +585,16 @@ Store; the short version:
   (`hh-week`, `hh-month` gone).
 * Tests: `test/why_stop_test.dart` (+ pictures `s232_why_stop`, `s232_why_told`), `screens_test.dart` (3.232.0 – the bell, Notifications · History,
   + `9z_notices`, `s232_notes_history`), `team_pay_test.dart` (the Salary page, + `t232_salary_page`). What's new 51. NOT checked on a real phone.
+
+## 3.233.0 – My salary in ONE card (17-12-2026, his approved picture My_salary_one_card: "ok aahe he asach banaw")
+* His words: "salary madeh salary dakhwat aahot t eas proper nahi samjat … ekdam simple"; "ekach card madeh ctc asel tyache khali employeer pf employeer
+  esic nantr mg ek amount yete ti nantr basaic hra other … nantr pf tds tax je asel te nantr last net in hand ani ha ekhadela pf nahi tax nahi tr not
+  applicable dakhaw ani ha cut nahi deduction bol".
+* **My salary** (`pay_live.dart` `MySalaryScreen`, `ms-card`): the month, LIVE / SAVED, the days paid on top; **CTC** of his days (`ms-ctc` – the Gross + the
+  company's PF and ESIC as the server counted them; the month's CTC under it), **PF – employer**, **ESIC – employer**, **Gross salary** (`ms-gross`) and
+  its parts; **DEDUCTIONS** – PF, ESIC, Professional Tax, TDS (each **"Not applicable"** when it is not his – rcl-hr `myPayLive` `applies`; a server of
+  before: when it has no amount), LWF / the fixed charges / an advance / another deduction when there; **Total deductions** (`ms-ded`); **Net in hand**
+  (`ms-net-row`). The parts of 3.228.0 – 3.229.0 are replaced by it. Words: "Deductions" – never "Cut".
+* **The Salary page's card** (`payTop`): Net in hand (so far), the days paid, Gross · Deductions (`pl-gross`, `pl-ded`), "Final after HR approval", "See how ›".
+* Tests: `test/team_pay_test.dart` (3.233.0) + pictures `t233_salary_page`, `t233_my_salary`, `t233_my_salary_more`, `t233_my_salary_na` (tag golden).
+  What's new 52. NOT checked on a real phone.
