@@ -678,7 +678,7 @@ class Session extends ChangeNotifier {
 
   /// opens the HR-only site [code] from what this phone kept; false = nothing kept for it
   Future<bool> _openHrKept(String code) async {
-    if (code.isEmpty || (api.token ?? '').isEmpty || !api.hasPortal) return false;
+    if (code.isEmpty || !api.hasPortal) return false; // (an HR-only person has no Mechanical token – the Portal's sign-in is what counts)
     Map? j;
     try {
       final v = await api.keep.read(kHrSnap);
