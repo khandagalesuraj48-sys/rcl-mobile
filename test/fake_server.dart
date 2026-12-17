@@ -518,11 +518,12 @@ class FakeServer {
         if (!off && b['kind'] == 'out' && (last == null || last['kind'] == 'out')) return _j({'error': 'Mark IN first.', 'code': 'already'}, 409);
         hrBound = dev;
         final doubt = off && (b['elapsed'] == null || b['anchor_elapsed'] == null);
-        final p = {'id': 'pn${hrPunches.length + 1}', 'client_id': cid, 'kind': b['kind'], 'at': off ? '${b['at_device']}' : _istIso(hrPunchTime), 'time': off ? '09:40' : hrPunchTime, 'place_id': 'pl1', 'offline': off, 'status': doubt ? 'review' : 'ok'};
+        final out = b['outside'] != null; // (the HR video, part D) from outside his work place: it waits for his steps
+        final p = {'id': 'pn${hrPunches.length + 1}', 'client_id': cid, 'kind': b['kind'], 'at': off ? '${b['at_device']}' : _istIso(hrPunchTime), 'time': off ? '09:40' : hrPunchTime, 'place_id': out ? '' : 'pl1', 'offline': off, 'status': doubt ? 'review' : 'ok', if (out) 'outside': true};
         hrPunches.add(p);
         final warned = hrDocWarn;
         hrDocWarn = null;
-        return _j({'ok': true, 'again': false, 'punch': p, 'place': 'Site office', 'punches': hrPunches, 'next': b['kind'] == 'in' ? 'out' : 'in', if (warned != null) 'docs': warned});
+        return _j({'ok': true, 'again': false, 'punch': p, 'place': out ? 'Outside' : 'Site office', if (out) 'waits': 'Approve: Amit Patil', 'punches': hrPunches, 'next': b['kind'] == 'in' ? 'out' : 'in', if (warned != null) 'docs': warned});
       case 'myMonth':
         // (rcl-hr step 5) every day with what it counts as, the month's count, how far back a request reaches
         final oct = '${b['month']}' == '2026-10';

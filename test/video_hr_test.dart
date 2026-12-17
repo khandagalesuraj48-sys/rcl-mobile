@@ -1,10 +1,12 @@
 // (15-12-2026, his words: "ok ata purn hr modual app cha vedio de in detail youtube war takaycha aahe sagla detail madhe de") THE WHOLE
-// HR MODULE OF THE APP, RECORDED FRAME BY FRAME for the YouTube training video: the real app of this branch (3.216.0) runs on the test
+// HR MODULE OF THE APP, RECORDED FRAME BY FRAME for the YouTube training video: the real app of this branch (3.218.0) runs on the test
 // server's made-up data (Rahul Patil and his team – demo names, made-up numbers) and every frame it draws is written to
 // build/rec/<part>/fNNNNN.png at 30 frames a second, with where each press was (log.json). Not a check of the app – a recorder (branch
-// screens-win/hr-video, never merged). Three parts, each its own app: A his day (sign in, papers, Home, IN / OUT, the month, regularize,
-// leave), B his own pages (My Requests, salary slip, My details, policies, the menu), C as a manager and the HR office (My team and a
-// person's history, Approvals, Smart Onboarding). Stand-ins: the camera's picture in the selfie (a wall and a pale oval – no person);
+// screens-win/hr-video2, never merged). Four parts, each its own app: A his day (sign in, papers, Home, IN / OUT, the month, regularize –
+// the month's limit of 3, leave), B his own pages (My Requests – his answer to a question, salary slip, My details, policies, the menu), C as a
+// manager and the HR office (My team and a person's history, Approvals – Send back with a question, then Approve, Smart Onboarding), D a
+// punch from outside his work place (the reason, a proof photo, waiting for approval). (His words of 15-12-2026: "OUTSIDE LOCATION ASEL TR
+// SIGN IN KRTA YET HE MENTION NAHI … REGULARIZE 3 AAHET HE SANGITLE NAHI … RETURN PN PATHAU SAHKTE … 17:30 AS TIME DISTE TITHE 18:30 KR".) Stand-ins: the camera's picture in the selfie (a wall and a pale oval – no person);
 // the phone's own symbol font (● ○ → ✓ …, which the app's fonts do not have) – build/vfonts/NotoDevaSym_*.ttf, made from DejaVu Sans.
 import 'dart:convert';
 import 'dart:io';
@@ -20,6 +22,7 @@ import 'package:image/image.dart' as img;
 import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendFix, AttendKit;
 import 'package:rcl_mobile/core/lang.dart';
+import 'package:rcl_mobile/core/photo.dart' as ph show cameraShot, Spot, TakenPhoto;
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/attach_box.dart' show pickAttFiles;
@@ -128,7 +131,12 @@ class Rec {
         seen.add('$k-camera');
         mark('$k-camera');
       }
-      if (seen.contains('$k-marked')) break;
+      if (seen.contains('$k-marked')) {
+        await tick();
+        await grab();
+        mark('$k-marked-ok'); // the frame the result is drawn (the frame before it is the app switching kinds for 1/30 s)
+        break;
+      }
     }
     await play(900);
   }
@@ -348,7 +356,10 @@ void _myRequests(FakeServer srv) {
   srv.hrLeaves.addAll([
     {'id': 31, 'mine': true, 'code': 'E00012', 'name': 'Rahul Patil', 'from': '2026-10-20', 'to': '2026-10-21', 'part': 'full', 'days': 2, 'reason': 'Sister\'s wedding', 'status': 'pending', 'level': 2, 'steps': [], 'note': '', 'files': 1, 'asked_at': '2026-10-12T04:54:00.000Z',
       'history': [{'kind': 'asked', 'by': 'Rahul Patil', 'at': '2026-10-12T04:54:00.000Z', 'from': '2026-10-20', 'to': '2026-10-21', 'days': 2, 'note': 'Sister\'s wedding'}, {'kind': 'verified', 'by': 'Amit Patil', 'at': '2026-10-12T12:35:00.000Z', 'note': 'Hand over the site file first.'}],
-      'flow': {'step': 1, 'of': 3, 'status': 'pending', 'waits': 'Verification – Kavita More', 'chain': [{'name': 'Amit Patil', 'what': 'Approval', 'done': true, 'here': false}, {'name': 'Kavita More', 'what': 'Verification', 'done': false, 'here': true}, {'name': 'Vikram Shinde', 'what': 'Head Office', 'done': false, 'here': false}]}},
+      'flow': {'step': 1, 'of': 3, 'status': 'pending', 'waits': 'Verification – Kavita More', 'chain': [{'name': 'Amit Patil', 'what': 'Approval', 'done': true, 'here': false}, {'name': 'Kavita More', 'what': 'Verification', 'done': false, 'here': true}, {'name': 'Vikram Shinde', 'what': 'Head Office', 'done': false, 'here': false}]},
+      // (3.218.0) Kavita More sent it back with a question – it still waits with her; he answers in My Requests
+      'talk': [{'who': 'asked', 'name': 'Kavita More', 'note': 'Who will look after the site file on 20 and 21 Oct?', 'at': '2026-10-13T11:20:00.000Z'}],
+      'ask': {'name': 'Kavita More', 'note': 'Who will look after the site file on 20 and 21 Oct?', 'at': '2026-10-13T11:20:00.000Z'}},
     {'id': 27, 'mine': true, 'code': 'E00012', 'name': 'Rahul Patil', 'from': '2026-10-02', 'to': '2026-10-02', 'part': 'full', 'days': 1, 'reason': 'Personal work', 'status': 'refused', 'level': 2, 'steps': [], 'note': 'Audit week', 'asked_at': '2026-09-28T05:00:00.000Z',
       'history': [{'kind': 'asked', 'by': 'Rahul Patil', 'at': '2026-09-28T05:00:00.000Z', 'from': '2026-10-02', 'to': '2026-10-02', 'days': 1}, {'kind': 'refused', 'by': 'Amit Patil', 'at': '2026-09-29T06:00:00.000Z', 'note': 'Audit week'}]},
   ]);
@@ -587,7 +598,7 @@ void main() {
       ..hrOnlyUser = true
       ..hrV198 = true
       ..hrQuick = {'approvals': {'ok': true, 'may': true, 'count': 2}, 'onboarding': {'ok': true, 'may': true, 'count': 1}, 'requests': {'ok': true, 'may': true, 'pending': 0, 'decided_month': 0}}
-      ..hrShift = {'name': 'General', 'start': '08:30', 'end': '17:30'}
+      ..hrShift = {'name': 'General', 'start': '08:30', 'end': '18:30'}
       ..hrComing = {'papers': [], 'birthday': false, 'work_years': 0}
       ..hrPaper = true
       ..hrPunchTime = '08:24'
@@ -596,6 +607,15 @@ void main() {
       ..hrGateTime = {'last': '2026-10-21', 'left': 7, 'over': false, 'own': false};
     srv.hrDocs.add({'id': 'doc-pan', 'kind': 'pan', 'title': '', 'number': '', 'expires_on': null, 'mime': 'image/jpeg', 'created_at': '2026-10-12T05:00:00.000Z', 'status': 'verified', 'verified_at': '2026-10-12T05:01:00.000Z'});
     srv.hrDocNa['licence'] = 'I have no driving licence';
+    // (his words: "REGULARIZE 3 AAHET HE SANGITLE NAHI") two days of October set right already – the one of today is his 3rd of the month;
+    // the month's limit is 3 (rcl-hr lib/reglimit.js – myMonth `reg`): a 4th goes straight to the Head Office HR, said before Send
+    srv.hrRegs.addAll([
+      {'id': 6, 'mine': true, 'code': 'E00012', 'name': 'Rahul Patil', 'day': '2026-10-07', 'in_time': '', 'out_time': '18:40', 'out_next_day': false, 'reason': 'Phone switched off in the evening', 'status': 'approved', 'level': 2, 'asked_at': '2026-10-08T04:10:00.000Z',
+        'steps': [{'level': 1, 'by': 'amit', 'name': 'Amit Patil', 'decision': 'approved', 'note': '', 'at': '2026-10-08T06:00:00.000Z'}, {'level': 2, 'by': 'hr', 'name': 'Kavita More', 'decision': 'approved', 'note': '', 'at': '2026-10-08T09:30:00.000Z'}]},
+      {'id': 5, 'mine': true, 'code': 'E00012', 'name': 'Rahul Patil', 'day': '2026-10-03', 'in_time': '09:05', 'out_time': '', 'out_next_day': false, 'reason': 'Came with the survey team – gate register', 'status': 'approved', 'level': 2, 'asked_at': '2026-10-04T04:00:00.000Z',
+        'steps': [{'level': 1, 'by': 'amit', 'name': 'Amit Patil', 'decision': 'approved', 'note': '', 'at': '2026-10-04T06:00:00.000Z'}, {'level': 2, 'by': 'hr', 'name': 'Kavita More', 'decision': 'approved', 'note': '', 'at': '2026-10-04T09:30:00.000Z'}]},
+    ]);
+    srv.hrReg = {'closed': false, 'why': '', 'count': 2, 'limit': 3, 'to_name': 'Vikram Shinde', 'next_to': ''};
     var now = DateTime(2026, 10, 14, 8, 24);
     final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: _phoneNet(srv.client)))
       ..companyCode = 'RCL'
@@ -631,7 +651,13 @@ void main() {
     await r.tap('send-otp', k('login-go'), ms: 2500, until: () => has('login-wa-code'));
     r.mark('code');
     await r.point('code-box', k('login-wa-code'), ms: 300);
-    await r.type('code', k('login-wa-code'), '482913', frames: 5, press: false, ms: 6000, until: () => has('pt-sheet'));
+    await r.type('code', k('login-wa-code'), '482913', frames: 5, press: false, ms: 0);
+    for (var e = 0; e < 6000 && find.textContaining('signing you in').evaluate().isEmpty && !has('pt-sheet'); e += _ms) {
+      await r.tick();
+      await r.grab();
+    }
+    r.mark('login-done');
+    await r.play(6000, until: () => has('pt-sheet'));
 
     // ── 2. the papers: only what is still to upload; Upload now (Lion verifies); Later ────────────────────────────────────────────────
     r.chapter = 'papers';
@@ -701,6 +727,7 @@ void main() {
     await r.play(600);
     r.mark('home-done');
     if (has('hh-out')) await r.point('check-out', k('hh-out'), ms: 300);
+    r.mark('punch-end');
 
     // ── 5. his month: the calendar, a day, the day list, the PDF ──────────────────────────────────────────────────────────────────
     r.chapter = 'month';
@@ -745,10 +772,20 @@ void main() {
     await r.tap('reg-send', k('reg-send'), ms: 4000, until: () => find.text('Request sent').evaluate().isNotEmpty, after: 300);
     r.mark('reg-sent');
     await r.seenThenGone(find.text('Request sent'));
+    srv.hrReg = {'closed': false, 'why': '', 'count': 3, 'limit': 3, 'to_name': 'Vikram Shinde', 'next_to': 'Vikram Shinde'};
     await r.bring(k('att-m-reqs'));
     await r.tap('reg-list', k('att-m-reqs'), ms: 2500);
     r.mark('reg-reqs');
     await r.play(600);
+    // a 4th request this month: the form says before Send where it goes
+    await r.tap('reg-new', k('regs-new'), ms: 2500, until: () => has('reg-day'));
+    r.mark('reg-new-form');
+    await r.tap('reg-day', k('reg-day'), ms: 1500, until: () => find.text('9').evaluate().isNotEmpty);
+    await r.tap('reg-day-9', find.text('9').last, ms: 700);
+    await r.tap('reg-day-ok', find.text('OK').last, ms: 2500, until: () => has('reg-over'), after: 600);
+    r.mark('reg-limit');
+    await r.point('reg-over', k('reg-over'), ms: 600);
+    await r.tap('reg-new-back', find.byTooltip('Back').last, ms: 1500, until: () => !has('reg-day'));
     await r.tap('reg-back', find.byTooltip('Back').last, ms: 1500);
 
     // ── 7. apply for leave ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -809,7 +846,7 @@ void main() {
       ..hrOnlyUser = true
       ..hrV198 = true
       ..hrQuick = {'approvals': {'ok': true, 'may': false, 'count': 0}, 'onboarding': {'ok': true, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}}
-      ..hrShift = {'name': 'General', 'start': '08:30', 'end': '17:30'}
+      ..hrShift = {'name': 'General', 'start': '08:30', 'end': '18:30'}
       ..hrComing = {'papers': [], 'birthday': false, 'work_years': 0}
       ..hrPunchTime = '10:30'
       ..hrNowMs = DateTime.utc(2026, 10, 14, 5).millisecondsSinceEpoch
@@ -820,6 +857,14 @@ void main() {
     final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: _phoneNet(srv.client, extra: (path, b) {
       if (!path.endsWith('/hr/api/hr')) return null;
       if (b['action'] == 'myProfile') return _profile(saved: saved);
+      if (b['action'] == 'myReqAnswer') {
+        final q = srv.hrLeaves.firstWhere((x) => '${x['id']}' == '${b['id']}' && x['mine'] == true);
+        q['talk'] = [...(q['talk'] as List), {'who': 'answered', 'name': 'Rahul Patil', 'note': '${b['text']}'.trim(), 'at': '2026-10-14T05:00:00.000Z'}];
+        q['ask'] = null;
+        return {'ok': true, 'answered': true, 'today': '2026-10-14', 'leave': true, 'regs': true, 'answer': true,
+          'leaves': [for (final q in srv.hrLeaves.where((q) => q['mine'] == true)) {'asked_at': '2026-10-13T04:30:00.000Z', ...q}],
+          'regularize': [for (final q in srv.hrRegs.where((q) => q['mine'] == true)) {'asked_at': '2026-10-13T04:40:00.000Z', ...q}]};
+      }
       if (b['action'] == 'myProfileSave') {
         saved = true;
         return {..._profile(saved: true), 'bank': {'waiting': 0}};
@@ -849,9 +894,19 @@ void main() {
     await r.tap('myreq-rejected', k('myreq-chip-rejected'), ms: 1500);
     r.mark('myreq-only-rejected');
     await r.tap('myreq-all', k('myreq-chip-all'), ms: 1500);
-    await r.tap('myreq-open', k('myreq-leave-31'), ms: 2500, until: () => has('myreq-one'));
+    // (3.218.0) a question about his leave: Kavita More sent it back – he answers it
+    await r.point('myreq-question', k('myreq-ask-leave-31'), ms: 500);
+    await r.tap('myreq-open', k('myreq-ask-leave-31'), ms: 2500, until: () => has('myreq-one'));
     r.mark('myreq-one');
     await r.point('myreq-where', k('myreq-one-big'), ms: 400);
+    await r.point('myreq-asked', k('myreq-talk'), ms: 500);
+    await r.type('myreq-answer', k('answer-box'), 'Amit Pawar will look after it – I gave him the file today.', frames: 1);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await r.play(500);
+    await r.tap('myreq-send', k('answer-send'), ms: 2500, until: () => find.text('Your answer is sent.').evaluate().isNotEmpty, after: 300);
+    r.mark('myreq-answered');
+    await r.seenThenGone(find.text('Your answer is sent.'), ms: 9000);
+    await r.point('myreq-talk-done', k('myreq-talk'), ms: 600);
     if (has('myreq-history')) await r.point('myreq-steps', k('myreq-history'), ms: 500);
     await r.tap('myreq-back', find.byTooltip('Back').last, ms: 1500);
     await r.tap('myreq-back2', find.byTooltip('Back').last, ms: 2000, until: () => has('hr-home'));
@@ -957,7 +1012,7 @@ void main() {
       ..hrOnlyUser = true
       ..hrV198 = true
       ..hrQuick = {'approvals': {'ok': true, 'may': true, 'count': 2}, 'onboarding': {'ok': true, 'may': true, 'count': 1}, 'requests': {'ok': true, 'may': true, 'pending': 0, 'decided_month': 0}}
-      ..hrShift = {'name': 'General', 'start': '08:30', 'end': '17:30'}
+      ..hrShift = {'name': 'General', 'start': '08:30', 'end': '18:30'}
       ..hrComing = {'papers': [], 'birthday': false, 'work_years': 0}
       ..hrPunchTime = '10:30'
       ..hrNowMs = DateTime.utc(2026, 10, 14, 5).millisecondsSinceEpoch
@@ -968,12 +1023,20 @@ void main() {
       ..hrTeam = 2
       ..hrWfRows = [
         {'kind': 'leave', 'what': 'Leave', 'ref': 21, 'employee_id': 31, 'code': 'E00031', 'name': 'Amit Pawar', 'site': 'S1', 'text': '20-10-2026 to 21-10-2026 · 2 days', 'reason': 'Sister\'s wedding',
-          'from': '2026-10-20', 'to': '2026-10-21', 'days': 2, 'part': 'full', 'step': 0, 'of': 3, 'h3': _h3(_amit({'period': '3'})),
+          'from': '2026-10-20', 'to': '2026-10-21', 'days': 2, 'part': 'full', 'step': 0, 'of': 3, 'h3': _h3(_amit({'period': '3'})), 'back': true,
           'chain': [{'name': 'Rahul Patil', 'what': 'Approval', 'here': true}, {'name': 'Site HR – Neha Deshmukh', 'what': 'Verification'}, {'name': 'HO HR', 'what': 'Approval'}]},
       ];
     srv.hrRegs.add({'id': 11, 'employee_id': 32, 'code': 'E00032', 'name': 'Ravi Shinde', 'day': '2026-10-10', 'in_time': '', 'out_time': '18:30', 'out_next_day': false, 'reason': 'Forgot OUT – phone was switched off', 'status': 'pending', 'level': 1, 'steps': [], 'h3': _h3(_ravi({'period': '3'}))});
-    // the step approved goes on to the next one (Site HR) – as the HR server answers a step that is not the last
+    // the step approved goes on to the next one (Site HR) – as the HR server answers a step that is not the last;
+    // (3.218.0) sent back with a question: it stays with him (rcl-hr lib/sendback.js – the row's `talk` and `ask`)
     final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: _phoneNet(srv.client, extra: (path, b) {
+      if (path.endsWith('/hr/api/hr') && b['action'] == 'wfDecide' && b['back'] == true) {
+        final q = srv.hrWfRows!.firstWhere((x) => x['kind'] == b['kind'] && '${x['ref']}' == '${b['ref']}');
+        final t = {'who': 'asked', 'name': 'Rahul Patil', 'note': '${b['note']}'.trim(), 'at': '2026-10-14T05:00:00.000Z'};
+        q['talk'] = [...(q['talk'] as List? ?? const []), t];
+        q['ask'] = {'name': 'Rahul Patil', 'note': t['note'], 'at': t['at']};
+        return {'done': true, 'back': true, 'ready': true, 'on': true, 'rows': srv.hrWfRows};
+      }
       if (path.endsWith('/hr/api/hr') && b['action'] == 'wfDecide') {
         srv.hrWfRows!.removeWhere((x) => x['kind'] == b['kind'] && '${x['ref']}' == '${b['ref']}');
         return {'done': true, 'final': false, 'moved': true, 'ready': true, 'on': true, 'rows': srv.hrWfRows};
@@ -1054,7 +1117,26 @@ void main() {
     await r.swipe(-600);
     r.mark('ap-hist-more');
     await r.toTop();
-    await r.tap('ap-yes', k('th-yes'), ms: 3000, until: () => !has('th-page'), after: 300);
+    // (3.218.0) not sure yet? Send back with a question – it keeps waiting with him; Amit answers in his My Requests
+    await r.bring(k('th-back'));
+    await r.tap('ap-back-q', k('th-back'), ms: 1500, until: () => has('back-box'));
+    r.mark('ap-ask');
+    await r.type('ap-question', k('back-box'), 'Who will look after the site file on 20 and 21 Oct?', frames: 1, press: false);
+    await r.tap('ap-send-back', k('back-yes'), ms: 3000, until: () => !has('th-page') && find.textContaining('Sent back with your question').evaluate().isNotEmpty, after: 300);
+    r.mark('ap-sent-back');
+    await r.seenThenGone(find.textContaining('Sent back with your question'), ms: 9000);
+    await r.point('ap-waits', k('wf-talk-leave:21'), ms: 600);
+    await r.tap('ap-home', find.byTooltip('Back').last, ms: 2000, until: () => has('hr-home'));
+    // his answer comes back (as the HR server keeps it – the row's talk; nothing waits for him any more)
+    final row = srv.hrWfRows!.firstWhere((x) => x['ref'] == 21);
+    row['talk'] = [...(row['talk'] as List), {'who': 'answered', 'name': 'Amit Pawar', 'note': 'Mahesh Gaikwad will look after it – I gave him the file today.', 'at': '2026-10-14T05:00:00.000Z'}];
+    row['ask'] = null;
+    r.mark('ap-later');
+    await r.tap('ap-again', k('hq-appr'), ms: 2500, until: () => has('wf-talk-leave:21'));
+    r.mark('ap-answered');
+    await r.point('ap-answer', k('wf-talk-leave:21'), ms: 600);
+    await r.bring(k('wf-yes-leave:21'));
+    await r.tap('ap-yes', k('wf-yes-leave:21'), ms: 3000, until: () => find.textContaining('next step').evaluate().isNotEmpty, after: 300);
     r.mark('ap-done');
     await r.seenThenGone(find.textContaining('next step'), ms: 9000);
     r.mark('ap-after');
@@ -1095,6 +1177,94 @@ void main() {
     if (has('so-row-o9')) await r.point('so-mine', k('so-row-o9'), ms: 600);
     await r.tap('so-back', find.byTooltip('Back').last, ms: 2000, until: () => has('hr-home'));
     r.mark('end');
+    r.save();
+  }, tags: ['golden'], timeout: const Timeout(Duration(minutes: 60)));
+
+  // ═══ PART D – A PUNCH FROM OUTSIDE HIS WORK PLACE: the reason, a proof photo, it waits for approval ═══════════════════════════════
+  // (his words of 15-12-2026: "OUTSIDE LOCATION ASEL TR SIGN IN KRTA YET HE MENTION NAHI") – its own app, another morning: he is 2 km from
+  // his work place; the slide is not offered – "Punch in from here – with reason" is (rcl-hr step 21: it counts only when approved)
+  testWidgets('D – a punch from outside the work place', (t) async {
+    _phone(t);
+    final kit = _SlowGps()
+      ..clock = DateTime.utc(2026, 10, 14, 3, 40).millisecondsSinceEpoch // 09:10 in India
+      ..lat = 18.5385
+      ..lng = 73.8712;
+    AttendKit.kit = kit;
+    attendSelfieForTest = (c) => Navigator.of(c).push<Uint8List>(hrRoute<Uint8List>(const _Cam('IN · 14-10-2026 · Outside')));
+    // the proof photo of the camera (a stand-in picture: a quarry yard – no person); the time and the place come with it
+    final yard = img.Image(width: 960, height: 1280);
+    img.fill(yard, color: img.ColorRgb8(176, 208, 232));
+    img.fillRect(yard, x1: 0, y1: 520, x2: 960, y2: 1280, color: img.ColorRgb8(181, 151, 112));
+    img.fillRect(yard, x1: 120, y1: 380, x2: 520, y2: 640, color: img.ColorRgb8(140, 126, 110));
+    img.fillRect(yard, x1: 600, y1: 450, x2: 860, y2: 660, color: img.ColorRgb8(226, 168, 52));
+    img.fillRect(yard, x1: 0, y1: 1040, x2: 960, y2: 1280, color: img.ColorRgb8(150, 122, 88));
+    final camWas = ph.cameraShot;
+    ph.cameraShot = (label, id) async {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      return ph.TakenPhoto(Uint8List.fromList(img.encodeJpg(yard, quality: 85)), DateTime(2026, 10, 14, 9, 11), ph.Spot(18.5385, 73.8712, 12));
+    };
+    addTearDown(() {
+      attendSelfieForTest = null;
+      AttendKit.kit = AttendKit();
+      ph.cameraShot = camWas;
+      Lang.i.set('');
+    });
+    final srv = FakeServer()
+      ..net = {'rollout': 'all'}
+      ..hrSite = true
+      ..hrKey = 'hrme'
+      ..hrOnlyUser = true
+      ..hrV198 = true
+      ..hrQuick = {'approvals': {'ok': true, 'may': false, 'count': 0}, 'onboarding': {'ok': true, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 0, 'decided_month': 2}}
+      ..hrShift = {'name': 'General', 'start': '08:30', 'end': '18:30'}
+      ..hrComing = {'papers': [], 'birthday': false, 'work_years': 0}
+      ..hrPunchTime = '09:10'
+      ..hrNowMs = DateTime.utc(2026, 10, 14, 3, 40).millisecondsSinceEpoch;
+    srv.hrDocs.add({'id': 'doc-pan', 'kind': 'pan', 'title': '', 'number': '', 'expires_on': null, 'mime': 'image/jpeg', 'created_at': '2026-10-12T05:00:00.000Z', 'status': 'verified', 'verified_at': '2026-10-12T05:01:00.000Z'});
+    final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: _phoneNet(srv.client)))..clock = () => DateTime(2026, 10, 14, 9, 10);
+    await s.api.keep.write('ai_consent_ok', '1');
+    await s.api.keep.write(Session.kLang, 'en');
+    await s.api.keep.write(kNoteSetupDone, '1');
+    await t.runAsync(() => s.signIn('sujit@rcl.test', 'Nashik#Road848!'));
+    final r = Rec(t, 'd');
+    Finder k(String key) => find.byKey(Key(key));
+    bool has(String key) => k(key).evaluate().isNotEmpty;
+    await t.pumpWidget(RclApp(session: s));
+    await pics(t);
+    await r.play(3500, until: () => has('hr-home') && !has('gps-ask') && find.textContaining('away').evaluate().isNotEmpty, after: 600);
+    if (has('gps-on')) await r.tap('gps-on', k('gps-on'), ms: 1500);
+
+    r.chapter = 'outside';
+    r.mark('o-home');
+    await r.point('o-place', k('hh-place'), ms: 500);
+    await r.tap('o-punch', k('hh-slide'), ms: 6000, until: () => has('att-outside'), after: 900);
+    r.mark('o-outside');
+    if (has('att-err')) await r.point('o-why', k('att-err'), ms: 500);
+    await r.tap('o-from-here', k('att-outside'), ms: 2500, until: () => has('outside-page'));
+    r.mark('o-form');
+    await r.point('o-far', k('outside-far'), ms: 500);
+    await r.point('o-mic', k('outside-mic'), ms: 500);
+    await r.type('o-words', k('outside-words'), 'Went to the quarry with the site engineer to check the material', frames: 1);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await r.play(500);
+    await r.tap('o-camera', k('outside-camera'), ms: 2500, until: () => has('outside-photo-0'), after: 600);
+    r.mark('o-photo');
+    await r.tap('o-send', k('outside-send'), ms: 0);
+    var selfie = false;
+    for (var e = 0; e < 16000 && find.textContaining('from outside is sent').evaluate().isEmpty; e += _ms) {
+      await r.tick();
+      await r.grab();
+      if (!selfie && find.byType(SelfieView).evaluate().isNotEmpty) {
+        selfie = true;
+        r.mark('o-selfie');
+      }
+    }
+    await r.play(600);
+    r.mark('o-sent');
+    if (has('att-done')) await r.point('o-done', k('att-done'), ms: 700);
+    if (has('att-p-pn1')) await r.point('o-today', k('att-p-pn1'), ms: 500);
+    r.mark('o-end');
+    await r.play(300);
     r.save();
   }, tags: ['golden'], timeout: const Timeout(Duration(minutes: 60)));
 }
