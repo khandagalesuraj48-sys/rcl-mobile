@@ -114,6 +114,9 @@ String initials(String name) {
   return (w.first.substring(0, 1) + (w.length > 1 ? w[1].substring(0, 1) : '')).toUpperCase();
 }
 
+
+/// (3.238.0) this HR server does not know `myHome` (an HR server of before): HR Home asks its parts one request each, as before. A test sets it back.
+bool hrNoHome = false;
 class HrShell extends StatefulWidget {
   const HrShell({super.key, this.inErp = false});
 
@@ -338,6 +341,29 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }
   }
 
+  /// (3.238.0 – the morning's 504s of 18-12-2026; his order "Permanent Performance & Reliability Hardening") THE PARTS OF HR HOME IN ONE REQUEST:
+  /// rcl-hr `myHome` runs them side by side inside one request (one sign-in, one employee, one reading of the site – each checked as before) –
+  /// seven requests became one. Each part answers by itself; a part that could not be read is null (it stays as it was shown). An HR server of
+  /// before (400 – it does not know myHome): one request a part, as before, from then on.
+  Future<List<Map<String, dynamic>?>> _homeParts(List<Map<String, dynamic>> calls) async {
+    if (!hrNoHome) {
+      try {
+        final j = await _hr({'action': 'myHome', 'calls': calls});
+        final res = j['results'];
+        if (res is List && res.length == calls.length) return [for (final x in res) x is Map && x['ok'] == true ? Map<String, dynamic>.from(x) : null];
+      } on ApiError catch (e) {
+        if (e.status == 400) {
+          hrNoHome = true;
+        } else if (e.status != 403) {
+          return List<Map<String, dynamic>?>.filled(calls.length, null);
+        }
+      } catch (_) {
+        return List<Map<String, dynamic>?>.filled(calls.length, null);
+      }
+    }
+    return Future.wait([for (final c in calls) _quiet(c)]);
+  }
+
   /// The five parts of Home under his day, put on the page (an answer of the server, or what was kept of it).
   void _parts(List<Map<String, dynamic>?> got) {
     month = got[0] ?? month;
@@ -358,16 +384,20 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   int _tries = 0;
   bool _byHand = false;
   Timer? _later;
-  Future<void> _load() {
+  /// [light] (3.238.0): after a punch only his day and his month are read again – nothing else of Home changes by a punch (a save elsewhere
+  /// comes by the live channel as before)
+  Future<void> _load({bool light = false}) {
     if (_reading != null) {
       _again = true;
       return _reading!;
     }
     return _reading = () async {
       try {
+        var l = light;
         do {
           _again = false;
-          await _loadNow();
+          await _loadNow(light: l);
+          l = false;
         } while (_again && mounted);
       } finally {
         _reading = null;
@@ -375,7 +405,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }();
   }
 
-  Future<void> _loadNow() async {
+  Future<void> _loadNow({bool light = false}) async {
     final s = SessionScope.read(context);
     // (3.154.0, asked 21-11-2026: "cache data dakhwel … new lagech disel") the first time: what was read the last time is shown
     // at once – his day only when it is TODAY's (never yesterday's IN / OUT as today's) – while the server is asked
@@ -441,13 +471,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       return;
     }
     final today = '${day?['day'] ?? indiaDay(AttendKit.kit.now())}';
-    final got = await Future.wait([_quiet({'action': 'myMonth', 'month': today.substring(0, 7)}), _quiet({'action': 'myLeave'}), _quiet({'action': 'myRegs'}), _quiet({'action': 'myHr'}), _quiet({'action': 'teamRegs'}), _quiet({'action': 'myQuick'}), _quiet({'action': 'myDocState'})]);
+    final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': today.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
+    final got = light ? [...await _homeParts(calls.sublist(0, 1)), ...List<Map<String, dynamic>?>.filled(calls.length - 1, null)] : await _homeParts(calls);
     // (what the server said is kept for the next opening; a part it could not say stays as it was shown)
     if (got[0] != null) HrCache.put('myMonth:${today.substring(0, 7)}', got[0]!);
     for (var i = 1; i < _kept.length; i++) {
       if (got[i] != null) HrCache.put(_kept[i], got[i]!);
     }
-    unawaited(_warmSalary(today));
+    if (!light) unawaited(_warmSalary(today));
     if (!mounted) return;
     setState(() {
       // (a part that could not be read stays as it was shown – nothing blinks away)
@@ -531,7 +562,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     opening = false;
     if (!mounted) return;
     setState(() => gen++);
-    _load();
+    _load(light: true); // (3.238.0) after the marking page: his day and his month only
   }
 
   String get _who => '${(day?['employee'] as Map?)?['name'] ?? SessionScope.read(context).name} · ${(day?['employee'] as Map?)?['code'] ?? ''}';

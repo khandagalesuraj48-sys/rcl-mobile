@@ -671,3 +671,17 @@ Store; the short version:
   Approval · Head Office; a server of before: as before), `fyiOf`, `fyiStep` – `flowRoad` ends with "Told at the end – <names> · For information"
   (not counted in "Step X of N"). In: My Requests (`my_requests.dart`), Leave, "Set a day right" (`regRoad`), HR → Approvals' chain line and a
   flow's steps (`hr_office.dart` – "then told: …"). Nothing of what is sent changed. Test: `test/smart_steps_test.dart`. What's new 56.
+
+## 3.238.0 – a punch sent again by itself when HR is busy; HR Home in one request (18-12-2026)
+* The morning's 504s (HR's database overloaded at the attendance peak) and his order "Permanent Performance & Reliability Hardening": "Network किंवा
+  Server Error आल्यास Attendance सुरक्षितपणे Retry होण्याची व्यवस्था कर. चुकीची किंवा Duplicate Entry तयार होऊ नये".
+* **The punch** (`attendance.dart` `_send`; `core/attend.dart` `punchAgain`, `punchWait`, `kPunchTries`): answered 502 / 503 / 504, "busy" or no
+  answer ('net') – the SAME punch (its `client_id`) is sent again by itself, up to 3 times more, after 1.5 s, 3 s, 6 s (+ up to a quarter by chance);
+  rcl-hr keeps a punch with one number once (its answer says `again`) – never marked twice. A refusal of the server is final, never sent again.
+  The waiting screen says "HR is busy – sending again (n of 4)…" (`PunchWait.again`).
+* **HR Home** (`hr_shell.dart` `_homeParts`): its seven parts (myMonth, myLeave, myRegs, myHr, teamRegs, myQuick, myDocState) in ONE request – rcl-hr
+  `myHome` (each part answered by itself, checked as before); an HR server of before (400): one request a part from then on (`hrNoHome`).
+  Back to the app: Home is read again as before (3.198.0 – a power given in the Portal shows at once) – now in one request. `myHome` is one of the
+  safe reads (`_hrSafe`).
+  Back from the marking page (`_mark`): only his day and his month are read again (`_load(light: true)`) – nothing else of Home changes by a punch.
+* Test: `test/hr_hardening_test.dart` (FakeServer `hrHome`, `hrPunch504`, `hrPunchKept`). What's new 57. NOT checked on a real phone.

@@ -309,6 +309,11 @@ class FakeServer {
   /// the punches it keeps; the photos sent to their place; [hrNet] false = the phone has no network for HR; which phone his
   /// attendance is tied to ('' = none yet); [hrMay] false = his employee record is incomplete
   bool hrSite = false, hrNet = true, hrMay = true;
+  /// (3.238.0) the HR server knows myHome – HR Home's parts in one request (false: an HR server of before)
+  bool hrHome = false;
+  /// (3.238.0) the next punches answered with the gateway's 504 – kept first ([hrPunchKept]) or not
+  int hrPunch504 = 0;
+  bool hrPunchKept = false;
   /// (3.204.0) a site made for HR only, listed with Mechanical by a Portal of before: Mechanical has no database for it ("This site is not set
   /// up (TSP)."); '' = none, 'hr' = with HR there, 'mech' = Mechanical only
   String tspSite = '';
@@ -494,6 +499,16 @@ class FakeServer {
       return _j({'ok': true, 'pass': 'v1.eyJjIjoiRTAwMDEyIn0.${'A' * 43}', 'web': 'https://falcon.test', 'seconds': 120});
     }
     switch ('${b['action']}') {
+      // (3.238.0) HR Home in ONE request: off = an HR server of before (it does not know myHome); on = each part answered as its own request
+      case 'myHome':
+        if (!hrHome) return _j({'error': 'Unknown action.'}, 400);
+        return _j({'ok': true, 'results': [
+          for (final c in (b['calls'] as List? ?? const []))
+            () {
+              final r = _hrAct((c as Map).cast<String, dynamic>()), j = (jsonDecode(r.body) as Map).cast<String, dynamic>();
+              return r.statusCode < 400 && j['error'] == null ? {...j, 'ok': true} : {...j, 'ok': false, 'status': r.statusCode};
+            }()
+        ]});
       case 'myAttend':
         if (hrNoEmployee) return _j({'error': 'You are not in the Employee Master of this site.', 'code': 'noemployee'}, 403);
         return _j({'ok': true, ..._hrDay('${b['device_id']}'), 'leave': hrLeaveToday});
@@ -2458,6 +2473,12 @@ class FakeServer {
           'words': ['HR is paused: your company\'s HR subscription is not paid.', 'HR थांबले आहे: तुमच्या कंपनीचे HR subscription भरलेले नाही.', 'HR रुका हुआ है।']}, 402);
       }
       if (b['action'] == 'falconCard' && hrFalconHold != null) await hrFalconHold!.future;
+      // (3.238.0) HR busy: the next [hrPunch504] punches get the gateway's 504 page; [hrPunchKept] – the punch was kept before its answer was lost
+      if (b['action'] == 'punch' && hrPunch504 > 0) {
+        hrPunch504--;
+        if (hrPunchKept) _hrAct(b);
+        return http.Response('An error occurred with your deployment\n\nFUNCTION_INVOCATION_TIMEOUT', 504);
+      }
       return _hrAct(b);
     }
     // (3.72.0) Purchase of the site: its sign-in (a ticket of the Portal) – who, his role, every site where he has Purchase
