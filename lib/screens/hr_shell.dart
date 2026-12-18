@@ -251,12 +251,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) unawaited(_place()); // (back from the phone's settings: read again)
-    // (3.238.0) back to the app: HR Home is read again only when it was read more than 30 s ago (the live channel tells a save at once)
-    if (state == AppLifecycleState.resumed && mounted && !loading && DateTime.now().difference(_readAt) > const Duration(seconds: 30)) _load();
+    if (state == AppLifecycleState.resumed && mounted && !loading) _load();
   }
-
-  /// (3.238.0) when HR Home was last read from the server
-  DateTime _readAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void didChangeDependencies() {
@@ -403,7 +399,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           await _loadNow(light: l);
           l = false;
         } while (_again && mounted);
-        _readAt = DateTime.now();
       } finally {
         _reading = null;
       }
