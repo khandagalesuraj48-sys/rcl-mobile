@@ -682,4 +682,5 @@ Store; the short version:
 * **HR Home** (`hr_shell.dart` `_homeParts`): its seven parts (myMonth, myLeave, myRegs, myHr, teamRegs, myQuick, myDocState) in ONE request – rcl-hr
   `myHome` (each part answered by itself, checked as before); an HR server of before (400): one request a part from then on (`hrNoHome`).
   Back to the app: Home read again only when it was read more than 30 s ago (`_readAt`). `myHome` is one of the safe reads (`_hrSafe`).
+  Back from the marking page (`_mark`): only his day and his month are read again (`_load(light: true)`) – nothing else of Home changes by a punch.
 * Test: `test/hr_hardening_test.dart` (FakeServer `hrHome`, `hrPunch504`, `hrPunchKept`). What's new 57. NOT checked on a real phone.

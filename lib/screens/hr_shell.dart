@@ -388,16 +388,20 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   int _tries = 0;
   bool _byHand = false;
   Timer? _later;
-  Future<void> _load() {
+  /// [light] (3.238.0): after a punch only his day and his month are read again – nothing else of Home changes by a punch (a save elsewhere
+  /// comes by the live channel as before)
+  Future<void> _load({bool light = false}) {
     if (_reading != null) {
       _again = true;
       return _reading!;
     }
     return _reading = () async {
       try {
+        var l = light;
         do {
           _again = false;
-          await _loadNow();
+          await _loadNow(light: l);
+          l = false;
         } while (_again && mounted);
         _readAt = DateTime.now();
       } finally {
@@ -406,7 +410,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }();
   }
 
-  Future<void> _loadNow() async {
+  Future<void> _loadNow({bool light = false}) async {
     final s = SessionScope.read(context);
     // (3.154.0, asked 21-11-2026: "cache data dakhwel … new lagech disel") the first time: what was read the last time is shown
     // at once – his day only when it is TODAY's (never yesterday's IN / OUT as today's) – while the server is asked
@@ -472,13 +476,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       return;
     }
     final today = '${day?['day'] ?? indiaDay(AttendKit.kit.now())}';
-    final got = await _homeParts([{'action': 'myMonth', 'month': today.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}]);
+    final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': today.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
+    final got = light ? [...await _homeParts(calls.sublist(0, 1)), ...List<Map<String, dynamic>?>.filled(calls.length - 1, null)] : await _homeParts(calls);
     // (what the server said is kept for the next opening; a part it could not say stays as it was shown)
     if (got[0] != null) HrCache.put('myMonth:${today.substring(0, 7)}', got[0]!);
     for (var i = 1; i < _kept.length; i++) {
       if (got[i] != null) HrCache.put(_kept[i], got[i]!);
     }
-    unawaited(_warmSalary(today));
+    if (!light) unawaited(_warmSalary(today));
     if (!mounted) return;
     setState(() {
       // (a part that could not be read stays as it was shown – nothing blinks away)
@@ -562,7 +567,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     opening = false;
     if (!mounted) return;
     setState(() => gen++);
-    _load();
+    _load(light: true); // (3.238.0) after the marking page: his day and his month only
   }
 
   String get _who => '${(day?['employee'] as Map?)?['name'] ?? SessionScope.read(context).name} · ${(day?['employee'] as Map?)?['code'] ?? ''}';
