@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(58, '18-12-2026', [
+    'Approvals: "Approved" and "Rejected" now show what you decided – leave, a day set right and the other requests – with when, as which step and where each one stands now. The ones you decided before are there too.',
+  ], [
+    'Approvals: "Approved" आणि "Rejected" मध्ये आता तुम्ही घेतलेले निर्णय दिसतात – leave, दिवस दुरुस्ती आणि इतर request – कधी, कोणत्या step म्हणून आणि आता ते कुठे आहे. आधी घेतलेले निर्णयही दिसतात.',
+  ]),
   News(57, '18-12-2026', [
     'Attendance: when HR is very busy, your IN / OUT is sent again by itself – it is marked once, never twice. "HR is busy – sending again" shows while it tries.',
     'HR Home opens faster: its parts come in one request.',

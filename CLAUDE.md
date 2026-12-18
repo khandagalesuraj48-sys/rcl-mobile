@@ -685,3 +685,12 @@ Store; the short version:
   safe reads (`_hrSafe`).
   Back from the marking page (`_mark`): only his day and his month are read again (`_load(light: true)`) – nothing else of Home changes by a punch.
 * Test: `test/hr_hardening_test.dart` (FakeServer `hrHome`, `hrPunch504`, `hrPunchKept`). What's new 57. NOT checked on a real phone.
+
+## 3.239.0 – Approved / Rejected show what he decided (18-12-2026)
+* His words: "app madhe approvals madhe waiting diste but approved and rejected madhe je kel te disat nahi … adhi je approved kel asel tr approved madhe and
+  reject kel asel tr tyat ghe". HR → Approvals → Approved / Rejected (`hr_office.dart` `_doneCard`, keys `done-<kind>:<ref>`, `done-mine-…`, `done-waits-…`,
+  `done-now-…`, `done-papers-…`): rcl-hr `myDecided { tab }` (its PR #276) – a leave, a day set right and every other thing of the Approval Workflow whose
+  step HE decided that way, the ones of before too, newest first: whose, what, "You approved / refused · when · as <step>", his note, where it stands now
+  (Approved · Rejected · Waiting – "Now waits for …" · Taken back), a leave's papers (to look). The punches from outside / new employees as before
+  (flowList). An HR server of before (no myDecided): the tabs as before. `myDecided` is one of the safe reads (`_hrSafe`). What's new 58.
+* Test: `test/approvals_done_test.dart` (FakeServer `hrDecided`). NOT checked on a real phone.
