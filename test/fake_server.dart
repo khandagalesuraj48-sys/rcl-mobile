@@ -369,6 +369,8 @@ class FakeServer {
 
   /// (3.160.0, rcl-hr step 21) the things on their steps (a punch from outside, a new employee)
   List<Map<String, dynamic>> hrFlows = [];
+  /// (3.240.0) his own punches from outside (myFlows) – null: an HR server without them
+  List<Map<String, dynamic>>? hrMyFlows;
 
   /// (3.161.0) the new employees he added (drafts, waiting, approved)
   List<Map<String, dynamic>> hrNewEmps = [];
@@ -670,6 +672,23 @@ class FakeServer {
         if (ff.isEmpty) return _j({'error': 'This was not found.', 'code': 'notfound'}, 404);
         return _j({'ok': true, 'ready': true, 'flow': {...ff.first, 'photo_list': [], 'voice_url': 'https://photos.test/hr-proofs/voice', 'lat': 17.0412, 'lng': 74.2651,
           'near': [{'name': 'Km 42 camp office', 'distance_m': 2400, 'distance': '2.4 km'}, {'name': 'Batching plant', 'distance_m': 5100, 'distance': '5.1 km'}], 'selfie_url': ''}});
+      case 'flowDecide' when b['back'] == true:      // (3.240.0, rcl-hr #278) a punch from outside sent back with a question – it keeps waiting
+        if ('${b['note'] ?? ''}'.trim().length < 3) return _j({'error': 'Your question: write what you want to know (at least 3 letters).', 'code': 'note'}, 400);
+        final fb = hrFlows.firstWhere((f) => f['id'] == b['id']);
+        hrSent.add({'action': 'flowDecide', 'id': b['id'], 'back': true, 'note': b['note']});
+        fb['ask'] = {'name': 'Mahesh Kale', 'note': '${b['note']}'.trim(), 'at': '2026-10-14T05:00:00.000Z'};
+        fb['talk'] = [...(fb['talk'] as List? ?? const []), {'who': 'asked', 'name': 'Mahesh Kale', 'note': '${b['note']}'.trim(), 'at': '2026-10-14T05:00:00.000Z'}];
+        return _j({'ok': true, 'ready': true, 'back': true, 'flow': fb});
+      case 'myFlows' when hrMyFlows != null:
+        return _j({'ok': true, 'ready': true, 'rows': hrMyFlows});
+      case 'myReqAnswer' when hrV198 && b['kind'] == 'outside_punch' && hrMyFlows != null:      // (3.240.0) his answer about a punch from outside
+        final fq = hrMyFlows!.firstWhere((x) => '${x['id']}' == '${b['id']}', orElse: () => <String, dynamic>{});
+        if (fq.isEmpty) return _j({'error': 'This request was not found.', 'code': 'notfound'}, 404);
+        if ('${b['text'] ?? ''}'.trim().length < 2) return _j({'error': 'Your answer: write it first.', 'code': 'text'}, 400);
+        fq['talk'] = [...(fq['talk'] as List? ?? const []), {'who': 'answered', 'name': 'Sujit Mule', 'note': '${b['text']}'.trim(), 'at': '2026-10-14T05:10:00.000Z'}];
+        fq['ask'] = null;
+        hrAnswers.add({'kind': b['kind'], 'id': b['id'], 'text': b['text']});
+        return _j({'ok': true, 'answered': true, 'today': '2026-10-14', 'leave': true, 'regs': true, 'answer': true, 'leaves': [], 'regularize': [], 'flows': hrMyFlows});
       case 'flowDecide':
         if (b['ok'] != true && '${b['note'] ?? ''}'.length < 3) return _j({'error': 'Why it is rejected: write the reason.', 'code': 'note'}, 400);
         final fd = hrFlows.firstWhere((f) => f['id'] == b['id']);
