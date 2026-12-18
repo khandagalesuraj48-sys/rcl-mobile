@@ -1,13 +1,13 @@
-# 3.237.0
+# 3.238.0
 <en-US>
-• My Requests and Approvals: each step says what it is – "Verification + Final approval" when one person does both, "Final approval" for the last.
-• The people only told at the end (for information) are shown as the last line.
+• Attendance: when HR is very busy, your IN / OUT is sent again by itself – it is marked once, never twice.
+• HR Home opens faster: its parts come in one request.
 </en-US>
 <mr-IN>
-• माझ्या विनंत्या आणि Approvals: प्रत्येक पायरी ती काय आहे ते सांगते – एकच व्यक्ती दोन्ही करत असेल तर "Verification + अंतिम मंजुरी", शेवटच्या पायरीला "अंतिम मंजुरी".
-• ज्यांना फक्त शेवटी कळवले जाते (माहितीसाठी) ते शेवटच्या ओळीत दिसतात.
+• हजेरी: HR खूप व्यस्त असेल तर तुमचे IN / OUT आपोआप पुन्हा पाठवले जाते – हजेरी एकदाच लागते, कधीही दोनदा नाही.
+• HR Home लवकर उघडते: त्याचे सगळे भाग एकाच request मध्ये येतात.
 </mr-IN>
 <hi-IN>
-• मेरे अनुरोध और Approvals: हर चरण बताता है कि वह क्या है – एक ही व्यक्ति दोनों करे तो "Verification + अंतिम मंज़ूरी", आख़िरी चरण "अंतिम मंज़ूरी"।
-• जिन्हें सिर्फ़ अंत में बताया जाता है (जानकारी के लिए) वे आख़िरी पंक्ति में दिखते हैं।
+• हाज़िरी: HR बहुत व्यस्त हो तो आपका IN / OUT अपने-आप दोबारा भेजा जाता है – हाज़िरी एक ही बार लगती है, कभी दो बार नहीं।
+• HR Home जल्दी खुलता है: उसके सारे हिस्से एक ही request में आते हैं।
 </hi-IN>

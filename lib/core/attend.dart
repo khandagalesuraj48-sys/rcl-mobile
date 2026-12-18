@@ -19,7 +19,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
-import 'api.dart' show Keep;
+import 'api.dart' show ApiError, Keep;
 import 'gps_fast.dart';
 import 'hr_vault.dart';
 
@@ -191,6 +191,20 @@ class AttendProblem implements Exception {
   @override
   String toString() => en;
 }
+
+/// (3.238.0 – the morning's 504s of 18-12-2026, his words: "attendace sign in and sign out fix kr … most importanat") A PUNCH IS SENT AGAIN BY ITSELF
+/// when HR was too busy (503 "busy"), the gateway gave up (502 / 504) or no answer came ('net'): with the SAME punch number – the server keeps a
+/// punch with one number once (its answer then says "again"), so it is never marked twice. Never after the server said no (a refusal is final).
+bool punchAgain(ApiError e) => e.status == 502 || e.status == 503 || e.status == 504 || e.code == 'net' || e.code == 'busy';
+
+/// How long before the next try: 1.5 s, 3 s, 6 s – each with up to a quarter more by chance, so that many phones do not knock again together.
+Duration punchWait(int n, [math.Random? r]) {
+  final base = 1500 * (1 << n.clamp(0, 4));
+  return Duration(milliseconds: base + (r ?? math.Random()).nextInt(base ~/ 4 + 1));
+}
+
+/// At most this many tries more after the first.
+const kPunchTries = 3;
 
 /// A punch number of the phone's own (24 letters and digits): the server keeps a punch with the same number once.
 String newPunchId([math.Random? r]) {

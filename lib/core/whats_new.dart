@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(57, '18-12-2026', [
+    'Attendance: when HR is very busy, your IN / OUT is sent again by itself – it is marked once, never twice. "HR is busy – sending again" shows while it tries.',
+    'HR Home opens faster: its parts come in one request.',
+  ], [
+    'हजेरी: HR खूप व्यस्त असेल तर तुमचे IN / OUT आपोआप पुन्हा पाठवले जाते – हजेरी एकदाच लागते, कधीही दोनदा नाही. प्रयत्न चालू असताना "HR व्यस्त आहे – पुन्हा पाठवत आहे" दिसते.',
+    'HR Home लवकर उघडते: त्याचे सगळे भाग एकाच request मध्ये येतात.',
+  ]),
   News(56, '18-12-2026', [
     'My Requests and Approvals: each step says what it is – "Verification + Final approval" when one person does both at once, "Final approval" for the last one.',
     'The people who are only told at the end (for information) are shown as the last line – nothing waits for them.',

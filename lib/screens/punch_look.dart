@@ -15,6 +15,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:image/image.dart' as img;
 
+import '../core/attend.dart' show kPunchTries;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
@@ -220,8 +221,11 @@ class _OvalMask extends CustomPainter {
 /// Where the one-press punch stands: 0 his day is read, 1 his place is checked, 2 he is inside – the camera opens, 3 his face is
 /// taken – marking.
 class PunchWait extends StatelessWidget {
-  const PunchWait({super.key, required this.stage, required this.kind, this.place = '', this.face, this.onBack});
+  const PunchWait({super.key, required this.stage, required this.kind, this.place = '', this.face, this.onBack, this.again = 0});
   final int stage;
+
+  /// (3.238.0) HR was busy / gave no answer: the same punch is being sent again – its try (0 = the first)
+  final int again;
   final String kind, place;
   final Uint8List? face;
   final VoidCallback? onBack;
@@ -318,7 +322,7 @@ class PunchWait extends StatelessWidget {
                         step(2, 'Selfie – only your face', 'Selfie – फक्त चेहरा', stage == 2 ? _t('Opening the camera…', 'Camera उघडत आहे…') : _t('Then it is marked', 'मग हजेरी लागते'), _t('Your face', 'तुमचा चेहरा')),
                         if (stage >= 3) ...[
                           Divider(height: 1, color: sk.hair),
-                          step(3, 'Marking', 'हजेरी लावत आहे', _t('Sending to the HR office…', 'HR office कडे पाठवत आहे…'), '', last: true),
+                          step(3, 'Marking', 'हजेरी लावत आहे', again > 0 ? _t('HR is busy – sending again (${again + 1} of ${kPunchTries + 1})…', 'HR व्यस्त आहे – पुन्हा पाठवत आहे (${again + 1} / ${kPunchTries + 1})…') : _t('Sending to the HR office…', 'HR office कडे पाठवत आहे…'), '', last: true),
                         ],
                       ]),
                     ),

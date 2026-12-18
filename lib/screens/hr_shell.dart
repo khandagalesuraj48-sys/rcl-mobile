@@ -114,6 +114,9 @@ String initials(String name) {
   return (w.first.substring(0, 1) + (w.length > 1 ? w[1].substring(0, 1) : '')).toUpperCase();
 }
 
+
+/// (3.238.0) this HR server does not know `myHome` (an HR server of before): HR Home asks its parts one request each, as before. A test sets it back.
+bool hrNoHome = false;
 class HrShell extends StatefulWidget {
   const HrShell({super.key, this.inErp = false});
 
@@ -248,8 +251,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) unawaited(_place()); // (back from the phone's settings: read again)
-    if (state == AppLifecycleState.resumed && mounted && !loading) _load();
+    // (3.238.0) back to the app: HR Home is read again only when it was read more than 30 s ago (the live channel tells a save at once)
+    if (state == AppLifecycleState.resumed && mounted && !loading && DateTime.now().difference(_readAt) > const Duration(seconds: 30)) _load();
   }
+
+  /// (3.238.0) when HR Home was last read from the server
+  DateTime _readAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void didChangeDependencies() {
@@ -338,6 +345,29 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }
   }
 
+  /// (3.238.0 – the morning's 504s of 18-12-2026; his order "Permanent Performance & Reliability Hardening") THE PARTS OF HR HOME IN ONE REQUEST:
+  /// rcl-hr `myHome` runs them side by side inside one request (one sign-in, one employee, one reading of the site – each checked as before) –
+  /// seven requests became one. Each part answers by itself; a part that could not be read is null (it stays as it was shown). An HR server of
+  /// before (400 – it does not know myHome): one request a part, as before, from then on.
+  Future<List<Map<String, dynamic>?>> _homeParts(List<Map<String, dynamic>> calls) async {
+    if (!hrNoHome) {
+      try {
+        final j = await _hr({'action': 'myHome', 'calls': calls});
+        final res = j['results'];
+        if (res is List && res.length == calls.length) return [for (final x in res) x is Map && x['ok'] == true ? Map<String, dynamic>.from(x) : null];
+      } on ApiError catch (e) {
+        if (e.status == 400) {
+          hrNoHome = true;
+        } else if (e.status != 403) {
+          return List<Map<String, dynamic>?>.filled(calls.length, null);
+        }
+      } catch (_) {
+        return List<Map<String, dynamic>?>.filled(calls.length, null);
+      }
+    }
+    return Future.wait([for (final c in calls) _quiet(c)]);
+  }
+
   /// The five parts of Home under his day, put on the page (an answer of the server, or what was kept of it).
   void _parts(List<Map<String, dynamic>?> got) {
     month = got[0] ?? month;
@@ -369,6 +399,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           _again = false;
           await _loadNow();
         } while (_again && mounted);
+        _readAt = DateTime.now();
       } finally {
         _reading = null;
       }
@@ -441,7 +472,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       return;
     }
     final today = '${day?['day'] ?? indiaDay(AttendKit.kit.now())}';
-    final got = await Future.wait([_quiet({'action': 'myMonth', 'month': today.substring(0, 7)}), _quiet({'action': 'myLeave'}), _quiet({'action': 'myRegs'}), _quiet({'action': 'myHr'}), _quiet({'action': 'teamRegs'}), _quiet({'action': 'myQuick'}), _quiet({'action': 'myDocState'})]);
+    final got = await _homeParts([{'action': 'myMonth', 'month': today.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}]);
     // (what the server said is kept for the next opening; a part it could not say stays as it was shown)
     if (got[0] != null) HrCache.put('myMonth:${today.substring(0, 7)}', got[0]!);
     for (var i = 1; i < _kept.length; i++) {

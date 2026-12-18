@@ -360,8 +360,25 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     // (3.136.0, rcl-hr step 16) the phone's own proof for this very punch – only when the HR server asks for it
     final pj = me?['integrity'] is Map ? (me!['integrity'] as Map)['project'] : null;
     final proof = pj is num && pj > 0 ? await AttendKit.kit.integrity(pj.toInt(), 'rcl-punch|${p.cid}') : '';
-    return _hr({...p.body(live: live, key: await attendKey(s.api.keep), proof: proof, hw: (await AttendKit.kit.info())['hw'] ?? '').cast<String, dynamic>(), if (outside != null) 'outside': outside}); // (3.134.0) with the phone's own key; (3.160.0) from outside: the reason and the proof
+    final body = {...p.body(live: live, key: await attendKey(s.api.keep), proof: proof, hw: (await AttendKit.kit.info())['hw'] ?? '').cast<String, dynamic>(), if (outside != null) 'outside': outside}; // (3.134.0) with the phone's own key; (3.160.0) from outside: the reason and the proof
+    // (3.238.0) HR busy / the gateway gave up / no answer: the SAME punch again, by itself (kept once by its number – punchAgain)
+    try {
+      for (var n = 0;; n++) {
+        try {
+          return await _hr(body);
+        } on ApiError catch (e) {
+          if (n >= kPunchTries || !punchAgain(e)) rethrow;
+          if (mounted) setState(() => sendingAgain = n + 1);
+          await Future<void>.delayed(punchWait(n));
+        }
+      }
+    } finally {
+      if (mounted && sendingAgain != 0) setState(() => sendingAgain = 0);
+    }
   }
+
+  /// (3.238.0) the punch is being sent again (its try) – shown under the button while it is
+  int sendingAgain = 0;
 
   Future<void> _sendKept(List<KeptPunch> list) async {
     for (final p in list) {
@@ -668,7 +685,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     // madhe animation and unique kahi tri as professional haway") the radar over his place and the steps as they are done
     if (widget.auto && (!_autoDone || _autoOn) && err.isEmpty) {
       final stage = me == null ? 0 : _shot != null ? 3 : (hit?.inside ?? false) ? 2 : 1;
-      return PunchWait(stage: stage, kind: next, place: hit?.place.name ?? '', face: _shot);
+      return PunchWait(stage: stage, kind: next, place: hit?.place.name ?? '', face: _shot, again: sendingAgain);
     }
     return Scaffold(
       appBar: _head(context, sky, me == null ? '' : '${emp['name'] ?? s.name} · ${emp['code'] ?? ''}', next, punches),
