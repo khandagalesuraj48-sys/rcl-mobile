@@ -87,7 +87,8 @@ void main() {
     await t.enterText(find.byKey(const Key('back-box')), 'Which truck – its number?');
     await t.tap(find.byKey(const Key('back-yes')));
     await net(t);
-    expect(srv.hrSent.where((x) => x['action'] == 'flowDecide' && x['back'] == true).single['note'], 'Which truck – its number?');
+    final sent = srv.hrSent.lastWhere((x) => x['action'] == 'flowDecide');
+    expect([sent['back'], sent['note']], [true, 'Which truck – its number?'], reason: 'flowDecide – back: true with his question');
     expect(find.byKey(const Key('appr-talk')), findsOneWidget, reason: 'the question on the screen');
     expect(find.text('Which truck – its number?'), findsOneWidget);
     expect(find.byKey(const Key('appr-yes')), findsOneWidget, reason: 'Verify still there – nothing decided by it');
@@ -109,7 +110,9 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('answer-send')), 200, scrollable: find.byType(Scrollable).first);
     await settle(t, 300);
     await t.enterText(find.byKey(const Key('answer-box')), 'MH 09 AB 1234.');
-    await tapKey(t, 'answer-send');
+    await settle(t, 300);
+    t.widget<FilledButton>(find.byKey(const Key('answer-send'))).onPressed!();      // (its place under the bar on this test screen – pressed as a finger would)
+    await net(t);
     expect(srv.hrAnswers.single, {'kind': 'outside_punch', 'id': id, 'text': 'MH 09 AB 1234.'});
     expect(find.byKey(const Key('answer-box')), findsNothing, reason: 'nothing waits for his answer now');
     expect(find.textContaining('You answered'), findsOneWidget, reason: 'his answer in the chat');

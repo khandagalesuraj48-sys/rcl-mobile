@@ -675,7 +675,6 @@ class FakeServer {
       case 'flowDecide' when b['back'] == true:      // (3.240.0, rcl-hr #278) a punch from outside sent back with a question – it keeps waiting
         if ('${b['note'] ?? ''}'.trim().length < 3) return _j({'error': 'Your question: write what you want to know (at least 3 letters).', 'code': 'note'}, 400);
         final fb = hrFlows.firstWhere((f) => f['id'] == b['id']);
-        hrSent.add({'action': 'flowDecide', 'id': b['id'], 'back': true, 'note': b['note']});
         fb['ask'] = {'name': 'Mahesh Kale', 'note': '${b['note']}'.trim(), 'at': '2026-10-14T05:00:00.000Z'};
         fb['talk'] = [...(fb['talk'] as List? ?? const []), {'who': 'asked', 'name': 'Mahesh Kale', 'note': '${b['note']}'.trim(), 'at': '2026-10-14T05:00:00.000Z'}];
         return _j({'ok': true, 'ready': true, 'back': true, 'flow': fb});
