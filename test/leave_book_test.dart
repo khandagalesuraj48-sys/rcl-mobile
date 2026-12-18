@@ -45,14 +45,16 @@ void main() {
     expect(find.byKey(const Key('leave-mine')), findsOneWidget);
     expect(find.byKey(const Key('leave-ledger')), findsNothing);
     expect(find.byKey(const Key('lv-files-7')), findsNothing);
-    expect(find.byKey(const Key('leave-t-led')), findsNothing, reason: '(3.155.0) no leave policy of the Rule Book: no Ledger part');
-    await t.tap(find.byKey(const Key('leave-t-how')));
-    await settle(t, 400);
-    expect(find.textContaining('4 leaves are added every month'), findsOneWidget);
+    // (3.241.0 – his words: "ledger and rules optiion remove kr app amdhun te nahi disle pahije fkt request approved and rejected as thew") three tabs only
+    expect(find.byKey(const Key('leave-t-led')), findsNothing);
+    expect(find.byKey(const Key('leave-t-how')), findsNothing);
+    for (final k in ['leave-t-wait', 'leave-t-ok', 'leave-t-no']) {
+      expect(find.byKey(Key(k)), findsOneWidget, reason: k);
+    }
     expect(sent, ['myLeave']);
   });
 
-  testWidgets('with the Rule Book: one balance of Paid leave and Comp-off, the ledger, and the papers of a request – opened, removed', (t) async {
+  testWidgets('with the Rule Book: one balance of Paid leave and Comp-off, (3.241.0) no ledger tab, and the papers of a request – opened, removed', (t) async {
     final sent = <Map<String, dynamic>>[];
     final files = <Map<String, dynamic>>[
       {'id': 31, 'name': 'doctor note.pdf', 'mime': 'application/pdf', 'size': 2048, 'added_by': 'me@rcl.test', 'added_at': '2026-10-14T05:00:00.000Z', 'canRemove': true},
@@ -73,18 +75,10 @@ void main() {
     await settle(t, 1500);
     expect(t.widget<Text>(find.byKey(const Key('leave-bal'))).data, '3.5', reason: 'the one balance: paid 2 + comp-off 1.5');
     expect(t.widget<Text>(find.byKey(const Key('leave-two'))).data, 'Paid leave 2 · Comp-off 1.5', reason: '(3.155.0) on the card, under the balance');
-    await t.tap(find.byKey(const Key('leave-t-led')));
-    await settle(t, 400);
-    expect(find.byKey(const Key('leave-ledger')), findsOneWidget);
-    expect(find.text('Worked on a day off (04-10-2026)'), findsOneWidget);
-    expect(find.text('+1.5'), findsOneWidget);
-    expect(find.text('-1'), findsOneWidget);
-    await t.tap(find.byKey(const Key('leave-t-how')));
-    await settle(t, 400);
-    expect(find.textContaining('one balance'), findsWidgets, reason: 'said in words too');
+    // (3.241.0) no Ledger and no Rules tab in the app any more
+    expect(find.byKey(const Key('leave-t-led')), findsNothing);
+    expect(find.byKey(const Key('leave-ledger')), findsNothing);
     // the papers of the request
-    await t.tap(find.byKey(const Key('leave-t-req')));
-    await settle(t, 400);
     expect(find.descendant(of: find.byKey(const Key('lv-files-7')), matching: find.textContaining('Papers 1')), findsOneWidget);
     await t.tap(find.byKey(const Key('lv-files-7')));
     await settle(t, 900);

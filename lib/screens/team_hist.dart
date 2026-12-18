@@ -55,7 +55,7 @@ String _num(Object? v) {
 
 /// On a request's card (To approve): his last 3 months in one line, and the way to all of it.
 /// [h] is what the server adds to the request (`h3`): present, absent, late (days), leave (days), regs (asked), regs_no (refused).
-Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen}) {
+Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen, String period = '3'}) {
   if (h == null) return const SizedBox.shrink();
   Widget part(String v, String en, String mr, Color c) => Padding(
         padding: const EdgeInsets.only(right: DS.s3),
@@ -76,7 +76,10 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen}) {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('His last 3 months', mr: 'त्याचे मागचे 3 महिने', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: sk.muted)),
+            // (3.241.0) the server says which period the line counts (h3p) – this month first
+            period == 'this'
+                ? Text('His attendance this month', mr: 'त्याची या महिन्याची हजेरी', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: sk.muted))
+                : Text('His last 3 months', mr: 'त्याचे मागचे 3 महिने', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: sk.muted)),
             const SizedBox(height: 3),
             Wrap(runSpacing: 2, children: [
               part(_num(h['present']), 'present', 'हजर', sk.tint(C.greenDark, C.greenSoft).$1),
@@ -115,8 +118,9 @@ class TeamHistoryScreen extends StatefulWidget {
 }
 
 class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
-  /// 'this' · 'last' · '1' · '2' · '3' · 'custom' (with [from] – [to])
-  String period = '3', from = '', to = '';
+  /// 'this' · 'last' · '1' · '2' · '3' · 'custom' (with [from] – [to]). (3.241.0 – his words: "adhi by default current month war asel te dakhwel jr user la
+  /// maghche bghaych assel last 3 month prynt bghu shakel") this month first
+  String period = 'this', from = '', to = '';
   Map j = const {};
   bool loading = true, busy = false;
   String err = '';
@@ -295,13 +299,14 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Padding(
         padding: const EdgeInsets.only(top: DS.s4),
+        // (3.241.0) opened from a request: this month · last month · 2 · 3 months – back 3 months at most; My Team keeps its own dates
         child: Wrap(key: const Key('th-periods'), spacing: DS.s2, runSpacing: DS.s2, children: [
           one('this', 'This month', 'हा महिना'),
           one('last', 'Last month', 'मागचा महिना'),
-          one('1', '1 month', '1 महिना'),
+          if (widget.request == null) one('1', '1 month', '1 महिना'),
           one('2', '2 months', '2 महिने'),
           one('3', '3 months', '3 महिने'),
-          one('custom', 'Choose dates', 'तारखा निवडा'),
+          if (widget.request == null) one('custom', 'Choose dates', 'तारखा निवडा'),
         ]),
       ),
       if (f.isNotEmpty)
@@ -525,11 +530,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
           padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3),
           decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.line))),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // (3.218.0) Send back with a question – it keeps waiting with him; the employee answers in My Requests
-          if (widget.sendBack != null) ...[
-            OutlinedButton.icon(key: const Key('th-back'), onPressed: busy ? null : _back, style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.reply_rounded, size: 18), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800))),
-            const SizedBox(height: DS.s2),
-          ],
+          // (3.241.0, his picture) Reject · Ask · Approve in one row – Ask = Send back with a question (it keeps waiting with him; he answers in My Requests)
           Row(children: [
             Expanded(
               flex: 10,
@@ -538,10 +539,17 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
                 onPressed: busy ? null : () => _decide(false),
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                 icon: const Icon(Icons.close_rounded, size: 17),
-                label: const Text('Reject', mr: 'नाकारा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Reject', mr: 'नाकारा', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
               ),
             ),
-            const SizedBox(width: DS.s3 - 2),
+            if (widget.sendBack != null) ...[
+              const SizedBox(width: DS.s2),
+              Expanded(
+                flex: 9,
+                child: OutlinedButton.icon(key: const Key('th-back'), onPressed: busy ? null : _back, style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), padding: const EdgeInsets.symmetric(horizontal: 8), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17), label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Ask', mr: 'विचारा', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)))),
+              ),
+            ],
+            const SizedBox(width: DS.s2),
             Expanded(
               flex: 13,
               child: DecoratedBox(

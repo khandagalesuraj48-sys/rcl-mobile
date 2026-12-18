@@ -399,7 +399,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q))),
-        teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']))),
+        teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']))),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(key: Key('team-no-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, false, leave: leave), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
@@ -476,7 +476,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         ]),
         if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('wf-papers-$id')),      // (3.235.0) the leave's papers – to look
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
-          teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
+          teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q))),
         const SizedBox(height: 10),
@@ -502,7 +502,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         : now == 'refused'
             ? (_t('Rejected', 'नाकारले'), 'x')
             : now == 'cancelled'
-                ? (_t('Taken back', 'परत घेतले'), '')
+                ? (_t('Deleted', 'Delete केले'), '')
                 : (_t('Waiting', 'थांबलेले'), 'w');
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -523,8 +523,32 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           stateChip(chip, tone, key: Key('done-now-$id')),
         ]),
         if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('done-papers-$id')),      // its papers – to look
+        // (3.241.0 – his answers: the HR office too, "Month open asepryant") an approved leave / day set right the HR office may still delete (the server says del)
+        if (q['del'] == true && now == 'approved')
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(alignment: Alignment.centerLeft, child: stateChip(_t('Delete…', 'Delete…'), 'x', key: Key('done-del-$id'), onTap: () => _doneDelete(q))),
+          ),
       ]),
     );
+  }
+
+  // (3.241.0) Delete with the reason – leaveRemove / regRemove (their own checks: never his own, the month open); he is told
+  Future<void> _doneDelete(Map q) async {
+    final leave = q['kind'] == 'leave', who = '${q['name'] ?? ''}';
+    final why = await askNote(context, leave ? _t('Delete $who\'s leave?', '$who यांची रजा Delete करायची?') : _t('Delete $who\'s request?', '$who यांची विनंती Delete करायची?'),
+        label: _t('Why do you delete it?', 'का Delete करता?'), ok: _t('Delete', 'Delete करा'), danger: true, max: 200, neededMsg: _t('Write why it is deleted.', 'का Delete करता ते लिहा.'),
+        body: [m.Text(leave ? _t('Approved · ${q['text'] ?? ''}. His days then count by his punches; he is told. Only while the month is open.', 'मंजूर · ${q['text'] ?? ''}. त्याचे दिवस मग punch प्रमाणे धरले जातात; त्याला कळवले जाते. Month open असेपर्यंतच.')
+            : _t('Approved · ${q['text'] ?? ''}. The day goes back to what counted before it; he is told. Only while the month is open.', 'मंजूर · ${q['text'] ?? ''}. तो दिवस आधी जसा होता तसा धरला जातो; त्याला कळवले जाते. Month open असेपर्यंतच.'), style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4))]);
+    if (why == null || !mounted) return;
+    try {
+      await widget.ask({'action': leave ? 'leaveRemove' : 'regRemove', 'id': q['ref'], 'reason': why});
+      if (!mounted) return;
+      toast(context, leave ? _t('The leave is deleted – he is told.', 'रजा Delete केली – त्याला कळवले.') : _t('The request is deleted – he is told.', 'विनंती Delete केली – त्याला कळवले.'));
+      _load();
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
   }
 
   @override
@@ -536,11 +560,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _load() async {
     try {
       // (3.186.0) the steps of HR's Approval Workflow that wait for him – a server of before does not know it: nothing of it then
-      final w = tab == 'waiting' ? await widget.ask({'action': 'wfMine', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};      // (3.216.0) h3: a leave / regularize request's person – his last 3 months
+      final w = tab == 'waiting' ? await widget.ask({'action': 'wfMine', 'h3': 'this'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};      // (3.216.0) h3: a leave / regularize request's person – his last 3 months
       final r = await widget.ask({'action': 'flowList', 'tab': tab});
       // (3.198.0) his team's – asked quietly: a person nobody reports to (or a server of before) has none
-      final tl = tab == 'waiting' ? await widget.ask({'action': 'teamLeaves', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
-      final tr2 = tab == 'waiting' ? await widget.ask({'action': 'teamRegs', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
+      final tl = tab == 'waiting' ? await widget.ask({'action': 'teamLeaves', 'h3': 'this'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
+      final tr2 = tab == 'waiting' ? await widget.ask({'action': 'teamRegs', 'h3': 'this'}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
       final dd = tab != 'waiting' ? await widget.ask({'action': 'myDecided', 'tab': tab}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};      // (3.239.0) what he decided
       if (!mounted) return;
       setState(() {

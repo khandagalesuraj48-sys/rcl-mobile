@@ -133,8 +133,14 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('In verification')), findsOneWidget, reason: 'on the list too');
     expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('with Ravi Patil (Reporting person)')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('Verification')), findsOneWidget);
+    // (3.241.0) three tabs: the approved one is under "Approved"
+    expect(find.byKey(const Key('lv-8')), findsNothing, reason: 'Waiting shows only what waits');
+    await t.tap(find.byKey(const Key('leave-t-ok')));
+    await settle(t, 600);
     expect(find.descendant(of: find.byKey(const Key('lv-8')), matching: find.text('by Priya Shinde')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('lv-8')), matching: find.text('Verification')), findsNothing, reason: 'it had no verification step: Sent → Approval');
+    await t.tap(find.byKey(const Key('leave-t-wait')));
+    await settle(t, 600);
     final r7 = leaveRoad(waiting), r8 = leaveRoad(approved);
     expect([for (final x in r7.steps) '${x.name}:${x.state}:${x.who}'], ['Sent:done:You', 'Verification:now:Ravi Patil (Reporting person)', 'Approval:todo:']);
     expect([r7.title, r7.sub, r7.tone, r7.holder], ['In verification', 'with Ravi Patil (Reporting person)', 'w', 'Ravi Patil (Reporting person)']);
@@ -167,7 +173,7 @@ void main() {
     expect(find.byKey(const Key('lvd-page')), findsNothing);
   });
 
-  testWidgets('an approved leave: no Delete (the HR office deletes it); longer – the extra days with their reason and paper', (t) async {
+  testWidgets('an approved leave: (3.241.0) no Delete when the server says the month is closed; longer – the extra days with their reason and paper', (t) async {
     final sent = <Map<String, dynamic>>[];
     await t.pumpWidget(MaterialApp(home: LeaveScreen(ask: (b) async {
       sent.add(b);
@@ -181,13 +187,15 @@ void main() {
       }
     })));
     await settle(t, 1500);
-    await t.ensureVisible(find.byKey(const Key('lv-open-8'))); // (the second card: further down the page)
+    await t.tap(find.byKey(const Key('leave-t-ok'))); // (3.241.0) the approved one is under "Approved"
+    await settle(t, 600);
+    await t.ensureVisible(find.byKey(const Key('lv-open-8')));
     await settle(t, 300);
     await t.tap(find.byKey(const Key('lv-open-8')));
     await settle(t, 900);
-    await t.scrollUntilVisible(find.text('An approved leave is deleted by the HR office.'), 150, scrollable: find.descendant(of: find.byKey(const Key('lvd-page')), matching: find.byType(Scrollable)).first);
+    await t.scrollUntilVisible(find.text('The month is closed – ask the HR office.'), 150, scrollable: find.descendant(of: find.byKey(const Key('lvd-page')), matching: find.byType(Scrollable)).first);
     expect(find.byKey(const Key('lvd-delete')), findsNothing);
-    expect(find.text('An approved leave is deleted by the HR office.'), findsOneWidget);
+    expect(find.text('The month is closed – ask the HR office.'), findsOneWidget);
     await t.ensureVisible(find.byKey(const Key('lvd-change')));
     await settle(t, 300);
     await t.tap(find.byKey(const Key('lvd-change')));

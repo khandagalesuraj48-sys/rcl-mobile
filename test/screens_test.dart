@@ -9095,9 +9095,9 @@ void main() {
     await tapKey('att-leave');
     expect(find.byKey(const Key('leave-hero')), findsOneWidget); // (3.155.0) the card he chose: the balance in gold, "+ Apply", the strip
     expect([for (final k in ['bal', 'add', 'used']) t.widget<Text>(find.byKey(Key('leave-$k'))).data], ['3', '4', '1']);
-    await tapKey('leave-t-how');
-    expect(find.textContaining('4 leaves are added every month'), findsOneWidget, reason: 'said from the site\'s policy');
-    await tapKey('leave-t-req');
+    // (3.241.0) no Rules / Ledger in the app – Waiting · Approved · Rejected
+    expect(find.byKey(const Key('leave-t-how')), findsNothing);
+    expect(find.byKey(const Key('leave-t-wait')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_att_leave.png'));
     await tapKey('leave-new');
@@ -9132,8 +9132,9 @@ void main() {
     await net(t);
     expect(srv.hrSent.lastWhere((x) => x['action'] == 'leaveCancel')['id'], 1);
     expect(find.byKey(const Key('lvd-page')), findsNothing);
-    expect(find.text('Deleted'), findsOneWidget);
     await settle(t, 4000);      // (the message goes – before the next pictures)
+    await tapKey('leave-t-no'); // (3.241.0) a deleted request stands under "Rejected"
+    expect(find.text('Deleted'), findsOneWidget);
     await t.pageBack();
     await net(t);
     // ---- (3.147.0, rcl-hr of 19-11-2026: "1 to 10 … 5 tarkela aloy … sign in krayla gelo tr app error deil ani suggestions deil")
