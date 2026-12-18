@@ -173,11 +173,14 @@ void main() {
     expect(find.text('Mahesh Gaikwad'), findsNothing, reason: 'only the late ones');
     await tapKey(t, 'team-only-x');
     await tapKey(t, 'team-E00031');
-    expect(srv.hrHistAsked.last['period'], '3', reason: '3 months at first');
+    // (3.241.0 – his words: "adhi by default current month war asel te dakhwel") this month at first
+    expect(srv.hrHistAsked.last['period'], 'this', reason: 'this month at first');
     expect(find.byKey(const Key('th-periods')), findsOneWidget);
     for (final k in ['this', 'last', '1', '2', '3', 'custom']) {
       expect(find.byKey(Key('th-p-$k')), findsOneWidget, reason: 'the period $k');
     }
+    await tapKey(t, 'th-p-3');
+    expect(srv.hrHistAsked.last['period'], '3');
     expect(find.byKey(const Key('th-cal-2026-12')), findsOneWidget);
     phone(t, tall: 2340 * 2.05);
     await settle(t, 600);
@@ -238,6 +241,14 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t216_to_approve.png'));
     await tapKey(t, 'tl-hist-21');
     expect(find.byKey(const Key('th-asks')), findsOneWidget);
+    // (3.241.0) opened from a request: this month first, back 3 months at most – no "1 month", no dates of his own
+    expect(srv.hrHistAsked.last['period'], 'this');
+    for (final k in ['this', 'last', '2', '3']) {
+      expect(find.byKey(Key('th-p-$k')), findsOneWidget, reason: 'the period $k');
+    }
+    expect(find.byKey(const Key('th-p-1')), findsNothing);
+    expect(find.byKey(const Key('th-p-custom')), findsNothing);
+    expect(find.byKey(const Key('th-back')), findsOneWidget, reason: 'Reject · Ask · Approve in one row');
     expect(find.text('Paid leave today: 6.5 days – after this: 4.5.'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t216_leave_open.png'));
@@ -271,7 +282,7 @@ void main() {
     final ask = t.widget<MyTeamScreen>(find.byType(MyTeamScreen)).ask;
     Navigator.of(t.element(find.byType(Scaffold).first)).push(hrRoute<void>(ApprovalsScreen(ask: ask))).ignore();
     await net(t);
-    expect(srv.hrSent.where((x) => x['action'] == 'wfMine').last['h3'], true, reason: 'the list asks for the line');
+    expect(srv.hrSent.where((x) => x['action'] == 'wfMine').last['h3'], 'this', reason: '(3.241.0) the list asks for the line – this month');
     expect(find.byKey(const Key('wf-hist-leave:21')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t216_approvals.png'));

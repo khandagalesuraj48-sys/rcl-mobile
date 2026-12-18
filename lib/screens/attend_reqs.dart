@@ -24,7 +24,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
 import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leavePapersChip, leaveTrack, roadFace, roadTone;
-import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
+import 'req_talk.dart' show AnswerBox, TalkView, askOf, askSendBack, talkOf;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
@@ -418,14 +418,14 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     }
     // his team's – asked quietly: a server without them, or a person nobody reports to, simply shows nothing
     try {
-      final t = await widget.ask({'action': 'teamRegs', 'h3': true}); // (3.216.0) with each person's last 3 months
+      final t = await widget.ask({'action': 'teamRegs', 'h3': 'this'}); // (3.216.0) with each person's attendance – (3.241.0) this month
       if (!mounted) return;
       setState(() {
         people = t['team'] is num ? (t['team'] as num).toInt() : 0;
         team = _rows(t);
       });
       if (people > 0) {
-        final l = await widget.ask({'action': 'teamLeaves', 'h3': true});
+        final l = await widget.ask({'action': 'teamLeaves', 'h3': 'this'});
         if (mounted) setState(() => teamLeave = _rows(l));
       }
     } catch (_) {/* nothing to show */}
@@ -524,13 +524,16 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
         sendBack: (note) => _back(q, leave: leave, note: note),
       )));
 
-  /// the part of the page that is open: 0 his own, 1 what waits for him of his team
+  /// the part of the page that is open: (3.241.0) 0 his waiting, 1 approved, 2 rejected, 3 what waits for him of his team
   int part = 0;
 
   @override
   Widget build(BuildContext context) {
-    final wait = team.length + teamLeave.length, open = people > 0 ? part : 0;
+    final wait = team.length + teamLeave.length, open = people > 0 || part < 3 ? part : 0;
     int n(String st) => rows.where((q) => (st == 'pending' ? '${q['status']}' != 'approved' && '${q['status']}' != 'refused' && '${q['status']}' != 'cancelled' : '${q['status']}' == st)).length;
+    // (3.241.0 – his words: "fkt request approved and rejected as thew") his requests in three tabs – a deleted one under Rejected, said so
+    bool inTab(Map q, int t) => t == 1 ? '${q['status']}' == 'approved' && q['deleted'] == null : t == 2 ? '${q['status']}' == 'refused' || '${q['status']}' == 'cancelled' || q['deleted'] != null : '${q['status']}' == 'pending';
+    final shown = [for (final q in rows) if (inTab(q, open)) q];
     const gold = Color(0xFFDDAD40);
     Widget stat(String key, int v, String en, String mr) => Expanded(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -599,7 +602,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
             // (3.218.0) Send back: what was asked and answered
             if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TalkView(key: Key('$p-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q))),
             // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
-            teamStrip(q['h3'] as Map?, key: Key('$p-hist-${q['id']}'), onOpen: () => _history(q, leave: leave)),
+            teamStrip(q['h3'] as Map?, key: Key('$p-hist-${q['id']}'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave)),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(
@@ -686,20 +689,30 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                   margin: const EdgeInsets.only(top: 16, bottom: 12),
                   padding: const EdgeInsets.all(5),
                   decoration: sk.box(radius: 99),
-                  child: Row(children: [tab(0, 'mine', 'My requests', 'माझ्या विनंत्या', rows.length), if (people > 0) tab(1, 'team', 'To approve', 'मंजुरीसाठी', wait)]),
+                  child: Row(children: [
+                    tab(0, 'mine', 'Waiting', 'प्रलंबित', rows.where((q) => inTab(q, 0)).length),
+                    tab(1, 'ok', 'Approved', 'मंजूर', rows.where((q) => inTab(q, 1)).length),
+                    tab(2, 'no', 'Rejected', 'नाकारले', rows.where((q) => inTab(q, 2)).length),
+                    if (people > 0) tab(3, 'team', 'To approve', 'मंजुरीसाठी', wait),
+                  ]),
                 ),
-                if (open == 0)
+                if (open < 3)
                   Column(key: const Key('regs-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (rows.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('No request yet.', mr: 'अजून विनंती नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint)))]),
-                    for (final q in rows)
+                    if (shown.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(open == 1 ? _t('No approved request.', 'मंजूर विनंती नाही.') : open == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is waiting.', 'काही प्रलंबित नाही.'), style: TextStyle(fontSize: 13.5, color: sk.faint)))]),
+                    for (final q in shown)
                       GestureDetector(
                         key: Key('reg-open-${q['id']}'),
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => Navigator.of(context).push(hrRoute<void>(RegDetailScreen(request: q))),
+                        onTap: () async {
+                          final said = await Navigator.of(context).push<String>(hrRoute<String>(RegDetailScreen(request: q, ask: widget.ask)));
+                          if (!mounted) return;
+                          if (said != null && said.isNotEmpty) donePop(context, said);
+                          _load();
+                        },
                         child: regCard(q, key: Key('reg-${q['id']}')),
                       ),
                   ]),
-                if (open == 1)
+                if (open == 3)
                   Column(key: const Key('regs-team'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (wait == 0) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('Nothing is waiting.', mr: 'काही प्रलंबित नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint)))]),
                     for (final q in team) mine(q, 'team', _times(q)),
@@ -734,6 +747,11 @@ LeaveRoad regRoad(Map q, {String? boss}) {
   ({String name, String who, String state, String when}) step(bool verify, String who, String state, String when) => (name: verify ? 'Verification' : _t('Approval', 'मंजुरी'), who: who, state: state, when: when);
   final sent = (name: _t('Sent', 'पाठवली'), who: _t('You', 'तुम्ही'), state: 'done', when: _at(q['asked_at']));
   final verDone = s1 != null && '${s1['decision']}' == 'approved' ? step(true, rp, 'done', '${_t('Verified', 'Verify केली')} · ${_at(s1['at'])}') : null;
+  // (3.241.0) deleted – by him or by the HR office (rcl-hr: status refused with a "deleted" step)
+  if (q['deleted'] is Map) {
+    final d = q['deleted'] as Map, by = d['self'] == true ? _t('you', 'तुम्ही') : '${d['by'] ?? hr}';
+    return LeaveRoad([sent, step(false, hr, 'bad', '${_t('Deleted', 'Delete केली')} · ${_at(d['at'])}')], _t('Deleted', 'Delete केली'), [_t('by $by', '$by यांनी'), if ('${d['note'] ?? ''}'.isNotEmpty) '“${d['note']}”'].join(' – '), 's', d['self'] == true ? '' : by);
+  }
   switch (st) {
     case 'approved':
       return LeaveRoad([sent, if (verDone != null) verDone, step(false, hr, 'done', '${_t('Approved', 'मंजूर')}${s2 == null ? '' : ' · ${_at(s2['at'])}'}')], _t('Approved', 'मंजूर'), _t('by ${the(hr)}', '$hr ने'), 'a', hr);
@@ -819,12 +837,69 @@ Widget regCard(Map q, {Key? key}) {
 }
 
 /// A REQUEST OPENED: who it is with now and how far it has come; each step with its person and its time; what he asked.
-class RegDetailScreen extends StatelessWidget {
-  const RegDetailScreen({super.key, required this.request});
+/// (3.241.0 – his words: "same regularizetion pn delet krta yaw app madhun doghana pn"; his picture) with [ask]: the day as it counts now beside what he
+/// asked, the question and his answer, and Delete – one that waits, or an approved one while its month is open (rcl-hr `myRegDelete`). Pops with what to say.
+class RegDetailScreen extends StatefulWidget {
+  const RegDetailScreen({super.key, required this.request, this.ask});
   final Map request;
+  final HrAsk? ask;
+  @override
+  State<RegDetailScreen> createState() => _RegDetailScreenState();
+}
+
+class _RegDetailScreenState extends State<RegDetailScreen> {
+  late Map q = widget.request;
+  Map? dayNow;
+  bool busy = false;
+  String err = '';
+
+  @override
+  void initState() {
+    super.initState();
+    if ('${q['status']}' == 'pending' && q['deleted'] == null) _day();
+  }
+
+  // the day as it counts now (his month – read only)
+  Future<void> _day() async {
+    final a = widget.ask, day = '${q['day'] ?? ''}';
+    if (a == null || day.length < 10) return;
+    try {
+      final j = await a({'action': 'myMonth', 'month': day.substring(0, 7)});
+      final d = [for (final x in (j['all'] as List? ?? const []).whereType<Map>()) x].where((x) => '${x['day']}' == day).firstOrNull;
+      if (mounted && d != null) setState(() => dayNow = d);
+    } catch (_) {/* the times asked are shown alone */}
+  }
+
+  Future<void> _delete() async {
+    final a = widget.ask;
+    if (a == null || busy) return;
+    final appr = '${q['status']}' == 'approved';
+    if (!await ask(context, appr ? _t('Delete this approved request?', 'ही मंजूर विनंती Delete करायची?') : _t('Delete this request?', 'ही विनंती Delete करायची?'),
+            '${dayName('${q['day']}', week: true)} · ${_times(q)}${appr ? '\n\n${_t('The day goes back to your punches as they came. Only while the month is open.', 'तो दिवस तुमच्या punch प्रमाणे परत धरला जातो. Month open असेपर्यंतच.')}' : ''}',
+            yes: _t('Delete', 'Delete करा'), danger: true) ||
+        !mounted) {
+      return;
+    }
+    setState(() {
+      busy = true;
+      err = '';
+    });
+    try {
+      await a({'action': 'myRegDelete', 'id': q['id']});
+      if (mounted) Navigator.of(context).pop(_t('Request deleted', 'विनंती Delete केली'));
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          err = errText(e);
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final q = request, road = regRoad(q), tone = roadTone(road.tone), bad = road.tone == 'x';
+    final road = regRoad(q), tone = roadTone(road.tone), bad = road.tone == 'x', can = q['can'] is Map && (q['can'] as Map)['delete'] == true;
     const gold = Color(0xFFDDAD40), red = Color(0xFFE5484D);
     return Scaffold(
       appBar: hrHead(context, sky: kAskSky, title: 'Regularization', mr: 'Regularization', pill: headPill(dayName('${q['day']}', week: true)), height: 96),
@@ -894,6 +969,15 @@ class RegDetailScreen extends StatelessWidget {
               ]),
             ),
         ]),
+        // (3.241.0) the day as it counts now, beside what he asked
+        if (dayNow != null) ...[
+          const SizedBox(height: 12),
+          Row(key: const Key('regd-compare'), children: [
+            Expanded(child: _cmp(_t('The day now', 'आत्ताचा दिवस'), 'IN ${'${dayNow!['in'] ?? ''}'.isEmpty ? '–' : dayNow!['in']} · OUT ${'${dayNow!['out'] ?? ''}'.isEmpty ? '–' : dayNow!['out']}', false)),
+            const SizedBox(width: 10),
+            Expanded(child: _cmp(_t('You asked', 'तुम्ही मागितले'), _times(q), true)),
+          ]),
+        ],
         const SizedBox(height: 12),
         hrCard(key: const Key('regd-asked'), [
           hrTitle('What you asked', 'तुम्ही काय मागितले'),
@@ -901,6 +985,49 @@ class RegDetailScreen extends StatelessWidget {
           reqRow(key: const Key('regd-times'), main: _times(q), small: _t('The times asked', 'मागितलेल्या वेळा'), chips: const [], last: '${q['reason'] ?? ''}'.isEmpty),
           if ('${q['reason'] ?? ''}'.isNotEmpty) reqRow(key: const Key('regd-why'), main: '${q['reason']}', small: _t('Reason', 'कारण'), chips: const [], last: true),
         ]),
+        // (3.241.0) the question and his answer – here too
+        if (talkOf(q).isNotEmpty || askOf(q) != null) ...[
+          const SizedBox(height: 12),
+          hrCard(key: const Key('regd-talk'), [
+            hrTitle('Question and answer', 'प्रश्न आणि उत्तर'),
+            TalkView(talk: talkOf(q), ask: askOf(q), mine: true),
+            if (widget.ask != null && '${q['status']}' == 'pending' && askOf(q) != null)
+              AnswerBox(
+                ask: widget.ask!,
+                kind: 'regularize',
+                id: q['id'],
+                asker: '${askOf(q)!['name'] ?? ''}',
+                onSent: (r) {
+                  final now = [for (final x in (r['regularize'] as List? ?? r['rows'] as List? ?? const []).whereType<Map>()) x].where((x) => '${x['id']}' == '${q['id']}').firstOrNull;
+                  if (now != null && mounted) setState(() => q = now);
+                },
+              ),
+          ]),
+        ],
+        if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true, help: false, key: const Key('regd-err'))),
+        if (widget.ask != null && can) ...[
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            key: const Key('regd-delete'),
+            onPressed: busy ? null : _delete,
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
+            icon: const Icon(Icons.delete_outline_rounded),
+            label: const Text('Delete this request', mr: 'ही विनंती Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  Widget _cmp(String label, String value, bool asked) {
+    final t = asked ? sk.tint(C.greenDark, C.greenSoft) : sk.tint(C.red, C.redSoft);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: t.$2, borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        m.Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
+        const SizedBox(height: 2),
+        m.Text(value, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3)),
       ]),
     );
   }

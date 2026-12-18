@@ -22,6 +22,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(60, '18-12-2026', [
+    'Leave and Regularization: three tabs – Waiting, Approved, Rejected. The Ledger and Rules tabs are gone.',
+    'You can delete your own approved leave or request to set a day right while its month is open; the HR office can delete them too, with the reason.',
+    'Papers show at once on the request – touch one to open it full screen in the app.',
+    'Approving: the question and the answer, Reject · Ask · Approve in one row, and his attendance of this month first (back up to 3 months).',
+  ], [
+    'रजा आणि Regularization: तीन tab – प्रलंबित, मंजूर, नाकारले. Ledger आणि Rules tab काढले.',
+    'तुमची मंजूर रजा किंवा मंजूर regularization महिना open असेपर्यंत तुम्ही Delete करू शकता; HR office पण कारण लिहून Delete करू शकते.',
+    'अर्जासोबतचे कागद लगेच दिसतात – touch केले की app मध्येच पूर्ण screen वर उघडतात.',
+    'मंजुरी देताना: प्रश्न-उत्तर, नाकारा · विचारा · मंजूर करा एका ओळीत, आणि आधी या महिन्याची हजेरी (मागे 3 महिन्यांपर्यंत).',
+  ]),
   News(59, '18-12-2026', [
     'Punch from outside: the person who decides it can send it back with a question – your answer goes from My Requests; it keeps waiting until it is approved or refused.',
     'You are told whom your punch from outside waits for, and when it is approved (it counts) or refused (it does not count – with the reason).',

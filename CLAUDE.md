@@ -704,3 +704,21 @@ Store; the short version:
   `flows` read back. Who it waits for, approved / refused and the reason were there already; the notifications are the server's (rcl-hr `flowTell`).
   An app of before: the For my approval card of a punch from outside (wfMine `back`) had Send back already; it cannot answer from My Requests.
 * Test: `test/outside_talk_test.dart` (FakeServer `hrMyFlows`, `flowDecide` back, `myReqAnswer` outside_punch). What's new 59. NOT checked on a real phone.
+
+## 3.241.0 – Leave and Regularization as his pictures; delete an approved one; this month first; papers shown at once (18-12-2026, rcl-hr #282)
+* His words: "ledger and rules optiion remove kr app amdhun te nahi disle pahije fkt request approved and rejected as thew"; "approval leave app madhun pn delet
+  krta yaw" – his answers "दोघेही", "Month open असेपर्यंत"; "same regularizetion pn delet krta yaw app madhun doghana pn"; "approve and refuse nantr chattong and
+  proper atatchment show hoyla hawa"; "adhi by default current month war asel te dakhwel jr user la maghche bghaych assel last 3 month prynt bghu shakel"; his
+  approved pictures App_Leave_screens / App_Regularization_screens.
+* **Leave** (`leave.dart`): three tabs only – Waiting · Approved · Rejected (`leave-t-wait` / `-ok` / `-no`; a deleted request stands under Rejected); no Ledger,
+  no Rules. A request opened: its papers at once (`PaperStrip`, `lvd-papers`), its question and his answer (`lvd-talk` – `TalkView`, `AnswerBox` kind `leave`);
+  an APPROVED leave is deleted by him while its month is open (rcl-hr `myLeave` `can.delete`, `leaveCancel`); a closed month: "ask the HR office".
+* **Regularization** (`attend_reqs.dart`): Waiting · Approved · Rejected · To approve (`regs-t-mine` / `-ok` / `-no` / `-team`); a request opened: the day now
+  beside what he asked (`regd-compare` – `myMonth`), its question and his answer (`regd-talk`), Delete (`regd-delete` – `myRegDelete`: waiting, or approved
+  while its month is open; the day goes back to what it was). "Deleted" on its road.
+* **Who decides** (`hr_office.dart`, `team_hist.dart`): the line of his attendance asks `h3: 'this'` (this month – `h3p`; an HR server of before: 3 months as
+  before); opened from a request: This month · Last month · 2 · 3 months; Reject · Ask · Approve in ONE row (Ask = Send back with a question); Approvals →
+  Approved: "Delete…" with the reason (`done-del-<kind>:<ref>` – `leaveRemove` / `regRemove`, only where rcl-hr `myDecided` says `del`).
+* **`lib/screens/paper_strip.dart`** (`PaperStrip`): a leave's papers as tiles – a photo's own picture, a PDF's sign – opened full screen inside the app
+  (`FileViewer`); on his request, his team's card and the workflow's card (`leavePapersChip`). Nothing is kept on the phone.
+* Tests: `leave_flow_test`, `leave_book_test`, `team_hist_test`, `screens_test` (3.241.0). What's new 60. NOT checked on a real phone.

@@ -23,7 +23,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
-import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/attend.dart';
@@ -44,6 +43,9 @@ import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart';
 import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show initials;
+import 'my_docs.dart' show FileViewer, ViewFile;
+import 'paper_strip.dart';
+import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(String ymd) => ymd.length >= 10 ? '${ymd.substring(8, 10)}-${ymd.substring(5, 7)}-${ymd.substring(0, 4)}' : ymd;
@@ -145,24 +147,15 @@ class _LeaveScreenState extends State<LeaveScreen> {
     donePop(context, said);
   }
 
-  /// How his site counts leave – said from the policy of today (the HR office's), never from a number of the app.
-  String _how(Map? p) {
-    if (p == null && me?['book'] == true) return _t('Your leave is counted by the leave policy the HR office gave you. Paid leave and Comp-off days are one balance – a leave takes the Comp-off days first.', 'तुमची रजा HR office ने दिलेल्या रजा policy प्रमाणे मोजली जाते. Paid रजा आणि Comp-off दिवस मिळून एकच balance – रजा आधी Comp-off मधून जाते.');
-    if (p == null) return _t('No leave policy is set for your site yet – ask the HR office.', 'तुमच्या site साठी अजून रजा policy ठरवलेली नाही – HR office ला सांगा.');
-    final per = _n(p['per_month']);
-    return [
-      _t('$per leaves are added every month.', 'दर महिन्याला $per रजा जमा होतात.'),
-      if (p['auto_absent'] == true) _t('A day off – an absent day too – takes one from the balance.', 'सुट्टीचा दिवस – गैरहजर दिवसही – balance मधून एक घेतो.') else _t('An approved leave day takes one from the balance.', 'मंजूर रजेचा दिवस balance मधून एक घेतो.'),
-      if (p['carry'] == true) _t('What is left goes on to the next month.', 'उरलेली रजा पुढच्या महिन्यात जाते.') else _t('What is left ends with the month.', 'उरलेली रजा महिन्याबरोबर संपते.'),
-    ].join(' ');
-  }
-
   @override
   Widget build(BuildContext context) {
     final month = (me?['month'] as Map?) ?? const {}, reqs = [for (final x in (me?['requests'] as List? ?? const []).whereType<Map>()) x];
     final today = '${me?['today'] ?? indiaDay(AttendKit.kit.now())}';
-    final ledger = [for (final x in (me?['ledger'] as List? ?? const []).whereType<Map>()) x], book = me?['book'] == true;
-    final part = !book && tabIn == 1 ? 0 : tabIn;
+    final book = me?['book'] == true;
+    /* (3.241.0 – his words: "employee la tyan leae aply kel delet keli ledger and rules optiion remove kr app amdhun te nahi disle pahije fkt request approved
+     * and rejected as thew") three tabs: Waiting · Approved · Rejected (a deleted / taken back one under Rejected, said so); no Ledger, no Rules */
+    final part = tabIn, waiting = [for (final q in reqs) if ('${q['status']}' == 'pending') q], approved = [for (final q in reqs) if ('${q['status']}' == 'approved') q];
+    final rejected = [for (final q in reqs) if ('${q['status']}' != 'pending' && '${q['status']}' != 'approved') q], shown = part == 1 ? approved : part == 2 ? rejected : waiting;
     // one number of the card's strip: it counts up to its value
     Widget stat(String key, Object? v, String en, String mr) => Expanded(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -260,21 +253,25 @@ class _LeaveScreenState extends State<LeaveScreen> {
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true, help: false, key: const Key('leave-err'))),
                 if (isNoFlow(me?['ask'])) NoFlowCard((me!['ask'] as Map)['words'], key: const Key('leave-noflow')),
                 if (me != null) ...[
-                  // the parts of the page: his requests, the ledger (a person with a leave policy), how it is counted
+                  // (3.241.0) his requests in three tabs: Waiting · Approved · Rejected
                   Container(
                     margin: const EdgeInsets.only(top: 16, bottom: 12),
                     padding: const EdgeInsets.all(5),
                     decoration: sk.box(radius: 99),
                     child: Row(children: [
-                      tab(0, 'req', 'Requests', 'विनंत्या', n: reqs.length),
-                      if (book) tab(1, 'led', 'Ledger', 'हिशोब'),
-                      tab(2, 'how', 'Rules', 'नियम'),
+                      tab(0, 'wait', 'Waiting', 'प्रलंबित', n: waiting.length),
+                      tab(1, 'ok', 'Approved', 'मंजूर', n: approved.length),
+                      tab(2, 'no', 'Rejected', 'नाकारले', n: rejected.length),
                     ]),
                   ),
-                  if (part == 0)
-                    Column(key: const Key('leave-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      if (reqs.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('No request yet.', mr: 'अजून विनंती नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint)))]),
-                      for (final (i, q) in reqs.indexed)
+                  Column(key: const Key('leave-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (shown.isEmpty)
+                        hrCard([
+                          Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: m.Text(part == 1 ? _t('No approved leave.', 'मंजूर रजा नाही.') : part == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is waiting.', 'काही प्रलंबित नाही.'), key: Key('leave-none-$part'), style: TextStyle(fontSize: 13.5, color: sk.faint))),
+                        ]),
+                      for (final (i, q) in shown.indexed)
                         // (3.147.0) a touch opens the request: where it stands and who it waits for, its history, change, delete
                         Rise(
                           order: i < 4 ? i : 4,
@@ -286,35 +283,6 @@ class _LeaveScreenState extends State<LeaveScreen> {
                           ),
                         ),
                     ]),
-                  if (part == 1)
-                    hrCard(key: const Key('leave-ledger'), [
-                      hrTitle('My leave ledger', 'माझ्या रजेचा हिशोब'),
-                      if (ledger.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('Nothing added or used yet.', mr: 'अजून काही जमा किंवा वापर नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint))),
-                      for (final (i, l) in ledger.indexed)
-                        reqRow(
-                            key: Key('lg-$i'),
-                            main: '${l['text'] ?? ''}'.isEmpty ? _t('Leave', 'रजा') : '${l['text']}',
-                            small: '${_dmy('${l['day'] ?? ''}')} · ${'${l['bucket']}' == 'comp' ? 'Comp-off' : _t('Paid leave', 'Paid रजा')}',
-                            chips: [stateChip('${_num(l['days']) > 0 ? '+' : ''}${_n(l['days'])}', _num(l['days']) > 0 ? 'a' : 'x')],
-                            last: i == ledger.length - 1),
-                    ]),
-                  if (part == 2)
-                    Container(
-                      key: const Key('leave-how'),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: const Color(0xFFDDAD40).withValues(alpha: .08), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFDDAD40).withValues(alpha: .55))),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Icon(Icons.info_outline_rounded, size: 19, color: sk.link),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            Text('How it is counted', mr: 'कशी मोजली जाते', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-                            const SizedBox(height: 3),
-                            m.Text(_how(me?['policy'] as Map?), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.5)),
-                          ]),
-                        ),
-                      ]),
-                    ),
                 ],
               ]),
             )),
@@ -322,7 +290,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
     );
   }
 
-  /// the part of the page that is open: 0 his requests, 1 the ledger, 2 how it is counted
+  /// the part of the page that is open: 0 waiting, 1 approved, 2 rejected (3.241.0)
   int tabIn = 0;
   static const _heroNum = TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFF7DE8E), height: 1.15);
   static const _heroBig = TextStyle(fontFamily: 'Montserrat', fontSize: 46, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
@@ -519,13 +487,18 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
 Widget leavePapersChip(BuildContext context, HrAsk ask, Map q, {Object? id, Key? key}) {
   final n = q['files'] is num ? (q['files'] as num).toInt() : 0, rid = id ?? q['id'];
   if (n <= 0 || rid == null) return const SizedBox.shrink();
-  return Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: stateChip(_t('Papers $n', 'कागद $n'), 'w', key: key, onTap: () => Navigator.of(context).push<void>(hrRoute(LeavePapersScreen(ask: ask, request: {...q, 'id': rid})))),
+  // (3.241.0 – his words: "proper atatchment show hoyla hawa ata te paper as diste te nit disaw ptkn") the papers themselves at once – a touch opens one
+  // full screen in the app; "Papers n" below still lists them
+  return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+    PaperStrip(ask: ask, request: rid, count: n, size: 78),
+    Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: stateChip(_t('Papers $n', 'कागद $n'), 'w', key: key, onTap: () => Navigator.of(context).push<void>(hrRoute(LeavePapersScreen(ask: ask, request: {...q, 'id': rid})))),
+      ),
     ),
-  );
+  ]);
 }
 
 /// (3.121.0) THE PAPERS OF ONE LEAVE REQUEST: a photo or a PDF. He attaches (camera, gallery, PDF), opens and – while the request
@@ -605,13 +578,15 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
     }
   }
 
+  // (3.241.0) opened INSIDE the app – full screen, pinch, every page of a PDF (FileViewer); the link of 5 minutes is asked when it opens
   Future<void> _open(Map f) async {
-    try {
-      final j = await widget.ask({'action': 'myLeaveFileLink', 'file': f['id']});
-      await launchUrl(Uri.parse('${j['url']}'), mode: LaunchMode.externalApplication);
-    } catch (e) {
-      if (mounted) setState(() => err = errText(e));
-    }
+    final files = [for (final x in (got?['files'] as List? ?? const []).whereType<Map>()) x], at = files.indexWhere((x) => x['id'] == f['id']);
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => FileViewer(title: _t('Leave paper', 'रजेचा कागद'), start: at < 0 ? 0 : at, download: got?['canAdd'] == true, files: [
+        for (final x in files) ViewFile(name: '${x['name'] ?? _t('Paper', 'कागद')}', mime: '${x['mime'] ?? ''}', sub: _dmy('${x['added_at'] ?? ''}'), link: () async => '${(await widget.ask({'action': 'myLeaveFileLink', 'file': x['id']}))['url']}'),
+      ]),
+    ));
   }
 
   Future<void> _remove(Map f) async {
@@ -1040,6 +1015,20 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
           ),
         ]),
       ),
+      // (3.241.0) a question that waits for his answer – said on the card itself
+      if ('${q['status']}' == 'pending' && askOf(q) != null)
+        Container(
+          key: Key('lv-ask-${q['id']}'),
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(color: _roadGold.withValues(alpha: .1), borderRadius: BorderRadius.circular(14)),
+          child: Row(children: [
+            Icon(Icons.chat_bubble_outline_rounded, size: 16, color: sk.link),
+            const SizedBox(width: 8),
+            Expanded(child: m.Text(_t('${'${askOf(q)!['name'] ?? ''}'.isEmpty ? 'The approver' : askOf(q)!['name']} asked you – answer it', '${'${askOf(q)!['name'] ?? ''}'.isEmpty ? 'मंजुरी देणाऱ्यांनी' : askOf(q)!['name']} यांनी प्रश्न विचारला – उत्तर द्या'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link))),
+          ]),
+        ),
     ]),
   );
 }
@@ -1104,7 +1093,15 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
   Map get _can => q['can'] is Map ? q['can'] as Map : {'delete': '${q['status']}' == 'pending', 'change': false};
 
   Future<void> _delete() async {
-    if (busy || !await ask(context, _t('Delete this leave?', 'ही रजा Delete करायची?'), leaveDays(q), yes: _t('Delete', 'Delete करा'), danger: true) || !mounted) return;
+    // (3.241.0 – his answers: the employee himself, "Month open asepryant") an approved leave too: its days then count by his punches
+    final appr = '${q['status']}' == 'approved';
+    if (busy ||
+        !await ask(context, appr ? _t('Delete this approved leave?', 'ही मंजूर रजा Delete करायची?') : _t('Delete this leave?', 'ही रजा Delete करायची?'),
+            appr ? '${leaveDays(q)}\n\n${_t('Its days go back to your balance; the days count by your punches. Only while the month is open.', 'तिचे दिवस balance मध्ये परत येतात; ते दिवस तुमच्या punch प्रमाणे धरले जातात. Month open असेपर्यंतच.')}' : leaveDays(q),
+            yes: _t('Delete', 'Delete करा'), danger: true) ||
+        !mounted) {
+      return;
+    }
     setState(() {
       busy = true;
       err = '';
@@ -1219,10 +1216,31 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
             icon: const Icon(Icons.delete_outline_rounded),
             label: const Text('Delete this leave', mr: 'ही रजा Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           ),
-        if ('${q['status']}' == 'approved' && _can['delete'] != true) Padding(padding: const EdgeInsets.only(top: 4), child: Text('An approved leave is deleted by the HR office.', mr: 'मंजूर रजा HR office Delete करते.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
+        if ('${q['status']}' == 'approved' && _can['delete'] != true) Padding(padding: const EdgeInsets.only(top: 4), child: Text('The month is closed – ask the HR office.', mr: 'महिना बंद आहे – HR office ला सांगा.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
         if (q['files'] is num && '${q['status']}' != 'cancelled') ...[
+          // (3.241.0) his papers themselves – a touch opens one in the app
+          if ((q['files'] as num) > 0) PaperStrip(key: const Key('lvd-papers'), ask: widget.ask, request: q['id'], count: (q['files'] as num).toInt(), size: 96, download: true),
           const SizedBox(height: 10),
           Align(alignment: Alignment.centerLeft, child: stateChip((q['files'] as num) > 0 ? _t('Papers ${_n(q['files'])}', 'कागद ${_n(q['files'])}') : _t('+ Paper', '+ कागद'), 'w', key: const Key('lvd-files'), onTap: _papers)),
+        ],
+        // (3.241.0) the question and his answer – here too, not only in My Requests
+        if (talkOf(q).isNotEmpty || askOf(q) != null) ...[
+          const SizedBox(height: 12),
+          hrCard(key: const Key('lvd-talk'), [
+            hrTitle('Question and answer', 'प्रश्न आणि उत्तर'),
+            TalkView(talk: talkOf(q), ask: askOf(q), mine: true),
+            if ('${q['status']}' == 'pending' && askOf(q) != null)
+              AnswerBox(
+                ask: widget.ask,
+                kind: 'leave',
+                id: q['id'],
+                asker: '${askOf(q)!['name'] ?? ''}',
+                onSent: (r) {
+                  final now = [for (final x in (r['leaves'] as List? ?? r['requests'] as List? ?? const []).whereType<Map>()) x].where((x) => '${x['id']}' == '${q['id']}').firstOrNull;
+                  if (now != null && mounted) setState(() => q = now);
+                },
+              ),
+          ]),
         ],
         const SizedBox(height: 12),
         hrCard(key: const Key('lvd-history'), [

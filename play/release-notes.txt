@@ -1,13 +1,16 @@
-# 3.240.0
+# 3.241.0
 <en-US>
-• Approvals: "Approved" and "Rejected" show what you decided – when, as which step and where each request stands now.
-• Punch from outside: the person who decides it can ask you a question – you answer from My Requests. You are told whom it waits for, and when it is approved (it counts) or refused (it does not count).
+• Leave and Regularization: three tabs – Waiting, Approved, Rejected. Delete your own approved request while its month is open.
+• Papers show at once on the request – they open full screen in the app.
+• Approving: question and answer, Reject · Ask · Approve in one row, his attendance of this month first.
 </en-US>
 <mr-IN>
-• Approvals: "Approved" आणि "Rejected" मध्ये तुम्ही घेतलेले निर्णय दिसतात – कधी, कोणत्या step म्हणून आणि request आता कुठे आहे.
-• बाहेरून punch: तो मंजूर करणारी व्यक्ती तुम्हाला प्रश्न विचारू शकते – उत्तर My Requests मधून द्या. तो कोणाकडे थांबला आहे, आणि मंजूर (हजेरी लागते) की नामंजूर (हजेरी लागत नाही) हे कळवले जाते.
+• रजा आणि Regularization: प्रलंबित, मंजूर, नाकारले – तीन tab. महिना open असेपर्यंत स्वतःची मंजूर विनंती Delete करता येते.
+• अर्जासोबतचे कागद लगेच दिसतात – app मध्येच पूर्ण screen वर उघडतात.
+• मंजुरी देताना: प्रश्न-उत्तर, नाकारा · विचारा · मंजूर करा एका ओळीत, आधी या महिन्याची हजेरी.
 </mr-IN>
 <hi-IN>
-• Approvals: "Approved" और "Rejected" में आपके लिए गए निर्णय दिखते हैं – कब, किस step के रूप में और request अब कहाँ है।
-• बाहर से punch: उसे मंज़ूर करने वाला आपसे सवाल पूछ सकता है – जवाब My Requests से दें। वह किसके पास रुका है, और मंज़ूर (हाज़िरी लगती है) या नामंज़ूर (हाज़िरी नहीं लगती) – यह बताया जाता है।
+• छुट्टी और Regularization: लंबित, मंज़ूर, नामंज़ूर – तीन tab. महीना open रहने तक अपनी मंज़ूर request Delete कर सकते हैं।
+• request के कागज़ तुरंत दिखते हैं – app में ही पूरी screen पर खुलते हैं।
+• मंज़ूरी देते समय: सवाल-जवाब, नामंज़ूर · पूछें · मंज़ूर एक पंक्ति में, पहले इस महीने की हाज़िरी।
 </hi-IN>
