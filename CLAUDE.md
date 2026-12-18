@@ -694,3 +694,13 @@ Store; the short version:
   (Approved · Rejected · Waiting – "Now waits for …" · Taken back), a leave's papers (to look). The punches from outside / new employees as before
   (flowList). An HR server of before (no myDecided): the tabs as before. `myDecided` is one of the safe reads (`_hrSafe`). What's new 58.
 * Test: `test/approvals_done_test.dart` (FakeServer `hrDecided`). NOT checked on a real phone.
+
+## 3.240.0 – a punch from outside: Send back with a question; he answers in My Requests (18-12-2026, rcl-hr #278 / #279)
+* His words: "outside punch out madeh user jewa punch out krto ani te approval kona akde pending aahe te user la disaw approval accept hotey ki refuse reject hotey
+  tya war tyachi attendace lagel ki nahi … chat pn krta yawa"; then "he sagle krun final aab de".
+* HR → Approvals → a punch from outside opened (`hr_office.dart` `ApprovalOpenScreen`): "Send back with a question" (`appr-back` – only where the server says
+  `back`, under Reject / Verify) → `askSendBack` → `flowDecide { back: true, note }`; it stays open, the question shown (`appr-talk` – TalkView); nothing is
+  decided by it. My Requests (`my_requests.dart`): a punch from outside with a question – the answer box (`AnswerBox` kind `outside_punch`), its answer's
+  `flows` read back. Who it waits for, approved / refused and the reason were there already; the notifications are the server's (rcl-hr `flowTell`).
+  An app of before: the For my approval card of a punch from outside (wfMine `back`) had Send back already; it cannot answer from My Requests.
+* Test: `test/outside_talk_test.dart` (FakeServer `hrMyFlows`, `flowDecide` back, `myReqAnswer` outside_punch). What's new 59. NOT checked on a real phone.

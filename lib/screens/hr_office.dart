@@ -697,6 +697,31 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
     }
   }
 
+  /* (3.240.0, rcl-hr #278 – his words: "chat pn krta yawa") a punch from outside: Send back with a question – it keeps waiting at its step (nothing is
+   * approved or refused by it); he answers in My Requests; the question and his answer are shown here */
+  Future<void> _sendBack() async {
+    final n = await askSendBack(context, '${f['name'] ?? ''}');
+    if (n == null || !mounted) return;
+    setState(() => busy = true);
+    try {
+      final r = await widget.ask({'action': 'flowDecide', 'id': widget.id, 'back': true, 'note': n});
+      if (!mounted) return;
+      toast(context, _t('Sent back with your question.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
+      setState(() {
+        busy = false;
+        err = '';
+        if (r['flow'] is Map) f = {...f, ...(r['flow'] as Map)};
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          err = errText(e);
+        });
+      }
+    }
+  }
+
   Future<void> _go(String url) async {
     try {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
@@ -771,6 +796,8 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
                     ]),
                   ),
               ]),
+              // (3.240.0) Send back: what was asked and answered
+              if (talkOf(f).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: hrCard(key: const Key('appr-talk'), [TalkView(talk: talkOf(f), ask: askOf(f))])),
               if (can) ...[
                 const SizedBox(height: 14),
                 Row(children: [
@@ -778,6 +805,11 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
                   const SizedBox(width: 10),
                   Expanded(child: FilledButton(key: const Key('appr-yes'), onPressed: busy ? null : () => _decide(true), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(f['stage'] == 'verify' ? 'Verify' : 'Approve', mr: f['stage'] == 'verify' ? 'Verify' : 'Approve'))),
                 ]),
+                if (outside && f['back'] == true)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: OutlinedButton.icon(key: const Key('appr-back'), onPressed: busy ? null : _sendBack, style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), padding: const EdgeInsets.symmetric(vertical: 10)), icon: const Icon(Icons.reply_rounded, size: 17), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा')),
+                  ),
               ],
             ]),
     );

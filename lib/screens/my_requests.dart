@@ -404,7 +404,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
   MyReq get q => _q;
 
   void _answered(Map<String, dynamic> r) {
-    final list = [for (final x in (r[q.type == 'leave' ? 'leaves' : 'regularize'] as List? ?? const []).whereType<Map>()) x];
+    final list = [for (final x in (r[q.type == 'leave' ? 'leaves' : q.type == 'reg' ? 'regularize' : 'flows'] as List? ?? const []).whereType<Map>()) x];      // (3.240.0) a punch from outside: his punches again (flows)
     final now = list.where((x) => '${x['id']}' == q.id).firstOrNull;
     if (now != null && mounted) setState(() => _q = MyReq(q.type, now));
   }
@@ -552,8 +552,9 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
               Text('Questions and answers', mr: 'प्रश्न आणि उत्तरे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
               const SizedBox(height: DS.s3),
               TalkView(talk: talkOf(q.raw), ask: askOf(q.raw), mine: true),
-              if (q.raw['ask'] is Map && q.status == 'pending' && q.type != 'outside')
-                AnswerBox(key: Key('myreq-answer-${q.id}'), ask: widget.ask, kind: q.type == 'leave' ? 'leave' : 'regularize', id: q.raw['id'], asker: '${(q.raw['ask'] as Map)['name'] ?? ''}', onSent: _answered),
+              // (3.240.0, rcl-hr #278) a punch from outside asked about too – his answer (myReqAnswer kind outside_punch)
+              if (q.raw['ask'] is Map && q.status == 'pending')
+                AnswerBox(key: Key('myreq-answer-${q.id}'), ask: widget.ask, kind: q.type == 'leave' ? 'leave' : q.type == 'reg' ? 'regularize' : 'outside_punch', id: q.raw['id'], asker: '${(q.raw['ask'] as Map)['name'] ?? ''}', onSent: _answered),
             ]),
           ),
         ],

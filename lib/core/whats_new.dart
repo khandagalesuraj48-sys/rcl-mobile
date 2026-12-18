@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(59, '18-12-2026', [
+    'Punch from outside: the person who decides it can send it back with a question – your answer goes from My Requests; it keeps waiting until it is approved or refused.',
+    'You are told whom your punch from outside waits for, and when it is approved (it counts) or refused (it does not count – with the reason).',
+  ], [
+    'बाहेरून punch: तो मंजूर करणारी व्यक्ती प्रश्न विचारून परत पाठवू शकते – तुमचे उत्तर My Requests मधून जाते; मंजूर किंवा नामंजूर होईपर्यंत तो थांबलेला राहतो.',
+    'तुमचा बाहेरचा punch कोणाकडे थांबलेला आहे, आणि तो मंजूर झाला (हजेरी लागते) की नामंजूर (हजेरी लागत नाही – कारणासह) हे तुम्हाला कळवले जाते.',
+  ]),
   News(58, '18-12-2026', [
     'Approvals: "Approved" and "Rejected" now show what you decided – leave, a day set right and the other requests – with when, as which step and where each one stands now. The ones you decided before are there too.',
   ], [

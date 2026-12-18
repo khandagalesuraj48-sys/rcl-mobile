@@ -127,7 +127,7 @@ Future<String?> askSendBack(BuildContext context, String name) async {
 class AnswerBox extends StatefulWidget {
   const AnswerBox({super.key, required this.ask, required this.kind, required this.id, required this.asker, required this.onSent});
   final HrAsk ask;
-  final String kind; // leave · regularize
+  final String kind; // leave · regularize · outside_punch (3.240.0)
   final Object? id;
   final String asker;
   final void Function(Map<String, dynamic> r) onSent;
