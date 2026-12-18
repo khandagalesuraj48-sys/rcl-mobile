@@ -107,10 +107,11 @@ void main() {
 
   testWidgets('(3.238.0) a refusal is not sent again', (t) async {
     phone(t);
-    final srv = await attendance(t, (s) => s..hrBound = 'another-phone');
+    // (a refusal the app cannot know before it sends: Lion's papers stop IN / OUT – 403 "docs")
+    final srv = await attendance(t, (s) => s..hrDocStop = {'stop': true, 'en': 'IN / OUT is stopped: upload your Aadhaar.', 'mr': 'IN / OUT थांबले आहे: तुमचे आधार upload करा.', 'hi': 'IN / OUT रुका है: अपना आधार upload करें।', 'papers': ['Aadhaar']});
     await punchIn(t);
-    expect(srv.hrSent.where((x) => x['action'] == 'punch').length, 1);
-    expect(find.textContaining('tied to another phone'), findsWidgets);
+    expect(srv.hrSent.where((x) => x['action'] == 'punch').length, 1, reason: 'refused – not sent again');
+    expect(srv.hrPunches, isEmpty);
   });
 
   Future<FakeServer> home(WidgetTester t, {required bool knows}) async {
