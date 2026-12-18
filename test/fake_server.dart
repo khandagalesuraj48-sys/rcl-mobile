@@ -341,6 +341,8 @@ class FakeServer {
   Map<String, List<Map<String, dynamic>>> hrTeamDays = {};
   Map<String, dynamic>? Function(Map<String, dynamic> asked)? hrHistory;
   List<Map<String, dynamic>>? hrWfRows;
+  /// (3.239.0) what he decided – rcl-hr `myDecided` (rows with `mine.decision` approved / refused); null = an HR server of before (unknown action)
+  List<Map<String, dynamic>>? hrDecided;
 
   /// (3.226.0) My Team → change reporting person: what was sent (teamBossSet); his salary of the month so far (myPayLive – null: Unknown action)
   final List<Map<String, dynamic>> hrBossSet = [];
@@ -856,6 +858,8 @@ class FakeServer {
         q['status'] = 'cancelled';
         return _j(_hrLeave());
       // (3.216.0) HR's Approval Workflow: the steps that wait for him – only when a test gives them (hrWfRows)
+      case 'myDecided' when hrDecided != null:      // (3.239.0)
+        return _j({'ready': true, 'tab': b['tab'], 'rows': hrDecided!.where((x) => ((x['mine'] as Map?) ?? const {})['decision'] == (b['tab'] == 'rejected' ? 'refused' : 'approved')).toList()});
       case 'wfMine' when hrWfRows != null:
         return _j({'ready': true, 'on': true, 'rows': hrWfRows});
       case 'wfDecide' when hrWfRows != null:

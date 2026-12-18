@@ -308,6 +308,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   /// Workflow (those come as its steps above): his team's leave and "set a day right" – Approve / Refuse right here
   List<Map> teamLeave = const [], teamReg = const [];
 
+  /// (3.239.0 – his words of 18-12-2026: "app madhe approvals madhe waiting diste but approved and rejected madhe je kel te disat nahi … adhi je
+  /// approved kel asel tr approved madhe and reject kel asel tr tyat ghe") what HE decided – Approved / Rejected: a leave, a day set right and every
+  /// other thing of the Approval Workflow whose step he decided that way, the ones of before too (rcl-hr `myDecided`); an HR server of before: none
+  List<Map> decided = const [];
+
   Future<void> _teamDecide(Map q, bool ok, {required bool leave}) async {
     var note = '';
     if (!ok) {
@@ -485,6 +490,43 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     );
   }
 
+  /// (3.239.0) one thing he decided: whose, what, his decision (when, as which step, his note) and where it stands now
+  Widget _doneCard(Map q) {
+    final id = '${q['kind']}:${q['ref']}', mine = (q['mine'] as Map?) ?? const {}, ok = mine['decision'] == 'approved', now = '${q['now'] ?? ''}';
+    final at = DateTime.tryParse('${mine['at'] ?? ''}')?.toUtc().add(const Duration(hours: 5, minutes: 30));
+    final when = at == null ? '' : '${two(at.day)}-${two(at.month)}-${at.year} ${two(at.hour)}:${two(at.minute)}';
+    final as = '${mine['as'] ?? ''}', note = '${mine['note'] ?? ''}';
+    final you = ok ? _t('You approved', 'तुम्ही मंजूर केले') : _t('You refused', 'तुम्ही नाकारले');
+    final (String chip, String tone) = now == 'approved'
+        ? (_t('Approved', 'मंजूर'), 'a')
+        : now == 'refused'
+            ? (_t('Rejected', 'नाकारले'), 'x')
+            : now == 'cancelled'
+                ? (_t('Taken back', 'परत घेतले'), '')
+                : (_t('Waiting', 'थांबलेले'), 'w');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: hrCard(key: Key('done-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text('${q['what'] ?? ''}: ${q['text'] ?? ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
+              if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+              m.Text([you + (when.isEmpty ? '' : ' · $when'), if (as.isNotEmpty) _t('as $as', '$as म्हणून')].join(' · '),
+                  key: Key('done-mine-$id'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ok ? const Color(0xFF0B6B3A) : const Color(0xFFC22A1B), height: 1.4)),
+              if (note.isNotEmpty) m.Text('“$note”', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35, fontStyle: FontStyle.italic)),
+              if (now == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty) m.Text(_t('Now waits for: ${q['waits']}', 'आता थांबले: ${q['waits']}'), key: Key('done-waits-$id'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          stateChip(chip, tone, key: Key('done-now-$id')),
+        ]),
+        if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('done-papers-$id')),      // its papers – to look
+      ]),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -499,8 +541,10 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       // (3.198.0) his team's – asked quietly: a person nobody reports to (or a server of before) has none
       final tl = tab == 'waiting' ? await widget.ask({'action': 'teamLeaves', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
       final tr2 = tab == 'waiting' ? await widget.ask({'action': 'teamRegs', 'h3': true}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};
+      final dd = tab != 'waiting' ? await widget.ask({'action': 'myDecided', 'tab': tab}).catchError((Object _) => <String, dynamic>{}) : <String, dynamic>{};      // (3.239.0) what he decided
       if (!mounted) return;
       setState(() {
+        decided = [for (final x in (dd['rows'] as List? ?? const []).whereType<Map>()) x];
         teamLeave = [for (final x in (tl['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] == null) x];
         teamReg = [for (final x in (tr2['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] == null) x];
         steps = [for (final x in (w['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] != true) x];
@@ -545,7 +589,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             if (!loading && tab == 'waiting')
               for (final q in steps) _stepCard(q),
             if (!loading && tab == 'waiting') ...[for (final q in teamLeave) _teamCard(q, leave: true), for (final q in teamReg) _teamCard(q, leave: false)],
-            if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' || steps.isEmpty && teamLeave.isEmpty && teamReg.isEmpty))
+            if (!loading && tab != 'waiting') for (final q in decided) _doneCard(q),      // (3.239.0) what he decided – newest first
+            if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' ? decided.isEmpty : steps.isEmpty && teamLeave.isEmpty && teamReg.isEmpty))
               InfoLine(tab == 'waiting' ? _t('Nothing waits for you.', 'तुमच्याकडे काही थांबलेले नाही.') : _t('Nothing here yet.', 'इथे अजून काही नाही.'), help: false, key: const Key('appr-none')),
             if (!loading)
               for (final f in rows)

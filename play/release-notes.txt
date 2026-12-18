@@ -1,13 +1,10 @@
-# 3.238.0
+# 3.239.0
 <en-US>
-• Attendance: when HR is very busy, your IN / OUT is sent again by itself – it is marked once, never twice.
-• HR Home opens faster: its parts come in one request.
+• Approvals: "Approved" and "Rejected" now show what you decided – when, as which step and where each request stands now. Your earlier decisions are there too.
 </en-US>
 <mr-IN>
-• हजेरी: HR खूप व्यस्त असेल तर तुमचे IN / OUT आपोआप पुन्हा पाठवले जाते – हजेरी एकदाच लागते, कधीही दोनदा नाही.
-• HR Home लवकर उघडते: त्याचे सगळे भाग एकाच request मध्ये येतात.
+• Approvals: "Approved" आणि "Rejected" मध्ये आता तुम्ही घेतलेले निर्णय दिसतात – कधी, कोणत्या step म्हणून आणि request आता कुठे आहे. आधी घेतलेले निर्णयही दिसतात.
 </mr-IN>
 <hi-IN>
-• हाज़िरी: HR बहुत व्यस्त हो तो आपका IN / OUT अपने-आप दोबारा भेजा जाता है – हाज़िरी एक ही बार लगती है, कभी दो बार नहीं।
-• HR Home जल्दी खुलता है: उसके सारे हिस्से एक ही request में आते हैं।
+• Approvals: "Approved" और "Rejected" में अब आपके लिए गए निर्णय दिखते हैं – कब, किस step के रूप में और request अब कहाँ है। पहले के निर्णय भी दिखते हैं।
 </hi-IN>
