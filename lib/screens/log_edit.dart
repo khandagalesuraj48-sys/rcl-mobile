@@ -90,7 +90,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
   // ---------- the boxes of a row: one controller each, kept in step with the grid ----------
   TextEditingController _c(Object row, String f, String Function() now) => _ctl.putIfAbsent(row, () => {}).putIfAbsent(f, () => TextEditingController(text: now()));
 
-  Object? _val(LxRow r, String f) => f.startsWith('it:') ? r.items[f.substring(3)] : r[f];
+  Object? _val(LxRow r, String f) => f.startsWith('it:') ? r.items[f.substring(3)] : f == 'tBrk' && ed != null && ed!.way(r) == 'Time' ? ed!.typedBreak(r) : r[f];
 
   /// After the grid moved figures by itself (a Start that follows, a pick, Use it …): the boxes show them.
   void _sync() {
@@ -221,6 +221,15 @@ class _LogEditScreenState extends State<LogEditScreen> {
     final t = await showTimePicker(context: context, initialTime: cur == null ? const TimeOfDay(hour: 8, minute: 0) : TimeOfDay(hour: cur ~/ 60, minute: cur % 60));
     if (t == null || !mounted) return;
     ed!.type(r, f, '${_two(t.hour)}:${_two(t.minute)}');
+    _re();
+  }
+
+  /// (Mechanical update-363) time [j]'s From (k 0) or To (k 1) of a row by Time.
+  Future<void> _slotTime(LxRow r, int j, int k) async {
+    final sl = ed!.timesOn(r), cur = j < sl.length ? tMin(sl[j][k]) : null;
+    final t = await showTimePicker(context: context, initialTime: cur == null ? const TimeOfDay(hour: 8, minute: 0) : TimeOfDay(hour: cur ~/ 60, minute: cur % 60));
+    if (t == null || !mounted) return;
+    ed!.typeTime(r, j, k, '${_two(t.hour)}:${_two(t.minute)}');
     _re();
   }
 
@@ -782,6 +791,51 @@ class _LogEditScreenState extends State<LogEditScreen> {
         ]),
       ), '${r[f] ?? ''}');      // (3.209.0) 01:30 PM under it
 
+  /// (Mechanical update-363) a time of a row by Time: its From or To box (time 1 keeps the keys of before).
+  Widget _slotBox(LxRow r, int j, int k, String v, String label, int i, bool enabled) => AmPm(Press(
+        key: Key(j == 0 ? 'lxt-${k == 0 ? 'tStart' : 'tEnd'}-$i' : 'lxt-${k == 0 ? 'tStart' : 'tEnd'}-$i-$j'),
+        radius: 14,
+        shadow: false,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        onTap: enabled ? () => _slotTime(r, j, k) : null,
+        child: Row(children: [
+          const Icon(Icons.schedule_rounded, size: 18, color: C.blue),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+              Text(v.isEmpty ? '–' : v, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ]),
+      ), v);
+
+  /// (Mechanical update-363) every time of a row by Time – each its own From – To, × when there are two or more.
+  List<Widget> _timesRows(LogEdit e, LxRow r, int i, bool on) {
+    final sl = e.timesOn(r), n = sl.length;
+    return [
+      for (var j = 0; j < n; j++)
+        Padding(
+          padding: EdgeInsets.only(top: j == 0 ? 0 : 8),
+          child: Row(children: [
+            Expanded(child: _slotBox(r, j, 0, sl[j][0], n > 1 ? 'From (time ${j + 1})' : 'From', i, on)),
+            const SizedBox(width: 8),
+            Expanded(child: _slotBox(r, j, 1, sl[j][1], n > 1 ? 'To (time ${j + 1})' : 'To', i, on)),
+            if (n > 1 && on)
+              IconButton(
+                key: Key('lxt-x-$i-$j'),
+                tooltip: tr('Take this time away'),
+                onPressed: () {
+                  e.removeTime(r, j);
+                  _re();
+                },
+                icon: const Icon(Icons.close_rounded, color: C.muted),
+              ),
+          ]),
+        ),
+    ];
+  }
+
   Widget _rowCard(LogEdit e, LxCalc c, int i, bool can) {
     final r = e.rows[i], f = c.figs[i], w = e.way(r), m = e.mach, need = needsOf(m.lbFormat), st = kDayStatus.contains(w);
     final on = can && r.lock == null, later = e.later(r);
@@ -924,15 +978,23 @@ class _LogEditScreenState extends State<LogEditScreen> {
         // time / trips / day
         if (w == 'Time') ...[
           const SizedBox(height: 10),
+          ..._timesRows(e, r, i, on), // (Mechanical update-363) every time in its own boxes – no "split:" line
+          const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: _timeBox(r, 'tStart', 'From', i, on)),
-            const SizedBox(width: 8),
-            Expanded(child: _timeBox(r, 'tEnd', 'To', i, on)),
-            const SizedBox(width: 8),
+            if (on)
+              TextButton.icon(
+                key: Key('lxt-add-$i'),
+                onPressed: () {
+                  if (!e.addTime(r)) toast(context, 'Fill the From and To of the time above first, then add the next time.', bad: true);
+                  _re();
+                },
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text('Time'),
+              ),
+            const Spacer(),
             SizedBox(width: 92, child: _numBox(r, 'tBrk', 'Break (min)', i, enabled: on)),
           ]),
-          if (e.splitText(r).isNotEmpty)
-            Padding(padding: const EdgeInsets.only(top: 6), child: Text('split: ${e.splitText(r)} – changing From, To or Break makes it one From – To (the split itself: Log Book → Edit).', style: const TextStyle(fontSize: 12, color: C.muted, height: 1.3))),
+          if (f.timeNote.isNotEmpty) _note(f.timeNote),
           if (!need.challan) ...[const SizedBox(height: 8), _textBox(r, 'challan', 'Challan No', i, enabled: on)],
         ] else if (w == 'Trip') ...[
           const SizedBox(height: 10),

@@ -289,6 +289,76 @@ void main() {
     expect(row['tSlots'], [['10:00', '13:00'], ['14:00', '18:00'], ['19:00', '22:00']]);
   });
 
+  test('(3.243.0, Mechanical update-363) every time of a row by Time is changed here: a time in the middle, + Time, ×, the break typed; the split is kept and sent as it is now', () {
+    final d = fx('ex200');
+    (d['machine'] as Map<String, dynamic>).addAll(<String, dynamic>{'unit': 'Time', 'worksOn': ['Time'], 'modes': ['Time'], 'modesX': <String>[], 'lbFormat': 'G', 'meterHr': false, 'meterKm': false});
+    final r0 = (d['rows'] as List)[0] as Map<String, dynamic>;
+    r0.addAll({'mode': 'Time', 'unit': 'Time', 'ohr': '', 'chr': '', 'whr': 7, 'tStart': '10:00', 'tEnd': '18:00', 'tBrk': 60, 'tSlots': '10:00-13:00,14:00-18:00', 'itemWork': <String, Object?>{}});
+    (d['rows'] as List).removeAt(1);
+    final e = LogEdit(d, superUser: false, today: '2026-10-16'), r = e.rows[0];
+    expect(e.timesOn(r), [['10:00', '13:00'], ['14:00', '18:00']]);
+    expect(e.typedBreak(r), '', reason: 'the hour between the times is not a break typed');
+    var c = e.calc();
+    expect((c.figs[0].wh, c.bad, e.changed(r)), (7, 0, false));
+    // the second time's To 18:00 → 17:30: 6.5 hr, the split kept
+    e.typeTime(r, 1, 1, '17:30');
+    expect((r.tStart, r.tEnd, r.tSlots, r.tBrk), ('10:00', '17:30', '10:00-13:00,14:00-17:30', 60));
+    c = e.calc();
+    expect((c.figs[0].wh, c.bad, e.changed(r)), (6.5, 0, true));
+    var row = (e.save().body['rows'] as List).first as Map;
+    expect((row['tStart'], row['tEnd'], row['tBreak'], row['same']), ('10:00', '17:30', '', false));
+    expect(row['tSlots'], [['10:00', '13:00'], ['14:00', '17:30']]);
+    // a break of 30 typed: 6 hr; sent as the break typed (the server adds the hour between the times)
+    e.type(r, 'tBrk', 30);
+    expect((r.tBrk, e.typedBreak(r)), (90, 30));
+    c = e.calc();
+    expect(c.figs[0].wh, 6);
+    row = (e.save().body['rows'] as List).first as Map;
+    expect(row['tBreak'], 30);
+    expect(row['tSlots'], [['10:00', '13:00'], ['14:00', '17:30']]);
+    // + Time: an empty third time – red until it is whole; 18:30 – 19:00 → 6.5 hr
+    expect(e.addTime(r), true);
+    c = e.calc();
+    expect((c.figs[0].timeNote, c.bad > 0), ('time 3: enter both From and To (or press × to take it away).', true));
+    expect(e.addTime(r), false, reason: 'the last time is not whole yet');
+    e.typeTime(r, 2, 0, '18:30');
+    e.typeTime(r, 2, 1, '19:00');
+    c = e.calc();
+    expect((c.figs[0].timeNote, c.figs[0].wh, c.bad), ('', 6.5, 0));
+    expect(r.tSlots, '10:00-13:00,14:00-17:30,18:30-19:00');
+    // a time before the one above it ends: red with the server's words
+    e.typeTime(r, 1, 0, '12:00');
+    c = e.calc();
+    expect(c.figs[0].timeNote, 'time 2 (12:00 – 17:30) starts before time 1 ends (13:00) – the times must be in the order they were worked, without overlap.');
+    e.typeTime(r, 1, 0, '14:00');
+    // × on time 3 and time 2: one time left – sent as its one time (the split is not kept), the break typed
+    e.removeTime(r, 2);
+    e.removeTime(r, 1);
+    expect((r.tStart, r.tEnd, r.tSlots, r.tBrk), ('10:00', '13:00', '', 30));
+    row = (e.save().body['rows'] as List).first as Map;
+    expect((row['tStart'], row['tEnd'], row['tBreak']), ('10:00', '13:00', 30));
+    expect(row['tSlots'], [['10:00', '13:00']]);
+  });
+
+  test('(3.243.0, Mechanical update-363) his 23-10: a row with two times and "work 2 of this day" – a time of the first row changed; both rows saved as ONE entry with every time', () {
+    final d = fx('ex200');
+    (d['machine'] as Map<String, dynamic>).addAll(<String, dynamic>{'unit': 'Time', 'worksOn': ['Time'], 'modes': ['Time'], 'modesX': <String>[], 'lbFormat': 'G', 'meterHr': false, 'meterKm': false});
+    final r0 = (d['rows'] as List)[0] as Map<String, dynamic>;
+    r0.addAll({'mode': 'Time', 'unit': 'Time', 'ohr': '', 'chr': '', 'whr': 5.5, 'tStart': '09:00', 'tEnd': '15:30', 'tBrk': 60, 'tSlots': '09:00-13:00,14:00-15:30', 'itemWork': <String, Object?>{}});
+    (d['rows'] as List).removeAt(1);
+    final e = LogEdit(d, superUser: false, today: '2026-10-16');
+    final n = e.addWork(e.rows[0])!;
+    e.type(n, 'tStart', '17:30');
+    e.type(n, 'tEnd', '18:20');
+    e.pressWork(n, 'hr', 'Breaker');
+    e.typeTime(e.rows[0], 1, 1, '16:00');
+    final c = e.calc();
+    expect((c.figs[0].wh, c.figs[1].wh, c.bad), (6, 0.83, 0));
+    final row = (e.save().body['rows'] as List).first as Map;
+    expect(row['tSlots'], [['09:00', '13:00'], ['14:00', '16:00'], ['17:30', '18:20']]);
+    expect(((row['items'] as Map)['_parts'] as List).map((q) => '${q['n']} ${q['ts']} ${q['tb']}'), ['Bucket 09:00-13:00,14:00-16:00 0', 'Breaker 17:30-18:20 0'], reason: 'the first row keeps its two times, as they are now');
+  });
+
   test('(Mechanical update-146, 23-10-2026 "sagle machinery la ha rule ghe") a tipper on KM: + work in this shift; its rows follow each other; saved as ONE entry that keeps them', () {
     final e = LogEdit(kmData(), superUser: false, today: '2026-10-16');
     final n = e.addWork(e.rows[1]);

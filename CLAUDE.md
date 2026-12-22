@@ -740,3 +740,16 @@ Store; the short version:
   WORK HYDA SAME AAHET BUT BHAU TIME WEGLE AAHE … SAGLE SATHI FIX KR"): the Log Book entry screen (`logbook.dart`) shows no "This day is already saved –
   this entry is added to it as work N …" line for an entry added to a saved shift (`addTo`) – only "Work N of this day" (`lf-addto`, the web's tag); it is
   sent with `add: 1` and saved into that shift as before. Test: `screens_test.dart` "(3.31.2 – update-143) …".
+
+## 3.243.0 – Edit Log Book: each time of an entry by Time in its own boxes (22-12-2026, Mechanical update-363)
+* His words with two pictures of Edit Log Book (a Time row with "split: 09:00–13:00, 14:00–15:30" and a second row "work 2 of this day"): "HE AS DAKHAU NKO
+  YA ULE SPLIT ADN 2 WORK OF THIS EDIT LOG BOOK MADHUN EDIT KRTA YEINA PRATEK ENTRY EDIT KRTA YWIL AS BAANAW"; his pick "एका row मध्ये प्रत्येक वेळ".
+* `core/log_edit.dart`: a row by Time keeps its times (`LxRow.sl`; `times`, `timesOn`, `setTimes`, `typeTime`, `addTime`, `removeTime`, `typedBreak`,
+  `timesBad`) – one time = From / To as before; several = each its own From / To. `tBrk` stays the web's / server's (the typed break + the gaps between
+  the times); the Break box shows and takes only the typed break. Sent: a row's `_parts` `ts` / `tb` (every time, as the web's `lxTimePart`); a single
+  row with several times (or that had them) `tSlots` (the list) + `tBreak` (the typed break) – the server's `logExtra_`. "time n: …" in red for a time
+  not finished, out of order or overlapping (`f.timeNote` – the web's words). No "split:" line (`splitText` gone).
+* `screens/log_edit.dart` (`_timesRows`, `_slotBox`, `_slotTime`): each time's From / To (keys `lxt-tStart-<i>` / `lxt-tEnd-<i>` for the first,
+  `lxt-tStart-<i>-<j>` / `lxt-tEnd-<i>-<j>` after it, AmPm under each), × (`lxt-x-<i>-<j>`) when there are several, "+ Time" (`lxt-add-<i>` – refused
+  while the last time is not finished) and the Break box. Another work of the day stays its own row.
+* Tests: `test/log_edit_test.dart` (update-363 – the model; his 23-10 with work 2), `screens_test.dart` (3.243.0). What's new 62. NOT checked on a real phone.

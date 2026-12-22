@@ -131,8 +131,10 @@ class LxRow {
   /// (3.225.0, Mechanical update-357) its overtime From – To on a row by KM (otOn: shown); otTyped: an entry of before whose hours were typed
   bool otOn = false, otTyped = false;
   String otFrom = '', otTo = '';
+  /// (3.243.0, Mechanical update-363) the times of a row by Time as they stand on the screen (a time half typed too); null = as loaded
+  List<List<String>>? sl;
 
-  static const compared = ['shift', 'mode', 'half', 'okm', 'ckm', 'ohr', 'chr', 'tStart', 'tEnd', 'tBrk', 'trip', 'challan', 'remark', 'chFrom', 'chTo', 'work', 'odSet', 'itemSig', 'otOn', 'otFrom', 'otTo'];
+  static const compared = ['shift', 'mode', 'half', 'okm', 'ckm', 'ohr', 'chr', 'tStart', 'tEnd', 'tBrk', 'tSlots', 'trip', 'challan', 'remark', 'chFrom', 'chTo', 'work', 'odSet', 'itemSig', 'otOn', 'otFrom', 'otTo'];
 
   Object? operator [](String f) => switch (f) {
         'key' => key,
@@ -199,7 +201,7 @@ class LxRow {
     }
   }
 
-  Map<String, Object?> snap() => {for (final k in [...compared, 'date', 'tSlots']) k: this[k]};
+  Map<String, Object?> snap() => {for (final k in [...compared, 'date']) k: this[k]};
 
   LxRow copy() => LxRow()
     ..key = key
@@ -230,6 +232,7 @@ class LxRow {
     ..otTyped = otTyped
     ..otFrom = otFrom
     ..otTo = otTo
+    ..sl = sl == null ? null : [for (final t in sl!) [...t]]
     ..pick = pick == null ? null : {...pick!};
 }
 
@@ -259,6 +262,7 @@ class LxFig {
   LxBox? box;
   num ot = 0; // (3.225.0, update-357) its overtime hours
   String otBad = '';
+  String timeNote = ''; // (3.243.0, Mechanical update-363) its times: a time not whole, or not in the order they were worked
 }
 
 class LxCalc {
@@ -923,7 +927,8 @@ class LogEdit {
       final nh = d['nextHr'] as Map?;
       final overNext = ho && hr && nh != null && lxN(nh['ohr']) != '' && r.chr != '' && nextReader(i, 'chr') == -1 && _n0(r.chr) > _n0(nh['ohr']) + .005;
       if (overNext) f.overNote = 'Close cannot be more than ${fmtNum(_n0(nh['ohr']))} – the Start of the entry of ${showDate(_s(nh['date']))} (${nh['shift']}), which is not changed by itself. Correct one of them.';
-      f.bad = slotBad.isNotEmpty || (partBad ?? '').isNotEmpty || misK || misH || overNext || (wk != null && wk < 0) || (wh != null && wh < 0) || (km && r.ckm == '') || (hr && r.chr == '') ||
+      f.timeNote = tm ? timesBad(r) : ''; // (Mechanical update-363)
+      f.bad = slotBad.isNotEmpty || (partBad ?? '').isNotEmpty || f.timeNote.isNotEmpty || misK || misH || overNext || (wk != null && wk < 0) || (wh != null && wh < 0) || (km && r.ckm == '') || (hr && r.chr == '') ||
           (tm && (r.tStart.isEmpty || r.tEnd.isEmpty || !((wh ?? 0) > 0))) || (tp && !(_n0(r.trip) > 0)) || itemBad.isNotEmpty;
       final tot = [if (wk != null) '${fmtNum(wk)} km', if (wh != null) '${fmtNum(wh)} hr', if (otR > 0) '+ ${fmtNum(otR)} hr OT', if (tp) '${fmtNum(_n0(r.trip))} trips', if (w == 'Day') 'day'].join('\n');
       f.total = tot.isEmpty ? '–' : tot;
@@ -961,6 +966,15 @@ class LogEdit {
   // ---------------------------------------------------------------------------------------------------------------
   /// A box typed in: a changed Close moves the next row's Start (the only automatic link). → the row moved (to show), or null.
   LxRow? type(LxRow r, String f, Object? v) {
+    // (Mechanical update-363) a row by Time: its From is its first time's, its To its last time's; its break the break typed
+    if (way(r) == 'Time' && (f == 'tStart' || f == 'tEnd')) {
+      typeTime(r, f == 'tStart' ? 0 : timesOn(r).length - 1, f == 'tStart' ? 0 : 1, _s(v));
+      return null;
+    }
+    if (way(r) == 'Time' && f == 'tBrk') {
+      setTimes(r, timesOn(r), v);
+      return null;
+    }
     final was = r[f];
     r[f] = v;
     if (f != 'ckm' && f != 'chr') return null;
@@ -1317,7 +1331,10 @@ class LogEdit {
         'same': !r.isNew && !changed(r) && r.key == own && !one,
         'half': r.half, 'date': r.date, 'shift': r.shift, 'mode': w,
         'openingKm': k ? r.okm : '', 'closingKm': k ? r.ckm : '', 'openingHr': h ? r.ohr : '', 'closingHr': h ? r.chr : '',
-        'tStart': w == 'Time' || w == 'Trip' ? r.tStart : '', 'tEnd': w == 'Time' || w == 'Trip' ? r.tEnd : '', 'tBreak': w == 'Time' ? r.tBrk : '',
+        'tStart': w == 'Time' || w == 'Trip' ? r.tStart : '', 'tEnd': w == 'Time' || w == 'Trip' ? r.tEnd : '',
+        // (Mechanical update-363) its times as they are now when it has (or had) more than one – the break then the one typed
+        'tBreak': w == 'Time' ? (manyT(r) ? typedBreak(r) : r.tBrk) : '',
+        if (w == 'Time' && manyT(r)) 'tSlots': times(r),
         'remark': r.remark, 'trip': w == 'Trip' || (fmtB && !kDayStatus.contains(w)) ? r.trip : '', 'challan': r.challan,
         'chFrom': r.chFrom, 'chTo': r.chTo, 'work': r.work, 'odSet': odSet,
         if (itemsOut(r, own) case final io?) 'items': io, // (an entry that had rows and has one now: its rows go – update-146: any machinery; update-357: its overtime From – To)
@@ -1331,16 +1348,90 @@ class LogEdit {
     return LxSave(ask, notes, {'no': no, 'from': from, 'to': to, 'rows': out, 'deleted': del, 'openingDiesel': odsl, if (vers.isNotEmpty) 'vers': vers});
   }
 
-  /// update-78: a row by Time among the rows by Hrs – its times (a split kept while From, To and Break are as loaded) and the break.
+  /// update-78: a row by Time among the rows by Hrs – its times and the break typed. (Mechanical update-363) its times as they stand now:
+  /// a split is changed time by time here, so it is sent as it is.
   Map<String, Object> timePart(LxRow x) {
-    final sl = slotsParse(x.tSlots), o = x.orig ?? const {};
-    final keep = sl.length > 1 && x.tStart == o['tStart'] && x.tEnd == o['tEnd'] && js(x.tBrk) == js(o['tBrk']);
-    if (keep) {
-      final b = r2(_n0(x.tBrk) - slotsGap(sl));
-      return {'m': 'T', 'ts': sl.map((t) => '${t[0]}-${t[1]}').join(','), 'tb': b > 0 ? b : 0};
+    final sl = times(x), b = r2(_n0(x.tBrk) - (sl.length > 1 ? slotsGap(sl) : 0));
+    return {'m': 'T', 'ts': sl.map((t) => '${t[0]}-${t[1]}').join(','), 'tb': b > 0 ? b : 0};
+  }
+
+  /* (3.243.0, Mechanical update-363 – his picture of Edit Log Book, MH-46-B-0651 23-10: "split: 09:00 – 13:00 (4) + 14:00 – 15:30 (1.5)" and "work 2 of
+   * this day": "HE AS DAKHAU NKO YA ULE SPLIT ADN 2 WORK OF THIS EDIT LOG BOOK MADHUN EDIT KRTA YEINA PRATEK ENTRY EDIT KRTA YWIL AS BAANAW"; his pick: every
+   * time in its row) a row by Time shows EACH of its times (From – To), each changed here; "+ Time" adds one, × takes one away; the Break box is the
+   * break typed. The row keeps, as loaded and as the server keeps them: tStart (its first From), tEnd (its last To), tSlots ('' = one time) and tBrk
+   * (the break typed + the gaps between its times) – the web's lxTimes / lxSl / lxSlSet / lxSlBad. */
+  bool manyT(LxRow r) => slotsParse(r.tSlots).length > 1 || slotsParse(r.orig?['tSlots']).length > 1;
+
+  List<List<String>> times(LxRow x) {
+    final sl = slotsParse(x.tSlots);
+    return sl.length > 1 ? sl : [[x.tStart, x.tEnd]];
+  }
+
+  /// The times on the screen (a time half typed too).
+  List<List<String>> timesOn(LxRow r) => [for (final t in r.sl ?? times(r)) [...t]];
+
+  /// The break typed (the time between two times is not in it) – what the Break box shows.
+  Object typedBreak(LxRow r) {
+    if (lxN(r.tBrk) == '') return '';
+    final sl = slotsParse(r.tSlots), many = sl.length > 1, t = r2(_n0(r.tBrk) - (many ? slotsGap(sl) : 0)), v = t > 0 ? t : 0;
+    return many && v == 0 ? '' : v;
+  }
+
+  void setTimes(LxRow r, List<List<String>> sl, Object? typed) {
+    r.sl = sl;
+    final full = [for (final t in sl) if (t[0].isNotEmpty && t[1].isNotEmpty) t], one = sl.length == 1, gap = full.length > 1 ? slotsGap(full) : 0;
+    r.tStart = one ? sl[0][0] : (full.isEmpty ? '' : full.first[0]);
+    r.tEnd = one ? sl[0][1] : (full.isEmpty ? '' : full.last[1]);
+    r.tSlots = full.length > 1 ? full.map((t) => '${t[0]}-${t[1]}').join(',') : '';
+    final b = lxN(typed);
+    r.tBrk = b == '' && gap == 0 ? '' : r2(_n0(b) + gap);
+  }
+
+  /// Time [j]'s From (k 0) or To (k 1) picked.
+  void typeTime(LxRow r, int j, int k, String v) {
+    final sl = timesOn(r);
+    if (j >= 0 && j < sl.length) sl[j][k] = v;
+    setTimes(r, sl, typedBreak(r));
+  }
+
+  /// "+ Time": another From – To under the last one (false: the last one is not whole yet).
+  bool addTime(LxRow r) {
+    final sl = timesOn(r);
+    if (sl.last[0].isEmpty || sl.last[1].isEmpty) return false;
+    setTimes(r, [...sl, ['', '']], typedBreak(r));
+    return true;
+  }
+
+  /// ×: time [j] taken away.
+  void removeTime(LxRow r, int j) {
+    final sl = timesOn(r);
+    if (j >= 0 && j < sl.length) sl.removeAt(j);
+    setTimes(r, sl.isEmpty ? [['', '']] : sl, typedBreak(r));
+  }
+
+  /// A time not whole, or times not in the order they were worked (the server's timeSlots_ says the same) – '' = fine.
+  String timesBad(LxRow r) {
+    final sl = r.sl ?? times(r);
+    if (sl.length < 2) return '';
+    for (var j = 0; j < sl.length; j++) {
+      if (sl[j][0].isEmpty || sl[j][1].isEmpty) return 'time ${j + 1}: enter both From and To (or press × to take it away).';
     }
-    final b = _n0(x.tBrk);
-    return {'m': 'T', 'ts': '${x.tStart}-${x.tEnd}', 'tb': b > 0 ? b : 0};
+    int? cur, first;
+    for (var j = 0; j < sl.length; j++) {
+      final a = tMin(sl[j][0]), dd = slotMin(sl[j][0], sl[j][1]);
+      if (a == null || dd == null) return 'time ${j + 1}: enter both From and To.';
+      var at = a, wrapped = false;
+      if (cur != null) {
+        while (at < cur) {
+          at += 1440;
+          wrapped = true;
+        }
+        if (wrapped && at - cur >= 720) return 'time ${j + 1} (${sl[j][0]} – ${sl[j][1]}) starts before time $j ends (${sl[j - 1][1]}) – the times must be in the order they were worked, without overlap.';
+      }
+      first ??= at;
+      cur = at + dd;
+    }
+    return cur! - first! > 1440 ? 'the times together cover more than 24 hours – check every From and To.' : '';
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -1393,12 +1484,6 @@ class LogEdit {
   /// The words of "work 2 of this day".
   String partWord(LxRow r) => 'work ${slotRows(r).indexOf(r) + 1} of this ${r.shift == 'Night' ? 'night' : 'day'}';
 
-  /// What a split of times shows while From, To and Break are as loaded.
-  String splitText(LxRow r) {
-    final sl = slotsParse(r.tSlots), o = r.orig ?? const {};
-    if (sl.length < 2 || r.tStart != o['tStart'] || r.tEnd != o['tEnd'] || js(r.tBrk) != js(o['tBrk'])) return '';
-    return sl.map((x) => '${x[0]} – ${x[1]} (${fmtNum(_n0(slotMin(x[0], x[1])) / 60)})').join(' + ');
-  }
 }
 
 class LxSave {

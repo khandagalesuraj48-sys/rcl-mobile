@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(62, '22-12-2026', [
+    'Edit Log Book: every time of an entry by Time is shown in its own boxes and changed on its own – the times of a split too. "+ Time" adds another time, × takes one away; the Break box is the break typed.',
+  ], [
+    'Edit Log Book: Time ने भरलेल्या नोंदीची प्रत्येक वेळ स्वतःच्या boxes मध्ये दिसते आणि वेगळी बदलता येते – split च्या वेळाही. "+ Time" ने आणखी वेळ, × ने वेळ काढता येते; Break box मध्ये फक्त टाकलेला break.',
+  ]),
   News(61, '22-12-2026', [
     'Asset Master: "Minimum First Hour Billing" – each machinery its own ON / OFF. ON: a work with a First Hour rate in its BOQ, 1 to 60 minutes in a day, is billed as its full first hour; above 60 minutes as before.',
     'The bill and the Log Book say it: the days billed their first hour, the actual and the billable hours, the first hour and after it.',
