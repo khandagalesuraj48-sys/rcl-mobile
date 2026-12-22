@@ -1,0 +1,21 @@
+name: tmp-disk
+on:
+  push:
+    branches: [tmp-disk-measure]
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          df -h / | tail -1 | sed 's/^/DISK start /'
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules/@angular "$AGENT_TOOLSDIRECTORY/CodeQL" || true
+          df -h / | tail -1 | sed 's/^/DISK old-clean /'
+          ls -la /usr/local/lib/android/sdk/ndk | sed 's/^/NDK /'
+          sudo du -xsh /usr/share/swift /usr/share/miniconda /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/android/sdk/* /usr/local/lib/android/sdk/ndk/* "$AGENT_TOOLSDIRECTORY"/* /usr/local/.ghcup /home/linuxbrew /usr/local/julia* /usr/lib/llvm* /usr/lib/google-cloud-sdk /opt/* 2>/dev/null | sort -h | tail -40 | sed 's/^/DU /'
+          sudo rm -rf /usr/share/swift /usr/share/miniconda /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/android/sdk/system-images /usr/local/lib/android/sdk/emulator "$AGENT_TOOLSDIRECTORY/PyPy" "$AGENT_TOOLSDIRECTORY/go" || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          df -h / | tail -1 | sed 's/^/DISK new-clean /'
+          df -h | sed 's/^/ALL /'
