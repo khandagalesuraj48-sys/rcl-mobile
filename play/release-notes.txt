@@ -1,19 +1,19 @@
-# 3.243.0
+# 3.244.0
 <en-US>
-• Asset Master: "Minimum First Hour Billing" – each machinery ON / OFF; 1 to 60 minutes of a First Hour work is billed as its full first hour.
-• The bill and the Log Book show the actual and the billable hours.
-• Log Book: another work of a saved day – only "Work 2 of this day".
-• Edit Log Book: every time of an entry is changed on its own – + Time, ×.
+• Machinery Billing: "Contractor's invoice" – type his Invoice No, date, Basic, CGST and SGST. The bill stays as the system makes it; his invoice more: the difference with its GST is taken off after GST and TDS by its own Debit Note; less: not submitted.
+• Asset Master: "Minimum First Hour Billing" – each machinery ON / OFF.
+• Log Book: another work of a saved day – "Work 2 of this day".
+• Edit Log Book: every time of an entry changed on its own.
 </en-US>
 <mr-IN>
-• Asset Master: "Minimum First Hour Billing" – प्रत्येक machinery चे ON / OFF; First Hour चे काम 1 ते 60 मिनिटे झाले तर पूर्ण पहिल्या तासाचे bill.
-• Bill आणि Log Book मध्ये Actual आणि Billable तास दिसतात.
-• Log Book: save झालेल्या दिवसाचे दुसरे काम – फक्त "Work 2 of this day".
-• Edit Log Book: नोंदीची प्रत्येक वेळ वेगळी बदलता येते – + Time, ×.
+• Machinery Billing: "Contractor's invoice" – Invoice No, तारीख, Basic, CGST, SGST टाका. Bill system बनवते तसेच राहते; invoice जास्त: फरक GST सह, GST आणि TDS नंतर वेगळ्या Debit Note ने कापला जातो; कमी: submit होत नाही.
+• Asset Master: "Minimum First Hour Billing" – प्रत्येक machinery चे ON / OFF.
+• Log Book: save झालेल्या दिवसाचे दुसरे काम – "Work 2 of this day".
+• Edit Log Book: नोंदीची प्रत्येक वेळ वेगळी बदलता येते.
 </mr-IN>
 <hi-IN>
-• Asset Master: "Minimum First Hour Billing" – हर machinery का ON / OFF; First Hour वाला काम 1 से 60 मिनट हुआ तो पूरे पहले घंटे का bill।
-• Bill और Log Book में Actual और Billable घंटे दिखते हैं।
-• Log Book: save हुए दिन का दूसरा काम – सिर्फ़ "Work 2 of this day"।
-• Edit Log Book: एंट्री का हर समय अलग से बदला जा सकता है – + Time, ×।
+• Machinery Billing: "Contractor's invoice" – Invoice No, तारीख, Basic, CGST, SGST डालें। Bill system जैसा बनाता है वैसा रहता है; invoice ज़्यादा: फ़र्क GST सहित, GST और TDS के बाद अलग Debit Note से कटता है; कम: submit नहीं होता।
+• Asset Master: "Minimum First Hour Billing" – हर machinery का ON / OFF।
+• Log Book: save हुए दिन का दूसरा काम – "Work 2 of this day"।
+• Edit Log Book: एंट्री का हर समय अलग से बदला जा सकता है।
 </hi-IN>
