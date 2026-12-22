@@ -107,7 +107,11 @@ jobs:
       - name: Room for the Android build (swap, free disk)
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules/@angular "$AGENT_TOOLSDIRECTORY/CodeQL" || true
+          # (23-12-2026) run #45 stopped with "No space left on device" (3.245.0): more of what this build never uses is removed – and the room is said
+          sudo rm -rf /usr/share/swift /usr/share/miniconda /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/android/sdk/system-images /usr/local/lib/android/sdk/emulator "$AGENT_TOOLSDIRECTORY/PyPy" "$AGENT_TOOLSDIRECTORY/go" || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
           sudo fallocate -l 8G /rcl-swap && sudo chmod 600 /rcl-swap && sudo mkswap /rcl-swap >/dev/null && sudo swapon /rcl-swap || true
+          df -h / | tail -1
       - name: Signed bundle for the Play Store (a plain Flutter release – no Shorebird, 06-12-2026)
         run: |
           set -e
