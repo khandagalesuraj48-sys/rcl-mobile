@@ -1997,11 +1997,12 @@ class _LogFormState extends State<LogForm> {
               if (pErr.isNotEmpty) InfoLine(pErr, bad: true),
               if (p != null && !editing) ...[
                 if ('${p!['problem'] ?? ''}'.isNotEmpty) InfoLine('${p!['problem']}', bad: true),
-                if (addTo != null)
-                  InfoLine(const ['trip', 'day'].contains('${addTo!['kind']}')      // (Mechanical update-146: by trips / by the day – no reading)
-                      ? 'This ${shift == 'Night' ? 'night' : 'day'} is already saved – this entry is added to it as work ${(asNum(addTo!['rows']) ?? 1) + 1}. The diesel of this shift is already on it.'
-                      : 'This ${shift == 'Night' ? 'night' : 'day'} is already saved – this entry is added to it as work ${(asNum(addTo!['rows']) ?? 1) + 1}. It starts at its Close; the diesel of this shift is already on it.',
-                      icon: Icons.playlist_add_rounded),
+                if (addTo != null)      // (Mechanical update-362: a work added to a saved shift – the same date, machinery and work at another time – no "already saved" line; the web's "work N of this day")
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, left: 4),
+                    child: Text('Work ${(asNum(addTo!['rows']) ?? 1) + 1} of this ${shift == 'Night' ? 'night' : 'day'}',
+                        key: const Key('lf-addto'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: C.blue)),
+                  ),
                 Container(
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.all(12),

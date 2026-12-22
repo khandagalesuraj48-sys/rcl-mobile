@@ -25,9 +25,11 @@ const kNews = <News>[
   News(61, '22-12-2026', [
     'Asset Master: "Minimum First Hour Billing" – each machinery its own ON / OFF. ON: a work with a First Hour rate in its BOQ, 1 to 60 minutes in a day, is billed as its full first hour; above 60 minutes as before.',
     'The bill and the Log Book say it: the days billed their first hour, the actual and the billable hours, the first hour and after it.',
+    'Log Book: another work of a day already saved (the same machinery, another time) has no "already saved" line any more – only "Work 2 of this day"; it is saved into that day as before.',
   ], [
     'Asset Master: "Minimum First Hour Billing" – प्रत्येक machinery चे स्वतःचे ON / OFF. ON: BOQ मध्ये First Hour rate असलेले काम दिवसात 1 ते 60 मिनिटे झाले तर पूर्ण पहिल्या तासाचे bill होते; 60 मिनिटांपेक्षा जास्त – आधीसारखेच.',
     'Bill आणि Log Book मध्ये दिसते: कोणत्या दिवशी पहिल्या तासाचे bill झाले, Actual आणि Billable तास, पहिला तास आणि त्यानंतरचे तास.',
+    'Log Book: आधीच save झालेल्या दिवसाचे दुसरे काम (तीच machinery, दुसरी वेळ) – आता "already saved" ची ओळ येत नाही, फक्त "Work 2 of this day"; ते आधीसारखेच त्या दिवसात save होते.',
   ]),
   News(60, '18-12-2026', [
     'Leave and Regularization: three tabs – Waiting, Approved, Rejected. The Ledger and Rules tabs are gone.',

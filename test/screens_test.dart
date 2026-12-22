@@ -1412,7 +1412,8 @@ void main() {
     await settle(t, 800);
     await t.tap(find.text('Sany 210 (No.1)'));
     await net(t);
-    expect(find.textContaining('is already saved – this entry is added to it as work 2'), findsOneWidget);
+    expect(find.text('Work 2 of this day'), findsOneWidget, reason: '(Mechanical update-362) only "Work 2 of this day" – the web\'s tag');
+    expect(find.textContaining('is already saved'), findsNothing, reason: '(Mechanical update-362) no "already saved" line – it read as an error');
     expect(find.textContaining('already on the saved entry'), findsOneWidget, reason: 'the diesel of the shift is on the saved entry');
     expect((t.widget<TextField>(find.widgetWithText(TextField, 'Start')).controller!).text, '4712', reason: 'it starts at the saved Close');
     expect(t.widget<FilterChip>(find.widgetWithText(FilterChip, '½ day')).onSelected, isNull, reason: 'the ½ day stays on the saved entry');
