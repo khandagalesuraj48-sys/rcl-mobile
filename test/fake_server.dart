@@ -1045,9 +1045,18 @@ class FakeServer {
             'okm': x.$2, 'ckm': x.$3, 'wkm': x.$3 - x.$2, 'ohr': '', 'chr': '', 'whr': '', 'tStart': '', 'tEnd': '', 'tBrk': '', 'tSlots': '', 'trip': '', 'challan': '', 'remark': '',
             'chFrom': '12+000', 'chTo': '12+800', 'work': 'Earth carting', 'odsl': '', 'odSet': '', 'itemWork': {}, 'half': false, 'meter': '', 'debitTo': '', 'debitRate': '', 'itemQty': [], 'boqItems': []},
       ];
+  /// (3.243.0, Mechanical update-363) Edit Log Book of a machinery on Time whose entry of 12-10 has two times (10:00 – 13:00, 14:00 – 18:00)
+  bool editSplit = false;
   Map<String, dynamic> _editData(String from, String to) => {
-        'machine': master[1], 'from': from, 'to': to, 'boqItems': {},
-        'rows': _editRows.where((r) => '${r['date']}'.compareTo(from) >= 0 && '${r['date']}'.compareTo(to) <= 0).toList(),
+        'machine': editSplit ? {...master[1], 'unit': 'Time', 'worksOn': ['Time'], 'modes': ['Time'], 'modesX': <String>[], 'lbFormat': 'G', 'meterHr': false, 'meterKm': false} : master[1],
+        'from': from, 'to': to, 'boqItems': {},
+        'rows': editSplit
+            ? [
+                {'key': 'MH-25-AJ-2169|2026-10-12|Day', 'date': '2026-10-12', 'shift': 'Day', 'no': 'MH-25-AJ-2169', 'type': 'Tipper', 'owner': 'I E Enterprises', 'unit': 'Time', 'mode': 'Time',
+                  'okm': '', 'ckm': '', 'wkm': '', 'ohr': '', 'chr': '', 'whr': 7, 'tStart': '10:00', 'tEnd': '18:00', 'tBrk': 60, 'tSlots': '10:00-13:00,14:00-18:00', 'trip': '', 'challan': '', 'remark': '',
+                  'chFrom': '', 'chTo': '', 'work': 'Lifting', 'odsl': '', 'odSet': '', 'itemWork': {}, 'half': false, 'meter': '', 'debitTo': '', 'debitRate': '', 'itemQty': [], 'boqItems': []},
+              ]
+            : _editRows.where((r) => '${r['date']}'.compareTo(from) >= 0 && '${r['date']}'.compareTo(to) <= 0).toList(),
         'prev': {'key': 'MH-25-AJ-2169|2026-10-11|Full Day', 'date': '2026-10-11', 'shift': 'Full Day', 'okm': 14950, 'ckm': 15000, 'ohr': '', 'chr': '', 'stock': 120},
         'next': null, 'diesel': {'2026-10-14': {'Day': 0, 'Night': 80}}, 'prevKm': 15000, 'prevHr': '', 'locks': [], 'nextHr': null, 'hrsOnly': false,
       };

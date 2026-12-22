@@ -2437,6 +2437,58 @@ void main() {
     expect(srv.logBulk.where((c) => c['fn'] == 'getLogEditData').length, 2, reason: 'opened again after the save');
   }, tags: ['golden']);
 
+  testWidgets('(3.243.0, Mechanical update-363) Edit Log Book: a row by Time shows EACH of its times in its own boxes – no "split:" line; × takes one away, + Time adds one; saved as it is now', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..perms['Log Book'] = 'Edit'
+      ..editSplit = true;
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await t.tap(find.text('Logbook').last);
+    await net(t);
+    await t.tap(find.byKey(const Key('lb-menu')));
+    await settle(t, 500);
+    await t.tap(find.text('Edit Log Book').last);
+    await net(t);
+    await tapK(t, 'lx-no');
+    await net(t);
+    await t.tap(find.text('MH-25-AJ-2169').last);
+    await net(t);
+    await tapK(t, 'lx-q-this');
+    await settle(t, 300);
+    await tapK(t, 'lx-load');
+    await net(t);
+    final list = find.descendant(of: find.byKey(const Key('lx-list')), matching: find.byType(Scrollable)).first;
+    await t.scrollUntilVisible(find.byKey(const Key('lxt-tStart-0')), 300, scrollable: list);
+    expect(find.byKey(const Key('lxt-tStart-0')), findsOneWidget, reason: 'time 1: its From');
+    expect(find.byKey(const Key('lxt-tEnd-0-1')), findsOneWidget, reason: 'time 2: its own To');
+    expect(find.textContaining('split:'), findsNothing, reason: 'no "split:" line any more');
+    expect(find.text('From (time 2)'), findsOneWidget);
+    expect(t.widget<TextField>(find.byKey(const Key('lx-tBrk-0'))).controller!.text, '', reason: 'the Break box: the break typed – none (the hour between the times is not in it)');
+    expect(find.text('7 hr'), findsWidgets);
+    // × on time 2: one time left (10:00 – 13:00), 3 hr
+    await tapK(t, 'lxt-x-0-1');
+    await settle(t, 400);
+    expect(find.byKey(const Key('lxt-tEnd-0-1')), findsNothing);
+    expect(find.text('3 hr'), findsWidgets);
+    // + Time: an empty time 2 – red until it is whole
+    await tapK(t, 'lxt-add-0');
+    await settle(t, 400);
+    expect(find.byKey(const Key('lxt-tStart-0-1')), findsOneWidget);
+    expect(find.textContaining('time 2: enter both From and To'), findsOneWidget);
+    await tapK(t, 'lxt-x-0-1');
+    await settle(t, 400);
+    expect(find.textContaining('time 2: enter both From and To'), findsNothing);
+    await tapK(t, 'lx-save');
+    await settle(t, 600);
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await net(t);
+    final row = (((srv.logBulk.firstWhere((c) => c['fn'] == 'saveLogBulk')['x'] as Map)['rows'] as List).cast<Map>()).single;
+    expect((row['mode'], row['tStart'], row['tEnd'], row['tBreak'], row['same']), ('Time', '10:00', '13:00', '', false));
+    expect(row['tSlots'], [['10:00', '13:00']], reason: 'it had two times – its one time now is sent as its times, so the split is not kept');
+  });
+
   testWidgets('(3.6.0) Edit Log Book of a water tanker: its trips, one card each; a challan changed – saveTankerRange', (t) async {
     phone(t);
     final srv = FakeServer()
