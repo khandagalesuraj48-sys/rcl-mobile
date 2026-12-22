@@ -124,13 +124,17 @@ jobs:
           echo "::notice::signed by: $OWNER"
           case "$OWNER" in *"CN=Sketchline Industries"*) ;; *) echo "::error::the bundle is not signed with the Play Store's upload key (Sketchline Industries)"; exit 1;; esac
           echo "::notice::lion-$VER-$BN.aab – $(( $(stat -c %s lion-$VER-$BN.aab) / 1048576 )) MB"
+      # (23-12-2026) run #46: the bundle was made and signed, but GitHub's storage for kept files was full (28 bundles of 14 days) – the run stopped before
+      # Google Play. A file that cannot be kept here no longer stops it: Google Play keeps the bundle (Play Console → App bundle explorer). Kept 3 days.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        continue-on-error: true
         with:
           name: play-bundle
           path: lion-*.aab
-          retention-days: 14
+          retention-days: 3
       # the symbol files of this release, 90 days (the lines of a fault the app reports can be read with them)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        continue-on-error: true
         with:
           name: play-symbols
           path: build/symbols
