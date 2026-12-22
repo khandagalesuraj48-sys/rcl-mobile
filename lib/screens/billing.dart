@@ -1027,6 +1027,11 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         final base = item.isNotEmpty ? item : unit == 'Days' ? (monthly > 0 ? 'Monthly rent' : 'Per day') : unit == 'Hrs' ? 'Per hour' : unit == 'KM' ? 'Per KM' : unit == 'Night trips' ? 'Night trip' : unit == 'Trips' ? 'Per trip' : unit;
         final how = <String>[if (unit == 'Days' && monthly > 0 && rate > 0) '₹${n2(monthly)} ÷ ${d26 ? 26 : (monthly / rate).round()} = ₹${n2(rate)} a day'];
         if (l['ot'] == true) how.add('${fmt(l['qty'])} hr of overtime in the Log Book (its overtime From – To) × its rate of Asset Master');      // (3.225.0, Mechanical update-357)
+        if ((num.tryParse('${l['min'] ?? ''}') ?? 0) > 0) {
+          // (3.242.0, Mechanical update-361) the days of this work billed its whole first hour – the web's mbwCalc
+          final ds = [for (final z in (m['minHr'] as List? ?? const []).whereType<Map>()) if ('${z['n'] ?? ''}' == item) '${showDate('${z['d']}').substring(0, 5)} ${fmt(z['q'])} hr worked → 1 hr'];
+          how.add('Minimum First Hour Billing (Asset Master): ${ds.join(', ')} – above 1 hour as before');
+        }
         final cw = item.isNotEmpty ? 'I:$item' : 'L';
         if (d26 && said.add(cw)) {
           for (final c in (m['cut26'] as List? ?? const []).whereType<Map>().where((c) => c['what'] == cw)) {

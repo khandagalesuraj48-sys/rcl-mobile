@@ -1,16 +1,16 @@
-# 3.241.0
+# 3.242.0
 <en-US>
-• Leave and Regularization: three tabs – Waiting, Approved, Rejected. Delete your own approved request while its month is open.
-• Papers show at once on the request – they open full screen in the app.
-• Approving: question and answer, Reject · Ask · Approve in one row, his attendance of this month first.
+• Asset Master: "Minimum First Hour Billing" – each machinery its own ON / OFF.
+• ON: 1 to 60 minutes of a work with a First Hour rate is billed as its full first hour; above 60 minutes as before.
+• The bill and the Log Book show the actual and the billable hours, the first hour and after it.
 </en-US>
 <mr-IN>
-• रजा आणि Regularization: प्रलंबित, मंजूर, नाकारले – तीन tab. महिना open असेपर्यंत स्वतःची मंजूर विनंती Delete करता येते.
-• अर्जासोबतचे कागद लगेच दिसतात – app मध्येच पूर्ण screen वर उघडतात.
-• मंजुरी देताना: प्रश्न-उत्तर, नाकारा · विचारा · मंजूर करा एका ओळीत, आधी या महिन्याची हजेरी.
+• Asset Master: "Minimum First Hour Billing" – प्रत्येक machinery चे स्वतःचे ON / OFF.
+• ON: First Hour rate असलेले काम 1 ते 60 मिनिटे झाले तर पूर्ण पहिल्या तासाचे bill; 60 मिनिटांपेक्षा जास्त – आधीसारखेच.
+• Bill आणि Log Book मध्ये Actual आणि Billable तास, पहिला तास आणि त्यानंतरचे तास दिसतात.
 </mr-IN>
 <hi-IN>
-• छुट्टी और Regularization: लंबित, मंज़ूर, नामंज़ूर – तीन tab. महीना open रहने तक अपनी मंज़ूर request Delete कर सकते हैं।
-• request के कागज़ तुरंत दिखते हैं – app में ही पूरी screen पर खुलते हैं।
-• मंज़ूरी देते समय: सवाल-जवाब, नामंज़ूर · पूछें · मंज़ूर एक पंक्ति में, पहले इस महीने की हाज़िरी।
+• Asset Master: "Minimum First Hour Billing" – हर machinery का अपना ON / OFF।
+• ON: First Hour rate वाला काम 1 से 60 मिनट हुआ तो पूरे पहले घंटे का bill; 60 मिनट से ज़्यादा – पहले जैसा।
+• Bill और Log Book में Actual और Billable घंटे, पहला घंटा और उसके बाद के घंटे दिखते हैं।
 </hi-IN>

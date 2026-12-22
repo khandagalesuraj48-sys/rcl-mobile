@@ -2869,7 +2869,11 @@ class FakeServer {
           }
           final id = '${m['no'] ?? ''}'.isNotEmpty ? '${m['no']}' : '${m['name']}';
           // (3.224.0, Mechanical update-355) "Overtime": kept as the server keeps it (otOf_ → true, or none)
-          final ot = m.containsKey('overtime') ? {'overtime': m['overtime'] == 'Yes' ? true : null} : const <String, dynamic>{};
+          final ot = {
+            if (m.containsKey('overtime')) 'overtime': m['overtime'] == 'Yes' ? true : null,
+            // (3.242.0, Mechanical update-361) "Minimum First Hour Billing": sent only when chosen by hand – kept as chosen (mfhSet_)
+            if (m.containsKey('mfh')) ...{'mfh': m['mfh'] == 'Yes', 'mfhOwn': true},
+          };
           if (a[1] == 'add') {
             master.add({...m, ...ot, 'id': id, 'worksOn': _works(m['worksOn'])});
           } else {
@@ -2899,7 +2903,7 @@ class FakeServer {
           final ids = (a[0] as List).map((e) => '$e').toList(), ch = (a[1] as Map).cast<String, dynamic>();
           masterCalls.add({'fn': action, 'ids': ids, 'changes': ch});
           for (final m in master.where((x) => ids.contains(x['id']))) {
-            m.addAll({...ch, if (ch.containsKey('overtime')) 'overtime': ch['overtime'] == 'Yes' ? true : null});
+            m.addAll({...ch, if (ch.containsKey('overtime')) 'overtime': ch['overtime'] == 'Yes' ? true : null, if (ch.containsKey('mfh')) ...{'mfh': ch['mfh'] == 'Yes', 'mfhOwn': true}});
           }
           return _j({'result': {'ok': true, 'count': ids.length, 'master': _master}});
         case 'deleteMasterMany':

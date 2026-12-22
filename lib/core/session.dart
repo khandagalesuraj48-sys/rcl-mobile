@@ -218,6 +218,12 @@ class Machine {
   /// (3.225.0, Mechanical update-357) its Overtime rate of Asset Master, ₹ an hour (0 = not set) – the bill's line "Overtime" where its BOQ
   /// pays no hour.
   num get otRate => (asNum(m['otRate']) ?? 0) > 0 ? asNum(m['otRate'])! : 0;
+
+  /// (3.242.0, Mechanical update-361) Asset Master → "Minimum First Hour Billing": ON (as saved, else its owner's default – the server's), saved
+  /// by hand ([mfhOwn]), and the default of its owner ([mfhDef] – which owners give ON is the server's, never named in the app).
+  bool get mfh => m['mfh'] == true;
+  bool get mfhOwn => m['mfhOwn'] == true;
+  bool get mfhDef => m['mfhDef'] == true;
   bool get hasMeter => modes.any((w) => hasKm(w) || hasHr(w));
   num? get tankCap => asNum(m['tankCap']);
   String get label => [id, if (name.isNotEmpty && name != id) name, type].where((s) => s.isNotEmpty).join(' · ');
