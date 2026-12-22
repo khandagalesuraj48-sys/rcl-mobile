@@ -536,9 +536,10 @@ class AttendStore {
   }
 
   /// Written BEFORE anything is sent: whatever happens to the network, the punch as taken is on the phone.
-  Future<void> add(KeptPunch p, Uint8List jpg) async {
+  /// [jpg] null (3.245.0): his camera is switched off by HR – a punch by the place only.
+  Future<void> add(KeptPunch p, Uint8List? jpg) async {
     final n = '${_tag}_q_${p.cid}.jpg';
-    await AttendKit.kit.writeBytes(n, (await HrVault.sealBytes(n, jpg, must: true))!);
+    if (jpg != null) await AttendKit.kit.writeBytes(n, (await HrVault.sealBytes(n, jpg, must: true))!);
     await _put('${_tag}_q_${p.cid}.json', jsonEncode({...p.toJson(), 'owner': who}));
   }
 

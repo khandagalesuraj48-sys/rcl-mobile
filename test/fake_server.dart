@@ -476,7 +476,11 @@ class FakeServer {
   List<Map<String, dynamic>> hrPlaces = [
     {'id': 'pl1', 'name': 'Site office', 'kind': 'site_office', 'shape': 'circle', 'lat': 18.52, 'lng': 73.8567, 'radius_m': 150, 'points': []}
   ];
+  /// (3.245.0) his camera is switched off by HR: { from, to } – a punch without a photo is taken; [hrCamEnded] – ended meanwhile (the next punch says so)
+  Map<String, dynamic>? hrCamOff;
+  bool hrCamEnded = false;
   Map<String, dynamic> _hrDay(String device) => {
+        if (hrCamOff != null) 'camera_off': hrCamOff,
         'employee': {'code': 'E00012', 'name': 'Sujit Mule', 'category': 'staff'},
         'may': hrMay,
         if (hrMissing != null) 'missing': hrMay ? <String>[] : hrMissing,
@@ -541,7 +545,8 @@ class FakeServer {
         if (hrDocStop != null) return _j({'error': '${hrDocStop!['en']}\n${hrDocStop!['mr']}\n${hrDocStop!['hi']}', 'code': 'docs', 'docs': hrDocStop}, 403);
         if (b['dev_options'] == true) return _j({'error': 'Developer Options are ON in this phone: switch them off (Settings → Developer options) to mark attendance.', 'code': 'devoptions'}, 403);
         if (hrBound.isNotEmpty && hrBound != dev) return _j({'error': 'Your attendance is tied to another phone. Only the HR Admin can release it – then this phone will work.', 'code': 'device'}, 403);
-        if (!hrPhotos.containsKey(cid)) return _j({'error': 'The photo of this punch did not arrive – take it again.', 'code': 'selfie'}, 400);
+        if (hrCamEnded) hrCamOff = null;
+        if (hrCamOff == null && !hrPhotos.containsKey(cid)) return _j({'error': 'The photo of this punch did not arrive – take it again.', 'code': 'selfie'}, 400);
         final off = b['offline'] == true, last = hrPunches.isEmpty ? null : hrPunches.last;
         if (!off && b['kind'] == 'in' && hrOnce && hrPunches.any((p) => p['kind'] == 'in')) return _j({'error': 'Today\'s attendance is done – one IN and one OUT a day. A mistake: ask to set the day right.', 'code': 'done'}, 409);
         if (!off && b['kind'] == 'in' && last != null && last['kind'] == 'in') return _j({'error': 'You are already IN since ${last['time']}.', 'code': 'already'}, 409);

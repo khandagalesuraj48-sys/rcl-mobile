@@ -9,9 +9,12 @@
  *     verifies / approves sees each paper beside what Lion read, the checks, and verifies / approves, sends one paper back, sends it one
  *     step back or closes it.
  * Nothing is kept on the phone; a thing the person may not do is refused by the server with its own words. */
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
+import '../core/hr_cats.dart';
 import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
 import '../ui/done_pop.dart' show donePop;
@@ -994,7 +997,7 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
         gap,
         TextField(key: const Key('so-des-new'), controller: desNew, decoration: InputDecoration(labelText: _t('New designation *', 'नवीन designation *'), border: const OutlineInputBorder())),
         gap,
-        drop('cat', _t('Category of the new designation *', 'नवीन designation ची category *'), cat, const [('staff', 'Staff'), ('operator', 'Operator'), ('driver', 'Driver'), ('labour', 'Labour')], (x) => cat = x.isEmpty ? 'staff' : x),
+        drop('cat', _t('Category of the new designation *', 'नवीन designation ची category *'), cat, HrCats.choice(), (x) => cat = x.isEmpty ? 'staff' : x),
       ],
       gap,
       TextField(key: const Key('so-ctc'), controller: ctc, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: _t('Monthly CTC (₹) *', 'Monthly CTC (₹) *'), helperText: _t('Seen by HR only – never shown to the employee.', 'फक्त HR ला दिसेल – employee ला कधीच नाही.'), border: const OutlineInputBorder())),
@@ -1042,6 +1045,13 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
   Map o = const {};
   bool full = false, loading = true, busy = false;
   String err = '', sel = '';
+  final _foot = ValueNotifier<Widget?>(null);
+
+  @override
+  void dispose() {
+    _foot.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -1143,6 +1153,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: hrHead(context, sky: kMeSky, title: loading ? 'Smart Onboarding' : '${o['name'] ?? ''}', mr: loading ? 'Smart Onboarding' : '${o['name'] ?? ''}', height: 64),
+        bottomNavigationBar: ValueListenableBuilder<Widget?>(valueListenable: _foot, builder: (c, w, _) => w ?? const SizedBox.shrink()),
         body: loading
             ? ListView(padding: const EdgeInsets.all(DS.s4), children: [Skeleton.profile()])      // (3.203.0) the onboarding's shape while it opens
             : LayoutBuilder(
@@ -1210,10 +1221,10 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
     }
     if (o['v'] == 2 && o['ver'] is Map) {
       return [
-        head,
+        smartHeadV2(o, w),
         if (back['reason'] != null) _note('${back['paper_name']} – ${_t('sent back', 'परत पाठवले')}: "${back['reason']}" – ${back['name']}', fg: _warn, bg: _warnSoft),
-        // (3.201.0) read again after every save: the steps are worked out again from what the server says (the step he was on is kept)
-        SmartVerifyV2(key: ValueKey('so-v2-${o['id']}-${identityHashCode(o)}'), o: o, ask: widget.ask, width: w, reload: _load, done: (made, words) async {
+        // (3.245.0) one screen – what he typed stays while a paper is saved; the bar at the foot is the screen's own
+        SmartVerifyV2(key: ValueKey('so-v2-${o['id']}'), o: o, ask: widget.ask, width: w, reload: _load, got: (n) => setState(() => o = n), foot: _foot, done: (made, words) async {
           if (made != null && '${made['first_site'] ?? ''}'.isNotEmpty && made['first_site'] != made['site']) {
             try {
               await SessionScope.read(context).api.hrlogin({'site': made['site'], 'people': [{'email': made['signin_email'] ?? made['email'], 'mobile': made['mobile'] ?? '', 'name': made['name']}]});

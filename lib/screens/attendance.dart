@@ -123,6 +123,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   double slide = 0; // how far the punch bar's sun is pulled
   bool _autoDone = false, _autoOn = false; // (auto) tried once; going on now
   Uint8List? _shot; // (3.200.0) the face just taken – shown while the punch is marked
+  bool _noPhoto = false; // (3.245.0) a punch without a camera is being marked
   Map? _leaveErr; // (3.147.0) the server refused IN: today is a day of his leave (the leave it named)
   /// (3.191.0, rcl-hr step 31) Lion: the server refused his IN / OUT – his papers (the words in three languages) …
   Map? _docsStop;
@@ -209,6 +210,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   Map<String, dynamic>? _seen;
   bool _faceIn = false;
   bool get _faceOn => (_seen ?? me)?['face'] == true;
+
+  /// (3.245.0, rcl-hr lib/cameraoff.js – his words of 22-12-2026: "kahi user che camera kahich chalat nahye … jar off kel tr lagech tyana fkt location
+  /// wrun houn jail") HIS CAMERA IS SWITCHED OFF BY HR for some days: the last day ('' = not) – his place decides, no selfie, no face.
+  String get _camOff => (_seen ?? me)?['camera_off'] is Map ? '${((_seen ?? me)!['camera_off'] as Map)['to'] ?? ''}' : '';
 
   /// His face is registered – now, when it is not yet (once: he agrees, five pictures, the server takes them when they are all
   /// of one person). false = he went back, or it was refused (said in [err]).
@@ -346,9 +351,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
 
   /// One kept punch to the server: its photo first (unless it is there already), then the punch. [live] = just taken, the network
   /// was there. Throws ApiError – code 'net' = not sent (it stays kept), anything else = the server's answer.
-  Future<Map<String, dynamic>> _send(KeptPunch p, {required bool live, Map<String, dynamic>? outside}) async {
+  Future<Map<String, dynamic>> _send(KeptPunch p, {required bool live, Map<String, dynamic>? outside, bool photo = true}) async {
     final s = SessionScope.read(context);
-    final u = await _hr({'action': 'selfieUrl', 'client_id': p.cid});
+    // (3.245.0) [photo] false: his camera is switched off by HR – no selfie is sent (the server looks whether it is)
+    final u = photo ? await _hr({'action': 'selfieUrl', 'client_id': p.cid}) : const <String, dynamic>{'there': true};
     if (u['there'] != true) {
       final jpg = await store!.photo(p.cid);
       if (jpg == null) throw ApiError('The photo of this punch is not on the phone any more.', code: 'selfie');
@@ -356,7 +362,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     }
     // (3.111.0) the site asks for the face: this punch's own photo is compared with his registered face – not his: refused
     // here, nothing of the punch is saved
-    if (_faceOn) await _face({'action': 'faceCheck', 'client_id': p.cid});
+    if (photo && _faceOn) await _face({'action': 'faceCheck', 'client_id': p.cid});
     // (3.136.0, rcl-hr step 16) the phone's own proof for this very punch – only when the HR server asks for it
     final pj = me?['integrity'] is Map ? (me!['integrity'] as Map)['project'] : null;
     final proof = pj is num && pj > 0 ? await AttendKit.kit.integrity(pj.toInt(), 'rcl-punch|${p.cid}') : '';
@@ -555,19 +561,31 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       if (!mounted) return;
       // (3.111.0) the face is needed: registered first (once); then the living face – straight, a blink – gives the proof photo
       final Uint8List? raw;
-      if (_faceOn) {
+      final noCam = _camOff.isNotEmpty;
+      if (noCam) {
+        raw = null; // his place only (3.245.0)
+      } else if (_faceOn) {
         if (!await _faceReady() || !mounted) return;
         raw = await FaceKit.kit.check(context, stamp: '${_dmy('${me?['day'] ?? ''}')} · ${h.place.name}');
       } else {
         raw = attendSelfieForTest != null ? await attendSelfieForTest!(context) : await Navigator.of(context).push<Uint8List>(hrRoute(SelfieScreen(stamp: '${kind == 'out' ? 'OUT' : 'IN'} · ${_dmy('${me?['day'] ?? ''}')} · ${h.place.name}')));
       }
-      if (raw == null) {
+      if (raw == null && !noCam) {
         if (_autoOn && mounted) Navigator.of(context).pop(); // (one press) he went back from the selfie: where he came from
         return; // he went back: nothing taken
       }
-      final jpg = smallJpg(raw);
-      if (jpg == null) throw AttendProblem('The photo could not be read – take it again.', 'Photo वाचता आला नाही – पुन्हा काढा.', 'selfie');
-      if (widget.auto && mounted) setState(() => _shot = jpg);
+      final jpg = raw == null ? null : smallJpg(raw);
+      if (jpg == null && !noCam) throw AttendProblem('The photo could not be read – take it again.', 'Photo वाचता आला नाही – पुन्हा काढा.', 'selfie');
+      if (noCam && widget.auto) {
+        await Future<void>.delayed(const Duration(milliseconds: 700)); // "Camera is off for you – no selfie" is read
+        if (!mounted) return;
+      }
+      if (widget.auto && mounted) {
+        setState(() {
+          _shot = jpg;
+          _noPhoto = noCam;
+        });
+      }
       final info = await AttendKit.kit.info(), last = await store!.last();
       final p = KeptPunch(
         cid: newPunchId(),
@@ -589,7 +607,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       if (proof != null) {
         // from outside: it needs the network now (the proof goes first); nothing of it stays on the phone
         try {
-          final extra = await sendOutsideProof(_hr, s0.api.hrFile, proof), r = await _send(p, live: true, outside: extra);
+          final extra = await sendOutsideProof(_hr, s0.api.hrFile, proof), r = await _send(p, live: true, outside: extra, photo: jpg != null);
           await store!.patch({'punches': r['punches'], 'next': r['next'], 'phone': 'this'});
           if (!mounted) return;
           setState(() {
@@ -611,7 +629,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       var okTime = '';
       Map? warn; // (3.191.0) taken with his ONE warning of Lion (his papers)
       try {
-        final r = await _send(p, live: true);
+        final r = await _send(p, live: true, photo: jpg != null);
         if (r['docs'] is Map && (r['docs'] as Map)['warn'] == true) warn = r['docs'] as Map;
         await store!.remove(p.cid);
         await store!.patch({'punches': r['punches'], 'next': r['next'], 'phone': 'this'});
@@ -649,6 +667,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       if (mounted) {
         setState(() {
           _shot = null;
+          _noPhoto = false;
           err = _t(e.en, e.mr);
           outsideOffer = e.code == 'outside' && hit != null; // (3.160.0) outside his work place: he may punch from here with a reason (3.236.0: where somebody decides it – outsideNoFlow)
         });
@@ -656,8 +675,15 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     } on ApiError catch (e) {
       // (3.147.0) the server: today is a day of his leave – the card with "Change leave days" instead of the message
       if (mounted) {
+        // (3.245.0) the camera's days are over / were ended meanwhile: his day is read again – the selfie opens at his next press
+        final again = _camOff.isNotEmpty && (e.code == 'selfie' || e.code == 'face');
+        if (again) await _load(quiet: true);
+        if (!mounted) return;
         setState(() {
-          if (e.code == 'onleave' && e.data['leave'] is Map) {
+          _noPhoto = false;
+          if (again) {
+            err = _t('Your camera is ON again – the selfie is needed. Press again.', 'तुमचा camera परत चालू आहे – selfie लागेल. पुन्हा press करा.');
+          } else if (e.code == 'onleave' && e.data['leave'] is Map) {
             _leaveErr = e.data['leave'] as Map;
           } else if (e.code == 'docs' && e.data['docs'] is Map) {
             _docsStop = e.data['docs'] as Map; // (3.191.0) Lion: his papers – the card says why, in three languages, with "Upload documents"
@@ -684,8 +710,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     // (3.116.0) one press: while his place is read and the selfie is taken – only what is going on. (3.200.0 – his word: "one moment
     // madhe animation and unique kahi tri as professional haway") the radar over his place and the steps as they are done
     if (widget.auto && (!_autoDone || _autoOn) && err.isEmpty) {
-      final stage = me == null ? 0 : _shot != null ? 3 : (hit?.inside ?? false) ? 2 : 1;
-      return PunchWait(stage: stage, kind: next, place: hit?.place.name ?? '', face: _shot, again: sendingAgain);
+      final stage = me == null ? 0 : _shot != null || _noPhoto ? 3 : (hit?.inside ?? false) ? 2 : 1;
+      return PunchWait(stage: stage, kind: next, place: hit?.place.name ?? '', face: _shot, again: sendingAgain, camOff: _camOff.length >= 10 ? _dmy(_camOff) : _camOff);
     }
     return Scaffold(
       appBar: _head(context, sky, me == null ? '' : '${emp['name'] ?? s.name} · ${emp['code'] ?? ''}', next, punches),

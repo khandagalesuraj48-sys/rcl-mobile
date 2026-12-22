@@ -22,6 +22,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(64, '23-12-2026', [
+    'Smart Onboarding is on ONE screen: the papers as cards (what Lion read, "Matches" or "Send back"), his work, his salary and one button at the foot that says what is still to do.',
+    'IN / OUT without a camera: when HR switched your camera off for some days, IN / OUT is marked by your place only – no selfie. On the day after, the selfie is asked again by itself.',
+    'The categories of employees are the company\'s own list – a new one is offered in the forms at once.',
+  ], [
+    'Smart Onboarding एकाच screen वर: कागदपत्रांचे cards (Lion ने काय वाचले, "Matches" किंवा "Send back"), त्याचे काम, पगार आणि खाली एकच button – काय राहिले ते तोच सांगतो.',
+    'Camera शिवाय IN / OUT: HR ने काही दिवसांसाठी तुमचा camera बंद केला असेल तर IN / OUT फक्त तुमच्या जागेवरून लागते – selfie नाही. दुसऱ्या दिवशी selfie आपोआप परत मागितला जातो.',
+    'कर्मचाऱ्यांच्या categories आता कंपनीची स्वतःची यादी – नवीन category लगेच forms मध्ये दिसते.',
+  ]),
   News(63, '22-12-2026', [
     'Machinery Billing: "Contractor\'s invoice" – type his Invoice No, date, Basic, CGST and SGST. The bill stays as the Log Book and the BOQ make it; when his invoice is more, the difference with its GST is taken off after GST and TDS as the Excess Debit (X), by its own Debit Note. When it is less, the bill is not submitted.',
   ], [

@@ -221,12 +221,15 @@ class _OvalMask extends CustomPainter {
 /// Where the one-press punch stands: 0 his day is read, 1 his place is checked, 2 he is inside – the camera opens, 3 his face is
 /// taken – marking.
 class PunchWait extends StatelessWidget {
-  const PunchWait({super.key, required this.stage, required this.kind, this.place = '', this.face, this.onBack, this.again = 0});
+  const PunchWait({super.key, required this.stage, required this.kind, this.place = '', this.face, this.onBack, this.again = 0, this.camOff = ''});
   final int stage;
 
   /// (3.238.0) HR was busy / gave no answer: the same punch is being sent again – its try (0 = the first)
   final int again;
   final String kind, place;
+
+  /// (3.245.0) his camera is switched off by HR: until which day (dd-mm-yyyy); '' = the selfie as always
+  final String camOff;
   final Uint8List? face;
   final VoidCallback? onBack;
 
@@ -242,7 +245,9 @@ class PunchWait extends StatelessWidget {
     final sub = switch (stage) {
       0 => _t('Reading your day', 'तुमचा दिवस वाचत आहे'),
       1 => _t('Your phone\'s location against your work places', 'तुमच्या phone चे location – तुमच्या work places शी'),
+      2 when camOff.isNotEmpty => _t('Camera is off for you – no selfie', 'तुमचा camera बंद आहे – selfie नाही'),
       2 => _t('Opening the camera…', 'Camera उघडत आहे…'),
+      _ when camOff.isNotEmpty => _t('Marked by your location only – no photo.', 'फक्त तुमच्या location वरून – photo नाही.'),
       _ => _t('Only your face is kept – nothing around it.', 'फक्त तुमचा चेहरा ठेवला जातो – आजूबाजूचे काही नाही.'),
     };
     Widget step(int at, String en, String mr, String wait, String doneText, {bool last = false}) {
@@ -319,7 +324,10 @@ class PunchWait extends StatelessWidget {
                         Divider(height: 1, color: sk.hair),
                         step(1, 'Your place', 'तुमची जागा', stage == 1 ? _t('Checking…', 'तपासत आहे…') : _t('Next', 'पुढे'), place.isEmpty ? _t('Inside your work place', 'Work place मध्ये') : _t('Inside $place', '$place मध्ये')),
                         Divider(height: 1, color: sk.hair),
-                        step(2, 'Selfie – only your face', 'Selfie – फक्त चेहरा', stage == 2 ? _t('Opening the camera…', 'Camera उघडत आहे…') : _t('Then it is marked', 'मग हजेरी लागते'), _t('Your face', 'तुमचा चेहरा')),
+                        if (camOff.isNotEmpty)
+                          step(2, 'No selfie – camera off', 'Selfie नाही – camera बंद', _t('Camera off by HR until $camOff', 'HR ने $camOff पर्यंत camera बंद केला आहे'), _t('Location only · until $camOff', 'फक्त location · $camOff पर्यंत'))
+                        else
+                          step(2, 'Selfie – only your face', 'Selfie – फक्त चेहरा', stage == 2 ? _t('Opening the camera…', 'Camera उघडत आहे…') : _t('Then it is marked', 'मग हजेरी लागते'), _t('Your face', 'तुमचा चेहरा')),
                         if (stage >= 3) ...[
                           Divider(height: 1, color: sk.hair),
                           step(3, 'Marking', 'हजेरी लावत आहे', again > 0 ? _t('HR is busy – sending again (${again + 1} of ${kPunchTries + 1})…', 'HR व्यस्त आहे – पुन्हा पाठवत आहे (${again + 1} / ${kPunchTries + 1})…') : _t('Sending to the HR office…', 'HR office कडे पाठवत आहे…'), '', last: true),
