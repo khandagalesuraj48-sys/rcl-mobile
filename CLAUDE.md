@@ -753,3 +753,19 @@ Store; the short version:
   `lxt-tStart-<i>-<j>` / `lxt-tEnd-<i>-<j>` after it, AmPm under each), × (`lxt-x-<i>-<j>`) when there are several, "+ Time" (`lxt-add-<i>` – refused
   while the last time is not finished) and the Break box. Another work of the day stays its own row.
 * Tests: `test/log_edit_test.dart` (update-363 – the model; his 23-10 with work 2), `screens_test.dart` (3.243.0). What's new 62. NOT checked on a real phone.
+
+## 3.244.0 – the contractor's invoice and the Excess Debit (22-12-2026, Mechanical update-364)
+* His words: "MI FKT CONTRACTOR BASIC TYACHI GST HE 2 NCH TAKEL OK SYSYTEAM TE BGHUN AUTO KAREL … BILL FINAL SYSYTEAM MADHE JO DATA AAHE TYACH PRAMANE HOIL
+  MG JR CONTRACTER NE JAST BILL DILE AMOUNT H TR SYSTEAM JE BAROBAR AE TE DEBIT KREL"; his answers: less – "Bill submit होऊ नये", "Invoice No आणि तारीख पण",
+  "CGST आणि SGST वेगळे"; his approved papers RA63_bill_with_Excess_Debit_Note and RA63_example_diesel_and_excess.
+* `core/bill.dart` – `billXd` (in `mbTotals`), `billXdBlank`, `billXdOn`, `billXdWord`; `billPay` = his invoice's Net Payable when it is on. The bill
+  stays the system's (A − B − C = D, GST and TDS on D); `b['xd']` = { no, date, S, cE, cF } typed + `full`, `aHalf`, `aG`, `G`, `exB`, `exC`, `exS`,
+  `X` (= S − D + each GST above the system's), `less`, `I` (= G − H − X = D + GST − TDS). Typed: "Without the debit" (`pFull`) is not used. **The app's
+  `billXd`, the web's `mbXd` and the server's `billXdCalc_` stay the same** (`test/excess_debit_test.dart` against `test/fixtures/bill/web_xd.json` –
+  made by the web's own test/excess-debit.test.js, `XD_FIXTURE=`).
+* The papers: the Abstract (A – D as today, then S, E, F, G, H on D, X, I and the check line – its own `<style>`), his Tax Invoice (`xdInvBill` – his
+  number and date, each vehicle at the system's amount, "BILLED ABOVE THE LOG BOOK & BOQ"), the Excess Debit Note (`xdNoteHtml` – after the diesel's;
+  its number `xd.dnNo` comes from the server at submit, after the diesel's). The bill screen (`billing.dart` `_xdBox` – keys `mb-xno-<i>`, `mb-xdt-<i>`,
+  `mb-xs-<i>`, `mb-xc-<i>`, `mb-xg-<i>`; `mb-xd-ok-<i>` / `mb-xd-bad-<i>` / `mb-xd-hint-<i>`; his invoice, the system's and the excess as cards;
+  `_xdRows` – D, S, GST, G, H, X, I, `mb-xd-net-<i>`); sent as `net: billPay(b)`. The vendor ledger's line says "Excess Debit − X (contractor's invoice …)".
+* Tests: `test/excess_debit_test.dart`. What's new 63. NOT checked on a real phone.

@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(63, '22-12-2026', [
+    'Machinery Billing: "Contractor\'s invoice" – type his Invoice No, date, Basic, CGST and SGST. The bill stays as the Log Book and the BOQ make it; when his invoice is more, the difference with its GST is taken off after GST and TDS as the Excess Debit (X), by its own Debit Note. When it is less, the bill is not submitted.',
+  ], [
+    'Machinery Billing: "Contractor\'s invoice" – त्याचा Invoice No, तारीख, Basic, CGST आणि SGST टाका. Bill Log Book आणि BOQ वरून बनते तसेच राहते; त्याचे invoice जास्त असेल तर फरक त्याच्या GST सह GST आणि TDS नंतर Excess Debit (X) म्हणून वेगळ्या Debit Note ने कापला जातो. कमी असेल तर bill submit होत नाही.',
+  ]),
   News(62, '22-12-2026', [
     'Edit Log Book: every time of an entry by Time is shown in its own boxes and changed on its own – the times of a split too. "+ Time" adds another time, × takes one away; the Break box is the break typed.',
   ], [

@@ -1,0 +1,830 @@
+{
+ "note": "Mechanical update-364 (the contractor's invoice and the Excess Debit): the web's mbTotals / mbXd / mbPay (App.html) on made-up bills – no live data.",
+ "cases": {
+  "ra63": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "2026-11-30",
+     "S": 111350,
+     "cE": 10021.5,
+     "cF": 10021.5
+    }
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9995,
+   "F": 9995,
+   "G": 131040,
+   "H": 2221,
+   "I": 128819,
+   "J": 0,
+   "K": 128818,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "2026-11-30",
+    "S": 111350,
+    "cE": 10021.5,
+    "cF": 10021.5,
+    "full": true,
+    "aHalf": 9994.5,
+    "aG": 131039,
+    "G": 131393,
+    "exB": 300,
+    "exC": 27,
+    "exS": 27,
+    "X": 354,
+    "less": false,
+    "I": 128818
+   },
+   "on": true,
+   "pay": 128818
+  },
+  "diesel": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 7850,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": [],
+      "debitQty": 80,
+      "dieselRate": 98.13
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "2026-11-30",
+     "S": 103500,
+     "cE": 9315,
+     "cF": 9315
+    }
+   },
+   "A": 111050,
+   "B": 7850,
+   "C": 0,
+   "D": 103200,
+   "E": 9288,
+   "F": 9288,
+   "G": 121776,
+   "H": 2064,
+   "I": 119712,
+   "J": 0,
+   "K": 119712,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "2026-11-30",
+    "S": 103500,
+    "cE": 9315,
+    "cF": 9315,
+    "full": true,
+    "aHalf": 9288,
+    "aG": 121776,
+    "G": 122130,
+    "exB": 300,
+    "exC": 27,
+    "exS": 27,
+    "X": 354,
+    "less": false,
+    "I": 119712
+   },
+   "on": true,
+   "pay": 119712
+  },
+  "less": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "2026-11-30",
+     "S": 110950,
+     "cE": 9985.5,
+     "cF": 9985.5
+    }
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9995,
+   "F": 9995,
+   "G": 131040,
+   "H": 2221,
+   "I": 128819,
+   "J": 0,
+   "K": 128819,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "2026-11-30",
+    "S": 110950,
+    "cE": 9985.5,
+    "cF": 9985.5,
+    "full": true,
+    "aHalf": 9994.5,
+    "aG": 131039,
+    "G": 130921,
+    "exB": -100,
+    "exC": -9,
+    "exS": -9,
+    "X": -118,
+    "less": true,
+    "I": 128818
+   },
+   "on": false,
+   "pay": 128819
+  },
+  "lessGst": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "2026-11-30",
+     "S": 111050,
+     "cE": 9990,
+     "cF": 9990
+    }
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9995,
+   "F": 9995,
+   "G": 131040,
+   "H": 2221,
+   "I": 128819,
+   "J": 0,
+   "K": 128819,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "2026-11-30",
+    "S": 111050,
+    "cE": 9990,
+    "cF": 9990,
+    "full": true,
+    "aHalf": 9994.5,
+    "aG": 131039,
+    "G": 131030,
+    "exB": 0,
+    "exC": -4.5,
+    "exS": -4.5,
+    "X": -9,
+    "less": true,
+    "I": 128818
+   },
+   "on": false,
+   "pay": 128819
+  },
+  "same": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "2026-11-30",
+     "S": 111050,
+     "cE": 9994.5,
+     "cF": 9994.5
+    }
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9995,
+   "F": 9995,
+   "G": 131040,
+   "H": 2221,
+   "I": 128819,
+   "J": 0,
+   "K": 128818,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "2026-11-30",
+    "S": 111050,
+    "cE": 9994.5,
+    "cF": 9994.5,
+    "full": true,
+    "aHalf": 9994.5,
+    "aG": 131039,
+    "G": 131039,
+    "exB": 0,
+    "exC": 0,
+    "exS": 0,
+    "X": 0,
+    "less": false,
+    "I": 128818
+   },
+   "on": true,
+   "pay": 128818
+  },
+  "noDate": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "",
+     "S": 111350,
+     "cE": 10021.5,
+     "cF": 10021.5
+    }
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9995,
+   "F": 9995,
+   "G": 131040,
+   "H": 2221,
+   "I": 128819,
+   "J": 0,
+   "K": 128819,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "",
+    "S": 111350,
+    "cE": 10021.5,
+    "cF": 10021.5,
+    "full": false,
+    "aHalf": 9994.5,
+    "aG": 131039,
+    "G": 131393,
+    "exB": 300,
+    "exC": 27,
+    "exS": 27,
+    "X": 354,
+    "less": false,
+    "I": 128818
+   },
+   "on": false,
+   "pay": 128819
+  },
+  "other": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 1000,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "2026-11-30",
+     "S": 111350,
+     "cE": 10021.5,
+     "cF": 10021.5
+    },
+    "cReason": "test",
+    "pFull": true
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 1000,
+   "D": 110050,
+   "E": 9905,
+   "F": 9905,
+   "G": 129860,
+   "H": 2201,
+   "I": 127659,
+   "J": 0,
+   "K": 127658,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "2026-11-30",
+    "S": 111350,
+    "cE": 10021.5,
+    "cF": 10021.5,
+    "full": true,
+    "aHalf": 9904.5,
+    "aG": 129859,
+    "G": 131393,
+    "exB": 1300,
+    "exC": 117,
+    "exS": 117,
+    "X": 1534,
+    "less": false,
+    "I": 127658
+   },
+   "on": true,
+   "pay": 127658
+  },
+  "notes": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "42/A",
+     "date": "2026-11-30",
+     "S": 111350,
+     "cE": 10021.5,
+     "cF": 10021.5
+    },
+    "dns": [
+     {
+      "id": "DN-1",
+      "no": "DN-1",
+      "total": 400
+     }
+    ]
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9995,
+   "F": 9995,
+   "G": 131040,
+   "H": 2221,
+   "I": 128819,
+   "J": 400,
+   "K": 128418,
+   "pFull": false,
+   "xd": {
+    "no": "42/A",
+    "date": "2026-11-30",
+    "S": 111350,
+    "cE": 10021.5,
+    "cF": 10021.5,
+    "full": true,
+    "aHalf": 9994.5,
+    "aG": 131039,
+    "G": 131393,
+    "exB": 300,
+    "exC": 27,
+    "exS": 27,
+    "X": 354,
+    "less": false,
+    "I": 128818
+   },
+   "on": true,
+   "pay": 128818
+  },
+  "paise": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": false,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "INV-7",
+     "date": "2026-11-30",
+     "S": 111050.75,
+     "cE": 9994.57,
+     "cF": 9994.57
+    }
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9994.5,
+   "F": 9994.5,
+   "G": 131039,
+   "H": 2221,
+   "I": 128818,
+   "J": 0,
+   "K": 128818,
+   "pFull": false,
+   "xd": {
+    "no": "INV-7",
+    "date": "2026-11-30",
+    "S": 111050.75,
+    "cE": 9994.57,
+    "cF": 9994.57,
+    "full": true,
+    "aHalf": 9994.5,
+    "aG": 131039,
+    "G": 131039.89,
+    "exB": 0.75,
+    "exC": 0.07,
+    "exS": 0.07,
+    "X": 0.89,
+    "less": false,
+    "I": 128818
+   },
+   "on": true,
+   "pay": 128818
+  },
+  "empty": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "63",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 6750,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 44300,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     },
+     {
+      "no": "XD-3",
+      "type": "Crane",
+      "amount": 60000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "",
+     "date": "",
+     "S": "",
+     "cE": "",
+     "cF": ""
+    }
+   },
+   "A": 111050,
+   "B": 0,
+   "C": 0,
+   "D": 111050,
+   "E": 9995,
+   "F": 9995,
+   "G": 131040,
+   "H": 2221,
+   "I": 128819,
+   "J": 0,
+   "K": 128819,
+   "pFull": false,
+   "xd": null,
+   "on": false,
+   "pay": 128819
+  }
+ }
+}

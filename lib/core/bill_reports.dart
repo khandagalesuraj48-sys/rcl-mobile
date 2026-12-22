@@ -182,7 +182,7 @@ RDoc brDoc(List<Map<String, dynamic>> rows, List<String> months, String view, {S
   if (k == 'payment') return ('Payment – ${_s(r['mode'])}${_s(r['ref']).isNotEmpty ? ' · ${r['ref']}' : ''}${_s(r['against']).isNotEmpty ? ' · against ${r['against']}' : ''}', remark);
   return (
     'RA Bill ${_s(r['billNo'])}${_n(r['rev']) != 0 ? ' (Rev ${r['rev']})' : ''} – work ${showDate(_s(r['from']))} to ${showDate(_s(r['to']))}',
-    'Basic ${n2(r['basic'])}${_n(r['diesel']) != 0 ? ' · Diesel ded. − ${n2(r['diesel'])}' : ''}${_n(r['other']) != 0 ? ' · Other ded. − ${n2(r['other'])}' : ''}${_n(r['gst']) != 0 ? ' · GST + ${n2(r['gst'])}' : ''}${_n(r['tds']) != 0 ? ' · TDS − ${n2(r['tds'])}' : ''} · Net ${n2(r['bill'])}'
+    'Basic ${n2(r['basic'])}${_n(r['diesel']) != 0 ? ' · Diesel ded. − ${n2(r['diesel'])}' : ''}${_n(r['other']) != 0 ? ' · Other ded. − ${n2(r['other'])}' : ''}${_n(r['gst']) != 0 ? ' · GST + ${n2(r['gst'])}' : ''}${_n(r['tds']) != 0 ? ' · TDS − ${n2(r['tds'])}' : ''}${_n(r['xdebit']) != 0 ? ' · Excess Debit − ${n2(r['xdebit'])} (contractor\'s invoice ${_s(r['xdInv'])})' : ''} · Net ${n2(r['bill'])}'
   );
 }
 

@@ -897,8 +897,9 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
             ),
           ),
         ]),
-        // (3.203.0, Mechanical update-325) the party's own bill: after the debit (as before) or without it – the full work done
-        if ((num.tryParse('${b['B'] ?? 0}') ?? 0) + (num.tryParse('${b['C'] ?? 0}') ?? 0) > 0) ...[
+        _xdBox(i, b), // (3.244.0, Mechanical update-364) the contractor's invoice
+        // (3.203.0, Mechanical update-325) the party's own bill: after the debit (as before) or without it – the full work done; not with his invoice typed
+        if ((num.tryParse('${b['B'] ?? 0}') ?? 0) + (num.tryParse('${b['C'] ?? 0}') ?? 0) > 0 && billXdBlank(b['xd'])) ...[
           const SizedBox(height: 8),
           Text("The party's own bill", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
@@ -918,15 +919,19 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           ),
         ],
         const SizedBox(height: 4),
-        ..._taxHow(b, fig),      // (3.208.0, Mechanical update-330) the value for GST and TDS; how GST and TDS are counted
-        if (billPf(b)) ...[
-          fig("Net payable as per the party's bill", mbA(b, b['I'])),
-          _how(_netHow(b)),
-          fig('Other debit – the party billed without the debit', '− ${mbA(b, b['L'])}', color: C.red),
-          fig('Net Payable', mbA(b, b['M']), strong: true, color: C.greenDark),
-        ] else ...[
-          fig('Net Payable', mbA(b, b['I']), strong: true, color: C.greenDark),
-          _how(_netHow(b)),
+        if (billXdOn(b))
+          ..._xdRows(i, b, fig) // (3.244.0, Mechanical update-364) D, S, GST, G, H, X, I – as the Abstract of Bill
+        else ...[
+          ..._taxHow(b, fig),      // (3.208.0, Mechanical update-330) the value for GST and TDS; how GST and TDS are counted
+          if (billPf(b)) ...[
+            fig("Net payable as per the party's bill", mbA(b, b['I'])),
+            _how(_netHow(b)),
+            fig('Other debit – the party billed without the debit', '− ${mbA(b, b['L'])}', color: C.red),
+            fig('Net Payable', mbA(b, b['M']), strong: true, color: C.greenDark),
+          ] else ...[
+            fig('Net Payable', mbA(b, b['I']), strong: true, color: C.greenDark),
+            _how(_netHow(b)),
+          ],
         ],
         if (j != 0) fig('${j > 0 ? 'less' : 'add'} notes ${mbA(b, j.abs())} · balance', mbA(b, b['K']), strong: true),
         const SizedBox(height: 6),
@@ -966,6 +971,128 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
   String _logDays(Map b, Map m) {
     final paid = b['idlePaid'] != false, idle = _nm(m['idleDays']), nights = _nm(m['nights']), hol = _nm(m['holidays']);
     return 'Log Book: ${['Day ${fmt(_nm(m['workDays']))}', if (nights != 0) 'Night ${fmt(nights)}', if (idle != 0) paid ? 'of them Idle ${fmt(idle)}' : 'Idle ${fmt(idle)} (not paid)', if (hol != 0) 'Holiday / Breakdown ${fmt(hol)} (not paid)'].join(' · ')}';
+  }
+
+  /* (3.244.0, Mechanical update-364 – his words: "MI FKT CONTRACTOR BASIC TYACHI GST HE 2 NCH TAKEL OK SYSYTEAM TE BGHUN AUTO KAREL"; his approved
+   * picture entry_2_invoice_more_phone) THE CONTRACTOR'S INVOICE in the bill: his Invoice No, date, Basic, CGST and SGST as written on his invoice;
+   * the bill stays the system's; his invoice beside the system's and what is above it – the Excess Debit, its own Debit Note, taken off after GST
+   * and TDS; his invoice less: red, the bill is not submitted (the server refuses it too). Empty = the bill as before. The web's mbXdBox. */
+  Widget _xdBox(int i, Map<String, dynamic> b) {
+    final x = (b['xd'] as Map?) ?? const {}, blank = billXdBlank(b['xd']), on = billXdOn(b), word = billXdWord(b), half = fmt(_nm(b['gstPct']) / 2);
+    String v(String k) => x[k] == null ? '' : '${x[k]}';
+    void put(String k, Object v) => setState(() {
+          final m = <String, dynamic>{...((b['xd'] as Map?) ?? const {}).cast<String, dynamic>(), k: v};
+          b['xd'] = m;
+          mbTotals(b);
+        });
+    Object numOf(String t) => t.trim().isEmpty ? '' : (num.tryParse(t.trim()) ?? t.trim());
+    Widget numBox(String k, String key, String label) => TextField(
+          key: Key('$key-$i'),
+          controller: _box(i, key, v(k)),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+          textAlign: TextAlign.right,
+          onChanged: (t) => put(k, numOf(t)),
+          decoration: InputDecoration(isDense: true, labelText: tr(label)),
+        );
+    Widget card(String head, List<Object?> vals, {bool ex = false, Key? key}) => Container(
+          key: key,
+          margin: const EdgeInsets.only(top: DS.s2),
+          padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s2),
+          decoration: BoxDecoration(color: ex ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(head, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ex ? const Color(0xFF9A3412) : C.ink)),
+            for (final (k, l) in const ['Basic', 'CGST', 'SGST', 'Total'].indexed)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(children: [
+                  Expanded(child: Text(k == 0 || k == 3 ? l : '$l $half%', style: TextStyle(fontSize: 12.5, color: C.muted, fontWeight: k == 3 ? FontWeight.w700 : FontWeight.w500))),
+                  Text(n2(vals[k]), style: TextStyle(fontSize: 13.5, fontWeight: k == 3 || ex ? FontWeight.w800 : FontWeight.w600, color: ex ? const Color(0xFF9A3412) : C.ink)),
+                ]),
+              ),
+          ]),
+        );
+    return Container(
+      key: Key('mb-xd-$i'),
+      margin: const EdgeInsets.only(top: DS.s2),
+      padding: const EdgeInsets.all(DS.s3),
+      decoration: BoxDecoration(color: const Color(0xFFFFFDF5), borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: word.isNotEmpty && x['full'] == true ? const Color(0xFFFCA5A5) : const Color(0xFFFCD34D))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text("Contractor's invoice", style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800))),
+          if (!blank) Text(word.isNotEmpty ? (x['less'] == true ? 'less' : 'to fill') : mbA(b, x['X']), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: word.isNotEmpty ? C.red : C.muted)),
+        ]),
+        Text('Type it as written on his invoice – the system compares it with this bill by itself · empty = the bill as today', style: const TextStyle(fontSize: 12, color: C.muted)),
+        const SizedBox(height: DS.s2),
+        LayoutBuilder(builder: (context, cs) {
+          final cols = cs.maxWidth >= 560 ? 3 : 2, w = (cs.maxWidth - DS.s2 * (cols - 1)) / cols;
+          return Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
+            SizedBox(
+              width: w,
+              child: TextField(key: Key('mb-xno-$i'), controller: _box(i, 'mb-xno', v('no')), onChanged: (t) => put('no', t), decoration: InputDecoration(isDense: true, labelText: tr('Invoice No'))),
+            ),
+            SizedBox(width: w, child: DateField(key: Key('mb-xdt-$i'), label: 'Invoice date', value: v('date'), onChanged: (t) => put('date', t))),
+            SizedBox(width: w, child: numBox('S', 'mb-xs', 'Basic ₹')),
+            SizedBox(width: w, child: numBox('cE', 'mb-xc', 'CGST ₹')),
+            SizedBox(width: w, child: numBox('cF', 'mb-xg', 'SGST ₹')),
+            SizedBox(
+              width: w,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Total with GST', style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
+                Text(blank ? '–' : '₹ ${n2(x['G'])}', key: Key('mb-xdg-$i'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              ]),
+            ),
+          ]);
+        }),
+        if (x['full'] == true) ...[
+          card('His invoice ${v('no')}', [x['S'], x['cE'], x['cF'], x['G']], key: Key('mb-xd-his-$i')),
+          card('As per the system (D – Log Book & BOQ)', [b['D'], x['aHalf'], x['aHalf'], x['aG']], key: Key('mb-xd-sys-$i')),
+          if (on) card('Excess – Debit Note', [x['exB'], x['exC'], x['exS'], x['X']], ex: true, key: Key('mb-xd-ex-$i')),
+        ],
+        if (word.isNotEmpty)
+          x['full'] != true
+              ? Padding(padding: const EdgeInsets.only(top: DS.s2), child: Text("Contractor's invoice: $word", key: Key('mb-xd-hint-$i'), style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600)))
+              : _note(
+                  x['less'] == true
+                      ? '✗ His invoice (Basic ₹${n2(x['S'])}, total with GST ₹${n2(x['G'])}) is LESS than this bill as per the system (D ₹${n2(b['D'])}, total with GST ₹${n2(x['aG'])}) – the bill cannot be submitted. Get a corrected invoice from the contractor.'
+                      : '✗ This bill is not above ₹0 – nothing to compare it with; leave his invoice empty.',
+                  C.red,
+                  C.redSoft,
+                  key: Key('mb-xd-bad-$i'))
+        else if (on)
+          _note(
+              _nm(x['X']) != 0
+                  ? '✓ His invoice is more by ₹${n2(x['X'])} (₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])}) – the Excess Debit Note is made by itself and taken off in line X, after GST and TDS.'
+                  : '✓ His invoice is the same as this bill – no Excess Debit.',
+              C.greenDark,
+              C.greenSoft,
+              key: Key('mb-xd-ok-$i')),
+      ]),
+    );
+  }
+
+  /// (3.244.0, Mechanical update-364) the lines under the invoice when it is filled – as the Abstract of Bill: D, S, GST, G, H, X, I (the web's mbXdRows).
+  List<Widget> _xdRows(int i, Map<String, dynamic> b, Widget Function(String, String, {bool strong, Color? color}) fig) {
+    final x = b['xd'] as Map, xx = _nm(x['X']), gst = r2(_nm(x['cE']) + _nm(x['cF'])), t = _nm(b['tdsPct']), h = _nm(b['H']), ah = _nm(x['aHalf']);
+    String a(Object? v) => mbA(b, v);
+    return [
+      fig('Net Work Done (D)', a(b['D'])),
+      _how('A − B − C = ₹${a(b['A'])} − ₹${a(b['B'])} − ₹${a(b['C'])} · as per the system – the TDS is on this'),
+      fig("Contractor's Basic (S)", a(x['S'])),
+      _how('his invoice ${x['no']} dated ${showDate('${x['date']}')}'),
+      fig('GST – as on his invoice', '+ ${a(gst)}'),
+      _how('CGST ₹${n2(x['cE'])} + SGST ₹${n2(x['cF'])}'),
+      fig('Total with GST (G)', a(x['G'])),
+      _how('S + GST = ₹${a(x['S'])} + ₹${a(gst)}'),
+      fig('TDS (H)', '${h != 0 ? '− ' : ''}${a(h)}', color: h != 0 ? C.red : null),
+      _how(t == 0 ? 'no TDS on this bill' : '${fmt(t)}% × D ₹${a(b['D'])} = ₹${a(h)}'),
+      if (xx != 0) ...[
+        fig('Excess debit – Debit Note (X)', '− ${a(xx)}', color: C.red),
+        _how('₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])} = ₹${n2(xx)}'),
+      ],
+      KeyedSubtree(key: Key('mb-xd-net-$i'), child: fig('Net Payable', a(x['I']), strong: true, color: C.greenDark)),
+      _how('G − H${xx != 0 ? ' − X' : ''} = ₹${a(x['G'])} − ₹${a(h)}${xx != 0 ? ' − ₹${a(xx)}' : ''} · check: D ₹${a(b['D'])} + GST ${fmt(b['gstPct'])}% ₹${a(r2(2 * ah))} − TDS ₹${a(h)} = ₹${a(r2(_nm(b['D']) + 2 * ah - h))}'),
+    ];
   }
 
   Widget _how(String t) => t.isEmpty ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.only(bottom: DS.s1), child: Text(t, style: const TextStyle(fontSize: 12, color: C.muted)));
