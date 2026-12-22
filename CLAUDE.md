@@ -736,3 +736,7 @@ Store; the short version:
   master's `mfhDef`); `masterChanges` "Minimum First Hour Billing" No → Yes; Edit selected `mfh` (Yes / No); `Machine.mfh` / `mfhOwn` / `mfhDef`. The bill's
   working (`billing.dart` `_calcBox`): "Minimum First Hour Billing (Asset Master): 02-10 0.5 hr worked → 1 hr …". What's new 61.
 * Tests: `test/min_first_hour_test.dart`, `screens_test.dart` (3.242.0). NOT checked on a real phone.
+* **Another work of a saved day** (Mechanical update-362 – his words: "HA ERRRO FIX KAR SAME DAY CHA I KONW SAME DAY ENTRY KRTOY VEHILE NUMBER SAME AAHE
+  WORK HYDA SAME AAHET BUT BHAU TIME WEGLE AAHE … SAGLE SATHI FIX KR"): the Log Book entry screen (`logbook.dart`) shows no "This day is already saved –
+  this entry is added to it as work N …" line for an entry added to a saved shift (`addTo`) – only "Work N of this day" (`lf-addto`, the web's tag); it is
+  sent with `add: 1` and saved into that shift as before. Test: `screens_test.dart` "(3.31.2 – update-143) …".
