@@ -5,7 +5,7 @@
  * kept as the same map the web keeps (it is what verifyBills / submitBills are sent and what is saved). */
 import 'dash.dart' show kDayStatus;
 import 'format.dart' show showDate;
-import 'lb_print.dart' show fmt, n2, grp, r0, tankLeft, tankText, tankMonthEnd, tcText, itemDaySegs, dayPart;
+import 'lb_print.dart' show fmt, n2, grp, r0, tankLeft, tankText, tankMonthEnd, tcText, itemDaySegs, dayPart, mfhHrs;
 import 'log_edit.dart' show r2, js;
 import 'print_css.dart';
 import 'session.dart' show hasKm, hasHr, kNoReading;
@@ -46,7 +46,8 @@ String corrSgn(num v) => '${v < 0 ? '− ' : '+ '}₹${n2(v.abs())}';
     if (b == null || b['round'] != true) continue;
     round = true;
     for (final m in _maps(b['machines'])) {
-      fig[_key(_s(m['noNow']).isNotEmpty ? m['noNow'] : m['no'])] = {'amount': _n(m['amount']), 'excessAmt': _n(m['excessAmt'])};
+      // (3.242.0, Mechanical update-361) 'mfh': 1 – the bill was made with Minimum First Hour Billing ON (the web's mfh: true)
+      fig[_key(_s(m['noNow']).isNotEmpty ? m['noNow'] : m['no'])] = {'amount': _n(m['amount']), 'excessAmt': _n(m['excessAmt']), if (m['mfh'] == true) 'mfh': 1};
     }
   }
   return (round: round, figBy: fig);
@@ -114,6 +115,8 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   String ways(List<Map> rows) => rows.map(_mode).toSet().join('/');
   final otRate = _n(m['otRate']) > 0 ? _n(m['otRate']) : 0;      // (3.225.0, Mechanical update-357) its overtime rate of Asset Master
   num otNoRate = 0;
+  // (3.242.0, Mechanical update-361) Minimum First Hour Billing of Asset Master – the web's mbMachine / the server's billMachineCalc_
+  final mf = m['mfh'] == true, mins = <Map<String, dynamic>>[];
   for (final d in units.keys.toList()..sort()) {
     final x = units[d]!, n = x['day']! + x['night']!, b = bday[d] as Map?;
     final dayRows = list.where((r) => r['date'] == d).toList();
@@ -150,7 +153,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
         }
         ((r['itemLeft'] as Map?) ?? const {}).forEach((k, v) => itemNotes.add('${showDate(d).substring(0, 5)}: ${fmt(v)} ${kItemWord[k]} given to no item (not billed)'));
       }
-      if (!(itemDaySegs(b, bk, d, dayRows, itemHrs, seg) > 0) && dayRows.any((r) => _mode(r) != 'Idle')) zero.putIfAbsent('Item-wise', () => []).add('${showDate(d).substring(0, 5)} (${ways(dayRows)})');
+      if (!(itemDaySegs(b, bk, d, dayRows, itemHrs, seg, mfh: mf, mins: mins) > 0) && dayRows.any((r) => _mode(r) != 'Idle')) zero.putIfAbsent('Item-wise', () => []).add('${showDate(d).substring(0, 5)} (${ways(dayRows)})');
       continue;
     }
     final rate = _n(b['rate']);
@@ -175,14 +178,18 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
     } else if (basis == 'Per Hour') {
       final slabs = _maps(b['slabs']);
       if (slabs.isNotEmpty) {
-        num from2 = b['slabOn'] == 'Period' ? periodHrs : 0, left = hrs;
+        final hb = mfhHrs(mf, slabs, b['slabOn'], hrs), up = hb != hrs; // (3.242.0, update-361) 1–60 minutes: its whole first hour
+        if (up) mins.add({'d': d, 'n': '', 'q': r2(hrs)});
+        num from2 = b['slabOn'] == 'Period' ? periodHrs : 0, left = hb;
         for (var k = 0; k < slabs.length; k++) {
           final sl = slabs[k];
           if (left <= 0) continue;
           final cap = _blank(sl['upTo']) ? double.infinity : _n(sl['upTo']);
           if (from2 >= cap) continue;
           final take = left < cap - from2 ? left : cap - from2;
-          add(seg('$bk|S$k', {'unit': 'Hrs', 'rate': sl['rate'], 'note': _blank(sl['upTo']) ? 'after ${k > 0 ? _s(slabs[k - 1]['upTo']) : '0'} hr' : 'up to ${sl['upTo']} hr'}), take, take * _n(sl['rate']));
+          final s1 = seg('$bk|S$k', {'unit': 'Hrs', 'rate': sl['rate'], 'note': _blank(sl['upTo']) ? 'after ${k > 0 ? _s(slabs[k - 1]['upTo']) : '0'} hr' : 'up to ${sl['upTo']} hr'});
+          add(s1, take, take * _n(sl['rate']));
+          if (up && k == 0) s1['min'] = _n(s1['min']).toInt() + 1;
           left -= take;
           from2 += take;
         }
@@ -194,7 +201,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   }
   final lines = [
     for (final x in segs.values)
-      {'unit': x['unit'], 'qty': r2(_n(x['qty'])), 'rate': r2(_n(x['rate'])), 'amount': rnd ? r0(x['amount']) : r2(_n(x['amount'])), 'monthly': _blank(x['monthly']) || x['monthly'] == 0 ? '' : x['monthly'], 'note': _s(x['note']), 'item': _s(x['item']), if (x['ot'] == true) 'ot': true},
+      {'unit': x['unit'], 'qty': r2(_n(x['qty'])), 'rate': r2(_n(x['rate'])), 'amount': rnd ? r0(x['amount']) : r2(_n(x['amount'])), 'monthly': _blank(x['monthly']) || x['monthly'] == 0 ? '' : x['monthly'], 'note': '${_s(x['note'])}${_n(x['min']) > 0 ? ' (min. 1 hr: ${_n(x['min']).toInt()} day${_n(x['min']) > 1 ? 's' : ''})' : ''}', 'item': _s(x['item']), if (x['ot'] == true) 'ot': true, if (_n(x['min']) > 0) 'min': _n(x['min']).toInt()},
   ].where((x) => _n(x['qty']) != 0 || _n(x['amount']) != 0).toList();
   final zeroWork = [for (final k in zero.keys) {'basis': k, 'days': zero[k]}];
   // (3.207.0, Mechanical update-329) a 26-day month that had more days: the days after the 26th paid day were not paid
@@ -243,6 +250,8 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
     'no': _s(m['id']).isNotEmpty ? m['id'] : no, 'type': _s(m['type']), 'name': _s(m['name']), 'unit': u, 'supply': _s(m['supply']),
     'workDays': workDays, 'nights': nights, 'holidays': holidays, 'idleDays': idleDays, 'itemNotes': itemNotes, 'lines': lines, 'amount': amount, 'zeroWork': zeroWork, if (cut26.isNotEmpty) 'cut26': cut26,      // only when a month stopped at 26 – the web's
     if (otNoRate > 0) 'otNoRate': otNoRate,      // (3.225.0, Mechanical update-357) overtime hours not paid: no Overtime rate in Asset Master
+    // (3.242.0, Mechanical update-361) kept with the bill – worked out again as it was made (the web's mfh / minHr; mfh only when ON, as otNoRate)
+    if (mf) 'mfh': true, if (mins.isNotEmpty) 'minHr': mins,
     'issued': issued, 'stdQty': stdQty, 'excessQty': excessQty, 'debitQty': debitQty, 'dieselRate': dRate, 'autoRate': autoRate, 'rateManual': manRate > 0, 'excessAmt': excessAmt, 'days': units.length,
     'gstPct': last != null && !_blank(last['gstPct']) ? _n(last['gstPct']) : 0,
     'tdsPct': last != null && !_blank(last['tdsPct']) ? _n(last['tdsPct']) : _n(m['tdsRate']),

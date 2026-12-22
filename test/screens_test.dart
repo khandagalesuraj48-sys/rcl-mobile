@@ -1757,6 +1757,47 @@ void main() {
     expect((s.machine('MH-25-AJ-2169')!.otOn('KM'), s.machine('MH-25-AJ-2169')!.otOn('Idle')), (true, false));
   });
 
+  /* (3.242.0, Mechanical update-361 – his briefs "Minimum First Hour Billing" and "IMPORTANT ADDITIONAL REQUIREMENT": each machinery its own ON / OFF,
+   * OFF by itself, a choice by hand never written over) Asset Master's "Minimum First Hour Billing": not touched – NOT sent (as saved, or its owner's
+   * default, stays); ticked by hand – shown first as a change and sent as Yes; Edit selected carries it too. */
+  testWidgets('(3.242.0, update-361) Asset Master: "Minimum First Hour Billing" – not sent unless changed by hand; ticked – shown first, sent as Yes', (t) async {
+    phone(t);
+    final srv = editor();
+    final s = await ready(t, srv);
+    await openMaster(t, s, 'Asset Master');
+    await t.tap(find.text('MH-25-AJ-2169'));
+    await settle(t, 800);
+    await tapK(t, 'md-edit');
+    await net(t);
+    await t.scrollUntilVisible(find.byKey(const Key('mf-mfh')), 200, scrollable: find.byType(Scrollable).first);
+    expect(t.widget<CheckboxListTile>(find.byKey(const Key('mf-mfh'))).value, false, reason: 'OFF by itself');
+    await tapK(t, 'mf-ot');      // another change – Minimum First Hour Billing not touched
+    await settle(t, 300);
+    await t.scrollUntilVisible(find.byKey(const Key('mf-save')), 300, scrollable: find.byType(Scrollable).first);
+    await tapK(t, 'mf-save');
+    await settle(t, 600);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Minimum First Hour Billing')), findsNothing);
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await net(t);
+    expect((srv.masterCalls.last['m'] as Map).containsKey('mfh'), false, reason: 'not changed by hand: not sent – what was saved, or its owner\'s default, stays');
+    await t.tap(find.text('MH-25-AJ-2169'));
+    await settle(t, 800);
+    await tapK(t, 'md-edit');
+    await net(t);
+    await t.scrollUntilVisible(find.byKey(const Key('mf-mfh')), 200, scrollable: find.byType(Scrollable).first);
+    await tapK(t, 'mf-mfh');
+    await settle(t, 300);
+    await t.scrollUntilVisible(find.byKey(const Key('mf-save')), 300, scrollable: find.byType(Scrollable).first);
+    await tapK(t, 'mf-save');
+    await settle(t, 600);
+    final dlg = find.byType(AlertDialog);
+    expect([for (final x in ['Minimum First Hour Billing', 'No', 'Yes']) find.descendant(of: dlg, matching: find.text(x)).evaluate().length], [1, 1, 1], reason: 'the change is shown first – No → Yes');
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await net(t);
+    expect((srv.masterCalls.last['mode'], (srv.masterCalls.last['m'] as Map)['mfh']), ('edit', 'Yes'));
+    expect((s.machine('MH-25-AJ-2169')!.mfh, s.machine('MH-25-AJ-2169')!.mfhOwn), (true, true), reason: 'kept as the server keeps it');
+  });
+
   testWidgets('(3.225.0, update-357) Log Book: a car with Overtime ticked – "+ Overtime", only its From – To; Over time fills by itself; sent with its From – To', (t) async {
     phone(t);
     final srv = FakeServer()

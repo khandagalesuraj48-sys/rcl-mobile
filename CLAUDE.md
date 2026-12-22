@@ -722,3 +722,17 @@ Store; the short version:
 * **`lib/screens/paper_strip.dart`** (`PaperStrip`): a leave's papers as tiles – a photo's own picture, a PDF's sign – opened full screen inside the app
   (`FileViewer`); on his request, his team's card and the workflow's card (`leavePapersChip`). Nothing is kept on the phone.
 * Tests: `leave_flow_test`, `leave_book_test`, `team_hist_test`, `screens_test` (3.241.0). What's new 60. NOT checked on a real phone.
+
+## 3.242.0 – Minimum First Hour Billing (22-12-2026, Mechanical update-361)
+* His briefs "Minimum First Hour Billing" and "IMPORTANT ADDITIONAL REQUIREMENT": a work with a First Hour rate in its BOQ (hour slabs on each day's
+  hours, the first "up to 1 hr"), 1 to 60 minutes in a day = its full first hour, above 60 minutes as before; each machinery its own ON / OFF in Asset
+  Master – OFF by itself, one contractor's machinery ON by itself (which one is the server's – never named in the app); a choice by hand never written over.
+* `lb_print.dart` `mfhSlabs` / `mfhHrs` – the web's and the server's rule, letter for letter; `itemDaySegs(…, mfh:, mins:)`; `bill.dart` `mbMachine`
+  (a line's `min` and "(min. 1 hr: n days)", the bill's `mfh` – only when ON, as `otNoRate` – and `minHr`), `lbFig` (`'mfh': 1` – a saved bill printed as it
+  was made); the Log Book print: ACTUAL WORKING HOURS · BILLABLE HOURS · FIRST HOUR / AFTER FIRST HOUR, "MIN. 1ST HR: <work> 0.5 HR → 1 HR" on the row of that
+  work, Format G's BILLABLE HRS and its 1ST HR / 2ND HRS of each work as billed. **The app's bill, the web's `mbMachine` and the server's
+  `billMachineCalc_` stay the same** (`test/min_first_hour_test.dart` against `test/fixtures/bill/web_mfh.json` – the web's own bill AND Log Book sheets).
+* Asset Master (`machine_form.dart` `mf-mfh`): sent ONLY when changed by hand (`mfhTouched`) – else as saved, or its owner's default (`_mfhDefOf` – the
+  master's `mfhDef`); `masterChanges` "Minimum First Hour Billing" No → Yes; Edit selected `mfh` (Yes / No); `Machine.mfh` / `mfhOwn` / `mfhDef`. The bill's
+  working (`billing.dart` `_calcBox`): "Minimum First Hour Billing (Asset Master): 02-10 0.5 hr worked → 1 hr …". What's new 61.
+* Tests: `test/min_first_hour_test.dart`, `screens_test.dart` (3.242.0). NOT checked on a real phone.

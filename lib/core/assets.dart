@@ -217,6 +217,11 @@ List<(String, String, String)> masterChanges(Map<String, dynamic> before, Map<St
     final o0 = before['overtime'] == true ? 'Yes' : 'No', o1 = _s(after['overtime']) == 'Yes' ? 'Yes' : 'No';
     if (o0 != o1) out.add(('Overtime', o0, o1));
   }
+  // (3.242.0, Mechanical update-361) "Minimum First Hour Billing" – sent only when changed by hand – as the web's review: Yes / No
+  if (after.containsKey('mfh')) {
+    final f0 = before['mfh'] == true ? 'Yes' : 'No', f1 = _s(after['mfh']) == 'Yes' ? 'Yes' : 'No';
+    if (f0 != f1) out.add(('Minimum First Hour Billing', f0, f1));
+  }
   // (3.225.0, Mechanical update-357) its overtime rate, as the web compares it
   if (after.containsKey('otRate')) {
     final r0 = before['overtime'] == true && (num.tryParse('${before['otRate'] ?? ''}') ?? 0) > 0 ? '${before['otRate']}' : '', r1 = _s(after['otRate']);
@@ -263,10 +268,11 @@ const kMeFields = [
   MeField('activeFrom', 'Active From (made Active again: the day it came back)', 'date'), MeField('inactiveFrom', 'Inactive From (when Inactive)', 'date'),
   MeField('monthlyRate', 'Monthly Rate (₹) – Rental / Hired', 'number'), MeField('tdsRate', 'TDS Rate (%) – Rental / Hired', 'number'),
   MeField('overtime', 'Overtime – its From – To on its KM entry (Yes / No)', 'pick', ['Yes', 'No']),      // (3.224.0, Mechanical update-355; 3.225.0 – the web's words)
+  MeField('mfh', 'Minimum First Hour Billing (Yes = ON / No = OFF)', 'pick', ['Yes', 'No']),      // (3.242.0, Mechanical update-361 – the web's words)
 ];
 
-/// A field's value as Edit selected shows it (Overtime: Yes / No – the web's meVal).
-String meVal(Map<String, dynamic> m, String k) => k == 'overtime' ? (m['overtime'] == true ? 'Yes' : 'No') : _s(m[k]);
+/// A field's value as Edit selected shows it (Overtime, Minimum First Hour Billing: Yes / No – the web's meVal).
+String meVal(Map<String, dynamic> m, String k) => k == 'overtime' ? (m['overtime'] == true ? 'Yes' : 'No') : k == 'mfh' ? (m['mfh'] == true ? 'Yes' : 'No') : _s(m[k]);
 
 /// Per field: the value all the picked machinery share (same = true), or different.
 Map<String, ({bool same, String v})> meCommon(List<Map<String, dynamic>> list) => {

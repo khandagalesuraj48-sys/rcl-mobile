@@ -35,6 +35,8 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
   String ownership = '', supply = 'Company', status = 'Active', activeFrom = '', inactiveFrom = '';
   String fuel = 'Diesel';      // (3.44.0, Mechanical update-163) Diesel / Petrol / CNG / Electric
   bool overtime = false;       // (3.224.0, Mechanical update-355) Overtime – Paid per hour
+  // (3.242.0, Mechanical update-361) Minimum First Hour Billing: as saved, else its owner's default; sent only when changed by hand (mfhTouched)
+  bool mfh = false, mfhTouched = false, mfhOwn = false;
   bool ownAuto = false, supplyTouched = false;
   String wasOwn = '';
   final docs = <String, String>{for (final d in kDocs) d.$1: ''}; // a date · 'NA' · 'LIFETIME' · ''
@@ -64,6 +66,8 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
       ownership = kOwnerships.contains(v('ownership')) ? v('ownership') : '';
       fuel = kFuels.contains(v('fuel')) ? v('fuel') : 'Diesel';
       overtime = m['overtime'] == true;
+      mfh = m['mfh'] == true;      // (3.242.0, Mechanical update-361)
+      mfhOwn = m['mfhOwn'] == true;
       t['otRate']!.text = overtime && (num.tryParse('${m['otRate'] ?? ''}') ?? 0) > 0 ? '${m['otRate']}' : '';      // (3.225.0, Mechanical update-357)
       wasOwn = ownership;
       supply = v('supply').isEmpty ? 'Company' : v('supply');
@@ -108,7 +112,16 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
     wasOwn = v;
   }
 
+  /// (3.242.0, Mechanical update-361) the default of an owner – the server's own: the master says which owners give ON (mfhDef).
+  bool _mfhDefOf(String owner) {
+    String k(Object? v) => '${v ?? ''}'.trim().replaceAll(RegExp(r'\s+'), ' ').toUpperCase();
+    final o = k(owner);
+    return o.isNotEmpty && SessionScope.read(context).machines.any((x) => x.mfhDef && k(x.m['owner']) == o);
+  }
+
   void _ownerChanged(String v) {
+    // (3.242.0, Mechanical update-361) never saved by hand and not touched: the box shows its owner's default
+    if (!mfhTouched && !mfhOwn) setState(() => mfh = _mfhDefOf(v));
     if (v.trim().isEmpty) return;
     if (ownership.isNotEmpty && !ownAuto) return; // picked by hand: left as it is
     setState(() {
@@ -175,6 +188,8 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
       'supply': supply, 'status': status, 'activeFrom': activeFrom, 'inactiveFrom': status == 'Inactive' ? inactiveFrom : '',
       'overtime': overtime ? 'Yes' : 'No',      // (3.224.0, Mechanical update-355) written with the save, as the web
       'otRate': overtime ? _num('otRate') : '',      // (3.225.0, Mechanical update-357) its overtime rate, ₹ an hour – as the web
+      // (3.242.0, Mechanical update-361) sent only when changed by hand – else as saved, or its owner's default (the server's)
+      if (mfhTouched) 'mfh': mfh ? 'Yes' : 'No',
     };
     if (widget.edit != null) m['earlier'] = [for (final p in earlier) if (p.from.isNotEmpty || p.until.isNotEmpty) {'from': p.from, 'until': p.until}];
     return m;
@@ -275,6 +290,20 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
           TextBox(key: const Key('mf-otrate'), label: 'Overtime rate (₹ per hour)', controller: t['otRate']!, hint: 'e.g. 150', kb: const TextInputType.numberWithOptions(decimal: true)),
           const Padding(padding: EdgeInsets.only(top: DS.s1, left: DS.s1), child: Text('The bill pays its overtime hours at this rate. A BOQ that has its own Over time work keeps its own rate.', style: TextStyle(fontSize: DS.fsSm, color: C.muted))),
         ],
+        // (3.242.0, Mechanical update-361) Minimum First Hour Billing – each machinery its own ON / OFF
+        const FormHead('Minimum First Hour Billing', sub: 'A work with a First Hour rate in its BOQ: 1 to 60 minutes in a day is billed as the full first hour; above 60 minutes as before – the Log Book keeps the actual time'),
+        CheckboxListTile(
+          key: const Key('mf-mfh'),
+          value: mfh,
+          onChanged: (x) => setState(() {
+            mfh = x == true;
+            mfhTouched = true;
+          }),
+          title: const Text('ON'),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+        ),
         gap(),
         TextBox(key: const Key('mf-owner'), label: 'Vendor (Owner Name)', controller: t['owner']!, options: vendors, hint: 'Pick from Vendor Master', onChanged: _ownerChanged),
         gap(),
