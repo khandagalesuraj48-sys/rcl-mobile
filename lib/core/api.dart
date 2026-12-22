@@ -18,6 +18,7 @@ import 'answers.dart';
 import 'lang.dart' show Lang;
 import 'net.dart';
 import 'net_cfg.dart';
+import 'hr_cats.dart';
 
 /// What the server answered instead of a result – its own words (English, as the web app shows them).
 class ApiError implements Exception {
@@ -888,6 +889,7 @@ class Api {
     final m = RegExp(r'rcl_hr=([^;]*)').firstMatch(r.headers['set-cookie'] ?? '');
     _hrCookie = m == null ? '' : 'rcl_hr=${m.group(1)}';
     _hrKey = '$siteCode|$hrUrl|$module';
+    HrCats.take(j['cats']); // (3.245.0) the company's categories
     _hrAt = DateTime.now();
     if (_hrCookie.isNotEmpty) {
       keep.write(kHrCookie, jsonEncode({'c': _hrCookie, 'k': _hrKey, 'at': _hrAt.toIso8601String()})).catchError((_) {}); // (3.236.0)

@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
+import '../core/hr_cats.dart';
 import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
 import '../ui/done_pop.dart' show donePop;
@@ -996,7 +997,7 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
         gap,
         TextField(key: const Key('so-des-new'), controller: desNew, decoration: InputDecoration(labelText: _t('New designation *', 'नवीन designation *'), border: const OutlineInputBorder())),
         gap,
-        drop('cat', _t('Category of the new designation *', 'नवीन designation ची category *'), cat, const [('staff', 'Staff'), ('operator', 'Operator'), ('driver', 'Driver'), ('labour', 'Labour')], (x) => cat = x.isEmpty ? 'staff' : x),
+        drop('cat', _t('Category of the new designation *', 'नवीन designation ची category *'), cat, HrCats.choice(), (x) => cat = x.isEmpty ? 'staff' : x),
       ],
       gap,
       TextField(key: const Key('so-ctc'), controller: ctc, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: _t('Monthly CTC (₹) *', 'Monthly CTC (₹) *'), helperText: _t('Seen by HR only – never shown to the employee.', 'फक्त HR ला दिसेल – employee ला कधीच नाही.'), border: const OutlineInputBorder())),

@@ -25,6 +25,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
 import '../core/api.dart' show ApiError;
+import '../core/hr_cats.dart';
 import '../core/app_consent.dart';
 import '../core/attend.dart';
 import '../core/attend_remind.dart';
@@ -713,7 +714,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   //      disawa … reporting manager pn disel")
   Widget _idCard() {
     final e = (mine?['employee'] as Map?) ?? (day?['employee'] as Map?) ?? const {};
-    final des = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : switch ('${e['category'] ?? ''}') { 'staff' => 'Staff', 'operator' => 'Operator', 'driver' => 'Driver', 'labour' => 'Labour', _ => '' };
+    final des = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : HrCats.name('${e['category'] ?? ''}');
     Widget cell(String key, IconData icon, String en, String mr, String v, {bool first = false, int flex = 10}) => Expanded(
           flex: flex,
           child: Container(

@@ -19,6 +19,7 @@ import 'package:flutter/material.dart' as m show Text;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
+import '../core/hr_cats.dart';
 import '../core/photo.dart';
 import '../core/vl_voice.dart';
 import '../core/voice.dart';
@@ -55,7 +56,6 @@ String _hm(Object? iso) {
 /// A card whose rows can be pressed (ListTile, check boxes): the rows get their own Material inside the card's box.
 Widget _tapCard(List<Widget> children, {Key? key}) => hrCard(key: key, [Material(type: MaterialType.transparency, child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: children))]);
 
-const _cats = {'staff': 'Staff', 'operator': 'Operator', 'driver': 'Driver', 'labour': 'Labour'};
 
 Widget _face(Map p, {double size = 48}) {
   final url = '${p['photo'] ?? ''}';
@@ -253,7 +253,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                             m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-                            m.Text(['${p['designation'] ?? ''}', _cats['${p['category']}'] ?? ''].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                            m.Text(['${p['designation'] ?? ''}', HrCats.name('${p['category'] ?? ''}')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                             m.Text([siteShow(p['site']), '${p['department'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
                             if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                             if ('${p['email'] ?? ''}'.isNotEmpty) m.Text('${p['email']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
@@ -1487,7 +1487,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-                      m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', _cats['${p['category']}'] ?? ''].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                      m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', HrCats.name('${p['category'] ?? ''}')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                       m.Text('${siteShow(t['from_site'])} › ${siteShow(t['to_site'])} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : 'permanent'}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
                       m.Text(_t('Left ${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} · sent by ${t['sent_by'] ?? ''}', '${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} ला निघाला · ${t['sent_by'] ?? ''} ने पाठवला'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
                       if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),

@@ -23,6 +23,7 @@ import '../core/api.dart' show ApiError;
 import '../core/attend.dart' show AttendKit;
 import '../core/attend_pdf.dart' show payslipPdf;
 import '../core/hr_cache.dart';
+import '../core/hr_cats.dart';
 import '../core/hr_track.dart' show HrTrack;
 import '../core/play_update.dart' show onPlay, playLook, PlayHas;
 import '../core/update.dart';
@@ -59,7 +60,6 @@ export 'my_docs.dart' show MyDocsScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const kMeSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF184833), Color(0xFF277E55), Color(0xFF59B585)], stops: <double>[0, .7, 1]);
-const _cat = {'staff': 'Staff', 'operator': 'Operator', 'driver': 'Driver', 'labour': 'Labour'};
 
 /// One line of a list card: a sign in its tile, the title, a small line, › (or nothing).
 Widget _li({required Key key, required String sign, IconData? icon, required Color c, required Color soft, required String en, required String mr, String sub = '', Color? ink, bool arrow = true, bool last = false, VoidCallback? onTap}) {
@@ -114,7 +114,7 @@ class HrMeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), e = (mine?['employee'] as Map?) ?? (day?['employee'] as Map?) ?? const {};
-    final name = '${e['name'] ?? s.name}', role = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : (_cat['${e['category'] ?? ''}'] ?? '');
+    final name = '${e['name'] ?? s.name}', role = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : HrCats.name('${e['category'] ?? ''}');
     final miss = ((mine?['docs'] as Map?)?['missing'] as List? ?? const []).length;
     final team = mine?['team'] is num && (mine!['team'] as num) > 0, code = '${e['code'] ?? ''}';
     final pend = (mine?['policies'] as Map?)?['pending'], pol = pend is num && pend > 0 ? pend.toInt() : 0;

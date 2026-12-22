@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
+import '../core/hr_cats.dart';
 import '../core/api.dart' show ApiError;
 import '../core/code_words.dart';
 import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) where its code (S1) was shown
@@ -172,6 +173,7 @@ class _NewEmployeesScreenState extends State<NewEmployeesScreen> {
   Future<void> _load() async {
     try {
       final s = await widget.ask({'action': 'neSetup'}), r = await widget.ask({'action': 'neList', 'tab': 'mine'});
+      HrCats.take(s['categories']); // (3.245.0)
       if (!mounted) return;
       setState(() {
         setup = s;
@@ -609,7 +611,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
       case 2:
         return [
           _txt('name', 'Full name *', 'पूर्ण नाव *'),
-          _pick('nef-category', 'Category *', 'Category *', category, const [('staff', 'Staff'), ('operator', 'Operator'), ('driver', 'Driver'), ('labour', 'Labour')], (v) => category = v),
+          _pick('nef-category', 'Category *', 'Category *', category, HrCats.choice(category), (v) => category = v),
           _pick('nef-gender', 'Gender', 'Gender', gender, const [('male', 'Male'), ('female', 'Female'), ('other', 'Other')], (v) => gender = v),
           ListTile(key: const Key('nef-dob'), contentPadding: EdgeInsets.zero, leading: const Icon(Icons.cake_outlined), title: Text('Date of birth *${ai.contains('dob') ? '  · Lion' : ''}', mr: 'जन्मतारीख *${ai.contains('dob') ? '  · Lion' : ''}'), subtitle: m.Text(dob.isEmpty ? '–' : _dmy(dob)), onTap: () => _date(true)),
           _txt('mobile', 'Mobile number', 'Mobile number', type: TextInputType.phone, max: 10),

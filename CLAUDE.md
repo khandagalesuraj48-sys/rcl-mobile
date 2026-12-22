@@ -769,3 +769,16 @@ Store; the short version:
   `mb-xs-<i>`, `mb-xc-<i>`, `mb-xg-<i>`; `mb-xd-ok-<i>` / `mb-xd-bad-<i>` / `mb-xd-hint-<i>`; his invoice, the system's and the excess as cards;
   `_xdRows` – D, S, GST, G, H, X, I, `mb-xd-net-<i>`); sent as `net: billPay(b)`. The vendor ledger's line says "Excess Debit − X (contractor's invoice …)".
 * Tests: `test/excess_debit_test.dart`. What's new 63. NOT checked on a real phone.
+
+## 3.245.0 – Smart Onboarding on one screen; IN / OUT without a camera; the company's own categories (22/23-12-2026, rcl-hr #291 / #292)
+* His words: "SMART ON BORDING MADHE … USER LA SAMAJTCH NAHI ATA KARAYCH KAY ANI KUTHE CLICK KRAYCH … FIRST EASY TO USE AND UNDERSTAND"; "kahi user che
+  camera kahich chalat nahye … jar off kel tr lagech tyana fkt location wrun houn jail ha but kiti days sathi"; "category banwata yawit"; his pictures approved.
+* **Smart Onboarding** (`smart_verify.dart` `SmartVerifyV2`): ONE screen – this replaces the steps of 3.201.0. Who verifies: the papers as cards (what Lion
+  read; Matches · Send back; a paper pressed opens big – `_SvPaperScreen`), his work, his salary, and ONE bar at the foot (`smart_onboard.dart` `_foot`) that
+  says what is still to do and then sends. Who approves: the same page to look at, Approve / Revert / Reject. The server's checks (`need`, `left`, `todo`) as before.
+* **A punch without a camera** (`attendance.dart` `_camOff`, `punch_look.dart` `PunchWait(camOff:)`): rcl-hr `myAttend` `camera_off { from, to }` – no selfie is
+  opened, no photo asked for or sent, no face check; everything else of a punch as before (from outside: his reason and a photo of the place, as before).
+  Ended by HR meanwhile (the server asks for the photo): his day is read again and it says so. An HR server of before: the selfie as always.
+* **Categories** (`lib/core/hr_cats.dart` `HrCats`): the names come with HR's sign-in (`cats`) and `neSetup`; **a NEW screen takes `HrCats.name` /
+  `HrCats.choice`** – never the four names written again.
+* Tests: `test/smart_onboard_test.dart`, `test/camera_off_test.dart` (+ pictures `s245_*`, tag golden). What's new 64. NOT checked on a real phone.

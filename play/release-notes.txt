@@ -1,19 +1,19 @@
-# 3.244.0
+# 3.245.0
 <en-US>
-• Machinery Billing: "Contractor's invoice" – type his Invoice No, date, Basic, CGST and SGST. The bill stays as the system makes it; his invoice more: the difference with its GST is taken off after GST and TDS by its own Debit Note; less: not submitted.
-• Asset Master: "Minimum First Hour Billing" – each machinery ON / OFF.
-• Log Book: another work of a saved day – "Work 2 of this day".
-• Edit Log Book: every time of an entry changed on its own.
+• Smart Onboarding on one screen: papers as cards with what Lion read, his work, his salary, and one button that says what is still to do.
+• IN / OUT without a camera: when HR switched your camera off for some days, it is marked by your place only – no selfie.
+• Categories of employees: the company's own list.
+• Machinery Billing: "Contractor's invoice" and its own Debit Note for the excess.
 </en-US>
 <mr-IN>
-• Machinery Billing: "Contractor's invoice" – Invoice No, तारीख, Basic, CGST, SGST टाका. Bill system बनवते तसेच राहते; invoice जास्त: फरक GST सह, GST आणि TDS नंतर वेगळ्या Debit Note ने कापला जातो; कमी: submit होत नाही.
-• Asset Master: "Minimum First Hour Billing" – प्रत्येक machinery चे ON / OFF.
-• Log Book: save झालेल्या दिवसाचे दुसरे काम – "Work 2 of this day".
-• Edit Log Book: नोंदीची प्रत्येक वेळ वेगळी बदलता येते.
+• Smart Onboarding एकाच screen वर: कागदपत्रांचे cards, काम, पगार आणि काय राहिले ते सांगणारे एकच button.
+• Camera शिवाय IN / OUT: HR ने काही दिवस camera बंद केला असेल तर फक्त जागेवरून हजेरी – selfie नाही.
+• कर्मचाऱ्यांच्या categories – कंपनीची स्वतःची यादी.
+• Machinery Billing: "Contractor's invoice" आणि जास्त रकमेची वेगळी Debit Note.
 </mr-IN>
 <hi-IN>
-• Machinery Billing: "Contractor's invoice" – Invoice No, तारीख, Basic, CGST, SGST डालें। Bill system जैसा बनाता है वैसा रहता है; invoice ज़्यादा: फ़र्क GST सहित, GST और TDS के बाद अलग Debit Note से कटता है; कम: submit नहीं होता।
-• Asset Master: "Minimum First Hour Billing" – हर machinery का ON / OFF।
-• Log Book: save हुए दिन का दूसरा काम – "Work 2 of this day"।
-• Edit Log Book: एंट्री का हर समय अलग से बदला जा सकता है।
+• Smart Onboarding एक ही screen पर: काग़ज़ों के cards, काम, वेतन और क्या बाकी है बताने वाला एक button।
+• बिना camera IN / OUT: HR ने कुछ दिन camera बंद किया हो तो सिर्फ़ जगह से हाज़िरी – selfie नहीं।
+• कर्मचारियों की categories – कंपनी की अपनी सूची।
+• Machinery Billing: "Contractor's invoice" और ज़्यादा रकम का अलग Debit Note।
 </hi-IN>
