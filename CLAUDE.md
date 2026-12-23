@@ -791,3 +791,8 @@ Store; the short version:
   of the first opening of a day; the server's word replaces it – a power taken away hides its sign then (this replaces "never kept on the phone" of 3.198.0; its
   page is refused by the server as before). The salary itself is still kept in memory only. No server change. What's new 65 (+ Mechanical update-365's CNG line).
 * Test: `test/hr_hardening_test.dart` (3.246.0). NOT checked on a real phone.
+
+## 3.247.0 – no stock = no entry (23-12-2026, Mechanical update-366)
+* **No stock = no entry** (Mechanical update-366, 23-12-2026 – his words: "stock nasel tr entry thet nakaraychi ahe"): the server refuses a diesel issue / transfer
+  without stock ("Stock short – not saved. …"); "Keep as stock short?" is not asked any more (its words do not begin with "Not enough"); an entry made with no
+  network stays on the phone with the reason. The line under the quantity: "more is not saved". What's new 66.

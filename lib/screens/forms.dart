@@ -471,7 +471,7 @@ class _EntryFormState extends State<EntryForm> {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        side('t-from', '$from – opening ${showDate(date)} $shift', f['balance'], r2n((asNum(f['balance']) ?? 0) - q), note: [if (short) 'Can transfer up to ${fmt((asNum(f['available']) ?? 0) < 0 ? 0 : f['available'])} $_unit – saving asks to keep it as stock short', if (waits(f, pf).isNotEmpty) waits(f, pf)].join('\n'), bad: short),
+        side('t-from', '$from – opening ${showDate(date)} $shift', f['balance'], r2n((asNum(f['balance']) ?? 0) - q), note: [if (short) 'Can transfer up to ${fmt((asNum(f['available']) ?? 0) < 0 ? 0 : f['available'])} $_unit – more is not saved', if (waits(f, pf).isNotEmpty) waits(f, pf)].join('\n'), bad: short),
         const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 22), child: Icon(Icons.arrow_forward_rounded, color: C.muted)),
         side('t-to', '$to – opening', t['balance'], r2n((asNum(t['balance']) ?? 0) + q), note: waits(t, pt)),
       ]),
@@ -1357,7 +1357,7 @@ class _EntryFormState extends State<EntryForm> {
     final held = [if (w > 0) '${fmtNum(w)} $u waiting for verification', if (k0 > 0) '${fmtNum(k0)} $u stock short', if (phone > 0) '${fmtNum(phone)} $u on this phone'].join(', ');
     final main = q == null || q == 0
         ? 'Stock at $source on ${showDate(date)} ($shift): ${fmtNum(b0)} $u'
-        : (q > (a0 ?? double.infinity) ? 'Not enough stock at $source: you can issue up to ${fmtNum(a0 != null && a0 < 0 ? 0 : a0)} $u – saving asks to keep it as stock short.' : 'Stock after this issue: ${fmtNum(b0 - q)} $u');
+        : (q > (a0 ?? double.infinity) ? 'Not enough stock at $source: you can issue up to ${fmtNum(a0 != null && a0 < 0 ? 0 : a0)} $u – more is not saved.' : 'Stock after this issue: ${fmtNum(b0 - q)} $u');
     return held.isEmpty ? main : '$main ($held – already taken out)';
   }
 

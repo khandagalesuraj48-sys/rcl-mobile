@@ -1,13 +1,10 @@
-# 3.246.0
+# 3.247.0
 <en-US>
-• HR Home: the Quick actions stand at once when the app opens, and the Salary page is ready sooner.
-• A CNG fill is saved straight away – no stock of CNG is kept.
+• Diesel Issue and Transfer: an entry is saved only when there is enough stock on that date. Enter the Transfer or Inward first, then the issue.
 </en-US>
 <mr-IN>
-• HR Home: app उघडताच Quick actions लगेच दिसतात आणि Salary चे page लवकर तयार असते.
-• CNG भरल्याची entry लगेच save होते – CNG चा stock ठेवला जात नाही.
+• Diesel Issue आणि Transfer: त्या तारखेला stock पुरेसा असेल तरच entry save होते. आधी Transfer किंवा Inward entry करा, मग issue.
 </mr-IN>
 <hi-IN>
-• HR Home: app खुलते ही Quick actions तुरंत दिखते हैं और Salary का page जल्दी तैयार रहता है।
-• CNG भरने की entry तुरंत save होती है – CNG का stock नहीं रखा जाता।
+• Diesel Issue और Transfer: उस तारीख को stock पूरा हो तभी entry save होती है। पहले Transfer या Inward entry करें, फिर issue।
 </hi-IN>
