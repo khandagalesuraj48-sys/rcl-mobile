@@ -22,6 +22,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(66, '23-12-2026', [
+    'Diesel Issue and Transfer: when the stock is not enough, the entry is not saved. Enter the Transfer or the Inward of that date first, then the issue. Nothing is kept as "Stock short" any more.',
+  ], [
+    'Diesel Issue आणि Transfer: stock पुरेसा नसेल तर entry save होत नाही. आधी त्या तारखेची Transfer किंवा Inward entry करा, मग issue. आता काहीही "Stock short" म्हणून थांबवून ठेवले जात नाही.',
+  ]),
   News(65, '23-12-2026', [
     'HR Home: the Quick actions stand at once when the app opens; what waits is counted a moment later. The Salary page is ready sooner.',
     'A CNG fill: the app says that no stock of CNG is kept – it is saved straight away.',
