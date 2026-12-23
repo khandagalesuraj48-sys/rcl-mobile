@@ -3,6 +3,7 @@
 //   – a punch answered by the gateway's 504 (HR too busy) is sent again by itself with the SAME punch number: marked once, never twice;
 //   – a refusal of the server is never sent again;
 //   – HR Home asks its parts in ONE request (rcl-hr myHome); an HR server of before: one request a part, as before.
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -149,5 +150,44 @@ void main() {
       expect(srv.hrSent.where((x) => x['action'] == a).length, greaterThanOrEqualTo(1), reason: a);
     }
     expect(hrNoHome, true);
+  });
+
+  // his words of 23-12-2026: "app chalu kel kel quick actions ani salry slip as adkun mg yete qick lagech optiuion disat nahit yar te pn fix kr"
+  testWidgets('(3.246.0) opened again: the Quick actions stand at once, without old counts, while the server is still asked; his salary and Home are asked beside his day', (t) async {
+    phone(t);
+    hrNoHome = false;
+    AttendKit.kit = FakeAttendKit();
+    addTearDown(() => AttendKit.kit = AttendKit());
+    final srv = FakeServer()
+      ..hrSite = true
+      ..hrKey = 'hrme'
+      ..hrOnlyUser = true
+      ..hrV198 = true
+      ..hrHome = true
+      ..hrQuick = {'approvals': {'ok': true, 'may': true, 'count': 5}, 'onboarding': {'ok': true, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 0}};
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(key: const Key('first'), session: s));
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('hq-appr'), skipOffstage: false), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('hq-appr-n'), skipOffstage: false)).data, '5');
+    // opened again; the server does not answer yet – and Approvals was taken away from him meanwhile
+    srv.hrQuick = {...srv.hrQuick!, 'approvals': {'ok': true, 'may': false, 'count': 0}};
+    final hold = Completer<void>();
+    srv.hrHold = ({'myAttend', 'myHome'}, hold);
+    srv.hrSent.clear();
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(RclApp(key: const Key('second'), session: s));
+    await net(t);
+    expect(find.byKey(const Key('hq-appr'), skipOffstage: false), findsOneWidget, reason: 'at once – not after the server');
+    expect(find.byKey(const Key('hq-req'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const Key('hh-slip'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const Key('hq-appr-n'), skipOffstage: false), findsNothing, reason: 'an old count is never shown');
+    expect(srv.hrSent.any((x) => x['action'] == 'myHome'), true, reason: 'asked beside his day, which has not answered');
+    hold.complete();
+    await net(t);
+    await net(t);
+    expect(find.byKey(const Key('hq-appr'), skipOffstage: false), findsNothing, reason: 'taken away: hidden at the server\'s word');
+    expect(t.widget<Text>(find.byKey(const Key('hq-req-n'), skipOffstage: false)).data, '1');
   });
 }

@@ -22,6 +22,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(65, '23-12-2026', [
+    'HR Home: the Quick actions stand at once when the app opens; what waits is counted a moment later. The Salary page is ready sooner.',
+    'A CNG fill: the app says that no stock of CNG is kept – it is saved straight away.',
+  ], [
+    'HR Home: app उघडताच Quick actions लगेच दिसतात; किती बाकी आहे ते क्षणात मोजले जाते. Salary चे page लवकर तयार असते.',
+    'CNG भरल्यावर: CNG चा stock ठेवला जात नाही असे app सांगते – entry लगेच save होते.',
+  ]),
   News(64, '23-12-2026', [
     'Smart Onboarding is on ONE screen: the papers as cards (what Lion read, "Matches" or "Send back"), his work, his salary and one button at the foot that says what is still to do.',
     'IN / OUT without a camera: when HR switched your camera off for some days, IN / OUT is marked by your place only – no selfie. On the day after, the selfie is asked again by itself.',
