@@ -1344,6 +1344,8 @@ class _EntryFormState extends State<EntryForm> {
   /// (3.85.0, Mechanical update-211) the stock line of an issue: the server's figure is less what waits (verification, stock short)
   /// and less what this phone keeps; with no network – the figure this phone knows
   String _stockLine(Session s, num? q, num? avail) {
+    // (Mechanical update-365) nobody stocks CNG – the pump fills the vehicle: the server keeps no stock of a CNG place
+    if (_unit == 'kg') return bi('CNG is filled straight from the pump – no stock of it is kept.', 'CNG pump वरून थेट भरला जातो – त्याचा stock ठेवला जात नाही.');
     final u = _unit == 'kg' ? 'kg' : 'L', phone = s.keptAt(source);
     if (bal == null) {
       final here = (s.stockByLoc[source] ?? 0) - phone;
