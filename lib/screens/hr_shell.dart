@@ -160,8 +160,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   int teamWait = 0;
 
   /// (3.198.0 – his brief "… DYNAMIC ACCESS CONTROL AND MY REQUESTS") what HR Home's Quick actions may show HIM now (rcl-hr `myQuick`):
-  /// asked at every reading of Home – opening, coming back to the front, after every page – and when a notification comes. Never kept
-  /// on the phone: a card is shown only on the server's word of now (a power taken away hides it at the next question).
+  /// asked at every reading of Home – opening, coming back to the front, after every page – and when a notification comes.
+  /// (3.246.0 – his words of 23-12-2026: "app chalu kel kel quick actions ani salry slip as adkun mg yete qick lagech optiuion disat nahit")
+  /// the last answer is kept on the phone (sealed, as the other parts of Home): the same signs stand at once – WITHOUT counts – until the
+  /// server's word of now comes a moment later; a power taken away hides its sign then, and its page is refused by the server as before.
   Map<String, dynamic> quick = const {};
 
   /// (3.198.0) where his papers stand (rcl-hr `myDocState`): the Documents tile's "2 to verify" and the paper in "For you"
@@ -415,6 +417,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     unawaited(HrCache.sweep()); // once an opening: what is older than 30 days goes
     if (day == null) {
       final now = indiaDay(AttendKit.kit.now());
+      final q = await HrCache.read('myQuick');
+      if (mounted && quick.isEmpty && q != null) setState(() => quick = _quickKept(q)); // (3.246.0) his signs at once
       final k = await HrCache.read('myAttend'), parts = [await HrCache.read('myMonth:${now.substring(0, 7)}'), for (final a in _kept.skip(1)) await HrCache.read(a)];
       if (!mounted) return;
       if (day == null && k != null && '${k['day'] ?? ''}' == now) {
@@ -426,6 +430,11 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         });
       }
     }
+    // (3.246.0) the parts of Home and his salary are asked BESIDE his day – before, only after it answered (two waits one after the other)
+    final asked = indiaDay(AttendKit.kit.now());
+    final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': asked.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
+    final home = light ? _homeParts(calls.sublist(0, 1)) : _homeParts(calls);
+    if (!light) unawaited(_warmSalary(asked));
     try {
       final info = await AttendKit.kit.info();
       final d = await _hr({'action': 'myAttend', 'device_id': info['id'], if (info['hw'] != null) 'hw': info['hw']});
@@ -471,15 +480,16 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       }
       return;
     }
-    final today = '${day?['day'] ?? indiaDay(AttendKit.kit.now())}';
-    final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': today.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
-    final got = light ? [...await _homeParts(calls.sublist(0, 1)), ...List<Map<String, dynamic>?>.filled(calls.length - 1, null)] : await _homeParts(calls);
+    final today = '${day?['day'] ?? asked}';
+    final got = light ? [...await home, ...List<Map<String, dynamic>?>.filled(calls.length - 1, null)] : [...await home];
+    // (the server's day is of another month than the phone's clock said: his month is asked again)
+    if (today.substring(0, 7) != asked.substring(0, 7)) got[0] = await _quiet({'action': 'myMonth', 'month': today.substring(0, 7)});
     // (what the server said is kept for the next opening; a part it could not say stays as it was shown)
     if (got[0] != null) HrCache.put('myMonth:${today.substring(0, 7)}', got[0]!);
     for (var i = 1; i < _kept.length; i++) {
       if (got[i] != null) HrCache.put(_kept[i], got[i]!);
     }
-    if (!light) unawaited(_warmSalary(today));
+    if (got[5] != null) HrCache.put('myQuick', got[5]!);
     if (!mounted) return;
     setState(() {
       // (a part that could not be read stays as it was shown – nothing blinks away)
@@ -514,6 +524,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           if (j[k] is Map && (j[k] as Map)['ok'] != false) k: j[k] else if (quick[k] != null) k: quick[k],
       };
 
+  /// (3.246.0) the last answer as it is shown before the server's: which signs, never an old count
+  Map<String, dynamic> _quickKept(Map<String, dynamic> j) => {
+        for (final k in const ['approvals', 'onboarding', 'requests'])
+          if (j[k] is Map && (j[k] as Map)['ok'] != false) k: {'may': (j[k] as Map)['may']},
+      };
+
   /// (3.198.0) only the Quick actions, asked again (a notification came; back from one of their pages)
   bool _qAsking = false;
   Future<void> _quickAgain() async {
@@ -521,6 +537,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     _qAsking = true;
     try {
       final j = await _quiet({'action': 'myQuick'});
+      if (j != null) HrCache.put('myQuick', j);
       if (j != null && mounted) setState(() => quick = _quickOf(j));
     } finally {
       _qAsking = false;
@@ -641,6 +658,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 },
                 child: ListView(key: const Key('hr-home'), padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + under), children: [
                   if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('hh-err')),
+                  if (loading && day == null && quick.isNotEmpty) ..._quick(), // (3.246.0) the first opening of a day: his signs do not wait for his day
                   if (loading && day == null) Skeleton.dashboard(tiles: 2),      // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
                   if (day != null) ...[
                     // (3.122.0) the parts of Home come up one after the other

@@ -782,3 +782,12 @@ Store; the short version:
 * **Categories** (`lib/core/hr_cats.dart` `HrCats`): the names come with HR's sign-in (`cats`) and `neSetup`; **a NEW screen takes `HrCats.name` /
   `HrCats.choice`** – never the four names written again.
 * Tests: `test/smart_onboard_test.dart`, `test/camera_off_test.dart` (+ pictures `s245_*`, tag golden). What's new 64. NOT checked on a real phone.
+
+## 3.246.0 – HR Home's Quick actions at once; Home and the salary asked beside his day (23-12-2026)
+* His words: "app chalu kel kel quick actions ani salry slip as adkun mg yete qick lagech optiuion disat nahit yar te pn fix kr". Measured in HR's live lines: his
+  day (`myAttend`) 0.6 – 1.6 s, THEN `myHome` 1.7 – 2.8 s, THEN `myPayLive` 1.3 – 1.9 s – one after the other.
+* `hr_shell.dart` `_loadNow`: `myHome` and the salary (`_warmSalary`) are asked BESIDE `myAttend` (the same number of requests). **`myQuick`'s last answer is kept on
+  the phone** (`HrCache` – sealed, his person / company / site, gone at sign-out) and its signs stand at once WITHOUT counts (`_quickKept`), also over the skeleton
+  of the first opening of a day; the server's word replaces it – a power taken away hides its sign then (this replaces "never kept on the phone" of 3.198.0; its
+  page is refused by the server as before). The salary itself is still kept in memory only. No server change. What's new 65 (+ Mechanical update-365's CNG line).
+* Test: `test/hr_hardening_test.dart` (3.246.0). NOT checked on a real phone.

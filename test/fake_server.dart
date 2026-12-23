@@ -313,6 +313,8 @@ class FakeServer {
   bool hrHome = false;
   /// (3.238.0) the next punches answered with the gateway's 504 – kept first ([hrPunchKept]) or not
   int hrPunch504 = 0;
+  /// (3.246.0) these HR actions wait until it is completed (a slow server)
+  (Set<String>, Completer<void>)? hrHold;
   bool hrPunchKept = false;
   /// (3.204.0) a site made for HR only, listed with Mechanical by a Portal of before: Mechanical has no database for it ("This site is not set
   /// up (TSP)."); '' = none, 'hr' = with HR there, 'mech' = Mechanical only
@@ -2508,6 +2510,7 @@ class FakeServer {
         return _j({'error': 'HR is paused: your company\'s HR subscription is not paid.', 'code': 'paused', 'pay': {'s': 'paused', 'who': hrPay?['who'] ?? 'company'},
           'words': ['HR is paused: your company\'s HR subscription is not paid.', 'HR थांबले आहे: तुमच्या कंपनीचे HR subscription भरलेले नाही.', 'HR रुका हुआ है।']}, 402);
       }
+      if (hrHold != null && hrHold!.$1.contains('${b['action']}')) await hrHold!.$2.future;
       if (b['action'] == 'falconCard' && hrFalconHold != null) await hrFalconHold!.future;
       // (3.238.0) HR busy: the next [hrPunch504] punches get the gateway's 504 page; [hrPunchKept] – the punch was kept before its answer was lost
       if (b['action'] == 'punch' && hrPunch504 > 0) {

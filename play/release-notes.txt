@@ -1,19 +1,13 @@
-# 3.245.0
+# 3.246.0
 <en-US>
-• Smart Onboarding on one screen: papers as cards with what Lion read, his work, his salary, and one button that says what is still to do.
-• IN / OUT without a camera: when HR switched your camera off for some days, it is marked by your place only – no selfie.
-• Categories of employees: the company's own list.
-• Machinery Billing: "Contractor's invoice" and its own Debit Note for the excess.
+• HR Home: the Quick actions stand at once when the app opens, and the Salary page is ready sooner.
+• A CNG fill is saved straight away – no stock of CNG is kept.
 </en-US>
 <mr-IN>
-• Smart Onboarding एकाच screen वर: कागदपत्रांचे cards, काम, पगार आणि काय राहिले ते सांगणारे एकच button.
-• Camera शिवाय IN / OUT: HR ने काही दिवस camera बंद केला असेल तर फक्त जागेवरून हजेरी – selfie नाही.
-• कर्मचाऱ्यांच्या categories – कंपनीची स्वतःची यादी.
-• Machinery Billing: "Contractor's invoice" आणि जास्त रकमेची वेगळी Debit Note.
+• HR Home: app उघडताच Quick actions लगेच दिसतात आणि Salary चे page लवकर तयार असते.
+• CNG भरल्याची entry लगेच save होते – CNG चा stock ठेवला जात नाही.
 </mr-IN>
 <hi-IN>
-• Smart Onboarding एक ही screen पर: काग़ज़ों के cards, काम, वेतन और क्या बाकी है बताने वाला एक button।
-• बिना camera IN / OUT: HR ने कुछ दिन camera बंद किया हो तो सिर्फ़ जगह से हाज़िरी – selfie नहीं।
-• कर्मचारियों की categories – कंपनी की अपनी सूची।
-• Machinery Billing: "Contractor's invoice" और ज़्यादा रकम का अलग Debit Note।
+• HR Home: app खुलते ही Quick actions तुरंत दिखते हैं और Salary का page जल्दी तैयार रहता है।
+• CNG भरने की entry तुरंत save होती है – CNG का stock नहीं रखा जाता।
 </hi-IN>
