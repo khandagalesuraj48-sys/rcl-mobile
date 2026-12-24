@@ -796,3 +796,8 @@ Store; the short version:
 * **No stock = no entry** (Mechanical update-366, 23-12-2026 – his words: "stock nasel tr entry thet nakaraychi ahe"): the server refuses a diesel issue / transfer
   without stock ("Stock short – not saved. …"); "Keep as stock short?" is not asked any more (its words do not begin with "Not enough"); an entry made with no
   network stays on the phone with the reason. The line under the quantity: "more is not saved". What's new 66.
+
+## Next version – the Pending Log Book's print has the diesel given (24-12-2026, Mechanical update-368)
+* His words: "pending log book chi print kadhto n yat mala tyach period madhe dilel diesel pn disayla pahije ek coloum madhe". `core/dash.dart` `pendPrintDoc(diesel:)`,
+  `screens/pend_print.dart` (asks `diesel: 1`): "Diesel given (Ltr)" – the whole period, with the total; another fuel with its own unit; a server of before: no
+  column. Print and Excel. Test: `test/dash_test.dart`.
