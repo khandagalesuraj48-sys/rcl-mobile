@@ -803,3 +803,5 @@ Store; the short version:
   column. Print and Excel. Test: `test/dash_test.dart`.
 * The Log Book entry (Mechanical update-370 / 356): no reason is asked for a Start above the last Close when the server says `startOpen` (own machinery, days before it not
   entered yet) or `startFree` (`logbook.dart`); the Close that must be the next Start is the server's word.
+* Smart Onboarding, his work (24-12-2026, as the web – rcl-hr): the project is ready by itself – the site's only project, or where the site has none a new
+  one with the site's own name; no "no work place" note while the site has a place for everybody. Test: `test/smart_onboard_test.dart`.

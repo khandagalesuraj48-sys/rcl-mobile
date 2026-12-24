@@ -255,7 +255,7 @@ void main() {
     }, id: 'o2'));
     expect(find.text('Your turn: verify'), findsOneWidget);
     expect(find.text('0 of 1 checked'), findsOneWidget, reason: 'the licence he does not have is not a paper to check');
-    expect(todo(t), "Still to do: 1 paper · the new project's name · Joining date");
+    expect(todo(t), 'Still to do: 1 paper · Joining date');
     expect(goOn(t), isFalse, reason: '"Send for approval" is closed until nothing is left');
     expect(find.textContaining('not on it: Gender, Aadhaar number'), findsOneWidget);
     await tapKey(t, 'sv-ok-aadhaar:front'); // "Type what is missing" – the paper's own screen
@@ -281,7 +281,8 @@ void main() {
     o = full(verified: true);
     unawaited(t.state<RefreshIndicatorState>(find.byType(RefreshIndicator).first).show());
     await t.pumpAndSettle();
-    expect(todo(t), "Still to do: the new project's name · Joining date");
+    expect(todo(t), 'Still to do: Joining date', reason: 'a site with no project: its own name is ready as the project');
+    expect(t.widget<TextField>(find.byKey(const Key('sv-w-pnew'), skipOffstage: false)).controller!.text, 'VTR');
     await t.scrollUntilVisible(find.byKey(const Key('sv-w-joined')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
     await t.enterText(find.byKey(const Key('sv-w-pnew')), 'Demo Road');
     await t.pumpAndSettle();
