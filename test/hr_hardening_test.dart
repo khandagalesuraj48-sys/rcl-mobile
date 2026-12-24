@@ -115,6 +115,71 @@ void main() {
     expect(srv.hrPunches, isEmpty);
   });
 
+  // (24-12-2026 – his picture of the page left at "No network" with OUT still to mark: "asa issue yetoy check kr and reason deun fix kr")
+  testWidgets('(24-12-2026) no network: said plainly, nothing marked; the network back – the page reads itself again, then one press marks it, once', (t) async {
+    phone(t);
+    final srv = await attendance(t, (_) {});
+    // the network goes while he is on the page; he presses
+    srv.hrNet = false;
+    await t.tap(find.byKey(const Key('att-punch')));
+    for (var i = 0; i < 24 && find.byKey(const Key('att-offline')).evaluate().isEmpty; i++) {
+      await net(t, 1500);
+    }
+    for (var i = 0; i < 24 && find.byKey(const Key('att-wait')).evaluate().isNotEmpty; i++) {
+      await net(t, 1500);
+    }
+    expect(find.byKey(const Key('att-offline')), findsOneWidget);
+    expect(find.textContaining('No network on this phone'), findsOneWidget);
+    expect(srv.hrPunches, isEmpty, reason: 'no network = no punch');
+    // back: nothing pressed, nothing pulled down
+    srv.hrNet = true;
+    for (var i = 0; i < 20 && find.byKey(const Key('att-offline')).evaluate().isNotEmpty; i++) {
+      await net(t, 3000);
+    }
+    expect(find.byKey(const Key('att-offline')), findsNothing, reason: 'the page read itself again');
+    expect(srv.hrPunches, isEmpty, reason: 'never marked by itself – his own press');
+    await punchIn(t);
+    expect(srv.hrPunches.length, 1);
+    expect(find.textContaining('IN marked at'), findsOneWidget);
+  });
+
+  testWidgets('(24-12-2026) pressed again while there is still no network: said before any selfie is taken; the bar says what is going on', (t) async {
+    phone(t);
+    final srv = await attendance(t, (_) {});
+    var selfies = 0;
+    final jpg = Uint8List.fromList(img.encodeJpg(img.Image(width: 64, height: 48)));
+    attendSelfieForTest = (_) async {
+      selfies++;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      return jpg;
+    };
+    Future<void> press({bool waits = false}) async {
+      await t.ensureVisible(find.byKey(const Key('att-punch')));
+      await settle(t, 300);
+      await clearOfBar(t, find.byKey(const Key('att-punch')));
+      await t.tap(find.byKey(const Key('att-punch')));
+      await t.pump();
+      if (waits) {
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.byKey(const Key('att-wait')), findsOneWidget, reason: 'what is going on is said on the bar');
+      }
+      for (var i = 0; i < 24 && find.byKey(const Key('att-wait')).evaluate().isNotEmpty; i++) {
+        await net(t, 1500);
+      }
+    }
+
+    srv.hrNet = false;
+    await press(waits: true);
+    expect(selfies, 1, reason: 'the first press did not know it yet');
+    await press();
+    expect(selfies, 1, reason: 'known: no selfie for nothing');
+    expect(find.textContaining('Switch on mobile data or Wi-Fi'), findsWidgets);
+    // back, and he presses at once: his day is read, the selfie, the punch – marked once
+    srv.hrNet = true;
+    await punchIn(t);
+    expect([selfies, srv.hrPunches.length], [2, 1]);
+  });
+
   Future<FakeServer> home(WidgetTester t, {required bool knows}) async {
     hrNoHome = false;
     AttendKit.kit = FakeAttendKit();
