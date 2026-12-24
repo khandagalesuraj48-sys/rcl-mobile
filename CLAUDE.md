@@ -832,3 +832,11 @@ Store; the short version:
   asked, the finished app looked at (the words, the manifest, push) before it goes to TestFlight; the Fastfile switches Push Notifications on for the App ID.
 * Calls (Lion Meet) and FALCON are not in the iPhone app yet. NOT checked on a real iPhone; the signed build and push not tried (they need the two keys).
 * Test: `test/iphone_test.dart`; `FakeServer.deleteAt`.
+
+## Next version – the attendance page comes back by itself when the network is back (24-12-2026)
+* His picture of the page left at "No internet connection" with OUT still to mark: "asa issue yetoy check kr and reason deun fix kr lagech". Measured: that phone had no
+  internet of its own (Google's own check failed on it too) while HR took everybody else's OUT of those minutes; the page, once at "No network", stayed so until it was pulled down or the app opened again.
+* `attendance.dart`: while "No network" is shown and the page is in front – every 5 s the phone's own internet is looked at (`NetMonitor.checkInternet`), and when it is there his
+  day is read again (`_netBack`; a server that did not answer then: not again for 20 s). **Nothing is ever marked by itself** (no network = no punch, 21-11-2026). A press while it is
+  shown asks our server first – still none: said at once, before a selfie. The bar says what is going on (`att-wait` – the ring was white on the pale bar). HR Home already tried again by itself.
+* Test: `test/hr_hardening_test.dart` (24-12-2026). NOT checked on a real phone.

@@ -24,6 +24,7 @@ import '../core/attend_pdf.dart';
 import '../core/attend_remind.dart';
 import '../core/hr_cache.dart';
 import '../core/iphone.dart' show phoneWords;
+import '../core/net.dart' show NetMonitor;
 import '../core/session.dart';
 import '../ui/attend_look.dart';
 import '../ui/done_pop.dart';
@@ -119,7 +120,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   AttendFix? fix;
   String err = '', done = '';
   List<String> refused = []; // what the server said to kept punches it did not take
-  bool loading = true, started = false, busy = false, offline = false, dev = false, looking = false;
+  bool loading = true, started = false, busy = false, dev = false, looking = false;
   int teamWait = 0; // the requests of the people who report to him that wait for him (rcl-hr step 5)
   double slide = 0; // how far the punch bar's sun is pulled
   bool _autoDone = false, _autoOn = false; // (auto) tried once; going on now
@@ -141,6 +142,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   @override
   void dispose() {
     _again?.cancel();
+    _backT?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -156,6 +158,44 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     } else {
       _again?.cancel();
       _again = null;
+    }
+  }
+
+  /// (24-12-2026 – his picture of the page left at "No network" with the OUT still to mark: "asa issue yetoy check kr and reason deun fix kr") NO
+  /// NETWORK is shown: the page reads itself again as soon as this phone's internet is back – nothing to pull down, nothing marked by itself (an IN /
+  /// OUT is still his own press). Every 5 s only the phone's own internet is looked at; our server is asked when it is there, and when it did not
+  /// answer then, not again for 20 s (many phones must not knock together). Only while the page is in front.
+  bool _offline = false;
+  bool get offline => _offline;
+  set offline(bool v) {
+    _offline = v;
+    if (v) {
+      _backT ??= Timer.periodic(const Duration(seconds: 5), (_) => _netBack());
+    } else {
+      _backT?.cancel();
+      _backT = null;
+      _backSkip = 0;
+    }
+  }
+
+  Timer? _backT;
+  bool _backing = false;
+  int _backSkip = 0;
+  Future<void> _netBack() async {
+    final st = WidgetsBinding.instance.lifecycleState;
+    if (!mounted || !offline || busy || looking || loading || _backing || (st != null && st != AppLifecycleState.resumed)) return;
+    if (_backSkip > 0) {
+      _backSkip--;
+      return;
+    }
+    _backing = true;
+    try {
+      await NetMonitor.i.checkInternet(every: const Duration(seconds: 5));
+      if (!mounted || !offline || busy || NetMonitor.i.internetWorks == false) return;
+      _backSkip = 4;
+      await _load(quiet: true);
+    } finally {
+      _backing = false;
     }
   }
 
@@ -542,6 +582,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     await _punch(proof: proof);
   }
 
+  AttendProblem _noNet() => AttendProblem('No network: attendance is marked only with the network on. Switch on mobile data or Wi-Fi and mark again.', 'Network नाही: हजेरी फक्त network चालू असताना लागते. Mobile data किंवा Wi-Fi चालू करून पुन्हा mark करा.', 'net');
+
   Future<void> _punch({OutsideProof? proof}) async {
     if (busy || me == null) return;
     final kind = _next;
@@ -558,6 +600,14 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       outsideOffer = false;
     });
     try {
+      // (24-12-2026) "No network" is shown: our server is asked FIRST – still none: said at once, before a selfie is taken for nothing; there again:
+      // his day as it is now, and the punch goes on
+      if (offline) {
+        await _load(quiet: true);
+        if (!mounted) return;
+        if (offline) throw _noNet();
+        if (_next != kind || _dayDone || _onLeave != null || _docsHeld) return; // (his day changed meanwhile: the page shows it)
+      }
       final h = await _where(kind, proof != null), f = fix!;
       if (!mounted) return;
       // (3.111.0) the face is needed: registered first (once); then the living face – straight, a blink – gives the proof photo
@@ -652,7 +702,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         // on the phone any more (its own clock and place cannot be trusted as the server's). He marks again when the network is back.
         await store!.remove(p.cid);
         if (mounted) setState(() => offline = true);
-        throw AttendProblem('No network: attendance is marked only with the network on. Switch on mobile data or Wi-Fi and mark again.', 'Network नाही: हजेरी फक्त network चालू असताना लागते. Mobile data किंवा Wi-Fi चालू करून पुन्हा mark करा.', 'net');
+        throw _noNet();
       }
       // (3.191.0, rcl-hr step 31) marked – with his ONE warning: his papers are not right; from the next IN / OUT it stops
       if (warn != null && mounted) {
@@ -728,7 +778,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
               },
               child: ListView(key: const Key('att-page'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
                 if (me != null) ...[
-                  if (offline) InfoLine(_t('No network – shown as read last. Attendance is marked only with the network on.', 'Network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
+                  if (offline) InfoLine(_t('No network on this phone – shown as read last. Attendance is marked only with the network on. When it is back, this page refreshes by itself.', 'या phone वर network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते. Network आले की हे page आपोआप ताजे होईल.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
                   // ---- what stops a punch on this phone
                   // (3.227.0 – his words of 16-12-2026: "tyanch ky pending aahe tyana te fill krun submit krta yaw") what is missing – filled by himself
                   if (!may && recordMissing(me) != null) ...[
@@ -1037,6 +1087,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     );
   }
 
+  /// (24-12-2026) what the bar says while an IN / OUT is being marked
+  String get _waitWords => offline
+      ? _t('No network – trying…', 'Network नाही – प्रयत्न सुरू…')
+      : sendingAgain > 0
+          ? _t('HR is busy – sending again (${sendingAgain + 1} of ${kPunchTries + 1})…', 'HR व्यस्त आहे – पुन्हा पाठवत आहे (${sendingAgain + 1} / ${kPunchTries + 1})…')
+          : _t('Please wait…', 'थोडे थांबा…');
+
   /// (3.105.0) The one button, always at the thumb: the selfie and the punch. Off (pale) when attendance cannot be marked.
   /// (3.108.0, his screens) a dark bar with the sun on its left – "Slide to mark IN / OUT": the sun is pulled to the right (past
   /// the middle), or the bar is touched; both do the same – his place is read, the selfie, the punch.
@@ -1064,8 +1121,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                   key: const Key('att-punch'),
                   style: FilledButton.styleFrom(shape: const StadiumBorder(), backgroundColor: sk.classic ? sk.accent : (sk.dark ? const Color(0xFF222226) : const Color(0xFF0F1F3D)), disabledBackgroundColor: sk.classic ? C.slateSoft : sk.blank, padding: const EdgeInsets.all(6)),
                   onPressed: off ? null : _punch,
+                  // (24-12-2026) what is going on, in words – the ring was white on the pale bar: nobody saw that it was working
                   child: busy
-                      ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
+                      ? Row(key: const Key('att-wait'), mainAxisAlignment: MainAxisAlignment.center, children: [
+                          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: sk.accent, strokeWidth: 3)),
+                          const SizedBox(width: 12),
+                          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_waitWords, maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)))),
+                        ])
                       : Stack(alignment: Alignment.centerLeft, children: [
                           Padding(
                             padding: const EdgeInsets.only(left: 62, right: 8),
