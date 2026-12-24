@@ -797,7 +797,7 @@ Store; the short version:
   without stock ("Stock short – not saved. …"); "Keep as stock short?" is not asked any more (its words do not begin with "Not enough"); an entry made with no
   network stays on the phone with the reason. The line under the quantity: "more is not saved". What's new 66.
 
-## Next version – the Pending Log Book's print has the diesel given (24-12-2026, Mechanical update-368)
+## 3.248.0 – the Pending Log Book's print has the diesel given (24-12-2026, Mechanical update-368)
 * His words: "pending log book chi print kadhto n yat mala tyach period madhe dilel diesel pn disayla pahije ek coloum madhe". `core/dash.dart` `pendPrintDoc(diesel:)`,
   `screens/pend_print.dart` (asks `diesel: 1`): "Diesel given (Ltr)" – the whole period, with the total; another fuel with its own unit; a server of before: no
   column. Print and Excel. Test: `test/dash_test.dart`.
@@ -810,7 +810,7 @@ Store; the short version:
 * Dashboard → Log Book → Pending Log Book (Mechanical update-377, 24-12-2026 – "ethe pn mala own rental as krta yaw"): All · Own · Rental (with Hired) in the list itself, each with its days (`lbpo-…`); its
   Print takes it; the Ownership on top sets it again. Test: `test/screens_test.dart`.
 
-## Next version – the iPhone app made ready for the App Store (24-12-2026)
+## 3.248.0 – the iPhone app made ready for the App Store (24-12-2026)
 * His words when the Apple Developer account came: "ata sagle kahi banwayla chalu kr prt ekdda audit kr … aplela apple store warun apli app return reject kahich zale nahi
   pahije". **`lib/core/iphone.dart` `onIphone()`** is the ONE question; Android stays as it is. What goes into App Store Connect (texts, App Privacy, the
   reviewer's notes, the keys, the last checks): `docs/APP_STORE.md` – changed in the same piece of work as what it describes.
@@ -833,10 +833,11 @@ Store; the short version:
 * Calls (Lion Meet) and FALCON are not in the iPhone app yet. NOT checked on a real iPhone; the signed build and push not tried (they need the two keys).
 * Test: `test/iphone_test.dart`; `FakeServer.deleteAt`.
 
-## Next version – the attendance page comes back by itself when the network is back (24-12-2026)
+## 3.248.0 – the attendance page comes back by itself when the network is back (24-12-2026)
 * His picture of the page left at "No internet connection" with OUT still to mark: "asa issue yetoy check kr and reason deun fix kr lagech". Measured: that phone had no
   internet of its own (Google's own check failed on it too) while HR took everybody else's OUT of those minutes; the page, once at "No network", stayed so until it was pulled down or the app opened again.
 * `attendance.dart`: while "No network" is shown and the page is in front – every 5 s the phone's own internet is looked at (`NetMonitor.checkInternet`), and when it is there his
   day is read again (`_netBack`; a server that did not answer then: not again for 20 s). **Nothing is ever marked by itself** (no network = no punch, 21-11-2026). A press while it is
   shown asks our server first – still none: said at once, before a selfie. The bar says what is going on (`att-wait` – the ring was white on the pale bar). HR Home already tried again by itself.
 * Test: `test/hr_hardening_test.dart` (24-12-2026). NOT checked on a real phone.
+* 3.248.0 (24-12-2026): What's new 67 – for everything of the day; his word: beta and the same day to everybody (play-promote by hand).

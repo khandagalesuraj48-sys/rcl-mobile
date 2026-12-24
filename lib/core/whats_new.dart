@@ -23,6 +23,21 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(67, '24-12-2026', [
+    'Attendance: when the phone has no internet, the page says so at once and refreshes by itself when the internet is back. IN / OUT is still your own press.',
+    'Pending Log Book: All · Own · Rental in the list. Its print shows the diesel given in the same period.',
+    'Monthly Diesel & Average: KM / Hrs once in its own column, the date under each reading.',
+    'Log Book, own machinery: no reason is asked for the opening reading while the days before it are not entered yet.',
+    'Smart Onboarding: the project is ready by itself.',
+    'Privacy: "Delete my account…" sends a request – nothing is deleted at once.',
+  ], [
+    'हजेरी: phone वर internet नसेल तर page लगेच सांगते आणि internet आले की आपोआप ताजे होते. IN / OUT मात्र तुम्हीच दाबायचे.',
+    'Pending Log Book: यादीत All · Own · Rental. Print मध्ये त्याच काळात दिलेले diesel दिसते.',
+    'Monthly Diesel & Average: KM / Hrs एकदाच वेगळ्या column मध्ये, प्रत्येक reading खाली तारीख.',
+    'Log Book, own machinery: आधीच्या दिवसांच्या नोंदी बाकी असतील तर opening reading चे कारण विचारले जात नाही.',
+    'Smart Onboarding: project आपोआप भरलेला असतो.',
+    'Privacy: "Delete my account…" ने विनंती जाते – लगेच काही delete होत नाही.',
+  ]),
   News(66, '23-12-2026', [
     'Diesel Issue and Transfer: when the stock is not enough, the entry is not saved. Enter the Transfer or the Inward of that date first, then the issue. Nothing is kept as "Stock short" any more.',
   ], [
