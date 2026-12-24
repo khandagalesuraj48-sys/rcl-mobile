@@ -801,3 +801,5 @@ Store; the short version:
 * His words: "pending log book chi print kadhto n yat mala tyach period madhe dilel diesel pn disayla pahije ek coloum madhe". `core/dash.dart` `pendPrintDoc(diesel:)`,
   `screens/pend_print.dart` (asks `diesel: 1`): "Diesel given (Ltr)" – the whole period, with the total; another fuel with its own unit; a server of before: no
   column. Print and Excel. Test: `test/dash_test.dart`.
+* The Log Book entry (Mechanical update-370 / 356): no reason is asked for a Start above the last Close when the server says `startOpen` (own machinery, days before it not
+  entered yet) or `startFree` (`logbook.dart`); the Close that must be the next Start is the server's word.
