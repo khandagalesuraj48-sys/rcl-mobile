@@ -552,8 +552,9 @@ String monthLong(String ym) => '${_kMonths[int.parse(ym.substring(5, 7)) - 1]} $
 
 /// The Pending Log Book printed (the web's pendPrint): for one date ([kind] 'date'), a month or a period; Ownership ([own] –
 /// "Own", "Rental,Hired" …), an Owner / Vendor, one machinery ([no]). [items]: the server's list ({no, date} or [no, date]); [upTo]:
-/// the last day counted (today at the most); [info]: a machinery of the Asset Master (id, name, type, owner, ownership).
-RDoc pendPrintDoc({required List items, required String kind, required String from, required String to, required String upTo, String own = '', String vendor = '', String no = '', required Map<String, String>? Function(String no) info}) {
+/// the last day counted (today at the most); [diesel]: (Mechanical update-368) the fuel given to each machinery in the whole period –
+/// { its key: { Diesel: 120.5 } } – its own column (a server of before: none, no column); [info]: a machinery of the Asset Master (id, name, type, owner, ownership).
+RDoc pendPrintDoc({required List items, required String kind, required String from, required String to, required String upTo, String own = '', String vendor = '', String no = '', Map? diesel, required Map<String, String>? Function(String no) info}) {
   final owns = own.isEmpty ? const <String>[] : own.split(','), ven = vendor.trim().toUpperCase(), one = _pk(no);
   final by = <String, ({Map<String, String> m, List<String> dates})>{};
   for (final x in items) {
@@ -579,25 +580,36 @@ RDoc pendPrintDoc({required List items, required String kind, required String fr
   final days = l.fold<int>(0, (a, x) => a + x.dates.length), year = from.substring(0, 4) != upTo.substring(0, 4);
   final filt = [if (own.isNotEmpty) own.replaceAll(',', ' + '), if (vendor.trim().isNotEmpty) vendor.trim(), if (no.isNotEmpty) no].join(' · ');
   final title = kind == 'date' ? 'Pending Log Book – ${showDate(from)}' : kind == 'month' ? 'Pending Log Book – ${monthLong(from.substring(0, 7))}' : 'Pending Log Book – ${showDate(from)} to ${showDate(to)}';
+  final fd = diesel != null, tot = <String, double>{};
+  Map given(String id) => diesel?[_pk(id)] is Map ? diesel![_pk(id)] as Map : const {};
+  RCell fuelCell(Map g, {bool bold = false}) {
+    final ks = [for (final k in g.keys) '$k']..sort((a, b) => (a == 'Diesel' ? 0 : 1) - (b == 'Diesel' ? 0 : 1));
+    if (ks.isEmpty) return RCell('–', n: true, bold: bold);
+    return RCell([for (final k in ks) k == 'Diesel' ? fmtNum(asNum(g[k])) : '$k ${fmtNum(asNum(g[k]))} ${fuelUnit(k)}'].join(', '), n: true, bold: bold, value: ks.length == 1 && ks.first == 'Diesel' ? asNum(g['Diesel']) : null);
+  }
+
+  for (final x in l) {
+    given(x.m['id']!).forEach((k, v) => tot['$k'] = (tot['$k'] ?? 0) + (asNum(v) ?? 0).toDouble());
+  }
   return RDoc(
     title: title,
     file: 'Pending_Log_Book_${from}_$to',
     period: kind == 'date' ? 'Date: ${showDate(from)}' : 'Period: ${showDate(from)} to ${showDate(to)}',
     meta: [
       '${l.length} machinery · $days day${days == 1 ? '' : 's'} pending${filt.isEmpty ? '' : ' · $filt'}',
-      'Active machinery with no Log Book entry (in any shift) for a day it was on the site. Debit-basis parties and Ownership "Other" need no Log Book.${upTo.compareTo(to) < 0 ? ' Counted up to today (${showDate(upTo)}).' : ''}',
+      'Active machinery with no Log Book entry (in any shift) for a day it was on the site. Debit-basis parties and Ownership "Other" need no Log Book.${upTo.compareTo(to) < 0 ? ' Counted up to today (${showDate(upTo)}).' : ''}${fd ? ' Diesel given: the whole period, every day.' : ''}',
     ].join('\n'),
     blocks: [
       RTable(
         sheet: 'Pending Log Book',
-        head: const ['#', 'Machinery', 'Type', 'Owner / Vendor', 'Ownership', 'Pending days', 'Dates pending'],
-        numCols: const {0, 5},
+        head: ['#', 'Machinery', 'Type', 'Owner / Vendor', 'Ownership', 'Pending days', if (fd) 'Diesel given (Ltr)', 'Dates pending'],
+        numCols: {0, 5, if (fd) 6},
         empty: '✔ Nothing pending${filt.isEmpty ? '' : ' for $filt'} in these dates.',
         rows: [
           for (final (i, x) in l.indexed)
-            RRow([sc(i + 1), RCell('${x.m['id']}${x.m['name']!.isNotEmpty && x.m['name'] != x.m['id'] ? ' ${x.m['name']}' : ''}', bold: true), tc(x.m['type']), tc(x.m['owner']), tc(x.m['own']), RCell('${x.dates.length}', n: true, bold: true, value: x.dates.length), tc(pendRuns(x.dates, year: year))]),
+            RRow([sc(i + 1), RCell('${x.m['id']}${x.m['name']!.isNotEmpty && x.m['name'] != x.m['id'] ? ' ${x.m['name']}' : ''}', bold: true), tc(x.m['type']), tc(x.m['owner']), tc(x.m['own']), RCell('${x.dates.length}', n: true, bold: true, value: x.dates.length), if (fd) fuelCell(given(x.m['id']!)), tc(pendRuns(x.dates, year: year))]),
         ],
-        foot: l.isEmpty ? const [] : [RRow([RCell('Total – ${l.length} machinery', bold: true, span: 5), RCell('$days', n: true, bold: true, value: days), const RCell('')], kind: RKind.grand)],
+        foot: l.isEmpty ? const [] : [RRow([RCell('Total – ${l.length} machinery', bold: true, span: 5), RCell('$days', n: true, bold: true, value: days), if (fd) fuelCell(tot, bold: true), const RCell('')], kind: RKind.grand)],
       ),
     ],
   );

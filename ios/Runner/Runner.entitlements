@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- (24-12-2026) notifications through Apple (APNs). This app is only ever built for the App Store / TestFlight (appstore.yml): "production" -->
+	<key>aps-environment</key>
+	<string>production</string>
+</dict>
+</plist>

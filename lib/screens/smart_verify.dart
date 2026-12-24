@@ -157,7 +157,7 @@ Widget smartHeadV2(Map o, double w) {
 
 class _SmartVerifyV2State extends State<SmartVerifyV2> {
   String err = '', workErr = '';
-  bool busy = false, open = false, dirty = false, salDirty = false, saved = false;
+  bool busy = false, open = false, dirty = false, ready = false, salDirty = false, saved = false;
   // the work
   String dep = '', des = '', proj = '', rep = '', joined = '';
   bool allPlaces = true;
@@ -198,8 +198,10 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
     dep = '${data['department_id'] ?? ''}';
     des = '${data['designation_id'] ?? ''}';
     proj = '${data['project_id'] ?? ''}';
-    if (proj.isEmpty && can && !_maps(((o['lists'] as Map?) ?? const {})['projects']).any((x) => '${x['site']}' == site)) proj = '__new';
-    if (proj != '__new') projNew.text = '';
+    // (24-12-2026) the project is ready by itself: the site's only one – where the site has none, a new one with the site's own name (he may change it)
+    ready = proj.isEmpty && can && _prj.length < 2;
+    if (ready) proj = _prj.isEmpty ? '__new' : '${_prj.first['id']}';
+    projNew.text = proj == '__new' ? (_nm('sites', site).isEmpty ? site : _nm('sites', site)) : '';
     rep = '${w['reporting'] ?? ''}';
     joined = '${data['joined_on'] ?? ''}';
     allPlaces = w['places_mode'] != 'selected';
@@ -370,7 +372,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
     );
     if (yes != true || !mounted) return;
     // the work kept, then what is on this screen is seen by him – the salary for who verifies; the papers, the work, the salary for who approves
-    if (verifier && dirty && !await _saveWork()) return;
+    if (verifier && (dirty || ready) && !await _saveWork()) return;
     final sal = (o['salary'] as Map?) ?? const {};
     if (verifier && sal.isNotEmpty && todo.any((x) => x.contains('salary'))) {
       final edit = sal['may_edit'] == true;
@@ -549,7 +551,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
       });
       if (!mounted) return false;
       setState(() {
-        dirty = false;
+        dirty = ready = false;
         saved = true;
       });
       await _show2(r, '');
@@ -605,7 +607,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
 
   Widget _workCard(double w) {
     final lists = (o['lists'] as Map?) ?? const {}, head = '${((o['work'] as Map?) ?? const {})['head'] ?? ''}';
-    final n = [if (_pErr.isNotEmpty) 1, if (joined.isEmpty) 1].length, noPlace = allPlaces && proj.isNotEmpty && proj != '__new' && !_maps(o['places']).any((p) => '${p['project_id']}' == proj);
+    final n = [if (_pErr.isNotEmpty) 1, if (joined.isEmpty) 1].length, noPlace = allPlaces && proj.isNotEmpty && proj != '__new' && !_maps(o['places']).any((p) => '${p['project_id']}' == proj || p['scope'] == 'all');
     return _card(width: w, key: const Key('sv-work'), [
       _title(_t('2 · His work', '2 · त्याचे काम'), n > 0 ? _t('$n to fill', '$n भरायचे') : dirty ? '' : saved ? _t('✓ Saved', '✓ Save झाले') : _t('✓ filled', '✓ भरले')),
       m.Text(_t('From the invitation. Fill only the yellow boxes.', 'आमंत्रणातून. फक्त पिवळे box भरा.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),

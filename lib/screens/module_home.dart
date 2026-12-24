@@ -28,6 +28,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/format.dart' show dateKey, parseKey;
+import '../core/iphone.dart';
 import '../core/session.dart';
 import '../ui/attend_strip.dart' show SiteAttendCard;
 import '../ui/brand.dart' show Arrive;
@@ -114,7 +115,8 @@ Future<Map<String, dynamic>?> hrPlanOf(Session s) async {
 }
 
 /// The chip of HR's tile – '' none.
-String payChip(Map<String, dynamic>? p) => switch ('${p?['s'] ?? ''}') {
+/// (24-12-2026) an iPhone: nothing of a price or of paying (App Review 3.1.1) – only that it is not open now.
+String payChip(Map<String, dynamic>? p) => onIphone() ? (p?['s'] == 'paused' ? 'Not open now' : '') : switch ('${p?['s'] ?? ''}') {
       'due' => 'Subscription due',
       'paused' => 'Paused – pay to open',
       'trial' => dmy(p?['till']).isEmpty ? 'Free trial' : 'Free trial till ${dmy(p?['till'])}',
@@ -684,7 +686,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     final mod = hrModule(s);
     if (mod != null) await s.api.hrEnd(mod.url); // (HR's sign-in of before still says "paused" – the next one carries the payment)
     if (!mounted) return;
-    if (told) toast(context, bi('Paid – thank you. HR is open.', 'पैसे भरले – धन्यवाद. HR चालू आहे.'));
+    if (told) toast(context, onIphone() ? bi('HR is open.', 'HR चालू आहे.') : bi('Paid – thank you. HR is open.', 'पैसे भरले – धन्यवाद. HR चालू आहे.'));
     s.hrPaused.value = null;
     if (!widget.gate && Navigator.of(context).canPop()) Navigator.of(context).pop();
   }
@@ -732,8 +734,42 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// (24-12-2026) THE IPHONE'S PAGE: no price, no way to pay, no link to one (App Review 3.1.1 – the organisation buys LION itself, outside
+  /// the app: 3.1.3 c) – only that HR is not open now and whom to ask; read again by pulling down, as before.
+  Widget _iphone(BuildContext context) {
+    final s = SessionScope.of(context), mq = MediaQuery.of(context);
+    return Scaffold(
+      backgroundColor: ModC.page,
+      appBar: AppBar(
+        backgroundColor: ModC.page,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: ModC.navy,
+        automaticallyImplyLeading: !widget.gate,
+        leading: widget.gate && s.siteHome ? IconButton(key: const Key('pay-mods'), tooltip: tr('Your modules'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => s.pickModule(null)) : null,
+        title: m.Text('HR', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ModC.navy)),
+        actions: [
+          if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(onPressed: s.pickAnotherSite, child: const Text('Change site')),
+          if (widget.gate) IconButton(tooltip: tr('Sign out'), icon: const Icon(Icons.logout_rounded), onPressed: () => s.signOut()),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () => _read(after: true),
+        child: ListView(padding: EdgeInsets.fromLTRB(20, 4, 20, 24 + mq.padding.bottom), children: [
+          _box(Text(
+              _open ? 'HR is open for your account.' : 'HR is not open for your account at this moment. Please ask the administrator of your company.',
+              mr: _open ? 'तुमच्या account साठी HR चालू आहे.' : 'सध्या तुमच्या account साठी HR चालू नाही. कृपया तुमच्या कंपनीच्या admin ला विचारा.',
+              key: const Key('pay-iphone'),
+              style: const TextStyle(fontSize: 15, height: 1.45, color: ModC.ink))),
+          if (_reading)
+            const Padding(padding: EdgeInsets.only(top: 16), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)))),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (onIphone()) return _iphone(context);
     final s = SessionScope.of(context);
     final mq = MediaQuery.of(context);
     final p = _p ?? const <String, dynamic>{};

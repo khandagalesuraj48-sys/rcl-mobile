@@ -42,6 +42,7 @@ import '../ui/skeleton.dart';
 import '../web/files.dart' show handOver;
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart' show HrAsk;
+import 'consent_gate.dart' show lionMay, lionNoWords;
 import 'hr_me.dart' show docReady;
 import 'lion_check.dart' show LionCard, lionWord;
 
@@ -598,6 +599,18 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
       return;
     }
     if (f.$2 != 'application/pdf') setState(() => pic = f.$1);
+    // (24-12-2026) an iPhone: Lion reads it only after his yes (asked once, the AI services named) – no: nothing leaves the phone
+    if (!await lionMay(context)) {
+      if (mounted) {
+        setState(() {
+          state = 'bad';
+          why = 'file';
+          words = lionNoWords();
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
     try {
       final u = await widget.ask({'action': 'myDocUploadUrl', 'kind': widget.kind['key'], 'type': f.$2, 'bytes': f.$1.length});
       if (!mounted) return;

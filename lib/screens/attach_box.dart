@@ -27,6 +27,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../core/applock.dart';
+import '../core/photo.dart' show cameraSaid, kCameraNo;
 
 /// The site's number of attachments of one entry (Settings → Rules of the site; 10 unless set).
 int attMaxOf(Map<String, dynamic> rules) {
@@ -52,7 +53,7 @@ Future<List<({String name, Uint8List bytes})>> _pickFiles(String how, int room) 
   if (onComputer) camera = false;
   if (camera && Platform.isAndroid) {
     final st = await Permission.camera.request();
-    if (!st.isGranted) throw ApiError('Allow the camera for Sketchline (Settings › Apps › Sketchline › Permissions), then try again.');
+    if (!st.isGranted) throw ApiError(kCameraNo);
   }
   final picker = ImagePicker();
   final List<XFile> xs;
@@ -60,8 +61,8 @@ Future<List<({String name, Uint8List bytes})>> _pickFiles(String how, int room) 
   // the picture smaller (at most kPickSide on its long side) BEFORE the app reads it: a 12–50 MP photo read whole by the app took
   // hundreds of MB and the phone closed the app. Every paper / attachment is sent at most 2000 on its long side anyway (docReady).
   if (camera) {
-    final x = await AppLock.whileOutside(() => picker.pickImage(source: ImageSource.camera, preferredCameraDevice: CameraDevice.rear,
-        maxWidth: kPickSide, maxHeight: kPickSide, imageQuality: kPickQuality));
+    final x = await cameraSaid(() => AppLock.whileOutside(() => picker.pickImage(source: ImageSource.camera, preferredCameraDevice: CameraDevice.rear,
+        maxWidth: kPickSide, maxHeight: kPickSide, imageQuality: kPickQuality)), ApiError.new);
     xs = [if (x != null) x];
   } else if (room == 1) {
     final x = await AppLock.whileOutside(() => picker.pickImage(source: ImageSource.gallery,

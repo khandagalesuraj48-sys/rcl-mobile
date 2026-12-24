@@ -23,6 +23,7 @@ import '../core/attend.dart';
 import '../core/attend_pdf.dart';
 import '../core/attend_remind.dart';
 import '../core/hr_cache.dart';
+import '../core/iphone.dart' show phoneWords;
 import '../core/session.dart';
 import '../ui/attend_look.dart';
 import '../ui/done_pop.dart';
@@ -1169,7 +1170,7 @@ class _SelfieScreenState extends State<SelfieScreen> {
       setState(() => cam = c);
       await c.startImageStream(_frame);
     } catch (_) {
-      if (mounted) setState(() => err = bi('The camera could not be opened – allow the camera for the app (Settings › Apps › Sketchline › Permissions).', 'Camera उघडला नाही – app ला camera ची परवानगी द्या (Settings › Apps › Sketchline › Permissions).', '\n'));
+      if (mounted) setState(() => err = phoneWords(bi('The camera could not be opened – allow the camera for the app (Settings › Apps › Sketchline › Permissions).', 'Camera उघडला नाही – app ला camera ची परवानगी द्या (Settings › Apps › Sketchline › Permissions).', '\n')));
     }
   }
 

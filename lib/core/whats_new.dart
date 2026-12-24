@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart' show Keep, apiAppTag;
+import 'iphone.dart';
 import 'lang.dart';
 
 class News {
@@ -490,6 +491,20 @@ const kNews = <News>[
   ]),
 ];
 
+/// (24-12-2026) What is told on THIS phone: an iPhone leaves out the lines that speak of the Android app (its shop, its settings pages) and
+/// an entry that has nothing else. Everywhere else: the whole list.
+List<News> get newsList {
+  if (!onIphone()) return kNews;
+  if (_iphone != null) return _iphone!;
+  List<String> clean(List<String> l) => [for (final x in l) if (!androidWords.hasMatch(x)) x];
+  return _iphone = [
+    for (final n in kNews)
+      if (clean(n.en).isNotEmpty && clean(n.mr).isNotEmpty) News(n.id, n.day, clean(n.en), clean(n.mr)),
+  ];
+}
+
+List<News>? _iphone;
+
 const kNewsSeen = 'news_seen';
 bool _newsAsked = false;
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -501,9 +516,10 @@ Future<void> offerNews(BuildContext context, Keep keep, {bool force = false}) as
   _newsAsked = true;
   try {
     final seen = int.tryParse(await keep.read(kNewsSeen) ?? '');
-    final top = kNews.first;
+    final top = newsList.first;
     if (seen != null && seen >= top.id) return;
     await keep.write(kNewsSeen, '${top.id}');
+    if (onIphone() && seen == null) return; // (24-12-2026) an iPhone's first opening: nothing was "updated" yet
     // where the app does not know its own version (the tests) nothing is shown
     if (apiAppTag.isEmpty && !force) return;
     if (!context.mounted) return;
@@ -564,9 +580,9 @@ class NewsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(_t('Last update', 'शेवटचे update'))),
         body: ListView(key: const Key('news-list'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
-          _card(context, kNews.first, top: true),
-          if (kNews.length > 1) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text(_t('Earlier updates', 'आधीचे updates'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).hintColor))),
-          for (final n in kNews.skip(1)) _card(context, n, top: false),
+          _card(context, newsList.first, top: true),
+          if (newsList.length > 1) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text(_t('Earlier updates', 'आधीचे updates'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).hintColor))),
+          for (final n in newsList.skip(1)) _card(context, n, top: false),
           Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 0), child: Text(_t('Updates come by themselves – nothing to install.', 'Updates आपोआप येतात – काही install करावे लागत नाही.'), style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor))),
         ]),
       );

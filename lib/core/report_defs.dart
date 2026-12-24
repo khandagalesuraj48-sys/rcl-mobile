@@ -828,10 +828,12 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', Strin
   final title = withAvg ? 'Monthly Diesel & Average Report' : 'Monthly Diesel Issue Report';
   String two(dynamic a, dynamic b, dynamic unit) {
     final km = unit == 'KM' || unit == 'KM + Hrs', hr = unit == 'Hrs' || unit == 'KM + Hrs';
-    return [if (km && !blankV(a)) '${fmt(a)}${hr ? ' km' : ''}', if (hr && !blankV(b)) '${fmt(b)}${km ? ' hr' : ''}'].join(' / ');
+    // (Mechanical update-375) the unit stands once, in the Unit column – KM over Hrs, on the lines of the readings beside it
+    if (km && hr) return blankV(a) && blankV(b) ? '' : '${blankV(a) ? '–' : fmt(a)}\n${blankV(b) ? '–' : fmt(b)}';
+    return [if (km && !blankV(a)) fmt(a), if (hr && !blankV(b)) fmt(b)].join('\n');
   }
 
-  String rdd(dynamic dk) => '$dk'.length < 10 ? '' : ' (${'$dk'.substring(8, 10)}-${'$dk'.substring(5, 7)})';
+  String rdd(dynamic dk) => '$dk'.length < 10 ? '' : '\n${'$dk'.substring(8, 10)} ${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(int.tryParse('$dk'.substring(5, 7)) ?? 1).clamp(1, 12) - 1]}';
   final f = mapOf(d['filters']);
   final filterText = 'Diesel Source: ${f['source'] ?? 'All'}  |  Shift: ${f['shift'] ?? 'All'}  |  Diesel Supply: ${f['supply'] ?? 'All'}  |  Ownership: ${(f['ownerships'] is List ? (f['ownerships'] as List).join(', ') : f['ownerships'] ?? '')}  |  Machinery: ${f['machines'] == 'All' || f['machines'] == null ? 'All' : '${f['machines']} selected'}';
   final lead = ['Sr', 'Machinery', 'Owner', if (withAvg) 'Unit', if (withAvg) 'Opening reading', if (withAvg) 'Closing reading', if (withAvg) 'Total KM / Hrs'];
@@ -846,7 +848,7 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', Strin
       final ds = (r['days'] is List ? r['days'] as List : const []);
       rows.add(RRow([
         sc(++no), RCell('${r['id']}${sub.isNotEmpty ? '\n$sub' : ''}', bold: true), tc(r['owner']),
-        if (withAvg) tc(r['unit']),
+        if (withAvg) tc('${r['unit'] ?? ''}' == 'KM + Hrs' ? 'KM\nHrs' : r['unit']),
         if (withAvg) tc('${two(r['oKm'], r['oHr'], r['unit'])}${(!blankV(r['oKm']) || !blankV(r['oHr'])) ? rdd(r['oDate']) : ''}'),
         if (withAvg) tc('${two(r['cKm'], r['cHr'], r['unit'])}${(!blankV(r['cKm']) || !blankV(r['cHr'])) ? rdd(r['cDate']) : ''}'),
         // (Mechanical update-313 / 314) the Total is the METER's (Closing − Opening); a reading to be looked at is said under it

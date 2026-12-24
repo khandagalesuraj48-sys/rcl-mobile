@@ -62,6 +62,8 @@ class FakeServer {
   /// (3.173.0, the Portal's step 16) HR's subscription at the site as api/pay "mine" says it (null – nothing to pay); how a payment is
   /// taken ('razorpay' – a link; 'upi' – the demo: the UPI app's address); what api/pay was asked; HR says "paused" (402) while true
   Map<String, dynamic>? hrPay;
+  String? deleteAt; // (24-12-2026) when he asked to delete his account ('' = not asked)
+  final List<String> deleteDone = [];
   String payWay = 'razorpay';
   final payAsked = <Map<String, dynamic>>[];
   bool hrPausedNow = false;
@@ -2136,6 +2138,14 @@ class FakeServer {
           if (tspSite.isNotEmpty) {'site': 'TSP', 'siteName': 'Tamalwadi Solar project', 'company': 'RCL', 'module': 'store', 'moduleName': 'Store', 'url': 'https://erp.test/store'},
           if (tspSite == 'hr') {'site': 'TSP', 'siteName': 'Tamalwadi Solar project', 'company': 'RCL', 'module': 'hr', 'moduleName': 'HR', 'url': 'https://erp.test/hr'},
         ]});
+      }
+      // (24-12-2026) his request to delete his account (rcl-portal api/auth deleteAsk); null: a Portal of before
+      if (b['action'] == 'deleteAsk') {
+        if (deleteAt == null) return _j({'error': 'Unknown action.'}, 404);
+        if (b['do'] == 'ask') deleteAt = '2026-12-24T11:00:00Z';
+        if (b['do'] == 'back') deleteAt = '';
+        deleteDone.add('${b['do']}');
+        return _j({'ok': true, 'at': deleteAt});
       }
       if (b['action'] == 'appConsent') {
         if (!portalSignedIn) return _j({'error': 'Please sign in.', 'code': 'signin'}, 401);

@@ -135,6 +135,12 @@ void main() {
       ['3', 'H-1', 'Tipper', 'Amol Patil', 'Hired', '3', '01-10 → 03-10 (3)'],
     ], reason: 'Own, Rental, Hired; the dates sorted');
     expect(t.foot.single.cells.map((c) => c.text), ['Total – 3 machinery', '6', '']);
+    // (Mechanical update-368) the diesel given in the whole period: its own column, its total; another fuel in its own unit
+    final g = pendPrintDoc(items: items, kind: 'period', from: '2026-10-01', to: '2026-10-28', upTo: '2026-10-28', diesel: {'OWN1': {'Diesel': 1200.5}, 'R1': {'CNG': 5.2}}, info: of).tables.single;
+    expect(g.head, ['#', 'Machinery', 'Type', 'Owner / Vendor', 'Ownership', 'Pending days', 'Diesel given (Ltr)', 'Dates pending']);
+    expect([for (final r in g.rows) r.cells[6].text], ['1,200.5', 'CNG 5.2 kg', '–']);
+    expect(g.rows.first.cells[6].value, 1200.5);
+    expect(g.foot.single.cells.map((c) => c.text), ['Total – 3 machinery', '6', '1,200.5, CNG 5.2 kg', '']);
     // the filters: Rental + Hired; a vendor; one machinery; a date; nothing
     expect(pendPrintDoc(items: items, kind: 'period', from: '2026-10-01', to: '2026-10-28', upTo: '2026-10-28', own: 'Rental,Hired', info: of).tables.single.rows.length, 2);
     expect(pendPrintDoc(items: items, kind: 'period', from: '2026-10-01', to: '2026-10-28', upTo: '2026-10-28', vendor: 'shree travels', info: of).tables.single.rows.single.cells[1].text, 'R-1 Bolero');

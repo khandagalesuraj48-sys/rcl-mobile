@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Sketchline turns what you say to the assistant into words (a question or an entry).</string>
+	<string>Sketchline turns what you say into words, so that you can speak a question or an entry instead of typing it.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -11,23 +11,27 @@
 	<key>CFBundleDisplayName</key>
 	<string>Sketchline</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Sketchline uses the camera for the photos of an entry (Diesel Issue and others).</string>
+	<string>Sketchline uses the camera for your attendance photo and face check when you mark IN or OUT, for photos of an entry (for example a fuel meter), for your documents, and to scan QR codes and number plates.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Sketchline saves the place of every entry, as the web ERP does.</string>
+	<string>Sketchline uses your location to check that you are at your work place when you mark attendance, to show your work places on a map, and to save the place of an entry such as a fuel issue.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Sketchline uses your location for attendance while you are on duty and for the vehicle log book while a vehicle is with you, also when the app is in the background.</string>
+	<string>While you are on duty – from marking IN until OUT or the end of your shift – Sketchline shares your location with your employer for attendance, and the place of a vehicle while it is with you for its log book, also when the app is in the background. It stops when your duty ends.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
+		<string>remote-notification</string>
 	</array>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Sketchline opens with your Face ID, so that nobody else can open it on this iPhone.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Sketchline uses the phone's motion sensor to turn the box of the meter reading when the phone is held sideways.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Sketchline uses the microphone when you talk with the assistant and for a screen-share help call.</string>
+	<string>Sketchline uses the microphone when you speak instead of typing, when you talk with the helper, and to record the reason you give for marking attendance away from your work place.</string>
+	<!-- (24-12-2026) the file chooser (file_picker) contains Apple's music chooser: App Store Connect refuses a build without these words (ITMS-90683); the app never opens it -->
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Sketchline does not read your music. Apple asks for this text because the file chooser could also pick an audio file.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Sketchline lets you choose a photo for an entry.</string>
+	<string>Sketchline lets you choose photos you already have, for an entry, a bill, your documents or your profile picture. Only the photos you choose are used.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -35,7 +39,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>rcl_mobile</string>
+	<string>Sketchline</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

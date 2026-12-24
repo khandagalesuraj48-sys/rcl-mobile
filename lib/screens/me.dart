@@ -11,7 +11,8 @@ import '../core/notes.dart' show Notes;
 import 'notes_screens.dart' show NotesScreen;
 import '../core/play_update.dart' show onPlay;
 import '../core/update.dart';
-import '../core/whats_new.dart' show NewsScreen, kNews;
+import '../core/iphone.dart' show onIphone;
+import '../core/whats_new.dart' show NewsScreen, newsList;
 import 'play_rows.dart';
 import '../ui/ask_bot.dart';
 import '../ui/brand.dart' show Product;
@@ -232,14 +233,15 @@ class _MeTabState extends State<MeTab> {
                 mr: 'ॲप आवृत्ती',
                 sub: version.isEmpty ? Product.name : '${Product.name} · v$version',
                 color: C.greenSoft,
-                trailing: FilledButton(
+                // (24-12-2026) an iPhone: the App Store updates the app – no "Check Update" there
+                trailing: onIphone() ? const SizedBox.shrink() : FilledButton(
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12), textStyle: const TextStyle(fontFamily: 'Rubik', fontSize: 13, fontWeight: FontWeight.w600)),
                   onPressed: checking ? null : _check,
                   child: checking ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Text('Check Update'),
                 ),
               ),
               // (3.185.0) what came with the last update, and every earlier one
-              _row(key: const Key('me-news'), pic: 'mobile_phone', en: 'Last update', mr: 'शेवटचे update', sub: kNews.first.day, color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewsScreen()))),
+              _row(key: const Key('me-news'), pic: 'mobile_phone', en: 'Last update', mr: 'शेवटचे update', sub: newsList.first.day, color: C.blueSoft, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewsScreen()))),
               // (3.165.0) the Play Store's app: how its auto-update is switched on (the Play Store's own setting)
               if (onPlay()) _row(key: const Key('me-auto'), pic: 'mobile_phone', en: 'Auto update', mr: 'Auto update', sub: 'Switch it on once in the Play Store', color: C.blueSoft, onTap: () => playAutoHelp(context)),
               // (3.104.0) his e-mail at the Portal: "Verify my e-mail" – he types his own, a code goes to it; afterwards the e-mail he signs in with

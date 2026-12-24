@@ -81,7 +81,7 @@ class _PendPrintScreenState extends State<PendPrintScreen> {
       err = '';
     });
     try {
-      final r = (await s.api.call(widget.entry ? 'logPending' : 'pendingLog', [{'from': p.$1, 'to': p.$2}]) as Map).cast<String, dynamic>();
+      final r = (await s.api.call(widget.entry ? 'logPending' : 'pendingLog', [{'from': p.$1, 'to': p.$2, 'diesel': 1}]) as Map).cast<String, dynamic>();
       final upTo = '${r['to'] ?? ''}'.length == 10 ? '${r['to']}' : (p.$2.compareTo(today) > 0 ? today : p.$2);
       return pendPrintDoc(
         items: r['items'] as List? ?? const [],
@@ -92,6 +92,7 @@ class _PendPrintScreenState extends State<PendPrintScreen> {
         own: own,
         vendor: vendor,
         no: no,
+        diesel: r['diesel'] is Map ? r['diesel'] as Map : null,
         info: (n) {
           final m = s.machine(n);
           return m == null ? null : {'id': m.id, 'name': m.name, 'type': m.type, 'owner': m.owner, 'ownership': m.ownership};

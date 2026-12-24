@@ -21,6 +21,7 @@ import '../core/car_photos.dart';
 import '../core/device.dart';
 import '../core/format.dart';
 import '../core/kinds.dart';
+import '../core/photo.dart' show cameraSaid, kCameraNo;
 import '../core/session.dart';
 import '../core/veh_alerts.dart';
 import '../ui/scope.dart';
@@ -43,9 +44,9 @@ class CarPhotoPick {
   static Future<Uint8List?> _pick(bool camera) async {
     if (camera && Platform.isAndroid) {
       final st = await Permission.camera.request();
-      if (!st.isGranted) throw CarPhotoProblem('Allow the camera for Sketchline (Settings › Apps › Sketchline › Permissions), then try again.');
+      if (!st.isGranted) throw CarPhotoProblem(kCameraNo);
     }
-    final x = await AppLock.whileOutside(() => ImagePicker().pickImage(source: camera ? ImageSource.camera : ImageSource.gallery, maxWidth: 2400, maxHeight: 2400, imageQuality: 95, preferredCameraDevice: CameraDevice.rear));
+    final x = await cameraSaid(() => AppLock.whileOutside(() => ImagePicker().pickImage(source: camera ? ImageSource.camera : ImageSource.gallery, maxWidth: 2400, maxHeight: 2400, imageQuality: 95, preferredCameraDevice: CameraDevice.rear)), CarPhotoProblem.new);
     return x == null ? null : x.readAsBytes();
   }
 }

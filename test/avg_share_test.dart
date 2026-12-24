@@ -110,6 +110,13 @@ void main() {
     expect(d.file, 'RCL_Diesel_Average_2026-11-01_to_2026-11-30', reason: 'the file of before for All');
   });
 
+  test('(Mechanical update-375) the unit once, KM over Hrs; the readings without a unit, the date under each in words', () {
+    final row = {'id': 'TM-1', 'name': 'TM-1', 'type': 'TM', 'owner': 'RCL', 'unit': 'KM + Hrs', 'oKm': 124002, 'oHr': 5245, 'cKm': 125219.6, 'cHr': 5426.4, 'tKm': 1217.6, 'tHr': 181.4, 'oDate': '2026-12-01', 'cDate': '2026-12-23', 'days': [0], 'total': 490, 'statusCode': 'ok', 'status': 'Good'};
+    final d = monthlyDoc({'days': [{'d': 1, 'dow': 'Tu'}], 'filters': {}, 'dayTotals': [0], 'total': 490, 'groups': [{'ownership': 'Own', 'rows': [row], 'dayTotals': [0], 'total': 490}]}, true);
+    final cells = [for (final b in d.blocks.whereType<RTable>()) for (final r in b.rows) if (r.cells.length > 6 && r.cells[1].text.startsWith('TM-1')) r.cells].first;
+    expect([for (final i in [3, 4, 5, 6]) cells[i].text], ['KM\nHrs', '1,24,002\n5,245\n01 Dec', '1,25,219.6\n5,426.4\n23 Dec', '1,217.6\n181.4']);
+  });
+
   test('a card: only its machinery, its own total; Good = Good and Very good; the file and what is shown say which', () {
     final bad = monthlyDoc(fx(), true, sel: 'bad');
     expect(lines(bad), ['## Bad (over 30% more diesel) – 3', 'U359-B1', 'U359-B2', 'U359-H1', '= Total of these 3 machinery 230']);

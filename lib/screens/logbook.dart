@@ -1589,7 +1589,7 @@ class _LogFormState extends State<LogForm> {
       // (also when it is kept on the phone); then the server's own questions, if it has any
       final row = _row();
       final body = <String, dynamic>{'rows': [row], 'startAware': true};
-      final gp = addTo != null
+      final gp = addTo != null || p?['startOpen'] == true || p?['startFree'] == true // (Mechanical update-370 / 356) the server takes this Start as typed
           ? const <Map<String, dynamic>>[]
           : startGapOf(newMeter: newMeter, lastKm: hasKm(way) ? asNum(p?['openingKm']) : null, startKm: hasKm(way) ? _num('okm') : null, lastHr: hasHr(way) ? asNum(p?['openingHr']) : null, startHr: hasHr(way) ? _num('ohr') : null,
               prevDate: '${p?['prevDate'] ?? ''}', prevShift: '${p?['prevShift'] ?? ''}');
