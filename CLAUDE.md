@@ -807,3 +807,5 @@ Store; the short version:
   one with the site's own name; no "no work place" note while the site has a place for everybody. Test: `test/smart_onboard_test.dart`.
 * Monthly Diesel & Average (Mechanical update-375, 24-12-2026 – "km unit eka thikani rahude"): `monthlyDoc` – the unit once in the Unit column (KM over Hrs), the readings without it, the date under
   each in words ("23 Dec"). Test: `test/avg_share_test.dart`.
+* Dashboard → Log Book → Pending Log Book (Mechanical update-377, 24-12-2026 – "ethe pn mala own rental as krta yaw"): All · Own · Rental (with Hired) in the list itself, each with its days (`lbpo-…`); its
+  Print takes it; the Ownership on top sets it again. Test: `test/screens_test.dart`.

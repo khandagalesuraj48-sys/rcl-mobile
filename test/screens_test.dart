@@ -3023,6 +3023,22 @@ void main() {
     await t.tap(find.byKey(const Key('dt-log')));
     await net(t);
     await t.scrollUntilVisible(find.byKey(const Key('lb-pprint')), 600, scrollable: find.descendant(of: find.byKey(const Key('dash-log')), matching: find.byType(Scrollable)).first);
+    // (Mechanical update-377) All · Own · Rental in the list itself, each with its days; its Print takes the one chosen
+    int days(String key) => int.parse((t.widget(find.descendant(of: find.byKey(Key(key)), matching: find.byType(RichText)).first) as RichText).text.toPlainText().split(' ').last);
+    await t.scrollUntilVisible(find.byKey(const Key('lbpo-all')), 200, scrollable: find.descendant(of: find.byKey(const Key('dash-log')), matching: find.byType(Scrollable)).first);
+    final all = days('lbpo-all'), own = days('lbpo-own'), rent = days('lbpo-rental');
+    expect([all > 0, own + rent <= all, days('lbp-all')], [true, true, all]);
+    await tapK(t, 'lbpo-own');
+    await settle(t, 400);
+    expect([days('lbp-all'), days('lbpo-all'), days('lbpo-rental')], [own, all, rent]);
+    await tapK(t, 'lb-pprint');
+    await net(t);
+    expect((t.widget(find.byKey(const Key('pp-own'))) as PickField).value, 'Own', reason: 'its Print takes it');
+    await t.pageBack();
+    await net(t);
+    await tapK(t, 'lbpo-all');
+    await settle(t, 400);
+    expect(days('lbp-all'), all);
     await tapK(t, 'lb-pprint');
     await net(t);
     expect(find.byType(PendPrintScreen), findsOneWidget);
@@ -3036,7 +3052,7 @@ void main() {
     await net(t);
     final asked = srv.dashAsked.sublist(before);
     expect(asked.map((x) => x['fn']), ['pendingLog'], reason: 'the Dashboard\'s list (its access)');
-    expect((asked.single['args'] as List).first, {'from': '2026-09-01', 'to': to});
+    expect((asked.single['args'] as List).first, {'from': '2026-09-01', 'to': to, 'diesel': 1});
     expect(files.single.$1, 'Pending_Log_Book_2026-09-01_$to.xlsx');
     final rows = sheetRows(files.single.$2);
     expect(rows.any((r) => r.length > 1 && '${r[0]}' == '#' && '${r[1]}' == 'Machinery'), true);
@@ -3067,7 +3083,7 @@ void main() {
     await net(t);
     final asked = srv.dashAsked.sublist(before);
     expect(asked.map((x) => x['fn']), ['logPending']);
-    expect((asked.single['args'] as List).first, {'from': day, 'to': day});
+    expect((asked.single['args'] as List).first, {'from': day, 'to': day, 'diesel': 1});
     expect(files.single.$1, 'Pending_Log_Book_${day}_$day.xlsx');
   });
 

@@ -62,7 +62,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String err = '';
   int _seq = 0;
   // log book
-  String lFrom = '', lTo = '', lOwn = '', lVendor = '', lChip = 'all', lQuick = 'month';
+  String lFrom = '', lTo = '', lOwn = '', pOwn = '', lVendor = '', lChip = 'all', lQuick = 'month';
   Map<String, dynamic>? ld, pend;
   String pFrom = kLbPendFrom, pTo = '', pChip = 'all', pQ = '';
   bool lLoading = false;
@@ -1166,7 +1166,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Row(children: [
           Expanded(
             child: PickField(label: 'Ownership', value: lOwn, items: const ['Own', 'Rental,Hired'], blank: 'All machinery', onChanged: (v) {
-              setState(() => lOwn = v);
+              setState(() => lOwn = pOwn = v); // (Mechanical update-377) the one on top sets the pending list too
               _loadLog();
             }),
           ),
@@ -1287,7 +1287,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _lbPending(Session s) {
     final p = pend;
     final can = s.canEdit('Log Book');
-    final res = p == null ? null : pendingCards(p, own: lOwn, vendor: lVendor, q: pQ, chip: pChip, ownOf: (no) => s.machine(no)?.ownership ?? '');
+    final res = p == null ? null : pendingCards(p, own: pOwn, vendor: lVendor, q: pQ, chip: pChip, ownOf: (no) => s.machine(no)?.ownership ?? '');
     return _panel('Pending Log Book', key: const Key('lb-pend'), note: 'Active machinery with no Log Book for the day. Tap a date to fill it. Debit-basis parties and Ownership "Other" are not counted – they need no Log Book.', [
       Row(children: [
         Expanded(child: DateField(label: 'From', value: pFrom, clear: false, onChanged: (v) {
@@ -1313,13 +1313,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const Spacer(),
         // (3.54.0, Mechanical update-179) Print – the list's period, its Ownership and Vendor; another can be picked there
-        TextButton.icon(key: const Key('lb-pprint'), onPressed: () => openPendPrint(context, kind: 'period', from: pFrom, to: pTo.isEmpty ? s.today : pTo, own: lOwn, vendor: lVendor), icon: const Icon(Icons.print_rounded, size: 18), label: Text('Print')),
+        TextButton.icon(key: const Key('lb-pprint'), onPressed: () => openPendPrint(context, kind: 'period', from: pFrom, to: pTo.isEmpty ? s.today : pTo, own: pOwn, vendor: lVendor), icon: const Icon(Icons.print_rounded, size: 18), label: Text('Print')),
       ]),
       TextField(key: const Key('lb-psearch'), onChanged: (v) => setState(() => pQ = v), decoration: InputDecoration(hintText: tr('Search machinery / owner…'), prefixIcon: const Icon(Icons.search_rounded), contentPadding: const EdgeInsets.symmetric(vertical: 12))),
       const SizedBox(height: 8),
       if (res == null)
         Text('Loading…', style: const TextStyle(color: C.muted))
       else ...[
+        // (Mechanical update-377, 24-12-2026: "ethe pn mala own rental as krta yaw") Own / Rental in the list itself, each with its days
+        Wrap(spacing: 8, children: [
+          for (final o in const [('', 'All'), ('Own', 'Own'), ('Rental,Hired', 'Rental')])
+            ChoiceChip(key: Key('lbpo-${o.$1.isEmpty ? 'all' : o.$2.toLowerCase()}'), selected: pOwn == o.$1, onSelected: (_) => setState(() => pOwn = o.$1), label: Text('${tr(o.$2)} ${pendingCards(p!, own: o.$1, vendor: lVendor, q: pQ, ownOf: (no) => s.machine(no)?.ownership ?? '').counts['all'] ?? 0}')),
+        ]),
+        const SizedBox(height: 4),
         SizedBox(
           height: 44,
           child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -1328,7 +1334,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ]),
         ),
         const SizedBox(height: 8),
-        if (res.cards.isEmpty) Text('✔ Nothing pending${pChip != 'all' || pQ.isNotEmpty || lOwn.isNotEmpty || lVendor.isNotEmpty ? ' for these filters' : ''}.', style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w600)),
+        if (res.cards.isEmpty) Text('✔ Nothing pending${pChip != 'all' || pQ.isNotEmpty || pOwn.isNotEmpty || lVendor.isNotEmpty ? ' for these filters' : ''}.', style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w600)),
         for (final c in res.cards.take(150))
           Container(
             key: Key('pc-${c.no}'),
