@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import GoogleMaps   // (20-11-2026) the Google Maps SDK (the google_maps_flutter plugin brings it)
 
 @main
@@ -13,6 +14,8 @@ import GoogleMaps   // (20-11-2026) the Google Maps SDK (the google_maps_flutter
     if let k = Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String, !k.isEmpty {
       GMSServices.provideAPIKey(k)
     }
+    // (24-12-2026) a notification shown while the app is open (flutter_local_notifications) and a pressed one come through here
+    UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

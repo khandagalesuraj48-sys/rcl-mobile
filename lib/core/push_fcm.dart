@@ -15,11 +15,20 @@ import 'package:flutter/foundation.dart';
 
 import 'alerts.dart';
 import 'api.dart';
+import 'iphone.dart';
 import 'notes.dart';
 import 'push.dart';
 import 'scan_link.dart';
 import 'session.dart';
 import 'update.dart' show appBuild;
+
+/// (24-12-2026) THE IPHONE'S FIREBASE – put in at the build from the GitHub secret GOOGLE_SERVICE_INFO_PLIST (appstore.yml); without it the
+/// iPhone app has no push (its lists, counts and the live channel work) – nothing of it in this public repository.
+const _iosAppId = String.fromEnvironment('FB_IOS_APP_ID'),
+    _iosKey = String.fromEnvironment('FB_IOS_API_KEY'),
+    _iosSender = String.fromEnvironment('FB_IOS_SENDER'),
+    _iosProject = String.fromEnvironment('FB_IOS_PROJECT');
+const kIosPush = _iosAppId != '' && _iosKey != '' && _iosSender != '' && _iosProject != '';
 
 class Fcm {
   static bool on = false;
@@ -28,23 +37,33 @@ class Fcm {
   static Future<String?> token() async {
     if (!on) return null;
     try {
+      // an iPhone: Apple's own address of the phone comes first (a moment after he allowed notifications) – Firebase needs it
+      if (onIphone()) {
+        for (var i = 0; i < 10 && await FirebaseMessaging.instance.getAPNSToken() == null; i++) {
+          await Future<void>.delayed(const Duration(seconds: 1));
+        }
+        if (await FirebaseMessaging.instance.getAPNSToken() == null) return null; // (not allowed yet: onTokenRefresh brings it later)
+      }
       return await FirebaseMessaging.instance.getToken();
     } catch (_) {
       return null;
     }
   }
 
-  /// The app starts (Android): true = Firebase is there. [background]: main.dart's pushInBackground (the app closed).
+  /// The app starts (Android; an iPhone whose build has its Firebase settings): true = Firebase is there. [background]: main.dart's pushInBackground (the app closed).
   static Future<bool> start(Future<void> Function(RemoteMessage m) background) async {
-    if (!Platform.isAndroid) return false;
+    final ios = onIphone();
+    if (!Platform.isAndroid && !(ios && kIosPush)) return false;
     try {
-      await Firebase.initializeApp();
+      await Firebase.initializeApp(
+          options: ios ? const FirebaseOptions(apiKey: _iosKey, appId: _iosAppId, messagingSenderId: _iosSender, projectId: _iosProject, iosBundleId: 'si.sketchline.lion') : null);
       FirebaseMessaging.onBackgroundMessage(background);
       on = true;
     } catch (e) {
       debugPrint('Firebase: $e'); // (a build without its settings: as before)
       return false;
     }
+    if (ios) return true; // (the topic tells of a new version of the app given by its file – not an iPhone's)
     unawaited(FirebaseMessaging.instance.subscribeToTopic(kPushTopic).catchError((Object _) {}));
     return true;
   }
@@ -52,21 +71,25 @@ class Fcm {
   /// The session's two moments (session.dart onReady / onSignOut) and the messages while the app is open.
   static void listen(Session s) {
     Notes.i.token = token; // (3.196.0) the one engine: this phone's Firebase address goes to the Portal with the phone
+    // (24-12-2026) an iPhone gets everything from the ONE engine (the Portal): Mechanical's own messages are made for Android phones only –
+    // the iPhone's address is never given to it, and it listens to no topic
+    final ip = onIphone();
     Notes.onCentral = () {
-      if (s.stage == Stage.ready) unawaited(phone.give(s.api, s.email)); // Mechanical: skip its own only while the Portal sends
+      if (!ip && s.stage == Stage.ready) unawaited(phone.give(s.api, s.email)); // Mechanical: skip its own only while the Portal sends
     };
     Session.onReady = (x) async {
+      if (ip) return;
       unawaited(channel(x.tester)); // (02-11-2026) the beta versions told only to a tester's phone
       await phone.give(x.api, x.email);
     };
     Session.onSignOut = (x) async {
-      await phone.takeOff(x.api);
+      if (!ip) await phone.takeOff(x.api);
       await Notes.i.signOut(); // (3.196.0) nothing more of his to this phone (while the sign-in still works)
     };
-    if (s.stage == Stage.ready) unawaited(phone.give(s.api, s.email)); // (the site opened before Firebase was there)
+    if (!ip && s.stage == Stage.ready) unawaited(phone.give(s.api, s.email)); // (the site opened before Firebase was there)
     FirebaseMessaging.onMessage.listen((m) => '${m.data['t'] ?? ''}' == 'n' || '${m.data['t'] ?? ''}' == 'n-off' ? note(s, m) : foreground(s, m.data));
     FirebaseMessaging.instance.onTokenRefresh.listen((_) {
-      if (s.stage == Stage.ready) unawaited(phone.give(s.api, s.email));
+      if (!ip && s.stage == Stage.ready) unawaited(phone.give(s.api, s.email));
       if (s.email.isNotEmpty) unawaited(Notes.i.register(s.api, s.email, force: true)); // (3.196.0) the new address to the Portal
     });
     // (3.196.0) a notification of the one engine pressed in Android's shade (Android showed it – the app was in the background or closed)

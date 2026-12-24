@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../config.dart' show kMainUrl;
+import 'iphone.dart';
 import 'play_update.dart' show onPlay, kPlayPage;
 
 /// The app's own page – the latest version, always.
@@ -14,7 +15,11 @@ const kAppPage = '$kMainUrl/app';
 
 /// What is sent – the link and one line in each language.
 /// (3.165.0) the Play Store's app shares its own page in the Play Store.
-String appShareText() => 'Sketchline app – ${onPlay() ? kPlayPage : kAppPage}\n\n'
+/// (24-12-2026) an iPhone's app shares its own page in the App Store (put in at the build once Apple gave it – appstore.yml); not known
+/// yet: "Share app" is not shown there ([canShareApp]) – never the page of a file for another phone.
+const kAppStorePage = String.fromEnvironment('APPSTORE_URL');
+bool canShareApp() => !onIphone() || kAppStorePage.isNotEmpty;
+String appShareText() => 'Sketchline app – ${onIphone() ? kAppStorePage : onPlay() ? kPlayPage : kAppPage}\n\n'
     'नवीन version download करा, install करा आणि Admin ने दिलेला email व password टाकून sign in करा.\n'
     'Download the latest version, install it and sign in with the email and password the Admin gave you.\n'
     'नया version download करें, install करें और Admin का दिया email और password डालकर sign in करें.';

@@ -809,3 +809,26 @@ Store; the short version:
   each in words ("23 Dec"). Test: `test/avg_share_test.dart`.
 * Dashboard → Log Book → Pending Log Book (Mechanical update-377, 24-12-2026 – "ethe pn mala own rental as krta yaw"): All · Own · Rental (with Hired) in the list itself, each with its days (`lbpo-…`); its
   Print takes it; the Ownership on top sets it again. Test: `test/screens_test.dart`.
+
+## Next version – the iPhone app made ready for the App Store (24-12-2026)
+* His words when the Apple Developer account came: "ata sagle kahi banwayla chalu kr prt ekdda audit kr … aplela apple store warun apli app return reject kahich zale nahi
+  pahije". **`lib/core/iphone.dart` `onIphone()`** is the ONE question; Android stays as it is. What goes into App Store Connect (texts, App Privacy, the
+  reviewer's notes, the keys, the last checks): `docs/APP_STORE.md` – changed in the same piece of work as what it describes.
+* **No other phone's words** (App Review 2.3.10): `phoneWords` (the way to the permissions), `newsList` (What's new without the lines about Android; nothing at the first
+  opening), the Play rule / the move to Google Play / the update by a file / "Check Update" are not on an iPhone; "Share app" only with `APPSTORE_URL`. **A NEW text
+  that names Android, Google Play or an APK** asks `onIphone()` first – `test/iphone_test.dart` refuses it in a place it does not know.
+* **The AI services are NAMED before anything goes to them** (5.1.2) – `consent_gate.dart` `lionMay(context)`, once a phone: "Anthropic and Google". It is the one place of the
+  app that says it – Apple asks for it; everywhere else the word is Lion. Asked before: the assistant / Ask Lion, speak to type (also the Smart Log Book's), a paper
+  (My documents, the first papers screen, Smart Onboarding), his photo. No: nothing is sent – the HR office adds the paper / he types. **A NEW thing of a person that
+  goes to an outside service** asks `lionMay` first. Android: its words as before.
+* **Nothing about money** (3.1.1): `PayScreen` / `payChip` on an iPhone say only that HR is not open and whom to ask. **A NEW price or payment** is never on an iPhone.
+* **"Delete my account…"** (5.1.1 v; every phone): Privacy → `account_delete.dart` → the Portal's `deleteAsk` (rcl-portal, the same day) – a request; a Portal of before: the
+  website's steps.
+* **The notice's buttons** on an iPhone: "I agree" / "Not now" (5.1.1 iv – "Allow" is the phone's own word). The camera's "no": `photo.dart` `cameraSaid` (every use of the camera).
+* **Push** (`push_fcm.dart`): Firebase's settings come as dart-defines from the GitHub secret `GOOGLE_SERVICE_INFO_PLIST` (`kIosPush`; not set = no push, all else works); only the
+  Portal's ONE engine sends to an iPhone (never Mechanical's own, no topic); a notification is known by its number – `Alerts.noteNum`, the same as rcl-portal's.
+* **The project:** Info.plist's words of every permission (also Apple Music's – the file chooser contains it: ITMS-90683), `PrivacyInfo.xcprivacy`, `Runner.entitlements` (push),
+  "remote-notification"; **iPhone only** (`TARGETED_DEVICE_FAMILY = 1` – an iPad runs it in the iPhone's size). `appstore.yml`: a plain Flutter build, no Shorebird, Xcode 26 or later
+  asked, the finished app looked at (the words, the manifest, push) before it goes to TestFlight; the Fastfile switches Push Notifications on for the App ID.
+* Calls (Lion Meet) and FALCON are not in the iPhone app yet. NOT checked on a real iPhone; the signed build and push not tried (they need the two keys).
+* Test: `test/iphone_test.dart`; `FakeServer.deleteAt`.

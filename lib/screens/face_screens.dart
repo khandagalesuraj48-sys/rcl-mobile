@@ -17,6 +17,7 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import '../core/attend.dart' show smallJpg;
 import '../core/cam_image.dart';
 import '../core/face.dart';
+import '../core/iphone.dart' show phoneWords;
 import '../core/ml_ready.dart';
 import '../core/voice.dart' show sayAloud, stopSaying;
 import '../ui/t.dart';
@@ -114,7 +115,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
         await c.startImageStream(_frame);
       }
     } catch (_) {
-      if (mounted) setState(() => err = _t('The camera could not be opened – allow the camera for the app (Settings › Apps › Sketchline › Permissions).', 'Camera उघडला नाही – app ला camera ची परवानगी द्या (Settings › Apps › Sketchline › Permissions).'));
+      if (mounted) setState(() => err = phoneWords(_t('The camera could not be opened – allow the camera for the app (Settings › Apps › Sketchline › Permissions).', 'Camera उघडला नाही – app ला camera ची परवानगी द्या (Settings › Apps › Sketchline › Permissions).')));
     }
   }
 

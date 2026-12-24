@@ -7,7 +7,8 @@
 #   lane sign   – the Apple Distribution certificate (made once, then kept only in the private bucket app-keys as ios-dist.p12 – the
 #                 workflow brings it to $IOS_SIGN_DIR/ios-dist.p12 when it is there), the App ID si.sketchline.lion in the developer
 #                 portal (made once), the App Store provisioning profile (renewed every run), manual signing in Runner.xcodeproj
-#                 (on the runner only) and $IOS_SIGN_DIR/ExportOptions.plist for `shorebird release ios`.
+#                 (on the runner only) and $IOS_SIGN_DIR/ExportOptions.plist for `flutter build ipa`. (24-12-2026) Push Notifications is switched
+#                 on for the App ID (once) – ios/Runner/Runner.entitlements asks for it, so the profile must allow it.
 #   lane upload – the signed .ipa ($IPA_PATH) goes to TestFlight (App Store Connect). The owner installs it on the iPhone with the
 #                 TestFlight app; the App Store review itself is sent from App Store Connect (web) when he says so.
 # The ONE thing the API key cannot do (Apple's limit, fastlane "produce: partial"): make the app's record in App Store Connect.
@@ -59,6 +60,16 @@ platform :ios do
       UI.message("App ID #{BUNDLE_ID} is there (#{bid.name}).")
     end
 
+    # (24-12-2026) Push Notifications on the App ID – the app's entitlement (aps-environment) needs a profile that allows it; before the
+    # profile is made (step 6 renews it every run)
+    push = Spaceship::ConnectAPI::BundleIdCapability::Type::PUSH_NOTIFICATIONS
+    if bid.get_capabilities.any? { |c| c.is_type?(push) }
+      UI.message("Push Notifications is on for the App ID.")
+    else
+      bid.create_capability(push)
+      UI.success("Push Notifications switched on for the App ID #{BUNDLE_ID}.")
+    end
+
     # 2. The app's record in App Store Connect – the one step the key cannot do; said plainly, early.
     app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
     UI.user_error!("App Store Connect does not have the app #{BUNDLE_ID} yet. Make it once (2 minutes): https://appstoreconnect.apple.com → Apps → + → New App → iOS, Name \"#{APP_NAME}\", Primary language English, Bundle ID \"#{APP_NAME} - #{BUNDLE_ID}\" (it is in the list now), SKU lion, User access Full → Create. Then run this workflow again.") if app.nil?
@@ -101,8 +112,8 @@ platform :ios do
                                  code_sign_identity: "Apple Distribution", profile_name: profile_name, profile_uuid: profile_uuid,
                                  bundle_identifier: BUNDLE_ID)
 
-    # 8. ExportOptions.plist for `shorebird release ios` / `flutter build ipa`. manageAppVersionAndBuildNumber = false: Xcode must not
-    #    change the build number – a Shorebird patch finds its release only by the number the build was made with.
+    # 8. ExportOptions.plist for `flutter build ipa`. manageAppVersionAndBuildNumber = false: Xcode must not change the build number
+    #    (it is the workflow's own – appstore.yml).
     export = {
       "method" => "app-store-connect",
       "signingStyle" => "manual",

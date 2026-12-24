@@ -20,10 +20,12 @@ import 'package:flutter/services.dart';
 
 import '../core/api.dart';
 import '../core/dictate.dart';
+import '../core/iphone.dart';
 import '../core/lang.dart';
 import '../core/numwords.dart';
 import '../core/sitewords.dart';
 import '../core/voice.dart' as voice;
+import '../screens/consent_gate.dart' show lionMay;
 import 'dictate_bar.dart';
 import 'scope.dart';
 import 'theme.dart';
@@ -93,7 +95,7 @@ class _VoiceLayerState extends State<VoiceLayer> {
   static bool _read = false, _cant = false;
 
   String get lang => chosen.isNotEmpty ? chosen : (Lang.i.code == 'hi' || Lang.i.code == 'en' ? Lang.i.code : 'mr');
-  String _t(String k) => _say[k]?[lang] ?? _say[k]?['en'] ?? '';
+  String _t(String k) => phoneWords(_say[k]?[lang] ?? _say[k]?['en'] ?? '');
 
   @override
   void initState() {
@@ -183,6 +185,8 @@ class _VoiceLayerState extends State<VoiceLayer> {
     // (3.178.0) the speech service is switched on: the phone records until ✓ (no beep, a pause ends nothing)
     if (rec) return;
     if (api != null && await Dictate.i.ready(api)) {
+      // (24-12-2026) an iPhone: his voice goes to an outside service only after he said yes – named, once
+      if (!mounted || !await lionMay(context) || !mounted) return;
       if (mounted && identical(box, st)) await _record(st);
       return;
     }

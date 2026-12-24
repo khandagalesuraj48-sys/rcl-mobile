@@ -4,8 +4,12 @@
  * ML Kit's reading fails with "Waiting for the … module to be downloaded" – then the person is told to keep the internet on and
  * try again in a minute, instead of "the camera does not work". */
 
+import 'iphone.dart';
+
 /// The reading failed only because Google Play services has not fetched its part on this phone yet.
+/// (24-12-2026) an iPhone has the readers in the app itself: never this.
 bool mlWaiting(Object e) =>
+    !onIphone() &&
     RegExp(r'waiting for .*download|to be downloaded|optional module|module (is )?not (yet )?(available|installed)|MlKitException.*(UNAVAILABLE|code 14)',
             caseSensitive: false)
         .hasMatch('$e');

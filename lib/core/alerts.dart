@@ -13,6 +13,7 @@ import 'dart:typed_data';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'api.dart';
+import 'iphone.dart';
 import 'lang.dart' show tr;
 import 'note_kit.dart' show kNoteChannels;
 import 'push.dart' show PushNote;
@@ -92,6 +93,16 @@ class Alerts {
     }
   }
 
+  /// (24-12-2026) an iPhone has no tags: a notification is known by its number – this one, made from its id the SAME way as the Portal
+  /// makes the number Apple shows it by (rcl-portal lib/notify.js noteNum) – so it replaces itself and can be taken away, never two.
+  static int noteNum(String nid) {
+    var h = 0x811c9dc5;
+    for (final c in utf8.encode(nid)) {
+      h = ((h ^ c) * 0x01000193) & 0xffffffff;
+    }
+    return h & 0x7fffffff;
+  }
+
   static const _pri = {'urgent': 'sl_urgent', 'approval': 'sl_approvals', 'task': 'sl_tasks', 'reminder': 'sl_reminders', 'general': 'sl_general', 'announce': 'sl_announce'};
 
   /// (3.196.0) a notification of the one engine shown by the app (it is open): its tag is its id and its number 0 – the same as the
@@ -100,7 +111,7 @@ class Alerts {
     try {
       await init();
       final ch = _pri[priority] ?? 'sl_general', name = kNoteChannels.firstWhere((c) => c.$1 == ch).$2;
-      await _n.show(0, title, body,
+      await _n.show(onIphone() ? noteNum(nid) : 0, title, body,
           NotificationDetails(
               android: AndroidNotificationDetails(ch, name,
                   tag: 'n$nid', importance: priority == 'urgent' ? Importance.max : (priority == 'approval' || priority == 'task') ? Importance.high : Importance.defaultImportance,
@@ -115,7 +126,7 @@ class Alerts {
   static Future<void> noteCancel(String nid) async {
     try {
       await init();
-      await _n.cancel(0, tag: 'n$nid');
+      await (onIphone() ? _n.cancel(noteNum(nid)) : _n.cancel(0, tag: 'n$nid'));
     } catch (_) {/* see init */}
   }
 

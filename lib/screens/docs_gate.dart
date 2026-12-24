@@ -21,6 +21,7 @@ import '../ui/t.dart';
 import '../ui/widgets.dart' show errText, showSheet;
 import 'attach_box.dart' show pickAttFiles;
 import 'attendance.dart' show hrModule;
+import 'consent_gate.dart' show lionMay, lionNoWords;
 import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
@@ -219,6 +220,9 @@ class _DocGateScreenState extends State<DocGateScreen> {
   /// The files → ready (docReady) → HR's storage → his papers; then the list again.
   Future<void> _send(String key, List<({String name, Uint8List bytes})> got) async {
     var n = 0;
+    // (24-12-2026) an iPhone: asked once before a paper goes to Lion – no: nothing is sent
+    if (!await lionMay(context)) throw ApiError(lionNoWords(), code: 'nolion');
+    if (!mounted) return;
     for (final g in got) {
       final f = docReady(g.name, g.bytes);
       if (f == null) continue;

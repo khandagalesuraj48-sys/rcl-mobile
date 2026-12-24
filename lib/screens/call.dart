@@ -22,6 +22,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/rtc.dart';
+import '../core/iphone.dart';
 import 'meet_screens.dart' show MeetHomeScreen;
 import '../ui/goo_toast.dart';
 import '../ui/scope.dart';
@@ -236,7 +237,7 @@ class _CallPickScreenState extends State<CallPickScreen> {
     if (rr == null) {
       setState(() {
         loading = false;
-        err = 'Calls are on the Android phone app.';
+        err = onIphone() ? 'Calls are not in this app yet.' : 'Calls are on the Android phone app.';
       });
       return;
     }

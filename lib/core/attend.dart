@@ -22,6 +22,7 @@ import 'package:path_provider/path_provider.dart';
 import 'api.dart' show ApiError, Keep;
 import 'gps_fast.dart';
 import 'hr_vault.dart';
+import 'iphone.dart';
 
 const _rad = math.pi / 180, _earth = 6371008.8;
 
@@ -372,7 +373,7 @@ class AttendKit {
     var p = await Geolocator.checkPermission();
     if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
     if (p == LocationPermission.denied || p == LocationPermission.deniedForever) {
-      throw AttendProblem('Allow the location for the app (Settings › Apps › Sketchline › Permissions), then try again.', 'App ला location ची परवानगी द्या (Settings › Apps › Sketchline › Permissions), मग पुन्हा करा.', 'gps');
+      throw AttendProblem(phoneWords('Allow the location for the app (Settings › Apps › Sketchline › Permissions), then try again.'), phoneWords('App ला location ची परवानगी द्या (Settings › Apps › Sketchline › Permissions), मग पुन्हा करा.'), 'gps');
     }
     const young = Duration(seconds: 15);
     final pos = await FastGps.gps.fix(accuracy: LocationAccuracy.best, want: want, young: young);

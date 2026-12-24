@@ -1470,6 +1470,7 @@ class _HomeMenu extends StatelessWidget {
           }, trailing: s.crForMe > 0 ? Badge(label: Text('${s.crForMe}'), child: const Icon(Icons.chevron_right_rounded, color: C.faint)) : null),
           row('menu-settings', 'gear', 'My settings', 'माझ्या सेटिंग्ज', C.slateSoft, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()))),
           // (3.84.0) the app's link to another person – the latest version, he installs it and signs in (core/app_share.dart)
+          if (canShareApp()) // (24-12-2026) an iPhone: when its App Store page is known
           row('menu-share', 'outbox_tray', 'Share app', 'App share करा', C.goldSoft, () async {
             final nav = Navigator.of(context, rootNavigator: true); // (the menu is gone when the share comes back)
             final shared = await appShare(appShareText());

@@ -44,6 +44,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/voice_box.dart' show NoVoiceMic;
+import 'consent_gate.dart' show lionMay;
 import '../ui/widgets.dart';
 import '../ui/start_gap_ask.dart';
 import 'forms.dart' show MachinePicker, dieselHistoryOf;
@@ -1055,6 +1056,7 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
   // (3.178.0, Mechanical update-296 – his picture of 30-11-2026: "first ek bip hot bolat astana auto prt bip aawaj krte band hote … he as
   // nkoy perfect"; his answer "1") the phone records until ✓ – no beep, a pause ends nothing – and the server's speech service writes it
   Future<void> _record() async {
+    if (!await lionMay(context) || !mounted) return; // (24-12-2026) an iPhone: asked once before his voice goes out
     final ok = await Dictate.i.start();
     if (!mounted) {
       await Dictate.i.cancel();

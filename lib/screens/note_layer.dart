@@ -16,6 +16,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
 
 import '../core/alerts.dart';
+import '../core/iphone.dart';
 import '../core/lang.dart' show Lang;
 import '../core/live_chan.dart';
 import '../core/note_kit.dart';
@@ -205,7 +206,8 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     if (nav == null || ctx == null) return;
     final keep = s.api.keep, update = '${c['update'] ?? 'none'}';
     // 1. an update required by the Portal – only with Google Play really offering it to THIS phone
-    if (update == 'required' && !_required) {
+    // (24-12-2026) an iPhone: Google Play's rule and the move to Google Play are not its – the App Store updates it by itself
+    if (update == 'required' && !_required && !onIphone()) {
       final need = await playNeed(update);
       if (need == PlayNeed.locked) {
         _required = true;
@@ -227,7 +229,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     }
     // 3. the move to Google Play (a phone not from Google Play; only while he switched it on) – at most every N hours
     final mig = c['migration'];
-    if (mig is Map && Notes.i.source != 'play') {
+    if (mig is Map && Notes.i.source != 'play' && !onIphone()) {
       final every = ((mig['every_hours'] as num?)?.toInt() ?? 24).clamp(1, 720), at = int.tryParse(await keep.read(_kMigAt) ?? '') ?? 0, now = DateTime.now().millisecondsSinceEpoch;
       if (now - at < every * 3600000 || !ctx.mounted) return;
       await keep.write(_kMigAt, '$now');

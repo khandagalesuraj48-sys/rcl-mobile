@@ -20,6 +20,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'device.dart';
 import 'applock.dart';
 import 'gps_fast.dart';
+import 'iphone.dart';
 
 class PhotoKind {
   const PhotoKind(this.key, this.en, this.mr, this.pic);
@@ -71,7 +72,7 @@ Future<Spot> whereNow() async {
   if (p == LocationPermission.denied || p == LocationPermission.deniedForever) {
     throw PhotoProblem(onComputer
         ? 'Allow the location for desktop apps (Windows Settings › Privacy & security › Location), then choose the photo again.'
-        : 'Allow the location for Sketchline (Settings › Apps › Sketchline › Permissions), then take the photo again.');
+        : phoneWords('Allow the location for Sketchline (Settings › Apps › Sketchline › Permissions), then take the photo again.'));
   }
   // (3.171.0 patch 1, "location fetching … khup fast hoyla haw") fast – gps_fast.dart: the phone's own reading of the last 15 s at
   // once, else the first new one (asked every second); none within the 25 s: its last known one, as before
@@ -95,14 +96,29 @@ class TakenPhoto {
 String two(int n) => n.toString().padLeft(2, '0');
 String stampOf(DateTime d) => '${two(d.day)}-${two(d.month)}-${d.year} ${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
 
+/// The camera is not allowed – with the way to allow it.
+const kCameraNo = 'Allow the camera for Sketchline (Settings › Apps › Sketchline › Permissions), then try again.';
+
+/// (24-12-2026) The camera asked: an iPhone's "no" (the plugin's own error) comes back as words with the way to allow it ([no]: the
+/// caller's own kind of problem). Android asks for the permission before, as always.
+Future<T> cameraSaid<T>(Future<T> Function() f, [Object Function(String words)? no]) async {
+  try {
+    return await f();
+  } catch (e) {
+    if (!cameraRefused(e)) rethrow;
+    final words = phoneWords(kCameraNo);
+    throw no == null ? PhotoProblem(words) : no(words);
+  }
+}
+
 /// Opens the camera (on a computer: the choice of a photo file); returns the stamped JPG, or null when the person went back
 /// without a photo.
 Future<TakenPhoto?> takePhoto(String label, String machineId) async {
   if (Platform.isAndroid) {
     final st = await Permission.camera.request();
-    if (!st.isGranted) throw PhotoProblem('Allow the camera for Sketchline (Settings › Apps › Sketchline › Permissions), then try again.');
+    if (!st.isGranted) throw PhotoProblem(kCameraNo);
   }
-  final x = await AppLock.whileOutside(() => ImagePicker().pickImage(source: onComputer ? ImageSource.gallery : ImageSource.camera, maxWidth: 1600, maxHeight: 1600, imageQuality: 92, preferredCameraDevice: CameraDevice.rear));
+  final x = await cameraSaid(() => AppLock.whileOutside(() => ImagePicker().pickImage(source: onComputer ? ImageSource.gallery : ImageSource.camera, maxWidth: 1600, maxHeight: 1600, imageQuality: 92, preferredCameraDevice: CameraDevice.rear)));
   if (x == null) return null;
   return photoFrom(x, label, machineId);
 }
@@ -184,12 +200,12 @@ Future<List<Uint8List>> pickBills({required bool camera, int room = kBillMax}) a
   if (onComputer) camera = false; // (3.19.0) a computer: the files
   if (camera && Platform.isAndroid) {
     final st = await Permission.camera.request();
-    if (!st.isGranted) throw PhotoProblem('Allow the camera for Sketchline (Settings › Apps › Sketchline › Permissions), then try again.');
+    if (!st.isGranted) throw PhotoProblem(kCameraNo);
   }
   final picker = ImagePicker();
   final List<XFile> xs;
   if (camera) {
-    final x = await AppLock.whileOutside(() => picker.pickImage(source: ImageSource.camera, maxWidth: 2000, maxHeight: 2000, imageQuality: 92, preferredCameraDevice: CameraDevice.rear));
+    final x = await cameraSaid(() => AppLock.whileOutside(() => picker.pickImage(source: ImageSource.camera, maxWidth: 2000, maxHeight: 2000, imageQuality: 92, preferredCameraDevice: CameraDevice.rear)));
     xs = [if (x != null) x];
   } else if (room == 1) {
     final x = await AppLock.whileOutside(() => picker.pickImage(source: ImageSource.gallery, maxWidth: 2000, maxHeight: 2000, imageQuality: 92));

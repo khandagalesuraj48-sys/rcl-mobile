@@ -28,6 +28,7 @@ import 'attach_box.dart' show pickAttFiles;
 import 'hr_office.dart' show leaveIfRefused;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show hrModule;
+import 'consent_gate.dart' show lionMay;
 import 'hr_me.dart' show docReady, kMeSky;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
@@ -475,7 +476,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
           return;
         }
         Map r = const {'fields': {}, 'read': null};
-        if (ob['lion'] == true && p['read'] == true && (f.$2 != 'application/pdf' || ob['v'] == 2)) {
+        if (ob['lion'] == true && p['read'] == true && (f.$2 != 'application/pdf' || ob['v'] == 2) && await lionMay(context)) { // (24-12-2026) an iPhone: his yes first; no – he fills it by hand
           if (mounted) setState(() => busy = 'read');
           try {
             r = await widget.ask({'action': 'onbRead', 'kind': p['kind'], 'side': p['side'] ?? '', 'path': path});

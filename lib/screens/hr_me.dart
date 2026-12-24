@@ -27,7 +27,8 @@ import '../core/hr_cats.dart';
 import '../core/hr_track.dart' show HrTrack;
 import '../core/play_update.dart' show onPlay, playLook, PlayHas;
 import '../core/update.dart';
-import '../core/whats_new.dart' show NewsScreen, kNews;
+import '../core/iphone.dart' show onIphone;
+import '../core/whats_new.dart' show NewsScreen, newsList;
 import 'play_rows.dart';
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
@@ -40,7 +41,7 @@ import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'attach_box.dart' show pickAttFiles;
-import 'consent_gate.dart' show showConsent;
+import 'consent_gate.dart' show lionMay, lionNoWords, showConsent;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show attendPdfLogo, attendPdfOut, hrModule, hrSite;
 import 'email_verify.dart';
@@ -1709,6 +1710,9 @@ Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
     if (got.isEmpty) return false;
     final f = docReady(got.first.name, got.first.bytes);
     if (f == null || f.$2 != 'image/jpeg') throw ApiError('This is not a picture – take or choose a photo.');
+    if (!context.mounted) return false;
+    // (24-12-2026) an iPhone: asked once before his photo goes to Lion (it only looks whether it is a photo of a person)
+    if (!await lionMay(context)) throw ApiError(lionNoWords(), code: 'nolion');
     final u = await ask({'action': 'myDocUploadUrl', 'kind': 'photo', 'type': f.$2, 'bytes': f.$1.length});
     if (!context.mounted) return false;
     await SessionScope.read(context).api.hrFile('${u['url']}', f.$1, f.$2);
@@ -1814,6 +1818,8 @@ class _UpdateCardState extends State<_UpdateCard> {
 
   Future<void> _check() async {
     if (checking) return;
+    // (24-12-2026) an iPhone: the App Store updates the app – nothing is asked here, so nothing is said to be "up to date"
+    if (onIphone()) return toast(context, _t('The App Store brings the updates of this app by itself.', 'या app चे updates App Store मधून आपोआप येतात.'));
     final s = SessionScope.read(context);
     setState(() => checking = true);
     if (onPlay()) {
@@ -1875,7 +1881,7 @@ class _UpdateCardState extends State<_UpdateCard> {
                   key: const Key('me-news'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.of(context).push(hrRoute<void>(const NewsScreen())),
-                  child: m.Text([if (version.isNotEmpty) 'v$version', _t('Last update: ${kNews.first.day}', 'शेवटचे update: ${kNews.first.day}')].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                  child: m.Text([if (version.isNotEmpty) 'v$version', _t('Last update: ${newsList.first.day}', 'शेवटचे update: ${newsList.first.day}')].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                 ),
                 // the Play Store's app: Google Play's own auto-update – the help is here
                 if (onPlay())
