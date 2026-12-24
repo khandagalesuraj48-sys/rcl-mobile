@@ -805,3 +805,5 @@ Store; the short version:
   entered yet) or `startFree` (`logbook.dart`); the Close that must be the next Start is the server's word.
 * Smart Onboarding, his work (24-12-2026, as the web – rcl-hr): the project is ready by itself – the site's only project, or where the site has none a new
   one with the site's own name; no "no work place" note while the site has a place for everybody. Test: `test/smart_onboard_test.dart`.
+* Monthly Diesel & Average (Mechanical update-375, 24-12-2026 – "km unit eka thikani rahude"): `monthlyDoc` – the unit once in the Unit column (KM over Hrs), the readings without it, the date under
+  each in words ("23 Dec"). Test: `test/avg_share_test.dart`.
