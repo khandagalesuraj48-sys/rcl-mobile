@@ -23,6 +23,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(69, '25-12-2026', [
+    'Leave, Regularization and a punch from outside: a question and its answer can be of any length – there is no 300-letter limit any more, and your lines are kept.',
+    'Approvals: a long message shows its beginning on the card – "Read all" opens the whole of it.',
+  ], [
+    'Leave, Regularization आणि बाहेरून punch: प्रश्न आणि उत्तर कितीही मोठे लिहिता येते – 300 अक्षरांची मर्यादा काढली. तुम्ही लिहिलेल्या ओळी तशाच राहतात.',
+    'Approvals: मोठा message card वर थोडा दिसतो – "पूर्ण वाचा" दाबले की पूर्ण दिसतो.',
+  ]),
   News(68, '25-12-2026', [
     'Opening the app: on a phone that cannot read its saved sign-in, the app stayed at "Preparing your workspace 5%". Now the sign-in page opens after a few seconds.',
   ], [

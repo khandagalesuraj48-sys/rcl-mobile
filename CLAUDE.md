@@ -850,3 +850,10 @@ Store; the short version:
   nobody signed in – his kept one is used (`onBack` → `start` again). **`SoftKeep.strict`**: entries not sent yet (`kept_…`), HR's file key, the attendance key, the app lock – a fault stays a
   fault. The app lock and `HrVault` get the `TimedKeep` itself. **A NEW thing kept whose loss matters** goes into `strict`. `Session.start` never ends on the opening screen: any fault → the sign-in with `safeWords`.
 * On a phone whose safe stays silent he signs in at every opening of the app (the sign-in is never written anywhere else). Test: `test/safe_keep_test.dart`. What's new 68. NOT checked on that phone.
+
+## 3.250.0 – a chat message of any length (25-12-2026, rcl-hr's `lib/sendback.js` of the same day)
+* His words: "user la fkt 300 ch limite ahe text or word kahi tri so te limit nkoy unlimited kr kiti pn motha small message dila jau shakel doghan kadhun".
+* `lib/screens/req_talk.dart`: the approver's question (`back-box`) and the employee's answer (`answer-box`) have no limit, Enter = a new line; the server keeps them whole with their
+  lines (over 20,000 letters it says so; an HR server of before cut at 300). The question's window scrolls above the keyboard. On an approver's CARD (`TalkView(fold: true)`) a message over
+  400 letters or 10 lines shows 8 lines and "Read all" (`talk-all-<i>`); opened, and for the employee: always whole. **A NEW list with the chat** gives `fold: true`.
+* Test: `test/send_back_test.dart` "(3.250.0) …". What's new 69. NOT checked on a real phone.
