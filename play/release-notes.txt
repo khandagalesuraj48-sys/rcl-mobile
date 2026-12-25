@@ -1,23 +1,21 @@
-# 3.251.0
+# 3.252.0
 <en-US>
-• Leave: a calendar shows the days you can apply for – at least 5 days in advance.
-• Medical or unavoidable emergency: a separate request to HR.
-• Attendance: each day shows till when it can be regularized (24 hours after the shift).
-• Unauthorised absence is shown on the day.
+• Company policies: a policy of your company opens first – read it and accept it with an OTP; then the app opens.
+• The OTP is read from the SMS by itself; by e-mail if the SMS does not come.
+• Menu › Company policies: every policy, when you accepted it and your accepted PDF.
+• Leave: a calendar shows the days you can apply for.
 • New: Leave & attendance policy in Marathi and English.
-• "Update available" with a Play Store button.
 </en-US>
 <mr-IN>
-• रजा: कोणत्या दिवसांसाठी अर्ज करता येतो ते calendar मध्ये दिसते – किमान 5 दिवस अगोदर.
-• वैद्यकीय किंवा अपरिहार्य कारण: HR कडे वेगळी विनंती.
-• हजेरी: दिवस कधीपर्यंत Regularize करता येतो ते दिसते (shift नंतर 24 तास).
-• विनापरवानगी गैरहजेरी त्या दिवशी दिसते.
-• नवीन: रजा व हजेरी नियम – मराठी आणि English.
+• Company policies: कंपनीची policy आधी उघडते – वाचा आणि OTP ने accept करा; मग app उघडते.
+• OTP SMS मधून आपोआप भरतो; SMS आला नाही तर e-mail वर.
+• Menu › Company policies: सगळ्या policies, कधी accept केल्या आणि accept केलेली PDF.
+• रजा: कोणत्या दिवसांसाठी अर्ज करता येतो ते calendar मध्ये.
+• नवीन: रजा व हजेरी नियम.
 </mr-IN>
 <hi-IN>
-• छुट्टी: किन दिनों के लिए आवेदन कर सकते हैं, calendar में दिखता है – कम से कम 5 दिन पहले।
-• मेडिकल या अनिवार्य कारण: HR को अलग request।
-• हाज़िरी: दिन कब तक Regularize हो सकता है, दिखता है (shift के बाद 24 घंटे)।
-• बिना अनुमति अनुपस्थिति उस दिन पर दिखती है।
-• नया: छुट्टी और हाज़िरी के नियम।
+• Company policies: कंपनी की policy पहले खुलती है – पढ़ें और OTP से accept करें; फिर app खुलता है।
+• OTP SMS से अपने आप भरता है; SMS न आए तो e-mail पर।
+• Menu › Company policies: सभी policies, कब accept कीं और accept की हुई PDF।
+• छुट्टी: किन दिनों के लिए आवेदन कर सकते हैं, calendar में।
 </hi-IN>

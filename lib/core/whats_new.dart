@@ -23,6 +23,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(71, '26-12-2026', [
+    'Company policies: when your company gives a policy, its pages open first. Read, press "Accept – get OTP" – when the OTP is filled the policy is accepted and the app opens.',
+    'The OTP comes to your own mobile number and is read by itself; if the SMS does not come, get it by e-mail.',
+    'Menu › Company policies: every policy, when you accepted it, all versions and your accepted PDF.',
+  ], [
+    'Company policies: कंपनीने policy दिली की तिची पाने आधी उघडतात. वाचा, "Accept करा – OTP मिळवा" दाबा – OTP भरला की policy accept होते आणि app उघडते.',
+    'OTP तुमच्याच mobile number वर येतो आणि आपोआप भरतो; SMS आला नाही तर e-mail वर मिळवा.',
+    'Menu › Company policies: सगळ्या policies, कधी accept केल्या, सगळे versions आणि accept केलेली PDF.',
+  ]),
   News(70, '26-12-2026', [
     'Leave: a calendar shows the days you can apply for. Today and the next 5 days are grey – apply at least 5 days in advance. Until the final approval a leave is "Pending – not approved".',
     'Medical or unavoidable emergency: a separate request to HR – also for today or a day gone.',

@@ -5,6 +5,7 @@
  *   A new employee uploads his FIVE papers before the app lets him in; the whole app waits until he submits. The server decides what
  *   is required (rcl-hr act_docgate: myGate / myDocNa / myDocDelete); the files are his own "My documents". Nothing of this is on the
  *   HR office's pages. Shown only to an employee whose required papers are not done – a non-employee / a site without HR never waits. */
+import 'dart:async' show unawaited;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart' hide Text;
@@ -13,6 +14,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/lost_photo.dart';
+import '../core/session.dart' show Session;
+import '../ui/design.dart' show SkeletonList;
 
 import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_skin.dart';
@@ -27,6 +30,7 @@ import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show verifyOrAdd;
 import 'papers_time.dart' show showPapersTime;
+import 'policy_gate.dart' show PolicyGateScreen;
 import '../ui/skeleton.dart';
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
@@ -42,12 +46,35 @@ class DocsGateHost extends StatefulWidget {
 
 class _DocsGateHostState extends State<DocsGateHost> with WidgetsBindingObserver {
   bool _gate = false, _showing = false;
+  Map? _pol; // the policies the app waits for (screens/policy_gate.dart)
+  bool _polWait = false; // a policy waited at the last opening: Home (with its IN / OUT) is not shown before HR has answered
+  static const _polKey = 'pol_wait';
   DateTime? _away;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  Future<void> _start() async {
+    try {
+      final w = await SessionScope.read(context).api.keep.read(_polKey);
+      if (w == '1' && mounted && _pol == null) setState(() => _polWait = true);
+    } catch (_) {/* not known: opened as usual */}
+    await _check();
+    if (mounted && _polWait) setState(() => _polWait = false);
+  }
+
+  /// kept for the next opening: does a policy wait for him?
+  Future<void> _keepPol(Session s, bool waits) async {
+    try {
+      if (waits) {
+        await s.api.keep.write(_polKey, '1');
+      } else if (await s.api.keep.read(_polKey) != null) {
+        await s.api.keep.write(_polKey, null);
+      }
+    } catch (_) {/* the next opening asks as usual */}
   }
 
   @override
@@ -68,12 +95,19 @@ class _DocsGateHostState extends State<DocsGateHost> with WidgetsBindingObserver
   }
 
   Future<void> _check() async {
-    if (!mounted || _gate || _showing) return;
+    if (!mounted || _gate || _showing || _pol != null) return;
     final s = SessionScope.read(context);
     if (hrModule(s) == null) return; // no HR on this site: no gate
     try {
       final r = await hrAsk(s, {'action': 'myGate'});
       if (!mounted) return;
+      // (3.252.0, rcl-hr step 40) a company policy waits for his acceptance: it comes first – then his papers are looked at again
+      if (r['policy'] is Map && ((r['policy'] as Map)['rows'] as List? ?? const []).isNotEmpty) {
+        setState(() => _pol = r['policy'] as Map);
+        unawaited(_keepPol(s, true));
+        return;
+      }
+      unawaited(_keepPol(s, false));
       if (r['required'] == true) {
         setState(() => _gate = true);
       } else if (r['ask'] == true) {
@@ -86,7 +120,18 @@ class _DocsGateHostState extends State<DocsGateHost> with WidgetsBindingObserver
   }
 
   @override
-  Widget build(BuildContext context) => _gate
+  Widget build(BuildContext context) => _pol != null
+      ? PolicyGateScreen(
+          ask: (b) => hrAsk(SessionScope.read(context), b),
+          gate: _pol!,
+          onDone: () {
+            if (!mounted) return;
+            setState(() => _pol = null);
+            _check();
+          })
+      : _polWait
+      ? const Scaffold(key: Key('pol-asking'), body: SafeArea(child: SkeletonList(tiles: 0, rows: 5)))
+      : _gate
       ? DocGateScreen(ask: (b) => hrAsk(SessionScope.read(context), b), onDone: () { if (mounted) setState(() => _gate = false); })
       : widget.child;
 }

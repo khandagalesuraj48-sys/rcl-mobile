@@ -869,3 +869,16 @@ Store; the short version:
 * **"Update available"** (`play_update.dart` `playAsk`, `play_rows.dart` `showUpdateThere`): the app's own box before Google's sheet – Later (quiet for 20 hours) · Open Play Store · Update now;
   nothing is blocked by it. `tool/play_publish.mjs`: releases go with Google's in-app update priority 5; `promote --only <code>` refuses another beta than the one named.
 * Test: `test/att_policy_test.dart`. What's new 70. NOT checked on a real phone.
+
+## 3.252.0 – the company's policies accepted with an OTP, then the app opens (26-12-2026, rcl-hr step 40)
+* His words: "client che company policies … user employee policy accept krel nantr app chalu hoil ani tyach te acceptance normal acceptance nasel as a degital signuture sarke asel";
+  "compny policy first page war mark in out nko deus … ajun simple kr … read as nko … user la floww samjw"; "ok otp theu"; his pictures; "ok proceed".
+* **`lib/screens/policy_gate.dart`**: `PolicyGateScreen` – 1 Policy (the policies' OWN pages one under another – rcl-hr `myPolicyFile`, drawn by Android's PdfRenderer; a page touched opens
+  big; one button "Accept – get OTP") · 2 OTP (`myPolicyOtp` – to his own number, the Portal's; read from its SMS by `SmsCode`; `sendfailed` → by e-mail by itself; the sixth digit accepts –
+  `myPolicySign`) · 3 the stamp, "Open the app". Shown by `DocsGateHost` (docs_gate.dart) when `myGate` says `policy` – before Home, no way past it; HR not reached = the app is never
+  locked; `later` (no code could be sent at all) = let in today. A policy published while the app is open: the next IN / OUT is refused (403 `policy`; the punch says `pol: 1`) and the same
+  three steps open over the page (`openPolicyGate`), then he presses again.
+* **Menu › Company policies** (`CompanyPoliciesScreen`, `PolicyReadScreen` – moved there from hr_me.dart): when accepted, the stamp, the version, Read the policy, his accepted copy
+  (`myPolicyCopy` → Downloads), all versions (`versions`). A policy of words only: read and ticked, as before. An HR server of before: as before.
+* It is an ELECTRONIC ACCEPTANCE with its proof – never call it "digital signature" on a screen (rcl-hr's CLAUDE.md). An iPhone cannot draw the pages: "Open the policy (PDF)".
+* Test: `test/policy_gate_test.dart` (+ pictures `s252_*`; `POL_PAGES=<folder of PNGs>` draws a real policy's pages). What's new 71. NOT checked on a real phone, nor a real SMS.

@@ -49,6 +49,7 @@ import 'hr_me.dart' show MyDocsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
+import 'policy_gate.dart' show openPolicyGate;
 import 'punch_look.dart';
 import 'why_stop.dart' show TellHr;
 import 'record_fix.dart' show completeRecord, missingWords, recordMissing;
@@ -408,7 +409,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     // (3.136.0, rcl-hr step 16) the phone's own proof for this very punch – only when the HR server asks for it
     final pj = me?['integrity'] is Map ? (me!['integrity'] as Map)['project'] : null;
     final proof = pj is num && pj > 0 ? await AttendKit.kit.integrity(pj.toInt(), 'rcl-punch|${p.cid}') : '';
-    final body = {...p.body(live: live, key: await attendKey(s.api.keep), proof: proof, hw: (await AttendKit.kit.info())['hw'] ?? '').cast<String, dynamic>(), if (outside != null) 'outside': outside}; // (3.134.0) with the phone's own key; (3.160.0) from outside: the reason and the proof
+    final body = {...p.body(live: live, key: await attendKey(s.api.keep), proof: proof, hw: (await AttendKit.kit.info())['hw'] ?? '').cast<String, dynamic>(), if (outside != null) 'outside': outside, 'pol': 1}; // (3.134.0) with the phone's own key; (3.160.0) from outside: the reason and the proof
     // (3.238.0) HR busy / the gateway gave up / no answer: the SAME punch again, by itself (kept once by its number – punchAgain)
     try {
       for (var n = 0;; n++) {
@@ -737,12 +738,19 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
             err = _t('Your camera is ON again – the selfie is needed. Press again.', 'तुमचा camera परत चालू आहे – selfie लागेल. पुन्हा press करा.');
           } else if (e.code == 'onleave' && e.data['leave'] is Map) {
             _leaveErr = e.data['leave'] as Map;
+          } else if (e.code == 'policy' && e.data['policy'] is Map) {
+            // (3.252.0) a company policy waits for him: its words here, the three steps open over the page (below)
+            err = lionWord(e.data['policy'] as Map);
           } else if (e.code == 'docs' && e.data['docs'] is Map) {
             _docsStop = e.data['docs'] as Map; // (3.191.0) Lion: his papers – the card says why, in three languages, with "Upload documents"
           } else {
             err = e.message;
           }
         });
+        if (e.code == 'policy' && await openPolicyGate(context, _hr) && mounted) {
+          setState(() => err = '');
+          toast(context, _t('Accepted. Now press again to mark.', 'Accept झाली. आता पुन्हा press करा.'));
+        }
       }
     } catch (_) {
       if (mounted) setState(() => err = 'Something went wrong – please try again.');

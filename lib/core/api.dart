@@ -317,7 +317,7 @@ class Api {
 
   /// (06-12-2026) HR's questions that only read (checked in rcl-hr: no write – myAttend writes the phone's DRM number once, the same
   /// value again) and the punch, which HR keeps once by its own number (act_attend.js punch: the same client_id gives the same answer).
-  static const _hrSafe = {'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'punch', 'myHome', 'myDecided', 'attPolicyMine'};      // (3.239.0) myDecided: what he decided – a read // (3.238.0) myHome: HR Home's reading actions in one request
+  static const _hrSafe = {'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'punch', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile'};      // (3.239.0) myDecided: what he decided – a read // (3.238.0) myHome: HR Home's reading actions in one request
 
   Map<String, dynamic> _json(http.Response r, String who) {
     try {

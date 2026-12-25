@@ -9960,8 +9960,9 @@ void main() {
     expect(t.widget<Text>(find.byKey(const Key('me-policies-n'))).data, '1', reason: 'one mandatory policy is not accepted yet');
     await tapKey('me-policies');
     expect(find.byKey(const Key('pol-page')), findsOneWidget);
-    expect(find.text('Version 2 · read and accept'), findsOneWidget);
-    expect(find.text('Version 1 · accepted 2 Oct'), findsOneWidget);
+    expect(find.text('Version 2 • in force from 01-10-2026'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('pol-state-1')), matching: find.text('Read and accept')), findsOneWidget);
+    expect(find.text('Accepted 02-10-2026'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_policies.png'));
     await tapKey('pol-1');
@@ -9977,7 +9978,7 @@ void main() {
     expect(srv.hrPolicyAccepts.length, 1);
     expect([srv.hrPolicyAccepts.first['version'], srv.hrPolicyAccepts.first['read'], srv.hrPolicyAccepts.first['via']], [7, true, 'app']);
     expect(find.byKey(const Key('pol-page')), findsOneWidget, reason: 'back on the list');
-    expect(find.text('Version 2 · accepted 14 Oct'), findsOneWidget);
+    expect(find.text('Accepted 14-10-2026'), findsOneWidget);
     await t.pageBack();
     await net(t);
     expect(find.byKey(const Key('me-policies-n')), findsNothing, reason: 'Me is read again: nothing waits');
