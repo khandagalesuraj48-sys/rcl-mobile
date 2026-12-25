@@ -1,25 +1,10 @@
-# 3.248.0
+# 3.249.0
 <en-US>
-• Attendance: with no internet the page says so at once and refreshes by itself when it is back.
-• Pending Log Book: All, Own, Rental; the print shows the diesel given.
-• Monthly Diesel & Average: easier to read – the date under each reading.
-• Log Book: fewer questions about the opening reading of own machinery.
-• Smart Onboarding: the project is filled by itself.
-• Privacy: request to delete your account.
+• Fixed: on some phones the app stayed at "Preparing your workspace 5%" and did not open. The sign-in page now opens after a few seconds.
 </en-US>
 <mr-IN>
-• हजेरी: internet नसेल तर page लगेच सांगते आणि आले की आपोआप ताजे होते.
-• Pending Log Book: All, Own, Rental; print मध्ये दिलेले diesel.
-• Monthly Diesel & Average: वाचायला सोपे – reading खाली तारीख.
-• Log Book: own machinery च्या opening reading चे प्रश्न कमी.
-• Smart Onboarding: project आपोआप भरतो.
-• Privacy: account delete करण्याची विनंती.
+• दुरुस्त केले: काही phones वर app "Preparing your workspace 5%" वरच अडकत होते. आता काही सेकंदांत sign-in चे page उघडते.
 </mr-IN>
 <hi-IN>
-• हाज़िरी: internet न हो तो page तुरंत बताता है और आते ही अपने आप ताज़ा होता है।
-• Pending Log Book: All, Own, Rental; print में दिया गया diesel।
-• Monthly Diesel & Average: पढ़ना आसान – reading के नीचे तारीख।
-• Log Book: own machinery की opening reading के सवाल कम।
-• Smart Onboarding: project अपने आप भरता है।
-• Privacy: account delete करने का अनुरोध।
+• ठीक किया: कुछ phones पर app "Preparing your workspace 5%" पर रुक जाता था। अब कुछ सेकंड में sign-in का page खुलता है।
 </hi-IN>

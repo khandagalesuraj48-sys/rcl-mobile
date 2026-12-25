@@ -841,3 +841,12 @@ Store; the short version:
   shown asks our server first – still none: said at once, before a selfie. The bar says what is going on (`att-wait` – the ring was white on the pale bar). HR Home already tried again by itself.
 * Test: `test/hr_hardening_test.dart` (24-12-2026). NOT checked on a real phone.
 * 3.248.0 (24-12-2026): What's new 67 – for everything of the day; his word: beta and the same day to everybody (play-promote by hand).
+
+## 3.249.0 – the phone's safe never holds the app (25-12-2026)
+* His words of a OnePlus Nord CE4: "app open hot nahi sagle kel uninstall all permission dile tri pn … preparing your workspace 5 percentage che pudhe nahi jat". 5 % = the first
+  reading of the phone's safe (Android Keystore – `SecureKeep`): on that phone no answer came, and `Session.start` waited for ever – also after the app was removed and put in again.
+* `lib/core/safe_keep.dart`: **`TimedKeep`** – every asking has 8 s; no answer = `down`: the rest is refused at once, tried again every 20 s, a late answer brings it back. **`SoftKeep`** (what
+  `Api.keep` is on the phone) – not readable = "not there", not writable = kept in MEMORY while the app runs (never a plain file); the safe back: his sign-in of meanwhile is put into it, or –
+  nobody signed in – his kept one is used (`onBack` → `start` again). **`SoftKeep.strict`**: entries not sent yet (`kept_…`), HR's file key, the attendance key, the app lock – a fault stays a
+  fault. The app lock and `HrVault` get the `TimedKeep` itself. **A NEW thing kept whose loss matters** goes into `strict`. `Session.start` never ends on the opening screen: any fault → the sign-in with `safeWords`.
+* On a phone whose safe stays silent he signs in at every opening of the app (the sign-in is never written anywhere else). Test: `test/safe_keep_test.dart`. What's new 68. NOT checked on that phone.
