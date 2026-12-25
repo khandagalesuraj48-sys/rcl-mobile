@@ -23,6 +23,7 @@ import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
+import 'att_policy.dart' show askSpecial;
 import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leavePapersChip, leaveTrack, roadFace, roadTone;
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, askSendBack, talkOf;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
@@ -82,6 +83,21 @@ Widget regRedNote(String text, {Key? key}) => Container(
       decoration: BoxDecoration(color: const Color(0xFFD2001A).withValues(alpha: sk.dark ? .18 : .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFD2001A).withValues(alpha: .35))),
       child: Text(text, style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.dark ? const Color(0xFFFF9AA5) : const Color(0xFFA80015))),
     );
+
+/// the row of [ymd] in a month's answer
+Map dayOf(Map j, String ymd) => (j['all'] as List? ?? const []).whereType<Map>().firstWhere((x) => '${x['day']}' == ymd, orElse: () => const {});
+
+/// (3.251.0) the time of a day is over: said, and the way of a late correction with proof
+Widget regEnded(BuildContext context, HrAsk ask, String day, String until) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      regRedNote(_t('The time to regularize this day ended on $until.', 'या दिवसाची दुरुस्तीची मुदत $until ला संपली.'), key: const Key('reg-ended')),
+      TextButton.icon(
+        key: const Key('reg-special'),
+        style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: sk.link),
+        onPressed: () => askSpecial(context, ask, kind: 'day', today: indiaDay(AttendKit.kit.now()), day: day),
+        icon: const Icon(Icons.fact_check_outlined, size: 19),
+        label: m.Text(_t('Technical failure or unavoidable reason? Ask HR with proof', 'तांत्रिक अडचण किंवा अपरिहार्य कारण? पुराव्यासह HR ला विचारा'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+      ),
+    ]);
 
 /// The form for [day] (yyyy-MM-dd; '' = he chooses the day). true = sent.
 Future<bool> askRegularize(BuildContext context, HrAsk ask, String day, {String inNow = '', String outNow = '', String code = ''}) async =>
@@ -203,6 +219,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
   late bool known = widget.known;
   bool next = false, busy = false;
   String err = '';
+  Map one = const {}; // (3.251.0) the day itself as the server said it: `reg_until`, `reg_open` – the 24 hours of rcl-hr lib/attpolicy.js
   Map reg = const {}; // (3.204.0) the day's month: closed, or past the month's limit – asked when the form opens and when a day is chosen
 
   @override
@@ -214,7 +231,12 @@ class _RegAskScreenState extends State<RegAskScreen> {
   Future<void> _reg(String ymd) async {
     try {
       final j = await widget.ask({'action': 'myMonth', 'month': ymd.substring(0, 7)});
-      if (mounted && day == ymd) setState(() => reg = j['reg'] is Map ? j['reg'] as Map : const {});
+      if (mounted && day == ymd) {
+        setState(() {
+          reg = j['reg'] is Map ? j['reg'] as Map : const {};
+          one = dayOf(j, ymd);
+        });
+      }
     } catch (_) {/* not said – the server checks it again at Send */}
   }
 
@@ -242,11 +264,15 @@ class _RegAskScreenState extends State<RegAskScreen> {
       known = false;
       code = '';
       reg = const {};
+      one = const {};
     });
     try {
       final j = await widget.ask({'action': 'myMonth', 'month': ymd.substring(0, 7)});
       if (!mounted || day != ymd) return;
-      setState(() => reg = j['reg'] is Map ? j['reg'] as Map : const {});
+      setState(() {
+        reg = j['reg'] is Map ? j['reg'] as Map : const {};
+        one = dayOf(j, ymd);
+      });
       for (final x in (j['all'] as List? ?? const []).whereType<Map>()) {
         if ('${x['day']}' == ymd) {
           setState(() {
@@ -355,6 +381,9 @@ class _RegAskScreenState extends State<RegAskScreen> {
           ),
           hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened', 'काय झाले')).copyWith(counterText: ''))),
           const SizedBox(height: 12),
+          // (3.251.0) till when this day can be asked for; after it: no Send – a late correction with proof
+          if (one['reg_until'] != null && reg['closed'] != true)
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: one['reg_open'] == false ? regEnded(context, widget.ask, day, '${one['reg_until']}') : hrNote(_t('Send before ${one['reg_until']}.', '${one['reg_until']} पूर्वी पाठवा.'), key: const Key('reg-until'))),
           // (3.204.0) a closed month: said, no Send; past the month's limit: where this one goes – before he sends
           if (reg['closed'] == true)
             regRedNote(regClosedWords(reg), key: const Key('reg-closed'))
@@ -366,7 +395,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
           else
             hrNote(_t('Goes for approval – your reporting person (when you have one), then the HR office.', 'मंजुरीसाठी जाते – reporting person (असल्यास), मग HR office.')),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
-          if (reg['closed'] != true && !isNoFlow(reg['flow'])) ...[
+          if (reg['closed'] != true && !isNoFlow(reg['flow']) && one['reg_open'] != false) ...[
             const SizedBox(height: 14),
             hrButton('Send', 'पाठवा', key: const Key('reg-send'), onTap: _send, busy: busy),
           ],

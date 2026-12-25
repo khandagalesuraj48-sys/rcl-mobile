@@ -30,11 +30,12 @@ import 'core/rtc_kit.dart';
 import 'core/safe_keep.dart';
 import 'core/scan_link.dart';
 import 'core/session.dart';
-import 'core/play_update.dart' show playWatch;
+import 'core/play_update.dart' show playAsk, playWatch;
 import 'core/update.dart' show updateContext, updateWatch, updateAway, updateBack, tellAppTag;
 import 'core/app_kind.dart' show isElephant;
 import 'screens/consent_gate.dart';
 import 'screens/docs_gate.dart';
+import 'screens/play_rows.dart' show showUpdateThere;
 import 'screens/smart_onboard.dart';
 import 'screens/call.dart';
 import 'screens/lock.dart';
@@ -208,6 +209,7 @@ void main() {
   // (3.31.4) the update downloaded in the background: "Install?" over whatever screen is open – when the app opens and when it
   // comes back (core/update.dart updateWatch)
   updateContext = () => appNav.currentContext;
+  playAsk = () => showUpdateThere(appNav.currentContext); // (3.251.0) the Play Store's app: "Update available"
   // (3.145.0) no compulsory update any more: offered at every opening (core/update.dart offerUpdate) – back after 10 minutes away
   // counts as an opening
   AppLifecycleListener(

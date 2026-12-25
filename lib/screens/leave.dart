@@ -18,6 +18,7 @@
  *   – Change days: SHORTER is saved at once (only days from today on); LONGER – the extra days are a new request with its reason and
  *     paper, they wait for approval; "Back at work today" fills the days in one touch.
  * A server of before: the form, the list and the papers are as they were. */
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart' hide Text;
@@ -39,6 +40,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'att_policy.dart' show LeaveCal, bothWords, emergencyLink, leaveFirst, specialCard;
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart';
 import 'hr_me.dart' show docReady;
@@ -126,10 +128,10 @@ class _LeaveScreenState extends State<LeaveScreen> {
   Future<void> _new() async {
     // (3.236.0, rcl-hr lib/wfroute.js) nobody is set to decide a leave on his site: the words, no form
     if (isNoFlow(me?['ask'])) return showNoFlow(context, (me!['ask'] as Map)['words']);
-    final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveAskScreen(ask: widget.ask, today: '${me?['today'] ?? indiaDay(AttendKit.kit.now())}', available: me?['available'], paper: me?['paper'] == true, live: _src == 'live' ? null : _live)));
+    final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveAskScreen(ask: widget.ask, today: '${me?['today'] ?? indiaDay(AttendKit.kit.now())}', available: me?['available'], paper: me?['paper'] == true, notice: me?['notice'], live: _src == 'live' ? null : _live)));
     if (j == null || !mounted) return;
     setState(() => me = j);
-    donePop(context, _t('Leave request sent', 'रजेचा अर्ज पाठवला'), detail: _t('It counts when it is approved.', 'मंजूर झाल्यावर धरले जाईल.'));
+    donePop(context, _t('Leave request sent', 'रजेचा अर्ज पाठवला'), detail: _t('Pending – not approved. Applying is not approval.', 'प्रलंबित – मंजूर नाही. अर्ज म्हणजे मंजुरी नाही.'));
   }
 
   // (3.121.0) the papers of a request: looked at, attached, removed – then the list is read again (its count)
@@ -265,6 +267,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
                     ]),
                   ),
                   Column(key: const Key('leave-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      // (3.251.0) his emergency / special requests – an approved leave of one stands among his leaves too
+                      for (final q in (me?['special'] as List? ?? const []).whereType<Map>())
+                        if (('${q['status']}' == 'pending' ? 0 : '${q['status']}' == 'approved' ? 1 : 2) == part) specialCard(context, widget.ask, q, _load),
                       if (shown.isEmpty)
                         hrCard([
                           Padding(
@@ -298,7 +303,10 @@ class _LeaveScreenState extends State<LeaveScreen> {
 
 /// APPLY FOR LEAVE – the form. Gives the server's answer (his leave, read again) when it was sent.
 class LeaveAskScreen extends StatefulWidget {
-  const LeaveAskScreen({super.key, required this.ask, required this.today, this.available, this.paper = false, this.live});
+  const LeaveAskScreen({super.key, required this.ask, required this.today, this.available, this.paper = false, this.live, this.notice});
+
+  /// (3.251.0, rcl-hr lib/attpolicy.js) the notice of a leave: { days, today, earliest, renew_at, words } – null: no such rule (as before)
+  final Object? notice;
   final HrAsk ask;
   final String today;
   final Object? available;
@@ -318,14 +326,50 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
   final why = TextEditingController();
   final papers = <LeavePaper>[];
   bool busy = false;
+
+  /// (3.251.0) the rule as the server says it now; [said]: a blocked day was pressed / refused – the words; [picked]: a day of the calendar is chosen
+  late Object? notice = widget.notice;
+  Object? said;
+  bool picked = false;
+  Timer? _renew;
+  String get _first => leaveFirst(notice);
+
+  /// at midnight in India the first day moves on: asked again (a day chosen that is no longer free is let go)
+  void _arm() {
+    _renew?.cancel();
+    final at = notice is Map ? (notice as Map)['renew_at'] : null;
+    if (_first.isEmpty || at is! num) return;
+    final wait = at.toInt() - AttendKit.kit.now() + 1500;
+    if (wait <= 0 || wait > 86400000) return;
+    _renew = Timer(Duration(milliseconds: wait), () async {
+      try {
+        final j = await widget.ask({'action': 'myLeave'});
+        if (mounted) _took(j['notice']);
+      } catch (_) {/* the server checks it again at Send */}
+    });
+  }
+
+  void _took(Object? n) {
+    setState(() {
+      notice = n;
+      if (_first.isNotEmpty && picked && from.compareTo(_first) < 0) {
+        picked = false;
+        said = (n as Map)['words'];
+      }
+    });
+    _arm();
+  }
+
   late Object? have = widget.available;
   Object? noFlow;
 
   @override
   void initState() {
     super.initState();
+    _arm();
     widget.live?.then((j) {
       if (!mounted || j == null) return;
+      _took(j['notice']);
       setState(() {
         have = j['available'];
         if (isNoFlow(j['ask'])) noFlow = (j['ask'] as Map)['words'] ?? const {};
@@ -335,6 +379,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
 
   @override
   void dispose() {
+    _renew?.cancel();
     why.dispose();
     super.dispose();
   }
@@ -370,6 +415,10 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
 
   Future<void> _send() async {
     if (busy) return;
+    if (_first.isNotEmpty && !picked) {
+      setState(() => err = _t('Choose the day in the calendar first.', 'आधी calendar मधून दिवस निवडा.'));
+      return;
+    }
     setState(() {
       busy = true;
       err = '';
@@ -384,7 +433,9 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
         setState(() {
           busy = false;
           if (isNoFlowError(e)) noFlow = (e as ApiError).data['words'] ?? const {};      // (3.236.0) refused: nobody set – the words in place of Send
-          err = isNoFlowError(e) ? '' : e is ApiError ? e.message : 'Something went wrong – please try again.';
+          final early = e is ApiError && e.code == 'notice' && e.data['words'] is Map;      // (3.251.0) too late to ask for these days
+          if (early) said = e.data['words'];
+          err = isNoFlowError(e) || early ? '' : e is ApiError ? e.message : 'Something went wrong – please try again.';
         });
       }
     }
@@ -451,11 +502,33 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
             ]),
           ),
           const SizedBox(height: 16),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: hrField('From', 'पासून', day('leave-from', from, true))),
-            const SizedBox(width: 10),
-            Expanded(child: hrField('To', 'पर्यंत', day('leave-to', to, false))),
-          ]),
+          // (3.251.0) the notice of a leave: a booking calendar – the days that cannot be asked for are grey; no rule: the two dates as before
+          if (_first.isNotEmpty) ...[
+            LeaveCal(
+              key: ValueKey('cal-$_first'),
+              first: _first,
+              today: widget.today,
+              from: picked ? from : '',
+              to: picked ? to : '',
+              one: part != 'full',
+              onPick: (a, b) => setState(() {
+                picked = true;
+                said = null;
+                err = '';
+                from = a;
+                to = b;
+              }),
+              onBlocked: () => setState(() => said = (notice as Map)['words']),
+            ),
+            if (said != null) Padding(padding: const EdgeInsets.only(top: 10), child: bothWords(said, key: const Key('leave-said'))),
+            emergencyLink(context, widget.ask, widget.today, done: () => Navigator.of(context).maybePop()),
+            Padding(padding: const EdgeInsets.only(bottom: 2), child: m.Text(picked ? '${_t('Chosen', 'निवडले')}: ${_range(from, to, null)}' : _t('Press the first day, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस.'), key: const Key('leave-chosen'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink))),
+          ] else
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: hrField('From', 'पासून', day('leave-from', from, true))),
+              const SizedBox(width: 10),
+              Expanded(child: hrField('To', 'पर्यंत', day('leave-to', to, false))),
+            ]),
           const SizedBox(height: 14),
           Row(children: [seg('full', 'Full day', 'पूर्ण दिवस'), seg('first', 'First half', 'पहिला अर्धा'), seg('second', 'Second half', 'दुसरा अर्धा')]),
           const SizedBox(height: 14),
@@ -673,11 +746,11 @@ Future<LeavePaper?> pickLeavePaper(BuildContext context) async {
 }
 
 /// The papers to the HR server's place (myLeavePaperUrl), each once → what leaveAsk / leaveChange send as "files".
-Future<List<Map<String, dynamic>>> sendLeavePapers(BuildContext context, HrAsk ask, List<LeavePaper> list) async {
+Future<List<Map<String, dynamic>>> sendLeavePapers(BuildContext context, HrAsk ask, List<LeavePaper> list, {String action = 'myLeavePaperUrl'}) async {
   final up = leaveUploadForTest ?? SessionScope.read(context).api.hrFile;
   for (final p in list) {
     if (p.sent != null) continue;
-    final u = await ask({'action': 'myLeavePaperUrl', 'type': p.type, 'bytes': p.bytes.length});
+    final u = await ask({'action': action, 'type': p.type, 'bytes': p.bytes.length});
     await up('${u['url']}', p.bytes, p.type);
     p.sent = {'path': u['path'], 'name': p.name, 'bytes': p.bytes.length};
   }
@@ -685,9 +758,9 @@ Future<List<Map<String, dynamic>>> sendLeavePapers(BuildContext context, HrAsk a
 }
 
 /// The paper part of a form: what is chosen, "+ Attach a paper" – needed with every leave.
-Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, required VoidCallback onAdd, required void Function(int) onRemove}) => hrField(
-    'Paper (needed)',
-    'कागद (आवश्यक)',
+Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, required VoidCallback onAdd, required void Function(int) onRemove, bool needed = true, bool special = false}) => hrField(
+    needed ? (special ? 'Proof (needed)' : 'Paper (needed)') : 'Paper (if you have it)',
+    needed ? (special ? 'पुरावा (आवश्यक)' : 'कागद (आवश्यक)') : 'कागद (असल्यास)',
     Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       for (final (i, p) in papers.indexed)
         Container(
@@ -707,11 +780,11 @@ Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, requ
         OutlinedButton.icon(
           key: const Key('lp-add'),
           onPressed: busy ? null : onAdd,
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), side: BorderSide(color: papers.isEmpty ? C.red : sk.line)),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), side: BorderSide(color: papers.isEmpty && needed ? C.red : sk.line)),
           icon: Icon(Icons.attach_file_rounded, size: 19, color: sk.ink),
           label: Text('+ Attach a paper', mr: '+ कागद जोडा', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
         ),
-      if (papers.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('A photo or a PDF – a doctor\'s note, a card, a ticket. A leave is not sent without it.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
+      if (papers.isEmpty && !special) Padding(padding: const EdgeInsets.only(top: 6), child: Text('A photo or a PDF – a doctor\'s note, a card, a ticket. A leave is not sent without it.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
     ]));
 
 String _role(String r) => switch (r) { 'reporting' => _t('Reporting person', 'Reporting person'), 'site_hr' => 'Site HR Admin', 'ho_hr' => 'HO HR', 'super' => 'Super Admin', 'office' => 'HR office', _ => r };
@@ -1010,6 +1083,8 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               m.Text(road.title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: tone.$1)),
+              // (3.251.0) applying is not approval – said until the final approval
+              if ('${q['status']}' == 'pending') m.Text(_t('Pending – not approved', 'प्रलंबित – मंजूर नाही'), key: Key('lv-pend-${q['id']}'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink)),
               if (road.sub.isNotEmpty) m.Text(road.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.25)),
             ]),
           ),

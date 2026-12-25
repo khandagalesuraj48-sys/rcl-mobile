@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(70, '26-12-2026', [
+    'Leave: a calendar shows the days you can apply for. Today and the next 5 days are grey – apply at least 5 days in advance. Until the final approval a leave is "Pending – not approved".',
+    'Medical or unavoidable emergency: a separate request to HR – also for today or a day gone.',
+    'Attendance: each day shows till when it can be regularized (24 hours after the shift ends). After that only HR can allow it, with proof.',
+    'A day absent without an approval is shown as "Unauthorised Absence – Actual 1, Recorded 2".',
+    'Menu → Leave & attendance policy: the rules in Marathi and English. Check your attendance every day.',
+  ], [
+    'रजा: कोणत्या दिवसांसाठी अर्ज करता येतो ते calendar मध्ये दिसते. आज आणि पुढील 5 दिवस राखाडी दिसतात – किमान 5 दिवस अगोदर अर्ज करा. अंतिम मंजुरीपर्यंत रजा "प्रलंबित – मंजूर नाही" असते.',
+    'वैद्यकीय किंवा अपरिहार्य कारण: HR कडे वेगळी विनंती – आज किंवा गेलेल्या दिवसासाठीही.',
+    'हजेरी: प्रत्येक दिवस कधीपर्यंत Regularize करता येतो ते दिसते (shift संपल्यापासून 24 तास). त्यानंतर फक्त पुराव्यासह HR परवानगी देऊ शकते.',
+    'मंजुरीशिवाय गैरहजर दिवस "विनापरवानगी गैरहजेरी – प्रत्यक्ष 1, नोंद 2" असा दिसतो.',
+    'Menu → रजा व हजेरी नियम: मराठी आणि English मध्ये नियम. रोज हजेरी तपासा.',
+  ]),
   News(69, '25-12-2026', [
     'Leave, Regularization and a punch from outside: a question and its answer can be of any length – there is no 300-letter limit any more, and your lines are kept.',
     'Approvals: a long message shows its beginning on the card – "Read all" opens the whole of it.',
