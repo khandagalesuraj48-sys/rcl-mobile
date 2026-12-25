@@ -76,7 +76,16 @@ final playReady = ValueNotifier<bool>(false);
 /// Google's sheet is not shown again in the same opening (a new opening: back after this long, or a new start).
 const kPlayAskAgain = Duration(minutes: 10);
 bool _busy = false;
-DateTime? _asked;
+DateTime? _asked, _later;
+
+/// (3.251.0) what he pressed in the app's own "Update available" box (null: closed – as Later)
+enum PlayPick { now, store, later }
+
+/// the box – put in by main.dart (it needs a screen); null: Google's sheet alone, as before
+Future<PlayPick?> Function()? playAsk;
+
+/// "Later": not asked again for this long
+const kPlayLater = Duration(hours: 20);
 
 /// What Play has, or [PlayHas.none] when it cannot be asked (no Play Store, no network, not Play's app) – the app works on.
 Future<PlayHas> playLook() async {
@@ -105,6 +114,17 @@ Future<PlayHas> playWatch({bool start = false, bool asked = false, DateTime? now
     final t = now ?? DateTime.now();
     if (!asked && _asked != null && t.difference(_asked!) < kPlayAskAgain) return h;
     _asked = t;
+    // (3.251.0) the app's own box first – "Update available": Update now (Google's download beside the work) · Open Play Store · Later. Later: quiet
+    // for the day; nothing of the app stops for it (IN / OUT goes on)
+    if (!asked && playAsk != null) {
+      if (_later != null && t.difference(_later!) < kPlayLater) return h;
+      final w = await playAsk!();
+      if (w == PlayPick.store) await PlayKit.kit.openStore();
+      if (w != PlayPick.now) {
+        _later = t;
+        return h;
+      }
+    }
     if (await PlayKit.kit.fetch()) await playLook();
     return h;
   } catch (_) {
@@ -129,6 +149,8 @@ Future<bool> playInstall() async {
 void resetPlayUpdate() {
   _busy = false;
   _asked = null;
+  _later = null;
+  playAsk = null;
   playReady.value = false;
   onPlay = () => kPlay;
   PlayKit.kit = PlayKit();

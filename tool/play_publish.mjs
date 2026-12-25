@@ -21,6 +21,8 @@ import { pathToFileURL } from 'node:url';
 const PKG = process.env.PLAY_PACKAGE || 'si.sketchline.lion';
 const API = (process.env.PLAY_API || 'https://androidpublisher.googleapis.com/androidpublisher/v3').replace(/\/$/, '');
 const UP = (process.env.PLAY_UPLOAD_API || 'https://androidpublisher.googleapis.com/upload/androidpublisher/v3').replace(/\/$/, '');
+// (3.251.0) Google's in-app update priority, 0–5: 5 = the highest (asked 25-12-2026)
+const PRIORITY = 5;
 const say = m => console.log(m);
 const fail = m => { console.log('::error::' + m); process.exit(1); };
 
@@ -98,14 +100,14 @@ export async function upload(call, file, track, notes, name, warn) {
     const b = await call('POST', UP + '/applications/' + PKG + '/edits/' + edit.id + '/bundles?uploadType=media', fs.readFileSync(file), 'application/octet-stream');
     const vc = String(b.versionCode);
     say('uploaded: version code ' + vc);
-    const rel = { versionCodes: [vc], status: 'completed' }; if (name) rel.name = name; if (notes.length) rel.releaseNotes = notes;
+    const rel = { versionCodes: [vc], status: 'completed', inAppUpdatePriority: PRIORITY }; if (name) rel.name = name; if (notes.length) rel.releaseNotes = notes;
     const put = await putTrack(call, edit.id, track, rel, warn);
     const held = await commit(call, edit.id); if (held) warn(held);
     return { versionCode: vc, track: track, notes: (put.releaseNotes || []).map(x => x.language) };
   } catch (e) { await call('DELETE', API + '/applications/' + PKG + '/edits/' + edit.id).catch(() => {}); throw e; }
 }
 
-export async function promote(call, from, to, warn) {
+export async function promote(call, from, to, warn, only) {
   warn = warn || (() => {});
   const edit = await call('POST', API + '/applications/' + PKG + '/edits', {});
   try {
@@ -114,7 +116,8 @@ export async function promote(call, from, to, warn) {
     const done = (a.releases || []).filter(r => r.status === 'completed');
     const newest = done.sort((x, y) => top([y]) - top([x]))[0], live = top((b.releases || []).filter(r => r.status !== 'draft'));
     if (!newest || top([newest]) <= live) { await call('DELETE', API + '/applications/' + PKG + '/edits/' + edit.id).catch(() => {}); return { nothing: true, beta: newest ? top([newest]) : 0, live: live }; }
-    const rel = { versionCodes: newest.versionCodes, status: 'completed' };
+    if (only && String(top([newest])) !== String(only)) throw new Error('the newest beta is version code ' + top([newest]) + ', not ' + only + ' – nothing promoted');
+    const rel = { versionCodes: newest.versionCodes, status: 'completed', inAppUpdatePriority: PRIORITY };
     if (newest.name) rel.name = newest.name; if (newest.releaseNotes && newest.releaseNotes.length) rel.releaseNotes = newest.releaseNotes;
     await putTrack(call, edit.id, to, rel, warn);
     const held = await commit(call, edit.id); if (held) warn(held);
@@ -140,7 +143,7 @@ async function main() {
     const r = await upload(call, file, arg('track', 'beta'), n.notes, v ? v + ' (' + path.basename(file).replace(/^.*-(\d+)\.aab$/, '$1') + ')' : '', warn);
     say('::notice::Google Play: version code ' + r.versionCode + ' is in "' + r.track + '" – Google reviews it, then the testers get it' + (r.notes.length ? ' (notes: ' + r.notes.join(', ') + ')' : ''));
   } else {
-    const r = await promote(call, arg('from', 'beta'), arg('to', 'production'), m => say('::warning::' + m));
+    const r = await promote(call, arg('from', 'beta'), arg('to', 'production'), m => say('::warning::' + m), arg('only', ''));
     if (r.nothing) say('::notice::Nothing new in beta (beta ' + r.beta + ', production ' + r.live + ') – nothing promoted.');
     else say('::notice::Google Play: version code ' + r.promoted + ' promoted from beta to production, 100 % (production had ' + r.live + ') – Google reviews it, then everybody gets it.');
   }

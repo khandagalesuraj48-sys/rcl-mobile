@@ -1069,7 +1069,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (t != null && back > 0 && (month?['reg'] is! Map || (month!['reg'] as Map)['closed'] != true)) { // (3.204.0) not a month closed for a request
       for (final d in (month?['all'] as List? ?? const []).whereType<Map>().toList().reversed) {
         final dd = DateTime.tryParse('${d['day']}T00:00:00Z');
-        if (d['code'] != 'A' || dd == null || !dd.isBefore(t) || t.difference(dd).inDays > back || asked.contains('${d['day']}')) continue;
+        if (d['code'] != 'A' || dd == null || !dd.isBefore(t) || t.difference(dd).inDays > back || d['reg_open'] == false || asked.contains('${d['day']}')) continue;
         out.add(_Note('hh-n-day-${d['day']}', Icons.error_outline_rounded, red, redSoft, _t('${dayName('${d['day']}')} has no punch', '${dayName('${d['day']}')} ला हजेरी नाही'), _t('Regularize it', 'Regularize करा'), _t('Regularize', 'Regularize'), () async {
           final ok = await askRegularize(context, _hr, '${d['day']}', code: 'A');
           if (!mounted) return;

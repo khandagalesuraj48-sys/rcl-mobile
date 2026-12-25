@@ -857,3 +857,15 @@ Store; the short version:
   lines (over 20,000 letters it says so; an HR server of before cut at 300). The question's window scrolls above the keyboard. On an approver's CARD (`TalkView(fold: true)`) a message over
   400 letters or 10 lines shows 8 lines and "Read all" (`talk-all-<i>`); opened, and for the employee: always whole. **A NEW list with the chat** gives `fold: true`.
 * Test: `test/send_back_test.dart` "(3.250.0) …". What's new 69. NOT checked on a real phone.
+
+## 3.251.0 – leave & attendance policy (25-12-2026 – the owner's instruction; rcl-hr `lib/attpolicy.js`, `lib/act_attpolicy.js`)
+* The SERVER decides every rule (current app versions obey it too); the app only shows it before he fills anything. An HR server of before / a rule OFF: every screen as before.
+* **`lib/screens/att_policy.dart`**: `LeaveCal` – the booking calendar of "Apply for leave" (rcl-hr `myLeave` `notice` { days, today, earliest, renew_at, words }): the days that cannot be
+  asked for are grey and never chosen, pressed they say when a leave can begin (Marathi and English, the server's words), it opens on the first free day and is asked again at midnight
+  India; `SpecialAskScreen` / `askSpecial` – an emergency leave or a late correction with proof (`mySpecialAsk`, papers by `mySpecialFileUrl`; decided on the web by the HO HR);
+  `specialCard` (My leave, `myLeave` `special`; taken back while it waits); `uaNote` ("Unauthorised Absence – Actual 1, Recorded 2" of a day – `myMonth` `ua`); `AttPolicyScreen` (menu →
+  Leave & attendance policy – `attPolicyMine`).
+* Leave: "Pending – not approved" on every waiting request. Regularize: "Send before …" (`reg_until`); after it (`reg_open` false) no Send – `regEnded` leads to the late correction.
+* **"Update available"** (`play_update.dart` `playAsk`, `play_rows.dart` `showUpdateThere`): the app's own box before Google's sheet – Later (quiet for 20 hours) · Open Play Store · Update now;
+  nothing is blocked by it. `tool/play_publish.mjs`: releases go with Google's in-app update priority 5; `promote --only <code>` refuses another beta than the one named.
+* Test: `test/att_policy_test.dart`. What's new 70. NOT checked on a real phone.

@@ -40,6 +40,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'att_policy.dart' show AttPolicyScreen;
 import 'attach_box.dart' show pickAttFiles;
 import 'consent_gate.dart' show lionMay, lionNoWords, showConsent;
 import 'attend_reqs.dart' show HrAsk;
@@ -302,6 +303,7 @@ class HrMeTab extends StatelessWidget {
 
     // ---- SETTINGS: one card of rows
     final rows = <Widget>[
+      _row('me-attpolicy', Icons.rule_rounded, 'Leave & attendance policy', 'रजा व हजेरी नियम', onTap: () => open(AttPolicyScreen(ask: ask))),      // (3.251.0)
       _row('me-lang', Icons.language_rounded, 'Language', 'भाषा', value: lang, onTap: () => open(const LanguageScreen())),
       if (!inErp) _row('me-account', Icons.lock_outline_rounded, 'E-mail & password', 'E-mail व password', onTap: () => open(const AccountScreen())),
       // (20-11-2026) the app's terms / location notice and the Privacy Policy – always reachable; "Allow" again from here

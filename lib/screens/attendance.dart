@@ -39,6 +39,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
 import '../web/files.dart' show handOver;
+import 'att_policy.dart' show uaNote;
 import 'attend_reqs.dart';
 import 'consent_gate.dart' show showConsent;
 import 'face_screens.dart';
@@ -1754,7 +1755,11 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           // (3.204.0) a day of a month that is closed for a request: why, in the web's words – no "Regularize"
           if (reg['closed'] == true && today.isNotEmpty && sel.compareTo(today) < 0 && open['order'] is! Map)
             Padding(padding: const EdgeInsets.only(top: 10), child: Text(regClosedWords(reg), key: const Key('att-closed'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-          if (_canAsk(sel) && open['order'] is! Map) ...[
+          // (3.251.0, rcl-hr lib/attpolicy.js) a day without an approval: what is recorded; till when it can be set right – after it, only with proof
+          if (uaNote(open['ua']) case final Widget note) note,
+          if (_canAsk(sel) && open['order'] is! Map && open['reg_open'] == false) Padding(padding: const EdgeInsets.only(top: 10), child: regEnded(context, widget.ask, sel, '${open['reg_until']}')),
+          if (_canAsk(sel) && open['order'] is! Map && open['reg_open'] != false) ...[
+            if (open['reg_until'] != null) Padding(padding: const EdgeInsets.only(top: 10), child: m.Text(_t('Regularize before ${open['reg_until']}', '${open['reg_until']} पूर्वी Regularize करा'), key: const Key('att-until'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted))),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               key: const Key('att-ask'),

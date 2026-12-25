@@ -1,13 +1,23 @@
-# 3.250.0
+# 3.251.0
 <en-US>
-• Leave, Regularization and punches from outside: a question and its answer can now be of any length – the 300-letter limit is gone.
-• Approvals: "Read all" opens a long message on its card.
+• Leave: a calendar shows the days you can apply for – at least 5 days in advance.
+• Medical or unavoidable emergency: a separate request to HR.
+• Attendance: each day shows till when it can be regularized (24 hours after the shift).
+• Unauthorised absence is shown on the day.
+• New: Leave & attendance policy in Marathi and English.
+• "Update available" with a Play Store button.
 </en-US>
 <mr-IN>
-• Leave, Regularization आणि बाहेरून punch: प्रश्न आणि उत्तर आता कितीही मोठे लिहिता येते – 300 अक्षरांची मर्यादा काढली.
-• Approvals: card वरचा मोठा message "पूर्ण वाचा" दाबून पूर्ण वाचता येतो.
+• रजा: कोणत्या दिवसांसाठी अर्ज करता येतो ते calendar मध्ये दिसते – किमान 5 दिवस अगोदर.
+• वैद्यकीय किंवा अपरिहार्य कारण: HR कडे वेगळी विनंती.
+• हजेरी: दिवस कधीपर्यंत Regularize करता येतो ते दिसते (shift नंतर 24 तास).
+• विनापरवानगी गैरहजेरी त्या दिवशी दिसते.
+• नवीन: रजा व हजेरी नियम – मराठी आणि English.
 </mr-IN>
 <hi-IN>
-• Leave, Regularization और बाहर से punch: सवाल और जवाब अब कितना भी बड़ा लिख सकते हैं – 300 अक्षरों की सीमा हटा दी गई।
-• Approvals: card पर बड़ा message "Read all" दबाकर पूरा पढ़ सकते हैं।
+• छुट्टी: किन दिनों के लिए आवेदन कर सकते हैं, calendar में दिखता है – कम से कम 5 दिन पहले।
+• मेडिकल या अनिवार्य कारण: HR को अलग request।
+• हाज़िरी: दिन कब तक Regularize हो सकता है, दिखता है (shift के बाद 24 घंटे)।
+• बिना अनुमति अनुपस्थिति उस दिन पर दिखती है।
+• नया: छुट्टी और हाज़िरी के नियम।
 </hi-IN>

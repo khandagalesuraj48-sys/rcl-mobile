@@ -42,3 +42,24 @@ Future<void> playAutoHelp(BuildContext context) async {
   final ok = await PlayKit.kit.openStore();
   if (!ok && context.mounted) toast(context, bi('The Play Store could not be opened.', 'Play Store उघडता आलं नाही.'), bad: true);
 }
+
+/// (3.251.0) "UPDATE AVAILABLE" – Google Play has a newer version: Update now (it downloads while he works) · Open Play Store · Later. Closed by a
+/// touch outside or Back too; nothing waits for it.
+Future<PlayPick?> showUpdateThere(BuildContext? context) async {
+  if (context == null || !context.mounted) return null;
+  return showDialog<PlayPick>(
+    context: context,
+    builder: (c) => AlertDialog(
+      key: const Key('play-there'),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      title: Text(bi('Update available', 'नवीन update आले आहे')),
+      content: Text(bi('A newer version of the app is on the Play Store. You can go on working – attendance is not stopped.', 'App ची नवीन version Play Store वर आली आहे. काम चालू ठेवता येते – हजेरी थांबत नाही.')),
+      actionsOverflowButtonSpacing: 4,
+      actions: [
+        TextButton(key: const Key('play-later'), onPressed: () => Navigator.pop(c, PlayPick.later), child: Text(bi('Later', 'नंतर'))),
+        TextButton(key: const Key('play-store'), onPressed: () => Navigator.pop(c, PlayPick.store), child: Text(bi('Open Play Store', 'Play Store उघडा'))),
+        FilledButton(key: const Key('play-now'), onPressed: () => Navigator.pop(c, PlayPick.now), child: Text(bi('Update now', 'आत्ता update करा'))),
+      ],
+    ),
+  );
+}

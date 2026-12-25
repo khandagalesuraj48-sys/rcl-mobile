@@ -83,7 +83,7 @@ test('upload: the bundle into beta, 100 %, with its name and notes – committed
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /version code 100037 is in "beta"/);
     assert.equal(g.st.tracks.beta.length, 1);
-    assert.deepEqual(g.st.tracks.beta[0], { versionCodes: ['100037'], status: 'completed', name: '3.233.0 (100037)', releaseNotes: [{ language: 'en-US', text: '• One card.' }, { language: 'mr-IN', text: '• एक card.' }] });
+    assert.deepEqual(g.st.tracks.beta[0], { versionCodes: ['100037'], status: 'completed', inAppUpdatePriority: 5, name: '3.233.0 (100037)', releaseNotes: [{ language: 'en-US', text: '• One card.' }, { language: 'mr-IN', text: '• एक card.' }] });
     assert.equal(g.st.tracks.production.length, 0, 'production untouched');
     assert.equal(g.st.edits.e1.bundle, 4096);
   } finally { g.srv.close(); }
@@ -148,7 +148,7 @@ test('promote: the newest beta higher than production → production, 100 %, its
     const r = await run(g, ['promote']);
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /version code 100038 promoted from beta to production, 100 % \(production had 100035\)/);
-    assert.deepEqual(g.st.tracks.production, [{ versionCodes: ['100038'], status: 'completed', name: '3.234.0 (100038)', releaseNotes: [{ language: 'en-US', text: 'x' }] }]);
+    assert.deepEqual(g.st.tracks.production, [{ versionCodes: ['100038'], status: 'completed', inAppUpdatePriority: 5, name: '3.234.0 (100038)', releaseNotes: [{ language: 'en-US', text: 'x' }] }]);
     assert.equal(g.st.tracks.beta.length, 2, 'beta untouched');
   } finally { g.srv.close(); }
 });
