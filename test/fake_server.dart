@@ -331,6 +331,14 @@ class FakeServer {
   /// (rcl-hr step 15) the company's policies in force for him (myPolicies) and what he accepted
   final hrPolicies = <Map<String, dynamic>>[];
   final hrPolicyAccepts = <Map<String, dynamic>>[];
+  /// (3.252.0, rcl-hr step 40) the company's policies that hold him (myGate `policy` rows; empty = none), his OTP, what the app asked for a code
+  /// with ([hrPolOtps]), what it accepted with ([hrPolSigns]); [hrPolSmsFail] – the SMS does not go (the e-mail does); [hrPolLater] – nothing goes
+  final hrPolGate = <Map<String, dynamic>>[];
+  final hrPolOtps = <Map<String, dynamic>>[], hrPolSigns = <Map<String, dynamic>>[];
+  String hrPolCode = '482913';
+  Completer<void>? hrGateWait; // myGate answers only when this is done – and then not at all (a network gone)
+  bool hrPolSmsFail = false, hrPolLater = false, hrPolStop = false;
+  Map<String, dynamic> get _polStamp => {'name': 'Ramesh Shinde', 'code': 'RCL007', 'company': 'Rachana Construction Company', 'when': '26-12-2026, 10:42:18 AM', 'via': 'sms', 'to': '••••4321', 'ref': 'POL-2026-000123'};
   /// (rcl-hr step 16) the HR server asks for the phone's proof (its Google Cloud project; null = off); the seven-day rule's word
   /// of him (myHr.doc_rule); his places as "My work locations" gives them
   int? hrIntegrity;
@@ -546,6 +554,7 @@ class FakeServer {
         if (had.isNotEmpty) return _j({'ok': true, 'again': true, 'punch': had.first, 'punches': hrPunches, 'next': _hrDay(dev)['next']});
         if (hrFace && !hrFaceSeen.contains(cid)) return _j({'error': 'Not marked: your face was not checked for this punch. Update the app (the face check is needed on your site) and mark again.', 'code': 'face'}, 403);
         if (hrLeaveToday != null && b['kind'] == 'in') return _j({'error': 'You are on leave today. To work today: open Leave, change the days of this leave, then mark IN.', 'code': 'onleave', 'leave': hrLeaveToday}, 409);
+        if (hrPolStop && b['pol'] == 1) return _j({'error': 'A company policy waits for you.', 'code': 'policy', 'policy': {'stop': true, 'en': 'First accept the company policy – then mark IN / OUT.', 'mr': 'आधी कंपनीची policy accept करा – मग IN / OUT लावा.', 'hi': 'पहले कंपनी की policy accept करें – फिर IN / OUT लगाएँ.', 'count': 1}}, 403);
         if (hrDocStop != null) return _j({'error': '${hrDocStop!['en']}\n${hrDocStop!['mr']}\n${hrDocStop!['hi']}', 'code': 'docs', 'docs': hrDocStop}, 403);
         if (b['dev_options'] == true) return _j({'error': 'Developer Options are ON in this phone: switch them off (Settings → Developer options) to mark attendance.', 'code': 'devoptions'}, 403);
         if (hrBound.isNotEmpty && hrBound != dev) return _j({'error': 'Your attendance is tied to another phone. Only the HR Admin can release it – then this phone will work.', 'code': 'device'}, 403);
@@ -760,6 +769,24 @@ class FakeServer {
         return _j({'ok': true, 'policy': pol.first['title'], 'version': pol.first['version']});
       case 'myPolicyFile':
         return _j({'ok': true, 'url': 'https://photos.test/hr-docs/policy.pdf'});
+      case 'myPolicyOtp':
+        hrPolOtps.add(Map<String, dynamic>.from(b));
+        if (hrPolLater) return _j({'ok': true, 'later': true});
+        if (hrPolSmsFail && b['via'] == 'sms') return _j({'error': 'The SMS could not be sent.', 'code': 'sendfailed', 'mail': true, 'sms': true}, 400);
+        return _j({'ok': true, 'sent': true, 'via': b['via'], 'to': b['via'] == 'mail' ? 'ra•••@rcl.test' : '••••••4321', 'wait': 60, 'minutes': 10, 'left': 5, 'mail': true, 'sms': true, 'auto': ''});
+      case 'myPolicySign':
+        if ('${b['code']}' != hrPolCode) return _j({'error': 'The OTP is wrong or has expired. 5 tries left.', 'code': 'wrong', 'left': 5}, 400);
+        hrPolSigns.add(Map<String, dynamic>.from(b));
+        final got = [for (final v in (b['versions'] as List)) hrPolGate.where((r) => r['version_id'] == v).firstOrNull ?? hrPolicies.where((r) => r['version_id'] == v).first];
+        hrPolGate.clear();
+        hrPolStop = false;
+        for (final p in hrPolicies.where((p) => (b['versions'] as List).contains(p['version_id']))) {
+          p['accepted_at'] = '2026-12-26T05:12:18.000Z';
+          p['stamp'] = _polStamp;
+        }
+        return _j({'ok': true, 'stamp': _polStamp, 'rows': [for (final r in got) {'version_id': r['version_id'], 'title': r['title'], 'version': r['version'], 'ref': 'POL-2026-000123'}]});
+      case 'myPolicyCopy':
+        return _j({'ok': true, 'url': 'https://photos.test/hr-docs/policy.pdf', 'name': 'Loan_Policy_V1_RCL007.pdf'});
       // (3.198.0, rcl-hr act_mine) – a server of before does not know them (the fall-through below)
       case 'myQuick' when hrV198 && hrQuick != null:
         return _j({'ok': true, 'at': '2026-10-14T05:00:00.000Z', ...hrQuick!});
@@ -828,6 +855,7 @@ class FakeServer {
         return _j({'ok': true, 'url': 'https://photos.test/hr-docs/open'});
       // (20-11-2026, rcl-hr act_docgate) the documents gate: the five papers before anything else
       case 'myGate':
+        if (hrPolGate.isNotEmpty) return _j({'ok': true, 'ready': true, 'is_employee': true, 'required': false, 'docs': [], 'policy': {'required': true, 'name': 'Ramesh Shinde', 'code': 'RCL007', 'company': 'Rachana Construction Company', 'rows': hrPolGate}});
         if (!hrGate) return _j({'ok': true, 'ready': true, 'is_employee': true, 'required': false, 'docs': []});
         const gk = [['aadhaar', 'Aadhaar card', false], ['pan', 'PAN card', true], ['bank_passbook', 'Bank passbook / cancelled cheque', false], ['licence', 'Driving licence', true], ['education', 'Education certificate', true]];
         final gdocs = [
@@ -2484,6 +2512,10 @@ class FakeServer {
       return _j({'error': 'Unknown action.'}, 400);
     }
     if (path.endsWith('/hr/api/sso') || path.endsWith('/hr/api/hr') || r.url.host == 'photos.test') {
+      if (hrGateWait != null && r.method == 'POST' && r.body.contains('"myGate"')) {
+        await hrGateWait!.future;
+        throw http.ClientException('no network');
+      }
       if (!hrNet) throw http.ClientException('no network');
       if (r.url.host == 'photos.test' && r.url.path.startsWith('/hr-docs/faces/')) {
         if (r.method != 'PUT' || r.headers['Content-Type'] != 'image/jpeg') return http.Response('Bad Request', 400);
