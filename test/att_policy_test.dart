@@ -15,6 +15,9 @@ import 'package:rcl_mobile/screens/attach_box.dart' show pickAttFiles;
 import 'package:rcl_mobile/screens/attend_reqs.dart';
 import 'package:rcl_mobile/screens/leave.dart';
 import 'package:rcl_mobile/screens/play_rows.dart';
+import 'package:rcl_mobile/ui/hr_skin.dart';
+
+import 'screens_test.dart' show loadFonts, pics;
 
 Future<void> settle(WidgetTester t, int ms) async {
   for (var i = 0; i < ms ~/ 50; i++) {
@@ -195,6 +198,27 @@ void main() {
     await settle(t, 500);
     expect(await f, isNull);
   });
+
+  testWidgets('pictures: the calendar with a grey day pressed, the emergency form, the policy', (t) async {
+    t.view.physicalSize = const Size(390 * 2, 900 * 2);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await loadFonts();
+    Future<void> shot(Widget w, String name, [Future<void> Function()? then]) async {
+      await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, home: HrLook(key: Key(name), child: w)));
+      await settle(t, 900);
+      if (then != null) await then();
+      await pics(t);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s251_$name.png'));
+    }
+
+    await shot(LeaveAskScreen(today: '2026-12-26', notice: leave()['notice'], paper: true, ask: (b) async => leave()), 'calendar', () async {
+      await press(t, 'lcal-prev');
+      await press(t, 'lcal-2026-12-31');
+    });
+    await shot(SpecialAskScreen(kind: 'leave', today: '2026-12-26', ask: (b) async => {'ok': true}), 'emergency');
+    await shot(AttPolicyScreen(ask: (b) async => {'ok': true, 'policy': [for (final k in ['daily', 'leave']) {'key': k, 'from': k == 'leave' ? '2026-12-26' : '', 'title': {'mr': 'रजेचा अर्ज', 'en': 'Applying for leave'}, 'lines': {'mr': [words['mr']], 'en': [words['en']]}}]}), 'policy');
+  }, tags: ['golden']);
 
   test('the box before Google\'s sheet: Later is quiet for the day; the store is opened; now = the download', () async {
     final play = _Play();
