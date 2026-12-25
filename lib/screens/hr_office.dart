@@ -398,7 +398,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if (leave) leavePapersChip(context, widget.ask, q, key: Key('team-papers-$id')),      // (3.235.0) his leave's papers – to look
         // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
         // (3.218.0) Send back: what was asked and answered
-        if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q))),
+        if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
         teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']))),
         const SizedBox(height: 10),
         Row(children: [
@@ -478,7 +478,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
           teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
         // (3.218.0) Send back: what was asked and answered
-        if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q))),
+        if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(key: Key('wf-no-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, false), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),

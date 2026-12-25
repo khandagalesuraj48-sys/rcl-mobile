@@ -600,7 +600,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
             if ('${q['reason'] ?? ''}'.isNotEmpty) why('${q['reason']}'),
             if (leave) leavePapersChip(context, widget.ask, q, key: Key('$p-papers-${q['id']}')),      // (3.235.0) his leave's papers – to look
             // (3.218.0) Send back: what was asked and answered
-            if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TalkView(key: Key('$p-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q))),
+            if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TalkView(key: Key('$p-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q), fold: true)),
             // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
             teamStrip(q['h3'] as Map?, key: Key('$p-hist-${q['id']}'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave)),
             const SizedBox(height: 12),

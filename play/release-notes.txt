@@ -1,10 +1,13 @@
-# 3.249.0
+# 3.250.0
 <en-US>
-• Fixed: on some phones the app stayed at "Preparing your workspace 5%" and did not open. The sign-in page now opens after a few seconds.
+• Leave, Regularization and punches from outside: a question and its answer can now be of any length – the 300-letter limit is gone.
+• Approvals: "Read all" opens a long message on its card.
 </en-US>
 <mr-IN>
-• दुरुस्त केले: काही phones वर app "Preparing your workspace 5%" वरच अडकत होते. आता काही सेकंदांत sign-in चे page उघडते.
+• Leave, Regularization आणि बाहेरून punch: प्रश्न आणि उत्तर आता कितीही मोठे लिहिता येते – 300 अक्षरांची मर्यादा काढली.
+• Approvals: card वरचा मोठा message "पूर्ण वाचा" दाबून पूर्ण वाचता येतो.
 </mr-IN>
 <hi-IN>
-• ठीक किया: कुछ phones पर app "Preparing your workspace 5%" पर रुक जाता था। अब कुछ सेकंड में sign-in का page खुलता है।
+• Leave, Regularization और बाहर से punch: सवाल और जवाब अब कितना भी बड़ा लिख सकते हैं – 300 अक्षरों की सीमा हटा दी गई।
+• Approvals: card पर बड़ा message "Read all" दबाकर पूरा पढ़ सकते हैं।
 </hi-IN>

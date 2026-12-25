@@ -7,6 +7,9 @@
  *   talkLine   – one small line for a card: "Asked: … – waits for his answer" / "He answered: …"
  *   askSendBack – the approver's question (asked first: what happens after it); null = not sent
  *   AnswerBox  – My Requests: his answer to the question that waits
+ * (3.250.0, 25-12-2026 – his words: "user la fkt 300 ch limite ahe … te limit nkoy unlimited kr kiti pn motha small message dila jau shakel doghan
+ * kadhun") a message of ANY length, both sides: no limit in the two boxes, Enter = a new line; the server keeps it whole with its lines (over 20,000
+ * letters it says so). On an approver's card (fold) a long one shows its beginning with "Read all"; opened: the whole of it.
  * Nothing here decides anything – the server's checks do. */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
@@ -33,10 +36,11 @@ Map? askOf(Map q) => q['ask'] is Map ? q['ask'] as Map : null;
 
 /// The questions and the answers of a request, as a chat. mine: the employee's own view ("You answered").
 class TalkView extends StatelessWidget {
-  const TalkView({super.key, required this.talk, this.ask, this.mine = false});
+  const TalkView({super.key, required this.talk, this.ask, this.mine = false, this.fold = false});
   final List<Map> talk;
   final Map? ask;
   final bool mine;
+  final bool fold; // a card of a list: the beginning of a long message, "Read all"
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +73,7 @@ class TalkView extends StatelessWidget {
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$1 : sk.tint(const Color(0xFF0B4A2E), const Color(0xFFE7F5EC)).$1),
               ),
               const SizedBox(height: 2),
-              m.Text('${t['note'] ?? ''}', style: TextStyle(fontSize: 14, color: sk.ink, height: 1.35)),
+              _Note('${t['note'] ?? ''}', fold: fold, at: i),
             ]),
           ),
         ),
@@ -80,14 +84,44 @@ class TalkView extends StatelessWidget {
   }
 }
 
+/// The words of one message – whole; on a card of a list a long one (10 lines or more) shows its beginning, "Read all" opens it there.
+class _Note extends StatefulWidget {
+  const _Note(this.text, {required this.fold, required this.at});
+  final String text;
+  final bool fold;
+  final int at;
+  @override
+  State<_Note> createState() => _NoteState();
+}
+
+class _NoteState extends State<_Note> {
+  bool all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: 14, color: sk.ink, height: 1.35);
+    final long = widget.fold && (widget.text.length > 400 || '\n'.allMatches(widget.text).length >= 9);
+    if (!long) return m.Text(widget.text, style: style);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      m.Text(widget.text, style: style, maxLines: all ? null : 8, overflow: all ? null : TextOverflow.ellipsis),
+      TextButton(
+        key: Key('talk-all-${widget.at}'),
+        onPressed: () => setState(() => all = !all),
+        style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size(DS.ctl(), DS.ctl()), foregroundColor: sk.ink),
+        child: m.Text(all ? _t('Show less', 'कमी दाखवा') : _t('Read all', 'पूर्ण वाचा'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, decoration: TextDecoration.underline)),
+      ),
+    ]);
+  }
+}
+
 /// One small line for an approver's card – or nothing.
 Widget talkLine(Map q, {Key? key}) {
   final a = askOf(q), t = talkOf(q), last = t.isEmpty ? null : t.last;
   if (a != null) {
-    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('Asked: “${a['note'] ?? ''}” – waits for his answer', 'विचारले: “${a['note'] ?? ''}” – उत्तराची वाट'), key: key, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1, height: 1.35)));
+    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('Asked: “${a['note'] ?? ''}” – waits for his answer', 'विचारले: “${a['note'] ?? ''}” – उत्तराची वाट'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1, height: 1.35)));
   }
   if (last != null && '${last['who']}' == 'answered') {
-    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('He answered: “${last['note'] ?? ''}”', 'उत्तर: “${last['note'] ?? ''}”'), key: key, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF0B5A38), const Color(0xFFE7F5EC)).$1, height: 1.35)));
+    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('He answered: “${last['note'] ?? ''}”', 'उत्तर: “${last['note'] ?? ''}”'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF0B5A38), const Color(0xFFE7F5EC)).$1, height: 1.35)));
   }
   return const SizedBox.shrink();
 }
@@ -98,6 +132,7 @@ Future<String?> askSendBack(BuildContext context, String name) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (d) => AlertDialog(
+      scrollable: true, // the keyboard and a long question: the window scrolls, its buttons stay
       title: m.Text(_t('Send back to $name with a question?', '$name यांना प्रश्न विचारून परत पाठवायचे?'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         m.Text(
@@ -106,7 +141,7 @@ Future<String?> askSendBack(BuildContext context, String name) async {
           style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4),
         ),
         const SizedBox(height: DS.s3),
-        TextField(key: const Key('back-box'), controller: c, autofocus: true, maxLength: 300, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: _t('Your question', 'तुमचा प्रश्न'))),
+        TextField(key: const Key('back-box'), controller: c, autofocus: true, minLines: 2, maxLines: 8, keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline, decoration: InputDecoration(hintText: _t('Your question', 'तुमचा प्रश्न'))),
       ]),
       actions: [
         TextButton(key: const Key('back-no'), onPressed: () => Navigator.pop(d, false), child: const Text('Cancel', mr: 'रद्द')),
@@ -179,9 +214,9 @@ class _AnswerBoxState extends State<AnswerBox> {
         TextField(
           key: const Key('answer-box'),
           controller: c,
-          maxLength: 300,
           minLines: 2,
-          maxLines: 4,
+          maxLines: 12,
+          keyboardType: TextInputType.multiline,
           textInputAction: TextInputAction.newline,
           decoration: InputDecoration(labelText: _t('Your answer to ${widget.asker}', '${widget.asker} यांना तुमचे उत्तर'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(DS.rCtl))),
         ),

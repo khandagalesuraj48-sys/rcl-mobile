@@ -156,4 +156,63 @@ void main() {
     expect(find.byKey(const Key('answer-box')), findsNothing, reason: 'nothing waits for his answer now');
     await settle(t, 4000);
   }, tags: ['golden']);
+
+  /* (3.250.0, 25-12-2026 – his words: "user la fkt 300 ch limite ahe text or word kahi tri so te limit nkoy unlimited kr kiti pn motha small message dila
+   * jau shakel doghan kadhun") a message of any length from both sides – whole, with its lines */
+  String long(String w, int n) => '$w:\n1. Who looks after the crusher and the plant?\n2. ${List.filled(n, 'Write the whole handing over of this work, name by name.').join(' ')}\n3. The end – $w.';
+
+  testWidgets('(3.250.0) a long question: no limit, the window fits above the keyboard on a small phone, sent whole; the card folds it – "Read all"', (t) async {
+    phone(t);
+    final (srv, ask) = await start(t, (srv) => srv.hrLeaves.add({'id': 21, 'employee_id': 31, 'code': 'E00031', 'name': 'Amit Pawar', 'from': '2026-10-21', 'to': '2026-10-22', 'part': 'full', 'days': 2, 'reason': 'Sister\'s wedding', 'status': 'pending', 'level': 1, 'steps': [], 'note': ''}));
+    await open(t, ApprovalsScreen(ask: ask));
+    t.view.physicalSize = const Size(360 * 3, 600 * 3);
+    await settle(t, 300);
+    await tapKey(t, 'team-back-tl:21');
+    t.view.viewInsets = const FakeViewPadding(bottom: 270 * 3);
+    await settle(t, 400);
+    final q = long('First question', 45);
+    expect(q.length, greaterThan(2500));
+    expect(t.widget<TextField>(find.byKey(const Key('back-box'))).maxLength, isNull);
+    await t.enterText(find.byKey(const Key('back-box')), q);
+    await settle(t, 400);
+    expect(t.takeException(), isNull, reason: 'nothing overflows with the keyboard open');
+    expect(find.byKey(const Key('back-yes')).hitTestable(), findsOneWidget, reason: 'its button stays in reach above the keyboard');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s250_long_question.png'));
+    await t.tap(find.byKey(const Key('back-yes')));
+    await net(t);
+    t.view.resetViewInsets();
+    t.view.physicalSize = const Size(1080, 2340);
+    await settle(t, 4000);
+    expect(srv.hrSent.lastWhere((x) => x['action'] == 'teamLeaveDecide')['note'], q, reason: 'the whole of it, its lines');
+    await t.ensureVisible(find.byKey(const Key('team-talk-tl:21')));
+    await settle(t, 300);
+    final folded = t.getSize(find.byKey(const Key('team-talk-tl:21'))).height;
+    expect(folded, lessThan(320), reason: 'the card shows its beginning');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s250_long_card.png'));
+    await tapKey(t, 'talk-all-0');
+    expect(t.getSize(find.byKey(const Key('team-talk-tl:21'))).height, greaterThan(folded * 2), reason: '"Read all": the whole of it');
+    expect(t.widget<Text>(find.text(q)).maxLines, isNull);
+    await tapKey(t, 'talk-all-0');
+    expect(t.getSize(find.byKey(const Key('team-talk-tl:21'))).height, folded);
+  }, tags: ['golden']);
+
+  testWidgets('(3.250.0) My Requests: the whole of a long question; his long answer – no limit, sent whole', (t) async {
+    phone(t);
+    final q = long('Handing over', 20), a = long('सर, माझे सविस्तर उत्तर', 60);
+    final (srv, ask) = await start(t, (srv) => srv.hrLeaves.add({'id': 31, 'mine': true, 'from': '2026-10-21', 'to': '2026-10-21', 'part': 'full', 'days': 1, 'reason': 'Family function', 'status': 'pending', 'level': 1, 'steps': [], 'note': '',
+          'ask': {'name': 'Mahesh Kale', 'note': q, 'at': '2026-10-13T06:00:00.000Z'}, 'talk': [{'who': 'asked', 'name': 'Mahesh Kale', 'note': q, 'at': '2026-10-13T06:00:00.000Z'}]}));
+    await open(t, MyRequestsScreen(ask: ask));
+    await tapKey(t, 'myreq-leave-31');
+    expect(t.widget<Text>(find.text(q)).maxLines, isNull, reason: 'the whole question – never folded for him');
+    await t.scrollUntilVisible(find.byKey(const Key('answer-box')), 200, scrollable: find.byType(Scrollable).first);
+    expect(t.widget<TextField>(find.byKey(const Key('answer-box'))).maxLength, isNull);
+    await t.enterText(find.byKey(const Key('answer-box')), a);
+    await settle(t, 300);
+    await tapKey(t, 'answer-send');
+    expect(srv.hrAnswers.single, {'kind': 'leave', 'id': 31, 'text': a}, reason: '${a.length} letters: the whole of it, its lines');
+    expect(t.takeException(), isNull);
+    await settle(t, 4000);
+  });
 }
