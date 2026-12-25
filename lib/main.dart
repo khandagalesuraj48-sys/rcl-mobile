@@ -35,6 +35,7 @@ import 'core/update.dart' show updateContext, updateWatch, updateAway, updateBac
 import 'core/app_kind.dart' show isElephant;
 import 'screens/consent_gate.dart';
 import 'screens/docs_gate.dart';
+import 'screens/play_rows.dart' show showUpdateThere;
 import 'screens/smart_onboard.dart';
 import 'screens/call.dart';
 import 'screens/lock.dart';
