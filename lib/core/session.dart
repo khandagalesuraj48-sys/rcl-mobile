@@ -23,6 +23,7 @@ import 'attend.dart' show AttendStore;
 import 'hr_cache.dart';
 import 'hr_track.dart';
 import 'lang.dart';
+import 'safe_keep.dart';
 import 'site_show.dart';
 import 'sitewords.dart';
 export 'site_show.dart';      // (3.189.0) siteShow – a site's short name where its code was shown
@@ -909,6 +910,20 @@ class Session extends ChangeNotifier {
   /// The app opens: the sign-in kept on this phone is used – nothing to type while the Portal still knows the person.
   Future<void> start() async {
     boot = .05;
+    // (25-12-2026 – his words of a OnePlus Nord CE4: "preparing your workspace 5 percentage che pudhe nahi jat") whatever goes wrong while the
+    // phone's own keeping is read: never the opening screen for ever – the sign-in
+    try {
+      await _start();
+    } catch (_) {
+      if (stage == Stage.starting) _go(Stage.signedOut, safeWords);
+    }
+  }
+
+  /// The phone's safe did not answer (core/safe_keep.dart): said on the sign-in.
+  static String get safeWords => bi('This phone could not read your saved sign-in. Please sign in. If it happens every time, switch the phone off and on once.',
+      'या phone ला तुमचा जतन केलेला sign-in वाचता आला नाही. कृपया sign in करा. प्रत्येक वेळी असे झाले तर phone एकदा बंद करून परत चालू करा.');
+
+  Future<void> _start() async {
     await api.load();
     if (api.stamp.isEmpty) api.stamp = await api.keep.read(kStamp) ?? ''; // (3.85.0)
     // (3.39.0, asked 25-10-2026: "app opening slow zal aahe … ultra fast") with the sign-in kept on this phone, the Portal ("is he
@@ -926,7 +941,7 @@ class Session extends ChangeNotifier {
     await Lang.i.set(await api.keep.read(kLang) ?? '', read: langRead);
     siteMode.value = await api.keep.read(kSiteMode) == '1';      // (3.97.0)
     companyCode = await api.keep.read(kCompany) ?? ''; // (3.173.0) the company code typed on this phone
-    if (!api.hasPortal) return _go(Stage.signedOut);
+    if (!api.hasPortal) return _go(Stage.signedOut, api.keep is SoftKeep && (api.keep as SoftKeep).lost ? safeWords : '');
     // (3.236.0) an HR-only site opened before: at once, the Portal confirms it meanwhile
     if (meF != null && await _openHrKept(keptSite)) return _confirmKept(meF, keptSite);
     _boot(.15);

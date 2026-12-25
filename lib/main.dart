@@ -27,6 +27,7 @@ import 'core/product_brand.dart';
 import 'core/push.dart' show PushTap;
 import 'core/push_fcm.dart';
 import 'core/rtc_kit.dart';
+import 'core/safe_keep.dart';
 import 'core/scan_link.dart';
 import 'core/session.dart';
 import 'core/play_update.dart' show playWatch;
@@ -72,7 +73,7 @@ class SecureKeep implements Keep {
 @pragma('vm:entry-point')
 Future<void> alertsInBackground() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final api = Api(portalUrl: kPortalUrl, keep: SecureKeep());
+  final api = Api(portalUrl: kPortalUrl, keep: TimedKeep(SecureKeep()));
   try {
     await sendKeptInBackground(api);
   } catch (_) {/* the next time */}
@@ -88,7 +89,7 @@ Future<void> pushInBackground(RemoteMessage m) async {
   WidgetsFlutterBinding.ensureInitialized();
   Alerts.onBackgroundTap = pushActionInBackground;
   try {
-    final keep = SecureKeep();
+    final keep = TimedKeep(SecureKeep());
     // (3.196.0) the one engine: Android shows it by itself (its own shown part) – here only "arrived" is told to the Portal; its work
     // over: taken from the shade
     final t = '${m.data['t'] ?? ''}', nid = '${m.data['nid'] ?? ''}';
@@ -113,7 +114,7 @@ void pushActionInBackground(NotificationResponse r) {
   if (t != null && t.decline && t.ev == 'meet' && t.call.isNotEmpty) {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      final api = Api(portalUrl: kPortalUrl, keep: SecureKeep());
+      final api = Api(portalUrl: kPortalUrl, keep: TimedKeep(SecureKeep()));
       await api.load();
       await api.meet('act', {'call': t.call, 'step': 'decline', 'device': 'a-closed'});
     }().catchError((Object _) {});
@@ -122,7 +123,7 @@ void pushActionInBackground(NotificationResponse r) {
   if (t == null || !t.decline || t.call.isEmpty || t.from.isEmpty) return;
   () async {
     WidgetsFlutterBinding.ensureInitialized();
-    final api = Api(portalUrl: kPortalUrl, keep: SecureKeep());
+    final api = Api(portalUrl: kPortalUrl, keep: TimedKeep(SecureKeep()));
     await api.load();
     api.mechUrl = await api.keep.read(kMechUrl) ?? '';
     await Fcm.decline(api, t);
@@ -153,7 +154,9 @@ void main() {
   SysBars.edgeToEdge().ignore(); // (3.203.0) edge-to-edge on every Android version, both bars transparent (ui/sys_bars.dart)
   if (Platform.isAndroid) Session.callKit = () => WebrtcKit(); // (3.26.0) calls with the web – the Android phone first
   Session.moduleCounts = true; // (3.97.0) Home: what waits in his other modules
-  final keep = SecureKeep();
+  // (25-12-2026) the phone's safe never holds the app (core/safe_keep.dart): `safe` = with a time, a fault is a fault (the app lock, HR's key);
+  // `keep` = what the app itself reads with – not readable = "not there", he signs in
+  final safe = TimedKeep(SecureKeep()), keep = SoftKeep(safe);
   // (3.168.0) a photo the phone kept when it closed the app while the camera was open (core/lost_photo.dart)
   LostPhoto.keep = keep;
   LostPhoto.check();
@@ -162,6 +165,10 @@ void main() {
         ..askReason = askReasonBox
         ..askShort = askShortBox)      // (3.85.0) the stock cannot cover it: keep as stock short?
       ..start();
+  // (25-12-2026) the safe answered after all (a slow phone) and nobody signed in meanwhile: his kept sign-in is used
+  keep.onBack = () {
+    if (session.stage == Stage.signedOut && !session.api.hasPortal) session.start();
+  };
   // (3.14.0) a fault of the app's own code goes to the Admin's "Faults of the app" (as the web's page reports its faults)
   FlutterError.onError = (d) {
     FlutterError.presentError(d);
@@ -173,8 +180,8 @@ void main() {
   };
   // (3.27.0) the app lock – (3.127.0) only for a person who turned it on (My settings → App lock): his PIN, his password, or only his
   // fingerprint / face; asked again after a minute away (applock.dart). His choice is read before the first screen.
-  HrVault.keep = keep; // (3.187.0 – security audit M-02) HR's files on the phone are sealed; the key is in the phone's safe
-  final lock = AppLock(PhoneLockGate(), keep: keep)..open();
+  HrVault.keep = safe; // (3.187.0 – security audit M-02) HR's files on the phone are sealed; the key is in the phone's safe
+  final lock = AppLock(PhoneLockGate(), keep: safe)..open();
   session.freshSignIn = lock.signedIn;
   // (3.42.0) the notifications through Firebase (core/push_fcm.dart): a notification pressed opens what it is about (at its site)
   Alerts.onTap = (r) => Fcm.tapped(session, PushTap.of(r.payload, r.actionId));

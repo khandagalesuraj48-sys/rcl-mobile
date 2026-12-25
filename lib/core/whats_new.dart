@@ -23,6 +23,11 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(68, '25-12-2026', [
+    'Opening the app: on a phone that cannot read its saved sign-in, the app stayed at "Preparing your workspace 5%". Now the sign-in page opens after a few seconds.',
+  ], [
+    'App उघडताना: phone ला जतन केलेला sign-in वाचता आला नाही तर app "Preparing your workspace 5%" वरच अडकत होते. आता काही सेकंदांत sign-in चे page उघडते.',
+  ]),
   News(67, '24-12-2026', [
     'Attendance: when the phone has no internet, the page says so at once and refreshes by itself when the internet is back. IN / OUT is still your own press.',
     'Pending Log Book: All · Own · Rental in the list. Its print shows the diesel given in the same period.',
