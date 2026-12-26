@@ -1,16 +1,16 @@
-# 3.254.0
+# 3.255.0
 <en-US>
-• IN / OUT: when the phone does not give its location, the app asks it in two more ways by itself, and says step by step what to do if it still does not come.
-• Papers: "Not available" in the "Upload your papers" window itself. PAN "Not available": give it within 1 month.
-• The driving licence is asked of drivers and operators only.
+• IN / OUT is safer: if the internet goes or HR is busy while it is being marked, your punch stays on the phone and is sent by itself, once. "Marked" is shown only when HR has it.
+• IN / OUT opens and marks faster.
+• A slow internet or a late location is said on the screen.
 </en-US>
 <mr-IN>
-• IN / OUT: phone ने location दिले नाही तर app आपोआप आणखी दोन मार्गांनी मागते; तरीही आले नाही तर काय करायचे ते step by step सांगते.
-• कागदपत्रे: "Upload your papers" च्या window मध्येच "उपलब्ध नाही". PAN "उपलब्ध नाही" केले तर 1 महिन्यात द्या.
-• Driving licence फक्त drivers आणि operators कडेच मागितले जाते.
+• IN / OUT जास्त सुरक्षित: लावताना internet गेले किंवा HR व्यस्त असेल तर हजेरी phone मध्ये राहते आणि आपोआप, एकदाच जाते. "लागले" हे HR कडे पोहोचल्यावरच दिसते.
+• IN / OUT लवकर उघडते आणि लवकर लागते.
+• Internet slow किंवा location ला वेळ लागत असेल तर screen वर दिसते.
 </mr-IN>
 <hi-IN>
-• IN / OUT: फ़ोन location न दे तो app अपने आप और दो तरीकों से माँगता है; फिर भी न आए तो क्या करना है, step by step बताता है।
-• कागज़: "Upload your papers" की window में ही "Not available". PAN "Not available" किया तो 1 महीने में दें।
-• Driving licence सिर्फ़ drivers और operators से माँगा जाता है।
+• IN / OUT ज़्यादा सुरक्षित: लगाते समय internet चला जाए या HR व्यस्त हो तो हाज़िरी फ़ोन में रहती है और अपने आप, एक ही बार जाती है। "लगा" तभी दिखता है जब HR के पास पहुँचे।
+• IN / OUT जल्दी खुलता और लगता है।
+• Internet slow हो या location में देर हो तो screen पर दिखता है।
 </hi-IN>

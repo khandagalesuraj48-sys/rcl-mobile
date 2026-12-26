@@ -901,3 +901,17 @@ Store; the short version:
   older than 15 s (Android's own: by the phone's running clock), as exact as the site asks, a made-up location refused, within the same 25 s. A phone that answers at once: nothing changed.
   None: `AttendKit.where` says what to do step by step (battery saver, Google Maps until the blue dot, again at once, restart). The background places (hr_track, vl_gps): as before.
 * What's new 73. Test: `test/gps_fast_test.dart` (3.254.0). NOT checked on a real phone – such a phone first.
+
+## 3.255.0 – IN / OUT first: a punch is never lost on the way, never marked twice, never said to be marked before HR said so (26-12-2026)
+* His order "PRIORITY 0 — ATTENDANCE IN/OUT PROTECTION": "Internet बंद झाल्यास विद्यमान offline punch सुरक्षित ठेव आणि network आल्यावर automatically sync कर … Duplicate punch आणि punch missing होऊ
+  नये … Server confirmation मिळाल्यावरच Attendance successful दाखव … Internet slow असतानाही योग्य processing status दाखव … Existing security rules बदलू नको".
+* **`lib/core/attend_send.dart` is the ONE way of a punch to HR** (`attendSender(session)` in attendance.dart): `AttendSender.send` – the photo's address, the photo, the face, the punch, each sent
+  again by itself (`punchAgain`, 'later', the photo's place) with the SAME number; `punchRefused` – a punch leaves the phone ONLY when HR has it or a RULE of HR refused it (before: at any answer but
+  "no network" a kept punch was removed – HR busy = lost); a sign-in / ticket / 5xx never is a refusal; `AttendSync` – what waits goes when the page or HR Home reads, on coming back to the front
+  and every 20 – 60 s while one of them is open; shown as "not marked yet" (`att-kept-…`, `hh-kept-…`), the bar takes no new press meanwhile; a fault of the server five times: let go and SAID.
+  **A NEW place that sends a punch** uses these – never `ask({'action': 'punch'})` by itself.
+* His decision of 21-11-2026 stands: NO network when he presses = nothing is taken. New: his press BEGAN with the network (HR answered the photo's address, asked while the selfie is taken) and the
+  answer never came – that punch stays on the phone and goes by itself (`offline: true` with the phone's clocks; HR judges it as always).
+* Faster: HR Home's circle hands over the day it read in the last 20 s (`AttendanceScreen.first`) – not asked twice; in the one-press way the team's requests and Lion's check are asked after the punch;
+  one press at a time (`AttendSender.going`). `StillWorking` (`att-slow`): 5 s on one step – the location / the slow internet said in words.
+* What's new 74. Tests: `test/attend_send_test.dart`, `test/hr_hardening_test.dart`. NOT checked on a real phone.

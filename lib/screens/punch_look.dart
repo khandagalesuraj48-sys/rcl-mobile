@@ -8,6 +8,7 @@
  *     object, a room, a second face, a face too far or turned away: the button stays off, nothing is taken. The photo kept is the face
  *     with a little around it (cut by [faceCrop]), not the room.
  * The look only: what a punch sends, its checks and the server's rules are not changed. */
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -221,11 +222,14 @@ class _OvalMask extends CustomPainter {
 /// Where the one-press punch stands: 0 his day is read, 1 his place is checked, 2 he is inside – the camera opens, 3 his face is
 /// taken – marking.
 class PunchWait extends StatelessWidget {
-  const PunchWait({super.key, required this.stage, required this.kind, this.place = '', this.face, this.onBack, this.again = 0, this.camOff = ''});
+  const PunchWait({super.key, required this.stage, required this.kind, this.place = '', this.face, this.onBack, this.again = 0, this.noAnswer = false, this.camOff = ''});
   final int stage;
 
   /// (3.238.0) HR was busy / gave no answer: the same punch is being sent again – its try (0 = the first)
   final int again;
+
+  /// (3.255.0) … because no answer came (the internet is slow) – not because HR is busy
+  final bool noAnswer;
   final String kind, place;
 
   /// (3.245.0) his camera is switched off by HR: until which day (dd-mm-yyyy); '' = the selfie as always
@@ -330,11 +334,12 @@ class PunchWait extends StatelessWidget {
                           step(2, 'Selfie – only your face', 'Selfie – फक्त चेहरा', stage == 2 ? _t('Opening the camera…', 'Camera उघडत आहे…') : _t('Then it is marked', 'मग हजेरी लागते'), _t('Your face', 'तुमचा चेहरा')),
                         if (stage >= 3) ...[
                           Divider(height: 1, color: sk.hair),
-                          step(3, 'Marking', 'हजेरी लावत आहे', again > 0 ? _t('HR is busy – sending again (${again + 1} of ${kPunchTries + 1})…', 'HR व्यस्त आहे – पुन्हा पाठवत आहे (${again + 1} / ${kPunchTries + 1})…') : _t('Sending to the HR office…', 'HR office कडे पाठवत आहे…'), '', last: true),
+                          step(3, 'Marking', 'हजेरी लावत आहे', again > 0 ? _t('${noAnswer ? 'Internet is slow' : 'HR is busy'} – sending again (${again + 1} of ${kPunchTries + 1})…', '${noAnswer ? 'Internet slow आहे' : 'HR व्यस्त आहे'} – पुन्हा पाठवत आहे (${again + 1} / ${kPunchTries + 1})…') : _t('Sending to the HR office…', 'HR office कडे पाठवत आहे…'), '', last: true),
                         ],
                       ]),
                     ),
                     const SizedBox(height: 18),
+                    StillWorking(key: ValueKey('sw-$stage-$again'), stage: stage),
                     Text('Keep the app open', mr: 'App उघडे ठेवा', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: sk.faint)),
                   ]),
                 ),
@@ -469,4 +474,49 @@ class _Radar extends CustomPainter {
 
   @override
   bool shouldRepaint(_Radar o) => o.t != t;
+}
+
+/// (3.255.0 – his order of 26-12-2026: "Internet slow असतानाही योग्य processing status दाखव") A STEP THAT TAKES LONG SAYS WHY AND WHAT TO DO: after 5 s on the same
+/// step – the location: stand in the open; his day / the marking: the internet is slow, still working. Nothing is said to be marked by it.
+class StillWorking extends StatefulWidget {
+  const StillWorking({super.key, required this.stage});
+  final int stage;
+  @override
+  State<StillWorking> createState() => _StillWorkingState();
+}
+
+class _StillWorkingState extends State<StillWorking> {
+  Timer? _t0;
+  bool _long = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.stage == 2) return; // (the camera opens: he is looking at it)
+    _t0 = Timer(const Duration(seconds: 5), () {
+      if (mounted) setState(() => _long = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _t0?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_long) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: m.Text(
+        widget.stage == 1
+            ? _t('Your phone is still finding your location – stand in the open for a moment.', 'Phone अजून तुमचे location शोधत आहे – थोडा वेळ मोकळ्या जागेत उभे राहा.')
+            : _t('Your internet is slow – still working, please wait. It is marked only when HR confirms.', 'तुमचे internet slow आहे – काम सुरू आहे, थोडे थांबा. HR ने खात्री दिल्यावरच हजेरी लागते.'),
+        key: const Key('att-slow'),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: sk.muted),
+      ),
+    );
+  }
 }

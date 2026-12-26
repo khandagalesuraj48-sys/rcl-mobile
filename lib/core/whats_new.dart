@@ -23,6 +23,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(74, '26-12-2026', [
+    'IN / OUT: the internet gone or HR busy while it is being marked – your punch stays safe on the phone and is sent by itself, once. "Marked" is shown only when HR has it.',
+    'Until then Home and the attendance page say "not marked yet" – no need to press again.',
+    'Opens and marks faster; a slow internet or a late location is said on the screen.',
+  ], [
+    'IN / OUT: लावताना internet गेले किंवा HR व्यस्त असेल तर तुमची हजेरी phone मध्ये सुरक्षित राहते आणि आपोआप, एकदाच पाठवली जाते. "लागले" हे HR कडे पोहोचल्यावरच दिसते.',
+    'तोपर्यंत Home आणि attendance page वर "अजून लागलेले नाही" दिसते – पुन्हा press करायची गरज नाही.',
+    'लवकर उघडते आणि लवकर लागते; internet slow असेल किंवा location ला वेळ लागत असेल तर screen वर तसे लिहिलेले दिसते.',
+  ]),
   News(73, '26-12-2026', [
     'IN / OUT: when the phone does not give its location, the app now asks it in two more ways by itself – the location comes sooner on such phones.',
     'If it still does not come, the message says step by step what to do on the phone.',

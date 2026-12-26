@@ -70,7 +70,7 @@ void main() {
     await t.tap(find.byKey(const Key('att-punch')));
     for (var i = 0; i < 12; i++) {
       await net(t, 1500); // (the waits between the tries: 1.5 s, 3 s – fake time moves on)
-      if (find.textContaining('IN marked at').evaluate().isNotEmpty || find.textContaining('did not answer').evaluate().isNotEmpty) break;
+      if (find.textContaining('IN marked at').evaluate().isNotEmpty || find.textContaining('NOT marked yet').evaluate().isNotEmpty) break;
     }
   }
 
@@ -96,14 +96,20 @@ void main() {
     expect(find.textContaining('IN marked at'), findsOneWidget);
   });
 
-  testWidgets('(3.238.0) HR busy longer than the tries: said plainly, never more than 4 sends, nothing marked twice', (t) async {
+  testWidgets('(3.238.0, 3.255.0) HR busy longer than the tries: said plainly – not marked, safe on the phone; then sent by itself, marked ONCE', (t) async {
     phone(t);
-    final srv = await attendance(t, (s) => s..hrPunch504 = 9);
+    final srv = await attendance(t, (s) => s..hrPunch504 = 6);
     await punchIn(t);
     final sent = srv.hrSent.where((x) => x['action'] == 'punch').toList();
-    expect(sent.length, kPunchTries + 1);
+    expect(sent.length, greaterThanOrEqualTo(kPunchTries + 1));
     expect(srv.hrPunches, isEmpty);
     expect(find.textContaining('IN marked at'), findsNothing);
+    expect(find.byKey(const Key('att-kept-in')), findsOneWidget, reason: 'before 3.255.0 it was thrown away here');
+    for (var i = 0; i < 40 && srv.hrPunches.isEmpty; i++) {
+      await net(t, 3000);
+    }
+    expect(srv.hrPunches.length, 1);
+    expect({for (final x in srv.hrSent.where((x) => x['action'] == 'punch')) x['client_id']}.length, 1, reason: 'the SAME punch number every time');
   });
 
   testWidgets('(3.238.0) a refusal is not sent again', (t) async {

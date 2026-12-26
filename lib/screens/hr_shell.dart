@@ -29,6 +29,7 @@ import '../core/hr_cats.dart';
 import '../core/app_consent.dart';
 import '../core/attend.dart';
 import '../core/attend_remind.dart';
+import '../core/attend_send.dart';
 import '../core/hr_cache.dart';
 import '../core/hr_track.dart';
 import '../core/notes.dart' show Notes;
@@ -221,6 +222,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     // (3.117.0, "app chalu kel kel lagech app fetch krel user location") his place is read at once and kept young while Home
     // is on the screen – IN / OUT need not wait for it; the phone's location off: asked to switch it on, here
     AttendWhere.i.addListener(_skin);
+    _sync.addListener(_synced); // (3.255.0) a punch that waited on the phone is settled: his day is read again
     unawaited(_place());
     gps = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted && tab == 0 && !opening && AttendWhere.i.problem != 'off') AttendWhere.i.read();
@@ -236,6 +238,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
+  /// (3.255.0 – "network आल्यावर automatically sync कर") what waits on the phone goes from Home too – not only from the attendance page
+  final AttendSync _sync = AttendSync.i;
+  void _synced() {
+    if (mounted && !opening) _load(light: true);
+  }
+
+  Future<void> _keptGo(Map<String, dynamic> d) async {
+    final from = attendSender(SessionScope.read(context));
+    if (from == null) return;
+    final was = _sync.waiting.length, k = await _sync.look(from, me: d, faceOn: d['face'] == true);
+    if (mounted && k.length != was) setState(() {});
+    if (k.isNotEmpty && mounted && !opening) await _sync.run(from, me: d, faceOn: d['face'] == true);
+    if (mounted && k.isNotEmpty) setState(() {});
+  }
+
   @override
   void dispose() {
     _locs.dispose();
@@ -243,6 +260,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     HrSkin.i.removeListener(_skin);
     if (!widget.inErp) HrSkin.i.leave();
     AttendWhere.i.removeListener(_skin);
+    _sync.removeListener(_synced);
     Notes.i.changed.removeListener(_quickAgain);
     AttendWhere.i.clear();
     gps?.cancel();
@@ -452,6 +470,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       });
       _tries = 0;
       _byHand = false;
+      unawaited(_keptGo(d));
       // (3.149.0, rcl-hr step 20) his place shared with HR while on duty (IN → OUT) – HR's server says when; after every IN / OUT
       // and whenever Home is opened. Nothing is shown in the app (his decision of 20-11-2026): the start is silent.
       if (AppConsent.ok(s)) {
@@ -562,6 +581,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (t == 0 || t == 3) _load();
   }
 
+  /// (3.255.0) his day on the page is HR's own answer of the last 20 s (never a kept copy) – the marking page starts with it at once
+  bool get _justRead => day != null && _srv != null && _src != 'saved' && _src != 'stale' && AttendKit.kit.now() - _srvAt < 20000;
+
   /// The marking page – from the dial and from the bar's middle button: his place, the selfie, the punch (as it always was).
   Future<void> _mark() async {
     if (opening) return;
@@ -576,7 +598,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       opening = false;
       return;
     }
-    await Navigator.of(context).push(hrRoute<void>(AttendanceScreen(quick: true, auto: true, want: day == null ? '' : _next)));
+    await Navigator.of(context).push(hrRoute<void>(AttendanceScreen(quick: true, auto: true, want: day == null ? '' : _next, first: _justRead ? day : null)));
     opening = false;
     if (!mounted) return;
     setState(() => gen++);
@@ -660,6 +682,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                   if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('hh-err')),
                   if (loading && day == null && quick.isNotEmpty) ..._quick(), // (3.246.0) the first opening of a day: his signs do not wait for his day
                   if (loading && day == null) Skeleton.dashboard(tiles: 2),      // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
+                  // (3.255.0) taken but not confirmed by HR: said plainly – never as marked
+                  for (final k in _sync.waiting)
+                    InfoLine(_t('${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} is not marked yet – it is safe on this phone and is sent by itself.', '${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} अजून लागलेले नाही – ते या phone मध्ये सुरक्षित आहे आणि आपोआप पाठवले जाईल.'), help: false, key: Key('hh-kept-${k.kind}')),
                   if (day != null) ...[
                     // (3.122.0) the parts of Home come up one after the other
                     // (3.153.0) the Home he approved on 20-11-2026: who he is → the dial → his work locations → this week → the tiles
