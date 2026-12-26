@@ -10,6 +10,11 @@
     <!-- (3.42.0) a call's notification rings on the locked phone too (the app closed) -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- (3.256.0 – his order of 26-12-2026: the attendance reminder with sound and vibration, at its minute, over the locked screen and over another app – RemindKit.kt). "Alarms & reminders" and "Display
+         over other apps" are the PERSON's to allow, on Android's own pages (the page "Attendance alerts"); without them the reminder comes as Android's own notification -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- (3.27.0) the app lock: the phone's fingerprint / face -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
@@ -112,6 +117,22 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
+        </receiver>
+        <!-- (3.256.0) the attendance reminder: its screen (over the lock / over another app), its alarm and its buttons – set again after a restart, an update, a change of the clock or of "Alarms & reminders" -->
+        <activity android:name=".RemindActivity" android:exported="false" android:theme="@style/RemindTheme" android:launchMode="singleInstance" android:taskAffinity="si.sketchline.lion.remind" android:excludeFromRecents="true"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:enableOnBackInvokedCallback="false" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode"/>
+        <receiver android:name=".RemindReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <!-- HR's test of the reminder (Firebase) – only Google's messages may be sent to it (the permission) -->
+        <receiver android:name=".RemindPush" android:exported="true" android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/></intent-filter>
         </receiver>
         <receiver android:name=".UpdateDoneReceiver" android:exported="true">
             <intent-filter><action android:name="android.intent.action.DOWNLOAD_COMPLETE"/></intent-filter>

@@ -16,21 +16,26 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
 
 import '../core/alerts.dart';
+import '../core/attend_remind.dart' show AttendRemind;
+import '../core/attend_send.dart' show AttendSender;
 import '../core/iphone.dart';
 import '../core/lang.dart' show Lang;
 import '../core/live_chan.dart';
 import '../core/note_kit.dart';
 import '../core/notes.dart';
 import '../core/play_update.dart';
+import '../core/remind_kit.dart' show RemindKit;
 import '../core/session.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'app_link_prompt.dart';
+import 'attend_alerts.dart' show AttendAlertsScreen;
 import 'notes_screens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
+const _kRemindAsked = 'remind_set_asked', _kRemindNever = 'remind_set_never';
 const _kPermAsked = 'note_perm_asked', _kPermNever = 'note_perm_never', _kMigAt = 'note_mig_at', _kMaint = 'note_maint_seen';
 
 class NoteLayer extends StatefulWidget {
@@ -43,7 +48,7 @@ class NoteLayer extends StatefulWidget {
 
 class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   String _who = '';
-  bool _busy = false, _required = false, _waitSaid = false, _applying = false, _linksAtStart = false;
+  bool _busy = false, _required = false, _waitSaid = false, _applying = false, _linksAtStart = false, _asking = false;
   Session? _s;
 
   @override
@@ -51,10 +56,12 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Notes.i.addListener(_rule);
+    AttendRemind.on.addListener(_reminderSoon); // (3.256.0) HR switched the attendance reminder ON for him
   }
 
   @override
   void dispose() {
+    AttendRemind.on.removeListener(_reminderSoon);
     WidgetsBinding.instance.removeObserver(this);
     Notes.i.removeListener(_rule);
     AppLinkPrompt.i.stop();
@@ -77,7 +84,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     // (3.223.0) one box at a time: the notification reminder first; when it did not show, the App Links check (also back from Android's
     // "Open by default" page – the open "Enable App Links" box reads Android again and closes itself when the links are on)
     unawaited(() async {
-      if (!await _permission()) await _links();
+      if (!await _permission() && !await _reminder()) await _links();
     }());
   }
 
@@ -180,6 +187,48 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     } else {
       await NoteKit.kit.open(kind == 'background' ? 'app' : (imp('sl_urgent') == 0 ? 'channel:sl_urgent' : 'channel:sl_approvals'));
     }
+    return true;
+  }
+
+  /* (3.256.0 – his order of 26-12-2026: "Automatic Permission Checking, Fix Now") THE ATTENDANCE REMINDER is ON for him and this phone would hold it back: one box, at most once a day, "Fix now" → the page
+   * "Attendance alerts". Only over Home – never over a page he works on, never while a punch is going. "Show over other apps" and the location do not ask by themselves (they stand on the page). */
+  void _reminderSoon() {
+    if (AttendRemind.on.value) unawaited(Future<void>.delayed(const Duration(seconds: 3), () => _busy || !mounted ? false : _reminder()));
+  }
+
+  Future<bool> _reminder() async {
+    final s = _s, nav = widget.nav.currentState, ctx = widget.nav.currentContext;
+    if (!mounted || s == null || nav == null || ctx == null || s.stage != Stage.ready || !AttendRemind.alerts || _required || _asking || AppLinkPrompt.i.showing || AttendSender.going.isNotEmpty) return false;
+    var home = false;
+    nav.popUntil((r) {
+      home = r.isFirst;
+      return true;
+    });
+    if (!home) return false;
+    final keep = s.api.keep, now = DateTime.now().millisecondsSinceEpoch;
+    if (await keep.read(_kRemindNever) == '1' || now - (int.tryParse(await keep.read(_kRemindAsked) ?? '') ?? 0) < 24 * 3600000) return false;
+    final off = [for (final n in (await RemindKit.kit.health()).off) if (n.key != 'over' && n.key != 'location') n];
+    if (off.isEmpty || !ctx.mounted) return false;
+    await keep.write(_kRemindAsked, '$now');
+    if (!ctx.mounted) return false;
+    _asking = true;
+    final r = await showDialog<String>(
+      context: ctx,
+      builder: (c) => AlertDialog(
+        key: const Key('remind-off'),
+        icon: const Icon(Icons.notifications_active_outlined, color: C.red, size: 32),
+        title: Text('The attendance reminder needs a setting', mr: 'हजेरीच्या आठवणीसाठी एक setting हवी', textAlign: TextAlign.center),
+        content: Text('Off on this phone: ${[for (final n in off) n.en].join(', ')}. The IN / OUT reminder may not come or may stay silent.', mr: 'या phone वर बंद आहे: ${[for (final n in off) n.mr].join(', ')}. IN / OUT ची आठवण येणार नाही किंवा आवाज होणार नाही.', textAlign: TextAlign.center),
+        actions: [
+          TextButton(key: const Key('remind-never'), onPressed: () => Navigator.of(c).pop('never'), child: Text("Don't remind me", mr: 'पुन्हा सांगू नका')),
+          TextButton(onPressed: () => Navigator.of(c).pop('later'), child: Text('Not now', mr: 'आत्ता नाही')),
+          FilledButton(key: const Key('remind-fix'), onPressed: () => Navigator.of(c).pop('fix'), child: Text('Fix now', mr: 'ठीक करा')),
+        ],
+      ),
+    );
+    _asking = false;
+    if (r == 'never') await keep.write(_kRemindNever, '1');
+    if (r == 'fix') await nav.push(MaterialPageRoute<void>(builder: (_) => const AttendAlertsScreen()));
     return true;
   }
 

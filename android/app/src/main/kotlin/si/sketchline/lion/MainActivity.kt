@@ -32,6 +32,7 @@ import com.google.android.play.core.integrity.StandardIntegrityManager
  *   awake {on} – the screen stays on while a call is on (it may sleep again after it). */
 // (3.27.0) a FragmentActivity: the app lock (local_auth – the phone's fingerprint / face box) needs it
 class MainActivity : FlutterFragmentActivity() {
+    companion object { @Volatile var front = false }
     /* (3.202.0) Android's own "Allow LION to read this message?" (SMS User Consent – SmsKit.kt): its answer – the message's code only */
     private val smsConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) SmsKit.fromMessage(r.data?.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE))
@@ -47,11 +48,21 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        try { RemindKit.fromIntent(this, intent) } catch (e: Throwable) { /* (3.256.0) the app opens as always */ }
     }
+
+    // (3.256.0) "Mark Attendance" of the reminder (RemindKit.kt) while the app is open; is the app itself on the screen
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        try { RemindKit.fromIntent(this, intent) } catch (e: Throwable) { /* the app stays as it is */ }
+    }
+    override fun onStart() { super.onStart(); front = true }
+    override fun onStop() { front = false; super.onStop() }
 
     override fun onDestroy() {
         SmsKit.stop(this); SmsKit.onCode = null; SmsKit.askConsent = null
         PlaceKit.cancel()
+        RemindKit.onOpen = null
         super.onDestroy()
     }
 
@@ -217,6 +228,25 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             } catch (e: Exception) {
                 result.error("notes", e.message ?: e.toString(), null)
+            }
+        }
+        /* (3.256.0) the attendance reminder (RemindKit.kt, lib/core/attend_remind.dart): set {plan} · clear · health · open {what} · test {…} · opened – what "Mark Attendance" asked for (once); "open" is said
+         * back when it is pressed while the app runs */
+        val remind = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/remind")
+        RemindKit.onOpen = { runOnUiThread { try { remind.invokeMethod("open", null) } catch (e: Throwable) { /* read at the next opening */ } } }
+        remind.setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "set" -> result.success(RemindKit.set(applicationContext, call.argument<String>("plan") ?: ""))
+                    "health" -> result.success(RemindKit.health(this))
+                    "open" -> result.success(RemindKit.open(this, call.argument<String>("what") ?: ""))
+                    "test" -> { val m = HashMap<String, String?>(); (call.arguments as? Map<*, *>)?.forEach { (k, v) -> m["$k"] = v?.toString() }; val wait = (m["wait"]?.toLongOrNull() ?: 0L)
+                        val app = applicationContext; Handler(Looper.getMainLooper()).postDelayed({ RemindKit.test(app, m) { } }, wait); result.success(true) }
+                    "opened" -> { val o = RemindKit.opened; RemindKit.opened = null; result.success(o) }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("remind", e.message ?: e.toString(), null)
             }
         }
         // (3.223.0) do the ERP's links open in this app – read from Android; its "Open by default" page (AppLinkKit.kt)

@@ -40,7 +40,9 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../core/attend_remind.dart' show AttendRemind;
 import 'att_policy.dart' show AttPolicyScreen;
+import 'attend_alerts.dart' show AttendAlertsScreen;
 import 'attach_box.dart' show pickAttFiles;
 import 'consent_gate.dart' show lionMay, lionNoWords, showConsent;
 import 'attend_reqs.dart' show HrAsk;
@@ -306,6 +308,7 @@ class HrMeTab extends StatelessWidget {
     // ---- SETTINGS: one card of rows
     final rows = <Widget>[
       _row('me-attpolicy', Icons.rule_rounded, 'Leave & attendance policy', 'रजा व हजेरी नियम', onTap: () => open(AttPolicyScreen(ask: ask))),      // (3.251.0)
+      if (AttendRemind.alerts) _row('me-alerts', Icons.notifications_active_outlined, 'Attendance alerts', 'हजेरीची आठवण', onTap: () => open(const AttendAlertsScreen())), // (3.256.0) only where HR switched the reminder ON
       _row('me-lang', Icons.language_rounded, 'Language', 'भाषा', value: lang, onTap: () => open(const LanguageScreen())),
       if (!inErp) _row('me-account', Icons.lock_outline_rounded, 'E-mail & password', 'E-mail व password', onTap: () => open(const AccountScreen())),
       // (20-11-2026) the app's terms / location notice and the Privacy Policy – always reachable; "Allow" again from here
@@ -384,6 +387,7 @@ class HrMeTab extends StatelessWidget {
                       // HR stops first (Android's mark goes at once); what waits stays on the phone under his name
                       try {
                         await HrTrack.i.stop(send: false).timeout(const Duration(seconds: 4));
+                        await AttendRemind.none().timeout(const Duration(seconds: 2)); // (3.256.0) his reminders too
                       } catch (_) {/* signing out never waits for it */}
                       final mod = hrModule(s);
                       if (mod != null) await s.api.hrEnd(mod.url);

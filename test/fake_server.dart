@@ -493,7 +493,10 @@ class FakeServer {
   /// (3.245.0) his camera is switched off by HR: { from, to } – a punch without a photo is taken; [hrCamEnded] – ended meanwhile (the next punch says so)
   Map<String, dynamic>? hrCamOff;
   bool hrCamEnded = false;
+  /// (3.256.0) the attendance reminder HR switched ON: { in, out, before, every, grace, leave }; null – an HR server of before / OFF
+  Map<String, dynamic>? hrRemind;
   Map<String, dynamic> _hrDay(String device) => {
+        if (hrRemind != null) 'remind': hrRemind,
         if (hrCamOff != null) 'camera_off': hrCamOff,
         'employee': {'code': 'E00012', 'name': 'Sujit Mule', 'category': 'staff'},
         'may': hrMay,

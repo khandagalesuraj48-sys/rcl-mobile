@@ -26,6 +26,7 @@ import 'core/net_cfg.dart';
 import 'core/product_brand.dart';
 import 'core/push.dart' show PushTap;
 import 'core/push_fcm.dart';
+import 'core/remind_kit.dart' show RemindKit;
 import 'core/rtc_kit.dart';
 import 'core/safe_keep.dart';
 import 'core/scan_link.dart';
@@ -87,6 +88,7 @@ Future<void> alertsInBackground() async {
 /// closed (core/push_fcm.dart): shown at once, in the app's language.
 @pragma('vm:entry-point')
 Future<void> pushInBackground(RemoteMessage m) async {
+  if ('${m.data['t'] ?? ''}' == 'att') return; // (3.256.0) HR's test of the attendance reminder: the phone's own side shows it (RemindKit.kt)
   WidgetsFlutterBinding.ensureInitialized();
   Alerts.onBackgroundTap = pushActionInBackground;
   try {
@@ -206,6 +208,15 @@ void main() {
   Alerts.launchedWith().then((r) {
     if (r != null) Fcm.tapped(session, PushTap.of(r.payload, r.actionId));
   });
+  // (3.256.0) "Mark Attendance" on the reminder's screen (RemindActivity.kt): the marking page opens as Home's circle opens it – after the sign-in and the lock, as every pressed notification. A TEST only
+  // opens the attendance page: it never marks.
+  Future<void> reminder() async {
+    final o = await RemindKit.kit.opened(), kind = '${o?['kind'] ?? ''}';
+    if (o != null) Fcm.tapped(session, PushTap('n', '', m: 'hr', p: o['test'] == true ? 'attendance' : 'mark', ev: kind == 'out' ? 'out' : 'in'));
+  }
+
+  RemindKit.kit.listen(() => reminder());
+  reminder();
   // (3.31.4) the update downloaded in the background: "Install?" over whatever screen is open – when the app opens and when it
   // comes back (core/update.dart updateWatch)
   updateContext = () => appNav.currentContext;

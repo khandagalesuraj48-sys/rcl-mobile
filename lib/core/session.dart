@@ -20,6 +20,7 @@ import 'rtc.dart';
 import 'format.dart';
 import 'fuel.dart';
 import 'attend.dart' show AttendStore;
+import 'attend_remind.dart' show AttendRemind;
 import 'hr_cache.dart';
 import 'kept_pic.dart' show KeptPic;
 import 'hr_track.dart';
@@ -2112,7 +2113,7 @@ class Session extends ChangeNotifier {
     final was = email;
     try {
       // (3.256.0) what was kept of HR, the small faces, his last day – side by side, at most 3 seconds in all
-      await Future.wait([HrCache.forget(was), KeptPic.forget(), AttendStore.forgetRead(was)]).timeout(const Duration(seconds: 3));
+      await Future.wait([HrCache.forget(was), KeptPic.forget(), AttendStore.forgetRead(was), AttendRemind.none()]).timeout(const Duration(seconds: 3));
     } catch (_) {/* signing out never waits for it – the 30 days remove what is left */}
     await api.signOut();
     site = null;

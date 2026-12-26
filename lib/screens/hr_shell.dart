@@ -223,6 +223,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     // (3.117.0, "app chalu kel kel lagech app fetch krel user location") his place is read at once and kept young while Home
     // is on the screen – IN / OUT need not wait for it; the phone's location off: asked to switch it on, here
     AttendWhere.i.addListener(_skin);
+    AttendRemind.marked.addListener(_synced); // (3.256.0) marked from the reminder's own button
     _sync.addListener(_synced); // (3.255.0) a punch that waited on the phone is settled: his day is read again
     unawaited(_place());
     gps = Timer.periodic(const Duration(seconds: 15), (_) {
@@ -262,6 +263,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (!widget.inErp) HrSkin.i.leave();
     AttendWhere.i.removeListener(_skin);
     _sync.removeListener(_synced);
+    AttendRemind.marked.removeListener(_synced);
     Notes.i.changed.removeListener(_quickAgain);
     AttendWhere.i.clear();
     gps?.cancel();

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
 
 import '../core/applock.dart';
+import '../core/attend_send.dart' show AttendSender;
 import '../core/rtc.dart' show Rtc;
 import '../core/scan_link.dart';
 import '../core/session.dart';
@@ -18,7 +19,9 @@ import '../core/push.dart' show PushTap;
 import 'approvals.dart' show ApprovalsScreen;
 import 'attach_box.dart' show CaptureScreen;
 import 'attend_reqs.dart' show HrAsk;
-import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite;
+import '../core/attend_remind.dart' show AttendRemind;
+import 'attend_alerts.dart' show AttendAlertsScreen;
+import 'attendance.dart' show AttendMonthScreen, AttendanceScreen, hrModule, hrSite;
 import 'hr_me.dart' show MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen, MyTeamScreen;
 import 'my_requests.dart' show MyRequestsScreen;
 import 'hr_office.dart' as hro show ApprovalsScreen, ReleasePhoneScreen;
@@ -181,6 +184,7 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
       case 'hr':
         if (s.siteHome && s.modPick != 'hr') s.pickModule('hr');
         if (hrSite(s) == null || hrModule(s) == null) break;
+        if (p == 'mark' && AttendSender.going.isNotEmpty) return; // (3.256.0) his punch is being sent this moment – not a second page over it
         page = switch (p) {
           'approvals' => hro.ApprovalsScreen(ask: hr()),
           'leave' => LeaveScreen(ask: hr()),
@@ -195,6 +199,9 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'documents' => MyDocsScreen(ask: hr()),
           'policies' => CompanyPoliciesScreen(ask: hr()),
           'attendance' => AttendMonthScreen(ask: hr()),
+          // (3.256.0) "Mark Attendance" of the reminder: as Home's circle – the page marks by itself only when HR says the same IN / OUT is next
+          'mark' => AttendanceScreen(quick: true, auto: true, want: ev),
+          'alerts' => const AttendAlertsScreen(), // (3.256.0) what the reminder needs on this phone (HR: "Remind them to fix")
           'slip' => SalarySlipsScreen(ask: hr()),
           'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
           // (3.232.0) an employee told HR his attendance is tied to another phone (rcl-hr myAskHr) – the HR office's Release phone; the server
@@ -221,6 +228,7 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
       if (t.nid.isNotEmpty) unawaited(Notes.i.opened(t.nid));
     });
     await shown;
+    if (mod == 'hr' && p == 'mark') AttendRemind.marked.value++; // Home reads his day again
   }
 
   @override
