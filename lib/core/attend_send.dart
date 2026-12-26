@@ -35,14 +35,14 @@ const _door = {'net', 'busy', 'later', 'photo', 'file', 'session', 'ticket', 'si
 
 /// Everything one sending needs: HR's door, the face check's door, the photo's place, the phone's safe (its own key), the punches kept on the phone.
 class AttendSender {
-  AttendSender({required this.ask, required this.face, required this.put, required this.keep, required this.store, this.proof});
+  AttendSender({required this.ask, required this.face, required this.put, required this.keep, required this.store, this.outsideProof});
   final HrAsk ask, face;
   final Future<void> Function(String url, List<int> jpg) put;
   final Keep keep;
   final AttendStore store;
 
   /// (3.255.0) sends the kept proof of a punch from outside to its place → the punch's "outside" part; [sent]: what already arrived (not sent twice)
-  final Future<Map<String, dynamic>> Function(Map<String, dynamic> kept, Map<String, String> sent)? proof;
+  final Future<Map<String, dynamic>> Function(Map<String, dynamic> kept, Map<String, String> sent)? outsideProof;
 
   /// the numbers being sent this moment (also after the page was left): never a second sending of the same punch beside the first – and no new press meanwhile
   static final Set<String> going = {};
@@ -77,8 +77,8 @@ class AttendSender {
         if (faceOn) await _tries(again, () => face({'action': 'faceCheck', 'client_id': p.cid}));
       }
       // from outside his work place: the reason with its photos and voice, as kept with the punch
-      final kept = proof == null ? null : await store.outside(p.cid), sent = <String, String>{};
-      final outside = kept == null ? null : await _tries(again, () => proof!(kept, sent));
+      final kept = outsideProof == null ? null : await store.outside(p.cid), sent = <String, String>{};
+      final outside = kept == null ? null : await _tries(again, () => outsideProof!(kept, sent));
       // (3.136.0, rcl-hr step 16) the phone's own proof for this very punch – only when the HR server asks for it
       final pj = me?['integrity'] is Map ? (me!['integrity'] as Map)['project'] : null;
       final proof = pj is num && pj > 0 ? await AttendKit.kit.integrity(pj.toInt(), 'rcl-punch|${p.cid}') : '';

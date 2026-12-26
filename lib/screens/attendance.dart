@@ -94,7 +94,7 @@ AttendSender? attendSender(Session s) {
     put: s.api.hrPhoto,
     keep: s.api.keep,
     store: AttendStore('${s.email}|${h.code}'),
-    proof: (kept, sent) => sendOutsideProof((b) => s.api.hr(h.code, m.url, m.key, b), s.api.hrFile, OutsideProof.fromJson(kept), sent),
+    outsideProof: (kept, sent) => sendOutsideProof((b) => s.api.hr(h.code, m.url, m.key, b), s.api.hrFile, OutsideProof.fromJson(kept), sent),
   );
 }
 

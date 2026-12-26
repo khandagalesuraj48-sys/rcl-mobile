@@ -60,7 +60,7 @@ void main() {
 
     AttendSender sender() => AttendSender(
           ask: ask,
-          proof: (k, had) => sendOutsideProof(ask, (u, b, type) async => put.add(u), OutsideProof.fromJson(k), had),
+          outsideProof: (k, had) => sendOutsideProof(ask, (u, b, type) async => put.add(u), OutsideProof.fromJson(k), had),
           face: (b) async => {'ok': true},
           put: (u, jpg) async {
             put.add(u);
