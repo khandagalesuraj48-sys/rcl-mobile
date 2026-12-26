@@ -359,10 +359,15 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Future<Map<String, dynamic>?> _quiet(Map<String, dynamic> body) async {
     try {
       return await _hr(body);
-    } catch (_) {
+    } catch (e) {
+      if (!(e is ApiError && _ruled(e.status))) _whole = false;
       return null;
     }
   }
+
+  /// (3.256.0) a part refused by a RULE (not his, not on this server) is answered – asking again would say the same; busy, no answer: not read, asked again
+  static bool _ruled(Object? st) => st is int && st >= 400 && st < 500 && st != 401 && st != 408 && st != 429;
+  bool _whole = true;
 
   /// (3.238.0 – the morning's 504s of 18-12-2026; his order "Permanent Performance & Reliability Hardening") THE PARTS OF HR HOME IN ONE REQUEST:
   /// rcl-hr `myHome` runs them side by side inside one request (one sign-in, one employee, one reading of the site – each checked as before) –
@@ -373,14 +378,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       try {
         final j = await _hr({'action': 'myHome', 'calls': calls});
         final res = j['results'];
-        if (res is List && res.length == calls.length) return [for (final x in res) x is Map && x['ok'] == true ? Map<String, dynamic>.from(x) : null];
+        if (res is List && res.length == calls.length) {
+          for (final x in res) {
+            if (!(x is Map && (x['ok'] == true || _ruled(x['status'])))) _whole = false;
+          }
+          return [for (final x in res) x is Map && x['ok'] == true ? Map<String, dynamic>.from(x) : null];
+        }
       } on ApiError catch (e) {
         if (e.status == 400) {
           hrNoHome = true;
         } else if (e.status != 403) {
+          _whole = false;
           return List<Map<String, dynamic>?>.filled(calls.length, null);
         }
       } catch (_) {
+        _whole = false;
         return List<Map<String, dynamic>?>.filled(calls.length, null);
       }
     }
@@ -479,6 +491,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       }
     }
     // (3.246.0) the parts of Home and his salary are asked BESIDE his day – before, only after it answered (two waits one after the other)
+    if (!light && !only) _whole = true;
     final asked = indiaDay(AttendKit.kit.now());
     final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': asked.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
     final home = only ? Future.value(<Map<String, dynamic>?>[null]) : light ? _homeParts(calls.sublist(0, 1)) : _homeParts(calls);      // (3.256.0) his salary is asked on the Salary page only
@@ -539,7 +552,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       if (got[i] != null) HrCache.put(_kept[i], got[i]!);
     }
     if (got[5] != null) HrCache.put('myQuick', got[5]!);
-    if (!light && !only && got.every((x) => x != null)) {
+    if (!light && !only && _whole) {
       _fullAt = AttendKit.kit.now();
       _seen = writes;
       _word?.cancel();

@@ -904,9 +904,11 @@ class Api {
   /// counts as a change – a NEW one too: the pages are then read again, as before.
   static const hrLooks = {
     'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', //
-    'myMonth', 'myHr', 'mySlips', 'myPayLive', 'myTeam', 'teamHistory', 'myPlaces', 'myProfile', 'myDocs', 'myDocCheck', 'myNotices', 'flowList', 'flowOpen', 'flowCount', 'myLeaveFiles', 'myLeaveFileLink', 'teamBossPick',
+    'myMonth', 'myHr', 'mySlips', 'myPayLive', 'myTeam', 'teamHistory', 'myPlaces', 'myProfile', 'myDocs', 'myDocCheck', 'myNotices', 'flowList', 'flowOpen', 'flowCount', 'myLeaveFiles', 'myLeaveFileLink', 'teamBossPick', //
+    'onbMine', 'falconCard', 'onbList', 'onbOpen', 'onbSetup', 'neList', 'neOpen', 'neSetup', 'transferList', 'transferOpen', 'transferSetup', 'teamAll', 'apprPick', 'devList', 'faceState', 'faceConsentText', 'myDocLink',
   };
-  static const _hrNoChange = {'trackSend', 'selfieUrl', 'proofUrl'};
+  static const _hrPowers = {'teamLeaves', 'teamRegs', 'wfMine', 'myDecided', 'flowList', 'flowOpen', 'flowCount', 'onbList', 'onbOpen', 'onbSetup', 'myTeam', 'neList', 'transferList'};
+  static const _hrNoChange = {'trackSend', 'selfieUrl', 'proofUrl', 'falconPass', 'myDocUploadUrl', 'myPolicyCopy', 'neDocUrl', 'onbDocUrl'};
 
   /// how many times something of HR may have changed from this phone (a save, a decision, a refusal of access)
   int hrWrites = 0;
@@ -936,7 +938,7 @@ class Api {
     try {
       return await f;
     } on ApiError catch (e) {
-      if (e.status == 403) hrWrites++; // (what he may do is not what the page thought: read again)
+      if (e.status == 403 && _hrPowers.contains(a)) hrWrites++; // (what he may do is not what the page thought: his Quick actions are read again)
       rethrow;
     } finally {
       if (identical(_hrSame[key], f)) _hrSame.remove(key);

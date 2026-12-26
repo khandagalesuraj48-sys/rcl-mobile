@@ -2111,9 +2111,8 @@ class Session extends ChangeNotifier {
     // stay (sealed) under his name and go when he signs in again
     final was = email;
     try {
-      await HrCache.forget(was).timeout(const Duration(seconds: 3));
-      await KeptPic.forget().timeout(const Duration(seconds: 3)); // (3.256.0) the small faces
-      await AttendStore.forgetRead(was).timeout(const Duration(seconds: 3));
+      // (3.256.0) what was kept of HR, the small faces, his last day – side by side, at most 3 seconds in all
+      await Future.wait([HrCache.forget(was), KeptPic.forget(), AttendStore.forgetRead(was)]).timeout(const Duration(seconds: 3));
     } catch (_) {/* signing out never waits for it – the 30 days remove what is left */}
     await api.signOut();
     site = null;
