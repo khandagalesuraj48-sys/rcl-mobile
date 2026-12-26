@@ -1,13 +1,13 @@
 # 3.253.0
 <en-US>
 • Papers: if you do not have a paper, press "Not available" in the "Upload your papers" window itself, with a short reason. (Not for Aadhaar and the bank paper.)
-• The driving licence is asked of drivers only.
+• The driving licence is asked of drivers and operators only.
 </en-US>
 <mr-IN>
 • कागदपत्रे: एखादा कागद नसेल तर "Upload your papers" च्या window मध्येच "उपलब्ध नाही" दाबा – थोडक्यात कारण लिहा. (Aadhaar आणि bank च्या कागदासाठी नाही.)
-• Driving licence फक्त drivers कडेच मागितले जाते.
+• Driving licence फक्त drivers आणि operators कडेच मागितले जाते.
 </mr-IN>
 <hi-IN>
 • कागज़: कोई कागज़ न हो तो "Upload your papers" की window में ही "Not available" दबाएँ – छोटा कारण लिखें। (Aadhaar और bank के कागज़ के लिए नहीं।)
-• Driving licence सिर्फ़ drivers से माँगा जाता है।
+• Driving licence सिर्फ़ drivers और operators से माँगा जाता है।
 </hi-IN>

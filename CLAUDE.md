@@ -885,7 +885,7 @@ Store; the short version:
 
 ## 3.253.0 – "Not available" in the papers window itself (26-12-2026, rcl-hr of the same day)
 * His words with a picture of "IN / OUT is stopped": "user kade document nastil tr not available karaych optoin app madhe ajun pn nahiye te pn de jene krun sign in adnar nahiye"; "driving
-  licence saglena compulsory nahiye, je driver aahet tyanach aahe" (that part is the server's – `todo` does not list it for anybody else; current apps obey it).
+  licence saglena compulsory nahiye, je driver aahet tyanach aahe"; "operators yana pn licence compulsory aahe" (that part is the server's – `todo` does not list it for anybody else; current apps obey it).
 * `lib/screens/not_available.dart` – ONE question (`askNotAvailable`) and ONE pill (`NaPill`) for My documents and the sheet at the opening (`papers_time.dart`, `pt-na-<key>`): only where rcl-hr
   `myGate` says `allow_na` (never Aadhaar, the bank paper, a paper Lion says is another one); marked (`myDocNa`) – what is left is asked again, nothing left = the sheet closes. **A NEW place that
   asks for a paper** uses these two. An HR server of before: the sheet as before. What's new 72. Test: `test/papers_time_test.dart` (3.253.0). NOT checked on a real phone.
