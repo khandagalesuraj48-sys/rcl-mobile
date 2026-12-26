@@ -23,6 +23,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(73, '26-12-2026', [
+    'IN / OUT: when the phone does not give its location, the app now asks it in two more ways by itself – the location comes sooner on such phones.',
+    'If it still does not come, the message says step by step what to do on the phone.',
+  ], [
+    'IN / OUT: phone ने location दिले नाही तर app आता आपोआप आणखी दोन मार्गांनी location मागते – अशा phone वर location लवकर येईल.',
+    'तरीही आले नाही तर phone वर काय करायचे ते message मध्ये step by step लिहिले आहे.',
+  ]),
   News(72, '26-12-2026', [
     'Papers: if you do not have a paper, press "Not available" in the "Upload your papers" window itself – with a short reason. (Not for Aadhaar, the bank paper and the licence of a driver / an operator.)',
     'PAN card "Not available": give the PAN card within 1 month – the last day is shown. After that "Not available" is not offered again and IN / OUT stops until it is uploaded.',
