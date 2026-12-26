@@ -116,3 +116,41 @@ class AttendRemind {
     } catch (_) {/* the app works without reminders */}
   }
 }
+
+/// (3.255.0 – his order of 26-12-2026: "app बंद, phone restart, battery saver … Punch हरवता कामा नये") A PUNCH THAT WAITS ON THE PHONE goes by itself while the app is
+/// open; closed, Android lets nothing of it run. So the phone says it: 5, 20 and 60 minutes after it began to wait – "not marked yet, open the app" – and stops the
+/// moment nothing waits. Made on the phone, no server; also after the phone was started again (the plugin's own boot receiver). Never in the way of the punch.
+class KeptAlert {
+  static const ids = [7090, 7091, 7092], after = [Duration(minutes: 5), Duration(minutes: 20), Duration(minutes: 60)];
+  static String? _for; // null: the app has just been opened – what an earlier opening planned is not known
+
+  /// [cid], [kind], [time] of the first punch that waits; '' = none waits.
+  static Future<void> set(String cid, String kind, String time) async {
+    if (cid == _for) return;
+    _for = cid;
+    try {
+      final n = FlutterLocalNotificationsPlugin();
+      if (cid.isEmpty) {
+        for (final i in ids) {
+          await n.cancel(i);
+        }
+        return;
+      }
+      await Alerts.init(ask: false);
+      final k = kind == 'out' ? 'OUT' : 'IN', now = DateTime.now().toUtc();
+      for (var i = 0; i < ids.length; i++) {
+        await n.zonedSchedule(
+          ids[i],
+          Lang.i.pair('$k $time is NOT marked yet', '$k $time अजून लागलेले नाही'),
+          Lang.i.pair('It is safe on this phone. Open the app with the internet on – it is sent by itself.', 'ते या phone मध्ये सुरक्षित आहे. Internet चालू करून app उघडा – ते आपोआप पाठवले जाईल.'),
+          tz.TZDateTime.from(now.add(after[i]), tz.UTC),
+          NotificationDetails(
+            android: AndroidNotificationDetails('rcl_attendance', Lang.i.pair('Attendance reminders', 'हजेरीची आठवण'), importance: Importance.high, priority: Priority.high),
+            iOS: const DarwinNotificationDetails(),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
+    } catch (_) {/* the punch waits and goes as it does without it */}
+  }
+}

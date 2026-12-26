@@ -911,6 +911,7 @@ Store; the short version:
   and every 20 – 60 s while one of them is open; shown as "not marked yet" (`att-kept-…`, `hh-kept-…`), the bar takes no new press meanwhile; a fault of the server five times: let go and SAID.
   **From outside his work place too** (his second order of the day: "app बंद, phone restart … Punch हरवता कामा नये"): his reason, the photos and the voice are written with the punch
   (`AttendStore.add(outside:)`, sealed) before anything is sent and go with it – also after the app was closed or the phone started again; before, they were gone when HR did not answer.
+  **The app closed while a punch waits** (Android then lets nothing of it run): the phone itself says "… is NOT marked yet – open the app" after 5, 20 and 60 minutes (`KeptAlert`, attend_remind.dart); opened, it goes by itself.
   **A NEW place that sends a punch** uses these – never `ask({'action': 'punch'})` by itself.
 * His decision of 21-11-2026 stands: NO network when he presses = nothing is taken. New: his press BEGAN with the network (HR answered the photo's address, asked while the selfie is taken) and the
   answer never came – that punch stays on the phone and goes by itself (`offline: true` with the phone's clocks; HR judges it as always).

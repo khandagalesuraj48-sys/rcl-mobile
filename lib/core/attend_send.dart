@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 
 import 'api.dart' show ApiError, Keep;
 import 'attend.dart';
+import 'attend_remind.dart' show KeptAlert;
 import 'net.dart' show NetMonitor;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
@@ -170,6 +171,8 @@ class AttendSync extends ChangeNotifier {
     _me = me ?? _me;
     _faceOn = faceOn;
     waiting = [for (final p in await s.store.kept()) if (!AttendSender.going.contains(p.cid)) p];
+    final w = waiting.isEmpty ? null : waiting.first;
+    unawaited(KeptAlert.set(w?.cid ?? '', w?.kind ?? '', w == null ? '' : indiaTime(w.atDevice))); // (the app may be closed now: the phone says it)
     _plan();
     return waiting;
   }
