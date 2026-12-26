@@ -28,6 +28,7 @@ import 'hr_office.dart' as hro show ApprovalsScreen, ReleasePhoneScreen;
 import 'hr_shell.dart' show hrAsk;
 import 'leave.dart' show LeaveScreen;
 import 'my_assets.dart' show MyAssetsScreen; // (3.258.0)
+import 'my_loans.dart' show MyLoansScreen;
 import '../ui/hr_skin.dart' show hrRoute;
 import 'notes_screens.dart' show NotesScreen;
 import 'call.dart' show CallPickScreen;
@@ -222,6 +223,7 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'alerts' => const AttendAlertsScreen(), // (3.256.0) what the reminder needs on this phone (HR: "Remind them to fix")
           'slip' => SalarySlipsScreen(ask: hr()),
           'assets' when ev == 'asset_given' => MyAssetsScreen(ask: hr(), openGive: t.id), // (3.258.0) given to him: "Have you received it?" (lost / not received – the HR office's, on the web)
+          'loan' => MyLoansScreen(ask: hr(), openId: t.id), // (3.258.0) his loan / salary advance: a question, approved, paid …
           'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
           // (3.232.0) an employee told HR his attendance is tied to another phone (rcl-hr myAskHr) – the HR office's Release phone; the server
           // checks who may release it

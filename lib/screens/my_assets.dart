@@ -385,7 +385,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
       ))),
     );
     if (kind == null || !mounted) return;
-    final text = await _askText(context, title: kind == 'lost' ? _t('Lost – tell HR', 'हरवली – HR ला कळवा') : _t('Damaged – tell HR', 'बिघडली – HR ला कळवा'), body: _t('Write what happened. The HR office is told at once.', 'काय झाले ते लिहा. HR ला लगेच कळते.'), hint: _t('When, where, how', 'कधी, कुठे, कसे'), must: true, yes: _t('Tell HR', 'HR ला कळवा'));
+    final text = await _askText(context, title: kind == 'lost' ? _t('Lost – tell HR', 'हरवली – HR ला कळवा') : _t('Damaged – tell HR', 'बिघडली – HR ला कळवा'), body: kind == 'lost' ? _t('Write what happened. HR and your reporting person are told at once. Stolen? File a police complaint first and write its number here (Asset Policy).', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते. चोरी झाली असेल तर आधी police complaint करा आणि तिचा नंबर इथे लिहा (Asset Policy).') : _t('Write what happened. HR and your reporting person are told at once.', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते.'), hint: _t('When, where, how', 'कधी, कुठे, कसे'), must: true, yes: _t('Tell HR', 'HR ला कळवा'));
     if (text == null || !mounted) return;
     setState(() => busy = true);
     try {

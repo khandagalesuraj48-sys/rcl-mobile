@@ -61,6 +61,7 @@ import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'policy_gate.dart' show CompanyPoliciesScreen;
 import 'my_assets.dart' show MyAssetsScreen; // (3.258.0)
+import 'my_loans.dart' show MyLoansScreen;
 import 'small_mobile.dart' show SmallMobileScreen;
 import 'team_hist.dart' show TeamHistoryScreen;
 export 'my_docs.dart' show MyDocsScreen;
@@ -1404,6 +1405,23 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
                   const SizedBox(height: 16),
                   if (slips.isNotEmpty) hrTitle('Salary slips', 'पगार पावत्या'),
                 ],
+                // (3.258.0 – his picture 10: "Salary › Advance & loan")
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      key: const Key('slips-loan'),
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => Navigator.of(context).push(hrRoute<void>(MyLoansScreen(ask: widget.ask))),
+                      child: Ink(
+                        decoration: sk.box(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        child: Row(children: [Icon(Icons.savings_outlined, size: 22, color: sk.link), const SizedBox(width: 12), Expanded(child: Text('Advance & loan', mr: 'Advance आणि loan', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
+                      ),
+                    ),
+                  ),
+                ),
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [hrNote(err, key: const Key('slips-err')), RetryLink(onRetry: _load)])),
                 if (slips.isEmpty && err.isEmpty)
                   hrCard([

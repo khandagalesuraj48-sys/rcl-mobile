@@ -953,7 +953,7 @@ Store; the short version:
   nothing half written is lost (the route's name `kHrHome`: never opened twice). Nothing is marked until he presses the circle. This replaces 3.256.0's straight way to the marking page.
 * What's new 76. Test: `test/attend_alert_test.dart`. NOT checked on a real phone.
 
-## 3.258.0 – small mobile (no app), the leave rule said first (26-12-2026, rcl-hr `lib/act_smallmob.js`)
+## 3.258.0 – small mobile (no app), My assets, Advance & loan, the leave rule said first (26-12-2026, rcl-hr `lib/act_smallmob.js`, `act_assets.js`, `act_loan.js`)
 * His words: "small mobiles jyanch aahet te app madhe mark krta yawet jene karun not sign in madhe te lok nahit disnar"; "reporting person site hr and head office hr ya 3 madhle koni pn bharu shakel"; "leave … 5 days adhi pop up"; his pictures 3 and 5,
   final. **`lib/screens/small_mobile.dart`**: ☰ → **Small mobile** (`me-small`) only where rcl-hr `myQuick` says `small.may`: the day's people without the app – P / A on each row, a person's sheet (IN, OUT or Later, the work place; it saves HIM alone),
   "All the rest present", Save; choosing who has no app only for the HR office (`mark`). The server decides who may fill whom, the day, the 24 hours; what it refuses stands under the name. My team shows "Not filled yet" / "Small mobile" for them.
@@ -961,4 +961,9 @@ Store; the short version:
 * **`lib/screens/my_assets.dart`** (his picture 8): ☰ → **My assets** (`me-assets`) – a thing newly given stands on top: its details, "Have you received it?" (Yes / No – the HR office is told); the list with its value; one thing: photo, details,
   bill and papers inside the app, "Lost or damaged? Tell HR" (what happened must be written). rcl-hr `myAssets`, `myAssetAnswer`, `myAssetTellSave`, `myAssetFile`; the notification `asset_given` opens it (`openGive`).
 * A page of HR opened from a notification stands under HR's look too (`hrRoute` in `scan_link_layer.dart`) – before, a dark phone showed it on white.
-* Tests: `test/small_mobile_test.dart` (+ pictures `s258_*`, tag golden), `test/my_assets_test.dart`, `test/att_policy_test.dart`. NOT checked on a real phone.
+  Lost or stolen: his words go to HR AND his reporting person, and the sheet says the company's Asset Policy – a police complaint first, its number written there.
+* **`lib/screens/my_loans.dart`** (his picture 10; "loan amount salary tun deduct hoil"; rcl-hr `lib/act_loan.js`): Salary → **Advance & loan** (`slips-loan`). `MyLoansScreen` – what is still to pay (`loanHero`), a kind he cannot ask for now is LOCKED
+  with the server's reason, his requests; `LoanAskScreen` – at most the server's `max`, for what, the instalments (`loanSteps`), what is cut a month, papers; `LoanOneScreen` – the steps by name, a question and his answer, Take it back, what was
+  cut month by month; the SAME screen for a person of its steps (Approvals `wf-loan-<id>` "Checks · papers n"): the company's rules one by one and the months – decided on the card as every step. My salary shows "Loan" only when there is one.
+  **No rule and no number of a loan is in the app** – every limit, reason and date is the server's. The money, the rules and the payroll side are the web's alone.
+* What's new 77. Tests: `test/small_mobile_test.dart` (+ pictures `s258_*`, tag golden), `test/my_assets_test.dart`, `test/my_loans_test.dart`, `test/att_policy_test.dart`. NOT checked on a real phone.
