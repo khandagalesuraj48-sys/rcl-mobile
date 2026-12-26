@@ -188,7 +188,7 @@ void main() {
     expect(find.byKey(const Key('team-photo-out-DEMO00')), findsOneWidget);
     expect(find.byKey(const Key('team-photo-in-DEMO01')), findsOneWidget);
     expect(find.byKey(const Key('team-photo-out-DEMO01')), findsNothing, reason: 'no OUT yet');
-    expect(find.byKey(const Key('team-in-DEMO02')), findsOneWidget, reason: 'no photo: the time alone');
+    expect(find.text('IN 08:40'), findsOneWidget, reason: 'no photo: the time alone, as before');
     expect(find.text('No IN'), findsNWidgets(2));
     expect(find.text('21 min late'), findsOneWidget);
     expect(fetched.where((x) => x.contains('/14/')).toSet(), {'/hr-selfies/14/in0.jpg', '/hr-selfies/14/out0.jpg', '/hr-selfies/14/in1.jpg'});

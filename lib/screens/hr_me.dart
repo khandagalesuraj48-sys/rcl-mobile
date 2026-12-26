@@ -1011,7 +1011,16 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
   Widget _person(Map p, bool last) {
     final small = p['small'] == true && '${p['now']}' == 'not'; // (3.258.0) no app: his day is filled by hand – Menu › Small mobile
     final n = small ? ('Not filled yet', 'अजून भरले नाही', 'w') : _now['${p['now']}'] ?? _now['not']!, late = (p['late_min'] as num?) ?? 0;
-    final came = '${p['in'] ?? ''}${p['out'] ?? ''}'.isNotEmpty;
+    final shots = '${p['in_photo'] ?? ''}${p['out_photo'] ?? ''}'.isNotEmpty;
+    final times = [
+      if ('${p['in'] ?? ''}'.isNotEmpty) 'IN ${p['in']}',
+      if ('${p['out'] ?? ''}'.isNotEmpty) 'OUT ${p['out']}',
+    ].join('  ·  ');
+    final lateChip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: sk.tint(C.amber, C.amberSoft).$2, borderRadius: BorderRadius.circular(8)),
+      child: m.Text(_t('$late min late', '$late मि. उशीर'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.tint(C.amber, C.amberSoft).$1)),
+    );
     final mo = (p['month'] as Map?) ?? const {};
     return InkWell(
       key: Key('team-${p['code']}'),
@@ -1029,23 +1038,22 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                 stateChip(_t(n.$1, n.$2), n.$3),
               ]),
               m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', if (p['small'] == true) 'Small mobile'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
-              const SizedBox(height: 6),
-              if (!came)
-                Row(children: [
-                  Icon(Icons.schedule_rounded, size: 14, color: sk.faint),
-                  const SizedBox(width: 5),
-                  m.Text(_t('No IN', 'IN नाही'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.faint)),
-                ])
-              else
+              SizedBox(height: shots ? 6 : 5),
+              if (shots)
                 Wrap(spacing: 14, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   if ('${p['in'] ?? ''}'.isNotEmpty) _punch(p, 'in'),
                   if ('${p['out'] ?? ''}'.isNotEmpty) _punch(p, 'out'),
-                  if (late > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: sk.tint(C.amber, C.amberSoft).$2, borderRadius: BorderRadius.circular(8)),
-                      child: m.Text(_t('$late min late', '$late मि. उशीर'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.tint(C.amber, C.amberSoft).$1)),
-                    ),
+                  if (late > 0) lateChip,
+                ])
+              else
+                Row(children: [
+                  Icon(Icons.schedule_rounded, size: 14, color: times.isEmpty ? sk.faint : sk.ink),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: m.Text(times.isEmpty ? _t('No IN', 'IN नाही') : times,
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: times.isEmpty ? sk.faint : sk.ink)),
+                  ),
+                  if (late > 0) Padding(padding: const EdgeInsets.only(left: 6), child: lateChip),
                 ]),
               if ('${p['place'] ?? ''}'.isNotEmpty)
                 Padding(
