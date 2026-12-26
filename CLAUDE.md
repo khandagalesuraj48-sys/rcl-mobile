@@ -958,4 +958,7 @@ Store; the short version:
   final. **`lib/screens/small_mobile.dart`**: ☰ → **Small mobile** (`me-small`) only where rcl-hr `myQuick` says `small.may`: the day's people without the app – P / A on each row, a person's sheet (IN, OUT or Later, the work place; it saves HIM alone),
   "All the rest present", Save; choosing who has no app only for the HR office (`mark`). The server decides who may fill whom, the day, the 24 hours; what it refuses stands under the name. My team shows "Not filled yet" / "Small mobile" for them.
 * **`lib/screens/leave_rule.dart`**: opening Leave says the notice rule once an opening (`myLeave` `notice` – only where the rule is ON): today, from which day; closed only by OK; "Sick or a sudden trouble? Ask HR" opens the emergency leave.
-* Tests: `test/small_mobile_test.dart` (+ pictures `s258_*`, tag golden), `test/att_policy_test.dart`. NOT checked on a real phone.
+* **`lib/screens/my_assets.dart`** (his picture 8): ☰ → **My assets** (`me-assets`) – a thing newly given stands on top: its details, "Have you received it?" (Yes / No – the HR office is told); the list with its value; one thing: photo, details,
+  bill and papers inside the app, "Lost or damaged? Tell HR" (what happened must be written). rcl-hr `myAssets`, `myAssetAnswer`, `myAssetTellSave`, `myAssetFile`; the notification `asset_given` opens it (`openGive`).
+* A page of HR opened from a notification stands under HR's look too (`hrRoute` in `scan_link_layer.dart`) – before, a dark phone showed it on white.
+* Tests: `test/small_mobile_test.dart` (+ pictures `s258_*`, tag golden), `test/my_assets_test.dart`, `test/att_policy_test.dart`. NOT checked on a real phone.

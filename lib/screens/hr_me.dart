@@ -60,6 +60,7 @@ import 'my_details.dart' show MyProfileSection;
 import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'policy_gate.dart' show CompanyPoliciesScreen;
+import 'my_assets.dart' show MyAssetsScreen; // (3.258.0)
 import 'small_mobile.dart' show SmallMobileScreen;
 import 'team_hist.dart' show TeamHistoryScreen;
 export 'my_docs.dart' show MyDocsScreen;
@@ -304,6 +305,7 @@ class HrMeTab extends StatelessWidget {
         })
       else
         _round('me-ourteam', Icons.groups_outlined, false, 'Our team', 'आपली टीम', () => open(OurTeamScreen(ask: ask))),
+      _round('me-assets', Icons.devices_other_rounded, false, 'My assets', 'माझ्या वस्तू', () => open(MyAssetsScreen(ask: ask))), // (3.258.0) the company's things with him
       if (small['may'] == true) _round('me-small', Icons.phone_android_rounded, true, 'Small mobile', 'Small mobile', () => open(SmallMobileScreen(ask: ask, canMark: small['mark'] == true))),
       if (office) _round('me-newemp', Icons.person_add_alt_1_outlined, true, 'New employees', 'नवीन employees', () => open(NewEmployeesScreen(ask: ask))),
       if (office) _round('me-transfers', Icons.swap_horiz_rounded, false, 'Transfers', 'Transfers', () => open(TransfersScreen(ask: ask))),

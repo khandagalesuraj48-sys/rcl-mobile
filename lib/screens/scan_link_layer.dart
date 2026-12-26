@@ -27,6 +27,8 @@ import 'my_requests.dart' show MyRequestsScreen;
 import 'hr_office.dart' as hro show ApprovalsScreen, ReleasePhoneScreen;
 import 'hr_shell.dart' show hrAsk;
 import 'leave.dart' show LeaveScreen;
+import 'my_assets.dart' show MyAssetsScreen; // (3.258.0)
+import '../ui/hr_skin.dart' show hrRoute;
 import 'notes_screens.dart' show NotesScreen;
 import 'call.dart' show CallPickScreen;
 import 'slb_admin.dart' show LiveTrackingScreen;
@@ -219,6 +221,7 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'attendance' => AttendMonthScreen(ask: hr()),
           'alerts' => const AttendAlertsScreen(), // (3.256.0) what the reminder needs on this phone (HR: "Remind them to fix")
           'slip' => SalarySlipsScreen(ask: hr()),
+          'assets' when ev == 'asset_given' => MyAssetsScreen(ask: hr(), openGive: t.id), // (3.258.0) given to him: "Have you received it?" (lost / not received – the HR office's, on the web)
           'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
           // (3.232.0) an employee told HR his attendance is tied to another phone (rcl-hr myAskHr) – the HR office's Release phone; the server
           // checks who may release it
@@ -239,7 +242,8 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
       }
       return;
     }
-    unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => page!)));
+    // (3.258.0) a page of HR stands under HR's own look here too (its paper, its dark) – as from its menu
+    unawaited(nav.push(mod == 'hr' && page is! NotesScreen ? hrRoute<void>(page) : MaterialPageRoute<void>(builder: (_) => page!)));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (t.nid.isNotEmpty) unawaited(Notes.i.opened(t.nid));
     });
