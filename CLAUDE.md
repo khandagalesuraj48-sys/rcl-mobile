@@ -938,3 +938,17 @@ Store; the short version:
   5 minutes away, a save of his, a notification, his own pull or another day; his day alone after a minute; the same question at one moment goes once; the salary only on its page; a face fetched once
   (`kept_pic.dart`); "Try again" under an error that passes. **A NEW action that only looks** goes in `hrLooks` – else it counts as a change. A power given in the Portal shows at the next such reading.
 * What's new 75. Tests: `test/attend_alert_test.dart`, `test/hr_fresh_test.dart` (+ pictures `s256_*`); the phone's side: Robolectric on Android 7, 8, 13, 15 (not in this repository). NOT checked on a real phone.
+
+## 3.257.0 – the reminder's settings one after another, the popup's first (26-12-2026)
+* His test of 3.256.0 (a Samsung, Android 17): "test kel aahe but pop up nahi fkt notification yete ani sound yeto" – the test reached the phone in 2.2 s; "Show over other apps", "Show on locked screen" and "Exact time" were OFF
+  there (Android's own start for an app of Google Play) and the app had not asked for the first one by itself.
+* `RemindHealth.steps` (remind_kit.dart): what is off in the order it is switched on – notifications, sound, over other apps, locked screen, exact time, battery; the location never (Home asks it, the selfie the camera).
+  Android gives an app no way to switch them on itself: it can only open the page. "Sketchline Lion" is the name in Android's list (the `play` flavour's label).
+* **Asked as soon as the app is open** (his words of the same evening: "app chalu zale zale je permission nahit te lagech allow sathi yawet re mhanje ha problem solve hoil"): `RemindGuide` (`attend_alerts.dart`, key
+  `remind-off`; `note_layer.dart` `_reminder`) – one box over Home: "Step 1 of 3", why, what to press, "Open this setting" (`aa-next-go`); back with it ON the next step stands there; all on – "All set", it goes by
+  itself. At EVERY opening (and back after 30 minutes) while something is off; "Later" closes it, from the 4th time "Don't remind me". Only over Home / HR's Home; never while a punch is going, never within 5 minutes
+  of "Mark Attendance" (`AttendRemind.came`) – IN / OUT never waits for it. The page "Attendance alerts" shows the same step (`RemindStep`).
+* **"Mark Attendance" opens HR's Home, the circle of IN / OUT** (his words: "pop up ala mark attendace kel ki attendace madeh jatey, home page war yeyla ahway in out jithun kel jat tithe") – the reminder's own and a TEST
+  alike (`main.dart` → `PushTap` `p: 'home'` → `scan_link_layer.dart`): HR's Home on the screen comes to its first page and reads his day (`AttendRemind.home`); anything else open – HR's Home over it, Back returns,
+  nothing half written is lost (the route's name `kHrHome`: never opened twice). Nothing is marked until he presses the circle. This replaces 3.256.0's straight way to the marking page.
+* What's new 76. Test: `test/attend_alert_test.dart`. NOT checked on a real phone.

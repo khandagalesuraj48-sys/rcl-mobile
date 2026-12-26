@@ -1,16 +1,16 @@
-# 3.256.0
+# 3.257.0
 <en-US>
-• Attendance reminder (where HR switches it on): screen, sound and vibration from 30 minutes before your shift, every 10 minutes, until you mark IN; and before the day closes, for OUT.
+• Attendance reminder (where HR switches it on): what your phone still blocks is asked as soon as the app opens, one step after another.
+• "Mark Attendance" on the reminder opens Home, where you mark IN / OUT.
 • IN / OUT is safer: if the internet goes while marking, your punch stays on the phone and is sent by itself, once.
-• IN / OUT and HR open faster.
 </en-US>
 <mr-IN>
-• हजेरीची आठवण (HR ने चालू केली असेल तिथे): shift च्या 30 मिनिटे आधीपासून दर 10 मिनिटांनी screen, आवाज आणि vibration – IN लावेपर्यंत; दिवस बंद होण्याआधी OUT साठी.
+• हजेरीची आठवण (HR ने चालू केली असेल तिथे): phone मध्ये बंद असलेल्या परवानग्या app उघडताच एकामागे एक मागितल्या जातात.
+• आठवणीवरचे "हजेरी लावा" दाबले की Home उघडते – तिथेच IN / OUT लावा.
 • IN / OUT जास्त सुरक्षित: लावताना internet गेले तर हजेरी phone मध्ये राहते आणि आपोआप, एकदाच जाते.
-• IN / OUT आणि HR लवकर उघडते.
 </mr-IN>
 <hi-IN>
-• हाज़िरी की याद (जहाँ HR ने चालू की हो): shift से 30 मिनट पहले से हर 10 मिनट पर screen, आवाज़ और vibration – IN लगाने तक; दिन बंद होने से पहले OUT के लिए।
+• हाज़िरी की याद (जहाँ HR ने चालू की हो): फ़ोन में बंद permissions app खुलते ही एक के बाद एक माँगी जाती हैं।
+• याद पर "हाज़िरी लगाएँ" दबाते ही Home खुलता है – वहीं IN / OUT लगाएँ।
 • IN / OUT ज़्यादा सुरक्षित: लगाते समय internet जाए तो हाज़िरी फ़ोन में रहती है और अपने आप, एक ही बार जाती है।
-• IN / OUT और HR जल्दी खुलते हैं।
 </hi-IN>

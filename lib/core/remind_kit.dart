@@ -33,6 +33,11 @@ class RemindHealth {
       ];
   List<RemindNeed> get off => [for (final n in needs) if (n.ok == false) n];
 
+  /// (3.257.0 – his test of 26-12-2026: "pop up nahi fkt notification yete ani sound yeto" – on his phone both settings of the popup were off, and the app had not asked for them by itself) what is off, in the
+  /// order it is switched on: the popup first. The location is asked where IN / OUT is marked – not here.
+  static const _order = ['notifications', 'sound', 'over', 'full', 'exact', 'battery'];
+  List<RemindNeed> get steps => [for (final k in _order) for (final n in off) if (n.key == k) n];
+
   /// to HR's "Attendance alerts" page, with the phone (the Portal's health – plain yes / no only)
   Map<String, dynamic> get forServer => raw.isEmpty
       ? const {}

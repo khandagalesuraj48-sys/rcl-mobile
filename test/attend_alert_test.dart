@@ -1,4 +1,4 @@
-// (3.256.0 – his order of 26-12-2026, "Smart Attendance Reminder"; his pictures: "YESS HECH BANAW") the plan given to the phone's alarm clock, "Mark Attendance" → the marking page, a TEST never marks, the page
+// (3.256.0 – his order of 26-12-2026, "Smart Attendance Reminder"; his pictures: "YESS HECH BANAW") the plan given to the phone's alarm clock, "Mark Attendance" → HR's Home (3.257.0), nothing marked by it, the page
 // "Attendance alerts" and the box that asks by itself.
 import 'dart:convert';
 
@@ -6,6 +6,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/core/attend.dart';
 import 'package:rcl_mobile/core/attend_remind.dart';
+import 'package:rcl_mobile/core/attend_send.dart' show AttendSender;
 import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/push.dart' show PushTap;
 import 'package:rcl_mobile/core/remind_kit.dart';
@@ -13,6 +14,7 @@ import 'package:rcl_mobile/core/scan_link.dart';
 import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/attend_alerts.dart';
 import 'package:rcl_mobile/screens/attendance.dart';
+import 'package:rcl_mobile/ui/scope.dart' show SessionScope;
 
 import 'fake_attend.dart';
 import 'fake_server.dart';
@@ -120,7 +122,7 @@ void main() {
   });
 
   late FakeRemindKit kit;
-  Future<FakeServer> home(WidgetTester t, {Map<String, dynamic>? remind = const {'in': true, 'out': true, 'before': 30, 'every': 10, 'grace': 15, 'leave': []}, int hour = 2, Map<String, dynamic> off = const {}}) async {
+  Future<FakeServer> home(WidgetTester t, {Map<String, dynamic>? remind = const {'in': true, 'out': true, 'before': 30, 'every': 10, 'grace': 15, 'leave': []}, int hour = 2, Map<String, dynamic> off = const {}, DateTime? came}) async {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -128,7 +130,9 @@ void main() {
     RemindKit.kit = kit = FakeRemindKit();
     kit.state = {...kit.state, ...off};
     AttendKit.kit = FakeAttendKit()..clock = DateTime.utc(2026, 10, 14, hour).millisecondsSinceEpoch;
+    AttendRemind.came = came;
     addTearDown(() {
+      AttendRemind.came = null;
       RemindKit.kit = was;
       AttendKit.kit = AttendKit();
       AttendRemind.none();
@@ -165,50 +169,201 @@ void main() {
     expect(find.byKey(const Key('me-alerts')), findsNothing);
   });
 
-  testWidgets('"Mark Attendance" opens the marking page as Home\'s circle does; Home reads his day again after it; a TEST opens the attendance page and marks nothing', (t) async {
+  // (3.257.0 – "pop up ala, mark attendace kel ki … home page war yeyla haway, in out jithun kel jat tithe")
+  const pressed = PushTap('n', '', m: 'hr', p: 'home', ev: 'in');
+  testWidgets('"Mark Attendance": HR\'s Home with the circle – from another tab too; his day read again; nothing marked by itself', (t) async {
     final srv = await home(t);
     int asked() => srv.hrSent.where((x) => x['action'] == 'myAttend').length;
-    ScanLink.i.open(const PushTap('n', '', m: 'hr', p: 'mark', ev: 'in'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 400));
-    await t.pump(const Duration(milliseconds: 400));
-    expect(find.byType(AttendanceScreen), findsOneWidget);
-    final w = t.widget<AttendanceScreen>(find.byType(AttendanceScreen));
-    expect([w.quick, w.auto, w.want], [true, true, 'in']);
+    await t.tap(find.byKey(const Key('nav-att')));
+    await net(t);
+    expect(find.byKey(const Key('hh-slide')), findsNothing);
     final before = asked();
-    Navigator.of(t.element(find.byType(AttendanceScreen))).pop();
+    ScanLink.i.open(pressed);
     await net(t);
     await net(t);
+    expect(find.byKey(const Key('hh-slide')), findsOneWidget);
+    expect(find.byKey(const Key('hh-back')), findsNothing, reason: 'the app\'s own Home, not a second one');
     expect(asked(), greaterThan(before));
-    ScanLink.i.open(const PushTap('n', '', m: 'hr', p: 'attendance', ev: 'in'));
-    await t.pump();
-    await net(t);
     expect(find.byType(AttendanceScreen), findsNothing);
-    expect(find.byType(AttendMonthScreen), findsOneWidget);
+    expect(find.byType(AttendMonthScreen), findsNothing);
     expect(srv.hrPunches, isEmpty);
     await t.pump(const Duration(seconds: 4));
     await settle(t);
   });
-
-  testWidgets('a setting that holds it back: one box over Home, "Fix now" → the page; once a day', (t) async {
-    await home(t, off: {'exact': false, 'full': false, 'over': false});
+  testWidgets('"Mark Attendance" with a page open: Home over it; pressed again no second one; Back returns to that page', (t) async {
+    await home(t);
+    final nav = Navigator.of(t.element(find.byKey(const Key('hr-home'))));
+    nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: TextField(key: Key('half-written')))));
+    await settle(t);
+    await t.enterText(find.byKey(const Key('half-written')), 'my leave');
+    for (var i = 0; i < 2; i++) {
+      ScanLink.i.open(pressed);
+      await net(t);
+      await net(t);
+      expect(find.byKey(const Key('hh-slide')), findsOneWidget);
+    }
+    await t.tap(find.byKey(const Key('hh-back')));
+    await settle(t);
+    expect(find.text('my leave'), findsOneWidget);
     await t.pump(const Duration(seconds: 4));
     await settle(t);
-    expect(find.byKey(const Key('remind-off')), findsOneWidget);
-    expect(find.textContaining('Exact time, Show on locked screen'), findsOneWidget);
-    await t.tap(find.byKey(const Key('remind-fix')));
+  });
+  testWidgets('"Mark Attendance" for a person with the ERP and attendance: HR\'s Home over the site home and over Vehicle; Back returns', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final was = RemindKit.kit;
+    RemindKit.kit = kit = FakeRemindKit();
+    AttendKit.kit = FakeAttendKit()..clock = DateTime.utc(2026, 10, 14, 2).millisecondsSinceEpoch;
+    addTearDown(() {
+      RemindKit.kit = was;
+      AttendKit.kit = AttendKit();
+      AttendRemind.none();
+      AttendRemind.came = null;
+    });
+    final srv = FakeServer()
+      ..hrSite = true
+      ..hrV198 = true
+      ..hrHome = true;
+    final s = await ready(t, srv);
+    expect(s.siteHome, isTrue);
+    s.pickModule(null);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    for (final vehicle in [false, true]) {
+      if (vehicle) s.pickModule('mechanical');
+      await net(t);
+      expect(find.byKey(const Key('hh-slide')), findsNothing);
+      ScanLink.i.open(pressed);
+      await net(t);
+      await net(t);
+      expect(find.byKey(const Key('hh-slide')), findsOneWidget);
+      expect(s.modPick, vehicle ? 'mechanical' : null, reason: 'what was open stays');
+      await t.tap(find.byKey(const Key('hh-back')));
+      await settle(t);
+      expect(find.byKey(const Key('hh-slide')), findsNothing);
+    }
+    expect(srv.hrPunches, isEmpty);
+    await t.pump(const Duration(seconds: 65));
     await settle(t);
-    expect(find.byType(AttendAlertsScreen), findsOneWidget);
-    expect(find.textContaining('3 settings are off'), findsOneWidget);
-    await t.tap(find.byKey(const Key('aa-fix-exact')));
+  });
+  testWidgets('"Mark Attendance" while his punch is being sent: nothing is opened over it', (t) async {
+    await home(t);
+    AttendSender.going.add('x');
+    addTearDown(AttendSender.going.clear);
+    final n = AttendRemind.home.value;
+    ScanLink.i.open(pressed);
+    await net(t);
+    expect(AttendRemind.home.value, n);
+    AttendSender.going.clear();
+    await t.pump(const Duration(seconds: 4));
     await settle(t);
-    expect(kit.pages, ['exact']);
-    // back from Android's page: read again
-    kit.state = {...kit.state, 'exact': true, 'full': true, 'over': true};
+  });
+
+  Future<void> back(WidgetTester t, Map<String, dynamic> on) async {
+    kit.state = {...kit.state, ...on};
     for (final st in const [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
       t.binding.handleAppLifecycleStateChanged(st);
     }
     await settle(t);
+  }
+
+  Finder at(String x) => find.descendant(of: find.byKey(const Key('aa-next')), matching: find.textContaining(x));
+
+  testWidgets('what is off is asked as soon as the app is open – step after step in one box, then it goes by itself', (t) async {
+    final srv = await home(t, off: {'exact': false, 'full': false, 'over': false});
+    await t.pump(const Duration(milliseconds: 3200));
+    await settle(t);
+    expect(find.byKey(const Key('remind-off')), findsOneWidget);
+    expect(at('Step 1 of 3'), findsOneWidget);
+    expect(at('Show over other apps'), findsOneWidget);
+    await t.tapAt(const Offset(4, 4)); // (a stray touch does not lose it)
+    await settle(t);
+    await t.tap(find.byKey(const Key('aa-next-go')));
+    await settle(t);
+    await back(t, {});
+    expect(at('Step 1 of 3'), findsOneWidget, reason: 'back without it: the same step stays');
+    expect(find.byKey(const Key('remind-off')), findsOneWidget, reason: 'one box only');
+    await back(t, {'over': true});
+    expect(at('Step 2 of 3'), findsOneWidget);
+    expect(at('Show on locked screen'), findsOneWidget);
+    await t.tap(find.byKey(const Key('aa-next-go')));
+    await settle(t);
+    await back(t, {'full': true});
+    expect(at('Step 3 of 3'), findsOneWidget);
+    await t.tap(find.byKey(const Key('aa-next-go')));
+    await settle(t);
+    expect(kit.pages, ['over', 'full', 'exact']);
+    kit.state = {...kit.state, 'exact': true};
+    for (final st in const [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      t.binding.handleAppLifecycleStateChanged(st);
+    }
+    await settle(t, 400);
+    expect(find.text('All set'), findsOneWidget);
+    await t.pump(const Duration(seconds: 2));
+    await settle(t);
+    expect(find.byKey(const Key('remind-off')), findsNothing);
+    expect(find.byKey(const Key('hh-slide')), findsOneWidget);
+    expect(srv.hrPunches, isEmpty);
+  });
+  testWidgets('"Later" closes it and IN is free; not again in this opening; at the NEXT opening it is asked again, from the 4th time with "Don\'t remind me"', (t) async {
+    await home(t, off: {'over': false});
+    Future<void> open() async {
+      await t.pump(const Duration(milliseconds: 3200));
+      await settle(t);
+      expect(find.byKey(const Key('remind-off')), findsOneWidget);
+    }
+
+    await open();
+    expect(find.byKey(const Key('remind-never')), findsNothing);
+    await t.tap(find.byKey(const Key('remind-later')));
+    await settle(t);
+    await back(t, {});
+    await t.pump(const Duration(seconds: 70));
+    await settle(t);
+    expect(find.byKey(const Key('remind-off')), findsNothing);
+    final s = SessionScope.read(t.element(find.byKey(const Key('hr-home'))));
+    for (var i = 2; i <= 4; i++) {
+      await t.pumpWidget(const SizedBox());
+      AttendRemind.on.value = false;
+      await t.pumpWidget(RclApp(session: s));
+      await net(t);
+      await net(t);
+      await open();
+      expect(find.byKey(const Key('remind-never')), i == 4 ? findsOneWidget : findsNothing);
+      await t.tap(find.byKey(Key(i == 4 ? 'remind-never' : 'remind-later')));
+      await settle(t);
+    }
+    await t.pumpWidget(const SizedBox());
+    AttendRemind.on.value = false;
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await net(t);
+    await t.pump(const Duration(seconds: 70));
+    await settle(t);
+    expect(find.byKey(const Key('remind-off')), findsNothing, reason: "Don't remind me");
+  });
+  testWidgets('came by "Mark Attendance": nothing is asked over the circle', (t) async {
+    await home(t, off: {'over': false}, came: DateTime.now());
+    await t.pump(const Duration(seconds: 70));
+    await settle(t);
+    expect(find.byKey(const Key('remind-off')), findsNothing);
+  });
+
+  testWidgets('the page "Attendance alerts": the same steps, and the test', (t) async {
+    await home(t, off: {'over': false});
+    await t.pump(const Duration(milliseconds: 3200));
+    await settle(t);
+    await t.tap(find.byKey(const Key('remind-later')));
+    await settle(t);
+    Navigator.of(t.element(find.byKey(const Key('hr-home')))).push(MaterialPageRoute<void>(builder: (_) => const AttendAlertsScreen()));
+    await settle(t);
+    expect(at('Step 1 of 1'), findsOneWidget);
+    await t.tap(find.byKey(const Key('aa-next-go')));
+    await settle(t);
+    expect(kit.pages, ['over']);
+    await back(t, {'over': true});
+    expect(find.byKey(const Key('aa-next')), findsNothing);
     expect(find.textContaining('Everything is on'), findsOneWidget);
     // the test: the real reminder marked TEST
     await t.tap(find.byKey(const Key('aa-test')));
@@ -220,10 +375,30 @@ void main() {
   });
 
   for (final (name, dark, wide, mr) in [('light', false, 360.0, false), ('dark', true, 390.0, true), ('small', false, 280.0, false)]) {
+    testWidgets('the box at the opening – $name', (t) async {
+      if (mr) {
+        await t.runAsync(() => Lang.i.set('mr'));
+        addTearDown(() => Lang.i.set(''));
+      }
+      if (dark) {
+        t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      }
+      await home(t, off: {'over': false, 'full': false, 'exact': false});
+      t.view.physicalSize = Size(wide * 3, 760 * 3);
+      await t.pump(const Duration(milliseconds: 3200));
+      await settle(t);
+      expect(find.byKey(const Key('remind-off')), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/s257_box_$name.png'));
+    }, tags: 'golden');
+  }
+
+  for (final (name, dark, wide, mr) in [('light', false, 360.0, false), ('dark', true, 390.0, true), ('small', false, 280.0, false)]) {
     testWidgets('the page as in his picture – $name', (t) async {
       final srv = await home(t);
       expect(srv.hrRemind, isNotNull);
-      kit.state = {...kit.state, 'exact': false, 'battery': false, 'maker': 'vivo'};
+      kit.state = {...kit.state, 'over': false, 'full': false, 'exact': false, 'battery': false, 'maker': 'vivo'};
       t.view.physicalSize = Size(wide * 3, 780 * 3);
       if (dark) {
         t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;

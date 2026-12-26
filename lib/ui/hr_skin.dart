@@ -171,7 +171,7 @@ class _HrLookState extends State<HrLook> {
 }
 
 /// The way to an HR page: always under its look.
-MaterialPageRoute<T> hrRoute<T>(Widget page) => MaterialPageRoute<T>(builder: (_) => HrLook(child: page));
+MaterialPageRoute<T> hrRoute<T>(Widget page, {String? name}) => MaterialPageRoute<T>(settings: RouteSettings(name: name), builder: (_) => HrLook(child: page));
 
 class HrSkin extends ChangeNotifier with WidgetsBindingObserver {
   HrSkin._();
