@@ -5,6 +5,7 @@
  *     only the punch itself was; always the SAME punch number: HR keeps one number once;
  *   – a punch leaves the phone only when HR has it, or HR refused THIS punch by a rule (punchRefused). HR busy, the gateway's 502 / 504, a fault of the
  *     server, the sign-in ended: it stays, sealed, exactly as taken. Before, a kept punch was removed at any answer but "no network" – so it could be lost;
+ *   – a punch from OUTSIDE is kept with its reason, photos and voice (AttendStore.outside) and goes with them – before, it was gone when HR did not answer;
  *   – what waits is sent by itself: when the page or HR Home reads, when the app comes back to the front, and every 20 s – a minute while one of them is
  *     open (AttendSync). It is shown as WAITING, never as marked, until HR said so.
  * NOT CHANGED (his decision of 21-11-2026, "offline punch not allow"): no network when he presses = nothing is taken. The rules are the server's. */
@@ -30,22 +31,25 @@ bool punchRefused(ApiError e, {bool live = false}) {
 }
 
 /// refused at the DOOR (the sign-in, the ticket, HR busy, the photo's place) – nothing said about the punch
-const _door = {'net', 'busy', 'later', 'photo', 'session', 'ticket', 'signin', 'site', 'tabsite', 'off', 'super', 'noaccess', 'mustchange', 'otponly', 'wrong', 'paused'};
+const _door = {'net', 'busy', 'later', 'photo', 'file', 'session', 'ticket', 'signin', 'site', 'tabsite', 'off', 'super', 'noaccess', 'mustchange', 'otponly', 'wrong', 'paused'};
 
 /// Everything one sending needs: HR's door, the face check's door, the photo's place, the phone's safe (its own key), the punches kept on the phone.
 class AttendSender {
-  AttendSender({required this.ask, required this.face, required this.put, required this.keep, required this.store});
+  AttendSender({required this.ask, required this.face, required this.put, required this.keep, required this.store, this.proof});
   final HrAsk ask, face;
   final Future<void> Function(String url, List<int> jpg) put;
   final Keep keep;
   final AttendStore store;
+
+  /// (3.255.0) sends the kept proof of a punch from outside to its place → the punch's "outside" part; [sent]: what already arrived (not sent twice)
+  final Future<Map<String, dynamic>> Function(Map<String, dynamic> kept, Map<String, String> sent)? proof;
 
   /// the numbers being sent this moment (also after the page was left): never a second sending of the same punch beside the first – and no new press meanwhile
   static final Set<String> going = {};
 
   /// One punch to the server. [live]: just taken, the network was there. [early]: the photo's address, asked while the selfie was taken. [again]: told before
   /// each new try (its number; no answer = the internet, else HR busy). Throws ApiError – punchRefused says whether the punch is to be let go.
-  Future<Map<String, dynamic>> send(KeptPunch p, {required bool live, Map? me, bool faceOn = false, Map<String, dynamic>? outside, bool photo = true, Future<Map<String, dynamic>>? early, void Function(int n, bool noAnswer)? again}) async {
+  Future<Map<String, dynamic>> send(KeptPunch p, {required bool live, Map? me, bool faceOn = false, bool photo = true, Future<Map<String, dynamic>>? early, void Function(int n, bool noAnswer)? again}) async {
     if (!going.add(p.cid)) throw ApiError('This punch is being sent already.', code: 'busy', status: 503);
     try {
       if (photo) {
@@ -72,6 +76,9 @@ class AttendSender {
         // (3.111.0) the site asks for the face: this punch's own photo is compared with his registered face – not his: refused here, nothing is saved
         if (faceOn) await _tries(again, () => face({'action': 'faceCheck', 'client_id': p.cid}));
       }
+      // from outside his work place: the reason with its photos and voice, as kept with the punch
+      final kept = proof == null ? null : await store.outside(p.cid), sent = <String, String>{};
+      final outside = kept == null ? null : await _tries(again, () => proof!(kept, sent));
       // (3.136.0, rcl-hr step 16) the phone's own proof for this very punch – only when the HR server asks for it
       final pj = me?['integrity'] is Map ? (me!['integrity'] as Map)['project'] : null;
       final proof = pj is num && pj > 0 ? await AttendKit.kit.integrity(pj.toInt(), 'rcl-punch|${p.cid}') : '';
@@ -88,7 +95,7 @@ class AttendSender {
       try {
         return await go();
       } on ApiError catch (e) {
-        if (n >= kPunchTries || (e.code == 'net' && stop != null && stop()) || !(punchAgain(e) || e.code == 'later' || e.code == 'photo')) rethrow;
+        if (n >= kPunchTries || (e.code == 'net' && stop != null && stop()) || !(punchAgain(e) || const {'later', 'photo', 'file'}.contains(e.code))) rethrow;
         again?.call(n + 1, e.code == 'net');
         await Future<void>.delayed(punchWait(n));
       }
@@ -135,7 +142,7 @@ class AttendSync extends ChangeNotifier {
           settled = true;
         } on ApiError catch (e) {
           // a fault of the server for this one punch, again and again: not held for ever – he is told, nothing is lost silently
-          final fault = (e.status == 500 || e.code == 'photo' || (e.code == 'selfie' && e.status == 400)) && (_faults[p.cid] = (_faults[p.cid] ?? 0) + 1) >= 5;
+          final fault = (e.status == 500 || e.code == 'photo' || e.code == 'file' || (e.code == 'selfie' && e.status == 400)) && (_faults[p.cid] = (_faults[p.cid] ?? 0) + 1) >= 5;
           if (!punchRefused(e) && !fault) {
             if (e.code == 'docs' || e.code == 'policy') why = e.message;
             break; // not now: it and the ones after it wait, in their order

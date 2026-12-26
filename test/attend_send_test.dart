@@ -2,6 +2,7 @@
 // "Server confirmation मिळाल्यावरच Attendance successful दाखव") core/attend_send.dart – which answers let a punch go, every step sent again with the SAME number,
 // what waits on the phone, one press at a time; and the page: the network cut in the middle, HR busy, a second press.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:rcl_mobile/core/attend.dart';
 import 'package:rcl_mobile/core/attend_send.dart';
 import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/attendance.dart' show attendSelfieForTest;
+import 'package:rcl_mobile/screens/hr_office.dart' show OutsideProof, sendOutsideProof;
 
 import 'fake_attend.dart';
 import 'fake_server.dart';
@@ -47,14 +49,18 @@ void main() {
     // what HR / the photo's place answer, one after the other (an ApiError is thrown; nothing left = all well)
     late Map<String, List<ApiError?>> say;
     late bool there;
+    Future<Map<String, dynamic>> ask(Map<String, dynamic> b) async {
+      sent.add(b);
+      final q = say['${b['action']}'] ?? [];
+      final e = q.isEmpty ? null : q.removeAt(0);
+      if (e != null) throw e;
+      if (b['action'] == 'proofUrl') return {'path': 'me/${b['kind']}${sent.length}', 'url': 'https://p/${b['kind']}'};
+      return b['action'] == 'selfieUrl' ? {'there': there, 'url': 'https://p/${b['client_id']}'} : {'ok': true, 'punches': [], 'next': 'out', 'punch': {'time': '09:40'}};
+    }
+
     AttendSender sender() => AttendSender(
-          ask: (b) async {
-            sent.add(b);
-            final q = say['${b['action']}'] ?? [];
-            final e = q.isEmpty ? null : q.removeAt(0);
-            if (e != null) throw e;
-            return b['action'] == 'selfieUrl' ? {'there': there, 'url': 'https://p/${b['client_id']}'} : {'ok': true, 'punches': [], 'next': 'out', 'punch': {'time': '09:40'}};
-          },
+          ask: ask,
+          proof: (k, had) => sendOutsideProof(ask, (u, b, type) async => put.add(u), OutsideProof.fromJson(k), had),
           face: (b) async => {'ok': true},
           put: (u, jpg) async {
             put.add(u);
@@ -159,6 +165,34 @@ void main() {
       expect([for (final x in sent.where((x) => x['action'] == 'punch')) x['kind']].last, 'out');
       expect(sent.lastWhere((x) => x['action'] == 'punch')['offline'], true, reason: 'its own time and place go with it – HR judges it');
       y.removeListener(hear);
+    });
+
+    testWidgets('from OUTSIDE: his reason, photo and voice stay with the punch – HR busy, the app closed – and go with it, once', (t) async {
+      final proof = {
+        'reason': 'Diesel tanker at the quarry',
+        'voice': base64Encode([9, 9]),
+        'photos': [
+          {'jpg': base64Encode([7, 7, 7]), 'at': '2026-10-14T04:09:00.000Z', 'lat': 18.6, 'lng': 73.9, 'acc': 12.0},
+        ],
+      };
+      await store.add(_p('a'), jpg, outside: proof);
+      say = {'proofUrl': [null, ApiError('busy', status: 503, code: 'busy')], 'punch': List.filled(4, ApiError('x', status: 504), growable: true)};
+      Object? e;
+      unawaited(sender().send(_p('a'), live: true).then<void>((_) {}, onError: (Object x) {
+        e = x;
+      }));
+      await t.pump(const Duration(seconds: 40));
+      expect([(e as ApiError).status, punchRefused(e as ApiError, live: true)], [504, false]);
+      expect(put.where((u) => u == 'https://p/photo').length, 1, reason: 'the voice was asked again – the photo not sent twice');
+      expect((await store.kept()).length, 1);
+      // the app closed, the phone started again: a new store and a new sender read the same files
+      store = AttendStore('a@example.test|S1');
+      sent.clear();
+      expect(await AttendSync.i.run(sender()), true);
+      final b = sent.lastWhere((x) => x['action'] == 'punch'), out = b['outside'] as Map;
+      expect([out['reason'], (out['photos'] as List).length, (out['photos'] as List).first['at'], out['voice'] != null], ['Diesel tanker at the quarry', 1, '2026-10-14T04:09:00.000Z', true]);
+      expect([b['client_id'], b['at_device'], b['lat']], ['a' * 24, '2026-10-14T04:10:00.000Z', 18.52], reason: 'its own number, time and place');
+      expect((AttendKit.kit as FakeAttendKit).files.keys.where((k) => k.contains('_q_')), isEmpty);
     });
 
     testWidgets('refused by a rule: let go and said; a fault of the server five times: said, never silent; his papers: it waits with HR\'s words', (t) async {

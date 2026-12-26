@@ -94,6 +94,7 @@ AttendSender? attendSender(Session s) {
     put: s.api.hrPhoto,
     keep: s.api.keep,
     store: AttendStore('${s.email}|${h.code}'),
+    proof: (kept, sent) => sendOutsideProof((b) => s.api.hr(h.code, m.url, m.key, b), s.api.hrFile, OutsideProof.fromJson(kept), sent),
   );
 }
 
@@ -432,11 +433,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   }
 
   /// One punch to the server (core/attend_send.dart AttendSender.send) – what is being sent again is shown meanwhile.
-  Future<Map<String, dynamic>> _send(KeptPunch p, {required bool live, Map<String, dynamic>? outside, bool photo = true, Future<Map<String, dynamic>>? early}) async {
+  Future<Map<String, dynamic>> _send(KeptPunch p, {required bool live, bool photo = true, Future<Map<String, dynamic>>? early}) async {
     final from = attendSender(SessionScope.read(context));
     if (from == null) throw StateError('none');
     try {
-      return await from.send(p, live: live, me: me, faceOn: _faceOn, outside: outside, photo: photo, early: early, again: (n, noAnswer) {
+      return await from.send(p, live: live, me: me, faceOn: _faceOn, photo: photo, early: early, again: (n, noAnswer) {
         if (mounted) {
           setState(() {
             sendingAgain = n;
@@ -694,29 +695,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         model: info['model'] ?? '',
         os: info['os'] ?? '',
       );
-      await store!.add(p, jpg); // on the phone first – whatever the network does
-      if (proof != null) {
-        // from outside: it needs the network now (the proof goes first); nothing of it stays on the phone
-        try {
-          final extra = await sendOutsideProof(_hr, s0.api.hrFile, proof), r = await _send(p, live: true, outside: extra, photo: jpg != null, early: early);
-          await store!.patch({'punches': r['punches'], 'next': r['next'], 'phone': 'this'});
-          if (!mounted) return;
-          setState(() {
-            me = {...?me, 'punches': r['punches'], 'next': r['next'], 'phone': 'this'};
-            offline = false;
-            done = _t('${kind == 'in' ? 'IN' : 'OUT'} from outside is sent – pending. ${r['waits'] ?? ''}', 'बाहेरून ${kind == 'in' ? 'IN' : 'OUT'} पाठवले – Pending. ${r['waits'] ?? ''}');
-          });
-          // (3.191.0) taken with his ONE warning of Lion (his papers)
-          final dw = r['docs'];
-          if (dw is Map && dw['warn'] == true && mounted) {
-            unawaited(_lionLoad());
-            if (await lionWarnDialog(context, dw) && mounted) await _uploadDocs();
-          }
-        } finally {
-          await store!.remove(p.cid);
-        }
-        return;
-      }
+      await store!.add(p, jpg, outside: proof?.toJson()); // on the phone first – whatever the network does (3.255.0: from outside too, with its reason and proof)
       var okTime = '';
       Map? warn; // (3.191.0) taken with his ONE warning of Lion (his papers)
       try {
@@ -724,14 +703,16 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         if (r['docs'] is Map && (r['docs'] as Map)['warn'] == true) warn = r['docs'] as Map;
         await store!.remove(p.cid);
         await store!.patch({'punches': r['punches'], 'next': r['next'], 'phone': 'this'});
-        unawaited(AttendRemind.set({...?me, 'punches': r['punches'], 'next': r['next']})); // (the reminder of what was just marked goes; OUT's is set after IN)
+        if (proof == null) unawaited(AttendRemind.set({...?me, 'punches': r['punches'], 'next': r['next']})); // (the reminder of what was just marked goes; OUT's is set after IN)
         if (!mounted) return;
         final t = '${(r['punch'] as Map?)?['time'] ?? ''}';
-        okTime = t.isEmpty ? indiaTime(p.atDevice) : t;
+        if (proof == null) okTime = t.isEmpty ? indiaTime(p.atDevice) : t; // (from outside it waits for its approval: never "marked")
         setState(() {
           me = {...?me, 'punches': r['punches'], 'next': r['next'], 'phone': 'this'};
           offline = false;
-          done = kind == 'in' ? _t('IN marked at $t – ${h.place.name}', '$t ला IN लागले – ${h.place.name}') : _t('OUT marked at $t – ${h.place.name}', '$t ला OUT लागले – ${h.place.name}');
+          done = proof != null
+              ? _t('${kind == 'in' ? 'IN' : 'OUT'} from outside is sent – pending. ${r['waits'] ?? ''}', 'बाहेरून ${kind == 'in' ? 'IN' : 'OUT'} पाठवले – Pending. ${r['waits'] ?? ''}')
+              : kind == 'in' ? _t('IN marked at $t – ${h.place.name}', '$t ला IN लागले – ${h.place.name}') : _t('OUT marked at $t – ${h.place.name}', '$t ला OUT लागले – ${h.place.name}');
         });
       } on ApiError catch (e) {
         if (punchRefused(e, live: true)) {

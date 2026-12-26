@@ -12,6 +12,7 @@
  *                                   all / selected places) or rejects with the reason.
  * Nothing is kept on the phone; a thing the person may not do is refused by the server with its own words. */
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart' hide Text;
@@ -847,22 +848,37 @@ class OutsideProof {
   final String reason;
   final Uint8List? voice;
   final List<TakenPhoto> photos;
+
+  /// (3.255.0) kept with the punch on the phone (sealed – AttendStore.add) until HR has it
+  Map<String, Object?> toJson() => {'reason': reason, if (voice != null) 'voice': base64Encode(voice!), 'photos': [for (final x in photos) {'jpg': base64Encode(x.jpg), 'at': x.at.toUtc().toIso8601String(), 'lat': x.spot.lat, 'lng': x.spot.lng, 'acc': x.spot.acc}]};
+  static OutsideProof fromJson(Map j) => OutsideProof('${j['reason'] ?? ''}', j['voice'] is String ? base64Decode(j['voice'] as String) : null, [
+        for (final x in (j['photos'] as List? ?? const []).whereType<Map>())
+          TakenPhoto(base64Decode('${x['jpg']}'), DateTime.parse('${x['at']}'), Spot((x['lat'] as num).toDouble(), (x['lng'] as num).toDouble(), (x['acc'] as num).toDouble())),
+      ]);
 }
 
-/// Sends the proof to its place (rcl-hr proofUrl) and gives the punch's "outside" part. [put]: the upload (api.hrFile).
-Future<Map<String, dynamic>> sendOutsideProof(HrAsk ask, Future<void> Function(String url, List<int> bytes, String type) put, OutsideProof p) async {
+/// Sends the proof to its place (rcl-hr proofUrl) and gives the punch's "outside" part. [put]: the upload (api.hrFile). [sent] (3.255.0): what already
+/// arrived, by its place in the proof – tried again after HR was busy, it is not sent twice.
+Future<Map<String, dynamic>> sendOutsideProof(HrAsk ask, Future<void> Function(String url, List<int> bytes, String type) put, OutsideProof p, [Map<String, String>? sent]) async {
+  final had = sent ?? <String, String>{};
   final photos = <Map<String, dynamic>>[];
-  for (final x in p.photos) {
-    final u = await ask({'action': 'proofUrl', 'kind': 'photo'});
-    await put('${u['url']}', x.jpg, 'image/jpeg');
-    photos.add({'path': u['path'], 'at': x.at.toUtc().toIso8601String(), 'lat': x.spot.lat, 'lng': x.spot.lng});
+  for (final (i, x) in p.photos.indexed) {
+    if (had['p$i'] == null) {
+      final u = await ask({'action': 'proofUrl', 'kind': 'photo'});
+      await put('${u['url']}', x.jpg, 'image/jpeg');
+      had['p$i'] = '${u['path']}';
+    }
+    photos.add({'path': had['p$i'], 'at': x.at.toUtc().toIso8601String(), 'lat': x.spot.lat, 'lng': x.spot.lng});
   }
-  String? voice;
-  if (p.voice != null) {
+  String? voice = had['v'];
+  if (p.voice != null && voice == null) {
     try {
       final u = await ask({'action': 'proofUrl', 'kind': 'voice', 'ext': 'm4a'});
       await put('${u['url']}', p.voice!, 'audio/mp4');
-      voice = '${u['path']}';
+      voice = had['v'] = '${u['path']}';
+    } on ApiError catch (e) {
+      if (e.code == 'net' || e.code == 'busy' || e.code == 'later' || e.status >= 502) rethrow; // (HR busy, no answer: sent again – his voice is not dropped for that)
+      voice = null;
     } catch (_) {
       voice = null; // the voice could not be kept: his words and the photos are enough
     }
