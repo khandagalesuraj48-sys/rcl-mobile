@@ -43,6 +43,48 @@ class FakeGps extends FastGps {
     paused.add(d);
     t = t.add(d);
   }
+
+  /// (3.254.0) the other ways: not started here unless a test says so
+  @override
+  Timer later(Duration d, void Function() f) => Timer(const Duration(hours: 1), f);
+}
+
+/// (3.254.0) the phone whose Google way gives nothing: [easy] = Google's easy reading, [mine] = Android's own; the times are 100 × shorter
+class StuckGps extends FastGps {
+  StuckGps({this.easy, this.mine, this.main, this.trouble});
+  Position? easy, mine, main;
+  Object? trouble;
+  final asked = <String>[];
+  Duration? ownLimit;
+  double? ownWant;
+  int stops = 0;
+  @override
+  bool get android => true;
+  @override
+  Future<Position?> last() async => null;
+  @override
+  Timer later(Duration d, void Function() f) => Timer(d ~/ 100, f);
+  @override
+  Future<Position> current(LocationSettings s) async {
+    final hard = s.accuracy == LocationAccuracy.best;
+    asked.add(hard ? 'google' : 'easy');
+    if (hard && trouble != null) throw trouble!;
+    final p = hard ? main : easy;
+    if (p != null) return p;
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    throw TimeoutException('no reading');
+  }
+
+  @override
+  Future<Position?> own(Duration limit, double want, Duration young) async {
+    asked.add('android');
+    ownLimit = limit;
+    ownWant = want;
+    return mine;
+  }
+
+  @override
+  void ownStop() => stops++;
 }
 
 Position pos(DateTime at, double acc, {bool mocked = false}) => Position.fromMap({'latitude': 18.52, 'longitude': 73.8567, 'timestamp': at.millisecondsSinceEpoch, 'accuracy': acc, 'is_mocked': mocked});
@@ -118,6 +160,44 @@ void main() {
     await expectLater(g.fix(), throwsA(isA<LocationServiceDisabledException>()));
     final g2 = FakeGps(t0)..queue.addAll([pos(t0, 120), LocationServiceDisabledException()]);
     expect((await g2.fix(want: 50))?.accuracy, 120);
+  });
+
+  test('(3.254.0) Google gives nothing: after 4 s Android is asked itself – its good reading counts at once', () async {
+    final g = StuckGps(mine: pos(DateTime.now(), 12));
+    final p = await g.fix(want: 100);
+    expect([p?.accuracy, g.asked, g.ownWant, g.stops], [12, ['google', 'android'], 100, 1]);
+    expect(g.ownLimit!.inSeconds, inInclusiveRange(20, 24), reason: 'within the same 25 s');
+  });
+
+  test('(3.254.0) Android itself neither: after 7 s Google\'s easy reading; an old one (20 s) or one not exact enough does not count', () async {
+    final g = StuckGps(mine: pos(DateTime.now().subtract(const Duration(seconds: 20)), 5), easy: pos(DateTime.now(), 60));
+    expect((await g.fix(want: 100))?.accuracy, 60);
+    expect(g.asked, ['google', 'android', 'easy']);
+    final far = StuckGps(mine: pos(DateTime.now(), 900), easy: pos(DateTime.now(), 400));
+    expect((await far.fix(want: 100))?.accuracy, 400, reason: 'at the end the most exact one – the caller says "not exact enough"');
+  });
+
+  test('(3.254.0) no way gives one: nothing; a good first reading: no other way is asked; a made-up one is given back at once', () async {
+    final none = StuckGps();
+    expect(await none.fix(want: 100), isNull);
+    expect(none.asked, ['google', 'android', 'easy']);
+    final fine = StuckGps(main: pos(DateTime.now(), 9), mine: pos(DateTime.now(), 1));
+    expect((await fine.fix(want: 100))?.accuracy, 9);
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    expect([fine.asked, fine.stops], [['google'], 0]);
+    final fake = StuckGps(mine: pos(DateTime.now(), 5, mocked: true));
+    expect((await fake.fix(want: 100))?.isMocked, isTrue);
+  });
+
+  test('(3.254.0) no exactness asked (a photo): the other ways count only when exact to 100 m, a worse one at the end', () async {
+    final g = StuckGps(mine: pos(DateTime.now(), 700), easy: pos(DateTime.now(), 40));
+    expect((await g.fix())?.accuracy, 40);
+    final bad = StuckGps(mine: pos(DateTime.now(), 700));
+    expect((await bad.fix())?.accuracy, 700);
+  });
+
+  test('(3.254.0) the location switched off: said at once, as before', () async {
+    await expectLater(StuckGps(trouble: const LocationServiceDisabledException()).fix(want: 100), throwsA(isA<LocationServiceDisabledException>()));
   });
 
   test('the read-ahead: a reading going on is shared (no second one beside it); its time is the reading\'s own', () async {

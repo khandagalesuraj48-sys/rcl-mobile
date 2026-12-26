@@ -892,3 +892,12 @@ Store; the short version:
 * **PAN "Not available" = one month** (his words: "pan not available kel tr user la prt pop up de 1 month madhe pan dya nahi tr parat not avilble cha option disnar nahi, purn block"): the answer of
   `myDocNa` carries `pan` { until, words } (rcl-hr `lib/panmonth.js` – the month is the server's); `showPanMonth` (`pan-month`, only OK takes it away) in all three places (the sheet, My documents, the
   first papers screen); My documents says the last day under it (`doc-na-until-pan`). An HR server of before: nothing of it.
+
+## 3.254.0 – the phone's location asked in three ways (26-12-2026)
+* His words with a picture of "Your location could not be found – stand in the open and try again." at OUT (a vivo, Android 14): "location find hot nahiye urgent fix". Measured: the same phone had
+  given its place exact to 6 m seven minutes before (`hr_track_points`), at a work place – the phone's Google location gave nothing for 25 s; the server had refused nobody for his place.
+* `lib/core/gps_fast.dart` `FastGps.fix`: Google's most exact reading as before; on Android nothing good after 4 s (`ownAfter`) – beside it **Android's own GPS and network, not through Google
+  Play services** (`android/…/PlaceKit.kt`, "rcl/attend" `place` / `placeStop`); after 7 s (`easyAfter`) also Google's easy reading (Wi-Fi and masts). The first good one counts – every rule stays: not
+  older than 15 s (Android's own: by the phone's running clock), as exact as the site asks, a made-up location refused, within the same 25 s. A phone that answers at once: nothing changed.
+  None: `AttendKit.where` says what to do step by step (battery saver, Google Maps until the blue dot, again at once, restart). The background places (hr_track, vl_gps): as before.
+* What's new 73. Test: `test/gps_fast_test.dart` (3.254.0). NOT checked on a real phone – such a phone first.

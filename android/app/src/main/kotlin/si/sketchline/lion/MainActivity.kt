@@ -51,6 +51,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onDestroy() {
         SmsKit.stop(this); SmsKit.onCode = null; SmsKit.askConsent = null
+        PlaceKit.cancel()
         super.onDestroy()
     }
 
@@ -126,6 +127,9 @@ class MainActivity : FlutterFragmentActivity() {
                         "hw" to drmId()))
                     "devOptions" -> result.success(Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0)
                     "elapsed" -> result.success(SystemClock.elapsedRealtime())
+                    // (3.254.0) the phone's place straight from Android, when Google's way gives none (PlaceKit.kt)
+                    "place" -> PlaceKit.ask(this, (call.argument<Number>("limit") ?: 20000).toLong(), (call.argument<Number>("want") ?: 0).toDouble(), (call.argument<Number>("young") ?: 15000).toLong()) { m -> try { result.success(m) } catch (e: Exception) { /* the page is gone */ } }
+                    "placeStop" -> { PlaceKit.cancel(); result.success(true) }
                     /* (3.153.0, asked 20-11-2026: "attendance pdf download … direct phone madhe download hoil, user la warti disel notification")
                      * saveDownload {name, mime, bytes, text} – the file is put in the phone's Downloads (Android 10 and newer: no
                      * permission is needed for the app's own file) and a notification says so; a touch on it opens the file.

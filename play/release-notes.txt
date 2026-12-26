@@ -1,16 +1,16 @@
-# 3.253.0
+# 3.254.0
 <en-US>
-• Papers: if you do not have a paper, press "Not available" in the "Upload your papers" window itself, with a short reason. (Not for Aadhaar, the bank paper and the licence of a driver / an operator.)
-• PAN card "Not available": give it within 1 month; after that it is not offered again and IN / OUT stops.
+• IN / OUT: when the phone does not give its location, the app asks it in two more ways by itself, and says step by step what to do if it still does not come.
+• Papers: "Not available" in the "Upload your papers" window itself. PAN "Not available": give it within 1 month.
 • The driving licence is asked of drivers and operators only.
 </en-US>
 <mr-IN>
-• कागदपत्रे: एखादा कागद नसेल तर "Upload your papers" च्या window मध्येच "उपलब्ध नाही" दाबा – थोडक्यात कारण लिहा. (Aadhaar, bank चा कागद आणि driver / operator चे licence यांसाठी नाही.)
-• PAN "उपलब्ध नाही" केले तर 1 महिन्यात द्या; नंतर हा पर्याय परत मिळणार नाही आणि IN / OUT बंद राहील.
+• IN / OUT: phone ने location दिले नाही तर app आपोआप आणखी दोन मार्गांनी मागते; तरीही आले नाही तर काय करायचे ते step by step सांगते.
+• कागदपत्रे: "Upload your papers" च्या window मध्येच "उपलब्ध नाही". PAN "उपलब्ध नाही" केले तर 1 महिन्यात द्या.
 • Driving licence फक्त drivers आणि operators कडेच मागितले जाते.
 </mr-IN>
 <hi-IN>
-• कागज़: कोई कागज़ न हो तो "Upload your papers" की window में ही "Not available" दबाएँ – छोटा कारण लिखें। (Aadhaar, bank के कागज़ और driver / operator के licence के लिए नहीं।)
-• PAN "Not available" किया तो 1 महीने में दें; बाद में यह विकल्प नहीं मिलेगा और IN / OUT बंद रहेगा।
+• IN / OUT: फ़ोन location न दे तो app अपने आप और दो तरीकों से माँगता है; फिर भी न आए तो क्या करना है, step by step बताता है।
+• कागज़: "Upload your papers" की window में ही "Not available". PAN "Not available" किया तो 1 महीने में दें।
 • Driving licence सिर्फ़ drivers और operators से माँगा जाता है।
 </hi-IN>

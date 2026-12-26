@@ -377,7 +377,8 @@ class AttendKit {
     }
     const young = Duration(seconds: 15);
     final pos = await FastGps.gps.fix(accuracy: LocationAccuracy.best, want: want, young: young);
-    if (pos == null) throw AttendProblem('Your location could not be found – stand in the open and try again.', 'तुमचे location मिळाले नाही – मोकळ्या जागेत उभे राहून पुन्हा करा.', 'gps');
+    // (3.254.0) what helps, step by step – his words of 26-12-2026: "location find hot nahiye"
+    if (pos == null) throw AttendProblem('Your phone did not give its location. 1. Switch the battery saver off. 2. Open Google Maps and wait for the blue dot. 3. Come back here at once and try again. Still not: restart the phone.', 'तुमच्या phone ने location दिले नाही. 1. Battery saver बंद करा. 2. Google Maps उघडा आणि निळा ठिपका दिसू द्या. 3. लगेच इथे येऊन पुन्हा करा. तरीही नाही: phone restart करा.', 'gps');
     return AttendFix(pos.latitude, pos.longitude, pos.accuracy, mocked: pos.isMocked, age: FastGps.gps.age(pos, young).inMilliseconds);
   }
 
