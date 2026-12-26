@@ -2,7 +2,7 @@
  * HR gives the same photo a new link (its token) at every reading, so a phone fetched the whole photo (≈330 KB) again and again – 765 MB a day for all. The photo's PLACE
  * (the link without its token) is the same until he sets another photo – then its place is new too. So the picture is kept by its place: in memory while the app runs, and
  * on the phone as a small picture (256 px), sealed like everything else of HR (core/hr_vault.dart); no key = not kept. Gone at sign-out. Only the
- * small round faces use it; a paper, a punch's photo or a proof is never kept. */
+ * small round faces use it; a paper, a punch's photo or a proof is never kept on the phone. */
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -24,8 +24,11 @@ Uint8List? _small(Uint8List full) {
 
 @immutable
 class KeptPic extends ImageProvider<KeptPic> {
-  const KeptPic(this.url);
+  const KeptPic(this.url, {this.keep = true});
   final String url;
+
+  /// (3.258.0) false: a punch's photo – known by its place like a face (a new link of the same photo fetches nothing), but in memory only, never on the phone
+  final bool keep;
 
   /// its place – the link without the token: the same photo, whatever link came with it
   String get place => url.split('?').first;
@@ -41,7 +44,7 @@ class KeptPic extends ImageProvider<KeptPic> {
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
     final name = file(place);
     try {
-      final raw = await AttendKit.kit.readBytes(name);
+      final raw = keep ? await AttendKit.kit.readBytes(name) : null;
       final b = raw == null || !HrVault.sealedBytes(raw) ? null : await HrVault.openBytes(name, raw);
       if (b != null && b.isNotEmpty) return await decode(await ui.ImmutableBuffer.fromUint8List(b));
     } catch (_) {/* not kept, or not to be opened now: fetched */}
@@ -53,7 +56,7 @@ class KeptPic extends ImageProvider<KeptPic> {
         throw NetworkImageLoadException(statusCode: r.statusCode, uri: Uri.parse(place));
       }
       final full = await consolidateHttpClientResponseBytes(r);
-      unawaited(_keep(name, full));
+      if (keep) unawaited(_keep(name, full));
       return await decode(await ui.ImmutableBuffer.fromUint8List(full));
     } catch (_) {
       scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(this)); // (asked again at the next drawing, with the link of then)

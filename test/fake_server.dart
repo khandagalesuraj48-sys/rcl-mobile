@@ -348,6 +348,7 @@ class FakeServer {
   final hrNotices = <Map<String, dynamic>>[];
   // (3.139.0, rcl-hr Phase 6) the people who report to him – "My team"
   List<Map<String, dynamic>> hrTeamPeople = [];
+  bool hrTeamDown = false; // (3.258.0) myTeam is not answered (HR busy)
   // (3.216.0) My team on a day gone; a person's last 1–3 months
   String hrTeamToday = '2026-10-14';
   Map<String, List<Map<String, dynamic>>> hrTeamDays = {};
@@ -666,6 +667,8 @@ class FakeServer {
       case 'myPayLive' when hrPayLive != null:
         hrPayAsked.add('${b['month']}');
         return _j(hrPayLive!);
+      case 'myTeam' when hrTeamDown:
+        return _j({'error': 'HR is very busy right now – please try again.', 'code': 'busy'}, 503);
       case 'myTeam':
         final counts = <String, int>{};
         // (3.216.0) a day chosen: that day's people (hrTeamDays), else today's
@@ -674,6 +677,7 @@ class FakeServer {
         for (final p in ppl) {
           counts['${p['now']}'] = (counts['${p['now']}'] ?? 0) + 1;
         }
+        if (b['brief'] == true) return _j({'ok': true, 'team': ppl.length, 'today': today, 'day': dayAsked.isEmpty ? today : dayAsked, 'counts': counts, 'brief': true});
         return _j({'ok': true, 'team': ppl.length, 'today': today, 'day': dayAsked.isEmpty ? today : dayAsked, 'people': ppl, 'counts': counts, 'waiting': {'attendance': 1, 'leave': 1}, 'papers_missing': ppl.where((p) => (p['papers_missing'] as int? ?? 0) > 0).length});
       // (3.216.0) a person of his team: his last 1, 2 or 3 months
       case 'teamHistory':

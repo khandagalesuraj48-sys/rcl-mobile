@@ -585,6 +585,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         HrCache.put('myDocState', got[6]!);
       }
     });
+    unawaited(_teamRead());
   }
 
   /// the server's word of now for each part; a part it could not say ("ok": false) keeps what was shown
@@ -599,6 +600,27 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           if (j[k] is Map && (j[k] as Map)['ok'] != false) k: {'may': (j[k] as Map)['may']},
         if (j['small'] is Map && (j['small'] as Map)['ok'] != false) 'small': j['small'],
       };
+
+  /// (3.258.0) MY TEAM's strip: today's counts (rcl-hr myTeam { brief } – the page's own counting, no names). Asked after his day and Home's parts have come – IN / OUT never waits
+  /// for it –, at most once in 5 minutes; pulled down by hand or back from the page: at once. Not answered (HR busy, an error): the strip stands without them. Never on the phone.
+  Map? _teamC;
+  int _teamAt = 0;
+  int get _teamN => mine?['team'] is num ? (mine!['team'] as num).toInt() : 0;
+  Future<void> _teamRead() async {
+    final now = _nowMs();
+    if (_teamN < 1 || day == null || now - _teamAt < 300000) return;
+    _teamAt = now;
+    final v = await _quiet({'action': 'myTeam', 'brief': true});
+    if (v != null && mounted) setState(() => _teamC = {'day': v['day'], 'counts': v['counts']});
+  }
+
+  Future<void> _team() async {
+    await Navigator.of(context).push(hrRoute<void>(MyTeamScreen(ask: _hr)));
+    if (!mounted) return;
+    _teamAt = 0;
+    unawaited(_teamRead());
+    unawaited(_fresh());
+  }
 
   /// (3.198.0) only the Quick actions, asked again (a notification came; back from one of their pages)
   bool _qAsking = false;
@@ -728,6 +750,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 onRefresh: () {
                   if (LiveChan.i.telling) return _heard(); // (3.256.0) a word of the site – not his hand
                   _byHand = true;
+                  _teamAt = 0;
                   return _load();
                 },
                 child: ListView(key: const Key('hr-home'), padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + under), children: [
@@ -747,6 +770,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                     // (3.232.0 – his words of 17-12-2026: "HOME WARUN THIS WEEK HE TAB REMOVE KR KARAN ATTENDACE AMDHUN SAGLE DISTEY") no "This week" –
                     // his month is on Attendance (the bar)
                     // (3.198.0 – his pick "2" of 06-12-2026) QUICK ACTIONS: above the tiles – only what he may do
+                    ..._teamStrip(), // (3.258.0 – his pick B) only who has a team: who is in, not yet, off
                     ..._quick(), // (3.214.0) Leave · Regularize · Documents · Salary slip are in its one line
                     // (23-11-2026, picture N6) FALCON's Mess – nothing when FALCON is not connected or has no mess for his site
                     // (3.174.0, his pick of 27-11-2026: "Site home वर") HR opened from the site home: the Mess is there, not here –
@@ -1121,6 +1145,60 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       ),
       const SizedBox(height: 8),
       KeyedSubtree(key: const Key('hh-quick'), child: body),
+    ];
+  }
+
+  // (3.258.0 – his words of 26-12-2026: "my team ha option home screen war haway"; his pick B) MY TEAM: one strip above the Quick actions, pressed – My team
+  List<Widget> _teamStrip() {
+    if (_teamN < 1) return const [];
+    final today = DateTime.fromMillisecondsSinceEpoch(_nowMs() + 19800000, isUtc: true).toIso8601String().substring(0, 10);
+    final c = _teamC?['counts'] is Map && '${_teamC?['day']}' == today ? _teamC!['counts'] as Map : null; // (another day's counts are not shown)
+    int n(String k) => c?[k] is num ? (c![k] as num).toInt() : 0;
+    final green = sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45), red = sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B), blue = sk.dark ? const Color(0xFF8AB8FF) : const Color(0xFF0B5FA5);
+    final (Color ic, Color soft) = sk.tint(const Color(0xFF0F7A45), const Color(0xFFDFF3E7));
+    Widget one(String k, int v, String en, String mr, Color col) => Column(key: Key('hh-team-$k'), mainAxisSize: MainAxisSize.min, children: [
+          m.Text('$v', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: col, height: 1.15)),
+          m.Text(_t(en, mr), maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted, height: 1.25)),
+        ]);
+    final counts = c == null ? const <Widget>[] : [one('in', n('in') + n('late'), 'IN', 'IN', green), one('not', n('not'), 'Not yet', 'बाकी', red), one('off', n('leave') + n('off'), 'Off', 'सुट्टी', blue)];
+    return [
+      const SizedBox(height: 16),
+      GestureDetector(
+        key: const Key('hh-team'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _team,
+        child: Bounce(
+          to: .98,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 11, 8, 11),
+            decoration: sk.box(radius: 20),
+            // a narrow phone / big letters: the counts stand on a line of their own
+            child: LayoutBuilder(builder: (context, box) {
+              final narrow = box.maxWidth < 262 * MediaQuery.textScalerOf(context).scale(1);
+              final top = Row(children: [
+                Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(13)), child: Icon(Icons.groups_rounded, size: 22, color: ic)),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text('My team', mr: 'माझी टीम', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+                    m.Text(_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+                  ]),
+                ),
+                if (!narrow)
+                  for (final w in counts) Padding(padding: const EdgeInsets.only(left: 14), child: w),
+                Icon(Icons.chevron_right_rounded, size: 22, color: sk.muted),
+              ]);
+              return !narrow || counts.isEmpty
+                  ? top
+                  : Column(mainAxisSize: MainAxisSize.min, children: [
+                      top,
+                      const SizedBox(height: 10),
+                      Row(children: [for (final w in counts) Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: w))]),
+                    ]);
+            }),
+          ),
+        ),
+      ),
     ];
   }
 
