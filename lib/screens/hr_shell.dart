@@ -589,7 +589,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
 
   /// the server's word of now for each part; a part it could not say ("ok": false) keeps what was shown
   Map<String, dynamic> _quickOf(Map<String, dynamic> j) => {
-        for (final k in const ['approvals', 'onboarding', 'requests'])
+        for (final k in const ['approvals', 'onboarding', 'requests', 'small']) // small (3.258.0): the menu's "Small mobile"
           if (j[k] is Map && (j[k] as Map)['ok'] != false) k: j[k] else if (quick[k] != null) k: quick[k],
       };
 
@@ -597,6 +597,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Map<String, dynamic> _quickKept(Map<String, dynamic> j) => {
         for (final k in const ['approvals', 'onboarding', 'requests'])
           if (j[k] is Map && (j[k] as Map)['ok'] != false) k: {'may': (j[k] as Map)['may']},
+        if (j['small'] is Map && (j['small'] as Map)['ok'] != false) 'small': j['small'],
       };
 
   /// (3.198.0) only the Quick actions, asked again (a notification came; back from one of their pages)
@@ -712,7 +713,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         // (3.116.0, "ek feture ekach thikani asaw") Attendance = the month; today and marking are Home's
         1 => AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true),
         2 => LeaveScreen(key: ValueKey('tab-leave-$gen'), ask: _hr, embedded: true),
-        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, onClose: _closeMenu, docsLine: _docsLine, docsGood: _docsGood),
+        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, onClose: _closeMenu, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}),
         _ => Container(
             decoration: BoxDecoration(gradient: sk.pageFill),
             child: SafeArea(

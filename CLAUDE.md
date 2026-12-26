@@ -952,3 +952,10 @@ Store; the short version:
   alike (`main.dart` → `PushTap` `p: 'home'` → `scan_link_layer.dart`): HR's Home on the screen comes to its first page and reads his day (`AttendRemind.home`); anything else open – HR's Home over it, Back returns,
   nothing half written is lost (the route's name `kHrHome`: never opened twice). Nothing is marked until he presses the circle. This replaces 3.256.0's straight way to the marking page.
 * What's new 76. Test: `test/attend_alert_test.dart`. NOT checked on a real phone.
+
+## 3.258.0 – small mobile (no app), the leave rule said first (26-12-2026, rcl-hr `lib/act_smallmob.js`)
+* His words: "small mobiles jyanch aahet te app madhe mark krta yawet jene karun not sign in madhe te lok nahit disnar"; "reporting person site hr and head office hr ya 3 madhle koni pn bharu shakel"; "leave … 5 days adhi pop up"; his pictures 3 and 5,
+  final. **`lib/screens/small_mobile.dart`**: ☰ → **Small mobile** (`me-small`) only where rcl-hr `myQuick` says `small.may`: the day's people without the app – P / A on each row, a person's sheet (IN, OUT or Later, the work place; it saves HIM alone),
+  "All the rest present", Save; choosing who has no app only for the HR office (`mark`). The server decides who may fill whom, the day, the 24 hours; what it refuses stands under the name. My team shows "Not filled yet" / "Small mobile" for them.
+* **`lib/screens/leave_rule.dart`**: opening Leave says the notice rule once an opening (`myLeave` `notice` – only where the rule is ON): today, from which day; closed only by OK; "Sick or a sudden trouble? Ask HR" opens the emergency leave.
+* Tests: `test/small_mobile_test.dart` (+ pictures `s258_*`, tag golden), `test/att_policy_test.dart`. NOT checked on a real phone.

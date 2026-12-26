@@ -68,6 +68,9 @@ void main() {
       return switch ('${b['action']}') { 'myLeavePaperUrl' => {'ok': true, 'path': 'leave/x.pdf', 'url': 'https://files.test/up'}, _ => leave() };
     })));
     await settle(t, 1500);
+    // (3.258.0) the rule is said first, on opening Leave
+    expect(find.byKey(const Key('lr-box')), findsOneWidget);
+    await press(t, 'lr-ok');
     await press(t, 'leave-new');
     expect(find.byKey(const Key('leave-cal')), findsOneWidget);
     expect(find.byKey(const Key('leave-from')), findsNothing, reason: 'no date box that would offer a blocked day');
@@ -171,6 +174,7 @@ void main() {
       return leave(special: [{'id': 5, 'kind': 'leave', 'from': '2026-12-26', 'to': '2026-12-26', 'status': 'pending', 'reason': 'Fever', 'files': const []}]);
     })));
     await settle(t, 1500);
+    await press(t, 'lr-ok');
     expect(find.byKey(const Key('sp-5')), findsOneWidget);
     expect(find.text('Pending – not approved'), findsOneWidget);
     await press(t, 'sp-back-5');

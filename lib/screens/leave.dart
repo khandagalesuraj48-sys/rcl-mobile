@@ -40,12 +40,13 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
-import 'att_policy.dart' show LeaveCal, bothWords, emergencyLink, leaveFirst, specialCard;
+import 'att_policy.dart' show LeaveCal, askSpecial, bothWords, emergencyLink, leaveFirst, specialCard;
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart';
 import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show initials;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import 'leave_rule.dart' show LeaveRuleBox;
 import 'paper_strip.dart';
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;
 
@@ -113,6 +114,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
         err = '';
         _src = afterAnswer(_src);
       });
+      _rule(j);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -123,6 +125,20 @@ class _LeaveScreenState extends State<LeaveScreen> {
         });
       }
     }
+  }
+
+  /// (3.258.0 – his words of 26-12-2026: a pop-up first – leave at least 5 days before, today's date and from which day –, OK, then Apply; his picture 5) once at every opening of the page, only where the rule is ON
+  /// and somebody is set to decide a leave (else the words of that stand here already)
+  bool _told = false;
+  void _rule(Map<String, dynamic> j) {
+    if (_told || j['notice'] is! Map || isNoFlow(j['ask'])) return;
+    _told = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      final sick = await popDialog<bool>(context: context, barrierDismissible: false, builder: (_) => HrLook(child: LeaveRuleBox(notice: j['notice'] as Map)));
+      if (sick == true && mounted) await askSpecial(context, widget.ask, kind: 'leave', today: '${j['today'] ?? (j['notice'] as Map)['today']}');
+      if (sick == true && mounted) await _load();
+    });
   }
 
   Future<void> _new() async {

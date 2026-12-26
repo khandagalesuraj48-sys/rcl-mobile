@@ -60,6 +60,7 @@ import 'my_details.dart' show MyProfileSection;
 import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'policy_gate.dart' show CompanyPoliciesScreen;
+import 'small_mobile.dart' show SmallMobileScreen;
 import 'team_hist.dart' show TeamHistoryScreen;
 export 'my_docs.dart' show MyDocsScreen;
 export 'policy_gate.dart' show CompanyPoliciesScreen, PolicyReadScreen;
@@ -98,7 +99,7 @@ Widget _li({required Key key, required String sign, IconData? icon, required Col
 /// policies as two cards over the head's edge; Company as round signs of one size; Settings as rows; Sign out. Every page it opens, every
 /// check and every server action as before – only the look. Gone from it (his picture): the profile's % bar and the person he reports to.
 class HrMeTab extends StatelessWidget {
-  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.inErp = false, this.onClose, this.docsLine = '', this.docsGood = true});
+  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.inErp = false, this.onClose, this.docsLine = '', this.docsGood = true, this.small = const {}});
 
   /// (3.115.0) inside the full app: what belongs to the whole app stays in the ERP's own Me
   final bool inErp;
@@ -116,6 +117,9 @@ class HrMeTab extends StatelessWidget {
   /// (3.214.0) where his papers stand, in Home's own words ("All verified", "2 to verify", "1 missing") – and whether that is all well
   final String docsLine;
   final bool docsGood;
+
+  /// (3.258.0) rcl-hr myQuick `small`: { may, mark } – who fills the attendance of the people without the app; {} = an HR server of before / not his
+  final Map small;
 
   @override
   Widget build(BuildContext context) {
@@ -300,6 +304,7 @@ class HrMeTab extends StatelessWidget {
         })
       else
         _round('me-ourteam', Icons.groups_outlined, false, 'Our team', 'आपली टीम', () => open(OurTeamScreen(ask: ask))),
+      if (small['may'] == true) _round('me-small', Icons.phone_android_rounded, true, 'Small mobile', 'Small mobile', () => open(SmallMobileScreen(ask: ask, canMark: small['mark'] == true))),
       if (office) _round('me-newemp', Icons.person_add_alt_1_outlined, true, 'New employees', 'नवीन employees', () => open(NewEmployeesScreen(ask: ask))),
       if (office) _round('me-transfers', Icons.swap_horiz_rounded, false, 'Transfers', 'Transfers', () => open(TransfersScreen(ask: ask))),
       if (office) _round('me-phones', Icons.phonelink_lock_outlined, true, 'Release phone', 'Phone release', () => open(ReleasePhoneScreen(ask: ask))),
@@ -958,7 +963,8 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
   }
 
   Widget _person(Map p, bool last) {
-    final n = _now['${p['now']}'] ?? _now['not']!, late = (p['late_min'] as num?) ?? 0;
+    final small = p['small'] == true && '${p['now']}' == 'not'; // (3.258.0) no app: his day is filled by hand – Menu › Small mobile
+    final n = small ? ('Not filled yet', 'अजून भरले नाही', 'w') : _now['${p['now']}'] ?? _now['not']!, late = (p['late_min'] as num?) ?? 0;
     final times = [
       if ('${p['in'] ?? ''}'.isNotEmpty) 'IN ${p['in']}',
       if ('${p['out'] ?? ''}'.isNotEmpty) 'OUT ${p['out']}',
@@ -979,7 +985,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                 Expanded(child: m.Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))),
                 stateChip(_t(n.$1, n.$2), n.$3),
               ]),
-              m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+              m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', if (p['small'] == true) 'Small mobile'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
               const SizedBox(height: 5),
               Row(children: [
                 Icon(Icons.schedule_rounded, size: 14, color: times.isEmpty ? sk.faint : sk.ink),
@@ -1065,11 +1071,12 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     final all = (j['people'] as List? ?? const []).whereType<Map>().toList(), c = (j['counts'] as Map?) ?? const {}, w = (j['waiting'] as Map?) ?? const {};
     final isToday = day == '${j['today'] ?? ''}';
     final waits = ((w['attendance'] as num?) ?? 0) + ((w['leave'] as num?) ?? 0);
-    num n(String k) => (c[k] as num?) ?? 0;
+    final byHand = all.where((p) => p['small'] == true && '${p['now']}' == 'not').length; // (3.258.0) not "Not marked": filled by hand
+    num n(String k) => ((c[k] as num?) ?? 0) - (k == 'not' ? byHand : 0);
     // a count tapped: only those people ('in' – everybody who came, late too; 'not' – not marked today, absent on a day gone)
     bool shown(Map p) {
       final s = '${p['now']}';
-      return switch (only) { '' => true, 'in' => s == 'in' || s == 'late' || s == 'present' || s == 'half', 'not' => s == 'not' || s == 'absent', _ => s == only };
+      return switch (only) { '' => true, 'in' => s == 'in' || s == 'late' || s == 'present' || s == 'half', 'not' => (s == 'not' && p['small'] != true) || s == 'absent', _ => s == only };
     }
 
     final people = all.where(shown).toList();
