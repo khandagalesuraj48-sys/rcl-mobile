@@ -29,6 +29,7 @@ import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show verifyOrAdd;
+import 'not_available.dart' show showPanMonth;
 import 'papers_time.dart' show showPapersTime;
 import 'policy_gate.dart' show PolicyGateScreen;
 import '../ui/skeleton.dart';
@@ -312,7 +313,8 @@ class _DocGateScreenState extends State<DocGateScreen> {
       err = '';
     });
     try {
-      await widget.ask({'action': 'myDocNa', 'kind': doc['key'], 'na': true, 'reason': ctrl.text.trim()});
+      final a = await widget.ask({'action': 'myDocNa', 'kind': doc['key'], 'na': true, 'reason': ctrl.text.trim()});
+      if (mounted) await showPanMonth(context, a);
       await _load();
     } catch (e) {
       if (mounted) setState(() => err = errText(e));

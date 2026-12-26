@@ -4,16 +4,20 @@
  * TIME TO UPLOAD THE PAPERS: where the HR office set a time (the days for everybody, or his own last date), the app opens with this sheet
  * while something is still to upload – ONLY what is still to upload, how many days are left, "Upload now" (My documents – Lion reads each
  * paper) and "Later" (it closes – it comes again at the next opening). After his last date it says IN / OUT is stopped – the sheet still
- * closes; the attendance page says it too (Lion's card). The words come from the server (myGate: ask, time, todo, words). */
+ * closes; the attendance page says it too (Lion's card). The words come from the server (myGate: ask, time, todo, words).
+ * (3.253.0 – 26-12-2026, his words: "user kade document nastil tr not available karaych option … te pn de jene krun sign in adnar nahiye") under a
+ * paper the server allows (`allow_na` – never Aadhaar or the bank paper) "Not available": asked with his reason, marked at once – nothing left =
+ * the sheet closes and his IN / OUT goes on. An HR server of before (no allow_na): as before. */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
 import '../core/ds.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
-import '../ui/widgets.dart' show showSheet;
+import '../ui/widgets.dart' show errText, showSheet;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show MyDocsScreen;
+import 'not_available.dart';
 
 typedef PtAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -42,6 +46,8 @@ class PapersTimeSheet extends StatefulWidget {
 
 class _PapersTimeSheetState extends State<PapersTimeSheet> {
   late Map<String, dynamic> r = widget.first;
+  bool _busy = false;
+  String _err = '';
 
   Map get _time => (r['time'] as Map?) ?? const {};
   List<Map> get _todo => [for (final x in (r['todo'] as List? ?? const []).whereType<Map>()) x];
@@ -49,16 +55,36 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
   /// "Upload now": My documents (each paper read by Lion); back – asked again; nothing left – the sheet closes
   Future<void> _upload() async {
     await Navigator.of(context).push(hrRoute<void>(MyDocsScreen(ask: widget.ask)));
+    if (mounted) await _again().catchError((_) {/* kept as it was */});
+  }
+
+  Future<void> _again() async {
+    final n = await widget.ask({'action': 'myGate'});
     if (!mounted) return;
+    if (n['ask'] != true) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => r = n);
+  }
+
+  /// (3.253.0) a paper he does not have: "Not available" with his reason – then what is left is asked again
+  Future<void> _na(Map x) async {
+    final why = await askNotAvailable(context, lionWord(x['names'] ?? x['name']));
+    if (why == null || !mounted) return;
+    setState(() {
+      _busy = true;
+      _err = '';
+    });
     try {
-      final n = await widget.ask({'action': 'myGate'});
-      if (!mounted) return;
-      if (n['ask'] != true) {
-        Navigator.of(context).pop();
-        return;
-      }
-      setState(() => r = n);
-    } catch (_) {/* kept as it was */}
+      final a = await widget.ask({'action': 'myDocNa', 'kind': x['key'], 'na': true, 'reason': why});
+      if (mounted) await showPanMonth(context, a);
+      await _again();
+    } catch (e) {
+      if (mounted) setState(() => _err = errText(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -104,7 +130,12 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
               padding: const EdgeInsets.symmetric(vertical: DS.s3),
               decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.hair))),
               child: Row(children: [
-                Expanded(child: m.Text(lionWord(x['names'] ?? x['name']), style: TextStyle(fontSize: DS.fs, color: sk.ink))),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    m.Text(lionWord(x['names'] ?? x['name']), style: TextStyle(fontSize: DS.fs, color: sk.ink)),
+                    if (x['allow_na'] == true) NaPill(key: Key('pt-na-${x['key']}'), onTap: _busy ? null : () => _na(x)),
+                  ]),
+                ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(color: _tagRedSoft, borderRadius: BorderRadius.circular(999)),
@@ -112,6 +143,7 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
                 ),
               ]),
             ),
+          if (_err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: Text(_err, key: const Key('pt-err'), style: TextStyle(fontSize: DS.fsSm, height: 1.35, color: _red))),
           const SizedBox(height: DS.s4),
           SizedBox(
             width: double.infinity,
@@ -119,7 +151,7 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
             child: FilledButton(
               key: const Key('pt-upload'),
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD0021B), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-              onPressed: _upload,
+              onPressed: _busy ? null : _upload,
               child: const Text('Upload now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),

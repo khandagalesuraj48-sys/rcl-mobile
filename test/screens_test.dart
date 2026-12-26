@@ -10415,6 +10415,15 @@ void main() {
       await t.tap(find.byKey(const Key('dg-na-ok')));
       await net(t);
       await net(t);
+      // (3.253.0) PAN: one month – said here too, taken away by his OK
+      await settle(t, 400);
+      expect(find.byKey(const Key('pan-month')), key == 'pan' ? findsOneWidget : findsNothing);
+      if (key == 'pan') {
+        await t.tap(find.byKey(const Key('pan-month-ok')));
+        await settle(t, 400);
+        await net(t);
+        await net(t);
+      }
     }
 
     await na('pan');

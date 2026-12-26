@@ -435,6 +435,8 @@ class FakeServer {
   /// `todo` (only what is still to upload) and `words`
   Map<String, dynamic>? hrGateTime;
   final hrDocNa = <String, String>{};
+  /// (3.253.0, rcl-hr lib/panmonth.js) the last day of PAN's "Not available" – '' = an HR server of before (no month)
+  String hrPanUntil = '2027-01-26';
   /// (3.231.0, rcl-hr myDocState) the kinds whose "na" is the HR office's own "Not applicable" (else his "Not available"); [hrNaOld] – an HR
   /// server of before (no allow_na / na_self / na_note)
   final hrDocNaOffice = <String>{};
@@ -471,7 +473,7 @@ class FakeServer {
           final state = hrDocNa.containsKey(k) ? 'na' : ver.isNotEmpty ? 'verified' : files.isNotEmpty && good.isEmpty ? 'again' : good.isNotEmpty ? 'not_verified' : 'missing';
           final naMine = hrDocNa.containsKey(k) && !hrDocNaOffice.contains(k);
           return {'key': k, 'name': g[1], 'needed': g[2], 'expires': false, 'state': state, 'at': ver.isEmpty ? null : ver.first['verified_at'], 'by': ver.isEmpty ? '' : 'lion', 'na_reason': hrDocNa[k] ?? '',
-            if (!hrNaOld) ...{'allow_na': !const ['photo', 'aadhaar', 'bank_passbook'].contains(k), 'na_self': naMine, 'na_note': naMine ? hrDocNa[k] ?? '' : ''},
+            if (!hrNaOld) ...{'allow_na': !const ['photo', 'aadhaar', 'bank_passbook'].contains(k), 'na_self': naMine, 'na_note': naMine ? hrDocNa[k] ?? '' : '', 'na_until': naMine && k == 'pan' ? hrPanUntil : ''},
             'reason': state == 'again' ? {'en': 'HR asked for it again: ${files.first['verify_note'] ?? ''}', 'mr': 'HR ने पुन्हा मागितले: ${files.first['verify_note'] ?? ''}', 'hi': 'HR ने फिर से माँगा: ${files.first['verify_note'] ?? ''}'} : null,
             'files': [for (final d in files) {'id': d['id'], 'mime': d['mime'], 'title': '', 'number': '${d['number'] ?? ''}'.length > 4 ? '•••• ${'${d['number']}'.substring('${d['number']}'.length - 4)}' : '${d['number'] ?? ''}', 'issued_on': null, 'expires_on': null, 'added_at': d['created_at'], 'verified': d['status'] == 'verified', 'verified_at': d['verified_at'], 'by': d['status'] == 'verified' ? 'lion' : '', 'again': d['status'] == 'rejected'}]};
         }()
@@ -870,7 +872,7 @@ class FakeServer {
         ];
         final gdone = gdocs.every((d) => d['state'] == 'uploaded' || d['state'] == 'na');
         if (hrGateTime != null) {
-          final todo = [for (final d in gdocs) if (d['state'] != 'uploaded' && d['state'] != 'na') {'key': d['key'], 'name': d['name'], 'names': {'en': d['name'], 'mr': 'मराठी ${d['name']}', 'hi': 'हिंदी ${d['name']}'}, 'again': false}];
+          final todo = [for (final d in gdocs) if (d['state'] != 'uploaded' && d['state'] != 'na') {'key': d['key'], 'name': d['name'], 'names': {'en': d['name'], 'mr': 'मराठी ${d['name']}', 'hi': 'हिंदी ${d['name']}'}, 'again': false, if (!hrNaOld) 'allow_na': d['allow_na'] == true}];
           return _j({'ok': true, 'ready': true, 'is_employee': true, 'required': false, 'done': gdone, 'submit_ready': gdone, 'docs': gdocs, 'time': hrGateTime, 'ask': todo.isNotEmpty, 'todo': todo,
             'words': {'en': 'Upload your papers – ${hrGateTime!['left']} days left', 'mr': 'कागदपत्रे अपलोड करा – ${hrGateTime!['left']} दिवस बाकी', 'hi': 'कागज़ अपलोड करें'}});
         }
@@ -883,6 +885,9 @@ class FakeServer {
           hrDocNa.remove('${b['kind']}');
         } else {
           hrDocNa['${b['kind']}'] = '${b['reason'] ?? ''}';
+        }
+        if (b['kind'] == 'pan' && b['na'] != false && hrPanUntil.isNotEmpty) {
+          return _j({'ok': true, 'pan': {'until': hrPanUntil, 'left': 31, 'words': {'en': 'PAN card: give it within 1 month – by 26-01-2027. After that "Not available" is not offered again and your IN / OUT stops until the PAN card is uploaded.', 'mr': 'PAN कार्ड: 1 महिन्यात द्या – 26-01-2027 पर्यंत.', 'hi': 'PAN कार्ड: 1 महीने में दें – 26-01-2027 तक।'}}});
         }
         return _j({'ok': true});
       case 'myDocDelete':
