@@ -111,7 +111,11 @@ void main() {
       say = {'selfieUrl': [ApiError('x', code: 'net')]};
       Object? e;
       final lost = Future<Map<String, dynamic>>.error(ApiError('x', code: 'net'))..ignore();
-      await sender().send(_p('c'), live: true, early: lost).then((_) {}, onError: (Object x) => e = x);
+      try {
+        await sender().send(_p('c'), live: true, early: lost);
+      } catch (x) {
+        e = x;
+      }
       expect([(e as ApiError).code, sent.length], ['net', 1]);
     });
 
@@ -122,7 +126,11 @@ void main() {
       unawaited(s.send(_p('d'), live: true, early: gate.future));
       await t.pump();
       Object? e;
-      await s.send(_p('d'), live: false).then((_) {}, onError: (Object x) => e = x);
+      try {
+        await s.send(_p('d'), live: false);
+      } catch (x) {
+        e = x;
+      }
       expect((e as ApiError).code, 'busy');
       expect((await AttendSync.i.look(s)).length, 0, reason: 'on its way – not "waiting"');
       gate.complete({'there': true});
