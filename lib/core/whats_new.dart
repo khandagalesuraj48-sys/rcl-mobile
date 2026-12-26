@@ -23,6 +23,26 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(75, '26-12-2026', [
+    'Attendance reminder: where HR has switched it on, the phone reminds you with a screen, sound and vibration – from 30 minutes before your shift, every 10 minutes, until IN is marked; before the day closes, for OUT.',
+    '"Mark Attendance" opens IN / OUT at once. "Ignore" closes that one; the next still comes. After IN / OUT is marked no more reminders come.',
+    'Menu › Attendance alerts: what the reminder needs on this phone, "Fix now" and "Send a test alert" (only where HR has switched it on).',
+    'HR opens faster: Home reads again only when something may have changed; "Try again" stands under an error that passes.',
+  ], [
+    'हजेरीची आठवण: HR ने चालू केली असेल तिथे phone screen, आवाज आणि vibration ने आठवण देतो – shift च्या 30 मिनिटे आधीपासून दर 10 मिनिटांनी, IN लावेपर्यंत; आणि दिवस बंद होण्याआधी OUT साठी.',
+    '"हजेरी लावा" दाबले की IN / OUT लगेच उघडते. "आत्ता नको" ने फक्त ती आठवण बंद होते; पुढची येते. IN / OUT लागल्यावर आठवण येत नाही.',
+    'Menu › हजेरीची आठवण: या phone वर आठवणीसाठी काय चालू हवे, "ठीक करा" आणि "Test करून बघा" (HR ने चालू केले असेल तिथेच).',
+    'HR लवकर उघडते: काही बदलले असेल तेव्हाच Home पुन्हा वाचले जाते; तात्पुरत्या error खाली "Try again" आहे.',
+  ]),
+  News(74, '26-12-2026', [
+    'IN / OUT: the internet gone or HR busy while it is being marked – your punch stays safe on the phone and is sent by itself, once. "Marked" is shown only when HR has it.',
+    'Until then Home and the attendance page say "not marked yet" – no need to press again.',
+    'Opens and marks faster; a slow internet or a late location is said on the screen.',
+  ], [
+    'IN / OUT: लावताना internet गेले किंवा HR व्यस्त असेल तर तुमची हजेरी phone मध्ये सुरक्षित राहते आणि आपोआप, एकदाच पाठवली जाते. "लागले" हे HR कडे पोहोचल्यावरच दिसते.',
+    'तोपर्यंत Home आणि attendance page वर "अजून लागलेले नाही" दिसते – पुन्हा press करायची गरज नाही.',
+    'लवकर उघडते आणि लवकर लागते; internet slow असेल किंवा location ला वेळ लागत असेल तर screen वर तसे लिहिलेले दिसते.',
+  ]),
   News(73, '26-12-2026', [
     'IN / OUT: when the phone does not give its location, the app now asks it in two more ways by itself – the location comes sooner on such phones.',
     'If it still does not come, the message says step by step what to do on the phone.',

@@ -139,6 +139,7 @@ class Fcm {
       unawaited(s.liveTick()); // the app's own ring screen / its "missed" – asked now, not at the next beat
       return;
     }
+    if (t == 'att') return; // (3.256.0) HR's test of the attendance reminder: the phone's own side shows it (RemindKit.kt)
     if (t == 'upd') {
       pushUpdateTick.value++; // Home asks for the update now (its own Update)
       return;

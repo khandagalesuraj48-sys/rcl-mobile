@@ -100,7 +100,8 @@ class _DocsGateHostState extends State<DocsGateHost> with WidgetsBindingObserver
     final s = SessionScope.read(context);
     if (hrModule(s) == null) return; // no HR on this site: no gate
     try {
-      final r = await hrAsk(s, {'action': 'myGate'});
+      // (3.255.0) wait: Home – and so his IN / OUT – is not shown before this answer: HR asks its database for it with the attendance (rcl-hr lib/dbgate.js)
+      final r = await hrAsk(s, {'action': 'myGate', if (_polWait) 'wait': true});
       if (!mounted) return;
       // (3.252.0, rcl-hr step 40) a company policy waits for his acceptance: it comes first – then his papers are looked at again
       if (r['policy'] is Map && ((r['policy'] as Map)['rows'] as List? ?? const []).isNotEmpty) {

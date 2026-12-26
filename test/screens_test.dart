@@ -10221,7 +10221,9 @@ void main() {
       await net(t);
     }
 
+    // (3.256.0 – his order of 26-12-2026: "unnecessary refresh आणि duplicate API calls टाळ") Home asks everything again after 5 minutes away, a save of his, a notification or his own pull – not at every glance away
     Future<void> resume() async {
+      kit.clock += const Duration(minutes: 6).inMilliseconds;
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await t.pump(const Duration(milliseconds: 50));
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -10600,7 +10602,8 @@ void main() {
 
   testWidgets('(3.160.0, rcl-hr step 21) HR – Our team for everybody; Approvals: Waiting, a punch from outside opened, a reject asks for the reason; the office: Release phone with the reason, Transfers', (t) async {
     phone(t);
-    AttendKit.kit = FakeAttendKit();
+    final kit = FakeAttendKit();
+    AttendKit.kit = kit;
     addTearDown(() => AttendKit.kit = AttendKit());
     final srv = FakeServer()
       ..hrSite = true
@@ -10645,6 +10648,7 @@ void main() {
     expect(find.byKey(const Key('me-approvals')), findsNothing, reason: 'not on Me any more – Home shows it only to who may decide');
     srv.hrV198 = true;
     srv.hrQuick = {'approvals': {'may': true, 'count': 1}, 'onboarding': {'may': false, 'count': 0}, 'requests': {'may': true, 'pending': 0, 'decided_month': 0}};
+    kit.clock += const Duration(minutes: 6).inMilliseconds; // (3.256.0) given in the Portal meanwhile: at the next reading – 5 minutes, a notification or his own pull
     await tapKey('nav-home');
     await net(t);
     await t.scrollUntilVisible(find.byKey(const Key('hq-appr')), 200, scrollable: find.byType(Scrollable).first);

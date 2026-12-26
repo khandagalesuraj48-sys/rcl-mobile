@@ -1,16 +1,16 @@
-# 3.254.0
+# 3.256.0
 <en-US>
-• IN / OUT: when the phone does not give its location, the app asks it in two more ways by itself, and says step by step what to do if it still does not come.
-• Papers: "Not available" in the "Upload your papers" window itself. PAN "Not available": give it within 1 month.
-• The driving licence is asked of drivers and operators only.
+• Attendance reminder (where HR switches it on): screen, sound and vibration from 30 minutes before your shift, every 10 minutes, until you mark IN; and before the day closes, for OUT.
+• IN / OUT is safer: if the internet goes while marking, your punch stays on the phone and is sent by itself, once.
+• IN / OUT and HR open faster.
 </en-US>
 <mr-IN>
-• IN / OUT: phone ने location दिले नाही तर app आपोआप आणखी दोन मार्गांनी मागते; तरीही आले नाही तर काय करायचे ते step by step सांगते.
-• कागदपत्रे: "Upload your papers" च्या window मध्येच "उपलब्ध नाही". PAN "उपलब्ध नाही" केले तर 1 महिन्यात द्या.
-• Driving licence फक्त drivers आणि operators कडेच मागितले जाते.
+• हजेरीची आठवण (HR ने चालू केली असेल तिथे): shift च्या 30 मिनिटे आधीपासून दर 10 मिनिटांनी screen, आवाज आणि vibration – IN लावेपर्यंत; दिवस बंद होण्याआधी OUT साठी.
+• IN / OUT जास्त सुरक्षित: लावताना internet गेले तर हजेरी phone मध्ये राहते आणि आपोआप, एकदाच जाते.
+• IN / OUT आणि HR लवकर उघडते.
 </mr-IN>
 <hi-IN>
-• IN / OUT: फ़ोन location न दे तो app अपने आप और दो तरीकों से माँगता है; फिर भी न आए तो क्या करना है, step by step बताता है।
-• कागज़: "Upload your papers" की window में ही "Not available". PAN "Not available" किया तो 1 महीने में दें।
-• Driving licence सिर्फ़ drivers और operators से माँगा जाता है।
+• हाज़िरी की याद (जहाँ HR ने चालू की हो): shift से 30 मिनट पहले से हर 10 मिनट पर screen, आवाज़ और vibration – IN लगाने तक; दिन बंद होने से पहले OUT के लिए।
+• IN / OUT ज़्यादा सुरक्षित: लगाते समय internet जाए तो हाज़िरी फ़ोन में रहती है और अपने आप, एक ही बार जाती है।
+• IN / OUT और HR जल्दी खुलते हैं।
 </hi-IN>

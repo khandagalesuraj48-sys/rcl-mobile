@@ -901,3 +901,40 @@ Store; the short version:
   older than 15 s (Android's own: by the phone's running clock), as exact as the site asks, a made-up location refused, within the same 25 s. A phone that answers at once: nothing changed.
   None: `AttendKit.where` says what to do step by step (battery saver, Google Maps until the blue dot, again at once, restart). The background places (hr_track, vl_gps): as before.
 * What's new 73. Test: `test/gps_fast_test.dart` (3.254.0). NOT checked on a real phone – such a phone first.
+
+## 3.255.0 – IN / OUT first: a punch is never lost on the way, never marked twice, never said to be marked before HR said so (26-12-2026)
+* His order "PRIORITY 0 — ATTENDANCE IN/OUT PROTECTION": "Internet बंद झाल्यास विद्यमान offline punch सुरक्षित ठेव आणि network आल्यावर automatically sync कर … Duplicate punch आणि punch missing होऊ
+  नये … Server confirmation मिळाल्यावरच Attendance successful दाखव … Internet slow असतानाही योग्य processing status दाखव … Existing security rules बदलू नको".
+* **`lib/core/attend_send.dart` is the ONE way of a punch to HR** (`attendSender(session)` in attendance.dart): `AttendSender.send` – the photo's address, the photo, the face, the punch, each sent
+  again by itself (`punchAgain`, 'later', the photo's place) with the SAME number; `punchRefused` – a punch leaves the phone ONLY when HR has it or a RULE of HR refused it (before: at any answer but
+  "no network" a kept punch was removed – HR busy = lost); a sign-in / ticket / 5xx never is a refusal; `AttendSync` – what waits goes when the page or HR Home reads, on coming back to the front
+  and every 20 – 60 s while one of them is open; shown as "not marked yet" (`att-kept-…`, `hh-kept-…`), the bar takes no new press meanwhile; a fault of the server five times: let go and SAID.
+  **From outside his work place too** (his second order of the day: "app बंद, phone restart … Punch हरवता कामा नये"): his reason, the photos and the voice are written with the punch
+  (`AttendStore.add(outside:)`, sealed) before anything is sent and go with it – also after the app was closed or the phone started again; before, they were gone when HR did not answer.
+  **The app closed while a punch waits** (Android then lets nothing of it run): the phone itself says "… is NOT marked yet – open the app" after 5, 20 and 60 minutes (`KeptAlert`, attend_remind.dart); opened, it goes by itself.
+  **A NEW place that sends a punch** uses these – never `ask({'action': 'punch'})` by itself.
+* His decision of 21-11-2026 stands: NO network when he presses = nothing is taken. New: his press BEGAN with the network (HR answered the photo's address, asked while the selfie is taken) and the
+  answer never came – that punch stays on the phone and goes by itself (`offline: true` with the phone's clocks; HR judges it as always).
+* Faster: HR Home's circle hands over the day it read in the last 20 s (`AttendanceScreen.first`) – not asked twice; in the one-press way the team's requests and Lion's check are asked after the punch;
+  one press at a time (`AttendSender.going`). `StillWorking` (`att-slow`): 5 s on one step – the location / the slow internet said in words.
+* What's new 74. Tests: `test/attend_send_test.dart`, `test/hr_hardening_test.dart`. NOT checked on a real phone.
+
+## 3.256.0 – the attendance reminder with its screen, sound and vibration; HR read again only when needed (26-12-2026)
+* His order "Smart Attendance Reminder" (as Rapido Captain: popup, sound, vibration, from 30 minutes before the shift until the cutoff every 10 minutes, Mark Attendance / Ignore, Fix now, Test Alert), his
+  approved pictures ("YESS HECH BANAW") and "ani he option on off krta yawet … in and out sathi". **HR decides** (rcl-hr `lib/attremind.js`, web Attendance alerts – IN and OUT apart, the company and each
+  site; never set = OFF): `myAttend` `remind` { in, out, before, every, grace, leave }. Not there / OFF / an iPhone: the ONE quiet notification of before.
+* **The plan** (`lib/core/attend_remind.dart` `alertPlan` – plain numbers, tested): IN until the late time ends – today while it is not marked, and the coming six days (never a weekly off, a holiday, a day
+  of approved leave); OUT only while he is IN, until the day closes by itself. A punch that waits on the phone is not asked again. Set again at every reading of his day; signed out / out of HR: gone.
+* **The phone's side** (`android/…/RemindKit.kt`, `RemindActivity.kt`, channel "sl/remind", `lib/core/remind_kit.dart`): Android's own alarm clock (exact where he allowed "Alarms & reminders"), kept over a
+  restart; the phone locked – the whole screen (where "Show on locked screen" is allowed, else a loud notification); another app on top – a card (where "Show over other apps" is allowed, else the notification);
+  the sound is the app's own (`res/raw/sl_attend.ogg`, made by `tool/sound/sl_attend.py`). Never faked: what Android does not allow is said on the page. Ignore ends that one; the next comes; marked ends all.
+* **"Mark Attendance"** → `PushTap` `p: 'mark'` → the marking page exactly as Home's circle opens it (after the sign-in and the lock; HR's own checks); a TEST opens the attendance page and never marks. HR's test
+  from the web comes as Firebase data `t: 'att'` – the phone's side shows it and answers the Portal's `api/att-ack`; the Dart side leaves it alone.
+* **Attendance alerts** (`lib/screens/attend_alerts.dart`, menu `me-alerts` – only while it is ON for him): each setting read now – OK / "Fix now" → Android's page of THAT setting; the test. This is the one
+  settings page of the app (his picture 4) – everything else of 06-12-2026 ("no Notification settings") stands. By itself: one box over Home, once a day (`note_layer.dart` `_reminder`). The phone's word of
+  its settings goes to the Portal with its health (`att`, `att_sound`, `att_exact`, `att_full`, `att_over`, `att_batt`, `att_loc`).
+* **It never stands in the way of IN / OUT:** every part of it is asked beside the day's reading, a fault is swallowed (no reminder – never no punch).
+* **HR read again only when something may have changed** ("unnecessary refresh आणि duplicate API calls टाळ"; `api.dart` `hrLooks` / `hrWrites` / `hrDays`, `hr_shell.dart` `_loadNow`): Home asks everything after
+  5 minutes away, a save of his, a notification, his own pull or another day; his day alone after a minute; the same question at one moment goes once; the salary only on its page; a face fetched once
+  (`kept_pic.dart`); "Try again" under an error that passes. **A NEW action that only looks** goes in `hrLooks` – else it counts as a change. A power given in the Portal shows at the next such reading.
+* What's new 75. Tests: `test/attend_alert_test.dart`, `test/hr_fresh_test.dart` (+ pictures `s256_*`); the phone's side: Robolectric on Android 7, 8, 13, 15 (not in this repository). NOT checked on a real phone.

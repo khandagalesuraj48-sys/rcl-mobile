@@ -24,11 +24,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
+import '../core/live_chan.dart' show LiveChan;
 import '../core/api.dart' show ApiError;
 import '../core/hr_cats.dart';
 import '../core/app_consent.dart';
 import '../core/attend.dart';
 import '../core/attend_remind.dart';
+import '../core/attend_send.dart';
 import '../core/hr_cache.dart';
 import '../core/hr_track.dart';
 import '../core/notes.dart' show Notes;
@@ -221,6 +223,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     // (3.117.0, "app chalu kel kel lagech app fetch krel user location") his place is read at once and kept young while Home
     // is on the screen – IN / OUT need not wait for it; the phone's location off: asked to switch it on, here
     AttendWhere.i.addListener(_skin);
+    AttendRemind.marked.addListener(_synced); // (3.256.0) marked from the reminder's own button
+    _sync.addListener(_synced); // (3.255.0) a punch that waited on the phone is settled: his day is read again
     unawaited(_place());
     gps = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted && tab == 0 && !opening && AttendWhere.i.problem != 'off') AttendWhere.i.read();
@@ -236,6 +240,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
+  /// (3.255.0 – "network आल्यावर automatically sync कर") what waits on the phone goes from Home too – not only from the attendance page
+  final AttendSync _sync = AttendSync.i;
+  void _synced() {
+    if (mounted && !opening) _load(light: true);
+  }
+
+  Future<void> _keptGo(Map<String, dynamic> d) async {
+    final from = attendSender(SessionScope.read(context));
+    if (from == null) return;
+    final was = _sync.waiting.length, k = await _sync.look(from, me: d, faceOn: d['face'] == true);
+    if (mounted && k.length != was) setState(() {});
+    if (k.isNotEmpty && mounted && !opening) await _sync.run(from, me: d, faceOn: d['face'] == true);
+    if (mounted && k.isNotEmpty) setState(() {});
+  }
+
   @override
   void dispose() {
     _locs.dispose();
@@ -243,18 +262,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     HrSkin.i.removeListener(_skin);
     if (!widget.inErp) HrSkin.i.leave();
     AttendWhere.i.removeListener(_skin);
+    _sync.removeListener(_synced);
+    AttendRemind.marked.removeListener(_synced);
     Notes.i.changed.removeListener(_quickAgain);
     AttendWhere.i.clear();
     gps?.cancel();
     minute?.cancel();
     _later?.cancel();
+    _word?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) unawaited(_place()); // (back from the phone's settings: read again)
-    if (state == AppLifecycleState.resumed && mounted && !loading) _load();
+    if (state == AppLifecycleState.resumed && mounted && !loading) unawaited(_fresh());
   }
 
   @override
@@ -339,10 +361,15 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Future<Map<String, dynamic>?> _quiet(Map<String, dynamic> body) async {
     try {
       return await _hr(body);
-    } catch (_) {
+    } catch (e) {
+      if (!(e is ApiError && _ruled(e.status))) _whole = false;
       return null;
     }
   }
+
+  /// (3.256.0) a part refused by a RULE (not his, not on this server) is answered – asking again would say the same; busy, no answer: not read, asked again
+  static bool _ruled(Object? st) => st is int && st >= 400 && st < 500 && st != 401 && st != 408 && st != 429;
+  bool _whole = true;
 
   /// (3.238.0 – the morning's 504s of 18-12-2026; his order "Permanent Performance & Reliability Hardening") THE PARTS OF HR HOME IN ONE REQUEST:
   /// rcl-hr `myHome` runs them side by side inside one request (one sign-in, one employee, one reading of the site – each checked as before) –
@@ -353,14 +380,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       try {
         final j = await _hr({'action': 'myHome', 'calls': calls});
         final res = j['results'];
-        if (res is List && res.length == calls.length) return [for (final x in res) x is Map && x['ok'] == true ? Map<String, dynamic>.from(x) : null];
+        if (res is List && res.length == calls.length) {
+          for (final x in res) {
+            if (!(x is Map && (x['ok'] == true || _ruled(x['status'])))) _whole = false;
+          }
+          return [for (final x in res) x is Map && x['ok'] == true ? Map<String, dynamic>.from(x) : null];
+        }
       } on ApiError catch (e) {
         if (e.status == 400) {
           hrNoHome = true;
         } else if (e.status != 403) {
+          _whole = false;
           return List<Map<String, dynamic>?>.filled(calls.length, null);
         }
       } catch (_) {
+        _whole = false;
         return List<Map<String, dynamic>?>.filled(calls.length, null);
       }
     }
@@ -389,18 +423,19 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Timer? _later;
   /// [light] (3.238.0): after a punch only his day and his month are read again – nothing else of Home changes by a punch (a save elsewhere
   /// comes by the live channel as before)
-  Future<void> _load({bool light = false}) {
+  /// [only] (3.256.0): his day alone
+  Future<void> _load({bool light = false, bool only = false}) {
     if (_reading != null) {
       _again = true;
       return _reading!;
     }
     return _reading = () async {
       try {
-        var l = light;
+        var l = light, o = only;
         do {
           _again = false;
-          await _loadNow(light: l);
-          l = false;
+          await _loadNow(light: l, only: o);
+          l = o = false;
         } while (_again && mounted);
       } finally {
         _reading = null;
@@ -408,8 +443,35 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }();
   }
 
-  Future<void> _loadNow({bool light = false}) async {
-    final s = SessionScope.read(context);
+  /* (3.256.0 – his order of 26-12-2026: "unnecessary refresh आणि duplicate API calls टाळ", "बदल झाल्यावरच संबंधित माहिती update कर", "माहिती कमी करू नको") HOME IS READ AGAIN
+   * WHEN SOMETHING MAY HAVE CHANGED – not at every return: the live log of 25-12-2026 had Home read in full 2,281 times by 188 people (a third of all of HR's load).
+   *   everything – nothing read yet, another day, something of HR saved / decided / refused from this phone (Api.hrWrites), 5 minutes gone, the last reading failed;
+   *   his day alone – more than a minute gone (his IN / OUT and what comes next are always HR's answer of now, never an old one: the marking page and a punch as before);
+   *   nothing – he only looked at a page for a moment.
+   * Pulled down by hand, a notification, a punch: as before. A word that somebody of his site saved something (Lion Live): at most one full reading in a minute. */
+  static const _homeFor = Duration(minutes: 5), _dayFor = Duration(seconds: 60);
+  int _fullAt = 0, _seen = -1, _asks = -1, _seenDay = 0;
+  Timer? _word;
+  Future<void> _fresh() async {
+    if (!mounted) return;
+    final api = SessionScope.read(context).api, now = AttendKit.kit.now();
+    if (_reading != null) return api.hrWrites == _asks ? _reading! : _load();
+    if (day == null || err.isNotEmpty || _src == 'saved' || _src == 'stale' || '${day!['day'] ?? ''}' != indiaDay(now) || api.hrWrites != _seen || now - _fullAt > _homeFor.inMilliseconds) return _load();
+    if (api.hrDays != _seenDay) return _load(light: true); // (a punch from another page: his day and his month)
+    if (now - _srvAt > _dayFor.inMilliseconds) return _load(only: true);
+  }
+
+  Future<void> _heard() async {
+    final left = _dayFor.inMilliseconds - (AttendKit.kit.now() - _fullAt);
+    if (left <= 0) return _load();
+    _word ??= Timer(Duration(milliseconds: left), () {
+      _word = null;
+      if (mounted) _load();
+    });
+  }
+
+  Future<void> _loadNow({bool light = false, bool only = false}) async {
+    final s = SessionScope.read(context), writes = _asks = s.api.hrWrites, days = s.api.hrDays;
     // (3.154.0, asked 21-11-2026: "cache data dakhwel … new lagech disel") the first time: what was read the last time is shown
     // at once – his day only when it is TODAY's (never yesterday's IN / OUT as today's) – while the server is asked
     // (3.187.0 – security audit M-02) the person, the COMPANY and the site: an answer kept for another company's site is never his
@@ -431,10 +493,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       }
     }
     // (3.246.0) the parts of Home and his salary are asked BESIDE his day – before, only after it answered (two waits one after the other)
+    if (!light && !only) _whole = true;
     final asked = indiaDay(AttendKit.kit.now());
     final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': asked.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
-    final home = light ? _homeParts(calls.sublist(0, 1)) : _homeParts(calls);
-    if (!light) unawaited(_warmSalary(asked));
+    final home = only ? Future.value(<Map<String, dynamic>?>[null]) : light ? _homeParts(calls.sublist(0, 1)) : _homeParts(calls);      // (3.256.0) his salary is asked on the Salary page only
     try {
       final info = await AttendKit.kit.info();
       final d = await _hr({'action': 'myAttend', 'device_id': info['id'], if (info['hw'] != null) 'hw': info['hw']});
@@ -442,6 +504,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       await AttendStore('${s.email}|${hrSite(s)?.code ?? ''}').keep(d, await AttendKit.kit.elapsed());
       unawaited(AttendRemind.set(d)); // (3.113.0) the IN / OUT reminders, from his shift and where his day stands
       if (!mounted) return;
+      _seenDay = days;
       setState(() {
         day = d;
         _srv = d['now'] is num ? (d['now'] as num).toInt() : null;
@@ -452,6 +515,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       });
       _tries = 0;
       _byHand = false;
+      unawaited(_keptGo(d));
       // (3.149.0, rcl-hr step 20) his place shared with HR while on duty (IN → OUT) – HR's server says when; after every IN / OUT
       // and whenever Home is opened. Nothing is shown in the app (his decision of 20-11-2026): the start is silent.
       if (AppConsent.ok(s)) {
@@ -481,7 +545,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       return;
     }
     final today = '${day?['day'] ?? asked}';
-    final got = light ? [...await home, ...List<Map<String, dynamic>?>.filled(calls.length - 1, null)] : [...await home];
+    final got = light || only ? [...await home, ...List<Map<String, dynamic>?>.filled(calls.length - 1, null)] : [...await home];
     // (the server's day is of another month than the phone's clock said: his month is asked again)
     if (today.substring(0, 7) != asked.substring(0, 7)) got[0] = await _quiet({'action': 'myMonth', 'month': today.substring(0, 7)});
     // (what the server said is kept for the next opening; a part it could not say stays as it was shown)
@@ -490,6 +554,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       if (got[i] != null) HrCache.put(_kept[i], got[i]!);
     }
     if (got[5] != null) HrCache.put('myQuick', got[5]!);
+    if (!light && !only && _whole) {
+      _fullAt = AttendKit.kit.now();
+      _seen = writes;
+      _word?.cancel();
+      _word = null;
+    }
     if (!mounted) return;
     setState(() {
       // (a part that could not be read stays as it was shown – nothing blinks away)
@@ -504,18 +574,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         HrCache.put('myDocState', got[6]!);
       }
     });
-  }
-
-  /// (3.235.0 – his words: "salary show krtana load hote mg yete he salary khup fast yeyela haw"; his answer "दोन्ही करा") his salary of this month
-  /// and his slips are asked when HR Home is read – kept in MEMORY only (`HrCache.putMem`, never on the phone) – so the Salary page shows them at
-  /// once and reads them again behind. Not asked again within 3 minutes.
-  Future<void> _warmSalary(String today) async {
-    const key = 'payLive';      // (this month's – the Salary page's own question)
-    final at = HrCache.savedAt(key);
-    if (at != null && DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now()).difference(at) < const Duration(minutes: 3)) return;
-    final got = await Future.wait([_quiet({'action': 'myPayLive', 'month': today.substring(0, 7)}), _quiet({'action': 'mySlips'})]);
-    if (got[0] != null) HrCache.putMem(key, got[0]!);
-    if (got[1] != null) HrCache.putMem('mySlips', got[1]!);
   }
 
   /// the server's word of now for each part; a part it could not say ("ok": false) keeps what was shown
@@ -547,20 +605,23 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// A page of the Quick actions; back from it, Home is read again (a decision changes the counts – a power taken away hides it)
   Future<void> _quickOpen(Widget page) async {
     await Navigator.of(context).push(hrRoute<void>(page));
-    if (mounted) await _load();
+    await _fresh(); // (a decision there counts as a change: everything is read again)
   }
 
   Future<void> _push(Widget page) async {
     await Navigator.of(context).push(hrRoute<void>(page));
-    if (mounted) _load();
+    unawaited(_fresh());
   }
 
   /// A page of the bar. Home and Me are read again (a leave asked for, a paper attached on another page).
   void _go(int t) {
     if (t == tab) return;
     setState(() => tab = t);
-    if (t == 0 || t == 3) _load();
+    if (t == 0 || t == 3) unawaited(_fresh());
   }
+
+  /// (3.255.0) his day on the page is HR's own answer of the last 20 s (never a kept copy) – the marking page starts with it at once
+  bool get _justRead => day != null && _srv != null && _src != 'saved' && _src != 'stale' && AttendKit.kit.now() - _srvAt < 20000;
 
   /// The marking page – from the dial and from the bar's middle button: his place, the selfie, the punch (as it always was).
   Future<void> _mark() async {
@@ -576,7 +637,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       opening = false;
       return;
     }
-    await Navigator.of(context).push(hrRoute<void>(AttendanceScreen(quick: true, auto: true, want: day == null ? '' : _next)));
+    await Navigator.of(context).push(hrRoute<void>(AttendanceScreen(quick: true, auto: true, want: day == null ? '' : _next, first: _justRead ? day : null)));
     opening = false;
     if (!mounted) return;
     setState(() => gen++);
@@ -653,6 +714,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               Expanded(child: RefreshIndicator(
                 // (pulled down by hand: what the network says is told)
                 onRefresh: () {
+                  if (LiveChan.i.telling) return _heard(); // (3.256.0) a word of the site – not his hand
                   _byHand = true;
                   return _load();
                 },
@@ -660,6 +722,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                   if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('hh-err')),
                   if (loading && day == null && quick.isNotEmpty) ..._quick(), // (3.246.0) the first opening of a day: his signs do not wait for his day
                   if (loading && day == null) Skeleton.dashboard(tiles: 2),      // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
+                  // (3.255.0) taken but not confirmed by HR: said plainly – never as marked
+                  for (final k in _sync.waiting)
+                    InfoLine(_t('${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} is not marked yet – it is safe on this phone and is sent by itself.', '${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} अजून लागलेले नाही – ते या phone मध्ये सुरक्षित आहे आणि आपोआप पाठवले जाईल.'), help: false, key: Key('hh-kept-${k.kind}')),
                   if (day != null) ...[
                     // (3.122.0) the parts of Home come up one after the other
                     // (3.153.0) the Home he approved on 20-11-2026: who he is → the dial → his work locations → this week → the tiles

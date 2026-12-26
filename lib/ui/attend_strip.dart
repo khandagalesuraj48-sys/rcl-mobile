@@ -24,6 +24,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../core/app_consent.dart';
 import '../core/attend.dart';
+import '../core/attend_remind.dart' show AttendRemind;
 import '../core/hr_track.dart';
 import '../screens/attendance.dart';
 import '../screens/hr_more.dart' show kHrOut;
@@ -55,6 +56,12 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
   String who = '';
   bool opening = false;
   Timer? minute;
+
+  @override
+  void initState() {
+    super.initState();
+    AttendRemind.marked.addListener(_read); // (3.256.0) marked from the reminder's own button: read again
+  }
 
   @override
   void didChangeDependencies() {
@@ -126,6 +133,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
 
   @override
   void dispose() {
+    AttendRemind.marked.removeListener(_read);
     minute?.cancel();
     super.dispose();
   }

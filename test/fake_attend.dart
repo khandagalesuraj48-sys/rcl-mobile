@@ -3,8 +3,15 @@
 import 'dart:typed_data';
 
 import 'package:rcl_mobile/core/attend.dart';
+import 'package:rcl_mobile/core/attend_send.dart';
 
 class FakeAttendKit extends AttendKit {
+  /// (3.255.0) a new phone: nothing of an earlier test is being sent or waits
+  FakeAttendKit() {
+    AttendSender.going.clear();
+    AttendSync.i = AttendSync();
+  }
+
   bool dev = false, mocked = false;
   double lat = 18.52, lng = 73.8567, acc = 12;
   int? counter = 5000000;

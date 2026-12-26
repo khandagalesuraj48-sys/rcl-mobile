@@ -530,7 +530,8 @@ class AttendStore {
     final n = '${_tag}_q_$cid.jpg', raw = await AttendKit.kit.readBytes(n);
     if (raw == null) return null;
     final b = await HrVault.openBytes(n, raw);
-    if (b != null && !HrVault.sealedBytes(raw)) {
+    if (b == null) throw _shut(); // (it IS there – the phone's safe does not open it now: never "gone")
+    if (!HrVault.sealedBytes(raw)) {
       final sealed = await HrVault.sealBytes(n, b); // (a photo of before: sealed now)
       if (sealed != null && HrVault.sealedBytes(sealed)) await AttendKit.kit.writeBytes(n, sealed);
     }
@@ -539,15 +540,30 @@ class AttendStore {
 
   /// Written BEFORE anything is sent: whatever happens to the network, the punch as taken is on the phone.
   /// [jpg] null (3.245.0): his camera is switched off by HR – a punch by the place only.
-  Future<void> add(KeptPunch p, Uint8List? jpg) async {
+  /// [outside] (3.255.0): a punch from outside his work place – his reason, the photos and the voice are kept with it (OutsideProof.toJson).
+  Future<void> add(KeptPunch p, Uint8List? jpg, {Map<String, Object?>? outside}) async {
     final n = '${_tag}_q_${p.cid}.jpg';
     if (jpg != null) await AttendKit.kit.writeBytes(n, (await HrVault.sealBytes(n, jpg, must: true))!);
-    await _put('${_tag}_q_${p.cid}.json', jsonEncode({...p.toJson(), 'owner': who}));
+    if (outside != null) await _put('${_tag}_q_${p.cid}.out', jsonEncode(outside));
+    await _put('${_tag}_q_${p.cid}.json', jsonEncode({...p.toJson(), 'owner': who})); // (last: a punch on the phone has everything of it there)
   }
+
+  /// (3.255.0) the proof kept with a punch from outside; null = marked at his work place.
+  Future<Map<String, dynamic>?> outside(String cid) async {
+    final n = '${_tag}_q_$cid.out', raw = await AttendKit.kit.readText(n);
+    if (raw == null) return null;
+    final t = await HrVault.openText(n, raw);
+    if (t == null) throw _shut();
+    final j = jsonDecode(t);
+    return j is Map ? j.cast<String, dynamic>() : null;
+  }
+
+  static ApiError _shut() => ApiError('The phone could not open what it kept – tried again by itself.', status: 503, code: 'busy');
 
   Future<void> remove(String cid) async {
     await AttendKit.kit.delete('${_tag}_q_$cid.json');
     await AttendKit.kit.delete('${_tag}_q_$cid.jpg');
+    await AttendKit.kit.delete('${_tag}_q_$cid.out');
   }
 
   /// (3.187.0) SIGNED OUT: what was READ last for [email] (his places, today's state – "…_last.json") is removed, every site of his.

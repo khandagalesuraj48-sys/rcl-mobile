@@ -24,6 +24,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'api.dart';
 import 'lang.dart' show Lang;
 import 'note_kit.dart';
+import 'remind_kit.dart';
 
 const kNoteInstall = 'note_install', kNoteCache = 'note_cache', kNoteCentral = 'note_central', kNoteShown = 'note_shown';
 
@@ -134,7 +135,7 @@ class Notes extends ChangeNotifier {
       final r = await a.notify({
         'action': 'register', 'install_id': iid, if (t != null && t.isNotEmpty) 'token': t, 'platform': Platform.isIOS ? 'ios' : 'android', 'app': 'lion', 'package': pkg,
         'version': ver, 'version_code': int.tryParse(code) ?? 0, 'source': source, 'installer': h.installer, 'os': Platform.isAndroid ? 'Android ${h.raw['release'] ?? ''}' : Platform.operatingSystem,
-        'model': h.model, 'lang': Lang.i.code, 'health': h.forServer,
+        'model': h.model, 'lang': Lang.i.code, 'health': {...h.forServer, ...(await RemindKit.kit.health()).forServer},
       });
       there = true;
       push = r['push'] == true;
@@ -270,7 +271,7 @@ class Notes extends ChangeNotifier {
     final a = api;
     if (a == null || installId.isEmpty) return const {};
     try {
-      return await a.notify({'action': 'health', 'install_id': installId, 'health': h.forServer});
+      return await a.notify({'action': 'health', 'install_id': installId, 'health': {...h.forServer, ...(await RemindKit.kit.health()).forServer}});
     } catch (_) {
       return const {};
     }
