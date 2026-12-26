@@ -38,6 +38,7 @@ import 'leave.dart' show leavePapersChip, stepLabel;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
+import 'my_loans.dart' show LoanOneScreen;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
 
@@ -477,6 +478,9 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           stateChip(_t('Step $n of $of', 'Step $n / $of'), 'w'),
         ]),
         if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('wf-papers-$id')),      // (3.235.0) the leave's papers – to look
+        // (3.258.0) a loan / a salary advance: the checks of the company's rules, the months, his papers – to look
+        if (q['loan'] == true)
+          Padding(padding: const EdgeInsets.only(top: 6), child: stateChip((q['files'] is num ? (q['files'] as num).toInt() : 0) > 0 ? _t('Checks · papers ${q['files']}', 'तपासणी · कागद ${q['files']}') : _t('Checks', 'तपासणी'), 'w', key: Key('wf-loan-$id'), onTap: () => Navigator.of(context).push<void>(hrRoute(LoanOneScreen(ask: widget.ask, id: q['ref']))))),
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
           teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
         // (3.218.0) Send back: what was asked and answered

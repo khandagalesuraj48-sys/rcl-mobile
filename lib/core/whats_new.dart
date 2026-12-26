@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(77, '26-12-2026', [
+    'Home: "My team" for reporting persons – how many are IN, not yet, off. My team shows the photo of each one\'s IN and OUT, today and on earlier days.',
+    'Salary › Advance & loan: ask for a loan or a salary advance, see whose desk it is on, and month by month what is cut from your salary and what is left.',
+    'My assets (menu): the laptop, mobile, SIM, bike … the company has given you. Say "received" for a new one; tell HR at once if one is lost or damaged.',
+    'Small mobile (menu, for reporting persons and HR): mark the day of the people who have no app.',
+    'Leave: how many days before a leave must be asked for is said as soon as the page opens.',
+  ], [
+    'Home वर "माझी टीम" (reporting person साठी): किती जण IN, किती बाकी, किती सुट्टीवर. माझी टीम मध्ये प्रत्येकाच्या IN आणि OUT चा photo – आजचा आणि मागच्या दिवसांचाही.',
+    'पगार › Advance आणि loan: loan किंवा पगार advance मागा, request कोणाकडे आहे ते पाहा, आणि दर महिन्याला पगारातून किती कापले व किती बाकी ते पाहा.',
+    'माझ्या वस्तू (menu): कंपनीने तुम्हाला दिलेला laptop, mobile, SIM, bike … नवीन वस्तू "मिळाली" असे सांगा; हरवली किंवा खराब झाली तर HR ला लगेच कळवा.',
+    'Small mobile (menu, reporting person आणि HR साठी): ज्यांच्याकडे app नाही त्यांचा दिवस भरा.',
+    'रजा: रजा किती दिवस आधी मागायची ते page उघडताच सांगितले जाते.',
+  ]),
   News(76, '26-12-2026', [
     'Attendance reminder: what your phone still blocks is asked as soon as the app opens, one step after another. Until it is allowed, only a notification comes – not the popup.',
     '"Mark Attendance" on the reminder now opens Home, where you mark IN / OUT.',

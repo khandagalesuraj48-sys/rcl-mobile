@@ -55,11 +55,14 @@ import 'hr_office.dart';
 import 'hr_shell.dart' show initials;
 import 'lion_ask.dart' show LionAskRow;
 import 'lion_check.dart';
-import 'my_docs.dart' show verifyOrAdd;
+import 'my_docs.dart' show FileViewer, ViewFile, verifyOrAdd;
 import 'my_details.dart' show MyProfileSection;
 import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'policy_gate.dart' show CompanyPoliciesScreen;
+import 'my_assets.dart' show MyAssetsScreen; // (3.258.0)
+import 'my_loans.dart' show MyLoansScreen;
+import 'small_mobile.dart' show SmallMobileScreen;
 import 'team_hist.dart' show TeamHistoryScreen;
 export 'my_docs.dart' show MyDocsScreen;
 export 'policy_gate.dart' show CompanyPoliciesScreen, PolicyReadScreen;
@@ -98,7 +101,7 @@ Widget _li({required Key key, required String sign, IconData? icon, required Col
 /// policies as two cards over the head's edge; Company as round signs of one size; Settings as rows; Sign out. Every page it opens, every
 /// check and every server action as before – only the look. Gone from it (his picture): the profile's % bar and the person he reports to.
 class HrMeTab extends StatelessWidget {
-  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.inErp = false, this.onClose, this.docsLine = '', this.docsGood = true});
+  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.inErp = false, this.onClose, this.docsLine = '', this.docsGood = true, this.small = const {}});
 
   /// (3.115.0) inside the full app: what belongs to the whole app stays in the ERP's own Me
   final bool inErp;
@@ -116,6 +119,9 @@ class HrMeTab extends StatelessWidget {
   /// (3.214.0) where his papers stand, in Home's own words ("All verified", "2 to verify", "1 missing") – and whether that is all well
   final String docsLine;
   final bool docsGood;
+
+  /// (3.258.0) rcl-hr myQuick `small`: { may, mark } – who fills the attendance of the people without the app; {} = an HR server of before / not his
+  final Map small;
 
   @override
   Widget build(BuildContext context) {
@@ -300,6 +306,8 @@ class HrMeTab extends StatelessWidget {
         })
       else
         _round('me-ourteam', Icons.groups_outlined, false, 'Our team', 'आपली टीम', () => open(OurTeamScreen(ask: ask))),
+      _round('me-assets', Icons.devices_other_rounded, false, 'My assets', 'माझ्या वस्तू', () => open(MyAssetsScreen(ask: ask))), // (3.258.0) the company's things with him
+      if (small['may'] == true) _round('me-small', Icons.phone_android_rounded, true, 'Small mobile', 'Small mobile', () => open(SmallMobileScreen(ask: ask, canMark: small['mark'] == true))),
       if (office) _round('me-newemp', Icons.person_add_alt_1_outlined, true, 'New employees', 'नवीन employees', () => open(NewEmployeesScreen(ask: ask))),
       if (office) _round('me-transfers', Icons.swap_horiz_rounded, false, 'Transfers', 'Transfers', () => open(TransfersScreen(ask: ask))),
       if (office) _round('me-phones', Icons.phonelink_lock_outlined, true, 'Release phone', 'Phone release', () => open(ReleasePhoneScreen(ask: ask))),
@@ -845,8 +853,8 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
 
   Future<void> _load() async {
     try {
-      final r = await widget.ask({'action': 'myTeam', if (day.isNotEmpty) 'day': day});
-      if (!mounted) return;
+      final of = day, r = await widget.ask({'action': 'myTeam', if (day.isNotEmpty) 'day': day, 'photos': true});
+      if (!mounted || of != day) return; // (another day was chosen meanwhile: its own answer comes)
       setState(() {
         j = r;
         day = '${r['day'] ?? r['today'] ?? day}';
@@ -957,12 +965,62 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     );
   }
 
+  /// (3.258.0 – his words of 26-12-2026: "app madhe in jyani kel tyanche photo pn disu de … out kelel pn photo disu de … previous date che pn bghta yaw") the photo of his IN / of his OUT beside its
+  /// time, on every day of the bar above; pressed – full screen, both. No photo (HR's own entry, the camera off for him, older than 90 days, an HR server of before): the time alone, as before.
+  Widget _punch(Map p, String k) {
+    final url = '${p['${k}_photo'] ?? ''}', c = k == 'in' ? (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45)) : (sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B));
+    final none = Icon(Icons.person_outline_rounded, size: 22, color: sk.faint);
+    final time = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      m.Text(k == 'in' ? 'IN' : 'OUT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c, height: 1.2)),
+      m.Text('${p[k]}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
+    ]);
+    if (url.isEmpty) return KeyedSubtree(key: Key('team-$k-${p['code']}'), child: time);
+    return GestureDetector(
+      key: Key('team-photo-$k-${p['code']}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _photos(p, k),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 48,
+          height: 48,
+          clipBehavior: Clip.antiAlias,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(13)),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: c, width: 1.6)),
+          child: Image(image: ResizeImage.resizeIfNeeded(180, null, KeptPic(url, keep: false)), width: 48, height: 48, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => none, frameBuilder: (_, child, frame, sync) => sync || frame != null ? child : none),
+        ),
+        const SizedBox(width: 7),
+        time,
+      ]),
+    );
+  }
+
+  void _photos(Map p, String k) {
+    final d = DateTime.tryParse('${day}T00:00:00Z'), on = d == null ? day : '${'${d.day}'.padLeft(2, '0')}-${'${d.month}'.padLeft(2, '0')}-${d.year}';
+    final of = [for (final x in const ['in', 'out']) if ('${p['${x}_photo'] ?? ''}'.isNotEmpty) x];
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => FileViewer(
+        title: '${p['name'] ?? ''}',
+        start: of.indexOf(k) < 0 ? 0 : of.indexOf(k),
+        files: [for (final x in of) ViewFile(name: '${x == 'in' ? 'IN' : 'OUT'} ${p[x]}', mime: 'image/jpeg', sub: on, link: () async => '${p['${x}_photo']}')],
+      ),
+    ));
+  }
+
   Widget _person(Map p, bool last) {
-    final n = _now['${p['now']}'] ?? _now['not']!, late = (p['late_min'] as num?) ?? 0;
+    final small = p['small'] == true && '${p['now']}' == 'not'; // (3.258.0) no app: his day is filled by hand – Menu › Small mobile
+    final n = small ? ('Not filled yet', 'अजून भरले नाही', 'w') : _now['${p['now']}'] ?? _now['not']!, late = (p['late_min'] as num?) ?? 0;
+    final shots = '${p['in_photo'] ?? ''}${p['out_photo'] ?? ''}'.isNotEmpty;
     final times = [
       if ('${p['in'] ?? ''}'.isNotEmpty) 'IN ${p['in']}',
       if ('${p['out'] ?? ''}'.isNotEmpty) 'OUT ${p['out']}',
     ].join('  ·  ');
+    final lateChip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: sk.tint(C.amber, C.amberSoft).$2, borderRadius: BorderRadius.circular(8)),
+      child: m.Text(_t('$late min late', '$late मि. उशीर'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.tint(C.amber, C.amberSoft).$1)),
+    );
     final mo = (p['month'] as Map?) ?? const {};
     return InkWell(
       key: Key('team-${p['code']}'),
@@ -979,23 +1037,24 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                 Expanded(child: m.Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))),
                 stateChip(_t(n.$1, n.$2), n.$3),
               ]),
-              m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
-              const SizedBox(height: 5),
-              Row(children: [
-                Icon(Icons.schedule_rounded, size: 14, color: times.isEmpty ? sk.faint : sk.ink),
-                const SizedBox(width: 5),
-                Flexible(
-                  child: m.Text(times.isEmpty ? _t('No IN', 'IN नाही') : times,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: times.isEmpty ? sk.faint : sk.ink)),
-                ),
-                if (late > 0)
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: sk.tint(C.amber, C.amberSoft).$2, borderRadius: BorderRadius.circular(8)),
-                    child: m.Text(_t('$late min late', '$late मि. उशीर'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.tint(C.amber, C.amberSoft).$1)),
+              m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', if (p['small'] == true) 'Small mobile'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+              SizedBox(height: shots ? 6 : 5),
+              if (shots)
+                Wrap(spacing: 14, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  if ('${p['in'] ?? ''}'.isNotEmpty) _punch(p, 'in'),
+                  if ('${p['out'] ?? ''}'.isNotEmpty) _punch(p, 'out'),
+                  if (late > 0) lateChip,
+                ])
+              else
+                Row(children: [
+                  Icon(Icons.schedule_rounded, size: 14, color: times.isEmpty ? sk.faint : sk.ink),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: m.Text(times.isEmpty ? _t('No IN', 'IN नाही') : times,
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: times.isEmpty ? sk.faint : sk.ink)),
                   ),
-              ]),
+                  if (late > 0) Padding(padding: const EdgeInsets.only(left: 6), child: lateChip),
+                ]),
               if ('${p['place'] ?? ''}'.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
@@ -1065,11 +1124,12 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     final all = (j['people'] as List? ?? const []).whereType<Map>().toList(), c = (j['counts'] as Map?) ?? const {}, w = (j['waiting'] as Map?) ?? const {};
     final isToday = day == '${j['today'] ?? ''}';
     final waits = ((w['attendance'] as num?) ?? 0) + ((w['leave'] as num?) ?? 0);
-    num n(String k) => (c[k] as num?) ?? 0;
+    final byHand = all.where((p) => p['small'] == true && '${p['now']}' == 'not').length; // (3.258.0) not "Not marked": filled by hand
+    num n(String k) => ((c[k] as num?) ?? 0) - (k == 'not' ? byHand : 0);
     // a count tapped: only those people ('in' – everybody who came, late too; 'not' – not marked today, absent on a day gone)
     bool shown(Map p) {
       final s = '${p['now']}';
-      return switch (only) { '' => true, 'in' => s == 'in' || s == 'late' || s == 'present' || s == 'half', 'not' => s == 'not' || s == 'absent', _ => s == only };
+      return switch (only) { '' => true, 'in' => s == 'in' || s == 'late' || s == 'present' || s == 'half', 'not' => (s == 'not' && p['small'] != true) || s == 'absent', _ => s == only };
     }
 
     final people = all.where(shown).toList();
@@ -1080,7 +1140,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
           ? const SkeletonList(tiles: 0, rows: 4)
           : RefreshIndicator(
               onRefresh: _load,
-              child: ListView(key: const Key('team-page'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 40), children: [
+              // (3.258.0) row by row as he scrolls: a photo is fetched when its row comes, never a whole team's at once
+              child: CustomScrollView(key: const Key('team-page'), physics: const AlwaysScrollableScrollPhysics(), slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  sliver: SliverList.list(children: [
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('team-err')),
                 if (err.isEmpty) ...[
                   _dayBar(),
@@ -1106,13 +1170,30 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                   if ((j['papers_missing'] as num? ?? 0) > 0 && only.isEmpty)
                     InfoLine(_t('${j['papers_missing']} of your team still have papers missing.', 'तुमच्या टीममधल्या ${j['papers_missing']} जणांची कागदपत्रं अजून बाकी.'), key: const Key('team-papers')),
                   const SizedBox(height: 4),
-                  hrCard(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2), [
-                    if (people.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('Nobody here.', mr: 'इथे कोणी नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint))),
-                    for (final (i, p) in people.indexed) _person(p, i == people.length - 1),
+                ],
                   ]),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10, left: 4),
-                    child: Text('Tap a person to see his last 1, 2 or 3 months; his three dots – change his reporting person.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting person बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                ),
+                if (err.isEmpty) ...[
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: DecoratedSliver(
+                      decoration: sk.box(),
+                      sliver: SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                        sliver: SliverList.builder(
+                          itemCount: people.isEmpty ? 1 : people.length,
+                          itemBuilder: (_, i) => people.isEmpty
+                              ? Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('Nobody here.', mr: 'इथे कोणी नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint)))
+                              : _person(people[i], i == people.length - 1),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 16, 40),
+                    sliver: SliverToBoxAdapter(
+                      child: Text('Tap a person to see his last 1, 2 or 3 months; his three dots – change his reporting person.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting person बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                    ),
                   ),
                 ],
               ]),
@@ -1395,6 +1476,23 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
                   const SizedBox(height: 16),
                   if (slips.isNotEmpty) hrTitle('Salary slips', 'पगार पावत्या'),
                 ],
+                // (3.258.0 – his picture 10: "Salary › Advance & loan")
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      key: const Key('slips-loan'),
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => Navigator.of(context).push(hrRoute<void>(MyLoansScreen(ask: widget.ask))),
+                      child: Ink(
+                        decoration: sk.box(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        child: Row(children: [Icon(Icons.savings_outlined, size: 22, color: sk.link), const SizedBox(width: 12), Expanded(child: Text('Advance & loan', mr: 'Advance आणि loan', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
+                      ),
+                    ),
+                  ),
+                ),
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [hrNote(err, key: const Key('slips-err')), RetryLink(onRetry: _load)])),
                 if (slips.isEmpty && err.isEmpty)
                   hrCard([

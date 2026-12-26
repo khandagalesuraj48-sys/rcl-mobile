@@ -264,6 +264,8 @@ class _MySalaryState extends State<MySalaryScreen> {
       for (final (i, x) in fixed.indexed) row('fx-$i', '${x['name']}', '${x['name']}', v: minus(x['amount']), sub: _t('fixed – every month', 'ठरलेले – दर महिन्याला'), color: red),
       if (_n(n['advance']) > 0)
         row('adv', 'Salary advance', 'पगार advance', v: minus(n['advance']), sub: '${n['advance_on'] ?? ''}'.isEmpty ? '' : _t('given on ${_dmy('${n['advance_on']}')}', '${_dmy('${n['advance_on']}')} ला दिला'), color: red),
+      if (_n(n['loan']) > 0) // (3.258.0 – "loan amount salary tun deduct hoil")
+        row('loan', 'Loan', 'Loan', v: minus(n['loan']), sub: '${n['loan_on'] ?? ''}'.isEmpty ? '' : _t('given on ${_dmy('${n['loan_on']}')}', '${_dmy('${n['loan_on']}')} ला दिले'), color: red),
       if (_n(n['other_ded']) > 0) row('oth', 'Other deduction', 'इतर कपात', v: minus(n['other_ded']), color: red),
       band('ded', 'Total deductions', 'एकूण कपात', minus(n['deductions']), sk.tint(C.red, C.redSoft), size: 15.5),
     ];

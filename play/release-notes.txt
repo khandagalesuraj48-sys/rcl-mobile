@@ -1,16 +1,22 @@
-# 3.257.0
+# 3.258.0
 <en-US>
-• Attendance reminder (where HR switches it on): what your phone still blocks is asked as soon as the app opens, one step after another.
-• "Mark Attendance" on the reminder opens Home, where you mark IN / OUT.
-• IN / OUT is safer: if the internet goes while marking, your punch stays on the phone and is sent by itself, once.
+• My team on Home: who is IN, not yet, off – with the photo of each IN and OUT, earlier days too.
+• Salary › Advance & loan: ask, see whose desk it is on and what is cut each month.
+• My assets: the laptop, mobile, SIM or bike the company gave you – say "received", report lost or damaged.
+• Small mobile: reporting persons and HR mark the day of people who have no app.
+• Leave: how many days before to ask is said as the page opens.
 </en-US>
 <mr-IN>
-• हजेरीची आठवण (HR ने चालू केली असेल तिथे): phone मध्ये बंद असलेल्या परवानग्या app उघडताच एकामागे एक मागितल्या जातात.
-• आठवणीवरचे "हजेरी लावा" दाबले की Home उघडते – तिथेच IN / OUT लावा.
-• IN / OUT जास्त सुरक्षित: लावताना internet गेले तर हजेरी phone मध्ये राहते आणि आपोआप, एकदाच जाते.
+• Home वर माझी टीम: किती IN, किती बाकी, किती सुट्टीवर; IN आणि OUT चे photo, मागच्या दिवसांचेही.
+• पगार › Advance आणि loan: मागा, request कोणाकडे आहे आणि दर महिन्याला किती कापले ते पाहा.
+• माझ्या वस्तू: कंपनीने दिलेला laptop, mobile, SIM, bike – "मिळाली" सांगा, हरवली / खराब झाली तर कळवा.
+• Small mobile: ज्यांच्याकडे app नाही त्यांचा दिवस reporting person आणि HR भरतात.
+• रजा किती दिवस आधी मागायची ते page उघडताच दिसते.
 </mr-IN>
 <hi-IN>
-• हाज़िरी की याद (जहाँ HR ने चालू की हो): फ़ोन में बंद permissions app खुलते ही एक के बाद एक माँगी जाती हैं।
-• याद पर "हाज़िरी लगाएँ" दबाते ही Home खुलता है – वहीं IN / OUT लगाएँ।
-• IN / OUT ज़्यादा सुरक्षित: लगाते समय internet जाए तो हाज़िरी फ़ोन में रहती है और अपने आप, एक ही बार जाती है।
+• Home पर मेरी टीम: कितने IN, कितने बाकी, कितने छुट्टी पर; IN और OUT की photo, पिछले दिनों की भी।
+• वेतन › Advance और loan: माँगें, request किसके पास है और हर महीने कितना कटा, देखें।
+• मेरी वस्तुएँ: कंपनी का दिया laptop, mobile, SIM, bike – "मिला" बताएँ, खो जाए या ख़राब हो तो बताएँ।
+• Small mobile: जिनके पास app नहीं, उनका दिन reporting person और HR भरते हैं।
+• छुट्टी कितने दिन पहले माँगनी है, page खुलते ही दिखता है।
 </hi-IN>
