@@ -870,7 +870,7 @@ class FakeServer {
         ];
         final gdone = gdocs.every((d) => d['state'] == 'uploaded' || d['state'] == 'na');
         if (hrGateTime != null) {
-          final todo = [for (final d in gdocs) if (d['state'] != 'uploaded' && d['state'] != 'na') {'key': d['key'], 'name': d['name'], 'names': {'en': d['name'], 'mr': 'मराठी ${d['name']}', 'hi': 'हिंदी ${d['name']}'}, 'again': false}];
+          final todo = [for (final d in gdocs) if (d['state'] != 'uploaded' && d['state'] != 'na') {'key': d['key'], 'name': d['name'], 'names': {'en': d['name'], 'mr': 'मराठी ${d['name']}', 'hi': 'हिंदी ${d['name']}'}, 'again': false, if (!hrNaOld) 'allow_na': d['allow_na'] == true}];
           return _j({'ok': true, 'ready': true, 'is_employee': true, 'required': false, 'done': gdone, 'submit_ready': gdone, 'docs': gdocs, 'time': hrGateTime, 'ask': todo.isNotEmpty, 'todo': todo,
             'words': {'en': 'Upload your papers – ${hrGateTime!['left']} days left', 'mr': 'कागदपत्रे अपलोड करा – ${hrGateTime!['left']} दिवस बाकी', 'hi': 'कागज़ अपलोड करें'}});
         }

@@ -1,21 +1,13 @@
-# 3.252.0
+# 3.253.0
 <en-US>
-• Company policies: a policy of your company opens first – read it and accept it with an OTP; then the app opens.
-• The OTP is read from the SMS by itself; by e-mail if the SMS does not come.
-• Menu › Company policies: every policy, when you accepted it and your accepted PDF.
-• Leave: a calendar shows the days you can apply for.
-• New: Leave & attendance policy in Marathi and English.
+• Papers: if you do not have a paper, press "Not available" in the "Upload your papers" window itself, with a short reason. (Not for Aadhaar and the bank paper.)
+• The driving licence is asked of drivers only.
 </en-US>
 <mr-IN>
-• Company policies: कंपनीची policy आधी उघडते – वाचा आणि OTP ने accept करा; मग app उघडते.
-• OTP SMS मधून आपोआप भरतो; SMS आला नाही तर e-mail वर.
-• Menu › Company policies: सगळ्या policies, कधी accept केल्या आणि accept केलेली PDF.
-• रजा: कोणत्या दिवसांसाठी अर्ज करता येतो ते calendar मध्ये.
-• नवीन: रजा व हजेरी नियम.
+• कागदपत्रे: एखादा कागद नसेल तर "Upload your papers" च्या window मध्येच "उपलब्ध नाही" दाबा – थोडक्यात कारण लिहा. (Aadhaar आणि bank च्या कागदासाठी नाही.)
+• Driving licence फक्त drivers कडेच मागितले जाते.
 </mr-IN>
 <hi-IN>
-• Company policies: कंपनी की policy पहले खुलती है – पढ़ें और OTP से accept करें; फिर app खुलता है।
-• OTP SMS से अपने आप भरता है; SMS न आए तो e-mail पर।
-• Menu › Company policies: सभी policies, कब accept कीं और accept की हुई PDF।
-• छुट्टी: किन दिनों के लिए आवेदन कर सकते हैं, calendar में।
+• कागज़: कोई कागज़ न हो तो "Upload your papers" की window में ही "Not available" दबाएँ – छोटा कारण लिखें। (Aadhaar और bank के कागज़ के लिए नहीं।)
+• Driving licence सिर्फ़ drivers से माँगा जाता है।
 </hi-IN>

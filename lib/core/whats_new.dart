@@ -23,6 +23,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(72, '26-12-2026', [
+    'Papers: if you do not have a paper, press "Not available" in the "Upload your papers" window itself – with a short reason. (Not for Aadhaar and the bank paper.)',
+    'The driving licence is asked of drivers only.',
+  ], [
+    'कागदपत्रे: एखादा कागद नसेल तर "Upload your papers" च्या window मध्येच "उपलब्ध नाही" दाबा – थोडक्यात कारण लिहा. (Aadhaar आणि bank च्या कागदासाठी नाही.)',
+    'Driving licence आता फक्त drivers कडेच मागितले जाते.',
+  ]),
   News(71, '26-12-2026', [
     'Company policies: when your company gives a policy, its pages open first. Read, press "Accept – get OTP" – when the OTP is filled the policy is accepted and the app opens.',
     'The OTP comes to your own mobile number and is read by itself; if the SMS does not come, get it by e-mail.',

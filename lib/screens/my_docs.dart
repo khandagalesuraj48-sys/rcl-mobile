@@ -45,6 +45,7 @@ import 'attend_reqs.dart' show HrAsk;
 import 'consent_gate.dart' show lionMay, lionNoWords;
 import 'hr_me.dart' show docReady;
 import 'lion_check.dart' show LionCard, lionWord;
+import 'not_available.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const _green = Color(0xFF0F7A45), _greenSoft = Color(0xFFE3F7EC), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE6E3), _amber = Color(0xFF8A5A00), _amberSoft = Color(0xFFFFF3D1);
@@ -206,25 +207,9 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   /// disel") a paper he does not have: "Not available" with his reason (rcl-hr `myDocNa`) – every paper but Aadhaar, the bank paper and his
   /// photo (the server says which: `allow_na`); it counts as done, the HR office sees it and may ask him to upload it.
   Future<void> _na(Map k) async {
-    final ctrl = TextEditingController();
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${tr('${k['name']}')} will be marked "Not available". HR will see this — you can upload it later.',
-              mr: '${tr('${k['name']}')} "उपलब्ध नाही" असे लागेल. HR ला दिसेल — नंतर upload करता येईल.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
-          const SizedBox(height: DS.s3),
-          TextField(key: const Key('doc-na-reason'), controller: ctrl, maxLength: 120, decoration: InputDecoration(labelText: tr('Reason (short)'), border: const OutlineInputBorder(), counterText: '')),
-        ]),
-        actions: [
-          TextButton(key: const Key('doc-na-back'), onPressed: () => Navigator.pop(c, false), child: Text('Back', mr: 'मागे')),
-          FilledButton(key: const Key('doc-na-ok'), style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent), onPressed: () => Navigator.pop(c, true), child: Text('Mark not available', mr: 'उपलब्ध नाही')),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-    if (await _naSend({'action': 'myDocNa', 'kind': k['key'], 'na': true, 'reason': ctrl.text.trim()}, k) && mounted) donePop(context, _t('Marked "Not available"', '"उपलब्ध नाही" केले'));
+    final why = await askNotAvailable(context, tr('${k['name']}'));
+    if (why == null || !mounted) return;
+    if (await _naSend({'action': 'myDocNa', 'kind': k['key'], 'na': true, 'reason': why}, k) && mounted) donePop(context, _t('Marked "Not available"', '"उपलब्ध नाही" केले'));
   }
 
   /// his own "Not available" taken back: the paper is to verify again (Verify = upload)
@@ -378,32 +363,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   }
 
   // "Not available" under a paper to verify – a quiet pill in a finger's height
-  Widget _naButton(Map k) {
-    final off = _busy.isNotEmpty;
-    return Semantics(
-      button: true,
-      label: _t('Not available', 'उपलब्ध नाही'),
-      excludeSemantics: true,
-      child: GestureDetector(
-        key: Key('doc-na-${k['key']}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: off ? null : () => _na(k),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: DS.ctlTouch),
-          alignment: Alignment.centerLeft,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s1 + 2),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(99), border: Border.all(color: sk.line)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.remove_circle_outline_rounded, size: 15, color: off ? sk.faint : sk.muted),
-              const SizedBox(width: DS.s1 + 2),
-              m.Text(_t('Not available', 'उपलब्ध नाही'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: off ? sk.faint : sk.muted)),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _naButton(Map k) => NaPill(key: Key('doc-na-${k['key']}'), onTap: _busy.isNotEmpty ? null : () => _na(k));
 
   // a verified paper: the date once, how many files; View and ⋯. (3.231.0) "Not available" – his own: his words and Undo; the HR office's:
   // "Not applicable" as before
