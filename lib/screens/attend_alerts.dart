@@ -1,6 +1,7 @@
 /* (3.256.0 – his order of 26-12-2026: "Automatic Permission Checking, Fix Now, Test Alert"; his approved picture 4 "Attendance alerts") THE PAGE OF THE ATTENDANCE REMINDER on this phone: what it needs, each
  * read from Android now – OK, or "Fix now" to Android's own page of THAT setting (the app switches nothing by itself); back from it everything is read again. "Send a test alert": the real reminder,
- * marked TEST, after 5 seconds – time to lock the phone. The maker's Autostart cannot be read by an app: said so. Shown in the menu (and asked by itself, note_layer.dart) only where HR switched the reminder ON. */
+ * marked TEST, after 5 seconds – time to lock the phone. The maker's Autostart cannot be read by an app: said so. Shown in the menu (and asked by itself, note_layer.dart) only where HR switched the reminder ON.
+ * (3.257.0) On top ONE step at a time – the popup's two settings first: why, what to press there, "Open this setting"; back with it ON, the next one stands there by itself. */
 import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
@@ -25,6 +26,7 @@ class AttendAlertsScreen extends StatefulWidget {
 class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBindingObserver {
   RemindHealth? h;
   bool sent = false;
+  int _all = 0; // (3.257.0) how many were off when he came here – "Step 1 of 3"
   String _told = '';
   Timer? _t;
 
@@ -51,7 +53,10 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
   Future<void> _read() async {
     final x = await RemindKit.kit.health();
     if (!mounted) return;
-    setState(() => h = x);
+    setState(() {
+      h = x;
+      if (x.steps.length > _all) _all = x.steps.length;
+    });
     // HR's page "Attendance alerts" shows the same – told only when something is different
     final now = x.forServer.toString();
     if (_told.isNotEmpty && _told != now) unawaited(Notes.i.check());
@@ -82,19 +87,22 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: ListView(key: const Key('aa-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
-                  Container(
-                    key: const Key('aa-state'),
-                    padding: EdgeInsets.all(DS.card(w)),
-                    decoration: BoxDecoration(color: off.isEmpty ? (sk.dark ? const Color(0xFF12301C) : const Color(0xFFE3F6EA)) : badBack, borderRadius: BorderRadius.circular(DS.rCard)),
-                    child: Text(
-                        off.isEmpty
-                            ? 'Everything is on. The reminder comes with sound, also when the phone is locked.'
-                            : off.length == 1
-                                ? '1 setting is off. The reminder may not come as it should.'
-                                : '${off.length} settings are off. The reminder may not come as it should.',
-                        mr: off.isEmpty ? 'सर्व चालू आहे. Phone lock असतानाही आठवण आवाजासह येईल.' : '${off.length} settings बंद आहेत. आठवण नीट येणार नाही.',
-                        style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: off.isEmpty ? (sk.dark ? const Color(0xFF8FE3AC) : const Color(0xFF146C2E)) : bad)),
-                  ),
+                  if (x.steps.isNotEmpty)
+                    _next(x.steps.first, _all - x.steps.length + 1, w)
+                  else
+                    Container(
+                      key: const Key('aa-state'),
+                      padding: EdgeInsets.all(DS.card(w)),
+                      decoration: BoxDecoration(color: off.isEmpty ? (sk.dark ? const Color(0xFF12301C) : const Color(0xFFE3F6EA)) : badBack, borderRadius: BorderRadius.circular(DS.rCard)),
+                      child: Text(
+                          off.isEmpty
+                              ? 'Everything is on. The reminder comes with sound, also when the phone is locked.'
+                              : off.length == 1
+                                  ? '1 setting is off. The reminder may not come as it should.'
+                                  : '${off.length} settings are off. The reminder may not come as it should.',
+                          mr: off.isEmpty ? 'सर्व चालू आहे. Phone lock असतानाही आठवण आवाजासह येईल.' : '${off.length} settings बंद आहेत. आठवण नीट येणार नाही.',
+                          style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: off.isEmpty ? (sk.dark ? const Color(0xFF8FE3AC) : const Color(0xFF146C2E)) : bad)),
+                    ),
                   SizedBox(height: DS.gap(w)),
                   Container(
                     decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.line)),
@@ -137,6 +145,43 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
                 ]),
               ),
             ),
+    );
+  }
+
+  /* (3.257.0) ONE STEP AT A TIME: what is off now, why it is needed, what to press on Android's page; back from it, switched on, the next one stands here by itself. */
+  static const _why = {
+    'notifications': ('Without it no reminder can come at all.', 'हे बंद असेल तर आठवण येतच नाही.'),
+    'sound': ('So the reminder is heard.', 'आठवणीचा आवाज येण्यासाठी.'),
+    'over': ('So the reminder opens as a popup while you use the phone.', 'Phone वापरत असताना आठवण popup म्हणून उघडण्यासाठी.'),
+    'full': ('So the reminder fills the screen when the phone is locked.', 'Phone lock असताना आठवण पूर्ण screen वर येण्यासाठी.'),
+    'exact': ('So the reminder comes at its minute.', 'आठवण ठरलेल्या मिनिटाला येण्यासाठी.'),
+    'battery': ('So the phone does not stop the reminder.', 'Phone ने आठवण थांबवू नये म्हणून.'),
+  };
+  static const _how = {
+    'over': ('Find "Sketchline Lion" in the list, switch it ON, then come back.', 'यादीत "Sketchline Lion" शोधा, ON करा, मग मागे या.'),
+    'battery': ('Open "Battery" there, choose "Unrestricted", then come back.', 'तिथे "Battery" उघडा, "Unrestricted" निवडा, मग मागे या.'),
+  };
+  Widget _next(RemindNeed n, int step, double w) {
+    final why = _why[n.key]!, how = _how[n.key] ?? const ('Switch it ON, then come back.', 'ते ON करा, मग मागे या.');
+    final ink = sk.dark ? const Color(0xFFFFD98A) : const Color(0xFF7A4B00), text = sk.dark ? const Color(0xFFF3E6C8) : const Color(0xFF4A3300);
+    return Container(
+      key: const Key('aa-next'),
+      padding: EdgeInsets.all(DS.card(w)),
+      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF3A2C10) : const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(DS.rCard)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Step $step of $_all', mr: 'पायरी $step / $_all', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: ink)),
+        const SizedBox(height: DS.s1),
+        Text(n.en, mr: n.mr, style: TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: text)),
+        const SizedBox(height: DS.s1),
+        Text('${why.$1} ${how.$1}', mr: '${why.$2} ${how.$2}', style: TextStyle(fontSize: 14.5, height: 1.4, color: text)),
+        const SizedBox(height: DS.s3),
+        FilledButton(
+          key: const Key('aa-next-go'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: sk.dark ? const Color(0xFFDCC48E) : const Color(0xFF10203F), foregroundColor: sk.dark ? const Color(0xFF1B1608) : Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DS.rCard))),
+          onPressed: () => _fix(n.key),
+          child: Text('Open this setting', mr: 'ही setting उघडा', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+        ),
+      ]),
     );
   }
 

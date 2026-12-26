@@ -195,20 +195,38 @@ void main() {
     await t.pump(const Duration(seconds: 4));
     await settle(t);
     expect(find.byKey(const Key('remind-off')), findsOneWidget);
-    expect(find.textContaining('Exact time, Show on locked screen'), findsOneWidget);
+    expect(find.textContaining('Show over other apps, Show on locked screen, Exact time'), findsOneWidget, reason: '(3.257.0) the popup is asked too');
     await t.tap(find.byKey(const Key('remind-fix')));
     await settle(t);
     expect(find.byType(AttendAlertsScreen), findsOneWidget);
-    expect(find.textContaining('3 settings are off'), findsOneWidget);
-    await t.tap(find.byKey(const Key('aa-fix-exact')));
-    await settle(t);
-    expect(kit.pages, ['exact']);
-    // back from Android's page: read again
-    kit.state = {...kit.state, 'exact': true, 'full': true, 'over': true};
-    for (final st in const [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
-      t.binding.handleAppLifecycleStateChanged(st);
+    // one step after another: back with it ON the next one stands there; back without it the same one stays
+    Future<void> back(Map<String, dynamic> on) async {
+      kit.state = {...kit.state, ...on};
+      for (final st in const [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        t.binding.handleAppLifecycleStateChanged(st);
+      }
+      await settle(t);
     }
+
+    Finder at(String x) => find.descendant(of: find.byKey(const Key('aa-next')), matching: find.textContaining(x));
+    expect(at('Step 1 of 3'), findsOneWidget);
+    expect(at('Show over other apps'), findsOneWidget);
+    await t.tap(find.byKey(const Key('aa-next-go')));
     await settle(t);
+    await back({});
+    expect(at('Step 1 of 3'), findsOneWidget);
+    await back({'over': true});
+    expect(at('Step 2 of 3'), findsOneWidget);
+    expect(at('Show on locked screen'), findsOneWidget);
+    await t.tap(find.byKey(const Key('aa-next-go')));
+    await settle(t);
+    await back({'full': true});
+    expect(at('Step 3 of 3'), findsOneWidget);
+    await t.tap(find.byKey(const Key('aa-next-go')));
+    await settle(t);
+    expect(kit.pages, ['over', 'full', 'exact']);
+    await back({'exact': true});
+    expect(find.byKey(const Key('aa-next')), findsNothing);
     expect(find.textContaining('Everything is on'), findsOneWidget);
     // the test: the real reminder marked TEST
     await t.tap(find.byKey(const Key('aa-test')));
@@ -223,7 +241,7 @@ void main() {
     testWidgets('the page as in his picture – $name', (t) async {
       final srv = await home(t);
       expect(srv.hrRemind, isNotNull);
-      kit.state = {...kit.state, 'exact': false, 'battery': false, 'maker': 'vivo'};
+      kit.state = {...kit.state, 'over': false, 'full': false, 'exact': false, 'battery': false, 'maker': 'vivo'};
       t.view.physicalSize = Size(wide * 3, 780 * 3);
       if (dark) {
         t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;

@@ -191,7 +191,8 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   }
 
   /* (3.256.0 – his order of 26-12-2026: "Automatic Permission Checking, Fix Now") THE ATTENDANCE REMINDER is ON for him and this phone would hold it back: one box, at most once a day, "Fix now" → the page
-   * "Attendance alerts". Only over Home – never over a page he works on, never while a punch is going. "Show over other apps" and the location do not ask by themselves (they stand on the page). */
+   * "Attendance alerts". Only over Home – never over a page he works on, never while a punch is going. (3.257.0) "Show over other apps" is asked too – without it only a notification comes over another app,
+   * never the popup (his test of 26-12-2026); the page takes him through what is off one after another. The location does not ask by itself (it stands on the page). */
   void _reminderSoon() {
     if (AttendRemind.on.value) unawaited(Future<void>.delayed(const Duration(seconds: 3), () => _busy || !mounted ? false : _reminder()));
   }
@@ -207,7 +208,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     if (!home) return false;
     final keep = s.api.keep, now = DateTime.now().millisecondsSinceEpoch;
     if (await keep.read(_kRemindNever) == '1' || now - (int.tryParse(await keep.read(_kRemindAsked) ?? '') ?? 0) < 24 * 3600000) return false;
-    final off = [for (final n in (await RemindKit.kit.health()).off) if (n.key != 'over' && n.key != 'location') n];
+    final off = (await RemindKit.kit.health()).steps;
     if (off.isEmpty || !ctx.mounted) return false;
     await keep.write(_kRemindAsked, '$now');
     if (!ctx.mounted) return false;
@@ -217,12 +218,13 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
       builder: (c) => AlertDialog(
         key: const Key('remind-off'),
         icon: const Icon(Icons.notifications_active_outlined, color: C.red, size: 32),
-        title: Text('The attendance reminder needs a setting', mr: 'हजेरीच्या आठवणीसाठी एक setting हवी', textAlign: TextAlign.center),
-        content: Text('Off on this phone: ${[for (final n in off) n.en].join(', ')}. The IN / OUT reminder may not come or may stay silent.', mr: 'या phone वर बंद आहे: ${[for (final n in off) n.mr].join(', ')}. IN / OUT ची आठवण येणार नाही किंवा आवाज होणार नाही.', textAlign: TextAlign.center),
+        title: Text('Switch on the attendance reminder', mr: 'हजेरीची आठवण चालू करा', textAlign: TextAlign.center),
+        content: Text('Off on this phone: ${[for (final n in off) n.en].join(', ')}. Until they are on, the reminder does not open on the screen as it should. It is done once.',
+            mr: 'या phone वर बंद आहे: ${[for (final n in off) n.mr].join(', ')}. हे चालू केल्याशिवाय आठवण screen वर नीट उघडत नाही. एकदाच करायचे आहे.', textAlign: TextAlign.center),
         actions: [
           TextButton(key: const Key('remind-never'), onPressed: () => Navigator.of(c).pop('never'), child: Text("Don't remind me", mr: 'पुन्हा सांगू नका')),
           TextButton(onPressed: () => Navigator.of(c).pop('later'), child: Text('Not now', mr: 'आत्ता नाही')),
-          FilledButton(key: const Key('remind-fix'), onPressed: () => Navigator.of(c).pop('fix'), child: Text('Fix now', mr: 'ठीक करा')),
+          FilledButton(key: const Key('remind-fix'), onPressed: () => Navigator.of(c).pop('fix'), child: Text('Switch on', mr: 'चालू करा')),
         ],
       ),
     );

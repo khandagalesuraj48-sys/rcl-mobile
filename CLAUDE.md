@@ -938,3 +938,11 @@ Store; the short version:
   5 minutes away, a save of his, a notification, his own pull or another day; his day alone after a minute; the same question at one moment goes once; the salary only on its page; a face fetched once
   (`kept_pic.dart`); "Try again" under an error that passes. **A NEW action that only looks** goes in `hrLooks` – else it counts as a change. A power given in the Portal shows at the next such reading.
 * What's new 75. Tests: `test/attend_alert_test.dart`, `test/hr_fresh_test.dart` (+ pictures `s256_*`); the phone's side: Robolectric on Android 7, 8, 13, 15 (not in this repository). NOT checked on a real phone.
+
+## 3.257.0 – the reminder's settings one after another, the popup's first (26-12-2026)
+* His test of 3.256.0 (a Samsung, Android 17): "test kel aahe but pop up nahi fkt notification yete ani sound yeto" – the test reached the phone in 2.2 s; "Show over other apps", "Show on locked screen" and "Exact time" were OFF
+  there (Android's own start for an app of Google Play) and the app had not asked for the first one by itself.
+* `RemindHealth.steps` (remind_kit.dart): what is off in the order it is switched on – notifications, sound, over other apps, locked screen, exact time, battery; the location never. The box over Home (`remind-off`,
+  note_layer.dart) asks for all of them, the popup too – once a day until they are on, or "Don't remind me". The page (`attend_alerts.dart` `aa-next`): "Step 1 of 3", why, what to press on Android's page, "Open this
+  setting" (`aa-next-go`); back with it ON the next one stands there by itself. Android gives an app no way to switch them on itself. "Sketchline Lion" is the name in Android's list (the `play` flavour's label).
+* What's new 76. Test: `test/attend_alert_test.dart`. NOT checked on a real phone.
