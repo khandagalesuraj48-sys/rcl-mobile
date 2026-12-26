@@ -918,3 +918,23 @@ Store; the short version:
 * Faster: HR Home's circle hands over the day it read in the last 20 s (`AttendanceScreen.first`) – not asked twice; in the one-press way the team's requests and Lion's check are asked after the punch;
   one press at a time (`AttendSender.going`). `StillWorking` (`att-slow`): 5 s on one step – the location / the slow internet said in words.
 * What's new 74. Tests: `test/attend_send_test.dart`, `test/hr_hardening_test.dart`. NOT checked on a real phone.
+
+## 3.256.0 – the attendance reminder with its screen, sound and vibration; HR read again only when needed (26-12-2026)
+* His order "Smart Attendance Reminder" (as Rapido Captain: popup, sound, vibration, from 30 minutes before the shift until the cutoff every 10 minutes, Mark Attendance / Ignore, Fix now, Test Alert), his
+  approved pictures ("YESS HECH BANAW") and "ani he option on off krta yawet … in and out sathi". **HR decides** (rcl-hr `lib/attremind.js`, web Attendance alerts – IN and OUT apart, the company and each
+  site; never set = OFF): `myAttend` `remind` { in, out, before, every, grace, leave }. Not there / OFF / an iPhone: the ONE quiet notification of before.
+* **The plan** (`lib/core/attend_remind.dart` `alertPlan` – plain numbers, tested): IN until the late time ends – today while it is not marked, and the coming six days (never a weekly off, a holiday, a day
+  of approved leave); OUT only while he is IN, until the day closes by itself. A punch that waits on the phone is not asked again. Set again at every reading of his day; signed out / out of HR: gone.
+* **The phone's side** (`android/…/RemindKit.kt`, `RemindActivity.kt`, channel "sl/remind", `lib/core/remind_kit.dart`): Android's own alarm clock (exact where he allowed "Alarms & reminders"), kept over a
+  restart; the phone locked – the whole screen (where "Show on locked screen" is allowed, else a loud notification); another app on top – a card (where "Show over other apps" is allowed, else the notification);
+  the sound is the app's own (`res/raw/sl_attend.ogg`, made by `tool/sound/sl_attend.py`). Never faked: what Android does not allow is said on the page. Ignore ends that one; the next comes; marked ends all.
+* **"Mark Attendance"** → `PushTap` `p: 'mark'` → the marking page exactly as Home's circle opens it (after the sign-in and the lock; HR's own checks); a TEST opens the attendance page and never marks. HR's test
+  from the web comes as Firebase data `t: 'att'` – the phone's side shows it and answers the Portal's `api/att-ack`; the Dart side leaves it alone.
+* **Attendance alerts** (`lib/screens/attend_alerts.dart`, menu `me-alerts` – only while it is ON for him): each setting read now – OK / "Fix now" → Android's page of THAT setting; the test. This is the one
+  settings page of the app (his picture 4) – everything else of 06-12-2026 ("no Notification settings") stands. By itself: one box over Home, once a day (`note_layer.dart` `_reminder`). The phone's word of
+  its settings goes to the Portal with its health (`att`, `att_sound`, `att_exact`, `att_full`, `att_over`, `att_batt`, `att_loc`).
+* **It never stands in the way of IN / OUT:** every part of it is asked beside the day's reading, a fault is swallowed (no reminder – never no punch).
+* **HR read again only when something may have changed** ("unnecessary refresh आणि duplicate API calls टाळ"; `api.dart` `hrLooks` / `hrWrites` / `hrDays`, `hr_shell.dart` `_loadNow`): Home asks everything after
+  5 minutes away, a save of his, a notification, his own pull or another day; his day alone after a minute; the same question at one moment goes once; the salary only on its page; a face fetched once
+  (`kept_pic.dart`); "Try again" under an error that passes. **A NEW action that only looks** goes in `hrLooks` – else it counts as a change. A power given in the Portal shows at the next such reading.
+* What's new 75. Tests: `test/attend_alert_test.dart`, `test/hr_fresh_test.dart` (+ pictures `s256_*`); the phone's side: Robolectric on Android 7, 8, 13, 15 (not in this repository). NOT checked on a real phone.

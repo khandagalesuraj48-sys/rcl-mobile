@@ -1,16 +1,16 @@
-# 3.255.0
+# 3.256.0
 <en-US>
-• IN / OUT is safer: if the internet goes or HR is busy while it is being marked, your punch stays on the phone and is sent by itself, once. "Marked" is shown only when HR has it.
-• IN / OUT opens and marks faster.
-• A slow internet or a late location is said on the screen.
+• Attendance reminder (where HR switches it on): screen, sound and vibration from 30 minutes before your shift, every 10 minutes, until you mark IN; and before the day closes, for OUT.
+• IN / OUT is safer: if the internet goes while marking, your punch stays on the phone and is sent by itself, once.
+• IN / OUT and HR open faster.
 </en-US>
 <mr-IN>
-• IN / OUT जास्त सुरक्षित: लावताना internet गेले किंवा HR व्यस्त असेल तर हजेरी phone मध्ये राहते आणि आपोआप, एकदाच जाते. "लागले" हे HR कडे पोहोचल्यावरच दिसते.
-• IN / OUT लवकर उघडते आणि लवकर लागते.
-• Internet slow किंवा location ला वेळ लागत असेल तर screen वर दिसते.
+• हजेरीची आठवण (HR ने चालू केली असेल तिथे): shift च्या 30 मिनिटे आधीपासून दर 10 मिनिटांनी screen, आवाज आणि vibration – IN लावेपर्यंत; दिवस बंद होण्याआधी OUT साठी.
+• IN / OUT जास्त सुरक्षित: लावताना internet गेले तर हजेरी phone मध्ये राहते आणि आपोआप, एकदाच जाते.
+• IN / OUT आणि HR लवकर उघडते.
 </mr-IN>
 <hi-IN>
-• IN / OUT ज़्यादा सुरक्षित: लगाते समय internet चला जाए या HR व्यस्त हो तो हाज़िरी फ़ोन में रहती है और अपने आप, एक ही बार जाती है। "लगा" तभी दिखता है जब HR के पास पहुँचे।
-• IN / OUT जल्दी खुलता और लगता है।
-• Internet slow हो या location में देर हो तो screen पर दिखता है।
+• हाज़िरी की याद (जहाँ HR ने चालू की हो): shift से 30 मिनट पहले से हर 10 मिनट पर screen, आवाज़ और vibration – IN लगाने तक; दिन बंद होने से पहले OUT के लिए।
+• IN / OUT ज़्यादा सुरक्षित: लगाते समय internet जाए तो हाज़िरी फ़ोन में रहती है और अपने आप, एक ही बार जाती है।
+• IN / OUT और HR जल्दी खुलते हैं।
 </hi-IN>
