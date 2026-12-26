@@ -94,6 +94,18 @@ void main() {
     await net(t);
     await settle(t, 400);
     expect(srv.hrDocNa['pan'], 'applied for');
+    // PAN: the pop-up – one month, the last day; only his OK takes it away
+    expect(find.byKey(const Key('pan-month')), findsOneWidget);
+    expect(find.text('26-01-2027'), findsOneWidget);
+    expect(find.textContaining('is not offered again and your IN / OUT stops'), findsOneWidget);
+    await t.tapAt(const Offset(10, 10));
+    await settle(t, 400);
+    expect(find.byKey(const Key('pan-month')), findsOneWidget, reason: 'a touch outside does not close it');
+    await t.tap(find.byKey(const Key('pan-month-ok')));
+    await settle(t, 400);
+    await net(t);
+    await settle(t, 400);
+    expect(find.byKey(const Key('pan-month')), findsNothing);
     expect(find.byKey(const Key('pt-todo-pan')), findsNothing);
     expect(find.text('Still to upload (2)'), findsOneWidget);
     // his bank paper is there meanwhile; the last one marked – nothing left: the sheet closes and the app is open
@@ -104,6 +116,7 @@ void main() {
     await settle(t, 400);
     await net(t);
     await settle(t, 700);
+    expect(find.byKey(const Key('pan-month')), findsNothing, reason: 'only PAN has a month');
     expect(srv.hrDocNa.containsKey('education'), isTrue);
     expect(find.byKey(const Key('pt-sheet')), findsNothing);
     expect(find.byKey(const Key('hr-home')), findsOneWidget);
@@ -119,6 +132,18 @@ void main() {
     await open(t, {'last': '2026-10-19', 'left': 5, 'over': false, 'own': false});
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s205_papers_time.png'));
+  }, tags: ['golden']);
+
+  testWidgets('(picture, 3.253.0) PAN marked "Not available": the one month', (t) async {
+    await open(t, {'last': '2026-10-12', 'left': 0, 'over': true, 'own': false});
+    await t.tap(find.byKey(const Key('pt-na-pan')));
+    await settle(t, 400);
+    await t.tap(find.byKey(const Key('doc-na-ok')));
+    await settle(t, 400);
+    await net(t);
+    await pics(t);
+    await settle(t, 400);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s253_pan_month.png'));
   }, tags: ['golden']);
 
   testWidgets('(picture) after the last date', (t) async {

@@ -889,3 +889,6 @@ Store; the short version:
 * `lib/screens/not_available.dart` – ONE question (`askNotAvailable`) and ONE pill (`NaPill`) for My documents and the sheet at the opening (`papers_time.dart`, `pt-na-<key>`): only where rcl-hr
   `myGate` says `allow_na` (never Aadhaar, the bank paper, a driver's / an operator's licence, a paper Lion says is another one); marked (`myDocNa`) – what is left is asked again, nothing left = the sheet closes. **A NEW place that
   asks for a paper** uses these two. An HR server of before: the sheet as before. What's new 72. Test: `test/papers_time_test.dart` (3.253.0). NOT checked on a real phone.
+* **PAN "Not available" = one month** (his words: "pan not available kel tr user la prt pop up de 1 month madhe pan dya nahi tr parat not avilble cha option disnar nahi, purn block"): the answer of
+  `myDocNa` carries `pan` { until, words } (rcl-hr `lib/panmonth.js` – the month is the server's); `showPanMonth` (`pan-month`, only OK takes it away) in all three places (the sheet, My documents, the
+  first papers screen); My documents says the last day under it (`doc-na-until-pan`). An HR server of before: nothing of it.

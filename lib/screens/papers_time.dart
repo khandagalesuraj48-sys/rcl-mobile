@@ -77,7 +77,8 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
       _err = '';
     });
     try {
-      await widget.ask({'action': 'myDocNa', 'kind': x['key'], 'na': true, 'reason': why});
+      final a = await widget.ask({'action': 'myDocNa', 'kind': x['key'], 'na': true, 'reason': why});
+      if (mounted) await showPanMonth(context, a);
       await _again();
     } catch (e) {
       if (mounted) setState(() => _err = errText(e));

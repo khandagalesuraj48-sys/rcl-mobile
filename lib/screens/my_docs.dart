@@ -209,19 +209,26 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   Future<void> _na(Map k) async {
     final why = await askNotAvailable(context, tr('${k['name']}'));
     if (why == null || !mounted) return;
-    if (await _naSend({'action': 'myDocNa', 'kind': k['key'], 'na': true, 'reason': why}, k) && mounted) donePop(context, _t('Marked "Not available"', '"उपलब्ध नाही" केले'));
+    if (await _naSend({'action': 'myDocNa', 'kind': k['key'], 'na': true, 'reason': why}, k) && mounted) {
+      if (_naAnswer?['pan'] is Map) {
+        await showPanMonth(context, _naAnswer);
+      } else {
+        donePop(context, _t('Marked "Not available"', '"उपलब्ध नाही" केले'));
+      }
+    }
   }
 
   /// his own "Not available" taken back: the paper is to verify again (Verify = upload)
   Future<void> _undoNa(Map k) => _naSend({'action': 'myDocNa', 'kind': k['key'], 'na': false}, k);
 
+  Map? _naAnswer; // (3.253.0) PAN: the one month (showPanMonth)
   Future<bool> _naSend(Map<String, dynamic> body, Map k) async {
     setState(() {
       _busy = '${k['key']}';
       err = '';
     });
     try {
-      await widget.ask(body);
+      _naAnswer = await widget.ask(body);
       await _load();
       return true;
     } catch (e) {
@@ -401,6 +408,12 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
                   ),
                 ),
               ]),
+              // (3.253.0) PAN "Not available": one month – the last day
+              if (mine && '${k['na_until'] ?? ''}'.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text('Give it by ${naDate(k['na_until'])}', mr: '${naDate(k['na_until'])} पर्यंत द्या', key: Key('doc-na-until-${k['key']}'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFFA50016))),
+                ),
               if (mine && note.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),

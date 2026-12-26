@@ -82,11 +82,16 @@ void main() {
     await net(t);
     final sent = srv.hrSent.lastWhere((x) => x['action'] == 'myDocNa');
     expect([sent['kind'], sent['na'], sent['reason'], sent.containsKey('id')], ['pan', true, 'I never had a PAN card', false], reason: 'his reason; no employee id – the server knows who he is');
-    expect(find.text('Marked "Not available"'), findsOneWidget, reason: 'said at once');
+    // (3.253.0) PAN: the one month, taken away only by his OK
+    await settle(t, 400);
+    expect(find.byKey(const Key('pan-month')), findsOneWidget, reason: 'the month is said at once');
+    expect(find.text('26-01-2027'), findsOneWidget);
+    await t.tap(find.byKey(const Key('pan-month-ok')));
     await settle(t, 2500);
     expect(find.byKey(const Key('doc-na-pan')), findsNothing, reason: 'no longer to verify');
     expect(text(t, 'doc-ok-pan'), 'Not available');
     expect(text(t, 'doc-na-note-pan'), '“I never had a PAN card”');
+    expect(find.descendant(of: find.byKey(const Key('doc-na-until-pan')), matching: find.text('Give it by 26-01-2027')), findsOneWidget, reason: 'the last day stands under it');
     expect(find.byKey(const Key('doc-na-undo-pan')), findsOneWidget);
     expect(find.text('Verified · Not available'), findsOneWidget, reason: 'the section says it');
     expect(t.widget<Text>(find.byKey(const Key('docs-todo-n'))).data, '3');

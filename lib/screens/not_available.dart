@@ -1,13 +1,16 @@
 /* "NOT AVAILABLE" (3.231.0 – his words of 17-12-2026: "employee la document upload krtana not available ch option de … ekhade kade nasel tr not
  * available disel"; 3.253.0 – 26-12-2026: "user kade document nastil tr not available karaych option … te pn de jene krun sign in adnar nahiye"):
  * one pill and one question for every place a paper is asked – My documents and the sheet at the app's opening (papers_time.dart). Which paper
- * may be marked is the server's word (`allow_na` – never Aadhaar, the bank paper, his photo); it is saved with rcl-hr `myDocNa`. */
+ * may be marked is the server's word (`allow_na` – never Aadhaar, the bank paper, his photo, a driver's / an operator's licence); it is saved with rcl-hr
+ * `myDocNa`. PAN (his words: "pan not available kel tr user la prt pop up de 1 month madhe pan dya nahi tr parat not avilble cha option disnar nahi, purn
+ * block"): the answer carries `pan` { until, words } – [showPanMonth], pressed away by him; the month itself is the server's (rcl-hr lib/panmonth.js). */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
 import '../core/ds.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
+import 'lion_check.dart' show lionWord;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -31,6 +34,52 @@ Future<String?> askNotAvailable(BuildContext context, String name) async {
     ),
   );
   return yes == true ? ctrl.text.trim() : null;
+}
+
+String naDate(Object? d) {
+  final s = '${d ?? ''}';
+  return s.length >= 10 ? '${s.substring(8, 10)}-${s.substring(5, 7)}-${s.substring(0, 4)}' : s;
+}
+
+/// after PAN was marked "Not available": the one month and its last day (the server's words); nothing when the answer has none
+Future<void> showPanMonth(BuildContext context, Object? answer) async {
+  final pan = answer is Map && answer['pan'] is Map ? answer['pan'] as Map : null;
+  if (pan == null || !context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (c) => AlertDialog(
+      key: const Key('pan-month'),
+      icon: const Icon(Icons.event_available_rounded, size: 34, color: Color(0xFFD0021B)),
+      title: Text('Give your PAN card within 1 month', mr: '1 महिन्यात PAN कार्ड द्या', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: DS.s3),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: const Color(0xFFFDE8EA), borderRadius: BorderRadius.circular(14)),
+            child: m.Text(naDate(pan['until']), key: const Key('pan-month-date'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF8A0013))),
+          ),
+          const SizedBox(height: DS.s3),
+          m.Text(lionWord(pan['words']), key: const Key('pan-month-words'), style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink)),
+        ]),
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: FilledButton(
+            key: const Key('pan-month-ok'),
+            style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            onPressed: () => Navigator.pop(c),
+            child: Text('OK, I understand', mr: 'ठीक आहे, समजले', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// the quiet pill under a paper, in a finger's height; [onTap] null = off

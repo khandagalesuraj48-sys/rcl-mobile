@@ -25,9 +25,11 @@ class News {
 const kNews = <News>[
   News(72, '26-12-2026', [
     'Papers: if you do not have a paper, press "Not available" in the "Upload your papers" window itself – with a short reason. (Not for Aadhaar, the bank paper and the licence of a driver / an operator.)',
+    'PAN card "Not available": give the PAN card within 1 month – the last day is shown. After that "Not available" is not offered again and IN / OUT stops until it is uploaded.',
     'The driving licence is asked of drivers and operators only.',
   ], [
     'कागदपत्रे: एखादा कागद नसेल तर "Upload your papers" च्या window मध्येच "उपलब्ध नाही" दाबा – थोडक्यात कारण लिहा. (Aadhaar, bank चा कागद आणि driver / operator चे licence यांसाठी नाही.)',
+    'PAN कार्ड "उपलब्ध नाही" केले तर 1 महिन्यात PAN द्या – शेवटची तारीख दिसेल. त्यानंतर "उपलब्ध नाही" चा पर्याय परत मिळणार नाही आणि upload करेपर्यंत IN / OUT बंद राहील.',
     'Driving licence आता फक्त drivers आणि operators कडेच मागितले जाते.',
   ]),
   News(71, '26-12-2026', [
