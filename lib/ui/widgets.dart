@@ -163,9 +163,49 @@ class InfoLine extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(child: Text(text, style: TextStyle(fontSize: 14, height: 1.35, color: bad ? C.red : C.greenDark, fontWeight: FontWeight.w500))),
           ]),
+          if (bad) RetryLink(text: text),
           if (bad && help) FixHelpLink(text),
         ]),
       );
+  }
+}
+
+/// (3.256.0 – his order of 26-12-2026: "error असल्यास retry option दे") "Try again" under an error that passes – no answer, the internet, the server busy: it reads the page as
+/// pulling it down does (the RefreshIndicator around it) or calls [onRetry]. A refusal by a rule has none: asking again would say the same.
+class RetryLink extends StatefulWidget {
+  const RetryLink({super.key, this.text, this.onRetry});
+  final String? text;
+  final Future<void> Function()? onRetry;
+  static final _passes = RegExp(r'busy|try again|no internet|no network|did not answer|network|gateway|timed? ?out', caseSensitive: false);
+  @override
+  State<RetryLink> createState() => _RetryLinkState();
+}
+
+class _RetryLinkState extends State<RetryLink> {
+  bool _on = false;
+  @override
+  Widget build(BuildContext context) {
+    final go = widget.onRetry ?? (RetryLink._passes.hasMatch(widget.text ?? '') ? context.findAncestorWidgetOfExactType<RefreshIndicator>()?.onRefresh : null);
+    if (go == null) return const SizedBox.shrink();
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        key: const Key('retry'),
+        style: TextButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 8)),
+        onPressed: _on
+            ? null
+            : () async {
+                setState(() => _on = true);
+                try {
+                  await go();
+                } catch (_) {/* the page says its own error */} finally {
+                  if (mounted) setState(() => _on = false);
+                }
+              },
+        icon: _on ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh_rounded, size: 18),
+        label: Text('Try again', mr: 'पुन्हा प्रयत्न करा', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+      ),
+    );
   }
 }
 

@@ -21,6 +21,7 @@ import 'format.dart';
 import 'fuel.dart';
 import 'attend.dart' show AttendStore;
 import 'hr_cache.dart';
+import 'kept_pic.dart' show KeptPic;
 import 'hr_track.dart';
 import 'lang.dart';
 import 'safe_keep.dart';
@@ -2111,6 +2112,7 @@ class Session extends ChangeNotifier {
     final was = email;
     try {
       await HrCache.forget(was).timeout(const Duration(seconds: 3));
+      await KeptPic.forget().timeout(const Duration(seconds: 3)); // (3.256.0) the small faces
       await AttendStore.forgetRead(was).timeout(const Duration(seconds: 3));
     } catch (_) {/* signing out never waits for it – the 30 days remove what is left */}
     await api.signOut();

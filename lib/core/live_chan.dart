@@ -78,6 +78,9 @@ class LiveChan {
   Timer? _t;
   DateTime _last = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// (3.256.0) true while the screens' own readings are being called because of a word heard – HR Home then does not read everything at each word of the site
+  bool telling = false;
+
   /// how many times a screen was read again (the tests)
   int reads = 0;
 
@@ -134,9 +137,11 @@ class LiveChan {
     _wait.clear();
     _last = DateTime.now();
     reads++;
+    telling = true;
     for (final f in fns) {
       unawaited(Future.sync(f).catchError((Object _) {})); // the screen's own reading shows its own error, as a pull would
     }
+    telling = false;
   }
 
   /// The readings of the lists shown on the screen [r]: its RefreshIndicators that are on the screen (not a tab kept under another).

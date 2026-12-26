@@ -899,7 +899,51 @@ class Api {
 
   /// POST <hr>/api/hr { action, … } with his HR sign-in of this site – a new sign-in when it has ended (once).
   /// [path] (3.111.0): 'hr' – HR's actions; 'face' – the face for attendance (its own endpoint of the same server, the same sign-in).
+  /// (3.256.0 – his order of 26-12-2026: "बदल झाल्यावरच संबंधित माहिती update कर", "duplicate API calls टाळ") HR's actions that only LOOK: they change nothing, so what a page
+  /// shows is not read again because of them ([hrWrites]) – and the same question asked twice at the same moment goes once ([_hrSame]). An action not named here
+  /// counts as a change – a NEW one too: the pages are then read again, as before.
+  static const hrLooks = {
+    'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', //
+    'myMonth', 'myHr', 'mySlips', 'myPayLive', 'myTeam', 'teamHistory', 'myPlaces', 'myProfile', 'myDocs', 'myDocCheck', 'myNotices', 'flowList', 'flowOpen', 'flowCount', 'myLeaveFiles', 'myLeaveFileLink', 'teamBossPick',
+  };
+  static const _hrNoChange = {'trackSend', 'selfieUrl', 'proofUrl'};
+
+  /// how many times something of HR may have changed from this phone (a save, a decision, a refusal of access)
+  int hrWrites = 0;
+
+  /// how many punches went from this phone: his day (IN / OUT, what comes next) is read again after each – never an old one shown
+  int hrDays = 0;
+  final Map<String, Future<Map<String, dynamic>>> _hrSame = {};
+
   Future<Map<String, dynamic>> hr(String siteCode, String hrUrl, String module, Map<String, dynamic> body, {String path = 'hr'}) async {
+    final a = '${body['action']}';
+    if (path != 'hr' || !hrLooks.contains(a)) {
+      try {
+        return await _hrAsk(siteCode, hrUrl, module, body, path);
+      } finally {
+        // (also when no answer came: it may have been saved)
+        if (a == 'punch') {
+          hrDays++;
+        } else if (!_hrNoChange.contains(a)) {
+          hrWrites++;
+        }
+      }
+    }
+    final key = '$siteCode|$hrUrl|$module|${jsonEncode(body)}', on = _hrSame[key];
+    if (on != null) return {...await on};
+    final f = _hrAsk(siteCode, hrUrl, module, body, path);
+    _hrSame[key] = f;
+    try {
+      return await f;
+    } on ApiError catch (e) {
+      if (e.status == 403) hrWrites++; // (what he may do is not what the page thought: read again)
+      rethrow;
+    } finally {
+      if (identical(_hrSame[key], f)) _hrSame.remove(key);
+    }
+  }
+
+  Future<Map<String, dynamic>> _hrAsk(String siteCode, String hrUrl, String module, Map<String, dynamic> body, String path) async {
     _base('hr', hrUrl);
     for (var tryNo = 1;; tryNo++) {
       final key = '$siteCode|$hrUrl|$module';

@@ -346,26 +346,34 @@ void main() {
     });
   }
 
-  // (3.235.0 – his words: "salary show krtana load hote mg yete he salary khup fast yeyela haw"; his answer "दोन्ही करा") HR Home asks his salary
-  // ahead (memory only): the Salary page shows it at once – the first frame – and reads it again behind
-  testWidgets('(3.235.0) HR Home asks the salary ahead: the Salary page shows it at once', (t) async {
+  // (3.256.0 – his order of 26-12-2026: "Salary फक्त Salary page उघडल्यावर load कर") HR Home never asks his salary (3.235.0 asked it ahead); the Salary page shows its shape
+  // until the answer comes; opened again, what was read stands at once and is read again behind
+  testWidgets('(3.256.0) the salary is asked on the Salary page only; its shape first; opened again at once', (t) async {
     phone(t);
     final srv = await start(t, pay: livePay());
     await net(t);
-    expect(srv.hrSent.where((x) => x['action'] == 'myPayLive'), isNotEmpty, reason: 'asked when HR Home was read – before Salary is pressed');
-    expect(srv.hrSent.where((x) => x['action'] == 'mySlips'), isNotEmpty);
-    final before = srv.hrSent.where((x) => x['action'] == 'myPayLive').length;
-    if (find.byKey(const Key('hh-slip')).evaluate().isEmpty) await t.scrollUntilVisible(find.byKey(const Key('hh-slip')), 250, scrollable: find.byType(Scrollable).first);
-    await t.ensureVisible(find.byKey(const Key('hh-slip')));
-    await settle(t, 300);
-    await clearOfBar(t, find.byKey(const Key('hh-slip')));
-    await t.tap(find.byKey(const Key('hh-slip')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 400)); // the page's way in – no answer of the server yet
+    int asked(String a) => srv.hrSent.where((x) => x['action'] == a).length;
+    expect([asked('myPayLive'), asked('mySlips')], [0, 0], reason: 'HR Home does not ask it');
+    Future<void> open() async {
+      if (find.byKey(const Key('hh-slip')).evaluate().isEmpty) await t.scrollUntilVisible(find.byKey(const Key('hh-slip')), 250, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.byKey(const Key('hh-slip')));
+      await settle(t, 300);
+      await clearOfBar(t, find.byKey(const Key('hh-slip')));
+      await t.tap(find.byKey(const Key('hh-slip')));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    await open();
+    await net(t);
+    expect(find.byKey(const Key('pl-top')), findsOneWidget);
+    expect([asked('myPayLive'), asked('mySlips')], [1, 1]);
+    await t.pageBack();
+    await settle(t, 600);
+    await open();
     expect(find.byKey(const Key('pl-top')), findsOneWidget, reason: 'the salary is there at once');
     await net(t);
-    expect(srv.hrSent.where((x) => x['action'] == 'myPayLive').length, greaterThan(before), reason: 'and read again behind');
-    expect(find.byKey(const Key('pl-top')), findsOneWidget);
+    expect(asked('myPayLive'), 2, reason: 'and read again behind');
   });
 
   testWidgets('(3.232.0) no Payroll settings / an HR server of before: Salary shows his slips only – no card', (t) async {

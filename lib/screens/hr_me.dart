@@ -22,6 +22,7 @@ import '../core/api.dart' show ApiError;
 import '../core/attend_pdf.dart' show payslipPdf;
 import '../core/hr_cache.dart';
 import '../core/hr_cats.dart';
+import '../core/kept_pic.dart';
 import '../core/hr_track.dart' show HrTrack;
 import '../core/play_update.dart' show onPlay, playLook, PlayHas;
 import '../core/update.dart';
@@ -33,6 +34,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/scope.dart';
+import '../ui/skeleton.dart' show Skeleton;
 import '../ui/sys_bars.dart';
 import '../ui/t.dart';
 import '../ui/design.dart';
@@ -1216,6 +1218,7 @@ class SalarySlipsScreen extends StatefulWidget {
 class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   List<Map> slips = const [];
   Map pay = const {}; // his salary of this month so far – never kept on the phone
+  bool payOn = true; // it is being asked (nothing shown yet: its shape)
   Map who = const {}; // (3.119.0) his name and code, as the server says them – the PDF's head
   int making = -1; // which slip's PDF is being made
   bool loading = true;
@@ -1226,7 +1229,8 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   @override
   void initState() {
     super.initState();
-    // (3.235.0) what HR Home asked ahead (memory only) is shown at once; the server is asked again behind
+    // (3.256.0 – his order of 26-12-2026: "Salary फक्त Salary page उघडल्यावर load कर") asked HERE only; opened again in the same opening of the app, what was
+    // read is shown at once (memory only) and read again behind
     final p = HrCache.now('payLive'), sl = HrCache.now('mySlips');
     if (p != null) pay = p;
     if (sl != null) _slipsOf(sl);
@@ -1247,7 +1251,9 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
       HrCache.putMem('payLive', j);
       if (mounted) setState(() => pay = j);
     } catch (_) {
-      if (mounted && pay.isEmpty) setState(() => pay = const {});
+      // (an HR server without it, or a fault: no card – what was shown stays)
+    } finally {
+      if (mounted) setState(() => payOn = false);
     }
   }
 
@@ -1379,12 +1385,13 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
         body: loading
             ? const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
             : ListView(key: const Key('slips-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
+                if (pay.isEmpty && payOn) ...[Skeleton.box(key: const Key('slips-pay-wait'), height: 150), const SizedBox(height: 16)],
                 if (payTop(context, pay, onOpen: () => openMySalary(context, pay, ask: widget.ask)) case final top?) ...[
                   leaveHero(key: const Key('slips-pay'), child: top),
                   const SizedBox(height: 16),
                   if (slips.isNotEmpty) hrTitle('Salary slips', 'पगार पावत्या'),
                 ],
-                if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: hrNote(err, key: const Key('slips-err'))),
+                if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [hrNote(err, key: const Key('slips-err')), RetryLink(onRetry: _load)])),
                 if (slips.isEmpty && err.isEmpty)
                   hrCard([
                     hrTitle('No salary slip yet', 'अजून पगार पावती नाही'),
@@ -1586,7 +1593,7 @@ Widget hrFace(String name, String url, {required double size, required double ra
   // again each time and the letters showed meanwhile – the blink. The first link of a picture is kept while the app runs, so the
   // picture already on the phone is shown and nothing is fetched twice; a link that no longer works is forgotten (the next
   // reading's link is used). The picture fills the whole circle; the gold ring is drawn over its edge.
-  final file = url.split('?').first, link = url.isEmpty ? '' : _faceLink.putIfAbsent(file, () => url);
+  // (3.256.0) kept by its place (core/kept_pic.dart): fetched once, small and sealed on the phone – a new link of the same photo fetches nothing
   return Container(
     width: size,
     height: size,
@@ -1600,20 +1607,14 @@ Widget hrFace(String name, String url, {required double size, required double ra
         alignment: Alignment.center,
         child: url.isEmpty
             ? abc
-            : Image.network(link, key: const Key('face-pic'), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) {
-                _faceLink.remove(file);
-                return abc;
-              }, frameBuilder: (_, child, frame, sync) => sync || frame != null ? child : abc),
+            : Image(image: KeptPic(url), key: const Key('face-pic'), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => abc, frameBuilder: (_, child, frame, sync) => sync || frame != null ? child : abc),
       ),
     ),
   );
 }
 
-/// the first link of each photo, by its file (see [hrFace])
-final Map<String, String> _faceLink = {};
-
-/// A new photo was set: the kept links are let go.
-void hrFaceForget() => _faceLink.clear();
+/// A new photo was set: the kept faces are let go (the new one has a place of its own).
+void hrFaceForget() => unawaited(KeptPic.forget());
 
 /// (3.112.0, asked 12-11-2026: "attendance app madhe app update check update as kahi nahiye te banaw") the app's version and its
 /// update. (3.200.0 – his picture of Me: "check update last update he ekatch kr tyat sagle asaw") ONE card: the version, the day of

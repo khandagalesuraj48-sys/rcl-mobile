@@ -21,6 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/hr_cats.dart';
+import '../core/kept_pic.dart';
 import '../core/photo.dart';
 import '../core/vl_voice.dart';
 import '../core/voice.dart';
@@ -68,7 +69,7 @@ Widget _face(Map p, {double size = 48}) {
     alignment: Alignment.center,
     child: url.isEmpty
         ? m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))
-        : Image.network(url, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))),
+        : Image(image: KeptPic(url), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))),
   );
 }
 
