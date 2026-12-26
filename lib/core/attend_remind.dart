@@ -160,6 +160,12 @@ class AttendRemind {
   /// IN / OUT was marked (or tried) from the reminder's own button: Home reads his day again – never an old "Mark IN" left standing
   static final ValueNotifier<int> marked = ValueNotifier(0);
 
+  /// (3.257.0 – his words of 26-12-2026: "pop up ala, mark attendace kel ki … home page war yeyla haway, in out jithun kel jat tithe") the reminder's button: HR's Home comes to its first page, the circle of IN / OUT
+  static final ValueNotifier<int> home = ValueNotifier(0);
+
+  /// when he came by that button last: nothing is asked of him then – he came to mark
+  static DateTime? came;
+
   /// A punch of his is kept on this phone ('in' / 'out'; '' none): he is not asked for the same again.
   static Future<void> kept(String kind) async {
     if (kind == _waits) return;

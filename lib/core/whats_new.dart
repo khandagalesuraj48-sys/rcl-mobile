@@ -24,9 +24,11 @@ class News {
 /// The newest first.
 const kNews = <News>[
   News(76, '26-12-2026', [
-    'Attendance reminder: the app now asks for the settings of the popup by itself and takes you through them one after another – once. Until they are on, only a notification comes.',
+    'Attendance reminder: what your phone still blocks is asked as soon as the app opens, one step after another. Until it is allowed, only a notification comes – not the popup.',
+    '"Mark Attendance" on the reminder now opens Home, where you mark IN / OUT.',
   ], [
-    'हजेरीची आठवण: popup साठी लागणाऱ्या settings आता app स्वतः विचारते आणि एकामागे एक चालू करायला नेते – एकदाच. त्या चालू होईपर्यंत फक्त notification येते.',
+    'हजेरीची आठवण: phone मध्ये ज्या परवानग्या बंद आहेत त्या app उघडताच एकामागे एक मागितल्या जातात. त्या दिल्या नाहीत तर popup येत नाही, फक्त notification येते.',
+    'आठवणीवरचे "हजेरी लावा" दाबले की आता Home उघडते – तिथेच IN / OUT लावा.',
   ]),
   News(75, '26-12-2026', [
     'Attendance reminder: where HR has switched it on, the phone reminds you with a screen, sound and vibration – from 30 minutes before your shift, every 10 minutes, until IN is marked; before the day closes, for OUT.',
