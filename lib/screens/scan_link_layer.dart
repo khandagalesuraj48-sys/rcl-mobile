@@ -21,7 +21,7 @@ import 'attach_box.dart' show CaptureScreen;
 import 'attend_reqs.dart' show HrAsk;
 import '../core/attend_remind.dart' show AttendRemind;
 import 'attend_alerts.dart' show AttendAlertsScreen;
-import 'attendance.dart' show AttendMonthScreen, AttendanceScreen, hrModule, hrSite;
+import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite, kHrHome, openAttendanceOver;
 import 'hr_me.dart' show MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen, MyTeamScreen;
 import 'my_requests.dart' show MyRequestsScreen;
 import 'hr_office.dart' as hro show ApprovalsScreen, ReleasePhoneScreen;
@@ -171,6 +171,25 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
     Widget? page;
     final p = t.p, ev = t.ev;
     HrAsk hr() => (body) => hrAsk(s, body);
+    /* (3.257.0 – his words of 26-12-2026: "pop up ala, mark attendace kel ki … home page war yeyla haway, in out jithun kel jat tithe") the reminder's "Mark Attendance": HR's Home, where the circle of IN / OUT is.
+     * HR's Home on the screen already: it comes to its first page and reads his day; anything else on the screen (Vehicle, the site home, a leave half written): HR's Home over it – Back returns to it, nothing
+     * is lost. A punch being sent this moment is never disturbed. */
+    if (mod == 'hr' && p == 'home') {
+      if (AttendSender.going.isNotEmpty || hrSite(s) == null || hrModule(s) == null) return;
+      AttendRemind.came = DateTime.now();
+      var there = false;
+      nav.popUntil((r) {
+        there = r.settings.name == kHrHome || (r.isFirst && s.showHr);
+        return true; // (only looked at – nothing is closed)
+      });
+      if (there) {
+        AttendRemind.home.value++;
+      } else {
+        await openAttendanceOver(nav);
+        AttendRemind.marked.value++; // the page under it reads his day again
+      }
+      return;
+    }
     switch (mod) {
       case 'mechanical':
         if (s.siteHome && s.modPick != 'mechanical') s.pickModule('mechanical');
@@ -184,7 +203,6 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
       case 'hr':
         if (s.siteHome && s.modPick != 'hr') s.pickModule('hr');
         if (hrSite(s) == null || hrModule(s) == null) break;
-        if (p == 'mark' && AttendSender.going.isNotEmpty) return; // (3.256.0) his punch is being sent this moment – not a second page over it
         page = switch (p) {
           'approvals' => hro.ApprovalsScreen(ask: hr()),
           'leave' => LeaveScreen(ask: hr()),
@@ -199,8 +217,6 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'documents' => MyDocsScreen(ask: hr()),
           'policies' => CompanyPoliciesScreen(ask: hr()),
           'attendance' => AttendMonthScreen(ask: hr()),
-          // (3.256.0) "Mark Attendance" of the reminder: as Home's circle – the page marks by itself only when HR says the same IN / OUT is next
-          'mark' => AttendanceScreen(quick: true, auto: true, want: ev),
           'alerts' => const AttendAlertsScreen(), // (3.256.0) what the reminder needs on this phone (HR: "Remind them to fix")
           'slip' => SalarySlipsScreen(ask: hr()),
           'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
@@ -223,12 +239,10 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
       }
       return;
     }
-    final shown = nav.push(MaterialPageRoute<void>(builder: (_) => page!));
+    unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => page!)));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (t.nid.isNotEmpty) unawaited(Notes.i.opened(t.nid));
     });
-    await shown;
-    if (mod == 'hr' && p == 'mark') AttendRemind.marked.value++; // Home reads his day again
   }
 
   @override

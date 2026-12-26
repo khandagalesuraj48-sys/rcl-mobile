@@ -208,11 +208,11 @@ void main() {
   Alerts.launchedWith().then((r) {
     if (r != null) Fcm.tapped(session, PushTap.of(r.payload, r.actionId));
   });
-  // (3.256.0) "Mark Attendance" on the reminder's screen (RemindActivity.kt): the marking page opens as Home's circle opens it – after the sign-in and the lock, as every pressed notification. A TEST only
-  // opens the attendance page: it never marks.
+  // (3.256.0) "Mark Attendance" on the reminder's screen (RemindActivity.kt) – after the sign-in and the lock, as every pressed notification. (3.257.0) HR's Home opens, where IN / OUT is marked – the reminder's
+  // own and a TEST alike; nothing is marked until he presses the circle there.
   Future<void> reminder() async {
     final o = await RemindKit.kit.opened(), kind = '${o?['kind'] ?? ''}';
-    if (o != null) Fcm.tapped(session, PushTap('n', '', m: 'hr', p: o['test'] == true ? 'attendance' : 'mark', ev: kind == 'out' ? 'out' : 'in'));
+    if (o != null) Fcm.tapped(session, PushTap('n', '', m: 'hr', p: 'home', ev: kind == 'out' ? 'out' : 'in'));
   }
 
   RemindKit.kit.listen(() => reminder());

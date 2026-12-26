@@ -57,7 +57,11 @@ import 'record_fix.dart' show completeRecord, missingWords, recordMissing;
 import '../core/cam_image.dart' show camInput;
 import '../core/ml_ready.dart' show mlWaiting;
 
-Future<void> openAttendance(BuildContext context) => Navigator.of(context).push(hrRoute<void>(const HrShell(inErp: true))); // (3.115.0) the attendance app itself
+Future<void> openAttendance(BuildContext context) => openAttendanceOver(Navigator.of(context)); // (3.115.0) the attendance app itself
+
+/// (3.257.0) HR's pages over whatever is open; the route is named – the reminder's "Mark Attendance" does not open them twice
+const kHrHome = 'hr-home';
+Future<void> openAttendanceOver(NavigatorState nav) => nav.push(hrRoute<void>(const HrShell(inErp: true), name: kHrHome));
 
 /// (a test) the selfie without a camera; null = the real camera screen.
 Future<Uint8List?> Function(BuildContext context)? attendSelfieForTest;

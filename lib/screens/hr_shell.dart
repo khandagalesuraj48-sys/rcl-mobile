@@ -224,8 +224,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     // is on the screen – IN / OUT need not wait for it; the phone's location off: asked to switch it on, here
     AttendWhere.i.addListener(_skin);
     AttendRemind.marked.addListener(_synced); // (3.256.0) marked from the reminder's own button
+    AttendRemind.home.addListener(_toHome); // (3.257.0) "Mark Attendance" of the reminder
     _sync.addListener(_synced); // (3.255.0) a punch that waited on the phone is settled: his day is read again
-    unawaited(_place());
+    _open++;
+    unawaited(Future.microtask(_place)); // (3.257.0) after this frame: HR's Home may be opened over another one of it – that one hears the reading too
     gps = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted && tab == 0 && !opening && AttendWhere.i.problem != 'off') AttendWhere.i.read();
     });
@@ -246,6 +248,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (mounted && !opening) _load(light: true);
   }
 
+  void _toHome() {
+    if (!mounted || opening || ModalRoute.of(context)?.isCurrent == false) return;
+    if (tab != 0) _go(0);
+    if (day != null) _load(light: true); // (just opened: its first reading is on its way)
+  }
+
   Future<void> _keptGo(Map<String, dynamic> d) async {
     final from = attendSender(SessionScope.read(context));
     if (from == null) return;
@@ -264,8 +272,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     AttendWhere.i.removeListener(_skin);
     _sync.removeListener(_synced);
     AttendRemind.marked.removeListener(_synced);
+    AttendRemind.home.removeListener(_toHome);
     Notes.i.changed.removeListener(_quickAgain);
-    AttendWhere.i.clear();
+    if (--_open <= 0) AttendWhere.i.clear(); // (3.257.0) the Home under this one goes on with the same reading
     gps?.cancel();
     minute?.cancel();
     _later?.cancel();
@@ -290,7 +299,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Future<Map<String, dynamic>> _hr(Map<String, dynamic> body) => hrCall(context, body);
 
   /// His place, read now; the phone's location switched off: he is asked – once – to switch it on.
+  static int _open = 0;
   Future<void> _place() async {
+    if (!mounted) return;
     await AttendWhere.i.read();
     if (!mounted || AttendWhere.i.problem != 'off' || _gpsAsked) return;
     _gpsAsked = true;
