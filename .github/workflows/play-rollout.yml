@@ -1,0 +1,38 @@
+# PLAY-ROLLOUT – a version of the beta to a PART of the phones first (27-12-2026, his words: "सुरुवातीला 10% Users साठी Rollout कर … Performance आणि Crash Reports तपासून 25%, 50% आणि
+# शेवटी 100%"; "गंभीर अडचण आल्यास Rollout थांबवून"). By hand only: Actions → play-rollout → Run workflow.
+#   percent 10 / 25 / 50 / 100: tool/play_publish.mjs rollout (the version must be a completed release of the beta); halt: nobody new gets it; status: only says what each track has.
+# While a version is being rolled out (or halted) the Sunday run of play-promote.yml does nothing with it.
+name: play-rollout
+on:
+  workflow_dispatch:
+    inputs:
+      percent:
+        description: 'How many of a hundred phones'
+        type: choice
+        options: [status, '10', '25', '50', '100', halt]
+        default: status
+      code:
+        description: 'Version code (e.g. 100062) – not needed for status'
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: play
+  cancel-in-progress: false
+jobs:
+  rollout:
+    # the same Environment as play.yml: the publishing key is given only to it, and only main / beta may use it
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Rollout
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PERCENT: ${{ inputs.percent }}
+          CODE: ${{ inputs.code }}
+        run: |
+          if [ "$PERCENT" = status ]; then timeout 120 node tool/play_publish.mjs status
+          else timeout 300 node tool/play_publish.mjs rollout --code "$CODE" --percent "$PERCENT"; fi
