@@ -640,6 +640,8 @@ Store; the short version:
 * The key: the GitHub secret **`PLAY_SERVICE_ACCOUNT_JSON`** (a Google Cloud service account with "Google Play Android Developer API", invited in
   Play Console with release rights for Sketchline Lion) – in the Environment `release`; never in a file, never in chat. Not set: play.yml keeps the
   bundle with the run as before (he uploads it), play-promote fails and says where to put it. Open testing itself is set up once in Play Console.
+* **To a part of the phones first (27-12-2026 – his words: "सुरुवातीला 10% Users साठी Rollout कर … 25%, 50% आणि शेवटी 100%"):** `play-rollout.yml` (by hand) – `percent` 10 / 25 / 50 / 100, `halt`, or `status` (what each track has); the version must be a completed beta;
+  the others keep what they have; never fewer than before, never an older version. While a version is rolled out or halted the Sunday run leaves it alone.
 * Test: `tool/play_publish.test.mjs` (a stand-in of Google – token, edits, tracks; nothing reaches Google) – in `build.yml`. Tried against
   Google itself on 17-12-2026 (play.yml run #38: 3.233.0, version code 100038, in "beta" with its notes). The Open testing track was then found
   PAUSED in Play Console ("This track is paused" – nobody could join) and was resumed by him: a paused track is Play Console's own – the API

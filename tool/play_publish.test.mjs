@@ -46,7 +46,9 @@ function google() {
         const b = JSON.parse(raw.toString());
         if (st.refuse === 'notes' && b.releases[0].releaseNotes && b.releases[0].releaseNotes.some(n => n.language !== 'en-US')) return send(400, { error: { message: 'Release notes language mr-IN is not in the listing' } });
         // Google keeps the earlier releases of the track that are not named again (as Play does)
-        st.edits[m[1]].tracks[m[2]] = st.edits[m[1]].tracks[m[2]].filter(r => r.status !== 'completed').concat(b.releases);
+        if (b.releases.some(r => (r.status === 'inProgress' || r.status === 'halted') !== (r.userFraction > 0 && r.userFraction < 1))) return send(400, { error: { message: 'userFraction only with inProgress or halted' } });
+        const named = b.releases.flatMap(r => r.versionCodes);
+        st.edits[m[1]].tracks[m[2]] = st.edits[m[1]].tracks[m[2]].filter(r => r.status !== 'completed' && !r.versionCodes.some(v => named.includes(v))).concat(b.releases);
         st.edits[m[1]].put = b; return send(200, b);
       }
       m = p.match(/^\/v3\/applications\/si\.sketchline\.lion\/edits\/(\w+):commit$/);
@@ -175,6 +177,46 @@ test('promote: a beta that is only a draft or halted is not promoted', async () 
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /Nothing new in beta/);
     assert.deepEqual(g.st.tracks.production, [{ versionCodes: ['100037'], status: 'completed' }]);
+  } finally { g.srv.close(); }
+});
+
+const REL = { versionCodes: ['100062'], status: 'completed', name: '3.260.0 (100062)', releaseNotes: [{ language: 'en-US', text: 'x' }] }, ALL = { versionCodes: ['100061'], status: 'completed', name: '3.259.0 (100061)' };
+test('rollout: 10 → 25 → 50 → 100 %, the others keep the version they have; the Sunday promote leaves it alone', async () => {
+  const g = await google(); g.st.tracks.beta = [REL]; g.st.tracks.production = [ALL];
+  try {
+    for (const p of ['10', '25', '50']) {
+      const r = await run(g, ['rollout', '--code', '100062', '--percent', p]); assert.equal(r.code, 0, r.out); assert.match(r.out, new RegExp('version code 100062 to ' + p + ' % of the phones'));
+      const n = g.st.tracks.production.find(x => x.versionCodes[0] === '100062'), o = g.st.tracks.production.find(x => x.versionCodes[0] === '100061');
+      assert.deepEqual([g.st.tracks.production.length, n.status, n.userFraction, n.name, n.inAppUpdatePriority, o.status], [2, 'inProgress', Number(p) / 100, '3.260.0 (100062)', 5, 'completed']);
+    }
+    const s = await run(g, ['promote']); assert.match(s.out, /Nothing new in beta/); assert.equal(g.st.tracks.production.length, 2);
+    const w = await run(g, ['status']); assert.match(w.out, /production: 3\.260\.0 \(100062\) – inProgress 50 %/); assert.match(w.out, /production: 3\.259\.0 \(100061\) – completed/);
+    const r = await run(g, ['rollout', '--code', '100062', '--percent', '100']); assert.equal(r.code, 0, r.out);
+    assert.deepEqual(g.st.tracks.production.map(x => [x.versionCodes[0], x.status, x.userFraction]), [['100062', 'completed', undefined]]);
+    const again = await run(g, ['rollout', '--code', '100062', '--percent', '100']); assert.equal(again.code, 1); assert.match(again.out, /with everybody already/);
+  } finally { g.srv.close(); }
+});
+
+test('rollout: halted – nobody new gets it, the others keep theirs; it can go on', async () => {
+  const g = await google(); g.st.tracks.beta = [REL]; g.st.tracks.production = [ALL];
+  try {
+    await run(g, ['rollout', '--code', '100062', '--percent', '25']);
+    const h = await run(g, ['rollout', '--code', '100062', '--percent', 'halt']); assert.equal(h.code, 0, h.out); assert.match(h.out, /HALTED at 25 %/);
+    assert.deepEqual(g.st.tracks.production.map(x => [x.versionCodes[0], x.status]).sort(), [['100061', 'completed'], ['100062', 'halted']]);
+    const p = await run(g, ['promote']); assert.match(p.out, /Nothing new in beta/, 'a halted version is never sent to everybody by the Sunday run');
+    const on = await run(g, ['rollout', '--code', '100062', '--percent', '50']); assert.equal(on.code, 0, on.out);
+    assert.equal(g.st.tracks.production.find(x => x.versionCodes[0] === '100062').userFraction, 0.5);
+  } finally { g.srv.close(); }
+});
+
+test('rollout: what is not in the beta, an older version, fewer than before, a wrong percent – refused, nothing changed', async () => {
+  const g = await google(); g.st.tracks.beta = [REL, { versionCodes: ['100060'], status: 'completed' }]; g.st.tracks.production = [ALL];
+  try {
+    for (const [a, w] of [[['--code', '100070', '--percent', '10'], /not a completed release of "beta"/], [['--code', '100060', '--percent', '10'], /everybody has 100061, newer/], [['--code', '100062', '--percent', '0'], /percent: 1 to 100/], [['--percent', '10'], /say the version code/], [['--code', '100062', '--percent', 'halt'], /not being rolled out/]]) {
+      const r = await run(g, ['rollout'].concat(a)); assert.equal(r.code, 1, r.out); assert.match(r.out, w);
+    }
+    assert.deepEqual(g.st.tracks.production, [ALL]); assert.ok(!g.st.log.some(l => /:commit/.test(l)));
+    await run(g, ['rollout', '--code', '100062', '--percent', '50']); const f = await run(g, ['rollout', '--code', '100062', '--percent', '10']); assert.equal(f.code, 1); assert.match(f.out, /50 % have it already/);
   } finally { g.srv.close(); }
 });
 

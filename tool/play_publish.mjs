@@ -125,10 +125,41 @@ export async function promote(call, from, to, warn, only) {
   } catch (e) { await call('DELETE', API + '/applications/' + PKG + '/edits/' + edit.id).catch(() => {}); throw e; }
 }
 
+/* (27-12-2026 – his words: "सुरुवातीला 10% Users साठी Rollout कर … 25%, 50% आणि शेवटी 100%"; "गंभीर अडचण आल्यास Rollout थांबवून") A NEW VERSION TO A PART OF THE PHONES FIRST.
+ *   percent 1 … 99: version [code] (the newest completed beta of that number, or the one already being rolled out) in production for so many of a hundred; the version everybody has stays for the rest;
+ *   percent 100: to everybody (the earlier one ends);  percent 'halt': nobody new gets it (who has it keeps it); a percent again goes on with it.
+ *   Never fewer than it already has (Play cannot take a version back from a phone), never an older version than everybody has. */
+export async function rollout(call, code, percent, to, from, warn) {
+  warn = warn || (() => {}); code = String(code || ''); const halt = percent === 'halt', pct = halt ? 0 : Number(percent);
+  if (!/^\d+$/.test(code)) throw new Error('say the version code (--code 100062)');
+  if (!halt && !(pct >= 1 && pct <= 100)) throw new Error('percent: 1 to 100, or halt');
+  const edit = await call('POST', API + '/applications/' + PKG + '/edits', {}), E = API + '/applications/' + PKG + '/edits/' + edit.id;
+  try {
+    const rel = async t => (await call('GET', E + '/tracks/' + t).catch(e => { if (e.status === 404) return {}; throw e; })).releases || [];
+    const now = await rel(to), is = r => (r.versionCodes || []).map(String).indexOf(code) > -1, full = now.filter(r => r.status === 'completed' && !is(r)).sort((a, b) => top([b]) - top([a]))[0], at = now.find(r => is(r) && r.status !== 'draft');
+    if (at && at.status === 'completed') throw new Error('version code ' + code + ' is with everybody already – nothing changed');
+    if (full && top([full]) > Number(code)) throw new Error('everybody has ' + top([full]) + ', newer than ' + code + ' – nothing changed');
+    if (halt && !at) throw new Error('version code ' + code + ' is not being rolled out – nothing to halt');
+    const src = at || (await rel(from)).find(r => is(r) && r.status === 'completed'); if (!src) throw new Error('version code ' + code + ' is not a completed release of "' + from + '" – test it in the beta first; nothing changed');
+    const had = at && at.userFraction ? Math.round(at.userFraction * 100) : 0; if (!halt && pct < had) throw new Error(had + ' % have it already – it cannot be made fewer; halt it instead');
+    const one = { versionCodes: src.versionCodes, inAppUpdatePriority: PRIORITY }; if (src.name) one.name = src.name; if (src.releaseNotes && src.releaseNotes.length) one.releaseNotes = src.releaseNotes;
+    if (halt) { one.status = 'halted'; one.userFraction = at.userFraction || 0.01; } else if (pct === 100) one.status = 'completed'; else { one.status = 'inProgress'; one.userFraction = pct / 100; }
+    await call('PUT', E + '/tracks/' + to, { track: to, releases: pct === 100 || !full ? [one] : [one, full] });
+    const held = await commit(call, edit.id); if (held) warn(held);
+    return { code: code, percent: halt ? 'halt' : pct, had: had, rest: full ? top([full]) : 0 };
+  } catch (e) { await call('DELETE', E).catch(() => {}); throw e; }
+}
+// what each track has now (reading only: the edit is thrown away)
+export async function status(call) {
+  const edit = await call('POST', API + '/applications/' + PKG + '/edits', {}), E = API + '/applications/' + PKG + '/edits/' + edit.id, out = [];
+  for (const t of ['production', 'beta']) { const r = await call('GET', E + '/tracks/' + t).catch(e => { if (e.status === 404) return {}; throw e; }); (r.releases || []).forEach(x => out.push(t + ': ' + (x.name || (x.versionCodes || []).join(',')) + ' – ' + x.status + (x.userFraction ? ' ' + Math.round(x.userFraction * 100) + ' %' : ''))); }
+  await call('DELETE', E).catch(() => {}); return out;
+}
+
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > -1 ? process.argv[i + 1] : d; };
 async function main() {
   const cmd = process.argv[2];
-  if (cmd !== 'upload' && cmd !== 'promote') fail('use: upload <file.aab> | promote');
+  if (['upload', 'promote', 'rollout', 'status'].indexOf(cmd) < 0) fail('use: upload <file.aab> | promote | rollout --code <n> --percent <1-100 | halt> | status');
   const acc = account(process.env.PLAY_SERVICE_ACCOUNT_JSON);
   if (!acc) {
     if (cmd === 'upload') { say('::warning::PLAY_SERVICE_ACCOUNT_JSON is not set – the bundle is NOT sent to Google Play; it stays with the run (play-bundle) to upload by hand.'); return; }
@@ -142,6 +173,10 @@ async function main() {
     const v = arg('version', ''), warn = m => say('::warning::' + m);
     const r = await upload(call, file, arg('track', 'beta'), n.notes, v ? v + ' (' + path.basename(file).replace(/^.*-(\d+)\.aab$/, '$1') + ')' : '', warn);
     say('::notice::Google Play: version code ' + r.versionCode + ' is in "' + r.track + '" – Google reviews it, then the testers get it' + (r.notes.length ? ' (notes: ' + r.notes.join(', ') + ')' : ''));
+  } else if (cmd === 'status') { (await status(call)).forEach(l => say('::notice::' + l)); }
+  else if (cmd === 'rollout') {
+    const r = await rollout(call, arg('code', ''), arg('percent', ''), arg('to', 'production'), arg('from', 'beta'), m => say('::warning::' + m));
+    say('::notice::Google Play: version code ' + r.code + (r.percent === 'halt' ? ' HALTED at ' + r.had + ' % – nobody new gets it' : r.percent === 100 ? ' to everybody, 100 %' : ' to ' + r.percent + ' % of the phones (before: ' + r.had + ' %), the others keep ' + r.rest) + ' – Google reviews a new version first.');
   } else {
     const r = await promote(call, arg('from', 'beta'), arg('to', 'production'), m => say('::warning::' + m), arg('only', ''));
     if (r.nothing) say('::notice::Nothing new in beta (beta ' + r.beta + ', production ' + r.live + ') – nothing promoted.');
