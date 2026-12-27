@@ -982,3 +982,14 @@ Store; the short version:
 * **`lib/core/exit_note.dart` + `android/…/ExitKit.kt`** ("sl/exit", Android 11 on): 12 s after the site is open, once a start – a crash / "not answering" not told yet, or the app closed and opened again within 3 minutes → the "Faults of the app"
   (`reportFault`) with Android's own reason, the memory and the last 8 endings. A person who closes it: nothing told. Only at a site with Mechanical (`reportFault`'s own rule).
 * What's new 78. Test: `test/photo_cam_test.dart`. NOT checked on a real phone.
+
+## 3.260.0 – My Team: the whole chain (27-12-2026 – his Final Plan and 16 pictures; rcl-hr step 44)
+* His words: "Existing My Team मध्येच सर्व Features तयार कर. App आणि Web दोन्ही पूर्ण कर"; "Attendance Live दिसली पाहिजे. Salary आणि Monthly Calculation साठी Last Updated … Estimated आणि Final स्पष्टपणे वेगळे"; "Actual Extra Working Hours स्वतंत्र दाखव … Calculate करू नकोस".
+* **`MyTeamScreen` (hr_me.dart) is the door:** `TeamTvHome` (`lib/screens/team_tv.dart`) asks `tvHome`; not on for him (409 `teamoff`) or an HR server of before (400 / 404) → `MyTeamListScreen`, the page of before, known for the time the app runs (`TeamTv.on`). HR busy: said, with "Try again" –
+  never the old page. HR Home's strip says it (`myTeam { brief }` → `view`).
+* The pages: the numbers (each opens ITS list – one group, never mixed), `TeamTvList` / `TeamTvListPane` (30 at a time; from 720 wide beside the numbers), search and filters (the filter saved on the phone – no person in it), `team_tv_person.dart` (Overview · Attendance · Leave · Salary – the Salary tab
+  only when the SERVER says so), `team_tv_more.dart` (today live · sites · departments · compare · team calendar · team salary · the chain as a list and as a map). `team_tv_kit.dart` – the pieces; **a NEW page of My Team** takes them and `TvRead` (one reading at a time; again by itself only while
+  the page is in front).
+* **No rule and no number is in the app:** who sees whom, every count, every amount, "estimated / final / none" are the server's. An amount is never kept on the phone. A salary not set: "Salary not configured", never a figure.
+* **Words** in three languages: `lib/core/tv_words.dart` (made from the web's list – never written by hand on one side), `tv('…')`. A test fails for a word without मराठी / हिंदी.
+* Tests: `test/team_tv_test.dart` – against rcl-hr's OWN answers (`test/fixtures/tv/answers.json.gz`, written by rcl-hr `test/rig/tv_record.js`; made-up people): after a change of those actions, record again. The pictures: `TV_SHOTS=<folder>` (see the test). What's new 79. NOT checked on a real phone.
