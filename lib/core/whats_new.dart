@@ -23,6 +23,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(79, '27-12-2026', [
+    'My team: everybody under you, down the whole reporting chain – IN, OUT, absent, not marked, leave, weekly off; each number opens its own list with photos.',
+    'Press a person: today with the place on the map, the month as a calendar, leave history. Choose any day; find by name; filter by site, department or manager.',
+    'This month beside the last one, departments, sites, the team calendar and the reporting chain as a map.',
+  ], [
+    'माझी टीम: तुमच्या खालचे सर्व जण, पूर्ण reporting साखळीप्रमाणे – IN, OUT, गैरहजर, नोंद नाही, रजा, साप्ताहिक सुट्टी; प्रत्येक आकडा दाबला की त्याचीच यादी, photo सह.',
+    'नाव दाबा: आजची IN / OUT नकाशासह, महिना calendar मध्ये, रजेचा इतिहास. कोणताही दिवस निवडा; नावाने शोधा; साइट, विभाग किंवा manager प्रमाणे filter करा.',
+    'हा महिना आणि मागचा महिना शेजारी, विभाग, साइट, टीम calendar आणि reporting साखळी नकाशासारखी.',
+  ]),
   News(78, '27-12-2026', [
     'Photos are now taken inside the app itself – the number plate, the vehicle, the register, a bill, a paper. The app no longer closes and starts again while you take a photo, and what you typed stays.',
     'After a photo is taken it is shown: "Use photo" or "Take again". Two fingers zoom, a touch focuses, and there is a light for the night.',

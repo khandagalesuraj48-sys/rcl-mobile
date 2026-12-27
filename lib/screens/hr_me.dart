@@ -49,6 +49,7 @@ import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show attendPdfLogo, attendPdfOut, hrModule, hrSite;
 import 'email_verify.dart';
 import 'team_boss.dart' show changeReportingPerson;
+import 'team_tv.dart' show TeamTv, TeamTvHome;
 import 'wa_connect.dart';
 import 'hr_more.dart';
 import 'hr_office.dart';
@@ -833,14 +834,38 @@ class _MyNoticesScreenState extends State<MyNoticesScreen> {
 /// (3.216.0 – his words of 15-12-2026: "reporting manager … tyanche team che daily attendace baghta yaw") any DAY he chooses
 /// (‹ › and the date – never a day to come): each person's IN and OUT with where, late by how much, the day's mark; a count tapped
 /// shows only those people; a person tapped opens his last 1, 2 or 3 months (team_hist.dart). rcl-hr `myTeam` { day }.
+/// (27-12-2026, rcl-hr step 44) THE DOOR of My team: everybody under him – direct and below – where rcl-hr says the new page is on for him (team_tv.dart); else, and with an HR server of before, the My team of before.
 class MyTeamScreen extends StatefulWidget {
   const MyTeamScreen({super.key, required this.ask});
   final HrAsk ask;
   @override
-  State<MyTeamScreen> createState() => _MyTeamScreenState();
+  State<MyTeamScreen> createState() => _MyTeamDoorState();
 }
 
-class _MyTeamScreenState extends State<MyTeamScreen> {
+class _MyTeamDoorState extends State<MyTeamScreen> {
+  late bool old = TeamTv.on == false;
+  @override
+  Widget build(BuildContext context) => old
+      ? MyTeamListScreen(ask: widget.ask)
+      : TeamTvHome(
+          ask: widget.ask,
+          top: true,
+          first: HrCache.now('tvHome'),
+          whenOff: () {
+            if (mounted) setState(() => old = true);
+          },
+        );
+}
+
+/// My team as it was before the chain: who reports to him directly, one day.
+class MyTeamListScreen extends StatefulWidget {
+  const MyTeamListScreen({super.key, required this.ask});
+  final HrAsk ask;
+  @override
+  State<MyTeamListScreen> createState() => _MyTeamListScreenState();
+}
+
+class _MyTeamListScreenState extends State<MyTeamListScreen> {
   Map j = const {};
   bool loading = true;
   String err = '', day = '', only = '';

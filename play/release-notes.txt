@@ -1,13 +1,19 @@
-# 3.259.0
+# 3.260.0
 <en-US>
-• Photos are taken inside the app itself: number plate, vehicle, register, bill, papers. The app no longer closes and starts again while you take a photo, and what you typed stays.
-• The photo is shown first: "Use photo" or "Take again". Two fingers zoom, a touch focuses, a light for the night.
+• My team: everybody under you down the whole reporting chain – IN, OUT, absent, leave, weekly off; each number opens its own list with photos.
+• Press a person: today with the place, the month as a calendar, leave history.
+• Choose any day, find by name, filter by site, department or manager.
+• This month beside the last, departments, sites, team calendar, the chain as a map.
 </en-US>
 <mr-IN>
-• Photo आता app च्या आतच काढला जातो: number plate, गाडी, register, bill, कागद. Photo काढताना app बंद होऊन पुन्हा सुरू होत नाही, भरलेले तसेच राहते.
-• Photo आधी दिसतो: "हा फोटो वापरा" किंवा "पुन्हा घ्या". दोन बोटांनी zoom, स्पर्शाने focus, रात्रीसाठी light.
+• माझी टीम: पूर्ण reporting साखळीतील सर्व जण – IN, OUT, गैरहजर, रजा, सुट्टी; आकडा दाबला की त्याची यादी, photo सह.
+• नाव दाबा: आजचे ठिकाण, महिन्याचे calendar, रजेचा इतिहास.
+• कोणताही दिवस निवडा, नावाने शोधा; साइट, विभाग, manager प्रमाणे filter.
+• हा आणि मागचा महिना शेजारी, विभाग, साइट, टीम calendar, साखळीचा नकाशा.
 </mr-IN>
 <hi-IN>
-• Photo अब app के अंदर ही लिया जाता है: number plate, गाड़ी, register, bill, काग़ज़। Photo लेते समय app बंद होकर फिर शुरू नहीं होता, भरा हुआ वैसा ही रहता है।
-• Photo पहले दिखता है: "यह फोटो लें" या "फिर लें"। दो उँगलियों से zoom, छूने से focus, रात के लिए light।
+• मेरी टीम: पूरी reporting श्रृंखला के सभी लोग – IN, OUT, अनुपस्थित, छुट्टी; संख्या दबाएँ तो उसी की सूची, photo के साथ।
+• नाम दबाएँ: आज की जगह, महीने का calendar, छुट्टी का इतिहास।
+• कोई भी दिन चुनें, नाम से खोजें; साइट, विभाग, manager से filter।
+• यह और पिछला महीना साथ, विभाग, साइट, टीम calendar, श्रृंखला का नक्शा।
 </hi-IN>
