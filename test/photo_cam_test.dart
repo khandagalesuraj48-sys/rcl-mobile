@@ -22,7 +22,7 @@ import 'screens_test.dart' show loadFonts;
 class FakeCam extends CameraPlatform with MockPlatformInterfaceMixin {
   FakeCam(this.dir);
   final Directory dir;
-  bool none = false, broken = false, shotFails = false;
+  bool none = false, broken = false, shotFails = false, silent = false;
   int opened = 0, closed = 0, shots = 0, n = 0;
   final asked = <ResolutionPreset?>[], zooms = <double>[], lights = <FlashMode>[];
   Point<double>? focus;
@@ -44,7 +44,9 @@ class FakeCam extends CameraPlatform with MockPlatformInterfaceMixin {
   @override
   Stream<CameraInitializedEvent> onCameraInitialized(int id) => _init.stream.where((e) => e.cameraId == id);
   @override
-  Future<void> initializeCamera(int id, {ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown}) async => scheduleMicrotask(() => _init.add(CameraInitializedEvent(id, 1920, 1080, ExposureMode.auto, true, FocusMode.auto, true)));
+  Future<void> initializeCamera(int id, {ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown}) async {
+    if (!silent) scheduleMicrotask(() => _init.add(CameraInitializedEvent(id, 1920, 1080, ExposureMode.auto, true, FocusMode.auto, true)));
+  }
   @override
   Stream<CameraErrorEvent> onCameraError(int id) => _err.stream;
   @override
@@ -226,9 +228,22 @@ void main() {
     await ask(t, side: 2000, title: 'Bill copy');
     expect(cam.asked, [ResolutionPreset.ultraHigh, ResolutionPreset.veryHigh]);
     expect(find.byKey(const Key('pc-view')), findsOneWidget);
+    expect(find.byKey(const Key('pc-shutter')), findsOneWidget);
     await press(t, 'pc-shutter');
     await press(t, 'pc-use');
     expect([got != null, app.asked], [true, 0]);
+  });
+
+  testWidgets('a camera that never answers: not waited for for ever – the phone\'s Camera app', (t) async {
+    cam.silent = true;
+    await ask(t);
+    expect(ended, isFalse);
+    for (var i = 0; i < 5 && !ended; i++) {
+      await t.pump(const Duration(seconds: 4));
+      await wait(t);
+    }
+    expect([ended, app.asked, cam.asked.length], [true, 1, 1]);
+    expect(find.byKey(const Key('photo-cam')), findsNothing);
   });
 
   testWidgets('another app in front (a call): the camera is given back and opened again; the photo taken already stays', (t) async {

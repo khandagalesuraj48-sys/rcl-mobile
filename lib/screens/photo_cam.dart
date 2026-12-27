@@ -79,6 +79,7 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver {
     opening = true;
     CameraController? c;
     try {
+      await _closing;
       final all = await availableCameras();
       final l = all.firstWhere((x) => x.lensDirection == CameraLensDirection.back, orElse: () => all.first);
       Object? why;
@@ -90,13 +91,14 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver {
           break;
         } catch (e) {
           why = e;
-          unawaited(c.dispose().catchError((Object _) {}));
+          await _free(c); // (one camera at a time: the next is opened only when this one is let go)
           c = null;
+          if (e is TimeoutException) break; // (it does not answer at all: not asked again at another size)
         }
       }
       if (why != null || c == null) throw why ?? StateError('none');
       if (!mounted || away) {
-        await c.dispose();
+        await _free(c);
         return;
       }
       try {
@@ -107,8 +109,8 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver {
         zoomMax = math.min(await c.getMaxZoomLevel(), 8);
         zoom = zoomMin > 1 ? zoomMin : 1;
       } catch (_) {/* no zoom */}
-      if (!mounted) {
-        await c.dispose();
+      if (!mounted || away) {
+        await _free(c);
         return;
       }
       setState(() => cam = c);
@@ -126,9 +128,14 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver {
     cam = null;
     torch = false;
     if (mounted) setState(() {});
+    if (c != null) await (_closing = _free(c));
+  }
+
+  Future<void>? _closing;
+  static Future<void> _free(CameraController c) async {
     try {
-      await c?.dispose();
-    } catch (_) {/* closing */}
+      await c.dispose().timeout(const Duration(seconds: 3));
+    } catch (_) {/* let go */}
   }
 
   // a call came, he went to another app: the camera is given back, and opened again when he returns – a photo taken already stays
@@ -150,7 +157,8 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver {
     tilt?.cancel();
     _spot?.cancel();
     SystemChrome.setPreferredOrientations(const []);
-    cam?.dispose().catchError((Object _) {});
+    final c = cam;
+    if (c != null) unawaited(_free(c));
     super.dispose();
   }
 
