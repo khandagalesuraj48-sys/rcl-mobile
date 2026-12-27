@@ -1,19 +1,22 @@
-# 3.260.0
+# 3.261.0
 <en-US>
-• My team: everybody under you down the whole reporting chain – IN, OUT, absent, leave, weekly off; each number opens its own list with photos.
-• Press a person: today with the place, the month as a calendar, leave history.
-• Choose any day, find by name, filter by site, department or manager.
-• This month beside the last, departments, sites, team calendar, the chain as a map.
+• A lighter menu: white cards, as the settings of a phone – each thing in one place only.
+• Your site and your modules are on Home, under your name.
+• My team is one row on Home; inside it My team and Our team.
+• My team shows everybody under you down the whole reporting chain, with photos, any day.
+• Language, password, privacy, app update and sign out are together in Settings.
 </en-US>
 <mr-IN>
-• माझी टीम: पूर्ण reporting साखळीतील सर्व जण – IN, OUT, गैरहजर, रजा, सुट्टी; आकडा दाबला की त्याची यादी, photo सह.
-• नाव दाबा: आजचे ठिकाण, महिन्याचे calendar, रजेचा इतिहास.
-• कोणताही दिवस निवडा, नावाने शोधा; साइट, विभाग, manager प्रमाणे filter.
-• हा आणि मागचा महिना शेजारी, विभाग, साइट, टीम calendar, साखळीचा नकाशा.
+• हलका menu: पांढरी cards, phone च्या Settings सारखी – प्रत्येक गोष्ट एकाच ठिकाणी.
+• तुमची साइट आणि modules आता Home वर, नावाखाली.
+• माझी टीम Home वर एका ओळीत; आत माझी टीम आणि आपली टीम.
+• माझी टीम मध्ये पूर्ण reporting साखळी, photo सह, कोणताही दिवस.
+• भाषा, password, privacy, app update, sign out – Settings मध्ये.
 </mr-IN>
 <hi-IN>
-• मेरी टीम: पूरी reporting श्रृंखला के सभी लोग – IN, OUT, अनुपस्थित, छुट्टी; संख्या दबाएँ तो उसी की सूची, photo के साथ।
-• नाम दबाएँ: आज की जगह, महीने का calendar, छुट्टी का इतिहास।
-• कोई भी दिन चुनें, नाम से खोजें; साइट, विभाग, manager से filter।
-• यह और पिछला महीना साथ, विभाग, साइट, टीम calendar, श्रृंखला का नक्शा।
+• हल्का menu: सफ़ेद cards, phone की Settings जैसे – हर चीज़ एक ही जगह।
+• आपकी साइट और modules अब Home पर, नाम के नीचे।
+• मेरी टीम Home पर एक पंक्ति; अंदर मेरी टीम और हमारी टीम।
+• मेरी टीम में पूरी reporting श्रृंखला, photo के साथ, कोई भी दिन।
+• भाषा, password, privacy, app update, sign out – Settings में।
 </hi-IN>

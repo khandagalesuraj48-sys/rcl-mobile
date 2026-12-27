@@ -14,6 +14,7 @@ import '../core/hr_cache.dart';
 import '../core/team_tv.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_skin.dart';
+import '../ui/set_list.dart' show under;
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_office.dart' show ApprovalsScreen;
@@ -36,8 +37,11 @@ Future<T?> tvGo<T>(BuildContext context, Widget page) => Navigator.of(context).p
 
 /// THE FIRST SCREEN – of his whole team, of one site, or of one manager's team ([scope]).
 class TeamTvHome extends StatefulWidget {
-  const TeamTvHome({super.key, required this.ask, this.first, this.scope = const TvScope(), this.day = '', this.top = false, this.whenOff});
+  const TeamTvHome({super.key, required this.ask, this.first, this.scope = const TvScope(), this.day = '', this.top = false, this.whenOff, this.lead});
   final HrAsk ask;
+
+  /// (3.261.0) My team | Our team – over the page, when it is his whole team
+  final Widget? lead;
 
   /// an answer read a moment ago (the door's) – shown at once
   final Map? first;
@@ -149,12 +153,12 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
         tvIcon(Icons.search_rounded, key: 'tv-search', tip: tv('Search'), onTap: () => tvGo<void>(context, TeamTvSearch(ask: ask, scope: scope))),
         tvIcon(Icons.tune_rounded, key: 'tv-filters', tip: tv('Filters'), onTap: () => tvFilters(context, ask, scope, day: day)),
       ],
-      child: !wide
+      child: under(widget.lead, !wide
           ? body(_kids)
           : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(flex: 11, child: body(_kids)),
               Expanded(flex: 10, child: TeamTvListPane(key: ValueKey('pane|$pane|$day|${jsonEncode(scope.q)}'), ask: ask, scope: scope, group: pane, day: day)),
-            ]),
+            ])),
     );
   }
 

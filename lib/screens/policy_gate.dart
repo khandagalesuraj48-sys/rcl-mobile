@@ -29,10 +29,12 @@ import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
+import '../ui/set_list.dart' show SetC, SetCard, SetRow;
 import '../ui/skeleton.dart';
 import '../ui/design.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart' show InfoLine, errText, toast;
+import 'att_policy.dart' show AttPolicyScreen;
 import 'attendance.dart' show attendPdfOut;
 import 'my_docs.dart' show FileViewer, ViewFile;
 
@@ -739,6 +741,9 @@ class _CompanyPoliciesScreenState extends State<CompanyPoliciesScreen> {
                   if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('pol-err')),
                   if (err.isEmpty && rows.isEmpty) InfoLine(_t('No company policy for you yet.', 'तुमच्यासाठी अजून company policy नाही.'), key: const Key('pol-none')),
                   for (final r in rows) _card(r),
+                  // (3.261.0 – "ekach gost 2 thikani nasu nko") the rules of leave and attendance stand with the policies – one place for every rule (it was a row of the menu)
+                  const SizedBox(height: DS.s2),
+                  SetCard(children: [SetRow('me-attpolicy', Icons.rule_rounded, SetC.orange, 'Leave & attendance policy', 'रजा व हजेरी नियम', onTap: () => Navigator.of(context).push(hrRoute<void>(AttPolicyScreen(ask: widget.ask))))]),
                 ]),
               ),
       );

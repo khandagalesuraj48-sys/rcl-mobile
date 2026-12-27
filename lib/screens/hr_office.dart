@@ -31,6 +31,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../core/ds.dart';
 import '../ui/scope.dart';
+import '../ui/set_list.dart' show under;
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
@@ -126,8 +127,11 @@ Future<String?> _askReason(BuildContext context, String en, String mr, {bool mus
 
 /* ───────────────────────── OUR TEAM ───────────────────────── */
 class OurTeamScreen extends StatefulWidget {
-  const OurTeamScreen({super.key, required this.ask});
+  const OurTeamScreen({super.key, required this.ask, this.lead});
   final HrAsk ask;
+
+  /// (3.261.0) My team | Our team – over the list, when it is opened inside My team
+  final Widget? lead;
   @override
   State<OurTeamScreen> createState() => _OurTeamScreenState();
 }
@@ -202,7 +206,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
     final days = (j['birthdays'] as List? ?? const []).whereType<Map>().toList();
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'Our team', mr: 'आपली टीम', height: 64),
-      body: loading
+      body: under(widget.lead, loading
           ? const SkeletonList(tiles: 0, rows: 5)
           : RefreshIndicator(
               onRefresh: _load,
@@ -273,7 +277,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
                   ),
                 if (j['more'] == true) InfoLine(_t('More people: search by name or choose a site.', 'अजून लोक आहेत: नावाने शोधा किंवा site निवडा.'), help: false),
               ]),
-            ),
+            )),
     );
   }
 }

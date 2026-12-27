@@ -219,6 +219,7 @@ void main() {
   testWidgets('Menu → Privacy → "Delete my account…": what goes, what may stay; asked first; sent; taken back', (t) async {
     final (srv, _) = await open(t, before: (s) => s.deleteAt = '');
     await tapKey(t, 'nav-me');
+    await tapKey(t, 'me-settings'); // (3.261.0) Privacy is in Settings
     await tapKey(t, 'me-privacy');
     await tapKey(t, 'acc-del');
     expect(allText(t), allOf(contains('What is deleted'), contains('What may have to stay')));
@@ -241,6 +242,7 @@ void main() {
   testWidgets('a Portal of before (it does not know the request): the website\'s steps instead of a button that does nothing', (t) async {
     await open(t);
     await tapKey(t, 'nav-me');
+    await tapKey(t, 'me-settings'); // (3.261.0) Privacy is in Settings
     await tapKey(t, 'me-privacy');
     await tapKey(t, 'acc-del');
     expect(find.byKey(const Key('acc-del-web')), findsOneWidget);
@@ -258,7 +260,7 @@ void main() {
       'lib/core/ml_ready.dart': 'never on an iPhone (mlWaiting)',
       'lib/core/alerts.dart': 'names of Android classes',
       'lib/screens/me.dart': 'only onPlay()',
-      'lib/screens/hr_me.dart': 'only onPlay()',
+      'lib/screens/hr_menu.dart': 'only onPlay()',
       'lib/screens/play_rows.dart': 'only onPlay()',
       'lib/screens/notes_screens.dart': 'the set-up and the health page – opened only for steps an Android phone gives',
       'lib/screens/note_layer.dart': 'reminders read from Android; the Play rule is not asked on an iPhone',

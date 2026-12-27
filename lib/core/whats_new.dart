@@ -23,6 +23,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(80, '27-12-2026', [
+    'The menu is lighter: white cards, as the settings of a phone. Each thing is in one place only.',
+    'Your site and your modules are on Home now, under your name – touch to change.',
+    'My team is one row on Home. Inside it: My team and Our team.',
+    'Language, password, privacy, app update and sign out are together under Settings. The leave & attendance rules are in Company policies.',
+  ], [
+    'Menu हलका केला: पांढरी cards, phone च्या Settings सारखी. प्रत्येक गोष्ट एकाच ठिकाणी.',
+    'तुमची साइट आणि modules आता Home वर, नावाखाली – बदलायला दाबा.',
+    'माझी टीम – Home वर एकच ओळ. आत: माझी टीम आणि आपली टीम.',
+    'भाषा, password, privacy, app update आणि sign out एकत्र – Settings मध्ये. रजा व हजेरीचे नियम Company policies मध्ये.',
+  ]),
   News(79, '27-12-2026', [
     'My team: everybody under you, down the whole reporting chain – IN, OUT, absent, not marked, leave, weekly off; each number opens its own list with photos.',
     'Press a person: today with the place on the map, the month as a calendar, leave history. Choose any day; find by name; filter by site, department or manager.',

@@ -109,9 +109,7 @@ void main() {
   }
 
   Future<void> myTeam(WidgetTester t) async {
-    await tapKey(t, 'nav-me');
-    await tapKey(t, 'me-team');
-    await t.tap(find.byKey(const Key('me-team-mine')));
+    await tapKey(t, 'hh-team'); // (3.261.0) My team is on HR Home alone
     await net(t);
   }
 

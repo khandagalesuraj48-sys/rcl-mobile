@@ -1,5 +1,5 @@
 // (3.258.0 – his words of 26-12-2026: "my team ha option home screen war haway", his pick B; "app madhe in jyani kel tyanche photo pn disu de … out kelel pn photo disu de … previous date che pn bghta yaw")
-//   1. HR Home: one strip "My team" above the Quick actions with today's counts – only for who has a team; asked after his day, once in 5 minutes; pulled down / back from the page: again; HR does not say: no counts;
+//   1. (3.261.0 – his words of 27-12-2026: "My team home fkt tab haway te press kel ki tayche aat detail diste") HR Home: one button "My team" (the gold card), only for who has a team; no numbers, nothing asked for it on Home
 //   2. My team: the photo of his IN and of his OUT beside the time, on the day chosen; pressed – full screen; no photo – the time alone; a big team: only the rows on the screen fetch theirs.
 // Made-up people; the photos are drawn here.
 import 'dart:async';
@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:rcl_mobile/core/api.dart';
@@ -136,32 +137,56 @@ void main() {
 
   Widget look(Widget x, {double text = 1}) => MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Noto', fontFamilyFallback: const ['NotoDeva']), builder: (c, ch) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(text)), child: ch!), home: HrLook(key: UniqueKey(), child: x));
   List<Map> asked(FakeServer s) => [for (final x in s.hrSent) if (x['action'] == 'myTeam') x];
-  String number(WidgetTester t, String k) => t.widget<Text>(find.descendant(of: find.byKey(Key('hh-team-$k')), matching: find.byType(Text)).first).data ?? '';
 
-  testWidgets('HR Home: "My team" with who is in, not yet, off; asked once; pressed – My team; back – asked again', (t) async {
+  testWidgets('(3.261.0) HR Home: "My team" is one button – no numbers, nothing asked for it; pressed – My team, and Our team inside', (t) async {
     phone(t, h: 1200);
     final srv = await home(t);
     expect(find.byKey(const Key('hh-team')), findsOneWidget);
-    expect(find.text('12 people'), findsOneWidget);
-    expect([number(t, 'in'), number(t, 'not'), number(t, 'off')], ['9', '2', '1']);
-    expect(asked(srv).length, 1);
-    expect(asked(srv).first['brief'], true);
+    expect(find.textContaining('people'), findsNothing, reason: 'no count on Home');
+    expect(asked(srv), isEmpty, reason: 'Home asks nothing of the team');
     expect(t.getTopLeft(find.byKey(const Key('hh-team'))).dy < t.getTopLeft(find.byKey(const Key('hh-quick'))).dy, isTrue, reason: 'above the Quick actions');
     await t.tap(find.byKey(const Key('hh-team')));
     await net(t);
     await net(t);
     expect(find.byKey(const Key('team-page')), findsOneWidget);
     expect(asked(srv).last['photos'], true);
-    srv.hrTeamPeople = [for (var i = 0; i < 12; i++) person(i, 'in', inAt: '08:52', photo: false)];
-    Navigator.of(t.element(find.byKey(const Key('team-page')))).pop();
+    expect(find.byKey(const Key('team-parts')), findsOneWidget);
+    await t.tap(find.byKey(const Key('team-part-all')));
     await net(t);
+    expect(find.byKey(const Key('ourteam-page')), findsOneWidget);
+    await t.tap(find.byKey(const Key('team-part-mine')));
     await net(t);
-    expect(asked(srv).last['brief'], true, reason: 'back: the counts are read again');
-    expect([number(t, 'in'), number(t, 'not'), number(t, 'off')], ['12', '0', '0']);
+    expect(find.byKey(const Key('team-page')), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('nobody reports to him: no strip, nothing asked; HR does not say: the strip without counts', (t) async {
+  testWidgets('the gold card on a folded phone (280 wide) with big letters, in मराठी and हिंदी: its name whole, the arrow alone; "Open" on an ordinary phone', (t) async {
+    phone(t, w: 280, h: 900);
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(() => Lang.i.set('en'));
+    await home(t);
+    t.takeException(); // (the work places' row at 280 with letters 1.5 times – as before this card)
+    for (final (c, name, open, w, f) in [for (final l in [('en', 'My team', 'Open'), ('mr', 'माझी टीम', 'उघडा'), ('hi', 'मेरी टीम', 'खोलें')]) for (final z in [(280.0, 1.5), (280.0, 1.0), (390.0, 1.3)]) (l.$1, l.$2, l.$3, z.$1, z.$2)]) {
+      t.view.physicalSize = Size(w * 2, 1800);
+      t.platformDispatcher.textScaleFactorTestValue = f;
+      await t.runAsync(() => Lang.i.set(c, read: (p) async => File(p).readAsStringSync()));
+      await net(t);
+      await t.scrollUntilVisible(find.byKey(const Key('hh-team')), 200, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.byKey(const Key('hh-team')));
+      await t.pump(const Duration(milliseconds: 400));
+      final words = find.descendant(of: find.byKey(const Key('hh-team')), matching: find.byType(RichText));
+      final said = [for (final x in t.widgetList<RichText>(words)) x.text.toPlainText()];
+      expect(said, contains(name), reason: '$c $w $f');
+      expect(said.contains(open), w / f >= 270, reason: '$c $w $f');
+      for (final e in words.evaluate()) {
+        expect((e.renderObject as RenderParagraph).didExceedMaxLines, isFalse, reason: '$c $w $f: a word is cut');
+      }
+      expect(t.takeException(), isNull, reason: '$c $w $f');
+    }
+  });
+
+  testWidgets('nobody reports to him: no "My team" on Home; HR does not answer for the team: the row is there, nothing asked on Home', (t) async {
     phone(t, h: 1200);
     final srv = await home(t, now: const []);
     expect(find.byKey(const Key('hh-team')), findsNothing);
@@ -169,8 +194,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
     final s2 = await home(t, down: true);
     expect(find.byKey(const Key('hh-team')), findsOneWidget);
-    expect(find.byKey(const Key('hh-team-in')), findsNothing);
-    expect(asked(s2).length, 1, reason: 'not asked again and again');
+    expect(asked(s2), isEmpty);
     expect(find.byKey(const Key('hh-quick')), findsOneWidget);
     expect(t.takeException(), isNull);
   });

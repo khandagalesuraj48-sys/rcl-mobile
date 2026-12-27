@@ -995,3 +995,15 @@ Store; the short version:
 * **No rule and no number is in the app:** who sees whom, every count, every amount, "estimated / final / none" are the server's. An amount is never kept on the phone. A salary not set: "Salary not configured", never a figure.
 * **Words** in three languages: `lib/core/tv_words.dart` (made from the web's list – never written by hand on one side), `tv('…')`. A test fails for a word without मराठी / हिंदी.
 * Tests: `test/team_tv_test.dart` – against rcl-hr's OWN answers (`test/fixtures/tv/answers.json.gz`, written by rcl-hr `test/rig/tv_record.js`; made-up people): after a change of those actions, record again. The pictures: `TV_SHOTS=<folder>` (see the test). What's new 79. NOT checked on a real phone.
+
+## 3.261.0 – the menu and Home, lighter; each thing in ONE place (27-12-2026)
+* His words with two pictures of the ☰ menu: "ata he 2 page redesign kr he khup heavy watat aahe"; "card systeam banaw iphone setting page kas aahe tas image prt banaw ani ha app mafhe ekach gost 2 thikani nasu nko";
+  "Site and modual mala setting amdhe nko aahe home screen la haway"; "My team home fkt tab haway te press kel ki tayche aat detail diste and my team madhech our team hawey mala". Look and place only – no action of the server changed.
+* **`lib/ui/set_list.dart`** (`SetPage`, `SetCard`, `SetRow`, `SetButton`, `SetSwitch`, the colours `SetC`): white rounded cards on a quiet page, a small coloured sign, the name, a small grey word on the right. **A NEW row of the menu or of
+  Settings** is a `SetRow` – never a box of its own; the word on the right says what waits ("4 to verify") – no red count beside it.
+* **The menu** (`lib/screens/hr_menu.dart` `HrMeTab`): his name (`me-details`); My documents · Company policies · My assets; the HR office's rows; Settings. **Settings** (`HrSettingsScreen`, `me-settings`): language, attendance alerts, e-mail &
+  password, privacy, App update (`AppUpdateScreen` – version, What's new, Check now, Play's auto-update), sign out. ✕ of the bar (`nav-me`) closes the menu – no second ✕ (`me-close` gone).
+* **ONE THING, ONE PLACE – before a row is added, look whether the app has it already:** My team – Home only (`hh-team`, the gold card with "Open" – his pick "3" of four designs, `hr_shell.dart` `_teamTab`: no counts, nothing asked for it on Home – `myTeam { brief }` is not asked any more); Our team – inside My team
+  (`team-parts`: My team | Our team; in the menu only for a person nobody reports to); the site and the modules – Home, under his name (`hh-site`, `hh-mods`, only when there is something to change); New employees – not in the menu where he has
+  Smart Onboarding on Home; the leave & attendance rules – the last row of Company policies; his code, designation and photo – Home / My details.
+* What's new 80. Tests: `test/hr_menu_test.dart` (+ pictures `s261_*`, tag golden: light, dark, मराठी, हिंदी, 280 wide, a tablet), `my_team_home_test.dart`, `screens_test.dart`. NOT checked on a real phone.

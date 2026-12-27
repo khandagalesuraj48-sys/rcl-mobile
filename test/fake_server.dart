@@ -348,6 +348,9 @@ class FakeServer {
   final hrNotices = <Map<String, dynamic>>[];
   // (3.139.0, rcl-hr Phase 6) the people who report to him – "My team"
   List<Map<String, dynamic>> hrTeamPeople = [];
+
+  /// (3.261.0) what rcl-hr answers to My team's own questions (tvHome, tvDepts …); null – not on for him
+  Map? Function(Map body)? hrTv;
   bool hrTeamDown = false; // (3.258.0) myTeam is not answered (HR busy)
   // (3.216.0) My team on a day gone; a person's last 1–3 months
   String hrTeamToday = '2026-10-14';
@@ -667,6 +670,10 @@ class FakeServer {
       case 'myPayLive' when hrPayLive != null:
         hrPayAsked.add('${b['month']}');
         return _j(hrPayLive!);
+      // (3.261.0) the whole chain: rcl-hr's own recorded answers where a test gives them; else not on for him (409) – the My team of before
+      case final String a when a.startsWith('tv'):
+        final r = hrTv?.call(b);
+        return r == null ? _j({'error': 'The new My team is not switched on for you yet.', 'code': 'teamoff'}, 409) : _j(Map<String, dynamic>.from(r));
       case 'myTeam' when hrTeamDown:
         return _j({'error': 'HR is very busy right now – please try again.', 'code': 'busy'}, 503);
       case 'myTeam':
