@@ -153,7 +153,7 @@ class _TeamTvSitesState extends TvRead<TeamTvSites> {
                       child: Row(children: [
                         Container(width: 40, height: 40, decoration: BoxDecoration(color: tvTone('r').$2, borderRadius: BorderRadius.circular(13)), child: Icon(Icons.person_search_rounded, size: 21, color: tvTone('r').$1)),
                         const SizedBox(width: DS.s3 - 1),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tv('{0} without a reporting person', [tvPeople(loose.length)]), style: tvName()), Text(tv('Set it on the HR web: Employees → his page → Reporting.'), style: tvSub())])),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tv('{0} without a reporting person', [tvPeople(loose.length)]), style: tvName()), Text(tv('Set it on the HR web: Employees › his page › Reporting.'), style: tvSub())])),
                       ]),
                     ),
                     for (final p in loose) tvRow(key: Key('tv-lo-${p['code']}'), lead: tvFace(p), name: tvS(p['name']), lines: [Text([tvS(p['code']), tvS(p['designation']), tvS(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), style: tvSub())], onTap: tvS(p['id']).isEmpty ? null : () => tvGo<void>(context, TeamTvPerson(ask: ask, id: tvS(p['id']), name: tvS(p['name'])))),
@@ -436,7 +436,7 @@ class _TeamTvCompareState extends TvRead<TeamTvCompare> {
               tvNavy(
                 child: Row(children: [
                   side(a, tvGold, 26, false),
-                  if (up != null) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: (up >= 0 ? tvOnNavy['g']! : tvOnNavy['r']!).withValues(alpha: .18), borderRadius: BorderRadius.circular(14)), child: Column(children: [Text('${up >= 0 ? '▲' : '▼'} ${tvNum(up.abs())}', key: const Key('tv-up'), style: tvBig(15.5, c: up >= 0 ? const Color(0xFF7BE3B2) : const Color(0xFFFFB3A6))), Text(tv(up >= 0 ? 'better' : 'lower'), style: tvSub(tvSoft, 11.5))])),
+                  if (up != null) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: (up >= 0 ? tvOnNavy['g']! : tvOnNavy['r']!).withValues(alpha: .18), borderRadius: BorderRadius.circular(14)), child: Column(children: [Text.rich(TextSpan(children: [tvUp(up >= 0, up >= 0 ? const Color(0xFF7BE3B2) : const Color(0xFFFFB3A6), 20), TextSpan(text: tvNum(up.abs()))]), key: const Key('tv-up'), style: tvBig(15.5, c: up >= 0 ? const Color(0xFF7BE3B2) : const Color(0xFFFFB3A6))), Text(tv(up >= 0 ? 'better' : 'lower'), style: tvSub(tvSoft, 11.5))])),
                   side(b, tvWhite, 21, true),
                 ]),
               ),
@@ -547,6 +547,7 @@ class _TeamTvCalState extends TvRead<TeamTvCal> {
               ),
             ], [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [box(tvNum(m['manpower']), tv('Average a day'), ''), const SizedBox(width: DS.s2), box('$hi', '${tv('Highest')}${first(hi)}', 'g'), const SizedBox(width: DS.s2), box('$lo', '${tv('Lowest')}${first(lo)}', 'r')]),
+              Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, DS.s3 - 2), child: Text(tv('An IN that waits for approval is not in these numbers until it is approved.'), style: tvSub())),
               if (d == null)
                 tvNote(tv('Press a day – that day opens.'), icon: Icons.touch_app_rounded)
               else
@@ -660,6 +661,7 @@ class _TeamTvPayState extends TvRead<TeamTvPay> {
                 ]),
               ),
               if (none > 0) tvNote('${tv('The total is not complete.')} ${tvNoPay(none)}', key: 'tv-incomplete', link: person ? (only.isEmpty ? tv('Show') : tv('Show everybody')) : '', linkKey: 'tv-only', onTap: () => _set(o: only.isEmpty ? 'none' : '')),
+              if (tvI(j['gone']) > 0) Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, DS.s3 - 2), child: Text(tv(tvI(j['gone']) == 1 ? '{0} person here left or moved during the month – the days worked here are counted.' : '{0} people here left or moved during the month – the days worked here are counted.', [tvI(j['gone'])]), key: const Key('tv-gone'), style: tvSub())),
               tvCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   tvTitle(Icons.auto_graph_rounded, tv('Month by month'), end: Text(tv('₹ lakh'), style: tvSub())),

@@ -205,7 +205,7 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
         child: tvChips([
           tvPill(tv('All'), key: 'tv-site-all', on: scope.site.isEmpty, n: '${sites.fold<int>(0, (n, z) => n + tvI(z['n']))}', onTap: () => scope.site.isEmpty ? null : _set(s: const TvScope())),
           for (final z in sites) tvPill(tvS(z['name']), key: 'tv-site-${z['code']}', on: scope.site == z['code'], n: '${z['n']}', onTap: () => scope.site == z['code'] ? null : _set(s: TvScope(site: tvS(z['code']), siteName: tvS(z['name'])))),
-        ]),
+        ], on: scope.site.isEmpty ? 0 : 1 + sites.indexWhere((z) => z['code'] == scope.site)),
       );
 
   Widget _hero(Map l, Map team) {
@@ -279,7 +279,9 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
       for (var i = 0; i < _t8.length; i += n)
         Padding(
           padding: EdgeInsets.only(bottom: i + n >= _t8.length ? DS.s3 : DS.s2),
-          child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (var c = 0; c < n; c++) Expanded(child: Padding(padding: EdgeInsets.only(left: c == 0 ? 0 : DS.s2), child: i + c < _t8.length ? one(_t8[i + c]) : const SizedBox()))])),
+          child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var c = 0; c < n; c++) ...[if (c > 0) const SizedBox(width: DS.s2), Expanded(child: i + c < _t8.length ? one(_t8[i + c]) : const SizedBox())],
+          ])),
         ),
     ]);
   }
@@ -396,7 +398,7 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tv('attendance'), style: tvSub()),
-              if (up != null) Text.rich(TextSpan(children: [TextSpan(text: '${up >= 0 ? '▲' : '▼'} ${tvNum(up.abs())} % ', style: TextStyle(fontWeight: FontWeight.w700, color: tvTone(up >= 0 ? 'g' : 'r').$1)), TextSpan(text: tv('over the same days of {0}', [tvMon(tvS(prev['month']))]))]), style: tvSub()),
+              if (up != null) Text.rich(TextSpan(children: [tvUp(up >= 0, tvTone(up >= 0 ? 'g' : 'r').$1), TextSpan(text: '${tvNum(up.abs())} % ', style: TextStyle(fontWeight: FontWeight.w700, color: tvTone(up >= 0 ? 'g' : 'r').$1)), TextSpan(text: tv('over the same days of {0}', [tvMon(tvS(prev['month']))]))]), style: tvSub()),
             ]),
           ),
           SizedBox(width: math.min(108, w * .28), child: TvLines(now: m['per'] is List ? m['per'] as List : const [], was: const [], days: math.max(2, tvDayNo(tvS(j['today']))), height: 58)),
@@ -611,7 +613,10 @@ class _TeamTvListPaneState extends TvRead<TeamTvListPane> {
               padding: EdgeInsets.fromLTRB(p, DS.s1, p, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (widget.q.isEmpty) TvDayBar(day: day, today: today, onDay: (d) => _set(d: d)),
-                tvChips([for (final k in _tabs) if (_always.contains(k) || k == g || tvI(counts[k]) > 0) chip(k)]),
+                () {
+                  final l = [for (final k in _tabs) if (_always.contains(k) || k == g || tvI(counts[k]) > 0) k];
+                  return tvChips([for (final k in l) chip(k)], on: l.indexOf(g));
+                }(),
                 const SizedBox(height: DS.s2),
               ]),
             ),
@@ -1029,7 +1034,6 @@ class _FiltersState extends State<_Filters> {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(child: Container(margin: const EdgeInsets.only(top: DS.s3 - 2), width: 44, height: 5, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(3)))),
         Padding(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s3, 0), child: Row(children: [Expanded(child: Text(tv('Filters'), style: tvBig(19))), tvLink(tv('Clear all'), key: 'tv-f-clear', onTap: () => _set(const TvScope()))])),
         Flexible(
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s3), children: [

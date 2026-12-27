@@ -672,10 +672,11 @@ Widget tvFigures(List<(String, String, String)> f, {String key = ''}) => tvCard(
     );
 
 Widget tvLine(String a, String b, {bool strong = false, Widget? right, Color? c}) => Container(
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: EdgeInsets.symmetric(vertical: right == null ? 9 : 0),
       decoration: BoxDecoration(border: Border(top: BorderSide(color: strong ? sk.line : sk.hair))),
-      child: Row(children: [
-        Expanded(child: Text(a, style: TextStyle(fontSize: 13.5, fontWeight: strong ? FontWeight.w700 : FontWeight.w400, color: strong ? sk.ink : sk.muted, height: 1.3))),
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Flexible(child: Text(a, style: TextStyle(fontSize: 13.5, fontWeight: strong ? FontWeight.w700 : FontWeight.w400, color: strong ? sk.ink : sk.muted, height: 1.3))),
         const SizedBox(width: DS.s3),
         right ?? Flexible(child: Text(b, textAlign: TextAlign.end, style: TextStyle(fontSize: strong ? 15 : 13.5, fontWeight: strong ? FontWeight.w800 : FontWeight.w600, color: c ?? sk.ink, height: 1.3))),
       ]),
@@ -724,10 +725,51 @@ class TvDayBar extends StatelessWidget {
 }
 
 /// chips in one line that slides
-Widget tvChips(List<Widget> kids, {double page = 0}) => SizedBox(
-      height: 46,
-      child: ListView.separated(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(vertical: 2), itemCount: kids.length, separatorBuilder: (_, __) => const SizedBox(width: DS.s2), itemBuilder: (_, i) => kids[i]),
-    );
+Widget tvChips(List<Widget> kids, {int on = -1}) => TvChips(kids: kids, on: on);
+
+/// chips in one line that slide; the chosen one ([on]) is brought into sight when the page opens or another is chosen
+class TvChips extends StatefulWidget {
+  const TvChips({super.key, required this.kids, this.on = -1});
+  final List<Widget> kids;
+  final int on;
+  @override
+  State<TvChips> createState() => _TvChipsState();
+}
+
+class _TvChipsState extends State<TvChips> {
+  final _at = GlobalKey();
+  @override
+  void initState() {
+    super.initState();
+    _see(0);
+  }
+
+  @override
+  void didUpdateWidget(TvChips old) {
+    super.didUpdateWidget(old);
+    if (old.on != widget.on || old.kids.length != widget.kids.length) _see(220);
+  }
+
+  void _see(int ms) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = _at.currentContext, r = c?.findRenderObject();
+        if (!mounted || c == null || r == null) return;
+        final at = Scrollable.of(c).position; // (this line only – never the page around it)
+        ms == 0 ? at.ensureVisible(r, alignment: .5) : at.ensureVisible(r, alignment: .5, duration: Duration(milliseconds: ms), curve: Curves.easeOut);
+      });
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 46,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(children: [for (final (i, x) in widget.kids.indexed) ...[if (i > 0) const SizedBox(width: DS.s2), i == widget.on ? KeyedSubtree(key: _at, child: x) : x]]),
+        ),
+      );
+}
+
+/// better / lower: the sign before a figure (an icon – not every phone's font has the letters ▲ ▼)
+InlineSpan tvUp(bool up, Color c, [double size = 19]) => WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(up ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded, size: size, color: c));
 
 /// one of two (or four): Overview · Attendance · Leave · Salary
 Widget tvSwitch(List<(String, String)> of, String on, void Function(String) go, {String key = 'tv-tab'}) => Container(
@@ -767,7 +809,7 @@ Widget tvMonthHead(String m, {required bool before, required bool after, require
 /// a month's boxes, Monday first
 Widget tvGrid(String month, Widget Function(int day) cell, {double h = 50}) {
   final lead = tvDate('$month-01')!.weekday - 1, last = tvLast(month), rows = ((lead + last) / 7).ceil();
-  Widget seven(List<Widget> k) => Row(children: [for (final (i, x) in k.indexed) Expanded(child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : 5), child: x))]);
+  Widget seven(List<Widget> k) => Row(children: [for (final (i, x) in k.indexed) ...[if (i > 0) const SizedBox(width: 5), Expanded(child: x)]]);
   return Column(children: [
     seven([for (final w in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) Padding(padding: const EdgeInsets.only(bottom: 4), child: FittedBox(fit: BoxFit.scaleDown, child: Text(tv(w), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.faint))))]),
     for (var r = 0; r < rows; r++)
@@ -780,19 +822,18 @@ Widget tvGrid(String month, Widget Function(int day) cell, {double h = 50}) {
 
 /// bars side by side: [value, height part 0–1, colour, word on top, word under]
 Widget tvBars(List<(double, Gradient, String, String)> of, {double h = 96, Color? top, double gap = 9}) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-      for (final (i, x) in of.indexed)
+      for (final (i, x) in of.indexed) ...[
+        if (i > 0) SizedBox(width: gap),
         Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(left: i == 0 ? 0 : gap),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(fit: BoxFit.scaleDown, child: Text(x.$3, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: top ?? sk.ink))),
-              const SizedBox(height: 4),
-              Container(height: math.max(3, h * x.$1.clamp(0, 1)), decoration: BoxDecoration(gradient: x.$2, borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(3)))),
-              const SizedBox(height: 5),
-              Text(x.$4, textAlign: TextAlign.center, maxLines: 2, style: tvSub(null, 11.5)),
-            ]),
-          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            FittedBox(fit: BoxFit.scaleDown, child: Text(x.$3, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: top ?? sk.ink))),
+            const SizedBox(height: 4),
+            Container(height: math.max(3, h * x.$1.clamp(0, 1)), decoration: BoxDecoration(gradient: x.$2, borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(3)))),
+            const SizedBox(height: 5),
+            Text(x.$4, textAlign: TextAlign.center, maxLines: 2, style: tvSub(null, 11.5)),
+          ]),
         ),
+      ],
     ]);
 
 LinearGradient tvFlat(Color c) => LinearGradient(colors: [c, c]);

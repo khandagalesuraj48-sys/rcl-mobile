@@ -510,4 +510,77 @@ void main() {
       expect(s.missing, isEmpty);
     }
   }, timeout: const Timeout(Duration(minutes: 6)));
+
+  // the pages drawn to files, to be looked at (never a check): TV_SHOTS=<folder> TV_FACES=<folder> flutter test test/team_tv_test.dart --plain-name "pictures" --update-goldens
+  final shots = Platform.environment['TV_SHOTS'] ?? '';
+  testWidgets('pictures', (t) async {
+    Future<void> shot(String name, {double w = 390, double h = 844}) async {
+      for (var i = 0; i < 2; i++) {
+        await pics(t);
+        await net(t, 300);
+      }
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('$shots/$name.png'));
+    }
+
+    Future<void> both(String name, Widget Function() page, {double tall = 0, bool dark = false, double w = 390, double h = 844, Future<void> Function()? then}) async {
+      for (final x in [h, if (tall > 0) tall]) {
+        size(t, w, x, dark: dark);
+        await show(t, page());
+        if (then != null) await then();
+        await shot(x == h ? name : '${name}_full', w: w, h: x);
+      }
+    }
+
+    final only = Platform.environment['TV_ONLY'] ?? '';
+    final m = Srv('manager'), p = Srv('salary'), d = Srv('director');
+    final jobs = <String, Future<void> Function()>{
+      '01_home': () => both('01_home', () => MyTeamScreen(ask: p.call), tall: 3400),
+      '01_home_nopay': () => both('01_home_nopay', () => MyTeamScreen(ask: m.call), tall: 3200),
+      '01_home_dark': () => both('01_home_dark', () => MyTeamScreen(ask: p.call), tall: 3400, dark: true),
+      '02_live': () => both('02_live', () => TeamTvLive(ask: p.call), tall: 2200),
+      '03_in': () => both('03_in', () => TeamTvList(ask: p.call, scope: const TvScope(), group: 'in')),
+      '04_absent': () => both('04_absent', () => TeamTvList(ask: p.call, scope: const TvScope(), group: 'absent')),
+      '04_not': () => both('04_not', () => TeamTvList(ask: p.call, scope: const TvScope(), group: 'not')),
+      '05_person': () => both('05_person', () => TeamTvPerson(ask: p.call, id: idOf('e1'), name: ''), tall: 2000),
+      '06_attendance': () => both('06_attendance', () => TeamTvPerson(ask: p.call, id: idOf('e1'), name: '', tab: 'a'), tall: 2300),
+      '06_leave': () => both('06_leave', () => TeamTvPerson(ask: p.call, id: idOf('e1'), name: '', tab: 'l'), tall: 1500),
+      '07_compare': () => both('07_compare', () => TeamTvCompare(ask: p.call), tall: 2600),
+      '08_pay': () => both('08_pay', () => TeamTvPay(ask: p.call), tall: 3000),
+      '09_payone': () => both('09_payone', () => TeamTvPerson(ask: p.call, id: idOf('e1'), name: '', tab: 's'), tall: 2200),
+      '09_nopay': () => both('09_nopay', () => TeamTvPerson(ask: p.call, id: idOf('o3'), name: '', tab: 's')),
+      '10_director': () => both('10_director', () => MyTeamScreen(ask: d.call), tall: 4000),
+      '10_sites': () => both('10_sites', () => TeamTvSites(ask: d.call), tall: 1600),
+      '12_chain': () => both('12_chain', () => TeamTvChain(ask: d.call)),
+      '12_map': () => both('12_map', () => TeamTvChain(ask: d.call), then: () async {
+            await t.tap(k('tv-cmap'));
+            await net(t, 400);
+          }),
+      '13_depts': () => both('13_depts', () => TeamTvDepts(ask: p.call), tall: 1700),
+      '14_search': () => both('14_search', () => MyTeamScreen(ask: m.call), then: () async {
+            await t.tap(k('tv-search'));
+            await net(t, 300);
+            await t.enterText(k('tv-q'), 'ga');
+            await net(t, 700);
+          }),
+      '14_filters': () => both('14_filters', () => MyTeamScreen(ask: p.call), then: () async {
+            await t.tap(k('tv-filters'));
+            await net(t, 800);
+          }),
+      '15_teamcal': () => both('15_teamcal', () => TeamTvCal(ask: p.call), tall: 1500),
+      '16_tablet': () => both('16_tablet', () => MyTeamScreen(ask: p.call), w: 1180, h: 820),
+      '16_fold': () => both('16_fold', () => MyTeamScreen(ask: p.call), w: 700, h: 840),
+      '17_home_mr': () => both('17_home_mr', () => MyTeamScreen(ask: p.call), tall: 3600),
+      '17_home_hi': () => both('17_home_hi', () => MyTeamScreen(ask: p.call)),
+      '17_person_mr': () => both('17_person_mr', () => TeamTvPerson(ask: p.call, id: idOf('e1'), name: ''), tall: 2100),
+      '17_payone_mr': () => both('17_payone_mr', () => TeamTvPerson(ask: p.call, id: idOf('e1'), name: '', tab: 's'), tall: 2300),
+    };
+    for (final e in jobs.entries) {
+      if (only.isNotEmpty && !only.split(',').any((o) => e.key.startsWith(o))) continue;
+      await t.runAsync(() => Lang.i.set(e.key.endsWith('_mr') ? 'mr' : e.key.endsWith('_hi') ? 'hi' : 'en'));
+      await e.value();
+      // ignore: avoid_print
+      print('drawn ${e.key} ${t.takeException() ?? ''}');
+    }
+    await t.runAsync(() => Lang.i.set('en'));
+  }, skip: shots.isEmpty, timeout: const Timeout(Duration(minutes: 20)));
 }
