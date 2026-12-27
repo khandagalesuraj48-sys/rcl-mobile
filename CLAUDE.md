@@ -1003,7 +1003,7 @@ Store; the short version:
   Settings** is a `SetRow` – never a box of its own; the word on the right says what waits ("4 to verify") – no red count beside it.
 * **The menu** (`lib/screens/hr_menu.dart` `HrMeTab`): his name (`me-details`); My documents · Company policies · My assets; the HR office's rows; Settings. **Settings** (`HrSettingsScreen`, `me-settings`): language, attendance alerts, e-mail &
   password, privacy, App update (`AppUpdateScreen` – version, What's new, Check now, Play's auto-update), sign out. ✕ of the bar (`nav-me`) closes the menu – no second ✕ (`me-close` gone).
-* **ONE THING, ONE PLACE – before a row is added, look whether the app has it already:** My team – Home only (`hh-team`, a plain row: no counts, nothing asked for it on Home – `myTeam { brief }` is not asked any more); Our team – inside My team
+* **ONE THING, ONE PLACE – before a row is added, look whether the app has it already:** My team – Home only (`hh-team`, the gold card with "Open" – his pick "3" of four designs, `hr_shell.dart` `_teamTab`: no counts, nothing asked for it on Home – `myTeam { brief }` is not asked any more); Our team – inside My team
   (`team-parts`: My team | Our team; in the menu only for a person nobody reports to); the site and the modules – Home, under his name (`hh-site`, `hh-mods`, only when there is something to change); New employees – not in the menu where he has
   Smart Onboarding on Home; the leave & attendance rules – the last row of Company policies; his code, designation and photo – Home / My details.
 * What's new 80. Tests: `test/hr_menu_test.dart` (+ pictures `s261_*`, tag golden: light, dark, मराठी, हिंदी, 280 wide, a tablet), `my_team_home_test.dart`, `screens_test.dart`. NOT checked on a real phone.

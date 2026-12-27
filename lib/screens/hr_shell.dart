@@ -47,7 +47,6 @@ import '../ui/motion.dart';
 import '../ui/net_chip.dart' show NetChip, SavedLine, afterAnswer;
 import '../core/ds.dart';
 import '../ui/scope.dart';
-import '../ui/set_list.dart' show SetC, SetRow;
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart';
@@ -1169,13 +1168,58 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     ];
   }
 
-  // (3.258.0 – his words of 26-12-2026: "my team ha option home screen war haway"; 3.261.0 – 27-12-2026: "My team home fkt tab haway te press kel ki tayche aat detail diste") MY TEAM: one plain tab above the Quick
-  // actions – no numbers on Home (nothing asked for it); pressed: My team, with Our team as its second part. Only who has a team.
+  // (3.258.0 – his words of 26-12-2026: "my team ha option home screen war haway"; 3.261.0 – 27-12-2026: "My team home fkt tab haway te press kel ki tayche aat detail diste"; of its four designs his pick "3" – the gold
+  // card) MY TEAM: one button above the Quick actions – no numbers on Home (nothing asked for it); pressed: My team, with Our team as its second part. Only who has a team.
   List<Widget> _teamTab() {
     if (_teamN < 1) return const [];
+    final d = sk.dark, r = BorderRadius.circular(22);
+    final tight = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 270; // a folded phone, or big letters: the arrow alone – the name stays whole
     return [
       const SizedBox(height: DS.s4),
-      Bounce(to: .98, child: DecoratedBox(decoration: sk.box(radius: 20), child: ClipRRect(borderRadius: BorderRadius.circular(20), child: SetRow('hh-team', Icons.groups_rounded, SetC.green, 'My team', 'माझी टीम', onTap: _team)))),
+      Semantics(
+        button: true,
+        child: GestureDetector(
+          key: const Key('hh-team'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _team,
+          child: Bounce(
+            to: .98,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 76),
+              decoration: BoxDecoration(
+                borderRadius: r,
+                border: Border.all(color: d ? const Color(0xFF3A342A) : const Color(0xFFEFE3C2)),
+                gradient: LinearGradient(colors: d ? const [Color(0xFF1E1E21), Color(0xFF2C281F)] : const [Colors.white, Color(0xFFFBF1D6)], stops: const [.38, 1]),
+                boxShadow: sk.box().boxShadow,
+              ),
+              child: ClipRRect(
+                borderRadius: r,
+                child: Stack(alignment: Alignment.centerLeft, children: [
+                  Positioned(right: 80, top: -16, child: ExcludeSemantics(child: Icon(Icons.groups_rounded, size: 104, color: (d ? const Color(0xFFC2A162) : const Color(0xFFE9D49A)).withValues(alpha: d ? .10 : .38)))),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                    child: Row(children: [
+                      Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.groups_rounded, size: 27, color: Color(0xFF121E42))),
+                      const SizedBox(width: 13),
+                      Expanded(child: Text('My team', mr: 'माझी टीम', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
+                      const SizedBox(width: 8),
+                      Container(
+                        constraints: const BoxConstraints(minHeight: 36),
+                        padding: tight ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(15, 4, 8, 4),
+                        decoration: BoxDecoration(color: d ? const Color(0xFF3A3427) : const Color(0xFF121E42), borderRadius: BorderRadius.circular(18)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (!tight) m.Text(Lang.i.code == 'hi' ? 'खोलें' : _t('Open', 'उघडा'), key: const Key('hh-team-open'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: d ? const Color(0xFFE6CF9A) : Colors.white, height: 1.2)),
+                          Icon(Icons.chevron_right_rounded, size: 19, color: d ? const Color(0xFFE6CF9A) : Colors.white),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
     ];
   }
 

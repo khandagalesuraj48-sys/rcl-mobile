@@ -164,7 +164,7 @@ void main() {
     phone(t, h: 1190);
     final (_, srv) = await home(t);
     expect(k('hh-team'), findsOneWidget);
-    expect(find.descendant(of: k('hh-team'), matching: find.byType(Text)), findsOneWidget, reason: 'its name alone – no number');
+    expect([for (final x in t.widgetList<Text>(find.descendant(of: k('hh-team'), matching: find.byType(Text)))) x.data], ['My team', 'Open'], reason: 'its name and "Open" – no number');
     expect(srv.hrSent.where((x) => x['action'] == 'myTeam'), isEmpty);
     await tapKey(t, 'hh-team');
     await net(t);
