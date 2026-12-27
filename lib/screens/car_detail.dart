@@ -21,7 +21,7 @@ import '../core/car_photos.dart';
 import '../core/device.dart';
 import '../core/format.dart';
 import '../core/kinds.dart';
-import '../core/photo.dart' show cameraSaid, kCameraNo;
+import '../core/photo.dart' show cameraSaid, kCameraNo, shootPhoto;
 import '../core/session.dart';
 import '../core/veh_alerts.dart';
 import '../ui/scope.dart';
@@ -46,7 +46,7 @@ class CarPhotoPick {
       final st = await Permission.camera.request();
       if (!st.isGranted) throw CarPhotoProblem(kCameraNo);
     }
-    final x = await cameraSaid(() => AppLock.whileOutside(() => ImagePicker().pickImage(source: camera ? ImageSource.camera : ImageSource.gallery, maxWidth: 2400, maxHeight: 2400, imageQuality: 95, preferredCameraDevice: CameraDevice.rear)), CarPhotoProblem.new);
+    final x = await cameraSaid(() => camera ? shootPhoto(side: 2400, quality: 95) : AppLock.whileOutside(() => ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2400, maxHeight: 2400, imageQuality: 95)), CarPhotoProblem.new);
     return x == null ? null : x.readAsBytes();
   }
 }

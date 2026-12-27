@@ -6,12 +6,14 @@
  * (3.19.0) On a computer (Windows): the photo is chosen from a file – as the web does on a computer – and gets the same band;
  * the computer's location (Windows: Settings → Privacy & security → Location) is needed, as for the web. */
 import 'dart:convert';
-import 'dart:io' show Platform;
+import 'dart:math' as math;
+import 'dart:io' show File, Platform;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart' show MaterialPageRoute, NavigatorState, RouteSettings;
 import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
@@ -21,6 +23,8 @@ import 'device.dart';
 import 'applock.dart';
 import 'gps_fast.dart';
 import 'iphone.dart';
+import 'scan_rules.dart' show uprightTurn;
+import '../screens/photo_cam.dart';
 
 class PhotoKind {
   const PhotoKind(this.key, this.en, this.mr, this.pic);
@@ -111,6 +115,61 @@ Future<T> cameraSaid<T>(Future<T> Function() f, [Object Function(String words)? 
   }
 }
 
+/* (3.259.0, 27-12-2026) THE ONE WAY A PHOTO IS TAKEN – every page asks here, never the camera by itself. On Android the app's OWN camera (screens/photo_cam.dart): the app stays on the screen, so the phone cannot close
+ * it behind the phone's Camera app – that is what lost the half-typed diesel entry. A phone whose camera cannot be opened inside the app: its Camera app, as before. An iPhone's picker is a part of the app
+ * already. **A NEW page that takes a photo** calls [shootPhoto] – never ImagePicker with the camera. */
+/// where the camera's page opens (main.dart: the app's navigator); null = the phone's Camera app
+NavigatorState? Function() cameraPlace = () => null;
+
+/// the app's own camera is used on this phone (a test sets it)
+bool Function() ownCamera = () => Platform.isAndroid;
+
+/// a photo from the camera, at most [side] on its long side, a JPG; null = he went back without one. [as] true: the camera's own picture when it stands right (the caller makes it smaller itself).
+Future<XFile?> shootPhoto({int side = 1600, int quality = 92, String title = 'Photo', bool as = false}) async {
+  final nav = ownCamera() ? cameraPlace() : null;
+  if (nav != null) {
+    if (Platform.isAndroid) {
+      final st = await Permission.camera.request();
+      if (!st.isGranted) throw PhotoProblem(kCameraNo);
+    }
+    final r = await nav.push<Shot>(MaterialPageRoute(settings: const RouteSettings(name: 'photo-cam'), fullscreenDialog: true, builder: (_) => PhotoCam(title: title, big: side > 1600)));
+    if (r == null) return null;
+    if (!r.failed) {
+      if (as && r.turn == 0) return XFile(r.path, mimeType: 'image/jpeg');
+      try {
+        final f = File(r.path), out = await fitJpg(await f.readAsBytes(), side: side, quality: quality, turn: r.turn), to = File('${f.parent.path}/sl_${DateTime.now().microsecondsSinceEpoch}.jpg');
+        await to.writeAsBytes(out, flush: true);
+        f.delete().then((_) {}, onError: (Object _) {});
+        return XFile(to.path, mimeType: 'image/jpeg');
+      } catch (_) {
+        return XFile(r.path, mimeType: 'image/jpeg'); // as the camera gave it
+      }
+    }
+  }
+  return AppLock.whileOutside(() => ImagePicker().pickImage(source: ImageSource.camera, maxWidth: side.toDouble(), maxHeight: side.toDouble(), imageQuality: quality, preferredCameraDevice: CameraDevice.rear));
+}
+
+/// A picture → a JPG at most [side] on its long side, standing as the person saw it ([turn] = how the phone was held). Read at its small size at once: a big camera's picture never fills the phone's memory.
+Future<Uint8List> fitJpg(Uint8List raw, {required int side, int quality = 92, int turn = 0}) async {
+  final buf = await ui.ImmutableBuffer.fromUint8List(raw);
+  final codec = await ui.instantiateImageCodecWithSize(buf, getTargetSize: (w, h) {
+    final k = side / (w > h ? w : h);
+    return k >= 1 ? const ui.TargetImageSize() : ui.TargetImageSize(width: (w * k).round(), height: (h * k).round());
+  });
+  final src = (await codec.getNextFrame()).image, t = uprightTurn(turn), flat = t % 180 != 0, w = flat ? src.height : src.width, h = flat ? src.width : src.height;
+  final rec = ui.PictureRecorder(), c = ui.Canvas(rec);
+  c.translate(w / 2, h / 2);
+  c.rotate(t * math.pi / 180);
+  c.drawImage(src, ui.Offset(-src.width / 2, -src.height / 2), ui.Paint()..filterQuality = ui.FilterQuality.high);
+  final out = await rec.endRecording().toImage(w, h), rgba = (await out.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+  src.dispose();
+  out.dispose();
+  codec.dispose();
+  return photoCompute(_fitted, (_Raw(rgba.buffer.asUint8List(), w, h), quality));
+}
+
+Uint8List _fitted((_Raw, int) x) => img.encodeJpg(img.Image.fromBytes(width: x.$1.w, height: x.$1.h, bytes: x.$1.bytes.buffer, numChannels: 4), quality: x.$2);
+
 /// Opens the camera (on a computer: the choice of a photo file); returns the stamped JPG, or null when the person went back
 /// without a photo.
 Future<TakenPhoto?> takePhoto(String label, String machineId) async {
@@ -118,7 +177,9 @@ Future<TakenPhoto?> takePhoto(String label, String machineId) async {
     final st = await Permission.camera.request();
     if (!st.isGranted) throw PhotoProblem(kCameraNo);
   }
-  final x = await cameraSaid(() => AppLock.whileOutside(() => ImagePicker().pickImage(source: onComputer ? ImageSource.gallery : ImageSource.camera, maxWidth: 1600, maxHeight: 1600, imageQuality: 92, preferredCameraDevice: CameraDevice.rear)));
+  final x = onComputer
+      ? await AppLock.whileOutside(() => ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600, imageQuality: 92))
+      : await cameraSaid(() => shootPhoto(title: label, as: true));
   if (x == null) return null;
   return photoFrom(x, label, machineId);
 }
@@ -205,7 +266,7 @@ Future<List<Uint8List>> pickBills({required bool camera, int room = kBillMax}) a
   final picker = ImagePicker();
   final List<XFile> xs;
   if (camera) {
-    final x = await cameraSaid(() => AppLock.whileOutside(() => picker.pickImage(source: ImageSource.camera, maxWidth: 2000, maxHeight: 2000, imageQuality: 92, preferredCameraDevice: CameraDevice.rear)));
+    final x = await cameraSaid(() => shootPhoto(side: 2000, title: 'Bill copy'));
     xs = [if (x != null) x];
   } else if (room == 1) {
     final x = await AppLock.whileOutside(() => picker.pickImage(source: ImageSource.gallery, maxWidth: 2000, maxHeight: 2000, imageQuality: 92));

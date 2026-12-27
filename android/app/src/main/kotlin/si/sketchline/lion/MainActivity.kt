@@ -249,6 +249,10 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("remind", e.message ?: e.toString(), null)
             }
         }
+        // (3.259.0) why the phone closed the app the last times (ExitKit.kt)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/exit").setMethodCallHandler { call, result ->
+            try { if (call.method == "last") result.success(ExitKit.last(applicationContext)) else result.notImplemented() } catch (e: Throwable) { result.success(emptyList<Any>()) }
+        }
         // (3.223.0) do the ERP's links open in this app – read from Android; its "Open by default" page (AppLinkKit.kt)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/links").setMethodCallHandler { call, result ->
             try {

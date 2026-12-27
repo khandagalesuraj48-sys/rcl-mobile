@@ -1,22 +1,13 @@
-# 3.258.0
+# 3.259.0
 <en-US>
-• My team on Home: who is IN, not yet, off – with the photo of each IN and OUT, earlier days too.
-• Salary › Advance & loan: ask, see whose desk it is on and what is cut each month.
-• My assets: the laptop, mobile, SIM or bike the company gave you – say "received", report lost or damaged.
-• Small mobile: reporting persons and HR mark the day of people who have no app.
-• Leave: how many days before to ask is said as the page opens.
+• Photos are taken inside the app itself: number plate, vehicle, register, bill, papers. The app no longer closes and starts again while you take a photo, and what you typed stays.
+• The photo is shown first: "Use photo" or "Take again". Two fingers zoom, a touch focuses, a light for the night.
 </en-US>
 <mr-IN>
-• Home वर माझी टीम: किती IN, किती बाकी, किती सुट्टीवर; IN आणि OUT चे photo, मागच्या दिवसांचेही.
-• पगार › Advance आणि loan: मागा, request कोणाकडे आहे आणि दर महिन्याला किती कापले ते पाहा.
-• माझ्या वस्तू: कंपनीने दिलेला laptop, mobile, SIM, bike – "मिळाली" सांगा, हरवली / खराब झाली तर कळवा.
-• Small mobile: ज्यांच्याकडे app नाही त्यांचा दिवस reporting person आणि HR भरतात.
-• रजा किती दिवस आधी मागायची ते page उघडताच दिसते.
+• Photo आता app च्या आतच काढला जातो: number plate, गाडी, register, bill, कागद. Photo काढताना app बंद होऊन पुन्हा सुरू होत नाही, भरलेले तसेच राहते.
+• Photo आधी दिसतो: "हा फोटो वापरा" किंवा "पुन्हा घ्या". दोन बोटांनी zoom, स्पर्शाने focus, रात्रीसाठी light.
 </mr-IN>
 <hi-IN>
-• Home पर मेरी टीम: कितने IN, कितने बाकी, कितने छुट्टी पर; IN और OUT की photo, पिछले दिनों की भी।
-• वेतन › Advance और loan: माँगें, request किसके पास है और हर महीने कितना कटा, देखें।
-• मेरी वस्तुएँ: कंपनी का दिया laptop, mobile, SIM, bike – "मिला" बताएँ, खो जाए या ख़राब हो तो बताएँ।
-• Small mobile: जिनके पास app नहीं, उनका दिन reporting person और HR भरते हैं।
-• छुट्टी कितने दिन पहले माँगनी है, page खुलते ही दिखता है।
+• Photo अब app के अंदर ही लिया जाता है: number plate, गाड़ी, register, bill, काग़ज़। Photo लेते समय app बंद होकर फिर शुरू नहीं होता, भरा हुआ वैसा ही रहता है।
+• Photo पहले दिखता है: "यह फोटो लें" या "फिर लें"। दो उँगलियों से zoom, छूने से focus, रात के लिए light।
 </hi-IN>

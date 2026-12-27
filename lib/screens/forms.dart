@@ -549,7 +549,7 @@ class _EntryFormState extends State<EntryForm> {
     try {
       text = await readPlatePhoto();
     } catch (e) {
-      if (mounted) setState(() => err = mlWaiting(e) ? bi(mlWaitText.$1, mlWaitText.$2) : bi('The number plate could not be read on this phone – pick the machinery.', 'नंबर प्लेट वाचता आली नाही – यंत्र निवडा.'));
+      if (mounted) setState(() => err = e is PhotoProblem ? e.message : mlWaiting(e) ? bi(mlWaitText.$1, mlWaitText.$2) : bi('The number plate could not be read on this phone – pick the machinery.', 'नंबर प्लेट वाचता आली नाही – यंत्र निवडा.'));
     }
     if (!mounted) return;
     setState(() => plateBusy = false);
