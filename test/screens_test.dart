@@ -9617,19 +9617,17 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9y_hr_leave.png'));
     await tapKey('nav-me');
     expect(find.byKey(const Key('me-page')), findsOneWidget);
-    // (3.154.0) his identity card: designation, code, site, the person he reports to
-    // (3.214.0) THE MENU (his picture Menu_premium): who he is in the navy head – designation · code, his site; "My details"; My documents and
-    // Company policies; Company; Settings; Sign out. The profile's % and the person he reports to are not in it.
-    expect([for (final k in ['me-name', 'me-role', 'me-code']) t.widget<Text>(find.byKey(Key(k))).data], ['Sujit Mule', 'Site Engineer', 'E00012']);
-    for (final k in ['me-pct', 'me-boss', 'me-edit']) {
+    // (3.261.0) THE MENU as the iPhone's Settings (his words: "iphone setting page kas aahe tas"; "ekach gost 2 thikani nasu nko"): his name; what is on
+    // Home already – his code, designation, site, My team – is not said here again
+    expect(t.widget<Text>(find.byKey(const Key('me-name'))).data, 'Sujit Mule');
+    for (final k in ['me-role', 'me-code', 'me-pct', 'me-boss', 'me-edit', 'me-team', 'me-site', 'me-mods', 'me-close', 'me-docs-n']) {
       expect(find.byKey(Key(k)), findsNothing, reason: k);
     }
-    expect(t.widget<Text>(find.byKey(const Key('me-docs-n'))).data, '4', reason: 'the red count on My documents: four papers missing');
     expect(t.widget<Text>(find.byKey(const Key('me-docs-st'))).data, '4 missing');
     expect(find.descendant(of: find.byKey(const Key('nav-me')), matching: find.byIcon(Icons.close_rounded)), findsOneWidget, reason: '☰ became ✕');
     expect(find.byKey(const Key('nav-leave')).hitTestable(), findsOneWidget, reason: 'the bar stays under the menu');
     // ✕ closes it – back to the page he was on (Leave); the phone's Back closes it too
-    await t.tap(find.byKey(const Key('me-close')));
+    await t.tap(find.byKey(const Key('nav-me')));
     await net(t);
     expect(find.byKey(const Key('me-page')), findsNothing);
     expect(find.byKey(const Key('leave-page')), findsOneWidget, reason: 'back on Leave, where he was');
@@ -9744,7 +9742,7 @@ void main() {
     await net(t);
     await t.pageBack();
     await net(t);
-    expect(t.widget<Text>(find.byKey(const Key('me-docs-n'))).data, '3', reason: 'Me is read again');
+    expect(t.widget<Text>(find.byKey(const Key('me-docs-st'))).data, startsWith('3'), reason: 'Me is read again');
     // ---- salary slips (Home's tile – not a row of Me any more): nothing made up before payroll
     await tapKey('nav-home');
     await tapKey('hh-slip');
@@ -9821,7 +9819,8 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('face-pic')), findsOneWidget, reason: 'his photo is asked for on Me');
     await settle(t, 4000);      // (the message goes)
-    // ---- the language: the whole app in one – kept on this phone (he has no settings at Mechanical)
+    // ---- the language: the whole app in one – kept on this phone (he has no settings at Mechanical). (3.261.0) In Settings
+    await tapKey('me-settings');
     await tapKey('me-lang');
     expect(find.byKey(const Key('lang-page')), findsOneWidget);
     await pics(t);
@@ -9833,7 +9832,6 @@ void main() {
     expect(Lang.i.code, 'mr');
     expect(find.byKey(const Key('lang-page')), findsNothing);
     expect(find.text('भाषा'), findsOneWidget);
-    expect(find.text('माझी कागदपत्रे'), findsOneWidget);
     expect(srv.calls.where((c) => c.startsWith('mech:')), isEmpty, reason: 'still nothing of Mechanical');
     await tapKey('me-lang');
     await t.tap(find.byKey(const Key('lang-en')));
@@ -9847,17 +9845,21 @@ void main() {
     for (final k in ['me-remind', 'me-notes', 'me-ourteam-pill']) {
       expect(find.byKey(Key(k), skipOffstage: false), findsNothing, reason: k);
     }
-    // (3.214.0) App update is a row of Settings: a touch checks now
+    // (3.261.0) App update is a page of Settings: the version, "Check now"
     await tapKey('me-update');
-    expect(t.widget<Text>(find.byKey(const Key('me-update-st'))).data, 'Up to date');
-    expect(find.textContaining('Last update: '), findsOneWidget);
+    await tapKey('upd-check');
+    expect(t.widget<Text>(find.byKey(const Key('upd-state-st'))).data, 'Up to date');
     expect(find.textContaining('You have the newest version'), findsWidgets);
     await settle(t, 4000);
+    await t.pageBack();
+    await net(t);
     // ---- e-mail and password: his user ID, change password
     await tapKey('me-account');
     expect(find.byKey(const Key('acc-pw')), findsOneWidget);
     expect(find.text('sujit@rcl.test'), findsOneWidget);
     await t.pageBack();
+    await net(t);
+    await t.pageBack(); // (Settings → the menu)
     await net(t);
     await tapKey('nav-home');
     expect(find.byKey(const Key('hr-home')), findsOneWidget);
@@ -9957,7 +9959,7 @@ void main() {
     }
 
     await tapKey('nav-me');
-    expect(t.widget<Text>(find.byKey(const Key('me-policies-n'))).data, '1', reason: 'one mandatory policy is not accepted yet');
+    expect(t.widget<Text>(find.byKey(const Key('me-policies-st'))).data, '1 to accept', reason: 'one mandatory policy is not accepted yet');
     await tapKey('me-policies');
     expect(find.byKey(const Key('pol-page')), findsOneWidget);
     expect(find.text('Version 2 • in force from 01-10-2026'), findsOneWidget);
@@ -9981,7 +9983,7 @@ void main() {
     expect(find.text('Accepted 14-10-2026'), findsOneWidget);
     await t.pageBack();
     await net(t);
-    expect(find.byKey(const Key('me-policies-n')), findsNothing, reason: 'Me is read again: nothing waits');
+    expect(t.widget<Text>(find.byKey(const Key('me-policies-st'))).data, 'All accepted', reason: 'Me is read again: nothing waits');
     // ---- the rejected paper: why, and "Verify" – the new one takes its place (verified by Lion first)
     srv.hrV198 = true;
     await tapKey('me-docs');
@@ -10476,9 +10478,7 @@ void main() {
 
     expect(Notes.i.unread, 1);
     expect(find.byKey(const Key('hh-dot')), findsOneWidget, reason: 'one unread in the list');
-    await tapKey('nav-me');
-    expect(find.byKey(const Key('me-team')), findsNothing, reason: '(3.139.0) nobody reports to him: no "My team"');
-    await tapKey('nav-home');
+    expect(find.byKey(const Key('hh-team')), findsNothing, reason: '(3.139.0) nobody reports to him: no "My team"');
     await tapKey('hh-bell');
     expect(find.byKey(const Key('notes-page')), findsOneWidget, reason: 'the one Notification Centre');
     expect(find.byKey(const Key('notes-tab-list')), findsOneWidget);
@@ -10522,11 +10522,9 @@ void main() {
       await net(t);
     }
 
-    await tapKey('nav-me');
-    await tapKey('me-team');
-    expect(find.text('My team / Our team'), findsOneWidget, reason: '(3.200.0) one sign for both');
-    await t.tap(find.byKey(const Key('me-team-mine')));
+    await tapKey('hh-team'); // (3.261.0) My team is on HR Home alone; Our team is inside it
     await net(t);
+    expect(find.byKey(const Key('team-part-all')), findsOneWidget);
     expect(find.byKey(const Key('team-page')), findsOneWidget);
     expect(find.text('Amit Pawar'), findsOneWidget);
     expect(find.text('Late'), findsWidgets);

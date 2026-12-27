@@ -166,6 +166,11 @@ void main() {
     expect(AttendRemind.alerts, isFalse);
     await t.tap(find.byKey(const Key('nav-me')));
     await settle(t);
+    await t.ensureVisible(find.byKey(const Key('me-settings'))); // (3.261.0) its row is in Settings
+    await settle(t);
+    await t.tap(find.byKey(const Key('me-settings')));
+    await settle(t);
+    expect(find.byKey(const Key('set-page')), findsOneWidget);
     expect(find.byKey(const Key('me-alerts')), findsNothing);
   });
 
