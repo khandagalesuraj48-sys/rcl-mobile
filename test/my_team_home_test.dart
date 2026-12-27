@@ -183,7 +183,8 @@ void main() {
       return b['day'] == '2026-10-13' ? team(before, day: '2026-10-13') : team(today);
     })));
     await net(t);
-    expect(sent.first, {'action': 'myTeam', 'photos': true});
+    expect(sent.first, {'action': 'tvHome'}, reason: '(27-12-2026) the whole chain is asked first; this HR server does not know it – the My team of before');
+    expect(sent[1], {'action': 'myTeam', 'photos': true});
     expect(find.byKey(const Key('team-photo-in-DEMO00')), findsOneWidget);
     expect(find.byKey(const Key('team-photo-out-DEMO00')), findsOneWidget);
     expect(find.byKey(const Key('team-photo-in-DEMO01')), findsOneWidget);

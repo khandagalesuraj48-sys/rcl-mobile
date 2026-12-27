@@ -50,6 +50,7 @@ import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart';
 import 'attendance.dart';
+import 'team_tv.dart' show TeamTv;
 import 'hr_me.dart';
 import 'hr_more.dart' show HrSignIn, kHrOut;
 import 'hr_places.dart';
@@ -611,7 +612,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (_teamN < 1 || day == null || now - _teamAt < 300000) return;
     _teamAt = now;
     final v = await _quiet({'action': 'myTeam', 'brief': true});
-    if (v != null && mounted) setState(() => _teamC = {'day': v['day'], 'counts': v['counts']});
+    if (v == null) return;
+    TeamTv.on = v['view'] == true; // (27-12-2026) is the whole chain on for him – My team then opens at once, nothing asked twice
+    if (mounted) setState(() => _teamC = {'day': v['day'], 'counts': v['counts']});
   }
 
   Future<void> _team() async {
