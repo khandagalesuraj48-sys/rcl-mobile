@@ -473,7 +473,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
     try {
       text = await readPlatePhoto();
     } catch (e) {
-      if (mounted) toast(context, mlWaiting(e) ? bi(mlWaitText.$1, mlWaitText.$2) : 'The camera could not be opened – pick the vehicle.', bad: true);
+      if (mounted) toast(context, e is PhotoProblem ? e.message : mlWaiting(e) ? bi(mlWaitText.$1, mlWaitText.$2) : 'The camera could not be opened – pick the vehicle.', bad: true);
       return;
     }
     if (text == null || !mounted) return;

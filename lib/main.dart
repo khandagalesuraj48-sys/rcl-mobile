@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:io' show Platform;
 import 'dart:ui' show PlatformDispatcher, PointerDeviceKind;
 
@@ -23,6 +24,8 @@ import 'core/lock_gate.dart';
 import 'core/lost_photo.dart';
 import 'core/net.dart';
 import 'core/net_cfg.dart';
+import 'core/exit_note.dart';
+import 'core/photo.dart' show cameraPlace;
 import 'core/product_brand.dart';
 import 'core/push.dart' show PushTap;
 import 'core/push_fcm.dart';
@@ -181,6 +184,14 @@ void main() {
     session.reportFault('$e', '$st');
     return false;
   };
+  // (3.259.0) the phone closed the app while it was used: told once, with Android's own reason (core/exit_note.dart) – a little after the site is open, never in its way
+  final born = DateTime.now();
+  var exitAsked = false;
+  session.addListener(() {
+    if (exitAsked || session.stage != Stage.ready || (session.api.token ?? '').isEmpty) return;
+    exitAsked = true;
+    Timer(const Duration(seconds: 12), () => ExitNote.check(keep, session.reportFault, now: born));
+  });
   // (3.27.0) the app lock – (3.127.0) only for a person who turned it on (My settings → App lock): his PIN, his password, or only his
   // fingerprint / face; asked again after a minute away (applock.dart). His choice is read before the first screen.
   HrVault.keep = safe; // (3.187.0 – security audit M-02) HR's files on the phone are sealed; the key is in the phone's safe
@@ -219,6 +230,7 @@ void main() {
   reminder();
   // (3.31.4) the update downloaded in the background: "Install?" over whatever screen is open – when the app opens and when it
   // comes back (core/update.dart updateWatch)
+  cameraPlace = () => appNav.currentState; // (3.259.0) the app's own camera opens over any page (core/photo.dart shootPhoto)
   updateContext = () => appNav.currentContext;
   playAsk = () => showUpdateThere(appNav.currentContext); // (3.251.0) the Play Store's app: "Update available"
   // (3.145.0) no compulsory update any more: offered at every opening (core/update.dart offerUpdate) – back after 10 minutes away

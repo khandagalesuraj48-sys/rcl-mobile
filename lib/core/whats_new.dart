@@ -23,6 +23,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(78, '27-12-2026', [
+    'Photos are now taken inside the app itself – the number plate, the vehicle, the register, a bill, a paper. The app no longer closes and starts again while you take a photo, and what you typed stays.',
+    'After a photo is taken it is shown: "Use photo" or "Take again". Two fingers zoom, a touch focuses, and there is a light for the night.',
+  ], [
+    'आता photo app च्या आतच काढला जातो – number plate, गाडी, register, bill, कागद. Photo काढताना app बंद होऊन पुन्हा सुरू होत नाही, आणि तुम्ही भरलेले तसेच राहते.',
+    'Photo काढल्यावर तो दिसतो: "हा फोटो वापरा" किंवा "पुन्हा घ्या". दोन बोटांनी zoom, स्पर्श केला की focus, आणि रात्रीसाठी light आहे.',
+  ]),
   News(77, '26-12-2026', [
     'Home: "My team" for reporting persons – how many are IN, not yet, off. My team shows the photo of each one\'s IN and OUT, today and on earlier days.',
     'Salary › Advance & loan: ask for a loan or a salary advance, see whose desk it is on, and month by month what is cut from your salary and what is left.',

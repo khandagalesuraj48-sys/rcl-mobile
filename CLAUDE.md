@@ -971,3 +971,14 @@ Store; the short version:
   never kept on the phone; HR does not say = the strip without counts. `hr_me.dart` `MyTeamScreen` asks `photos: true`: `_punch` – the photo beside the time (`team-photo-in-…` / `-out-…`), any day of the bar, pressed – `FileViewer`; no photo = the
   time alone. The list is built row by row (slivers): a photo is fetched when its row comes. `KeptPic(url, keep: false)` – known by its place, in memory only: **a punch's photo is never written on the phone**. Test: `test/my_team_home_test.dart`.
 * What's new 77. Tests: `test/small_mobile_test.dart` (+ pictures `s258_*`, tag golden), `test/my_assets_test.dart`, `test/my_loans_test.dart`, `test/att_policy_test.dart`. NOT checked on a real phone.
+
+## 3.259.0 – every photo is taken by the app's OWN camera; the phone says why it closed the app (27-12-2026)
+* His words: "urgent fix haway diesel issue krtana … photo kadhle ki app sakr band hote prt chalu hote number plate photo baki ch photo … as problem konala yeu naye". Seen in the live entries of that phone: the
+  dashboard's and the dispenser's photos (taken inside the app – scan.dart) never failed; the number plate, vehicle and register – the PHONE'S Camera app in front, ours waiting behind it – were missing after the app started
+  again. A phone short of memory, or one that takes an "only this time" permission back, closes an app that waits. The exact reason on that phone was not proven – hence the second part.
+* **`shootPhoto` (`lib/core/photo.dart`) is the ONE way a photo is taken** – `lib/screens/photo_cam.dart` `PhotoCam` over the page he is on (`cameraPlace`): the diesel photos, the number plate (Smart Log Book's too), a bill's copy, a paper / an
+  attachment (HR, onboarding, the Store), a car's photo, a call's chat. The app never leaves the screen. ✕ / Back = no photo; "Use photo" / "Take again"; zoom, focus, light; sideways turned right (`fitJpg`); the camera is given back when he goes to another
+  app and opened again. **A camera that cannot be opened inside the app: the phone's Camera app, as before.** An iPhone, a computer: as before. **A NEW page that takes a photo** calls `shootPhoto` – never `ImagePicker` with the camera (the test refuses it).
+* **`lib/core/exit_note.dart` + `android/…/ExitKit.kt`** ("sl/exit", Android 11 on): 12 s after the site is open, once a start – a crash / "not answering" not told yet, or the app closed and opened again within 3 minutes → the "Faults of the app"
+  (`reportFault`) with Android's own reason, the memory and the last 8 endings. A person who closes it: nothing told. Only at a site with Mechanical (`reportFault`'s own rule).
+* What's new 78. Test: `test/photo_cam_test.dart`. NOT checked on a real phone.
