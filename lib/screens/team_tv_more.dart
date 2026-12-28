@@ -323,7 +323,7 @@ class _TeamTvDeptState extends TvRead<TeamTvDept> {
                             Text(tv('Earned, 1 – {0}', [tvDm(today)]), style: tvSub(tvSoft)),
                             FittedBox(fit: BoxFit.scaleDown, child: Text(tvAmount(pay), style: tvBig(23, c: tvGold))),
                             const SizedBox(height: 4),
-                            tvEst(tvS(pay['state'])),
+                            tvEst(tvS(pay['state']), hidden: pay['hidden'] == true),
                             const SizedBox(height: 5),
                             Text('${tvPeople(tvI(d['team']))}${prev.isNotEmpty && prev['state'] != 'off' ? tv(' · the month before {0}', [tvInr(prev['gross'])]) : ''}', style: tvSub(tvSoft)),
                           ])
@@ -450,7 +450,7 @@ class _TeamTvCompareState extends TvRead<TeamTvCompare> {
                   ]),
                 ]),
               ),
-              if (pay != null) tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.payments_rounded, tv('Salary cost')), for (final x in [(a, tvM(pay['now'])), (b, tvM(pay['was']))]) tvLine(tvMonth(tvS(x.$1['month'])), '', right: Row(mainAxisSize: MainAxisSize.min, children: [tvEst(tvS(x.$2['state'])), const SizedBox(width: DS.s2), Text(tvAmount(x.$2), style: tvBig(14.5))]))])),
+              if (pay != null) tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.payments_rounded, tv('Salary cost')), for (final x in [(a, tvM(pay['now'])), (b, tvM(pay['was']))]) tvLine(tvMonth(tvS(x.$1['month'])), '', right: Row(mainAxisSize: MainAxisSize.min, children: [tvEst(tvS(x.$2['state']), hidden: x.$2['hidden'] == true), const SizedBox(width: DS.s2), Text(tvAmount(x.$2), style: tvBig(14.5))]))])),
             ], [
               tvCard(
                 key: const Key('tv-cmptable'),
@@ -651,7 +651,7 @@ class _TeamTvPayState extends TvRead<TeamTvPay> {
               tvNavy(
                 key: const Key('tv-paycard'),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [Expanded(child: Text(tv('Earned, 1 – {0}', ['$d ${tvMonth(mo)}']), style: tvSub(tvSoft, 13))), tvEst(tvS(n['state']))]),
+                  Row(children: [Expanded(child: Text(tv('Earned, 1 – {0}', ['$d ${tvMonth(mo)}']), style: tvSub(tvSoft, 13))), tvEst(tvS(n['state']), hidden: n['hidden'] == true)]),
                   const SizedBox(height: 3),
                   FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tvAmount(n), key: const Key('tv-pay-total'), style: tvBig(30, c: tvWhite))),
                   const SizedBox(height: DS.s3 - 1),

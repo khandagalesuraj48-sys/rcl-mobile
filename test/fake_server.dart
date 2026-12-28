@@ -323,6 +323,9 @@ class FakeServer {
   /// (3.246.0) these HR actions wait until it is completed (a slow server)
   (Set<String>, Completer<void>)? hrHold;
   bool hrPunchKept = false;
+  /// (3.263.0) OUT only so many hours after IN: the time from which (rcl-hr min_shift); null = no such rule. [hrSeal]: selfieUrl gives a fresh sealed time
+  String? hrOutAfter;
+  int? hrSeal;
   /// (3.204.0) a site made for HR only, listed with Mechanical by a Portal of before: Mechanical has no database for it ("This site is not set
   /// up (TSP)."); '' = none, 'hr' = with HR there, 'mech' = Mechanical only
   String tspSite = '';
@@ -532,6 +535,7 @@ class FakeServer {
         'punches': hrPunches,
         'next': hrClosed.isNotEmpty ? (hrOnce ? 'done' : 'in') : hrPunches.isNotEmpty && hrPunches.last['kind'] == 'in' ? 'out' : hrOnce && hrPunches.any((p) => p['kind'] == 'in') ? 'done' : 'in',
         'once': hrOnce,
+        if (hrOutAfter != null && hrPunches.isNotEmpty && hrPunches.last['kind'] == 'in') ...{'out_after': hrOutAfter, 'out_locked': true},
         'face': hrFace,
         'closed': hrClosed,
         if (hrShift != null) 'shift': hrShift,
@@ -572,7 +576,7 @@ class FakeServer {
         }
         return _j({'ok': true, 'kept': duty2 && !hrTrackOffToday ? pts.length : 0, 'dropped': duty2 && !hrTrackOffToday ? 0 : pts.length, 'on': duty2 && !hrTrackOffToday, 'until': duty2 && !hrTrackOffToday ? DateTime.now().add(const Duration(hours: 10)).millisecondsSinceEpoch : null, 'every_min': 5});
       case 'selfieUrl':
-        return _j({'ok': true, 'there': hrPhotos.containsKey('${b['client_id']}'), 'url': hrPhotos.containsKey('${b['client_id']}') ? '' : 'https://photos.test/hr-selfies/${b['client_id']}.jpg', 'type': 'image/jpeg', 'max': 1048576});
+        return _j({'ok': true, 'there': hrPhotos.containsKey('${b['client_id']}'), 'url': hrPhotos.containsKey('${b['client_id']}') ? '' : 'https://photos.test/hr-selfies/${b['client_id']}.jpg', 'type': 'image/jpeg', 'max': 1048576, if (hrSeal != null) ...{'now': hrSeal, 'anchor_sig': 'fresh-seal'}});
       case 'punch':
         final cid = '${b['client_id']}', dev = '${(b['device'] as Map?)?['id'] ?? ''}';
         final had = hrPunches.where((p) => p['client_id'] == cid).toList();

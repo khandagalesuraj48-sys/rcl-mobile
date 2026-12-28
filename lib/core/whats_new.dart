@@ -23,6 +23,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(83, '28-12-2026', [
+    'OUT: where your company allows OUT only some hours after IN, the Attendance page says from what time – before a selfie is taken.',
+    'Emergency leave and late correction: your request shows whom it waits for, by name.',
+    'Approvals: an emergency leave that waits for you stands there with its papers.',
+  ], [
+    'OUT: तुमच्या कंपनीत IN नंतर ठराविक तासांनीच OUT मारता येत असेल तर Attendance page वर किती वाजल्यापासून ते दिसते – selfie काढण्याआधीच.',
+    'तातडीची रजा आणि उशिरा दुरुस्ती: तुमची विनंती कोणाकडे प्रलंबित आहे ते नावासह दिसते.',
+    'Approvals: तुमच्याकडे आलेली तातडीची रजा कागदपत्रांसह तिथेच दिसते.',
+  ]),
   News(82, '28-12-2026', [
     'IN / OUT: a punch that HR has not confirmed yet is never removed from the phone – however often the server, the internet or the photo\'s upload fails, and also when the app is closed. It goes by itself, once, with the time you pressed.',
     'If HR does not take a punch that waited, the reason stays on the Attendance page for two days.',
