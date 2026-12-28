@@ -21,7 +21,7 @@ class ReportView extends StatelessWidget {
   final void Function(String key)? onKpi;
   bool get _on => doc.picked.isNotEmpty && doc.picked != 'all';
   String _key(int i) => i < doc.kpiKeys.length ? doc.kpiKeys[i] : '';
-  static Color _tone(String k) => switch (k) { 'bad' => C.red, 'more' => C.amber, 'good' => C.greenDark, 'check' => const Color(0xFFC2410C), _ => C.ink };
+  static Color _tone(String k) => switch (k) { 'bad' => C.red, 'more' => C.amber, 'good' => C.greenDark, 'check' => const Color(0xFFC2880C), _ => C.ink };
 
   /// One figure on top – a filter when it has a key: pressed, only its machinery; the one chosen marked (its colour, ✓).
   Widget _kpi(int i) {

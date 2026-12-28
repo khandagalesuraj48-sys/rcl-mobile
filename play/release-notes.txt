@@ -1,13 +1,22 @@
-# 3.264.0
+# 3.265.0
 <en-US>
-• My team for the HR office: Head Office HR sees all sites, a site's HR sees its own site – today live, the managers and their teams.
-• A reporting manager's own team stays as it was.
+• Home fits on one screen on every phone. The ☰ menu is back; change module from every module.
+• After IN and OUT: a new greeting every day, with the santoor sound, in the app’s language.
+• Birthdays: fireworks, wishes with a card, GIF or photo, and thanks to each one.
+• Messages: one place for chat, with photos, PDF and voice. Only the two of you can read them.
+• My team: Lion’s look – who is on time, often late or often away.
 </en-US>
 <mr-IN>
-• My team – HR office साठी: Head Office HR ला सगळ्या साइट, साइटच्या HR ला त्यांची साइट – आजचे live, मॅनेजर आणि त्यांच्या टीम.
-• Reporting manager ची स्वतःची टीम आहे तशीच.
+• Home प्रत्येक फोनवर एका screen मध्ये. ☰ menu आधीसारखा; प्रत्येक module मधून module बदला.
+• IN आणि OUT नंतर रोज नवीन greeting, संतूरच्या आवाजासह, app च्या भाषेत.
+• वाढदिवस: फटाके, card, GIF किंवा photo सह शुभेच्छा, आणि प्रत्येकाला धन्यवाद.
+• Messages: chat एका ठिकाणी – photo, PDF, आवाज. फक्त तुम्ही दोघेच वाचू शकता.
+• My team: Lion चा आढावा – कोण वेळेवर, कोण वारंवार उशिरा.
 </mr-IN>
 <hi-IN>
-• My team – HR office के लिए: Head Office HR को सभी साइट, साइट के HR को अपनी साइट – आज का live, मैनेजर और उनकी टीम।
-• Reporting manager की अपनी टीम पहले जैसी।
+• Home हर फ़ोन पर एक screen में. ☰ menu पहले जैसा; हर module से module बदलें.
+• IN और OUT के बाद रोज़ नया greeting, संतूर की आवाज़ के साथ, app की भाषा में.
+• जन्मदिन: आतिशबाज़ी, card, GIF या photo के साथ शुभकामनाएँ, और हर एक को धन्यवाद.
+• Messages: chat एक जगह – photo, PDF, आवाज़. केवल आप दोनों पढ़ सकते हैं.
+• My team: Lion की नज़र – कौन समय पर, कौन अक्सर देर से.
 </hi-IN>

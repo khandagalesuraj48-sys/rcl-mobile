@@ -14,13 +14,15 @@ import '../core/update.dart';
 import '../core/iphone.dart' show onIphone;
 import '../core/whats_new.dart' show NewsScreen, newsList;
 import 'play_rows.dart';
+import '../core/net.dart' show NetMonitor;
+import '../ui/mod_switch.dart' show canSwitch, showModuleSwitch;
+import '../ui/net_chip.dart' show netRowWords, showNetSheet;
 import '../ui/ask_bot.dart';
 import '../ui/brand.dart' show Product;
 import 'home.dart' show openHelp;
 import '../ui/scope.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
-import '../ui/net_chip.dart' show NetChip;
 import '../ui/widgets.dart';
 import 'approvals.dart';
 import 'consent_gate.dart' show showConsent;
@@ -138,7 +140,6 @@ class _MeTabState extends State<MeTab> {
               ]),
             ),
             IconButton(tooltip: tr('My settings'), onPressed: settings, icon: const Icon(Icons.edit_outlined, color: Colors.white, size: 20)),
-            const NetChip(dark: true), // (3.171.0 patch 4 – SNI)
             const SizedBox(width: 6),
             const AskBot(size: 36, onLight: false),
           ]),
@@ -168,8 +169,6 @@ class _MeTabState extends State<MeTab> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
                     Text(s.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xE6FFFFFF))),
-                    // (3.171.0 patch 4 – SNI) the network's chip under his name (the name keeps its room)
-                    const Padding(padding: EdgeInsets.only(top: 6), child: NetChip(dark: true, pad: false)),
                   ]),
                 ),
               ),
@@ -196,25 +195,21 @@ class _MeTabState extends State<MeTab> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Sp.edge),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              // (3.265.0) one row for the site and the modules: "Change module" (ui/mod_switch.dart) – as in every module
               _row(
-                pic: 'round_pushpin',
-                en: s.siteName,
-                mr: '',
-                color: C.redSoft,
-                sub: s.sites.length > 1 ? bi('Tap to change site', 'साइट बदला') : bi('Your site', 'तुमची साइट'),
-                onTap: s.sites.length > 1 ? () => s.pickAnotherSite() : null,
-                trailing: s.sites.length > 1 ? null : const SizedBox.shrink(),
+                key: const Key('me-mods'),
+                pic: canSwitch(s) ? 'office_building' : 'round_pushpin',
+                en: canSwitch(s) ? 'Change module' : s.siteName,
+                mr: canSwitch(s) ? 'Module बदला' : '',
+                color: C.blueSoft,
+                sub: canSwitch(s) ? 'Vehicle · ${s.siteName}' : bi('Your site', 'तुमची साइट'),
+                onTap: canSwitch(s) ? () => showModuleSwitch(context, here: 'mechanical') : null,
+                trailing: canSwitch(s) ? null : const SizedBox.shrink(),
               ),
-              // (3.173.0) back to the site home (his modules at this site) – also on a phone without a Back key
-              if (s.siteHome)
-                _row(
-                  key: const Key('me-mods'),
-                  pic: 'office_building',
-                  en: 'Your modules',
-                  mr: 'तुमचे modules',
-                  color: C.blueSoft,
-                  sub: s.siteMods.contains('hr') ? bi('Vehicle · HR – choose another module', 'Vehicle · HR – दुसरे module निवडा') : bi('Back to your site home', 'site home वर परत'),
-                  onTap: () => s.pickModule(null),
+              if (s.superAdmin) // (3.265.0) the network: the Super Admin's alone, here and in HR's ☰
+                ListenableBuilder(
+                  listenable: NetMonitor.i,
+                  builder: (_, __) => _row(key: const Key('me-net'), pic: 'bar_chart', en: 'Network', mr: 'Network', color: C.greenSoft, sub: netRowWords(), onTap: () => showNetSheet(context)),
                 ),
               // (3.17.0) the Super Admin's console of the whole system (the Portal's "Super Admin"), in the app's own screens
               if (s.superAdmin)

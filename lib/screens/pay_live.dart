@@ -43,7 +43,7 @@ num _n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
 String _days(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
 const _monFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const _monShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const _goldText = Color(0xFFF3D889), _soft = Color(0xFFC9D3EE), _green = Color(0xFF58D68D);
+const _goldText = Color(0xFFF3D889), _soft = Color(0xFFC9D3EE), _green = Color(0xFF2F55BC);
 
 /// The month's own name ("December") and "05-12-2026"
 String _mName(String ym) => ym.length >= 7 ? _monFull[(int.tryParse(ym.substring(5, 7)) ?? 1) - 1] : ym;
@@ -64,7 +64,7 @@ Widget _stateChip(bool saved, {Key? key}) => Container(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: saved ? _goldText : _green)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (!saved) Container(width: 6, height: 6, margin: const EdgeInsets.only(right: 5), decoration: const BoxDecoration(color: _green, shape: BoxShape.circle)),
-        m.Text(saved ? _t('SAVED', 'SAVED') : _t('LIVE', 'LIVE'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: saved ? _goldText : const Color(0xFF7BE3A7))),
+        m.Text(saved ? _t('SAVED', 'SAVED') : _t('LIVE', 'LIVE'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: saved ? _goldText : const Color(0xFF7F99DF))),
       ]),
     );
 

@@ -110,10 +110,10 @@ class _CarPicState extends State<CarPic> {
   }
 
   Widget _none(String w) => ColoredBox(
-        color: widget.dark ? const Color(0xFF2B3A33) : const Color(0xFFEFEADF),
+        color: widget.dark ? const Color(0xFF22252D) : const Color(0xFFEFEADF),
         child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(carIcon(widget.type), size: widget.full ? 72 : 40, color: widget.dark ? const Color(0xFF8FA399) : const Color(0xFFB9B19E)),
-          if (widget.words && w.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(w, style: TextStyle(fontSize: widget.full ? 14 : 11.5, color: widget.dark ? const Color(0xFFC9D5CE) : const Color(0xFF9A9483)))),
+          Icon(carIcon(widget.type), size: widget.full ? 72 : 40, color: widget.dark ? const Color(0xFF6C7283) : const Color(0xFFB9B19E)),
+          if (widget.words && w.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(w, style: TextStyle(fontSize: widget.full ? 14 : 11.5, color: widget.dark ? const Color(0xFFCBD5EA) : const Color(0xFF9A9483)))),
         ])),
       );
 
@@ -156,7 +156,7 @@ class CarGalleryCard extends StatelessWidget {
     final no = '${c['no']}', mm = [c['make'], c['name']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), last = c['last'] is Map ? (c['last'] as Map) : null;
     final noPhoto = CarPhotos.i.of(no) == null;      // (the Dashboard rebuilds when a photo changes)
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x14182219), blurRadius: 10, offset: Offset(0, 2))]),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x1416203A), blurRadius: 10, offset: Offset(0, 2))]),
       child: Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(20),

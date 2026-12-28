@@ -12,7 +12,7 @@ import 'package:flutter/material.dart' as m show Text;
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 
-const _red = Color(0xFFB3261E), _redSoft = Color(0xFFFDECEA), _amber = Color(0xFF8A5300), _amberSoft = Color(0xFFFFF1DA), _green = Color(0xFF0F7A45), _greenSoft = Color(0xFFE3F6EA);
+const _red = Color(0xFFB3261E), _redSoft = Color(0xFFFDECEA), _amber = Color(0xFF8A5300), _amberSoft = Color(0xFFFFF1DA), _green = Color(0xFF152655), _greenSoft = Color(0xFFE3E8F6);
 
 /// the server's words of one thing in the app's language (English when none is chosen)
 String lionWord(Object? w) {

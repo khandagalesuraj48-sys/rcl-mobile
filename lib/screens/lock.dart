@@ -350,7 +350,7 @@ class _LockBodyState extends State<_LockBody> {
             margin: const EdgeInsets.symmetric(horizontal: 9),
             width: 13,
             height: 13,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: i < _pin.length ? C.green : null, border: Border.all(color: i < _pin.length ? C.green : const Color(0xFF9DB8A9), width: 1.6)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: i < _pin.length ? C.green : null, border: Border.all(color: i < _pin.length ? C.green : const Color(0xFF9DA4B8), width: 1.6)),
           ),
       ]),
       _said(),

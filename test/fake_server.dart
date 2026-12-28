@@ -463,6 +463,12 @@ class FakeServer {
   Map<String, dynamic> Function(Map b)? hrWork;
   final hrWorkFiles = <String>[];
 
+  /// (3.265.0) MESSAGES (`chat…`, rcl-hr lib/act_chat.js): the test's own answers – null = an HR server of before (400)
+  Map<String, dynamic> Function(Map b)? hrChat;
+
+  /// (3.265.0) GREETINGS, BIRTHDAYS, A MESSAGE TO EVERYBODY, LION'S LOOK (rcl-hr act_cheer.js, act_insight.js): the test's own answers – null = an HR server of before (400)
+  Map<String, dynamic> Function(Map b)? hrCheer;
+
   /// (3.262.0) `myCost`
   Map<String, dynamic>? hrCost;
   String hrGiveNo = '';
@@ -689,6 +695,12 @@ class FakeServer {
         return _j({'ok': true, 'told': true, if (had) 'again': true, 'sent': !had, 'at': '2026-10-14T05:12:00.000Z'});
       case final String a when hrWork != null && (a == 'myWork' || a == 'myWorkScore' || a.startsWith('work')):
         final r = hrWork!(b);
+        return r['error'] != null ? _j(r, r['status'] is int ? r['status'] as int : 400) : _j(r);
+      case final String a when hrCheer != null && RegExp(r'^(cheer|wish|thanks|post|teamInsight|praise)').hasMatch(a):
+        final r = hrCheer!(b);
+        return r['error'] != null ? _j(r, r['status'] is int ? r['status'] as int : 400) : _j(r);
+      case final String a when hrChat != null && a.startsWith('chat'):
+        final r = hrChat!(b);
         return r['error'] != null ? _j(r, r['status'] is int ? r['status'] as int : 400) : _j(r);
       // (3.262.0) his own indirect salary and the assets with him (rcl-hr step 45); not given = a server of before
       case 'myCost' when hrCost != null:
@@ -2592,7 +2604,7 @@ class FakeServer {
         return http.Response.bytes(r.url.path.endsWith('.pdf') ? utf8.encode('%PDF-1.4 rig') : kTinyPng, 200, headers: {'content-type': r.url.path.endsWith('.pdf') ? 'application/pdf' : 'image/png'});
       }
       if (r.url.host == 'photos.test' && r.url.path.startsWith('/hr-docs/')) {
-        if (r.method != 'PUT' || !const ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].contains(r.headers['Content-Type'])) return http.Response('Bad Request', 400);
+        if (r.method != 'PUT' || !const ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'image/gif', 'application/octet-stream'].contains(r.headers['Content-Type'])) return http.Response('Bad Request', 400);
         hrDocFiles[r.url.path.substring(9)] = '${r.headers['Content-Type']}';
         return http.Response('{}', 200);
       }

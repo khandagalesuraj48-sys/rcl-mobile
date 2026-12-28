@@ -121,7 +121,7 @@ class AppLinkPrompt {
       final c = nav.currentContext;
       if (c != null && c.mounted) {
         gooToast(c, _t('App Links are on – ERP links and QR codes open in Sketchline Lion.', 'App Links चालू झाले – ERP च्या links आणि QR codes आता Sketchline Lion मध्ये उघडतील.'),
-            color: const Color(0xFF1E5A40));
+            color: const Color(0xFF172446));
       }
       return;
     }

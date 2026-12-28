@@ -19,7 +19,7 @@ final ValueNotifier<bool> gooOn = ValueNotifier<bool>(false);
 /// Shows [text] as a gooey drop at the top for [stay] (then it goes, in about half a second). [action] – a word to press
 /// ("Help") that calls [onAction] and takes the message away.
 void gooToast(BuildContext context, String text,
-    {Color color = const Color(0xFF18221C), Duration stay = const Duration(seconds: 3), String? action, Color actionColor = Colors.white, VoidCallback? onAction}) {
+    {Color color = const Color(0xFF16203A), Duration stay = const Duration(seconds: 3), String? action, Color actionColor = Colors.white, VoidCallback? onAction}) {
   if (!context.mounted) return;
   // a context under the app's Navigator – or the Navigator's own (the call's notices, the phone-lock warning: its key)
   var ov = Overlay.maybeOf(context, rootOverlay: true);

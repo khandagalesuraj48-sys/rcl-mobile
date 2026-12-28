@@ -1036,7 +1036,7 @@ Widget roadFace(String who, {double size = 34}) => Container(
     );
 
 (Color, Color, Color) roadTone(String tone) => switch (tone) {
-      'a' => (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45), const Color(0xFF0F7A45).withValues(alpha: sk.dark ? .16 : .1), const Color(0xFF0F7A45).withValues(alpha: .35)),
+      'a' => (sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655), const Color(0xFF152655).withValues(alpha: sk.dark ? .16 : .1), const Color(0xFF152655).withValues(alpha: .35)),
       'x' => (sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B), const Color(0xFFC22A1B).withValues(alpha: sk.dark ? .16 : .09), const Color(0xFFC22A1B).withValues(alpha: .35)),
       's' => (sk.muted, sk.blank, sk.cardLine ?? sk.line),
       _ => (sk.link, _roadGold.withValues(alpha: .13), _roadGold.withValues(alpha: .45)),

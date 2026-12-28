@@ -1210,11 +1210,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           alignment: Alignment.centerLeft,
           child: Container(
             padding: const EdgeInsets.fromLTRB(5, 4, 11, 4),
-            decoration: BoxDecoration(color: _l.dark ? const Color(0x2617A35A) : const Color(0xFFE3F5EA), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: _l.dark ? const Color(0x261D3474) : const Color(0xFFE3E8F5), borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const _WaMark(size: 20, filled: true),
               const SizedBox(width: 7),
-              Text('Code on WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: _l.dark ? const Color(0xFF5FD892) : CodeLook.good)),
+              Text('Code on WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: _l.dark ? const Color(0xFF3157C2) : CodeLook.good)),
             ]),
           ),
         ),
@@ -1261,7 +1261,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     final n = _waCode.text.length, still = MediaQuery.of(context).disableAnimations;
     final say = switch (_cs) {
       CodeState.checking => ('Verifying…', _l.muted),
-      CodeState.ok => ('Verified – signing you in', _l.dark ? const Color(0xFF5FD892) : CodeLook.good),
+      CodeState.ok => ('Verified – signing you in', _l.dark ? const Color(0xFF3157C2) : CodeLook.good),
       CodeState.bad => (_waSay, _l.bad),
       CodeState.idle => ('You are signed in as soon as the 6th digit is in.', _l.muted),
     };
@@ -1274,9 +1274,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-        decoration: BoxDecoration(color: _l.dark ? const Color(0x1F17A35A) : const Color(0xFFEEF8F1), borderRadius: BorderRadius.circular(14), border: Border.all(color: _l.dark ? const Color(0x4017A35A) : const Color(0xFFCDEBD7))),
+        decoration: BoxDecoration(color: _l.dark ? const Color(0x1F1D3474) : const Color(0xFFEEF3FF), borderRadius: BorderRadius.circular(14), border: Border.all(color: _l.dark ? const Color(0x401D3474) : const Color(0xFFCDD5EB))),
         child: Row(children: [
-          Icon(Icons.check_circle_rounded, size: 18, color: _l.dark ? const Color(0xFF5FD892) : CodeLook.good),
+          Icon(Icons.check_circle_rounded, size: 18, color: _l.dark ? const Color(0xFF3157C2) : CodeLook.good),
           const SizedBox(width: 8),
           Text('Sent to', style: TextStyle(fontSize: 13.5, color: _l.muted)),
           const SizedBox(width: 6),
@@ -1389,8 +1389,8 @@ class _WaMark extends StatelessWidget {
   final bool filled;
   @override
   Widget build(BuildContext context) => filled
-      ? Container(width: size, height: size, decoration: const BoxDecoration(color: Color(0xFF25D366), shape: BoxShape.circle), child: Icon(Icons.chat_bubble_rounded, size: size * .56, color: Colors.white))
-      : Icon(Icons.chat_rounded, size: size, color: const Color(0xFF1FAF55));
+      ? Container(width: size, height: size, decoration: const BoxDecoration(color: Color(0xFF27469B), shape: BoxShape.circle), child: Icon(Icons.chat_bubble_rounded, size: size * .56, color: Colors.white))
+      : Icon(Icons.chat_rounded, size: size, color: const Color(0xFF203A81));
 }
 
 /// The colours of the sign-in: light or dark, as the phone is (the navy at the top is in both).

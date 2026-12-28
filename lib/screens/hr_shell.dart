@@ -19,13 +19,13 @@
  *          Attendance and Leave are pages of the bar now (no way back needed); the pages behind them open as before.
  * Nothing of what may be done changes – only how it looks. */
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
 import '../core/live_chan.dart' show LiveChan;
 import '../core/api.dart' show ApiError;
+import '../core/cheer.dart';
 import '../core/hr_cats.dart';
 import '../core/app_consent.dart';
 import '../core/attend.dart';
@@ -39,12 +39,15 @@ import '../core/update.dart' show checkUpdate, offerUpdate, updateOfferAgain, mo
 import '../core/whats_new.dart' show offerNews;
 import '../ui/attend_look.dart';
 import '../ui/done_pop.dart';
+import '../ui/hill_bar.dart';
 import '../ui/hr_look.dart';
-import '../ui/home_dial.dart';
+import '../ui/mod_switch.dart' show canSwitch, showModuleSwitch;
+import '../ui/one_screen.dart';
+import '../ui/punch_dial.dart';
 import '../ui/hr_skin.dart';
 import '../ui/mess_card.dart';
 import '../ui/motion.dart';
-import '../ui/net_chip.dart' show NetChip, SavedLine, afterAnswer;
+import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../core/ds.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
@@ -52,14 +55,16 @@ import '../ui/widgets.dart';
 import 'attend_reqs.dart';
 import 'attendance.dart';
 
+import 'cheer_screens.dart' show BdaysScreen, cheerPops;
 import 'hr_me.dart';
 import 'hr_more.dart' show HrSignIn, kHrOut;
 import 'hr_places.dart';
 import 'leave.dart';
 import 'hr_office.dart' show ApprovalsScreen;
 import 'my_docs.dart' show docsToVerify;
-import 'my_work.dart' show MyWorkScreen, askWorkAfterOut, workHomeCard, workOn; // (3.262.0)
+import 'my_work.dart' show MyWorkScreen, askWorkAfterOut, workOn; // (3.262.0)
 import '../core/my_work.dart' show WorkOut;
+import 'messages.dart' show MessagesScreen;
 import 'my_requests.dart';
 import 'notes_screens.dart' show NotesScreen;
 import 'record_fix.dart' show completeRecord, recordMissing;
@@ -76,7 +81,7 @@ Future<bool> askPunchOut(BuildContext context, {required List<Map> punches, Map 
   for (final p in punches) {
     if (p['kind'] == 'in') lastIn = '${p['time'] ?? ''}';
   }
-  final worked = sinceText(lastIn, DateTime.fromMillisecondsSinceEpoch(nowMs)), end = '${shift['end'] ?? ''}';
+  final end = '${shift['end'] ?? ''}';
   final (Color red, Color redSoft) = sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE9E5));
   final yes = await showSheet<bool>(
     context: context,
@@ -91,7 +96,7 @@ Future<bool> askPunchOut(BuildContext context, {required List<Map> punches, Map 
           const SizedBox(height: 14),
           Text('Do you really want to punch out?', mr: 'खरंच punch out करायचं आहे का?', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
           const SizedBox(height: 8),
-          m.Text([if (worked.isNotEmpty) _t('You have worked $worked.', 'तुम्ही $worked काम केलं आहे.'), if (end.isNotEmpty) _t('Your shift ends at $end.', 'तुमची shift $end ला संपते.')].join(' '), key: const Key('so-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.45, color: sk.muted)),
+          m.Text([if (lastIn.isNotEmpty) _t('You are on duty since $lastIn.', 'तुम्ही $lastIn पासून कामावर आहात.'), if (end.isNotEmpty) _t('Your shift ends at $end.', 'तुमची shift $end ला संपते.')].join(' '), key: const Key('so-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.45, color: sk.muted)),
           const SizedBox(height: 18),
           SizedBox(width: double.infinity, height: 54, child: FilledButton(key: const Key('so-no'), style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))), onPressed: () => Navigator.of(c).pop(false), child: Text('No, stay on duty', mr: 'नाही, कामावर आहे', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.onAccent)))),
           const SizedBox(height: 10),
@@ -181,8 +186,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// (3.198.0) where his papers stand (rcl-hr `myDocState`): the Documents tile's "2 to verify" and the paper in "For you"
   Map<String, dynamic>? docState;
 
-  /// (3.214.0) the places beside Home's map slide in their own list – never with the page
-  final _locs = ScrollController();
   String err = '';
   bool loading = true, started = false, opening = false;
   Timer? minute, gps;
@@ -232,6 +235,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     }
     // (3.117.0, "app chalu kel kel lagech app fetch krel user location") his place is read at once and kept young while Home
     // is on the screen – IN / OUT need not wait for it; the phone's location off: asked to switch it on, here
+    unawaited(Cheer.i.warm());
+    Cheer.wake.addListener(_cheerSoon);
     AttendWhere.i.addListener(_skin);
     AttendRemind.marked.addListener(_synced); // (3.256.0) marked from the reminder's own button
     AttendRemind.home.addListener(_toHome); // (3.257.0) "Mark Attendance" of the reminder
@@ -276,8 +281,44 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       } catch (e) {
         if (e is ApiError && e.status == 400) j = const {'ready': false}; // an HR server of before
       }
-      if (j != null && mounted) setState(() => work = j);
+      if (j != null && mounted) setState(() => Cheer.i.work = work = j);
     });
+  }
+
+  /// (3.265.0) greetings, birthdays, a message to everybody (core/cheer.dart): one quiet question, long after Home – and what comes by itself only while Home is on top, never beside a punch
+  Timer? _cheerLater;
+  void _cheerSoon() {
+    _cheerLater?.cancel();
+    _cheerLater = Timer(const Duration(milliseconds: 3400), () async {
+      if (!mounted || opening) return;
+      await Cheer.i.load(_hr);
+      if (!mounted) return;
+      setState(() {});
+      await cheerPops(context, _hr, free: () => mounted && tab == 0 && !opening && ModalRoute.of(context)?.isCurrent == true && WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused);
+    });
+  }
+
+  /// (3.265.0) MESSAGES (rcl-hr `chatHome`): how many he has not read – asked quietly after Home, never with a punch; at most once in a minute; an HR server of before / its table not there: no sign, asked again after 30 minutes
+  Map _chat = const {};
+  int _chatAt = 0;
+  Timer? _chatLater;
+  void _chatSoon({bool now = false}) {
+    final t = AttendKit.kit.now();
+    if (!now && _chatAt > 0 && t - _chatAt < (_chat['on'] == true ? 60000 : 1800000)) return;
+    _chatAt = t;
+    _chatLater?.cancel();
+    _chatLater = Timer(Duration(milliseconds: now ? 200 : 2200), () async {
+      if (!mounted || opening) return;
+      try {
+        final j = await _hr({'action': 'chatHome'});
+        if (mounted) setState(() => _chat = j);
+      } catch (_) {/* what was shown stays */}
+    });
+  }
+
+  Future<void> _messages() async {
+    await Navigator.of(context).push(hrRoute<void>(MessagesScreen(ask: _hr)));
+    if (mounted) _chatSoon(now: true);
   }
 
   Future<void> _workOpen() async {
@@ -318,13 +359,15 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    _locs.dispose();
     WidgetsBinding.instance.removeObserver(this);
     HrSkin.i.removeListener(_skin);
     if (!widget.inErp) HrSkin.i.leave();
     AttendWhere.i.removeListener(_skin);
     WorkOut.marked.removeListener(_outMarked);
     _workLater?.cancel();
+    _chatLater?.cancel();
+    _cheerLater?.cancel();
+    Cheer.wake.removeListener(_cheerSoon);
     _sync.removeListener(_synced);
     AttendRemind.marked.removeListener(_synced);
     AttendRemind.home.removeListener(_toHome);
@@ -405,7 +448,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 : w.busy || w.problem.isEmpty
                     ? (_t('Finding your place…', 'जागा शोधत आहे…'), null)
                     : (_t('Location not found – tap', 'Location मिळाले नाही – दाबा'), false);
-    final (Color ink, Color bg) = ok == null ? (sk.muted, sk.blank) : ok ? sk.tint(const Color(0xFF146C2E), const Color(0xFFDDF3E4)) : sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3));
+    final (Color ink, Color bg) = ok == null ? (sk.muted, sk.blank) : ok ? sk.tint(const Color(0xFF142450), const Color(0xFFDDE3F3)) : sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3));
     return GestureDetector(
       key: const Key('hh-place'),
       behavior: HitTestBehavior.opaque,
@@ -644,6 +687,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       }
     });
     if (!only) _workSoon(); // (3.262.0) after everything of Home – and only then
+    _chatSoon();
+    _cheerSoon();
   }
 
   /// the server's word of now for each part; a part it could not say ("ok": false) keeps what was shown
@@ -672,6 +717,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// (3.198.0) only the Quick actions, asked again (a notification came; back from one of their pages)
   bool _qAsking = false;
   Future<void> _quickAgain() async {
+    if (mounted) _chatSoon(now: _chat['on'] == true && AttendKit.kit.now() - _chatAt > 5000);
     if (_qAsking || !mounted || day == null) return;
     _qAsking = true;
     try {
@@ -782,55 +828,36 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         // (3.116.0, "ek feture ekach thikani asaw") Attendance = the month; today and marking are Home's
         1 => AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true),
         2 => LeaveScreen(key: ValueKey('tab-leave-$gen'), ask: _hr, embedded: true),
-        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onboards: quick['onboarding'] is Map && (quick['onboarding'] as Map)['may'] == true),
+        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onClose: _closeMenu),
         _ => Container(
             decoration: BoxDecoration(gradient: sk.pageFill),
             child: SafeArea(
               bottom: false,
               // (3.154.0, asked 21-11-2026: "home screen khali scroll krtana warche te name notification bell as nigun jatey te jau
               // naye") his name and the bell STAY at the top; the page moves under them
-              child: Column(children: [
-              Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), child: _top(s)),
-              SavedLine(kind: _src, at: HrCache.savedAt('myAttend')), // (3.171.0 patch 4 – SNI picture 5)
-              Expanded(child: RefreshIndicator(
-                // (pulled down by hand: what the network says is told)
-                onRefresh: () {
-                  if (LiveChan.i.telling) return _heard(); // (3.256.0) a word of the site – not his hand
-                  _byHand = true;
-                  return _load();
-                },
-                child: ListView(key: const Key('hr-home'), padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + under), children: [
-                  if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('hh-err')),
-                  if (loading && day == null && quick.isNotEmpty) ..._quick(), // (3.246.0) the first opening of a day: his signs do not wait for his day
-                  if (loading && day == null) Skeleton.dashboard(tiles: 2),      // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
-                  // (3.255.0) taken but not confirmed by HR: said plainly – never as marked
-                  for (final k in _sync.waiting)
-                    InfoLine(_t('${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} is not marked yet – it is safe on this phone and is sent by itself.', '${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} अजून लागलेले नाही – ते या phone मध्ये सुरक्षित आहे आणि आपोआप पाठवले जाईल.'), help: false, key: Key('hh-kept-${k.kind}')),
-                  if (day != null) ...[
-                    // (3.122.0) the parts of Home come up one after the other
-                    // (3.153.0) the Home he approved on 20-11-2026: who he is → the dial → his work locations → this week → the tiles
-                    Rise(order: 0, child: _idCard()),
-                    const SizedBox(height: 12),
-                    Rise(order: 1, child: _hero(s)),
-                    ..._placesCard(),
-                    if (workOn(work)) ...[const SizedBox(height: DS.s4), workHomeCard(work!, _workOpen)], // (3.262.0) only while something is asked of him today
-                    // (3.232.0 – his words of 17-12-2026: "HOME WARUN THIS WEEK HE TAB REMOVE KR KARAN ATTENDACE AMDHUN SAGLE DISTEY") no "This week" –
-                    // his month is on Attendance (the bar)
-                    // (3.198.0 – his pick "2" of 06-12-2026) QUICK ACTIONS: above the tiles – only what he may do
-                    ..._teamTab(), // only who has a team
-                    ..._quick(), // (3.214.0) Leave · Regularize · Documents · Salary slip are in its one line
-                    // (23-11-2026, picture N6) FALCON's Mess – nothing when FALCON is not connected or has no mess for his site
-                    // (3.174.0, his pick of 27-11-2026: "Site home वर") HR opened from the site home: the Mess is there, not here –
-                    // HR's own pages without a site home (an employee's "My HR", ELEPHANT) keep it as before
-                    if (!s.siteHome) const Rise(order: 4, child: MessCard()),
-                    ..._forYou(),
-                  ],
-                  // (3.170.0, asked 23-11-2026 – the Super Admin saw nothing: he has no day of his own here, no employee record) the Super
-                  // Admin sees the Mess card – or why there is none – on HR Home too, to check FALCON's link
-                  if (day == null && !loading && s.superAdmin && !s.siteHome) const MessCard(key: Key('hh-mess-super')),
-                ]),
-              )),
-              ]),
+              // (3.265.0) one screen: nothing scrolls – ui/one_screen.dart makes it fit; the letters of the phone at most a little bigger here
+              child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s2), child: _top(s)),
+                SavedLine(kind: _src, at: HrCache.savedAt('myAttend')), // (3.171.0 patch 4 – SNI picture 5)
+                Expanded(
+                  child: LayoutBuilder(builder: (context, box) {
+                    return RefreshIndicator(
+                      // (pulled down by hand: what the network says is told)
+                      onRefresh: () {
+                        if (LiveChan.i.telling) return _heard(); // (3.256.0) a word of the site – not his hand
+                        _byHand = true;
+                        return _load();
+                      },
+                      child: ScrollConfiguration(
+                        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false, overscroll: false),
+                        child: ListView(key: const Key('hr-home'), physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()), padding: EdgeInsets.zero, children: [
+                          SizedBox(height: box.maxHeight, child: Padding(padding: EdgeInsets.fromLTRB(DS.s4, DS.s1, DS.s4, under + DS.s1), child: _page(s, box.maxWidth, box.maxHeight - under))),
+                        ]),
+                      ),
+                    );
+                  }),
+                ),
+              ])),
             ),
           ),
       },
@@ -840,113 +867,148 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     );
   }
 
-  // ---- "Good afternoon, Babu Demo" and the bell (red dot: something waits)
-  //      (3.214.0 – his words of 14-12-2026: "employee ch name nit ani purn disaw … kiti pn mothe or small name asle tri"; his picture
-  //      approved) the greeting, the Server line and the bell on the first line; his WHOLE name on a line of its own under them – two
-  //      lines and a little smaller when it is very long, never cut
-  Widget _top(Session s) {
-    final h = DateTime.fromMillisecondsSinceEpoch(_nowMs() + 19800000, isUtc: true).hour;
-    final name = '${(day?['employee'] as Map?)?['name'] ?? s.name}', un = (mine?['notices'] as Map?)?['unread'], wait = un is num && un > 0; // (the red dot: a notification not seen yet)
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (widget.inErp) Padding(padding: const EdgeInsets.only(right: 10), child: hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hh-back'), size: 40, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
-      hrFace(name, '${mine?['photo'] ?? ''}', size: 52, radius: 26, bg: sk.dark ? sk.card : const Color(0xFF0F1F3D), border: sk.dark ? const Color(0xB3C8A664) : const Color(0xFFDDAD40), ink: sk.dark ? sk.accent : Colors.white),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Expanded(child: Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))),
-            Padding(padding: const EdgeInsets.only(right: 8), child: NetChip(dark: sk.dark)), // (3.171.0 patch 4 – SNI picture 2)
-            // (3.232.0) the bell opens the ONE Notification Centre: its dot is that list's unread (the Portal's counts); a Portal of before: HR's own
-            ListenableBuilder(listenable: Notes.i, builder: (_, __) => hrIconBox(Icons.notifications_none_rounded, key: const Key('hh-bell'), size: 40, icon: 20, dot: Notes.i.there ? Notes.i.unread > 0 : wait, onTap: _notices)),
+  // ---- ONE SCREEN (3.265.0 – his approved pictures of 28-12-2026): who he is · the attendance · My team | My task · Quick actions · his work locations · For you. An unfolded phone / a tablet: two columns.
+  Widget _page(Session s, double w, double h) {
+    final wide = w >= 600;
+    final say = <Widget>[
+      if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('hh-err')),
+      // (3.255.0) taken but not confirmed by HR: said plainly – never as marked
+      for (final k in _sync.waiting)
+        InfoLine(_t('${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} is not marked yet – it is safe on this phone and is sent by itself.', '${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} अजून लागलेले नाही – ते या phone मध्ये सुरक्षित आहे आणि आपोआप पाठवले जाईल.'), help: false, key: Key('hh-kept-${k.kind}')),
+    ];
+    Widget col(List<Widget> l) => OneScreen(
+          child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var i = 0; i < l.length; i++) Padding(padding: EdgeInsets.only(bottom: i == l.length - 1 ? DS.s2 : DS.s3), child: l[i]),
           ]),
-          const SizedBox(height: 2),
-          LayoutBuilder(builder: (context, box) {
-            // the biggest size (20 down to 15) at which the whole name stands in two lines at most – no word cut
-            final scale = MediaQuery.textScalerOf(context);
-            var size = 20.0;
-            for (; size > 15; size -= .5) {
-              final tp = TextPainter(text: TextSpan(text: name, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, height: 1.18)), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2)..layout(maxWidth: box.maxWidth);
-              final words = name.split(RegExp(r'\s+')).every((w) => (TextPainter(text: TextSpan(text: w, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800)), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout()).width <= box.maxWidth);
-              if (!tp.didExceedMaxLines && words) break;
-            }
-            return m.Text(name, key: const Key('hh-name'), maxLines: 2, softWrap: true, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, color: sk.ink, height: 1.18));
-          }),
-          if (!widget.inErp && (s.sites.length > 1 || s.siteHome)) _where(s),
-        ]),
+        );
+    if (day == null) {
+      return col([
+        ...say,
+        if (loading && quick.isNotEmpty) _quick(), // (3.246.0) the first opening of a day: his signs do not wait for his day
+        if (loading) Skeleton.dashboard(tiles: 2), // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
+        // (3.170.0) the Super Admin (no day of his own here) sees the Mess card – or why there is none – on HR Home too
+        if (!loading && s.superAdmin && !s.siteHome) const MessCard(key: Key('hh-mess-super')),
+        if (!loading && canSwitch(s)) Align(child: _switchButton(s)),
+      ]);
+    }
+    final team = _teamTask(), locs = _placesLine(), you = _forYouLine();
+    // a phone held sideways: very wide and very low – three columns
+    if (wide && h < 330) {
+      Widget three(List<Widget?> l) => Expanded(child: col([for (final x in l) if (x != null) x]));
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [three([...say, _idCard(s), team]), const SizedBox(width: DS.s3), three([_hero(s), locs]), const SizedBox(width: DS.s3), three([_quick(), you])]);
+    }
+    final a = [Rise(order: 0, child: _idCard(s)), Rise(order: 1, child: _hero(s)), if (team != null) Rise(order: 2, child: team)];
+    // (23-11-2026, picture N6) FALCON's Mess – nothing when FALCON is not connected or has no mess for his site; (3.174.0) with a site home it is there
+    final b = [Rise(order: 3, child: _quick()), if (locs != null) Rise(order: 4, child: locs), if (!s.siteHome) const MessCard(), if (you != null) Rise(order: 5, child: you)];
+    return wide
+        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: col([...say, ...a])), const SizedBox(width: DS.s4), Expanded(child: col(b))])
+        : col([...say, ...a, ...b]);
+  }
+
+  // ---- the greeting and the date; Messages and the bell with what waits
+  Widget _top(Session s) {
+    final t = DateTime.fromMillisecondsSinceEpoch(_nowMs() + 19800000, isUtc: true), h = t.hour;
+    final un = (mine?['notices'] as Map?)?['unread'], old = un is num ? un.toInt() : 0;
+    Widget sign(String key, IconData icon, int n, String tip, VoidCallback go) => Stack(clipBehavior: Clip.none, children: [
+          hrIconBox(icon, key: Key(key), size: 44, icon: 21, tooltip: tip, onTap: go),
+          if (n > 0) Positioned(right: -5, top: -5, child: IgnorePointer(child: countBadge(n, key: Key('$key-n')))),
+        ]);
+    return Row(children: [
+      if (widget.inErp) Padding(padding: const EdgeInsets.only(right: 10), child: hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hh-back'), size: 44, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
+      Expanded(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2)),
+            m.Text(longDay(t), key: const Key('hh-date'), maxLines: 1, style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.3)),
+          ]),
+        ),
       ),
+      const SizedBox(width: DS.s2),
+      if (_chat['on'] == true) ...[sign('hh-chat', Icons.chat_bubble_outline_rounded, _chat['unread'] is num ? (_chat['unread'] as num).toInt() : 0, _t('Messages', 'Messages'), _messages), const SizedBox(width: DS.s2 + 2)],
+      // (3.232.0) the bell opens the ONE Notification Centre: its count is that list's unread (the Portal's); a Portal of before: HR's own
+      ListenableBuilder(listenable: Notes.i, builder: (_, __) => sign('hh-bell', Icons.notifications_none_rounded, Notes.i.there ? Notes.i.unread : old, _t('Notifications', 'Notifications'), _notices)),
     ]);
   }
 
-  /// (3.261.0 – his words of 27-12-2026: "Site and modual mala setting madhe nko aahe home screen la haway") the site he is on and the module, under his name – pressed: his sites / the modules of this site. One site and HR
-  /// alone: nothing. HR opened over the ERP: the ERP's own.
-  Widget _where(Session s) {
-    Widget pill(String key, IconData icon, String text, String tip, VoidCallback go) => Semantics(
-          button: true,
-          label: tip,
-          child: GestureDetector(
-            key: Key(key),
-            behavior: HitTestBehavior.opaque,
-            onTap: go,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6), // (44 high for a finger)
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 32),
-                padding: const EdgeInsets.fromLTRB(DS.s3 - 2, 0, 6, 0),
-                decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.s4), border: Border.all(color: sk.cardLine ?? sk.line)),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(icon, size: 15, color: sk.link),
-                  const SizedBox(width: 5),
-                  Flexible(child: m.Text(text, key: Key('$key-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink))),
-                  Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: sk.muted),
-                ]),
-              ),
+  // ---- THE BLUE CARD – as Attendance and Leave have theirs: his photo, name, designation, site; his code · department · reporting manager; "Change module" (the same in every module – ui/mod_switch.dart)
+  Widget _switchButton(Session s, {bool small = false}) => Semantics(
+        button: true,
+        label: _t('Change module', 'Module बदला'),
+        child: GestureDetector(
+          key: const Key('hh-switch'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => showModuleSwitch(context, here: 'hr'),
+          child: Bounce(
+            to: .92,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+              padding: EdgeInsets.symmetric(horizontal: small ? 0 : DS.s3),
+              alignment: small ? Alignment.center : null,
+              width: small ? 44 : null,
+              decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(small ? 14 : 22), boxShadow: const [BoxShadow(color: Color(0x59DDAD40), blurRadius: 14, offset: Offset(0, 5))]),
+              child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.grid_view_rounded, size: 18, color: Sk.goldInk),
+                if (!small) ...[const SizedBox(width: 7), Text('Change\nmodule', mr: 'Module\nबदला', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Sk.goldInk, height: 1.15))],
+              ]),
             ),
           ),
-        );
-    return Row(children: [
-      if (s.sites.length > 1) Flexible(child: pill('hh-site', Icons.location_on_outlined, hrSite(s)?.name ?? s.siteName, _t('Change site', 'Site बदला'), s.pickAnotherSite)),
-      if (s.sites.length > 1 && s.siteHome) const SizedBox(width: DS.s2),
-      if (s.siteHome) pill('hh-mods', Icons.grid_view_rounded, 'HR', _t('Your modules', 'तुमचे modules'), () => s.pickModule(null)),
-    ]);
-  }
-
-  // ---- WHO HE IS: his code, his designation, the person he reports to (asked 20-11-2026: "employee code and designation pn
-  //      disawa … reporting manager pn disel")
-  Widget _idCard() {
-    final e = (mine?['employee'] as Map?) ?? (day?['employee'] as Map?) ?? const {};
-    final des = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : HrCats.name('${e['category'] ?? ''}');
-    Widget cell(String key, IconData icon, String en, String mr, String v, {bool first = false, int flex = 10}) => Expanded(
-          flex: flex,
-          child: Container(
-            padding: EdgeInsets.only(left: first ? 0 : 10),
-            decoration: BoxDecoration(border: first ? null : Border(left: BorderSide(color: sk.line))),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 28, height: 28, alignment: Alignment.center, decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(10)), child: Icon(icon, size: 15, color: sk.link)),
-              const SizedBox(height: 7),
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: sk.muted))),
-              const SizedBox(height: 2),
-              // (a long designation is made a little smaller rather than cut)
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, key: Key(key), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: v.isEmpty ? sk.faint : sk.ink))),
-            ]),
-          ),
-        );
-    return Container(
-      key: const Key('hh-id'),
-      clipBehavior: Clip.antiAlias,
-      decoration: sk.box(radius: 22),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(height: 3, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFC9960A), Color(0xFFF7DE8E), Color(0xFFC9960A)]))),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 11, 12, 12),
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              cell('hh-code', Icons.badge_outlined, 'Employee code', 'Employee code', '${e['code'] ?? ''}', first: true, flex: 9),
-              cell('hh-desig', Icons.work_outline_rounded, 'Designation', 'पद', des),
-              cell('hh-boss', Icons.person_outline_rounded, 'Reporting manager', 'Reporting manager', '${e['manager'] ?? ''}', flex: 11),
-            ]),
-          ),
         ),
-      ]),
+      );
+
+  Widget _idCard(Session s) {
+    final e = (mine?['employee'] as Map?) ?? (day?['employee'] as Map?) ?? const {}, name = '${(day?['employee'] as Map?)?['name'] ?? s.name}';
+    final des = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : HrCats.name('${e['category'] ?? ''}');
+    Widget cell(String key, String en, String mr, String v, int flex) => Expanded(
+          flex: flex,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11, color: Color(0xFFB4C0E4)))),
+            const SizedBox(height: 2),
+            // (a long name is made a little smaller rather than cut)
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, key: Key(key), maxLines: 1, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white))),
+          ]),
+        );
+    return leaveHero(
+      key: const Key('hh-id'),
+      padding: const EdgeInsets.all(DS.s3 + 2),
+      child: LayoutBuilder(builder: (_, box) {
+        final tight = box.maxWidth < 270;
+        return Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill),
+              child: hrFace(name, '${mine?['photo'] ?? ''}', size: tight ? 46 : 58, radius: 30, bg: const Color(0xFF14224A), ink: const Color(0xFFF3D889), letters: tight ? 17 : 21),
+            ),
+            const SizedBox(width: DS.s3),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                m.Text(name, key: const Key('hh-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: tight ? 14.5 : name.length > 20 ? 15 : 17, fontWeight: FontWeight.w800, color: Colors.white, height: 1.18)),
+                if (des.isNotEmpty) m.Text(des, key: const Key('hh-desig'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFFF1D27A), height: 1.4)),
+                Row(children: [
+                  const Icon(Icons.location_on_rounded, size: 13, color: Color(0xFFF1D27A)),
+                  const SizedBox(width: 3),
+                  Flexible(child: m.Text(hrSite(s)?.name ?? s.siteName, key: const Key('hh-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFFC9D3EE), height: 1.4))),
+                ]),
+              ]),
+            ),
+            if (canSwitch(s)) ...[const SizedBox(width: DS.s2), _switchButton(s, small: tight)],
+          ]),
+          const SizedBox(height: DS.s3),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
+            decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0x29FFFFFF))),
+            child: Row(children: [
+              cell('hh-code', 'Emp. code', 'Emp. code', '${e['code'] ?? ''}', 9),
+              const SizedBox(width: DS.s2),
+              cell('hh-dept', 'Department', 'Department', '${e['department'] ?? ''}', 11),
+              const SizedBox(width: DS.s2),
+              cell('hh-boss', 'Reporting manager', 'Reporting manager', '${e['manager'] ?? ''}', 13),
+            ]),
+          ),
+        ]);
+      }),
     );
   }
 
@@ -1002,48 +1064,42 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 : sky == Sky.dusk || sky == Sky.grey
                     ? () => _go(1)
                     : _mark;
-    Widget stat(String key, String v, String en, String mr, {int flex = 10}) => Expanded(
-          flex: flex,
+    Widget stat(String key, String v, String en) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 5),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(fit: BoxFit.scaleDown, child: m.Text(v.isEmpty ? '– –:– –' : v, key: Key(key), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: v.isEmpty ? sk.faint : sk.ink))),
-              const SizedBox(height: 3),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: sk.muted))),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: DS.s2 + 2),
+            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text(en, maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted)),
+              FittedBox(fit: BoxFit.scaleDown, child: m.Text(v.isEmpty ? '– –:– –' : v, key: Key(key), maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: v.isEmpty ? sk.faint : sk.ink))),
             ]),
           ),
         );
+    // (3.265.0 – his words of 28-12-2026: "attendance card small kr jyat punch in out aahe") the circle on the left, his day beside it – what a touch does is as before
     return Container(
       key: const Key('hh-hero'),
-      // (3.154.0, asked 21-11-2026: "sign out cha section … motha card zalay as feel yetey, tyachi size height madhe kami kr … check in
-      // check out total work te sagle rahu de fkt thoda small banaw") the same card, lower: a smaller dial (the same on every
-      // phone – it never grows past 256), less air round it; everything in it stays
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: sk.box(radius: 28),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(state, key: const Key('hh-big'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)))),
-          const SizedBox(width: 8),
-          _placeChip(),
-        ]),
-        const SizedBox(height: 2),
-        LayoutBuilder(
-          builder: (_, box) => GestureDetector(
+      padding: const EdgeInsets.all(DS.s3),
+      decoration: sk.box(radius: 24),
+      child: Row(children: [
+        Semantics(
+          button: true,
+          child: GestureDetector(
             key: const Key('hh-slide'),
             behavior: HitTestBehavior.opaque,
             onTap: go,
             onLongPress: go,
-            // (3.214.0 – "punch in ch jo tab aahe tyala thode small kr": 256 → 208; 3.216.0 – his words of 15-12-2026: "punch in out ch to je aahe
-            // tyachi sieze apan kal kami keleli so jashi adho hoti tashich thew") 256 again, as before 3.214.0
-            child: Bounce(to: .96, child: HomeDial(size: math.min(256.0, box.maxWidth),
-                 now: at(india.hour * 60 + india.minute), start: a, end: b0, dim: sky == Sky.grey || sky == Sky.dusk, clock: _nowMs, big: big, under: under, tone: sky == Sky.day ? 'out' : sky == Sky.dusk || sky == Sky.grey ? null : 'in')),
+            child: Bounce(to: .94, child: PunchDial(size: 106, now: at(india.hour * 60 + india.minute), big: big, under: under, dim: sky == Sky.grey || sky == Sky.dusk, tone: sky == Sky.day ? 'out' : sky == Sky.dusk || sky == Sky.grey ? null : 'in')),
           ),
         ),
-        if (a != null && b0 != null) m.Text('${shift['name'] ?? ''}', key: const Key('hh-shift'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: sk.faint)),
-        const SizedBox(height: 8),
-        // (3.184.0, his words of 02-12-2026 with the picture of this card: "app madhe total hours remove kr, total hours kuth nko dakhau") Check in · Check out – no hours worked
-        Row(children: [stat('hh-in', tin, 'Check in', 'Check in'), const SizedBox(width: 8), stat('hh-out', tout, 'Check out', 'Check out')]),
+        const SizedBox(width: DS.s3 + 2),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(state, key: const Key('hh-big'), maxLines: 1, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink))),
+            const SizedBox(height: 6),
+            _placeChip(),
+            const SizedBox(height: DS.s2 + 2),
+            Row(children: [stat('hh-in', tin, 'IN'), const SizedBox(width: DS.s2), stat('hh-out', tout, 'OUT')]),
+          ]),
+        ),
       ]),
     );
   }
@@ -1068,75 +1124,53 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (r == 'open') _go(1);
   }
 
-  // ---- MY WORK LOCATIONS: a small map that stays still (a touch opens the big one), each place with where he stands
-  List<Widget> _placesCard() {
+  // ---- MY WORK LOCATIONS: one line – where he stands of the nearest; pressed: his places and the map
+  Widget? _placesLine() {
     final places = shownPlaces([for (final x in (day?['places'] as List? ?? const [])) WorkPlace.fromJson(x)].whereType<WorkPlace>());
-    if (places.isEmpty) return const [];
-    final fix = AttendWhere.i.fix, hits = placeHits(places, fix);
-    void big() => Navigator.of(context).push(hrRoute<void>(PlacesMapScreen(places: places)));
-    return [
-      const SizedBox(height: 16),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(children: [
-          Expanded(child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-          GestureDetector(key: const Key('hh-places'), behavior: HitTestBehavior.opaque, onTap: _places, child: Padding(padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4), child: m.Text(places.length == 1 ? _t('1 place', '1 ठिकाण') : _t('${places.length} places', '${places.length} ठिकाणं'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link)))),
-        ]),
-      ),
-      const SizedBox(height: 4),
-      // (3.214.0 – his words: "map left side la asel ani right side la locations name astil te tyach tab madhe slide hou shaktil purn page
-      // nahi"; his picture approved) the map on the left (a touch opens the big one), his places on the right – they slide inside the card
-      Container(
-        key: const Key('hh-locs'),
-        height: 206,
-        clipBehavior: Clip.antiAlias,
-        decoration: sk.box(radius: 24),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // the map of Home never moves: every touch on it opens the big map (so the page is never scrolled into the map)
-          GestureDetector(
-            key: const Key('hh-map-open'),
-            behavior: HitTestBehavior.opaque,
-            onTap: big,
-            child: SizedBox(
-              width: 124,
-              child: Stack(children: [
-                Positioned.fill(child: IgnorePointer(child: PlacesMap(places: places, fix: fix, live: false, tall: true))),
-                Positioned(
-                  left: 8,
-                  right: 8,
-                  bottom: 8,
-                  child: Container(
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: sk.dark ? const Color(0xFF2C2C31) : sk.accent, borderRadius: BorderRadius.circular(99), border: sk.dark ? Border.all(color: const Color(0x1FFFFFFF)) : null, boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 14, offset: Offset(0, 6))]),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.open_in_full_rounded, size: 13, color: sk.dark ? sk.ink : sk.onAccent),
-                        const SizedBox(width: 5),
-                        Text('Open map', mr: 'Map उघडा', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: sk.dark ? sk.ink : sk.onAccent)),
-                      ]),
-                    ),
-                  ),
+    if (places.isEmpty) return null;
+    final f = AttendWhere.i.fix, hit = f == null ? null : nearestPlace(places, f.lat, f.lng), ok = hit?.inside == true;
+    final (Color c, Color soft) = sk.tint(const Color(0xFF152655), const Color(0xFFDFE5F4));
+    return _wideRow(
+      key: 'hh-places',
+      sign: Icons.location_on_rounded,
+      c: c,
+      soft: soft,
+      title: _t('My work locations', 'माझी कामाची ठिकाणं'),
+      sub: hit == null ? places.first.name : ok ? _t('${hit.place.name} – you are here', '${hit.place.name} – तुम्ही इथे आहात') : _t('${hit.place.name} – ${hit.distance} m away', '${hit.place.name} – ${hit.distance} m दूर'),
+      tail: places.length > 1 ? m.Text('${places.length}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.muted)) : null,
+      onTap: _places,
+    );
+  }
+
+  /// One line of Home over its whole width.
+  Widget _wideRow({required String key, required IconData sign, required Color c, required Color soft, required String title, required String sub, Widget? tail, required VoidCallback onTap}) => Semantics(
+        button: true,
+        child: GestureDetector(
+          key: Key(key),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Bounce(
+            to: .98,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 58),
+              padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
+              decoration: sk.box(radius: 18),
+              child: Row(children: [
+                Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(13)), child: Icon(sign, size: 21, color: c)),
+                const SizedBox(width: DS.s3),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    m.Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                    m.Text(sub, key: Key('$key-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                  ]),
                 ),
+                if (tail != null) ...[const SizedBox(width: DS.s2), tail],
+                Icon(Icons.chevron_right_rounded, size: 21, color: sk.muted),
               ]),
             ),
           ),
-          Expanded(
-            child: Scrollbar(
-              controller: _locs,
-              child: ListView(
-                key: const Key('hh-locs-list'),
-                controller: _locs,
-                padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-                children: [for (var i = 0; i < places.length; i++) placeRow(places[i], hits[places[i].id], first: i == 0, compact: true)],
-              ),
-            ),
-          ),
-        ]),
-      ),
-    ];
-  }
+        ),
+      );
 
   // ---- (3.198.0 – his brief "… HR HOME, DYNAMIC ACCESS CONTROL AND MY REQUESTS"; pictures 01–03 and his pick "2") QUICK ACTIONS: only
   //      what he may do NOW (the server's word – rcl-hr myQuick): Approvals (something can wait for his decision), Smart Onboarding (he
@@ -1149,17 +1183,18 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   //      request regulariz salari slip ethkech thew mhanje he proper distil text nit distil") Leave (the bar's own) and Documents (the ☰
   //      menu's "My documents", For you) are not in it: Approvals · Smart Onboarding · My Requests (as the server says) · Regularize ·
   //      Salary slip – fewer signs, so the names stand bigger (up to 12.5)
-  List<Widget> _quick() {
+  Widget _quick() {
+    final short = MediaQuery.sizeOf(context).width < 340; // a folded phone: the names of one word
     Map? part(String k) => quick[k] is Map && (quick[k] as Map)['may'] == true ? quick[k] as Map : null;
     int n(Map? p, String k) => p?[k] is num ? (p![k] as num).toInt() : 0;
     final ap = part('approvals'), on = part('onboarding'), rq = part('requests');
     final waiting = regs.where((q) => q['status'] == 'pending').length + teamWait;
     const red = Color(0xFFD93025);
     final items = <(String, IconData, Color, Color, String, int, Color, VoidCallback)>[
-      if (ap != null) ('hq-appr', Icons.fact_check_outlined, const Color(0xFFC22A1B), const Color(0xFFFFE6E3), _t('Approvals', 'Approvals'), n(ap, 'count'), red, () => _quickOpen(ApprovalsScreen(ask: _hr))),
-      if (on != null) ('hq-onb', Icons.how_to_reg_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Smart Onboarding', n(on, 'count'), const Color(0xFFC98A0B), () => _quickOpen(SmartOfficeScreen(ask: _hr))),
-      if (rq != null) ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), _t('My Requests', 'माझ्या विनंत्या'), n(rq, 'pending'), sk.dark ? const Color(0xFF5A5A62) : const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
-      ('hh-reqs', Icons.fact_check_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularize', waiting, const Color(0xFFC98A0B), _requests),
+      if (ap != null) ('hq-appr', Icons.fact_check_outlined, const Color(0xFF1F55C4), const Color(0xFFE3EBFB), _t('Approvals', 'Approvals'), n(ap, 'count'), red, () => _quickOpen(ApprovalsScreen(ask: _hr))),
+      if (on != null) ('hq-onb', Icons.how_to_reg_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), short ? 'Onboarding' : 'Smart Onboarding', n(on, 'count'), red, () => _quickOpen(SmartOfficeScreen(ask: _hr))),
+      if (rq != null) ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), short ? _t('Requests', 'विनंत्या') : _t('My Requests', 'माझ्या विनंत्या'), n(rq, 'pending'), sk.dark ? const Color(0xFF5A5A62) : const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
+      ('hh-reqs', Icons.edit_calendar_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularize', waiting, red, _requests),
       // (3.232.0 – his words of 17-12-2026: "SALARY SLIP CH NAME FKT SALARY DE") – this month so far on top, then the slips
       ('hh-slip', Icons.payments_outlined, const Color(0xFF0B5FA5), const Color(0xFFE3EEFB), _t('Salary', 'पगार'), 0, red, _slips),
     ];
@@ -1176,7 +1211,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       // ONE size for every name: the biggest (11 down to 7) at which each name stands whole in two lines – no word cut (seven signs:
       // "Smart Onboarding" was cut at 7.5 on a 360 phone – the build's picture of 14-12-2026)
       bool fits(String t, double f) {
-        final st = TextStyle(fontSize: f, fontWeight: FontWeight.w600, height: 1.15);
+        final st = TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, height: 1.15, letterSpacing: 0);
         final all = TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2, textAlign: TextAlign.center)..layout(maxWidth: room);
         return !all.didExceedMaxLines && t.split(RegExp(r'\s+')).every((w) => (TextPainter(text: TextSpan(text: w, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout()).width <= room);
       }
@@ -1205,7 +1240,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                       if (x.$6 > 0) Positioned(right: -8, top: -7, child: badge(x.$1, x.$6, x.$7)),
                     ]),
                     const SizedBox(height: 6),
-                    m.Text(x.$5, key: Key('${x.$1}-name'), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontSize: f, fontWeight: FontWeight.w600, color: sk.ink, height: 1.15)),
+                    m.Text(x.$5, key: Key('${x.$1}-name'), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, color: sk.ink, height: 1.15, letterSpacing: 0)),
                   ]),
                 ),
               ),
@@ -1213,75 +1248,62 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         ]),
       );
     });
-    return [
-      const SizedBox(height: 16),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(children: [
-          Expanded(child: Text('Quick actions', mr: 'झटपट कामे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-          Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF2BB673), shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          Text('Live', mr: 'Live', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45))),
-        ]),
+        padding: const EdgeInsets.fromLTRB(DS.s1, 0, DS.s1, 6),
+        child: Text('Quick actions', mr: 'झटपट कामे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
       ),
-      const SizedBox(height: 8),
       KeyedSubtree(key: const Key('hh-quick'), child: body),
-    ];
+    ]);
   }
 
-  // (3.258.0 – his words of 26-12-2026: "my team ha option home screen war haway"; 3.261.0 – 27-12-2026: "My team home fkt tab haway te press kel ki tayche aat detail diste"; of its four designs his pick "3" – the gold
-  // card) MY TEAM: one button above the Quick actions – no numbers on Home (nothing asked for it); pressed: My team, with Our team as its second part. Only who has a team.
-  List<Widget> _teamTab() {
-    if (_teamN < 1 && _teamOffice < 1) return const [];
-    final d = sk.dark, r = BorderRadius.circular(22);
-    final tight = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 270; // a folded phone, or big letters: the arrow alone – the name stays whole
-    return [
-      const SizedBox(height: DS.s4),
-      Semantics(
-        button: true,
-        child: GestureDetector(
-          key: const Key('hh-team'),
-          behavior: HitTestBehavior.opaque,
-          onTap: _team,
-          child: Bounce(
-            to: .98,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 76),
-              decoration: BoxDecoration(
-                borderRadius: r,
-                border: Border.all(color: d ? const Color(0xFF3A342A) : const Color(0xFFEFE3C2)),
-                gradient: LinearGradient(colors: d ? const [Color(0xFF1E1E21), Color(0xFF2C281F)] : const [Colors.white, Color(0xFFFBF1D6)], stops: const [.38, 1]),
-                boxShadow: sk.box().boxShadow,
-              ),
-              child: ClipRRect(
-                borderRadius: r,
-                child: Stack(alignment: Alignment.centerLeft, children: [
-                  Positioned(right: 80, top: -16, child: ExcludeSemantics(child: Icon(Icons.groups_rounded, size: 104, color: (d ? const Color(0xFFC2A162) : const Color(0xFFE9D49A)).withValues(alpha: d ? .10 : .38)))),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-                    child: Row(children: [
-                      Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.groups_rounded, size: 27, color: Color(0xFF121E42))),
-                      const SizedBox(width: 13),
-                      Expanded(child: Text('My team', mr: 'माझी टीम', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
-                      const SizedBox(width: 8),
-                      Container(
-                        constraints: const BoxConstraints(minHeight: 36),
-                        padding: tight ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(15, 4, 8, 4),
-                        decoration: BoxDecoration(color: d ? const Color(0xFF3A3427) : const Color(0xFF121E42), borderRadius: BorderRadius.circular(18)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          if (!tight) m.Text(Lang.i.code == 'hi' ? 'खोलें' : _t('Open', 'उघडा'), key: const Key('hh-team-open'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: d ? const Color(0xFFE6CF9A) : Colors.white, height: 1.2)),
-                          Icon(Icons.chevron_right_rounded, size: 19, color: d ? const Color(0xFFE6CF9A) : Colors.white),
-                        ]),
-                      ),
-                    ]),
-                  ),
-                ]),
+  // ---- MY TEAM | MY TASK, side by side (3.265.0 – his words: "My team je aahe te 2 yat split, my team and my task as asel"). My team: who has a team (or the HR office's sites); My task: his work of today (rcl-hr `myWork`: how many of it are done – asked only once he is IN) –
+  //      without a team it takes the whole width.
+  Widget? _teamTask() {
+    final may = work?['may'] is Map ? work!['may'] as Map : const {}, has = work?['ready'] != false; // (an HR server of before: no My Work)
+    final n = work?['n'] is Map ? work!['n'] as Map : const {}, all = n['all'] is num ? (n['all'] as num).toInt() : 0, done = n['done'] is num ? (n['done'] as num).toInt() : 0;
+    final team = _teamN > 0 || _teamOffice > 0;
+    if (!team && !has) return null;
+    final said = workOn(work) && all > 0;
+    Widget card(String key, IconData sign, Gradient g, Color ink, String title, String sub, VoidCallback go, {double? part}) => Expanded(
+          child: Semantics(
+            button: true,
+            child: GestureDetector(
+              key: Key(key),
+              behavior: HitTestBehavior.opaque,
+              onTap: go,
+              child: Bounce(
+                to: .96,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 64),
+                  padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
+                  decoration: sk.box(radius: 20),
+                  child: Row(children: [
+                    Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: g, borderRadius: BorderRadius.circular(14)), child: Icon(sign, size: 23, color: ink)),
+                    const SizedBox(width: DS.s2 + 2),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
+                        if (sub.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(sub, key: Key('$key-n'), maxLines: 1, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
+                        if (part != null) Padding(padding: const EdgeInsets.only(top: 5), child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: part, minHeight: 4, color: const Color(0xFFDDAD40), backgroundColor: sk.blank))),
+                      ]),
+                    ),
+                  ]),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    ];
+        );
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (team)
+          card('hh-team', Icons.groups_rounded, const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A4DB5), Color(0xFF14275C)]), Colors.white, _t('My team', 'माझी टीम'),
+              _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
+        if (team && has) const SizedBox(width: DS.s3),
+        if (has)
+          card('hh-work', Icons.assignment_rounded, sk.fill, Sk.goldInk, _t('My task', 'माझे काम'), said ? _t('$done of $all done', '$all पैकी $done झाले') : work == null ? _t('Today', 'आज') : may['work'] == true || may['summary'] == true ? _t('My team\'s work', 'टीमचे काम') : _t('Nothing for today', 'आज काही नाही'), _workOpen, part: said ? done / all : null),
+      ]),
+    );
   }
 
   /// What waits: his leave not decided yet, a day gone that counts as absent and can still be asked for, his team's requests –
@@ -1324,6 +1346,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           st == 'again' ? _t('Upload again – Lion could not verify it', 'पुन्हा upload करा – Lion ला verify करता आले नाही') : st == 'not_verified' ? _t('Not verified – upload it again', 'Verified नाही – पुन्हा upload करा') : _t('Not uploaded', 'Upload केलेले नाही'),
           _t('Verify', 'Verify'), _docs));
     }
+    if (Cheer.i.today.isNotEmpty) {
+      final l = [for (final x in Cheer.i.today) if (x['wished'] != true) x];
+      if (l.isNotEmpty) out.add(_Note('hh-n-bday', Icons.cake_outlined, amber, amberSoft, l.length == 1 ? _t('${l.first['name']} – birthday today', '${l.first['name']} – आज वाढदिवस') : _t('${l.length} birthdays today', 'आज ${l.length} वाढदिवस'), _t('Send a wish', 'शुभेच्छा द्या'), _t('Wish', 'शुभेच्छा'), () => Navigator.of(context).push(hrRoute<void>(BdaysScreen(ask: _hr))).then((_) {
+            if (mounted) setState(() {});
+          })));
+    }
     if (teamWait > 0) out.add(_Note('hh-n-team', Icons.groups_2_outlined, amber, amberSoft, _t('$teamWait of your team wait for you', 'तुमच्या टीमच्या $teamWait विनंत्या'), _t('Approve or refuse', 'मंजूर करा किंवा नाकारा'), _t('Open', 'उघडा'), _requests));
     final coming = (mine?['coming'] as Map?) ?? const {};
     for (final p in (coming['papers'] as List? ?? const []).whereType<Map>()) {
@@ -1331,7 +1359,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       out.add(_Note('hh-n-paper-${out.length}', Icons.description_outlined, red, redSoft, tr('${p['paper'] ?? ''}'),
           l < 0 ? _t('ran out on ${dayName('${p['expires_on']}')}', '${dayName('${p['expires_on']}')} ला मुदत संपली') : l == 0 ? _t('runs out today', 'आज मुदत संपते') : _t('runs out in $l days', '$l दिवसांत मुदत संपते'), _t('Renew', 'नवीन जोडा'), _docs));
     }
-    if (coming['birthday'] == true) out.add(_Note('hh-n-bday', Icons.cake_outlined, kPurple, const Color(0xFFF1E8F6), _t('Happy birthday!', 'वाढदिवसाच्या शुभेच्छा!'), _t('From all of us at work', 'आम्हा सर्वांकडून'), '', null));
+    if (coming['birthday'] == true) out.add(_Note('hh-n-bday', Icons.cake_outlined, kPurple, const Color(0xFFE8F0F6), _t('Happy birthday!', 'वाढदिवसाच्या शुभेच्छा!'), _t('From all of us at work', 'आम्हा सर्वांकडून'), '', null));
     final yrs = coming['work_years'] is num ? (coming['work_years'] as num).toInt() : 0;
     if (yrs > 0) out.add(_Note('hh-n-years', Icons.workspace_premium_outlined, amber, amberSoft, _t('$yrs ${yrs == 1 ? 'year' : 'years'} with us today', 'आज आमच्यासोबत $yrs वर्षे'), _t('Thank you for your work', 'तुमच्या कामाबद्दल धन्यवाद'), '', null));
     return out;
@@ -1339,15 +1367,49 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
 
   // (3.214.0 – his words: "khali for you section premium"; his picture approved) a thin gold line on top, the star, "n to do", and each thing
   // that waits in its own tinted strip with its colour on the left, its sign, two lines of title, its sub and its button
-  List<Widget> _forYou() {
+  /// (3.265.0) one line on Home: the first thing and how many; pressed: the whole list
+  Widget? _forYouLine() {
     final notes = _notes();
-    if (notes.isEmpty) return const [];
+    if (notes.isEmpty) return null;
+    final n = notes.first, todo = notes.where((x) => x.onTap != null).length;
+    final (Color c, Color soft) = sk.tint(n.c, n.soft);
+    return _wideRow(
+      key: 'hh-for',
+      sign: n.icon,
+      c: c,
+      soft: soft,
+      title: _t('For you', 'तुमच्यासाठी'),
+      sub: n.title,
+      tail: todo < 1
+          ? null
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: sk.dark ? const Color(0x29E5484D) : const Color(0xFFFFE6E3), borderRadius: BorderRadius.circular(99)),
+              child: m.Text(_t('$todo to do', '$todo बाकी'), key: const Key('hh-for-n'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B)))),
+      onTap: _openForYou,
+    );
+  }
+
+  Future<void> _openForYou() async {
+    final go = await showSheet<VoidCallback>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: sk.bg,
+      showDragHandle: true,
+      builder: (c) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .8),
+        child: SingleChildScrollView(key: const Key('hh-for-list'), padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4), child: _forYou((f) => Navigator.of(c).pop(f))),
+      ),
+    );
+    if (mounted) go?.call();
+  }
+
+  Widget _forYou(void Function(VoidCallback) go) {
+    final notes = _notes();
     final todo = notes.where((n) => n.onTap != null).length, dark = sk.dark;
     final gold = dark ? const Color(0xFFC8A664) : const Color(0xFFC9960A);
-    return [
-      const SizedBox(height: 16),
-      Container(
-        key: const Key('hh-for'),
+    return Container(
+        key: const Key('hh-for-card'),
         clipBehavior: Clip.antiAlias,
         decoration: sk.box(radius: 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1373,7 +1435,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: dark ? const Color(0x29E5484D) : const Color(0xFFFFE6E3), borderRadius: BorderRadius.circular(99)),
-                  child: m.Text(_t('$todo to do', '$todo बाकी'), key: const Key('hh-for-n'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B))),
+                  child: m.Text(_t('$todo to do', '$todo बाकी'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B))),
                 ),
             ]),
           ),
@@ -1383,7 +1445,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               return GestureDetector(
                 key: Key(n.key),
                 behavior: HitTestBehavior.opaque,
-                onTap: n.onTap,
+                onTap: n.onTap == null ? null : () => go(n.onTap!),
                 child: Container(
                   margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                   clipBehavior: Clip.antiAlias,
@@ -1429,109 +1491,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             }(),
           const SizedBox(height: 12),
         ]),
-      ),
-    ];
-  }
-
-  // ---- THE BAR – (3.214.0, his pick "G" of 14-12-2026, with his words "me button kadhun three line menu section"): Home · Attendance ·
-  //      Leave in ONE pill – the page that is open opens out as a capsule with its name, the others their sign only – and the menu as its
-  //      own round gold button (☰; ✕ while the menu is open, a red dot when something in it waits for him). Before: a glass pill of four
-  //      with a gold well (3.153.0 / 3.154.0).
-  Widget _nav() {
-    final dark = sk.dark, menuOpen = tab == 3;
-    final mute = dark ? const Color(0xFF8E8E96) : const Color(0xFF7E879D), gold = dark ? const Color(0xFFD9BE7E) : const Color(0xFFF2CC62);
-    Widget item(String key, IconData icon, String en, String mr, int t) {
-      final on = tab == t;
-      final cap = GestureDetector(
-        key: Key(key),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _go(t),
-        child: Bounce(
-          to: .9,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
-            height: 46,
-            constraints: const BoxConstraints(minWidth: 46),
-            padding: EdgeInsets.symmetric(horizontal: on ? 14 : 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(23),
-              gradient: on ? (dark ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF38383E), Color(0xFF2A2A2F)]) : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1B2C55), Color(0xFF0F1F3D)])) : null,
-              boxShadow: on ? [BoxShadow(color: dark ? const Color(0xCC000000) : const Color(0x590F1F3D), blurRadius: 14, spreadRadius: -6, offset: const Offset(0, 8))] : null,
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 21, color: on ? gold : mute),
-              if (on) ...[
-                const SizedBox(width: 7),
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: dark ? sk.ink : Colors.white)))),
-              ],
-            ]),
-          ),
-        ),
       );
-      return on ? Flexible(child: cap) : cap;
-    }
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-        child: SizedBox(
-          key: const Key('hr-nav'),
-          height: 60,
-          child: Row(children: [
-            Expanded(
-              child: Container(
-                height: 60,
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                decoration: BoxDecoration(
-                  color: dark ? const Color(0xF21E1E21) : const Color(0xF7FFFFFF),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: dark ? const Color(0x14FFFFFF) : const Color(0xFFE8EBF3)),
-                  boxShadow: [BoxShadow(color: dark ? const Color(0xD9000000) : const Color(0x59141E3C), blurRadius: 28, spreadRadius: -10, offset: const Offset(0, 14))],
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                  item('nav-home', Icons.home_outlined, 'Home', 'Home', 0),
-                  item('nav-att', Icons.event_available_outlined, 'Attendance', 'हजेरी', 1),
-                  item('nav-leave', Icons.description_outlined, 'Leave', 'रजा', 2),
-                ]),
-              ),
-            ),
-            const SizedBox(width: 10),
-            GestureDetector(
-              key: const Key('nav-me'),
-              behavior: HitTestBehavior.opaque,
-              onTap: menuOpen ? _closeMenu : _openMenu,
-              child: Bounce(
-                to: .9,
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: dark ? null : Sk.goldFill,
-                    color: dark ? const Color(0xFF2A2A2F) : null,
-                    border: dark ? Border.all(color: const Color(0x8CC8A664), width: 1.5) : null,
-                    boxShadow: [BoxShadow(color: dark ? const Color(0xE6000000) : const Color(0xCCB07C19), blurRadius: 24, spreadRadius: -10, offset: const Offset(0, 14))],
-                  ),
-                  child: Stack(children: [
-                    Center(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 260),
-                        transitionBuilder: (c, a) => RotationTransition(turns: Tween<double>(begin: .75, end: 1).animate(a), child: FadeTransition(opacity: a, child: c)),
-                        child: Icon(menuOpen ? Icons.close_rounded : Icons.menu_rounded, key: ValueKey(menuOpen), size: 25, color: dark ? const Color(0xFFD9BE7E) : Sk.goldInk, semanticLabel: menuOpen ? _t('Close the menu', 'Menu बंद करा') : _t('Menu', 'Menu')),
-                      ),
-                    ),
-                    if (!menuOpen && _menuWaits) Positioned(top: 12, right: 13, child: Container(key: const Key('nav-me-dot'), width: 10, height: 10, decoration: BoxDecoration(color: const Color(0xFFE5484D), shape: BoxShape.circle, border: Border.all(color: dark ? const Color(0xFF2A2A2F) : Colors.white, width: 2)))),
-                  ]),
-                ),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
   }
+
+  // ---- THE BAR – "the hill" (ui/hill_bar.dart; 3.265.0, his pick "4"): Home · Attendance · Leave · ☰ (✕ while the menu is open, a red dot when something in it waits)
+  Widget _nav() => HillBar(
+        key: const Key('hr-nav'),
+        at: tab,
+        items: [
+          const HillItem('nav-home', Icons.home_rounded, 'Home'),
+          HillItem('nav-att', Icons.event_available_rounded, _t('Attendance', 'हजेरी')),
+          HillItem('nav-leave', Icons.description_rounded, _t('Leave', 'रजा')),
+          tab == 3 ? HillItem('nav-me', Icons.close_rounded, _t('Close', 'बंद')) : HillItem('nav-me', Icons.menu_rounded, 'Menu', dot: _menuWaits, dotKey: 'nav-me-dot'),
+        ],
+        onTap: (i) => i == 3 ? (tab == 3 ? _closeMenu() : _openMenu()) : _go(i),
+      );
 
   /// (3.214.0) Something in the menu waits for him: a paper missing or to verify, a policy to accept.
   bool get _menuWaits {

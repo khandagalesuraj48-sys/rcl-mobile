@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 
+import '../core/cheer.dart';
 import '../core/applock.dart';
 import '../core/attend_send.dart' show AttendSender;
 import '../core/rtc.dart' show Rtc;
@@ -23,6 +24,8 @@ import '../core/attend_remind.dart' show AttendRemind;
 import 'attend_alerts.dart' show AttendAlertsScreen;
 import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite, kHrHome, openAttendanceOver;
 import 'hr_me.dart' show MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen, MyTeamScreen;
+import 'cheer_screens.dart' show BdayScreen, BdaysScreen;
+import 'messages.dart' show ChatScreen;
 import 'my_requests.dart' show MyRequestsScreen;
 import 'hr_office.dart' as hro show ApprovalsScreen, ReleasePhoneScreen;
 import 'hr_shell.dart' show hrAsk;
@@ -179,9 +182,13 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
     /* (3.257.0 – his words of 26-12-2026: "pop up ala, mark attendace kel ki … home page war yeyla haway, in out jithun kel jat tithe") the reminder's "Mark Attendance": HR's Home, where the circle of IN / OUT is.
      * HR's Home on the screen already: it comes to its first page and reads his day; anything else on the screen (Vehicle, the site home, a leave half written): HR's Home over it – Back returns to it, nothing
      * is lost. A punch being sent this moment is never disturbed. */
-    if (mod == 'hr' && p == 'home') {
+    if (mod == 'hr' && (p == 'home' || p == 'post')) {
       if (AttendSender.going.isNotEmpty || hrSite(s) == null || hrModule(s) == null) return;
-      AttendRemind.came = DateTime.now();
+      if (const {'post', 'wish', 'praise'}.contains(ev)) {
+        Cheer.i.again(); // (3.265.0) a message to everybody, a thanks: it opens over Home by itself
+      } else {
+        AttendRemind.came = DateTime.now();
+      }
       var there = false;
       nav.popUntil((r) {
         there = r.settings.name == kHrHome || (r.isFirst && s.showHr);
@@ -231,6 +238,8 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'work' when ev == 'work_missing' => TeamWorkScreen(ask: hr(), day: t.id),
           'work' when ev == 'work_task_done' => TeamWorkScreen(ask: hr(), task: int.tryParse(t.id) ?? 0),
           'work' => MyWorkScreen(ask: hr(), task: int.tryParse(t.id) ?? 0),
+          'chat' => ChatScreen(ask: hr(), id: int.tryParse(t.id) ?? 0), // (3.265.0) a message: the conversation itself
+          'bday' => t.id.isEmpty ? BdayScreen(ask: hr()) : BdaysScreen(ask: hr()), // (3.265.0)
           'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
           // (3.232.0) an employee told HR his attendance is tied to another phone (rcl-hr myAskHr) – the HR office's Release phone; the server
           // checks who may release it

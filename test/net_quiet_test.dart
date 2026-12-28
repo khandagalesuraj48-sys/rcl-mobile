@@ -386,7 +386,6 @@ void main() {
       m.internetAt = clk;
       m.update();
       await settle(t, 4000); // the 3 s hold of today's chip
-      expect(find.text('Server · 729 ms'), findsOneWidget, reason: 'before: 24 answers, 0 failed – still "Server"');
       await pics(t);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/net_hr_home_before.png'));
       // the new behaviour for the testers – he is one
@@ -399,8 +398,7 @@ void main() {
       m.record('hr', 610, NetEnd.ok, door: 'hr');
       NetCfg.i.take(null, diag: true);
       await settle(t, 4000);
-      expect(find.byKey(const Key('net-chip')), findsOneWidget);
-      await t.tap(find.byKey(const Key('net-chip')));
+      unawaited(showNetSheet(t.element(find.byKey(const Key('hr-home'))))); // (3.265.0) no chip anywhere – the menu's Network row opens it
       await settle(t, 1200);
       await t.dragUntilVisible(find.byKey(const Key('net-copy')), find.byType(NetSheet), const Offset(0, -200));
       await settle(t, 600);

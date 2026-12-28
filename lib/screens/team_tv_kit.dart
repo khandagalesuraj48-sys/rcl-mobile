@@ -11,11 +11,11 @@ import '../core/team_tv.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
-import '../ui/net_chip.dart' show NetPin;
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'leave.dart' show roadFace;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import 'messages.dart' show openChat;
 
 (Color, Color) tvTone(String t) {
   final x = tvTones[t] ?? tvTones['s']!;
@@ -33,9 +33,9 @@ const tvGold = Color(0xFFF2CC62);
 Gradient get tvDeep => sk.dark ? _coal : _navy;
 
 /// the parts of a day on the navy card / on white
-const tvOnNavy = {'g': Color(0xFF34C37F), 'r': Color(0xFFFF7B68), 'y': Color(0xFFF2CC62), 'b': Color(0xFF6FA3FF), 's': Color(0xFF8E9AB5), 'o': Color(0xFFF0914B)};
-const tvBar = {'g': Color(0xFF1FA566), 'r': Color(0xFFE2604F), 'y': Color(0xFFE7B53C), 'b': Color(0xFF4F8BEE), 's': Color(0xFFB7C0D2), 'd': Color(0xFFC9922A)};
-const tvColors = [Color(0xFF1C2F5B), Color(0xFFC9922A), Color(0xFF2563C9), Color(0xFF0F8A4F), Color(0xFF7A4FC4), Color(0xFFC2570C), Color(0xFF64708A), Color(0xFFB7791F)];
+const tvOnNavy = {'g': Color(0xFF294698), 'r': Color(0xFFFF7B68), 'y': Color(0xFFF2CC62), 'b': Color(0xFF6FA3FF), 's': Color(0xFF8E9AB5), 'o': Color(0xFFF0BC4B)};
+const tvBar = {'g': Color(0xFF1F377A), 'r': Color(0xFFE2604F), 'y': Color(0xFFE7B53C), 'b': Color(0xFF4F8BEE), 's': Color(0xFFB7C0D2), 'd': Color(0xFFC9922A)};
+const tvColors = [Color(0xFF1C2F5B), Color(0xFFC9922A), Color(0xFF2563C9), Color(0xFF182B5F), Color(0xFF4F8FC4), Color(0xFFC2880C), Color(0xFF64708A), Color(0xFFB7791F)];
 
 /// a day's people in five parts: [count, tone, word]
 List<(num, String, String)> tvParts(Map l) => [
@@ -78,7 +78,6 @@ class TvPage extends StatelessWidget {
                     if (sub.isNotEmpty) Text(sub, key: const Key('tv-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.link, height: 1.3)),
                   ]),
                 ),
-                const NetPin(),
                 for (final a in actions) Padding(padding: const EdgeInsets.only(left: DS.s2), child: a),
               ]),
             ),
@@ -475,7 +474,7 @@ class _RingPaint extends CustomPainter {
 }
 
 Widget tvPct(Object? pct, {double size = 52, bool navy = false}) {
-  final n = pct == null ? null : tvN(pct).toDouble(), c = n == null ? sk.faint : n >= 88 ? const Color(0xFF1FA566) : n >= 75 ? const Color(0xFFD9A12F) : const Color(0xFFE2604F);
+  final n = pct == null ? null : tvN(pct).toDouble(), c = n == null ? sk.faint : n >= 88 ? const Color(0xFF1F377A) : n >= 75 ? const Color(0xFFD9A12F) : const Color(0xFFE2604F);
   return TvRing(parts: [(n ?? 0, c), (n == null ? 1 : math.max(0, 100 - n), Colors.transparent)], size: size, width: 6.5, track: navy ? const Color(0x26FFFFFF) : null, child: Text(n == null ? '–' : '${n.round()}%', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: navy ? tvWhite : sk.ink)));
 }
 
@@ -598,7 +597,7 @@ class _LinePaint extends CustomPainter {
 }
 
 /// a line of a list
-Widget tvRow({Key? key, required Widget lead, required String name, List<Widget> lines = const [], List<Widget> end = const [], VoidCallback? onTap, bool first = false, Color? color}) => Material(
+Widget tvRow({Key? key, required Widget lead, required String name, List<Widget> lines = const [], List<Widget> end = const [], VoidCallback? onTap, bool first = false, Color? color, Widget? tail}) => Material(
       color: color ?? Colors.transparent,
       child: InkWell(
         key: key,
@@ -616,12 +615,28 @@ Widget tvRow({Key? key, required Widget lead, required String name, List<Widget>
                 const SizedBox(width: DS.s2),
                 ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .4), child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [for (final x in end) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: x)])),
               ],
-              if (onTap != null) Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint),
+              if (tail != null) ...[const SizedBox(width: DS.s2), tail] else if (onTap != null) Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint),
             ]),
           ),
         ),
       ),
     );
+
+/// (3.265.0 – his words: "my team madhe … late aahe tr tithun direct message pn deta yawa") the message button beside a person; what it is about – his IN of that day and how late – goes with it
+class TvChat extends StatelessWidget {
+  const TvChat(this.ask, this.p, {super.key, this.day = ''});
+  final HrAsk ask;
+  final Map p;
+  final String day;
+  @override
+  Widget build(BuildContext context) => IconButton(
+        key: Key('tv-msg-${p['code']}'),
+        tooltip: tv('Message'),
+        style: IconButton.styleFrom(backgroundColor: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFF14275C), fixedSize: const Size(44, 44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+        onPressed: () => openChat(context, ask, p, about: tvI(p['late']) > 0 && day.isNotEmpty ? {'day': day, 'in': tvS(p['in']), 'late': tvI(p['late'])} : null),
+        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20, color: Color(0xFFF1D27A)),
+      );
+}
 
 /// a list's card: its coloured heading and its rows
 Widget tvListCard({Key? key, String tone = '', IconData? icon, String head = '', String count = '', required List<Widget> rows}) {
@@ -840,12 +855,12 @@ Widget tvBars(List<(double, Gradient, String, String)> of, {double h = 96, Color
     ]);
 
 LinearGradient tvFlat(Color c) => LinearGradient(colors: [c, c]);
-const tvGreenBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF35C883), Color(0xFF0F8A4F)]);
+const tvGreenBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF29489C), Color(0xFF182B5F)]);
 const tvNavyBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A4480), Color(0xFF0F1F3D)]);
 const tvGoldBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFEFC766), Color(0xFFC9922A)]);
 
 /// a person in a list: his face, who he is, where / why, how he stands
-Widget tvPerson(Map p, {required VoidCallback? onTap, bool site = false, bool first = false, bool photo = false, BuildContext? context, String day = '', List<Widget>? end}) {
+Widget tvPerson(Map p, {required VoidCallback? onTap, bool site = false, bool first = false, bool photo = false, BuildContext? context, String day = '', List<Widget>? end, HrAsk? chat}) {
   final (word, tone) = tvState(tvS(p['k']));
   final k = tvS(p['k']), here = k == 'in' || k == 'out' || k == 'miss', why = tvWhy(p), at = here ? (k == 'out' && tvS(p['out_place']).isNotEmpty ? tvS(p['out_place']) : tvS(p['place'])) : '';
   final late = tvI(p['late']), streak = tvI(p['streak']);
@@ -853,6 +868,7 @@ Widget tvPerson(Map p, {required VoidCallback? onTap, bool site = false, bool fi
     key: Key('tv-p-${p['code']}'),
     first: first,
     onTap: onTap,
+    tail: chat == null ? null : TvChat(chat, p, day: day),
     lead: photo && context != null && here ? tvShot(context, p, k == 'out' ? 'out' : 'in', day: day) : tvFace(p, size: photo ? 50 : 44, ring: k == 'in' || k == 'miss' ? 'g' : k == 'out' ? 'o' : ''),
     name: tvS(p['name']),
     lines: [

@@ -18,7 +18,10 @@ import '../core/ds.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
+import '../ui/scope.dart';
 import 'attend_reqs.dart' show HrAsk;
+import 'hr_shell.dart' show hrAsk;
+import 'messages.dart' show ChatFiles, FileHold, FilesRow;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -30,6 +33,9 @@ String _when(Object? at) {
   String two(int v) => v.toString().padLeft(2, '0');
   return '${two(i.day)}-${two(i.month)} ${two(i.hour)}:${two(i.minute)}';
 }
+
+/// the requests whose question and answer take a photo / PDF (rcl-hr lib/sendback.js)
+const kFileKinds = {'leave', 'regularize', 'outside_punch'};
 
 List<Map> talkOf(Map q) => [for (final t in (q['talk'] as List? ?? const []).whereType<Map>()) t];
 Map? askOf(Map q) => q['ask'] is Map ? q['ask'] as Map : null;
@@ -56,9 +62,9 @@ class TalkView extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: DS.s2),
             padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
             decoration: BoxDecoration(
-              color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$2 : sk.tint(const Color(0xFF0B4A2E), const Color(0xFFE7F5EC)).$2,
+              color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$2 : sk.tint(const Color(0xFF0D1835), const Color(0xFFE7EBF5)).$2,
               borderRadius: BorderRadius.circular(DS.rCtl + 4),
-              border: Border.all(color: '${t['who']}' == 'asked' ? const Color(0xFFF1DFA6) : const Color(0xFFBFE3CD)),
+              border: Border.all(color: '${t['who']}' == 'asked' ? const Color(0xFFF1DFA6) : const Color(0xFFBFC9E3)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               m.Text(
@@ -70,10 +76,11 @@ class TalkView extends StatelessWidget {
                           : _t('${t['name'] ?? ''} answered', '${t['name'] ?? ''} यांचे उत्तर'),
                   _when(t['at']),
                 ].where((x) => x.trim().isNotEmpty).join(' · '),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$1 : sk.tint(const Color(0xFF0B4A2E), const Color(0xFFE7F5EC)).$1),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$1 : sk.tint(const Color(0xFF0D1835), const Color(0xFFE7EBF5)).$1),
               ),
               const SizedBox(height: 2),
               _Note('${t['note'] ?? ''}', fold: fold, at: i),
+              ChatFiles([for (final f in (t['files'] as List? ?? const []).whereType<Map>()) f]), // (3.265.0) a photo / PDF with it
             ]),
           ),
         ),
@@ -121,14 +128,14 @@ Widget talkLine(Map q, {Key? key}) {
     return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('Asked: “${a['note'] ?? ''}” – waits for his answer', 'विचारले: “${a['note'] ?? ''}” – उत्तराची वाट'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1, height: 1.35)));
   }
   if (last != null && '${last['who']}' == 'answered') {
-    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('He answered: “${last['note'] ?? ''}”', 'उत्तर: “${last['note'] ?? ''}”'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF0B5A38), const Color(0xFFE7F5EC)).$1, height: 1.35)));
+    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('He answered: “${last['note'] ?? ''}”', 'उत्तर: “${last['note'] ?? ''}”'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF101C3F), const Color(0xFFE7EBF5)).$1, height: 1.35)));
   }
   return const SizedBox.shrink();
 }
 
-/// The approver's question – asked first what happens after it. null = not sent.
-Future<String?> askSendBack(BuildContext context, String name) async {
-  final c = TextEditingController();
+/// The approver's question – asked first what happens after it. null = not sent. [files]: a photo / PDF may go with it (the kinds whose question the server keeps by lib/sendback.js).
+Future<String?> askSendBack(BuildContext context, String name, {bool files = true}) async {
+  final c = TextEditingController(), s = SessionScope.read(context), hold = FileHold((b) => hrAsk(s, b), s.api.hrFile);
   final ok = await showDialog<bool>(
     context: context,
     builder: (d) => AlertDialog(
@@ -142,20 +149,21 @@ Future<String?> askSendBack(BuildContext context, String name) async {
         ),
         const SizedBox(height: DS.s3),
         TextField(key: const Key('back-box'), controller: c, autofocus: true, minLines: 2, maxLines: 8, keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline, decoration: InputDecoration(hintText: _t('Your question', 'तुमचा प्रश्न'))),
+        if (files) FilesRow(hold, button: true),
       ]),
       actions: [
         TextButton(key: const Key('back-no'), onPressed: () => Navigator.pop(d, false), child: const Text('Cancel', mr: 'रद्द')),
-        FilledButton(key: const Key('back-yes'), onPressed: () => Navigator.pop(d, true), child: const Text('Send back', mr: 'परत पाठवा')),
+        ListenableBuilder(listenable: hold, builder: (_, __) => FilledButton(key: const Key('back-yes'), onPressed: hold.busy ? null : () => Navigator.pop(d, true), child: const Text('Send back', mr: 'परत पाठवा'))),
       ],
     ),
   );
   final v = c.text.trim();
   if (ok != true) return null;
-  if (v.length < 3) {
+  if (v.length < 3 && hold.files.isEmpty) {
     if (context.mounted) toast(context, _t('Write your question.', 'तुमचा प्रश्न लिहा.'), bad: true);
     return null;
   }
-  return v;
+  return v + hold.lines;
 }
 
 /// My Requests: his answer to the question that waits. onSent(r): the server's answer (his requests again).
@@ -174,10 +182,12 @@ class _AnswerBoxState extends State<AnswerBox> {
   final c = TextEditingController();
   bool busy = false;
   String err = '';
+  late final FileHold hold = FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c));
 
   Future<void> _send() async {
+    if (hold.busy) return;
     final v = c.text.trim();
-    if (v.length < 2) {
+    if (v.length < 2 && hold.files.isEmpty) {
       setState(() => err = _t('Write your answer first.', 'आधी उत्तर लिहा.'));
       return;
     }
@@ -186,9 +196,10 @@ class _AnswerBoxState extends State<AnswerBox> {
       err = '';
     });
     try {
-      final r = await widget.ask({'action': 'myReqAnswer', 'kind': widget.kind, 'id': widget.id, 'text': v});
+      final r = await widget.ask({'action': 'myReqAnswer', 'kind': widget.kind, 'id': widget.id, 'text': v + hold.lines});
       if (!mounted) return;
       c.clear();
+      hold.clear();
       setState(() => busy = false);
       toast(context, _t('Your answer is sent.', 'तुमचे उत्तर पाठवले.'));
       widget.onSent(r);
@@ -220,6 +231,7 @@ class _AnswerBoxState extends State<AnswerBox> {
           textInputAction: TextInputAction.newline,
           decoration: InputDecoration(labelText: _t('Your answer to ${widget.asker}', '${widget.asker} यांना तुमचे उत्तर'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(DS.rCtl))),
         ),
+        if (kFileKinds.contains(widget.kind)) FilesRow(hold, button: true),
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         Align(
           alignment: Alignment.centerLeft,

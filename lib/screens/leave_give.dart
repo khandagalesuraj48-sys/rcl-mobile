@@ -232,7 +232,7 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
       );
 
   Widget _page() {
-    final a = _day('${asked['from']}'), z = _day('${asked['to']}'), ready = r.isNotEmpty, given = _n(r['days']), green = sk.dark ? const Color(0xFF6FD39A) : const Color(0xFF0B6B3A), red = sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFA3132B);
+    final a = _day('${asked['from']}'), z = _day('${asked['to']}'), ready = r.isNotEmpty, given = _n(r['days']), green = sk.dark ? const Color(0xFF6F8AD3) : const Color(0xFF12214A), red = sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFA3132B);
     final months = [for (var x = DateTime.utc(a.year, a.month); !x.isAfter(z); x = DateTime.utc(x.year, x.month + 1)) x];
     final b = balance, short = b != null && ready && b < given, nots = _spans(r['not']);
     String days(num n) => _t('${_num(n)} day${n == 1 ? '' : 's'}', '${_num(n)} दिवस');
@@ -310,7 +310,7 @@ class GivenCard extends StatelessWidget {
     final g = given is Map ? given as Map : const {}, a = (g['asked'] as Map?) ?? const {}, dark = sk.dark;
     final (bg, line, ink) = waiting
         ? (dark ? const Color(0xFF2A2418) : const Color(0xFFFFF8E6), dark ? const Color(0xFF5A4A26) : const Color(0xFFF1D9A6), dark ? const Color(0xFFF1D79B) : const Color(0xFF6B4500))
-        : (dark ? const Color(0xFF17281E) : const Color(0xFFE9F7EF), dark ? const Color(0xFF2C5B40) : const Color(0xFFC6E7D3), dark ? const Color(0xFF7FDDA9) : const Color(0xFF0B5E32));
+        : (dark ? const Color(0xFF171C28) : const Color(0xFFE9EDF7), dark ? const Color(0xFF222C47) : const Color(0xFFC6CFE7), dark ? const Color(0xFF7F98DD) : const Color(0xFF101D42));
     Widget row(String key, String en, String mr, String v, {Color? color}) => Padding(
           padding: const EdgeInsets.only(top: DS.s2),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

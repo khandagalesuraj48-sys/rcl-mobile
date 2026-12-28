@@ -60,11 +60,11 @@ String _value(Map l) => '${l['v']}' == 'Yes' ? _t('Yes', 'हो') : '${l['v']}'
 (IconData, Color, Color) assetLook(String type) => switch (type) {
       'laptop' => (Icons.laptop_mac_rounded, const Color(0xFFE0E9FC), const Color(0xFF1F55C4)),
       'macbook' => (Icons.laptop_mac_rounded, const Color(0xFFE6E8EE), const Color(0xFF3A4356)),
-      'mobile' => (Icons.smartphone_rounded, const Color(0xFFDDF3E4), const Color(0xFF17603D)),
+      'mobile' => (Icons.smartphone_rounded, const Color(0xFFDDE3F3), const Color(0xFF13214A)),
       'sim' => (Icons.sim_card_outlined, const Color(0xFFFFF0CC), const Color(0xFF8A5A00)),
       'bike' => (Icons.two_wheeler_rounded, const Color(0xFFFDE2E0), const Color(0xFFB4231A)),
       'car' => (Icons.directions_car_rounded, const Color(0xFFFFF0CC), const Color(0xFF8A5A00)),      // (3.262.0) the type "Car" of rcl-hr step 45
-      _ => (Icons.devices_other_rounded, const Color(0xFFEFE4F7), const Color(0xFF6B3FA0)),
+      _ => (Icons.devices_other_rounded, const Color(0xFFE4EEF7), const Color(0xFF3F74A0)),
     };
 
 (IconData, Color, Color) _look(String type) {

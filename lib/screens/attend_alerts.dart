@@ -93,7 +93,7 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
                     Container(
                       key: const Key('aa-state'),
                       padding: EdgeInsets.all(DS.card(w)),
-                      decoration: BoxDecoration(color: off.isEmpty ? (sk.dark ? const Color(0xFF12301C) : const Color(0xFFE3F6EA)) : badBack, borderRadius: BorderRadius.circular(DS.rCard)),
+                      decoration: BoxDecoration(color: off.isEmpty ? (sk.dark ? const Color(0xFF121A30) : const Color(0xFFE3E8F6)) : badBack, borderRadius: BorderRadius.circular(DS.rCard)),
                       child: Text(
                           off.isEmpty
                               ? 'Everything is on. The reminder comes with sound, also when the phone is locked.'
@@ -101,7 +101,7 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
                                   ? '1 setting is off. The reminder may not come as it should.'
                                   : '${off.length} settings are off. The reminder may not come as it should.',
                           mr: off.isEmpty ? 'सर्व चालू आहे. Phone lock असतानाही आठवण आवाजासह येईल.' : '${off.length} settings बंद आहेत. आठवण नीट येणार नाही.',
-                          style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: off.isEmpty ? (sk.dark ? const Color(0xFF8FE3AC) : const Color(0xFF146C2E)) : bad)),
+                          style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: off.isEmpty ? (sk.dark ? const Color(0xFF8FA5E3) : const Color(0xFF142450)) : bad)),
                     ),
                   SizedBox(height: DS.gap(w)),
                   Container(
@@ -163,8 +163,8 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
           if (n.ok!)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: 6),
-              decoration: BoxDecoration(color: sk.dark ? const Color(0xFF12301C) : const Color(0xFFDDF3E4), borderRadius: BorderRadius.circular(16)),
-              child: Text('OK', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: sk.dark ? const Color(0xFF8FE3AC) : const Color(0xFF146C2E))),
+              decoration: BoxDecoration(color: sk.dark ? const Color(0xFF121A30) : const Color(0xFFDDE3F3), borderRadius: BorderRadius.circular(16)),
+              child: Text('OK', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: sk.dark ? const Color(0xFF8FA5E3) : const Color(0xFF142450))),
             )
           else
             FilledButton(
@@ -291,7 +291,7 @@ class _RemindGuideState extends State<RemindGuide> with WidgetsBindingObserver {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(DS.s4, DS.s5, DS.s4, DS.s3),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Icon(done ? Icons.check_circle_rounded : Icons.notifications_active_outlined, size: 34, color: done ? const Color(0xFF1F7A4D) : (sk.dark ? const Color(0xFFDCC48E) : const Color(0xFF8A6A12))),
+            Icon(done ? Icons.check_circle_rounded : Icons.notifications_active_outlined, size: 34, color: done ? const Color(0xFF182B5F) : (sk.dark ? const Color(0xFFDCC48E) : const Color(0xFF8A6A12))),
             const SizedBox(height: DS.s2),
             Text(done ? 'All set' : 'Allow the attendance reminder', key: const Key('remind-title'), mr: done ? 'सर्व चालू झाले' : 'हजेरीच्या आठवणीला परवानगी द्या', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, height: 1.25, fontWeight: FontWeight.w700, color: sk.ink)),
             const SizedBox(height: DS.s1),

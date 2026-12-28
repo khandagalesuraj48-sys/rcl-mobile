@@ -541,7 +541,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           ]),
         );
     return [
-      for (final (i, x) in g.indexed) row('${i + 1}', '${x['name']}', x['stage'] == 'verify' ? _t('Verifies – checks the papers and the form', 'Verify करतो – कागद आणि form तपासतो') : _t('Approves', 'Approve करतो'), x['stage'] == 'verify' ? const Color(0xFFD98A00) : const Color(0xFF1E8E4E)),
+      for (final (i, x) in g.indexed) row('${i + 1}', '${x['name']}', x['stage'] == 'verify' ? _t('Verifies – checks the papers and the form', 'Verify करतो – कागद आणि form तपासतो') : _t('Approves', 'Approve करतो'), x['stage'] == 'verify' ? const Color(0xFFD98A00) : const Color(0xFF1B306B)),
       row('${g.length + 1}', _t('Employee is made', 'Employee बनतो'), _t('After the last approval: his employee code, and his sign-in goes to his e-mail.', 'शेवटच्या approval नंतर: त्याचा employee code, आणि sign-in त्याच्या e-mail वर जातो.'), const Color(0xFF14213D)),
     ];
   }
@@ -576,9 +576,9 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
             for (final k in kinds.entries)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: docs.any((d) => '${d['kind']}' == k.key) ? const Color(0xFFE3F5EA) : sk.blank, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: docs.any((d) => '${d['kind']}' == k.key) ? const Color(0xFFE3E8F5) : sk.blank, borderRadius: BorderRadius.circular(999)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(docs.any((d) => '${d['kind']}' == k.key) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 15, color: docs.any((d) => '${d['kind']}' == k.key) ? const Color(0xFF126B39) : sk.muted),
+                  Icon(docs.any((d) => '${d['kind']}' == k.key) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 15, color: docs.any((d) => '${d['kind']}' == k.key) ? const Color(0xFF14234E) : sk.muted),
                   const SizedBox(width: 5),
                   Flexible(child: m.Text(k.value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.ink))),
                 ]),
@@ -728,8 +728,8 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
                   margin: EdgeInsets.only(right: i == 3 ? 0 : 6),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: step == i + 1 ? const Color(0xFF0F1F3D) : i + 1 < step ? const Color(0xFFE3F4EA) : (sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFE6E9F2)), borderRadius: BorderRadius.circular(10)),
-                  child: m.Text('${i + 1} ${_t(n.$1, n.$2)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: step == i + 1 ? Colors.white : i + 1 < step ? const Color(0xFF14673A) : sk.muted)),
+                  decoration: BoxDecoration(color: step == i + 1 ? const Color(0xFF0F1F3D) : i + 1 < step ? const Color(0xFFE3E8F4) : (sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFE6E9F2)), borderRadius: BorderRadius.circular(10)),
+                  child: m.Text('${i + 1} ${_t(n.$1, n.$2)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: step == i + 1 ? Colors.white : i + 1 < step ? const Color(0xFF13234D) : sk.muted)),
                 ),
               ),
             ),

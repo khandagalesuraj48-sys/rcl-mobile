@@ -292,7 +292,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
           child: Row(children: [
             stat('pending', p, const Color(0xFFF7DE8E), 'Pending', 'प्रलंबित'),
             bar(),
-            stat('approved', a, const Color(0xFF7BE3A4), 'Approved', 'मंजूर'),
+            stat('approved', a, const Color(0xFF7F99DF), 'Approved', 'मंजूर'),
             bar(),
             stat('rejected', x, const Color(0xFFFF9A90), 'Rejected', 'नाकारले'),
             bar(),
@@ -375,14 +375,14 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
 
 /// The word of a state and its colours.
 (String, Color, Color) statusLook(String st) => switch (st) {
-      'approved' => (_t('Approved', 'मंजूर'), sk.tint(const Color(0xFF0F7A45), const Color(0xFFE3F7EC)).$1, sk.tint(const Color(0xFF0F7A45), const Color(0xFFE3F7EC)).$2),
+      'approved' => (_t('Approved', 'मंजूर'), sk.tint(const Color(0xFF152655), const Color(0xFFE3E8F7)).$1, sk.tint(const Color(0xFF152655), const Color(0xFFE3E8F7)).$2),
       'rejected' => (_t('Rejected', 'नाकारले'), sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$1, sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$2),
       'cancelled' => (_t('Cancelled', 'रद्द'), sk.muted, sk.blank),
       _ => (_t('Pending', 'प्रलंबित'), sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF3D1)).$1, sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF3D1)).$2),
     };
 
 (IconData, Color, Color) typeLook(String type) => switch (type) {
-      'leave' => (Icons.event_available_rounded, const Color(0xFF7A3E8E), const Color(0xFFF1E8F6)),
+      'leave' => (Icons.event_available_rounded, const Color(0xFF3E6A8E), const Color(0xFFE8F0F6)),
       'reg' => (Icons.edit_calendar_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1)),
       _ => (Icons.location_on_rounded, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)),
     };
@@ -493,7 +493,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
     };
     final small = st == 'pending' ? _t('Since ${docWhen(q.updated, time: true)}', '${docWhen(q.updated, time: true)} पासून') : st == 'rejected' && '${q.raw['note'] ?? ''}'.isNotEmpty ? '“${q.raw['note']}”' : '';
     final colors = switch (st) {
-      'approved' => const [Color(0xFF0C3B26), Color(0xFF17663F), Color(0xFF2E8B5B)],
+      'approved' => const [Color(0xFF0E1A39), Color(0xFF14234E), Color(0xFF24376C)],
       'rejected' => const [Color(0xFF3B0E0B), Color(0xFF7A1E16), Color(0xFFA2382C)],
       'cancelled' => const [Color(0xFF2A3247), Color(0xFF3B4560), Color(0xFF4D5876)],
       _ => const [Color(0xFF0B1733), Color(0xFF1B2F66), Color(0xFF24408A)],
@@ -521,7 +521,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
           padding: const EdgeInsets.fromLTRB(DS.s5, DS.s4, DS.s5, DS.s4),
           decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors), borderRadius: BorderRadius.circular(24)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(kicker.toUpperCase(), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: st == 'approved' ? const Color(0xFF9BE8B9) : st == 'rejected' ? const Color(0xFFFFB4AA) : const Color(0xFFF2CC62))),
+            m.Text(kicker.toUpperCase(), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: st == 'approved' ? const Color(0xFF9DB0E6) : st == 'rejected' ? const Color(0xFFFFB4AA) : const Color(0xFFF2CC62))),
             const SizedBox(height: DS.s1),
             m.Text(big, key: const Key('myreq-one-big'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
             if (small.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(small, style: const TextStyle(fontSize: 13.5, color: Color(0xFFD8DEF0), height: 1.3))),

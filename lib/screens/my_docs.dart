@@ -48,7 +48,7 @@ import 'lion_check.dart' show LionCard, lionWord;
 import 'not_available.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-const _green = Color(0xFF0F7A45), _greenSoft = Color(0xFFE3F7EC), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE6E3), _amber = Color(0xFF8A5A00), _amberSoft = Color(0xFFFFF3D1);
+const _green = Color(0xFF152655), _greenSoft = Color(0xFFE3E8F7), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE6E3), _amber = Color(0xFF8A5A00), _amberSoft = Color(0xFFFFF3D1);
 const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /// "12 Nov" (or "12 Nov 2026, 11:08 AM" with [time]) of a moment the server gave – in India's time.
@@ -270,7 +270,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
                       _box([for (final (i, k) in todo.indexed) _todoRow(k, i == todo.length - 1)]),
                     ],
                     if (ok.isNotEmpty) ...[
-                      _head('ok', sk.dark ? const Color(0xFF58D68D) : _green, ok.any(_naMine) ? 'Verified · Not available' : 'Verified', ok.any(_naMine) ? 'Verified · उपलब्ध नाही' : 'Verified', ok.length),
+                      _head('ok', sk.dark ? const Color(0xFF2F55BC) : _green, ok.any(_naMine) ? 'Verified · Not available' : 'Verified', ok.any(_naMine) ? 'Verified · उपलब्ध नाही' : 'Verified', ok.length),
                       _box([for (final (i, k) in ok.indexed) _okRow(k, i == ok.length - 1)]),
                     ],
                     if (also.isNotEmpty) ...[
@@ -284,7 +284,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
     );
   }
 
-  static const _sky = LinearGradient(colors: [Color(0xFF184833), Color(0xFF277E55)]);
+  static const _sky = LinearGradient(colors: [Color(0xFF131D38), Color(0xFF1E3162)]);
 
   Widget _sum(int there, int total, int left) {
     final w = MediaQuery.sizeOf(context).width;
@@ -298,7 +298,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
           width: 66,
           height: 66,
           child: Stack(alignment: Alignment.center, children: [
-            SizedBox(width: 66, height: 66, child: CircularProgressIndicator(value: total == 0 ? 0 : there / total, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: sk.blank, color: sk.dark ? const Color(0xFF58D68D) : const Color(0xFF2BB673))),
+            SizedBox(width: 66, height: 66, child: CircularProgressIndicator(value: total == 0 ? 0 : there / total, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: sk.blank, color: sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF233F8C))),
             m.Text('$there/$total', key: const Key('docs-ring'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
           ]),
         ),
@@ -308,7 +308,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
             m.Text(_t('$there of $total verified', '$total पैकी $there verified'), key: const Key('docs-sum-title'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
             const SizedBox(height: 2),
             m.Text(left == 0 ? _t('All your documents are verified', 'तुमची सर्व कागदपत्रे verified आहेत') : left == 1 ? _t('1 still to verify', 'अजून 1 verify करायचे') : _t('$left still to verify', 'अजून $left verify करायचे'),
-                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: left == 0 ? (sk.dark ? const Color(0xFF58D68D) : _green) : (sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)))),
+                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: left == 0 ? (sk.dark ? const Color(0xFF2F55BC) : _green) : (sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)))),
           ]),
         ),
       ]),
@@ -376,7 +376,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   // "Not applicable" as before
   Widget _okRow(Map k, bool last) {
     final files = _files(k), na = k['state'] == 'na', mine = _naMine(k), note = '${k['na_note'] ?? ''}'.trim();
-    final green = sk.dark ? const Color(0xFF58D68D) : _green;
+    final green = sk.dark ? const Color(0xFF2F55BC) : _green;
     return GestureDetector(
       key: Key('doc-${k['key']}'),
       behavior: HitTestBehavior.opaque,
@@ -611,7 +611,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final name = tr('${widget.kind['name']}'), green = sk.dark ? const Color(0xFF58D68D) : _green, red = sk.dark ? const Color(0xFFFF7A70) : _red;
+    final name = tr('${widget.kind['name']}'), green = sk.dark ? const Color(0xFF2F55BC) : _green, red = sk.dark ? const Color(0xFFFF7A70) : _red;
     final w = MediaQuery.sizeOf(context).width, pad = DS.page(w) + 4;
     Widget preview(Widget chip) => Container(
           height: 190,
@@ -899,7 +899,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width, pad = DS.page(w), files = _files(k), st = '${k['state']}';
-    final green = sk.dark ? const Color(0xFF58D68D) : _green, verified = st == 'verified';
+    final green = sk.dark ? const Color(0xFF2F55BC) : _green, verified = st == 'verified';
     final number = files.map((f) => '${f['number'] ?? ''}').firstWhere((n) => n.isNotEmpty, orElse: () => '');
     final cols = DS.columns(w - 2 * pad, min: 150).clamp(2, 4);
     return Scaffold(
@@ -910,7 +910,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
         Container(
           key: const Key('dockind-state'),
           padding: EdgeInsets.all(DS.card(w) + 2),
-          decoration: BoxDecoration(color: verified ? sk.tint(_green, const Color(0xFFF0FAF4)).$2 : sk.tint(_amber, const Color(0xFFFFF8E6)).$2, borderRadius: BorderRadius.circular(22), border: Border.all(color: (verified ? green : const Color(0xFFDDAD40)).withValues(alpha: .4))),
+          decoration: BoxDecoration(color: verified ? sk.tint(_green, const Color(0xFFF0F4FF)).$2 : sk.tint(_amber, const Color(0xFFFFF8E6)).$2, borderRadius: BorderRadius.circular(22), border: Border.all(color: (verified ? green : const Color(0xFFDDAD40)).withValues(alpha: .4))),
           child: Row(children: [
             Container(width: 50, height: 50, alignment: Alignment.center, decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16)), child: Icon(verified ? Icons.verified_rounded : Icons.hourglass_top_rounded, size: 28, color: verified ? green : const Color(0xFFA9741A))),
             const SizedBox(width: DS.s3),
@@ -1022,7 +1022,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(f['verified'] == true ? _t('Verified', 'Verified') : f['again'] == true ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: f['verified'] == true ? (sk.dark ? const Color(0xFF58D68D) : _green) : const Color(0xFFA9741A))),
+              m.Text(f['verified'] == true ? _t('Verified', 'Verified') : f['again'] == true ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: f['verified'] == true ? (sk.dark ? const Color(0xFF2F55BC) : _green) : const Color(0xFFA9741A))),
               m.Text(_t('Added ${docWhen(f['added_at'])}', '${docWhen(f['added_at'])} ला जोडले'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
             ]),
           ),
@@ -1035,9 +1035,12 @@ class _DocKindScreenState extends State<DocKindScreen> {
 
 /// One file to show: its name, its kind (a photo or a PDF), a line under the name, and how its link of 5 minutes is asked.
 class ViewFile {
-  const ViewFile({required this.name, required this.mime, required this.sub, required this.link});
+  const ViewFile({required this.name, required this.mime, required this.sub, required this.link, this.data});
   final String name, mime, sub;
   final Future<String> Function() link;
+
+  /// (3.265.0) its bytes themselves – a file of a locked conversation, opened on this phone
+  final Future<Uint8List> Function()? data;
   bool get pdf => mime.contains('pdf');
 }
 
@@ -1126,9 +1129,9 @@ class _FileViewerState extends State<FileViewer> {
       g.err = '';
     });
     try {
-      final f = widget.files[i], url = await f.link();
+      final f = widget.files[i], url = f.data == null ? await f.link() : '';
       if (!mounted) return;
-      final b = await SessionScope.read(context).api.fileBytes(url);
+      final b = f.data != null ? await f.data!() : await SessionScope.read(context).api.fileBytes(url);
       g.bytes = b;
       if (f.pdf) {
         final dir = Directory('${(await getTemporaryDirectory()).path}/sl_view');

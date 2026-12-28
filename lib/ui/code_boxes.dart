@@ -17,7 +17,7 @@ enum CodeState { idle, checking, ok, bad }
 class CodeLook {
   const CodeLook({required this.card, required this.line, required this.ink, required this.focus, required this.bad, required this.badSoft});
   final Color card, line, ink, focus, bad, badSoft;
-  static const good = Color(0xFF128C4A);
+  static const good = Color(0xFF192C63);
 }
 
 class CodeBoxes extends StatefulWidget {
@@ -144,7 +144,7 @@ class _CodeBoxesState extends State<CodeBoxes> with TickerProviderStateMixin {
                           borderRadius: BorderRadius.circular(16),
                           child: Stack(children: [
                             Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: l.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: edge, width: 1.6)))),
-                            Positioned(left: 0, top: 0, bottom: 0, width: w * fill, child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF17A35A), CodeLook.good])))),
+                            Positioned(left: 0, top: 0, bottom: 0, width: w * fill, child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF1D3474), CodeLook.good])))),
                             if (st == CodeState.checking)
                               Positioned(
                                 top: 0,

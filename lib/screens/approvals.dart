@@ -456,7 +456,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     return Striped(
       status: head,
       radius: 20,
-      color: fg == C.amber ? const Color(0xFFE9A23B) : fg == C.greenDark ? const Color(0xFF2E8B5E) : fg == C.red ? const Color(0xFFD9443A) : const Color(0xFFB9C0BB),
+      color: fg == C.amber ? const Color(0xFFE9A23B) : fg == C.greenDark ? const Color(0xFF24376C) : fg == C.red ? const Color(0xFFD9443A) : const Color(0xFFB9BFCC),
       child: Container(
       key: Key('cr-$id'),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: ticked.contains(id) ? C.green : C.line.withValues(alpha: .7), width: ticked.contains(id) ? 2 : 1), boxShadow: softShadow(.04)),

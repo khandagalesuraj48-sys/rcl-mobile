@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
+import '../core/net.dart' show w3;
 import '../core/hr_cache.dart';
 import '../core/team_tv.dart';
 import '../ui/design.dart' show SkeletonList;
@@ -18,6 +19,7 @@ import '../ui/set_list.dart' show under;
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_office.dart' show ApprovalsScreen;
+import 'team_insight.dart';
 import 'team_tv_kit.dart';
 import 'team_tv_more.dart';
 import 'team_tv_person.dart';
@@ -177,24 +179,23 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
         tvCard(child: tvEmpty(tv(_office ? 'Nobody is on this site in HR yet.' : 'Nobody reports to you in HR yet.'))),
       ];
     }
-    final wait = tvI(req['leave']) + tvI(req['regularize']) + tvI(req['outside']), counting = math.max(tvI(month['waiting']), tvI(prev['waiting'])), loose = tvI(j['loose']), you = j['you'] is Map ? j['you'] as Map : null, me = tvM(j['me']), of = tvM(j['of']);
+    final wait = tvI(req['leave']) + tvI(req['regularize']) + tvI(req['outside']), counting = math.max(tvI(month['waiting']), tvI(prev['waiting'])), loose = tvI(j['loose']), of = tvM(j['of']);
     return [
       if (sites.length > 1 && scope.boss.isEmpty) _siteChips(sites),
       TvDayBar(day: day, today: today, onDay: (d) => _set(d: d)),
       _hero(live, team),
       tvSection(now ? tv('Today') : tvDay(day), more: tv('Press a number')),
       _tiles(live, w),
+      tvNote(w3('Lion’s look: who is on time, late, often away', 'Lion चा आढावा: कोण वेळेवर, कोण उशिरा, कोणाच्या सुट्ट्या जास्त', 'Lion की नज़र: कौन समय पर, कौन देर से, किसकी छुट्टियाँ ज़्यादा'), key: 'tv-insight', icon: Icons.insights_rounded, link: w3('Open', 'उघडा', 'खोलें'), linkKey: 'tv-insight-go', onTap: () => tvGo<void>(context, TeamInsightScreen(ask: ask))),
       tvSection(tv('Needs attention')),
       _attention(live, w),
       if (pay != null) _pay(pay, today, month, prev),
       if (loose > 0) tvNote(tv(loose == 1 ? '{0} person has no reporting person in HR.' : '{0} people have no reporting person in HR.', [loose]), key: 'tv-loose', icon: Icons.person_search_rounded, link: tv('Show'), linkKey: 'tv-loose-show', onTap: () => tvGo<void>(context, TeamTvSites(ask: ask, loose: true))),
-      _hours(live, wait),
+      if (wait > 0) _waits(wait),
       if (counting > 0) tvNote(tvCounting(counting), key: 'tv-counting', icon: Icons.schedule_rounded),
       _month(month, prev, w),
       if (scope.boss.isNotEmpty && tvS(of['id']).isNotEmpty)
-        _meRow(of, tv('His details'), () => _person(of))
-      else if (you != null)
-        _meRow(me, tvS(you['in']).isNotEmpty ? 'IN ${you['in']}${tvS(you['out']).isNotEmpty ? ' · OUT ${you['out']}' : ''}' : tvState(tvS(you['k'])).$1, () => _person(me), mark: tv('You')),
+        _meRow(of, tv('His details'), () => _person(of)),
       if (tvL(_sites['rows']).isNotEmpty) ...[
         tvSection(tv('Sites'), more: tv('All {0}', [tvL(_sites['rows']).length]), key: 'tv-sites', onTap: () => tvGo<void>(context, TeamTvSites(ask: ask))),
         for (final z in tvL(_sites['rows']).take(3)) tvSiteCard(context, ask, z, today),
@@ -204,7 +205,7 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
         tvSection(scope.boss.isEmpty ? tv(_office ? 'Managers and their teams' : 'Reports to me') : tv('Reports to {0}', [scope.bossName]), more: tv('All {0}', [tvL(j['people']).length + tvI(j['more'])]), key: 'tv-all', onTap: () => tvGo<void>(context, TeamTvList(ask: ask, scope: scope, group: 'all', day: day))),
         tvCard(
           pad: EdgeInsets.zero,
-          child: Column(children: [for (final (i, p) in tvL(j['people']).indexed) p['team'] != null ? tvBoss(p, first: i == 0, onTap: () => _team(p)) : tvPerson(p, first: i == 0, onTap: () => _person(p))]),
+          child: Column(children: [for (final (i, p) in tvL(j['people']).indexed) p['team'] != null ? tvBoss(p, first: i == 0, onTap: () => _team(p)) : tvPerson(p, first: i == 0, onTap: () => _person(p), chat: ask, day: day.isEmpty ? today : day)]),
         ),
       ],
       _more(can['total'] == true, w),
@@ -370,37 +371,8 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
     );
   }
 
-  /// Working hours · Extra hours · For my approval
-  Widget _hours(Map l, int wait) {
-    Widget cell(String t, String v, {bool gold = false, String key = '', VoidCallback? onTap}) => Expanded(
-          child: Material(
-            color: gold ? (sk.dark ? const Color(0x22DDAD40) : const Color(0xFFFFF9E8)) : Colors.transparent,
-            child: InkWell(
-              key: key.isEmpty ? null : Key(key),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(DS.s3, DS.s3, DS.s1, DS.s3),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [Text(t, maxLines: 2, overflow: TextOverflow.ellipsis, style: tvSub(gold ? sk.link : null, 12)), const SizedBox(height: 2), Text(v, style: tvBig(16.5, c: gold ? sk.link : null))]),
-              ),
-            ),
-          ),
-        );
-    return tvCard(
-      pad: EdgeInsets.zero,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            cell(tv('Working hours'), tvHrs0(l['work_min'])),
-            VerticalDivider(width: 1, color: sk.hair),
-            cell(tv('Extra hours'), tvHrs0(l['extra_min'])),
-            VerticalDivider(width: 1, color: sk.hair),
-            cell(scope.boss.isEmpty ? tv('Requests waiting') : tv('Requests waiting'), '$wait ${wait > 0 && scope.boss.isEmpty ? '›' : ''}', gold: true, key: 'tv-approve', onTap: wait > 0 && scope.boss.isEmpty ? () => tvGo<void>(context, ApprovalsScreen(ask: ask)) : null),
-          ]),
-        ),
-        Container(padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s2 + 1), decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.hair))), child: Text(tv('Extra hours = time worked beyond the shift. No amount is counted for them.'), style: tvSub(null, 11.5))),
-      ]),
-    );
-  }
+  /// What waits for him. (3.265.0 – his words of 28-12-2026: "purn app madhe timing hours asle kahich konalach dakhwaycha nahiye") no hours worked, no extra hours – anywhere in the app
+  Widget _waits(int wait) => tvNote('${tv('Requests waiting')}: $wait', linkKey: 'tv-approve', icon: Icons.fact_check_outlined, link: scope.boss.isEmpty ? tv('Show') : '', onTap: scope.boss.isEmpty ? () => tvGo<void>(context, ApprovalsScreen(ask: ask)) : null);
 
   Widget _month(Map m, Map prev, double w) {
     final same = tvM(prev['same']), pct = m['pct'], was = same['pct'], up = pct != null && was != null && tvI(m['waiting']) == 0 && tvI(prev['waiting']) == 0 ? ((tvN(pct) - tvN(was)) * 10).round() / 10 : null, leave = tvN(m['paid_leave']) + tvN(m['unpaid_leave']), off = tvN(m['week_off']) + tvN(m['holiday']);
@@ -683,7 +655,7 @@ class _TeamTvListPaneState extends TvRead<TeamTvListPane> {
 
   Widget _row(Map p, bool first, double w) {
     if (_shots.contains(g) && g != 'in' && tvS(p['out']).isNotEmpty) return _both(p, first, w);
-    return tvPerson(p, onTap: () => _open(p), site: true, first: first, photo: _shots.contains(g), context: context, day: tvS(j['day']));
+    return tvPerson(p, onTap: () => _open(p), site: true, first: first, photo: _shots.contains(g), context: context, day: tvS(j['day']), chat: widget.ask);
   }
 
   /// IN and OUT beside each other, each with its photo, and the hours
@@ -724,8 +696,6 @@ class _TeamTvListPaneState extends TvRead<TeamTvListPane> {
               one('in'),
               const SizedBox(width: 6),
               one('out'),
-              const SizedBox(width: 6),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)), child: Column(children: [Text(tvHrs(p['work']), style: tvBig(12.5)), Text(tv('worked'), style: tvSub(null, 11))])),
             ]),
             if (pin.isNotEmpty || pout.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: tvPlaceLine(pin == pout || pout.isEmpty ? pin : 'IN: $pin · OUT: $pout', bad: p['outside'] == true)),
           ]),
@@ -893,7 +863,7 @@ class _TeamTvSearchState extends State<TeamTvSearch> {
               pad: EdgeInsets.zero,
               child: Column(children: [
                 for (final (i, p) in rows.take(12).indexed)
-                  tvPerson(p, first: i == 0, site: true, onTap: () => _open(TeamTvPerson(ask: widget.ask, id: tvS(p['id']), name: tvS(p['name'])))),
+                  tvPerson(p, first: i == 0, site: true, chat: widget.ask, onTap: () => _open(TeamTvPerson(ask: widget.ask, id: tvS(p['id']), name: tvS(p['name'])))),
               ]),
             ),
           ],
