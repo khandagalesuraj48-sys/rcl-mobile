@@ -27,10 +27,14 @@ const kNews = <News>[
     'Approving a leave: "Change days & approve" – press the first and the last day you give on the calendar; the days given, not given, the balance and the day back at work are shown before you approve. Write why – he reads it.',
     'Your leave approved with fewer days: My requests shows what you asked, what is given, what is not, and the day you are back at work.',
     'Salary: direct + indirect – accommodation, car, driver and other things the company gives, and the assets with you and their value. Your own on the Salary page; a manager who may see salaries sees it in My team.',
+    'My Work: the fixed work of your designation, every day from your IN. Send it in one minute – Done or Not done, a photo, and say it in your language. After your OUT the app shows what is left; your OUT never waits for it.',
+    'My Work, for who has a team: who has not sent, one press to remind; give a task with a date and a photo – it closes only when you accept it.',
   ], [
     'रजा मंजूर करताना: "दिवस बदलून मंजूर करा" – calendar वर तुम्ही देता तो पहिला आणि शेवटचा दिवस दाबा; दिलेले दिवस, न दिलेले दिवस, balance आणि कामावर परत येण्याचा दिवस मंजूर करण्याआधीच दिसतो. कारण लिहा – तो वाचतो.',
     'तुमची रजा कमी दिवसांसाठी मंजूर झाली तर: माझ्या विनंत्या मध्ये मागितलेले, दिलेले, न दिलेले दिवस आणि कामावर परत येण्याचा दिवस दिसतो.',
     'पगार: direct + indirect – कंपनी देते ते घर, गाडी, driver आणि इतर; आणि तुमच्याकडचे assets व त्यांची किंमत. तुमचा स्वतःचा पगार पानावर; पगार पाहण्याची परवानगी असलेल्या manager ला माझी टीम मध्ये.',
+    'My Work: तुमच्या पदाचे रोजचे ठरलेले काम, IN नंतर दिसते. एका मिनिटात पाठवा – झाले / झाले नाही, photo आणि मराठीत बोला. OUT नंतर काय राहिले ते app दाखवते; OUT त्यासाठी कधीही थांबत नाही.',
+    'My Work, टीम असलेल्यांसाठी: कोणाचे राहिले ते दिसते, एका press ने आठवण; तारीख आणि photo सह काम द्या – तुम्ही accept केले तरच बंद होते.',
   ]),
   News(80, '27-12-2026', [
     'The menu is lighter: white cards, as the settings of a phone. Each thing is in one place only.',

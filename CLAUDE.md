@@ -1008,7 +1008,7 @@ Store; the short version:
   Smart Onboarding on Home; the leave & attendance rules – the last row of Company policies; his code, designation and photo – Home / My details.
 * What's new 80. Tests: `test/hr_menu_test.dart` (+ pictures `s261_*`, tag golden: light, dark, मराठी, हिंदी, 280 wide, a tablet), `my_team_home_test.dart`, `screens_test.dart`. NOT checked on a real phone.
 
-## 3.262.0 – approve a leave with other days; direct + indirect salary and the assets (28-12-2026, rcl-hr PR #313 and #314 / step 45)
+## 3.262.0 – My Work; approve a leave with other days; direct + indirect salary and the assets (28-12-2026, rcl-hr PR #313, #314 / step 45, step 46)
 * His words: "my sir requested leave for 11 days. That is not possible. So I should have the right to change the number of days to give the leaves … I should be able to give the leave from 1st till 6th. That option should be available with the
   manager"; "The list of assets and its values should be attached. Also if accommodation is given the rent should also be added … If driver is given then salary of that driver should be added. Direct salary = the one company pays directly into
   accounts. Indirect salary = accommodation + cars + driver + add any of any"; "ho swatachi swatala disu de"; his approved pictures 1 and 2. The server decides and counts everything; an HR server of before says none of it: every page as it was.
@@ -1018,4 +1018,11 @@ Store; the short version:
   `lvd-given`; while a next step waits: "Days changed"). **A NEW list where a leave is decided** adds `giveButton` and sends the days with its own approval.
 * **`lib/screens/salary_cost.dart`** (rcl-hr `lib/indirect.js`): `costCard` → `CostScreen` – total cost a month, direct (bank · PF, ESIC, tax), indirect (each with its why), the assets and their value (one-time – never added to the month). My team › a person ›
   Salary (`tvPayOne` `cost`, this month only – only with "Individual Employee Salary"); his own Salary page (`slips-cost`: `myPayLive` `direct` + `myCost`; nothing given to him = no card). Never on the payslip, never kept on the phone. The asset type "Car".
-* What's new 81. Tests: `test/leave_give_test.dart`, `test/salary_cost_test.dart` (+ pictures `s262_*`, tag golden). NOT checked on a real phone.
+* **MY WORK** (his words: "Build it as a new "My Work" module inside your existing Lion app"; "fixed duties by role … set once, appear every day"; "linked to sign-out … the OUT is still saved"; "ho swatachinswatala … my work all site sathi"; his approved
+  pictures 3 and 4; rcl-hr `lib/work.js`, `lib/act_work.js` – the server decides what is asked, in time or late, whom he may see): `lib/core/my_work.dart` (`WorkSend` – one report: each file once, the same number pressed again; `workJpg` – at most 1280 px, about
+  150 – 200 KB; `WorkOut`), `lib/screens/my_work.dart` (`mw-…` the day, `wr-…` one report, `ws-…` the score, `wo-…` after the OUT, `hh-work` Home's card), `lib/screens/work_team.dart` (`wt-…` the team, `wp-…` a person, `wg-…` give a task, `wa-…` accept, `wy-…`
+  yesterday). HR sets the duties on the WEB (HR → Attendance → My Work); no duty set = no card, no row.
+* **IN / OUT NEVER WAITS FOR IT:** `attendance.dart` only adds one to `WorkOut.marked` after HR said the OUT is marked – nothing is awaited there. Home asks `myWork { brief }` by itself 1.5 s AFTER everything of Home is read, only once he is IN (or after 11:00), at
+  most once in 5 minutes; the sheet comes when the marking page is closed. **A NEW thing after a punch** goes the same way – never into the punch.
+* `wt(en, mr, hi)`: a short sentence whose pattern ("by …") would turn other screens' words gives its Hindi there – never as a pattern in app_hi.json.
+* What's new 81. Tests: `test/leave_give_test.dart`, `test/salary_cost_test.dart`, `test/my_work_test.dart` (+ pictures `s262_*`, tag golden). NOT checked on a real phone.

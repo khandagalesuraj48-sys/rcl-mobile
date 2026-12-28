@@ -24,6 +24,7 @@ import '../core/attend_pdf.dart';
 import '../core/attend_remind.dart';
 import '../core/attend_send.dart';
 import '../core/hr_cache.dart';
+import '../core/my_work.dart' show WorkOut;
 import '../core/iphone.dart' show phoneWords;
 import '../core/net.dart' show NetMonitor;
 import '../core/session.dart';
@@ -707,6 +708,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         if (r['docs'] is Map && (r['docs'] as Map)['warn'] == true) warn = r['docs'] as Map;
         await store!.remove(p.cid);
         await store!.patch({'punches': r['punches'], 'next': r['next'], 'phone': 'this'});
+        if (kind == 'out') WorkOut.marked.value++; // (3.262.0) only said – HR Home asks afterwards what is left of his work; the OUT is done and waits for nothing
         if (proof == null) unawaited(AttendRemind.set({...?me, 'punches': r['punches'], 'next': r['next']})); // (the reminder of what was just marked goes; OUT's is set after IN)
         if (!mounted) return;
         final t = '${(r['punch'] as Map?)?['time'] ?? ''}';

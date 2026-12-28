@@ -1,16 +1,19 @@
 # 3.262.0
 <en-US>
-• Leave: "Change days & approve" – choose on the calendar the days you give, see the balance and the day back at work, write why.
-• Your request shows the days asked, given and not given.
-• Salary: direct + indirect – accommodation, car, driver – and the assets with you and their value.
+• My Work: your fixed work of the day in one minute – Done / Not done, photo, your voice. After OUT the app shows what is left; your OUT never waits for it.
+• For managers: who has not sent, remind, give a task, accept it.
+• Leave: "Change days & approve" – give fewer days, with why.
+• Salary: direct + indirect – accommodation, car, driver – and the assets with you.
 </en-US>
 <mr-IN>
-• रजा: "दिवस बदलून मंजूर करा" – calendar वर देता ते दिवस निवडा; balance, कामावर परत येण्याचा दिवस पाहा, कारण लिहा.
-• तुमच्या विनंतीत मागितलेले, दिलेले आणि न दिलेले दिवस दिसतात.
-• पगार: direct + indirect – घर, गाडी, driver – आणि तुमच्याकडचे assets व त्यांची किंमत.
+• My Work: रोजचे ठरलेले काम एका मिनिटात पाठवा – झाले / झाले नाही, photo, तुमचा आवाज. OUT नंतर काय राहिले ते दिसते; OUT कधीही थांबत नाही.
+• Managers साठी: कोणाचे राहिले, आठवण, काम देणे आणि accept करणे.
+• रजा: "दिवस बदलून मंजूर करा" – कमी दिवस, कारणासह.
+• पगार: direct + indirect – घर, गाडी, driver – आणि तुमच्याकडचे assets.
 </mr-IN>
 <hi-IN>
-• छुट्टी: "दिन बदलकर मंज़ूर करें" – calendar पर जो दिन देते हैं वे चुनें; balance, काम पर लौटने का दिन देखें, कारण लिखें।
-• आपके अनुरोध में माँगे, दिए और न दिए दिन दिखते हैं।
-• वेतन: direct + indirect – घर, गाड़ी, driver – और आपके पास के assets व उनकी कीमत।
+• My Work: रोज़ का तय काम एक मिनट में भेजें – हो गया / नहीं हुआ, photo, आपकी आवाज़। OUT के बाद क्या बाकी है दिखता है; OUT कभी नहीं रुकता।
+• Managers के लिए: किसका बाकी है, याद दिलाना, काम देना और accept करना।
+• छुट्टी: "दिन बदलकर मंज़ूर करें" – कम दिन, कारण के साथ।
+• वेतन: direct + indirect – घर, गाड़ी, driver – और आपके पास के assets।
 </hi-IN>

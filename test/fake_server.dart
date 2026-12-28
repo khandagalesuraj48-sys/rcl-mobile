@@ -451,6 +451,10 @@ class FakeServer {
   /// (3.262.0) what `leaveGiveTry` says of his balance; a refusal of a decision with other days when set
   num hrGiveFree = 8;
 
+  /// (3.262.0) MY WORK (`myWork`, `work…`): the test's own answers – null = an HR server of before (400)
+  Map<String, dynamic> Function(Map b)? hrWork;
+  final hrWorkFiles = <String>[];
+
   /// (3.262.0) `myCost`
   Map<String, dynamic>? hrCost;
   String hrGiveNo = '';
@@ -674,6 +678,9 @@ class FakeServer {
         final had = hrAskHr.any((x) => x['kind'] == kind);
         hrAskHr.add(Map<String, dynamic>.from(b));
         return _j({'ok': true, 'told': true, if (had) 'again': true, 'sent': !had, 'at': '2026-10-14T05:12:00.000Z'});
+      case final String a when hrWork != null && (a == 'myWork' || a == 'myWorkScore' || a.startsWith('work')):
+        final r = hrWork!(b);
+        return r['error'] != null ? _j(r, r['status'] is int ? r['status'] as int : 400) : _j(r);
       // (3.262.0) his own indirect salary and the assets with him (rcl-hr step 45); not given = a server of before
       case 'myCost' when hrCost != null:
         return _j(hrCost!);
@@ -2562,6 +2569,12 @@ class FakeServer {
       if (r.url.host == 'photos.test' && r.url.path.startsWith('/hr-docs/faces/')) {
         if (r.method != 'PUT' || r.headers['Content-Type'] != 'image/jpeg') return http.Response('Bad Request', 400);
         hrFacePics.add(r.url.pathSegments.last);
+        return http.Response('{}', 200);
+      }
+      // (3.262.0) a photo / the voice of My Work, sent to its own place
+      if (r.url.host == 'photos.test' && r.url.path.startsWith('/work/')) {
+        if (r.method != 'PUT' || !const ['image/jpeg', 'audio/mp4'].contains(r.headers['Content-Type'])) return http.Response('Bad Request', 400);
+        hrWorkFiles.add(r.url.path);
         return http.Response('{}', 200);
       }
       // (3.198.0) the viewer reads his paper by its link of 5 minutes: a tiny picture (a PDF: its first bytes)
