@@ -231,7 +231,7 @@ void main() {
     final (srv, w, _) = await start(t);
     await settle(t, 2000);
     await net(t);
-    expect(find.byKey(const Key('hh-work')), findsNothing, reason: 'not IN yet: nothing is asked of HR or of him');
+    expect(find.textContaining('of 5 done'), findsNothing, reason: 'not IN yet: nothing is asked of HR or of him');
     expect(srv.hrSent.where((x) => x['action'] == 'myWork'), isEmpty);
     Future<void> mark(String yes) async {
       final want = srv.hrPunches.length + 1;
@@ -244,16 +244,13 @@ void main() {
     }
 
     await mark('');
-    for (var i = 0; i < 12 && find.byKey(const Key('hh-work')).evaluate().isEmpty; i++) {
+    for (var i = 0; i < 12 && find.text('2 of 5 done').evaluate().isEmpty; i++) {
       await net(t, 1500);
     }
-    expect(txt(t, 'hh-work-n'), '2 of 5 done');
-    await t.ensureVisible(find.byKey(const Key('hh-work')));
+    expect(find.text('2 of 5 done'), findsOneWidget);
     await settle(t, 500);
     await shot(t, 'work_home');
     expect(w.sent.where((x) => x['action'] == 'myWork'), isEmpty, reason: 'only the counts are asked by Home');
-    await t.drag(find.byKey(const Key('hr-home')), const Offset(0, 2000));
-    await settle(t, 600);
     await mark('so-yes');
     expect(srv.hrPunches.last['kind'], 'out', reason: 'his OUT is marked – before anything is asked');
     for (var i = 0; i < 20 && find.byKey(const Key('wo-sheet')).evaluate().isEmpty; i++) {

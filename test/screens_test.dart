@@ -9521,18 +9521,19 @@ void main() {
     expect(find.text('Tap to mark'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('hh-slide')), matching: find.text('PUNCH IN')), findsOneWidget, reason: '(3.159.0) the dial says PUNCH IN / PUNCH OUT');
     expect(t.widget<PunchDial>(find.byType(PunchDial)).tone, 'in', reason: '(3.158.0) he has to sign in: the green disc');
-    expect(t.widget<Text>(find.byKey(const Key('hh-clock'))).data, '10:30:00', reason: 'the clock of the server (India)');
-    expect([for (final k in ['hh-code', 'hh-desig', 'hh-boss']) t.widget<Text>(find.byKey(Key(k))).data], ['E00012', 'Site Engineer', 'Amit Patil']);
+    // (3.265.0) the blue card: designation, code, department, reporting manager – no clock, no shift on Home
+    expect(t.widget<Text>(find.byKey(const Key('hh-desig'))).data, 'Site Engineer');
+    for (final x in ['E00012', 'Amit Patil']) {
+      expect(find.descendant(of: find.byKey(const Key('hh-id')), matching: find.text(x)), findsOneWidget);
+    }
     expect(find.byKey(const Key('nav-mark')), findsNothing, reason: 'one thing in one place: the dial marks');
-    expect(t.widget<Text>(find.byKey(const Key('hh-shift'))).data, 'General');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_home_top.png'));
     // (his work locations stand between the dial and the week now: the tiles are further down)
-    expect(find.byKey(const Key('hh-locs')), findsOneWidget);
-    expect(t.widget<Text>(find.byKey(const Key('pl-at-pl1'))).data, 'You are here');
+    expect(find.byKey(const Key('hh-places')), findsOneWidget);
+    expect(find.textContaining('you are here'), findsOneWidget);
     // (3.214.0 – his words: "quick action … ek line madhe … card names small kr ek size thew") Leave · Regularize · Documents · Salary slip in
     // the ONE line of Quick actions – one size each, one size of name; what waits as a red count (four papers missing)
-    await t.scrollUntilVisible(find.byKey(const Key('hh-quick')), 200, scrollable: find.byType(Scrollable).first);
     for (final k in ['hh-reqs', 'hh-slip']) {
       expect(find.descendant(of: find.byKey(const Key('hh-quick')), matching: find.byKey(Key(k))), findsOneWidget, reason: k);
     }
@@ -9548,19 +9549,19 @@ void main() {
     expect(find.byKey(const Key('hh-week'), skipOffstage: false), findsNothing);
     expect(find.byKey(const Key('hh-month'), skipOffstage: false), findsNothing);
     expect(t.widget<Text>(find.byKey(const Key('hh-slip-name'))).data, 'Salary', reason: '(3.232.0) "Salary slip" is "Salary"');
-    await t.scrollUntilVisible(find.byKey(const Key('hh-n-day-2026-10-12')), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.textContaining('12 Oct has no punch'), findsOneWidget);
-    // (3.154.0, asked 21-11-2026) scrolled down: his name and the bell stay at the top
+    // (3.265.0) Home never scrolls: "For you" opens its whole list
     expect(find.byKey(const Key('hh-name')).hitTestable(), findsOneWidget);
     expect(find.byKey(const Key('hh-bell')).hitTestable(), findsOneWidget);
-    expect(t.getRect(find.byKey(const Key('hr-nav'))).height, 60, reason: '(3.214.0, his pick "G") the pill of three and the round menu button');
+    expect(find.byKey(const Key('hh-bell-n')), findsNothing, reason: '(3.153.0) the bell is lit only by a notification not seen yet');
     expect(find.descendant(of: find.byKey(const Key('nav-me')), matching: find.byIcon(Icons.menu_rounded)), findsOneWidget, reason: '☰');
-    expect(t.widget<Scaffold>(find.ancestor(of: find.byKey(const Key('hr-nav')), matching: find.byType(Scaffold)).first).extendBody, true, reason: 'the page goes on under the pill – nothing square round it');
-    expect(find.byKey(const Key('hh-dot')), findsNothing, reason: '(3.153.0) the bell is lit only by a notification not seen yet');
+    await tapKey('hh-for');
+    expect(find.textContaining('12 Oct has no punch'), findsWidgets);
     expect(find.text('Driving licence'), findsOneWidget);
     expect(find.textContaining('runs out in 10 days'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_home.png'));
+    await t.tapAt(const Offset(20, 40)); // the list closed
+    await net(t);
     // ---- the slide: My attendance opens to mark – IN; said big, then Home again by itself: on duty
     // (3.116.0) ONE PRESS: the dial reads his place and takes the selfie by itself – no page in between, nothing to slide
     // (3.171.0 patch 1, "location fetching … khup fast hoyla haw") Home's reading of a moment ago is not exact enough (400 m): the
@@ -9570,7 +9571,6 @@ void main() {
     expect(AttendWhere.i.fresh()?.acc, 400);
     kit.acc = 12;
     final readsBefore = kit.wants.length;
-    await t.scrollUntilVisible(find.byKey(const Key('hh-slide')), -250, scrollable: find.byType(Scrollable).first); // (the dial is at the top of Home)
     await tapKey('hh-slide');
     expect(find.byKey(const Key('att-punch')), findsNothing);
     expect(find.byKey(const Key('att-ok-page')), findsOneWidget);
@@ -9620,7 +9620,8 @@ void main() {
     // (3.261.0) THE MENU as the iPhone's Settings (his words: "iphone setting page kas aahe tas"; "ekach gost 2 thikani nasu nko"): his name; what is on
     // Home already – his code, designation, site, My team – is not said here again
     expect(t.widget<Text>(find.byKey(const Key('me-name'))).data, 'Sujit Mule');
-    for (final k in ['me-role', 'me-code', 'me-pct', 'me-boss', 'me-edit', 'me-team', 'me-site', 'me-mods', 'me-close', 'me-docs-n']) {
+    // (3.265.0 – his words: "3 line menu … adhi jas hot tasach") the menu of 3.214.0 again: his designation, code and site stand in its head
+    for (final k in ['me-pct', 'me-boss', 'me-edit', 'me-team', 'me-site', 'me-mods']) {
       expect(find.byKey(Key(k)), findsNothing, reason: k);
     }
     expect(t.widget<Text>(find.byKey(const Key('me-docs-st'))).data, '4 missing');
@@ -9819,8 +9820,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('face-pic')), findsOneWidget, reason: 'his photo is asked for on Me');
     await settle(t, 4000);      // (the message goes)
-    // ---- the language: the whole app in one – kept on this phone (he has no settings at Mechanical). (3.261.0) In Settings
-    await tapKey('me-settings');
+    // ---- the language: the whole app in one – kept on this phone (he has no settings at Mechanical).
     await tapKey('me-lang');
     expect(find.byKey(const Key('lang-page')), findsOneWidget);
     await pics(t);
@@ -9845,7 +9845,7 @@ void main() {
     for (final k in ['me-remind', 'me-notes', 'me-ourteam-pill']) {
       expect(find.byKey(Key(k), skipOffstage: false), findsNothing, reason: k);
     }
-    // (3.261.0) App update is a page of Settings: the version, "Check now"
+    // App update is a page of its own: the version, "Check now"
     await tapKey('me-update');
     await tapKey('upd-check');
     expect(t.widget<Text>(find.byKey(const Key('upd-state-st'))).data, 'Up to date');
@@ -9858,8 +9858,6 @@ void main() {
     expect(find.byKey(const Key('acc-pw')), findsOneWidget);
     expect(find.text('sujit@rcl.test'), findsOneWidget);
     await t.pageBack();
-    await net(t);
-    await t.pageBack(); // (Settings → the menu)
     await net(t);
     await tapKey('nav-home');
     expect(find.byKey(const Key('hr-home')), findsOneWidget);
@@ -9903,7 +9901,6 @@ void main() {
     await t.tap(find.byKey(const Key('pm-close')));
     await net(t);
     // ---- (3.153.0) OUT: the dial asks first ("kahi lokanche chukun sign out hot") – "No" keeps him on duty, "Yes, sign out" marks
-    await t.scrollUntilVisible(find.byKey(const Key('hh-slide')), -250, scrollable: find.byType(Scrollable).first); // (the dial is at the top of Home)
     await tapKey('hh-slide');
     expect(find.byKey(const Key('so-ask')), findsOneWidget);
     expect(find.byKey(const Key('att-ok-page')), findsNothing);
@@ -10055,13 +10052,14 @@ void main() {
     }
 
     // Home: the seven-day rule's note first
-    await t.scrollUntilVisible(find.byKey(const Key('hh-n-seven')), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Attach your papers – the app is held'), findsOneWidget);
-    expect(find.text('PAN card, Bank passbook / cancelled cheque'), findsOneWidget);
+    await tapKey('hh-for'); // (3.265.0) its whole list
+    expect(find.byKey(const Key('hh-n-seven')), findsWidgets);
+    expect(find.text('PAN card, Bank passbook / cancelled cheque'), findsWidgets);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_seven_day.png'));
+    await t.tapAt(const Offset(20, 40));
+    await net(t);
     // a punch: the phone's proof for THIS punch goes with it
-    await t.scrollUntilVisible(find.byKey(const Key('hh-slide')), -250, scrollable: find.byType(Scrollable).first); // (the dial is at the top of Home)
     await tapKey('hh-slide');
     await settle(t, 3200);
     await net(t);
@@ -10477,7 +10475,7 @@ void main() {
     }
 
     expect(Notes.i.unread, 1);
-    expect(find.byKey(const Key('hh-dot')), findsOneWidget, reason: 'one unread in the list');
+    expect(find.byKey(const Key('hh-bell-n')), findsOneWidget, reason: 'one unread in the list');
     expect(find.byKey(const Key('hh-team')), findsNothing, reason: '(3.139.0) nobody reports to him: no "My team"');
     await tapKey('hh-bell');
     expect(find.byKey(const Key('notes-page')), findsOneWidget, reason: 'the one Notification Centre');
@@ -10493,7 +10491,7 @@ void main() {
     expect(Notes.i.unread, 0);
     await t.pageBack();
     await net(t);
-    expect(find.byKey(const Key('hh-dot')), findsNothing, reason: 'nothing unread any more');
+    expect(find.byKey(const Key('hh-bell-n')), findsNothing, reason: 'nothing unread any more');
   }, tags: ['golden']);
 
   testWidgets('(3.139.0) HR – My team: only a manager sees it; his team today, the counts, what waits for him', (t) async {

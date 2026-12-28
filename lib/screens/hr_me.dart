@@ -470,7 +470,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
       key: Key('team-photo-$k-${p['code']}'),
       behavior: HitTestBehavior.opaque,
       onTap: () => _photos(p, k),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
+      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, children: [ // (3.265.0) a folded phone: a little smaller, never over the edge
         Container(
           width: 48,
           height: 48,
@@ -482,7 +482,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
         ),
         const SizedBox(width: 7),
         time,
-      ]),
+      ])),
     );
   }
 
