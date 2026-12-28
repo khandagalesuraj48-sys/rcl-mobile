@@ -317,7 +317,7 @@ class Api {
 
   /// (06-12-2026) HR's questions that only read (checked in rcl-hr: no write – myAttend writes the phone's DRM number once, the same
   /// value again) and the punch, which HR keeps once by its own number (act_attend.js punch: the same client_id gives the same answer).
-  static const _hrSafe = {'myQuick', 'smallDay', 'smallPeople', 'myAssets', 'myLoans', 'loanOpen', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'punch', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', 'tvHome', 'tvPeople', 'tvLive', 'tvPerson', 'tvDay', 'tvCal', 'tvLeave', 'tvCompare', 'tvSites', 'tvDepts', 'tvTree', 'tvPay', 'tvPayOne'};      // (3.239.0) myDecided: what he decided – a read // (3.238.0) myHome: HR Home's reading actions in one request
+  static const _hrSafe = {'myQuick', 'smallDay', 'smallPeople', 'myAssets', 'myCost', 'leaveGiveTry', 'myLoans', 'loanOpen', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'punch', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', 'tvHome', 'tvPeople', 'tvLive', 'tvPerson', 'tvDay', 'tvCal', 'tvLeave', 'tvCompare', 'tvSites', 'tvDepts', 'tvTree', 'tvPay', 'tvPayOne'};      // (3.239.0) myDecided: what he decided – a read // (3.238.0) myHome: HR Home's reading actions in one request
 
   Map<String, dynamic> _json(http.Response r, String who) {
     try {
@@ -904,6 +904,7 @@ class Api {
   /// counts as a change – a NEW one too: the pages are then read again, as before.
   static const hrLooks = {
     'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', //
+    'myCost', 'leaveGiveTry', // (3.262.0) his indirect salary; what other days of a leave count
     'myMonth', 'myHr', 'mySlips', 'myPayLive', 'myTeam', 'teamHistory', 'myPlaces', 'myProfile', 'myDocs', 'myDocCheck', 'myNotices', 'flowList', 'flowOpen', 'flowCount', 'myLeaveFiles', 'myLeaveFileLink', 'teamBossPick', //
     'onbMine', 'falconCard', 'onbList', 'onbOpen', 'onbSetup', 'neList', 'neOpen', 'neSetup', 'transferList', 'transferOpen', 'transferSetup', 'teamAll', 'apprPick', 'devList', 'faceState', 'faceConsentText', 'myDocLink',
     'tvHome', 'tvPeople', 'tvLive', 'tvPerson', 'tvDay', 'tvCal', 'tvLeave', 'tvCompare', 'tvSites', 'tvDepts', 'tvTree', 'tvPay', 'tvPayOne', // (27-12-2026) My team – the whole chain

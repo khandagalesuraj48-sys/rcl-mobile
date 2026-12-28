@@ -1007,3 +1007,15 @@ Store; the short version:
   (`team-parts`: My team | Our team; in the menu only for a person nobody reports to); the site and the modules – Home, under his name (`hh-site`, `hh-mods`, only when there is something to change); New employees – not in the menu where he has
   Smart Onboarding on Home; the leave & attendance rules – the last row of Company policies; his code, designation and photo – Home / My details.
 * What's new 80. Tests: `test/hr_menu_test.dart` (+ pictures `s261_*`, tag golden: light, dark, मराठी, हिंदी, 280 wide, a tablet), `my_team_home_test.dart`, `screens_test.dart`. NOT checked on a real phone.
+
+## 3.262.0 – approve a leave with other days; direct + indirect salary and the assets (28-12-2026, rcl-hr PR #313 and #314 / step 45)
+* His words: "my sir requested leave for 11 days. That is not possible. So I should have the right to change the number of days to give the leaves … I should be able to give the leave from 1st till 6th. That option should be available with the
+  manager"; "The list of assets and its values should be attached. Also if accommodation is given the rent should also be added … If driver is given then salary of that driver should be added. Direct salary = the one company pays directly into
+  accounts. Indirect salary = accommodation + cars + driver + add any of any"; "ho swatachi swatala disu de"; his approved pictures 1 and 2. The server decides and counts everything; an HR server of before says none of it: every page as it was.
+* **`lib/screens/leave_give.dart`** (rcl-hr `lib/leavegive.js`): `giveButton` – "Change days & approve", ONLY where the row says `give: true` (`mayGive`): Approvals (`team-give-…`, `wf-give-…`), the history page (`th-give`), Attendance → To approve
+  (`tl-give-<id>`; beside a gold Approve it is `quiet` – a gold edge). `LeaveGiveScreen` (`lg-…`): only the weeks he asked days in; the first press = the first day, the second = the last; `leaveGiveTry` counts (reads only); why is needed (he reads it);
+  sent as the page's OWN approval with `from`, `to`, `note` – a refusal is shown there and the choice stays; all the days = "go back and press Approve". `GivenCard` / `givenLine`: "Given – 6 of 11 days" (My Requests `myreq-given`, My leave
+  `lvd-given`; while a next step waits: "Days changed"). **A NEW list where a leave is decided** adds `giveButton` and sends the days with its own approval.
+* **`lib/screens/salary_cost.dart`** (rcl-hr `lib/indirect.js`): `costCard` → `CostScreen` – total cost a month, direct (bank · PF, ESIC, tax), indirect (each with its why), the assets and their value (one-time – never added to the month). My team › a person ›
+  Salary (`tvPayOne` `cost`, this month only – only with "Individual Employee Salary"); his own Salary page (`slips-cost`: `myPayLive` `direct` + `myCost`; nothing given to him = no card). Never on the payslip, never kept on the phone. The asset type "Car".
+* What's new 81. Tests: `test/leave_give_test.dart`, `test/salary_cost_test.dart` (+ pictures `s262_*`, tag golden). NOT checked on a real phone.

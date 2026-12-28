@@ -23,6 +23,7 @@ import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays, regRoad;
+import 'leave_give.dart' show GivenCard, givenLine;      // (3.262.0) the days asked and the days given
 import 'leave.dart' show LeaveRoad, fyiStep, leaveLine, leaveRoad, stepLabel;
 import 'my_docs.dart' show FileViewer, ViewFile, docWhen;
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;      // (3.218.0) Send back with a question
@@ -334,6 +335,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                     ]),
                     const SizedBox(height: 2),
                     m.Text(q.dates, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
+                    if (q.type == 'leave' && GivenCard.of(q.raw) && q.status != 'cancelled') m.Text(givenLine(q.raw['given'], waiting: q.status == 'pending'), key: Key('myreq-given-${q.id}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.dark ? const Color(0xFFF1D79B) : const Color(0xFF7A5200))),
                     m.Text(under, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.faint)),
                   ]),
                 ),
@@ -541,6 +543,8 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
             ],
           ]),
         ),
+        // (3.262.0) approved with other days than he asked: given, not given, back to work, what was written
+        if (q.type == 'leave' && GivenCard.of(q.raw) && st != 'cancelled') GivenCard(key: const Key('myreq-given'), given: q.raw['given'], waiting: st == 'pending'),
         // (3.218.0) Send back with a question: what was asked, his answers – and his answer to the question that waits
         if ((q.raw['talk'] as List? ?? const []).isNotEmpty) ...[
           const SizedBox(height: DS.s4),

@@ -21,6 +21,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
 import 'leave.dart' show leavePapersChip, roadFace;
+import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -100,7 +101,7 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen, String
 }
 
 class TeamHistoryScreen extends StatefulWidget {
-  const TeamHistoryScreen({super.key, required this.ask, required this.id, required this.name, this.code = '', this.request, this.leave = false, this.decide, this.sendBack});
+  const TeamHistoryScreen({super.key, required this.ask, required this.id, required this.name, this.code = '', this.request, this.leave = false, this.decide, this.sendBack, this.give});
   final HrAsk ask;
   final Object? id;
   final String name, code;
@@ -112,6 +113,9 @@ class TeamHistoryScreen extends StatefulWidget {
 
   /// (3.218.0) Send back with a question – where the page that opened it can; true = it is done here (the page closes)
   final Future<bool> Function(String question)? sendBack;
+
+  /// (3.262.0) approve the leave with other days (only where the server says `give` on the request); true = done
+  final Future<bool> Function(String from, String to, String why)? give;
 
   @override
   State<TeamHistoryScreen> createState() => _TeamHistoryScreenState();
@@ -228,6 +232,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
             decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
             child: m.Text('${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
           ),
+        if (widget.leave && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
         if (widget.leave) leavePapersChip(context, widget.ask, q, id: q['ref'] ?? q['id'], key: const Key('th-papers')),      // (3.235.0) his leave's papers – to look
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: TalkView(talk: talkOf(q), ask: askOf(q))),
@@ -564,6 +569,8 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
               ),
             ),
           ]),
+          if (widget.leave && widget.give != null && widget.request != null && mayGive(widget.request!))
+            giveButton(context, key: const Key('th-give'), ask: widget.ask, id: widget.request!['ref'] ?? widget.request!['id'], name: widget.name, code: widget.code, busy: busy, quiet: true, send: widget.give!, done: () => Navigator.of(context).pop(true)),
           ]),
         ),
       );

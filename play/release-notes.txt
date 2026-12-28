@@ -1,22 +1,16 @@
-# 3.261.0
+# 3.262.0
 <en-US>
-• A lighter menu: white cards, as the settings of a phone – each thing in one place only.
-• Your site and your modules are on Home, under your name.
-• My team is one row on Home; inside it My team and Our team.
-• My team shows everybody under you down the whole reporting chain, with photos, any day.
-• Language, password, privacy, app update and sign out are together in Settings.
+• Leave: "Change days & approve" – choose on the calendar the days you give, see the balance and the day back at work, write why.
+• Your request shows the days asked, given and not given.
+• Salary: direct + indirect – accommodation, car, driver – and the assets with you and their value.
 </en-US>
 <mr-IN>
-• हलका menu: पांढरी cards, phone च्या Settings सारखी – प्रत्येक गोष्ट एकाच ठिकाणी.
-• तुमची साइट आणि modules आता Home वर, नावाखाली.
-• माझी टीम Home वर एका ओळीत; आत माझी टीम आणि आपली टीम.
-• माझी टीम मध्ये पूर्ण reporting साखळी, photo सह, कोणताही दिवस.
-• भाषा, password, privacy, app update, sign out – Settings मध्ये.
+• रजा: "दिवस बदलून मंजूर करा" – calendar वर देता ते दिवस निवडा; balance, कामावर परत येण्याचा दिवस पाहा, कारण लिहा.
+• तुमच्या विनंतीत मागितलेले, दिलेले आणि न दिलेले दिवस दिसतात.
+• पगार: direct + indirect – घर, गाडी, driver – आणि तुमच्याकडचे assets व त्यांची किंमत.
 </mr-IN>
 <hi-IN>
-• हल्का menu: सफ़ेद cards, phone की Settings जैसे – हर चीज़ एक ही जगह।
-• आपकी साइट और modules अब Home पर, नाम के नीचे।
-• मेरी टीम Home पर एक पंक्ति; अंदर मेरी टीम और हमारी टीम।
-• मेरी टीम में पूरी reporting श्रृंखला, photo के साथ, कोई भी दिन।
-• भाषा, password, privacy, app update, sign out – Settings में।
+• छुट्टी: "दिन बदलकर मंज़ूर करें" – calendar पर जो दिन देते हैं वे चुनें; balance, काम पर लौटने का दिन देखें, कारण लिखें।
+• आपके अनुरोध में माँगे, दिए और न दिए दिन दिखते हैं।
+• वेतन: direct + indirect – घर, गाड़ी, driver – और आपके पास के assets व उनकी कीमत।
 </hi-IN>

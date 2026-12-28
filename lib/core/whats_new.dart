@@ -23,6 +23,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(81, '28-12-2026', [
+    'Approving a leave: "Change days & approve" – press the first and the last day you give on the calendar; the days given, not given, the balance and the day back at work are shown before you approve. Write why – he reads it.',
+    'Your leave approved with fewer days: My requests shows what you asked, what is given, what is not, and the day you are back at work.',
+    'Salary: direct + indirect – accommodation, car, driver and other things the company gives, and the assets with you and their value. Your own on the Salary page; a manager who may see salaries sees it in My team.',
+  ], [
+    'रजा मंजूर करताना: "दिवस बदलून मंजूर करा" – calendar वर तुम्ही देता तो पहिला आणि शेवटचा दिवस दाबा; दिलेले दिवस, न दिलेले दिवस, balance आणि कामावर परत येण्याचा दिवस मंजूर करण्याआधीच दिसतो. कारण लिहा – तो वाचतो.',
+    'तुमची रजा कमी दिवसांसाठी मंजूर झाली तर: माझ्या विनंत्या मध्ये मागितलेले, दिलेले, न दिलेले दिवस आणि कामावर परत येण्याचा दिवस दिसतो.',
+    'पगार: direct + indirect – कंपनी देते ते घर, गाडी, driver आणि इतर; आणि तुमच्याकडचे assets व त्यांची किंमत. तुमचा स्वतःचा पगार पानावर; पगार पाहण्याची परवानगी असलेल्या manager ला माझी टीम मध्ये.',
+  ]),
   News(80, '27-12-2026', [
     'The menu is lighter: white cards, as the settings of a phone. Each thing is in one place only.',
     'Your site and your modules are on Home now, under your name – touch to change.',

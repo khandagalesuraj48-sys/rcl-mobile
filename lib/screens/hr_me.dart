@@ -48,6 +48,7 @@ import 'my_details.dart' show MyProfileSection;
 import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'my_loans.dart' show MyLoansScreen;
+import 'salary_cost.dart' show costCard, ownCost;      // (3.262.0) direct + indirect salary
 import 'team_hist.dart' show TeamHistoryScreen;
 export 'hr_menu.dart' show HrMeTab;
 export 'my_docs.dart' show MyDocsScreen;
@@ -773,6 +774,7 @@ class SalarySlipsScreen extends StatefulWidget {
 class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   List<Map> slips = const [];
   Map pay = const {}; // his salary of this month so far – never kept on the phone
+  Map cost = const {}; // (3.262.0) his indirect salary and the assets with him (rcl-hr myCost) – memory only, as his salary
   bool payOn = true; // it is being asked (nothing shown yet: its shape)
   Map who = const {}; // (3.119.0) his name and code, as the server says them – the PDF's head
   int making = -1; // which slip's PDF is being made
@@ -789,6 +791,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
     final p = HrCache.now('payLive'), sl = HrCache.now('mySlips');
     if (p != null) pay = p;
     if (sl != null) _slipsOf(sl);
+    if (HrCache.now('myCost') case final c?) cost = c;
     _load();
   }
 
@@ -812,8 +815,18 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
     }
   }
 
+  // (3.262.0 – "ho swatachi swatala disu de") what is given to him beside his salary; an HR server of before, or a fault: no card
+  Future<void> _cost() async {
+    try {
+      final j = await widget.ask({'action': 'myCost'});
+      HrCache.putMem('myCost', j);
+      if (mounted) setState(() => cost = j);
+    } catch (_) {}
+  }
+
   Future<void> _load() async {
     unawaited(_pay());
+    unawaited(_cost());
     final had = slips.isNotEmpty || !loading;
     try {
       final j = await widget.ask({'action': 'mySlips'});
@@ -946,6 +959,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
                   const SizedBox(height: 16),
                   if (slips.isNotEmpty) hrTitle('Salary slips', 'पगार पावत्या'),
                 ],
+                if (ownCost(pay, cost) case final c?) Padding(padding: const EdgeInsets.only(bottom: 16), child: costCard(context, c, key: const Key('slips-cost'), name: '', mine: true)),
                 // (3.258.0 – his picture 10: "Salary › Advance & loan")
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),

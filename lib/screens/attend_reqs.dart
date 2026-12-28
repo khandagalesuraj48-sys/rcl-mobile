@@ -25,6 +25,7 @@ import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
 import 'att_policy.dart' show askSpecial;
 import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leavePapersChip, leaveTrack, roadFace, roadTone;
+import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, askSendBack, talkOf;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 
@@ -538,6 +539,15 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     }
   }
 
+  /// (3.262.0) approve a leave of his team with the days he gives – his Approve with `from`, `to` and why; a refusal is shown on that page
+  Future<bool> _give(Map q, String from, String to, String why) async {
+    final j = await widget.ask({'action': 'teamLeaveDecide', 'id': q['id'], 'decision': 'approved', 'from': from, 'to': to, 'note': why});
+    if (!mounted) return true;
+    setState(() => teamLeave = _rows(j));
+    donePop(context, _t('Approved with the days you gave', 'तुम्ही दिलेल्या दिवसांसह मंजूर'));
+    return true;
+  }
+
   /// (3.216.0) a request of his team opened with the person's last 1–3 months: decided there as on its card
   Future<void> _history(Map q, {bool leave = false}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
         ask: widget.ask,
@@ -551,6 +561,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
           return !(leave ? teamLeave : team).any((x) => x['id'] == q['id']);
         },
         sendBack: (note) => _back(q, leave: leave, note: note),
+        give: leave ? (f, t, w) => _give(q, f, t, w) : null,
       )));
 
   /// the part of the page that is open: (3.241.0) 0 his waiting, 1 approved, 2 rejected, 3 what waits for him of his team
@@ -627,6 +638,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
               ]),
             ),
             if ('${q['reason'] ?? ''}'.isNotEmpty) why('${q['reason']}'),
+            if (leave && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
             if (leave) leavePapersChip(context, widget.ask, q, key: Key('$p-papers-${q['id']}')),      // (3.235.0) his leave's papers – to look
             // (3.218.0) Send back: what was asked and answered
             if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TalkView(key: Key('$p-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q), fold: true)),
@@ -659,6 +671,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                 ),
               ),
             ]),
+            if (leave && mayGive(q)) giveButton(context, key: Key('$p-give-${q['id']}'), ask: widget.ask, id: q['id'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy, quiet: true, send: (f, t, w) => _give(q, f, t, w)),
             // (3.218.0) Send back with a question
             Padding(
               padding: const EdgeInsets.only(top: 8),

@@ -448,6 +448,13 @@ class FakeServer {
   final hrDocFiles = <String, String>{};
   final hrLeaves = <Map<String, dynamic>>[];
 
+  /// (3.262.0) what `leaveGiveTry` says of his balance; a refusal of a decision with other days when set
+  num hrGiveFree = 8;
+
+  /// (3.262.0) `myCost`
+  Map<String, dynamic>? hrCost;
+  String hrGiveNo = '';
+
   /// (3.147.0, rcl-hr of 19-11-2026) today is a day of his leave: myAttend says it, IN is refused with the code "onleave"
   Map<String, dynamic>? hrLeaveToday;
 
@@ -667,6 +674,9 @@ class FakeServer {
         final had = hrAskHr.any((x) => x['kind'] == kind);
         hrAskHr.add(Map<String, dynamic>.from(b));
         return _j({'ok': true, 'told': true, if (had) 'again': true, 'sent': !had, 'at': '2026-10-14T05:12:00.000Z'});
+      // (3.262.0) his own indirect salary and the assets with him (rcl-hr step 45); not given = a server of before
+      case 'myCost' when hrCost != null:
+        return _j(hrCost!);
       case 'myPayLive' when hrPayLive != null:
         hrPayAsked.add('${b['month']}');
         return _j(hrPayLive!);
@@ -934,6 +944,18 @@ class FakeServer {
       // (3.216.0) HR's Approval Workflow: the steps that wait for him – only when a test gives them (hrWfRows)
       case 'myDecided' when hrDecided != null:      // (3.239.0)
         return _j({'ready': true, 'tab': b['tab'], 'rows': hrDecided!.where((x) => ((x['mine'] as Map?) ?? const {})['decision'] == (b['tab'] == 'rejected' ? 'refused' : 'approved')).toList()});
+      // (3.262.0) approve a leave with other days (rcl-hr lib/leavegive.js): what a choice counts – nothing is written
+      case 'leaveGiveTry':
+        final gq = hrLeaves.firstWhere((x) => x['id'] == b['id'], orElse: () => (hrWfRows ?? const []).firstWhere((x) => x['kind'] == 'leave' && '${x['ref']}' == '${b['id']}', orElse: () => <String, dynamic>{}));
+        if (gq.isEmpty) return _j({'error': 'This leave request is not yours to decide.', 'code': 'role'}, 403);
+        final ga = {'from': gq['from'], 'to': gq['to'], 'days': gq['days']}, gb = {'paid': hrGiveFree, 'comp': 0};
+        if (b['from'] == null) return _j({'ok': true, 'can': gq['give'] == true, 'asked': ga, 'balance': gb, 'free': hrGiveFree});
+        String gd(String d, int n) => DateTime.parse('${d}T00:00:00Z').add(Duration(days: n)).toIso8601String().substring(0, 10);
+        final gn = DateTime.parse('${b['to']}').difference(DateTime.parse('${b['from']}')).inDays + 1;
+        return _j({'ok': true, 'can': true, 'asked': ga, 'from': b['from'], 'to': b['to'], 'days': gn, 'not': [
+          if ('${b['from']}'.compareTo('${gq['from']}') > 0) {'from': gq['from'], 'to': gd('${b['from']}', -1)},
+          if ('${b['to']}'.compareTo('${gq['to']}') < 0) {'from': gd('${b['to']}', 1), 'to': gq['to']},
+        ], 'back': gd('${b['to']}', 1), 'balance': gb, 'free': hrGiveFree, 'after': hrGiveFree - gn});
       case 'wfMine' when hrWfRows != null:
         return _j({'ready': true, 'on': true, 'rows': hrWfRows});
       case 'wfDecide' when hrWfRows != null:
@@ -944,6 +966,7 @@ class FakeServer {
           _hrBack(q, '${b['note']}');
           return _j({'done': true, 'back': true, 'ready': true, 'on': true, 'rows': hrWfRows});
         }
+        if (b['from'] != null && hrGiveNo.isNotEmpty) return _j({'error': hrGiveNo, 'code': 'month'}, 409);
         hrWfRows!.removeWhere((x) => x['kind'] == b['kind'] && '${x['ref']}' == '${b['ref']}');
         return _j({'done': true, 'final': true, 'ready': true, 'on': true, 'rows': hrWfRows});
       case 'teamLeaves':
