@@ -23,6 +23,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(82, '28-12-2026', [
+    'IN / OUT: a punch that HR has not confirmed yet is never removed from the phone – however often the server, the internet or the photo\'s upload fails, and also when the app is closed. It goes by itself, once, with the time you pressed.',
+    'If HR does not take a punch that waited, the reason stays on the Attendance page for two days.',
+    'Camera switched off for you by HR: a punch cut on its way is kept and sent too.',
+  ], [
+    'IN / OUT: HR कडून खात्री न आलेली हजेरी phone मधून कधीच काढली जात नाही – server, internet किंवा photo चा upload कितीही वेळा अडला तरी, आणि app बंद केला तरी. ती आपोआप एकदाच जाते, तुम्ही press केलेल्या वेळेसह.',
+    'थांबलेली हजेरी HR ने घेतली नाही तर कारण दोन दिवस Attendance page वर दिसते.',
+    'HR ने तुमचा camera बंद ठेवला असेल: वाटेत अडकलेली हजेरी आता ठेवली जाते आणि पाठवली जाते.',
+  ]),
   News(81, '28-12-2026', [
     'Approving a leave: "Change days & approve" – press the first and the last day you give on the calendar; the days given, not given, the balance and the day back at work are shown before you approve. Write why – he reads it.',
     'Your leave approved with fewer days: My requests shows what you asked, what is given, what is not, and the day you are back at work.',

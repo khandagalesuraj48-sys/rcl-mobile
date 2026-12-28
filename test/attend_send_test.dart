@@ -28,16 +28,17 @@ void main() {
     // stays: no answer, HR busy, the gateway, a fault of the server, the photo's place, the sign-in ended / the door
     for (final e in [
       ApiError('x', code: 'net'), ApiError('x', status: 503, code: 'busy'), ApiError('x', status: 503, code: 'later'), ApiError('x', status: 502), ApiError('x', status: 504), ApiError('x', status: 500), //
+      ApiError('x', status: 403), ApiError('x', status: 404), ApiError('x', status: 413), // (3.262.1) a gateway's page: not HR's word
       ApiError('x', status: 400, code: 'photo'), ApiError('x', status: 401, code: 'session'), ApiError('x', status: 401), ApiError('x', status: 402, code: 'paused'), ApiError('x', status: 403, code: 'noaccess'), ApiError('x', status: 403, code: 'off'), ApiError('x', status: 409, code: 'tabsite'),
     ]) {
       expect([punchRefused(e), punchRefused(e, live: true)], [false, false], reason: '${e.status} ${e.code}');
     }
-    // goes: a rule of attendance, or its photo is gone from the phone
-    for (final e in [ApiError('x', status: 409, code: 'already'), ApiError('x', status: 403, code: 'outside'), ApiError('x', status: 403, code: 'mock'), ApiError('x', status: 403, code: 'face'), ApiError('x', status: 403, code: 'nooffline'), ApiError('x', code: 'selfie')]) {
+    // goes: a rule of attendance – or HR needs its photo and there is none anywhere
+    for (final e in [ApiError('x', status: 409, code: 'already'), ApiError('x', status: 403, code: 'outside'), ApiError('x', status: 403, code: 'mock'), ApiError('x', status: 403, code: 'face'), ApiError('x', status: 403, code: 'nooffline'), ApiError('x', status: 400, code: 'nophoto')]) {
       expect(punchRefused(e), true, reason: e.code);
     }
     // his papers / a policy: a press of this moment is told and pressed again; one that waited stays until he has put it right
-    for (final c in ['docs', 'policy', 'selfie']) {
+    for (final c in ['docs', 'policy', 'selfie', 'voice']) {
       expect([punchRefused(ApiError('x', status: 403, code: c), live: true), punchRefused(ApiError('x', status: 403, code: c))], [true, false], reason: c);
     }
   });
@@ -195,20 +196,119 @@ void main() {
       expect((AttendKit.kit as FakeAttendKit).files.keys.where((k) => k.contains('_q_')), isEmpty);
     });
 
-    testWidgets('refused by a rule: let go and said; a fault of the server five times: said, never silent; his papers: it waits with HR\'s words', (t) async {
-      final s = sender(), y = AttendSync.i;
+    // ───── (3.262.1 – his order of 28-12-2026 "PRIORITY 0 — Attendance Hotfix") NOTHING COUNTS A PUNCH OUT ─────
+    /// the app closed and opened again: a new store, a new sender, nothing remembered but the phone's files
+    void again() {
+      store = AttendStore('a@example.test|S1');
+      AttendSender.going.clear();
+      AttendSync.i = AttendSync();
+    }
+
+    for (final (what, key, e) in [
+      ('HTTP 500 of the punch', 'punch', ApiError('A fault', status: 500)), ('HTTP 500 of the photo\'s address', 'selfieUrl', ApiError('A fault', status: 500)), ('the photo\'s place', 'photo', ApiError('x', status: 500, code: 'photo')), //
+      ('"the photo did not arrive"', 'punch', ApiError('The photo of this punch did not arrive.', status: 400, code: 'selfie')), ('a gateway\'s 404', 'punch', ApiError('HR did not answer properly (404).', status: 404)), ('a gateway\'s 403', 'selfieUrl', ApiError('x', status: 403)),
+    ]) {
+      testWidgets('$what ten times, the app opened again in the middle: it stays as taken – then HR has it once, with its own number and time', (t) async {
+        await store.add(_p('b'), jpg);
+        final files = {...(AttendKit.kit as FakeAttendKit).files};
+        // (the photo's place is tried four times in one sending)
+        say = {key: List.filled(key == 'photo' ? 40 : 10, e, growable: true)};
+        for (var i = 1; i <= 10; i++) {
+          var done = false;
+          unawaited(AttendSync.i.run(sender()).then((_) => done = true));
+          await t.pump(const Duration(seconds: 20));
+          expect([done, (await store.kept()).length, AttendSync.i.refused.length], [true, 1, 0], reason: 'try $i');
+          if (i == 4) again();
+        }
+        expect({for (final f in (AttendKit.kit as FakeAttendKit).files.entries) if (f.key.contains('_q_')) f.key: f.value}, files, reason: 'nothing of it changed');
+        expect(say[key], isEmpty);
+        expect(await AttendSync.i.run(sender()), true);
+        final p = sent.lastWhere((x) => x['action'] == 'punch');
+        expect([p['client_id'], p['at_device'], p['lat'], p['lng'], p['offline']], ['b' * 24, '2026-10-14T04:10:00.000Z', 18.52, 73.85, true]);
+        expect(put.last, 'https://p/${'b' * 24}', reason: 'its photo went');
+        expect((AttendKit.kit as FakeAttendKit).files.keys.where((k) => k.contains('_q_')), isEmpty);
+      });
+    }
+
+    testWidgets('an answer without the punch in it is no confirmation: it stays', (t) async {
       await store.add(_p('a'), jpg);
-      say = {'punch': [ApiError('You are already IN since 09:30.', status: 409, code: 'already')]};
-      await y.run(s);
-      expect([(await store.kept()).length, y.refused.single.contains('already IN')], [0, true]);
-      await store.add(_p('b'), jpg);
-      say = {'punch': List.filled(5, ApiError('A fault', status: 500), growable: true)};
-      for (var i = 0; i < 4; i++) {
-        await y.run(s);
-        expect((await store.kept()).length, 1, reason: 'try ${i + 1}');
+      final odd = AttendSender(ask: (b) async => b['action'] == 'punch' ? {'ok': true} : ask(b), face: (b) async => {}, put: (u, j) async {}, keep: MemoryKeep(), store: store);
+      expect(await AttendSync.i.run(odd), false);
+      expect((await store.kept()).length, 1);
+      expect(await AttendSync.i.run(sender()), true);
+    });
+
+    testWidgets('refused by a rule: it leaves, HR\'s words are kept on the phone – said after the app was opened again, for two days', (t) async {
+      final kit = AttendKit.kit as FakeAttendKit;
+      await store.add(_p('a'), jpg);
+      say = {'punch': [ApiError('No work place is set for you yet – ask the HR office.', status: 403, code: 'noplace')]};
+      expect(await AttendSync.i.run(sender()), true);
+      expect([(await store.kept()).length, AttendSync.i.refused.single], [0, 'IN 09:40 – No work place is set for you yet – ask the HR office.']);
+      again();
+      expect(AttendSync.i.refused, isEmpty);
+      await AttendSync.i.look(sender());
+      expect(AttendSync.i.refused, hasLength(1), reason: 'read from the phone');
+      final r = (await store.refusals()).single;
+      expect([r['cid'], r['kind'], r['at_device'], r['lat'], r['code']], ['a' * 24, 'in', '2026-10-14T04:10:00.000Z', 18.52, 'noplace']);
+      kit.clock += 86400000;
+      await AttendSync.i.look(sender());
+      expect(AttendSync.i.refused.single, startsWith('IN 14-10 09:40 – '), reason: 'the next day: with its date');
+      kit.clock += 86400000;
+      await AttendSync.i.look(sender());
+      expect([AttendSync.i.refused.length, (await store.refusals()).length], [0, 1], reason: 'not said any more – still written');
+      // told at his press: written, not said a second time
+      await store.add(_p('c'), jpg);
+      await store.refuse(_p('c'), 'x', 'outside', told: true);
+      expect([(await store.refusedWords()).length, (await store.refusals()).length, (await store.kept()).length], [0, 2, 0]);
+    });
+
+    testWidgets('his camera is switched off (no photo): cut on its way, the app opened again – sent without a photo and without the face check; HR says it needs one: a clear no, written', (t) async {
+      await store.add(_p('a'), null);
+      again();
+      say = {'punch': [ApiError('x', status: 500), ApiError('x', status: 500)]};
+      final faces = <Map>[];
+      AttendSender noCam() => AttendSender(ask: ask, face: (b) async { faces.add(b); return {}; }, put: (u, j) async => put.add(u), keep: MemoryKeep(), store: store);
+      expect([await AttendSync.i.run(noCam(), faceOn: true), await AttendSync.i.run(noCam(), faceOn: true)], [false, false]);
+      expect((await store.kept()).length, 1, reason: 'before, gone at the first try');
+      expect(await AttendSync.i.run(noCam(), faceOn: true), true);
+      expect([put.length, faces.length, (await store.kept()).length, AttendSync.i.refused.length], [0, 0, 0, 0]);
+      final p = sent.last;
+      expect([p['action'], p['client_id'], p['at_device']], ['punch', 'a' * 24, '2026-10-14T04:10:00.000Z']);
+      await store.add(_p('b'), null);
+      say = {'punch': [ApiError('The photo of this punch did not arrive – take it again.', status: 400, code: 'selfie')]};
+      expect(await AttendSync.i.run(noCam()), true);
+      expect([(await store.kept()).length, (await store.refusals()).single['code']], [0, 'nophoto']);
+    });
+
+    testWidgets('the face check came to his site since: made now with its own photo – not refused for a check nobody made', (t) async {
+      await store.add(_p('a'), jpg);
+      say = {'punch': [ApiError('Not marked: your face was not checked for this punch.', status: 403, code: 'face')]};
+      final faces = <Map>[];
+      final s = AttendSender(ask: ask, face: (b) async { faces.add(b); return {}; }, put: (u, j) async => put.add(u), keep: MemoryKeep(), store: store);
+      expect(await AttendSync.i.run(s), true);
+      expect([faces.single['client_id'], (await store.kept()).length, AttendSync.i.refused.length], ['a' * 24, 0, 0]);
+    });
+
+    testWidgets('one HR cannot take: it holds his next press for two hours – then no longer; it is still sent, and what comes after it goes', (t) async {
+      final kit = AttendKit.kit as FakeAttendKit..clock = DateTime.utc(2026, 10, 14, 4, 20).millisecondsSinceEpoch, y = AttendSync.i;
+      await store.add(_p('a'), jpg);
+      final bad = AttendSender(ask: (b) async => b['action'] == 'punch' && b['client_id'] == 'a' * 24 ? throw ApiError('A fault', status: 500) : ask(b), face: (b) async => {}, put: (u, j) async {}, keep: MemoryKeep(), store: store);
+      for (var i = 0; i < 8; i++) {
+        await y.run(bad);
       }
-      await y.run(s);
-      expect([(await store.kept()).length, y.refused.length], [0, 2]);
+      expect(y.holds(await store.kept()), true, reason: 'ten minutes old: an OUT now would only do harm');
+      kit.clock += 3 * 3600000;
+      expect(y.holds(await store.kept()), false);
+      await store.add(_p('b', kind: 'out', at: '2026-10-14T12:10:00.000Z'), jpg);
+      expect(y.holds(await store.kept()), true, reason: 'the new one is on its way');
+      await y.run(bad);
+      expect([for (final p in await store.kept()) p.cid[0]], ['a'], reason: 'the OUT went – the IN is still on the phone');
+      expect(await y.run(sender()), true);
+      expect(await store.kept(), isEmpty);
+    });
+
+    testWidgets('his papers: it waits with HR\'s words', (t) async {
+      final s = sender(), y = AttendSync.i;
       await store.add(_p('c'), jpg);
       say = {'punch': [ApiError('Upload your Aadhaar.', status: 403, code: 'docs')]};
       await y.run(s);

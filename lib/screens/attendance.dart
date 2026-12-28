@@ -370,6 +370,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         _seen = j;
         unawaited(AttendRemind.set(j));
         await store!.keep(j, await AttendKit.kit.elapsed());
+      } else {
+        await _sync.readRefused(store!);
       }
       if (!mounted) return;
       setState(() {
@@ -403,6 +405,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
           err = e is StateError ? 'You have no HR on this site – the Super Admin gives it in the Portal.' : errText(e);
         }
       });
+      if (k.isNotEmpty) unawaited(_sync.wait(from, store!)); // (3.262.1) his day could not be read (HR's fault, no network): what waits is sent by itself all the same
     }
   }
 
@@ -438,11 +441,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   }
 
   /// One punch to the server (core/attend_send.dart AttendSender.send) – what is being sent again is shown meanwhile.
-  Future<Map<String, dynamic>> _send(KeptPunch p, {required bool live, bool photo = true, Future<Map<String, dynamic>>? early}) async {
+  Future<Map<String, dynamic>> _send(KeptPunch p, {required bool live, bool photo = true, Future<Map<String, dynamic>>? early, void Function()? heard}) async {
     final from = attendSender(SessionScope.read(context));
     if (from == null) throw StateError('none');
     try {
-      return await from.send(p, live: live, me: me, faceOn: _faceOn, photo: photo, early: early, again: (n, noAnswer) {
+      return await from.send(p, live: live, me: me, faceOn: _faceOn, photo: photo, early: early, heard: heard, again: (n, noAnswer) {
         if (mounted) {
           setState(() {
             sendingAgain = n;
@@ -465,6 +468,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
 
   /// (3.110.0, rcl-hr step 8 – "user 1 day madhe fkt ekadach sign in and sign out") the site's rule "once a day": today has its
   /// IN (and its OUT, or it was closed by itself) – the server takes no punch any more today.
+  /// (3.262.1) a punch that waits holds the next press – but not for ever: one HR cannot take for hours is still sent, beside the new one (AttendSync.setAside)
+  bool get _held => kept.isNotEmpty && _sync.holds(kept);
   bool get _dayDone => kept.isEmpty && '${me?['next'] ?? ''}' == 'done';
 
   /// (3.160.0) he is outside his work place: the button "from here – with reason" is shown
@@ -581,7 +586,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   void _auto() {
     if (!widget.auto || _autoDone || me == null) return;
     _autoDone = true;
-    if (kept.isNotEmpty || me?['may'] == false || dev || '${me?['phone'] ?? ''}' == 'other' || _places.isEmpty || _dayDone || _onLeave != null || _docsHeld || (widget.want.isNotEmpty && _next != widget.want)) {
+    if (_held || me?['may'] == false || dev || '${me?['phone'] ?? ''}' == 'other' || _places.isEmpty || _dayDone || _onLeave != null || _docsHeld || (widget.want.isNotEmpty && _next != widget.want)) {
       setState(() {});
       _team();
       _lionLoad();
@@ -617,7 +622,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
 
   Future<void> _punch({OutsideProof? proof}) async {
     // (3.255.0) one press at a time – this page's and HR Home's; and never a new one while a punch of his still waits for HR
-    if (busy || me == null || kept.isNotEmpty) return;
+    if (busy || me == null || _held) return;
     if (AttendSender.going.isNotEmpty) {
       setState(() => err = _t('Your last press is still being sent – wait a moment, then look at Today.', 'तुमचा मागचा press अजून पाठवला जात आहे – थोडे थांबा, मग Today बघा.'));
       return;
@@ -649,13 +654,12 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       // (3.255.0) the photo's address is asked WHILE the selfie is taken – one wait less after it; answered = HR is there, his press began with the network
       final cid = newPunchId();
       var reached = false;
-      final early = _camOff.isNotEmpty
-          ? null
-          : _hr({'action': 'selfieUrl', 'client_id': cid}).then((u) {
-              reached = true;
-              return u;
-            });
-      early?.ignore();
+      // (3.262.1) asked with his camera off too – there only to know that HR was reached: without it a punch cut on its way was taken for "no network" and dropped
+      final early = _hr({'action': 'selfieUrl', 'client_id': cid}).then((u) {
+        reached = true;
+        return u;
+      });
+      early.ignore();
       // (3.111.0) the face is needed: registered first (once); then the living face – straight, a blink – gives the proof photo
       final Uint8List? raw;
       final noCam = _camOff.isNotEmpty;
@@ -704,7 +708,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       var okTime = '';
       Map? warn; // (3.191.0) taken with his ONE warning of Lion (his papers)
       try {
-        final r = await _send(p, live: true, photo: jpg != null, early: early);
+        // (3.262.1) an earlier one still waits (HR cannot take it for hours): HR would say "mark IN first" to this one – it goes as a kept one, with its own time
+        final r = await _send(p, live: kept.isEmpty, photo: jpg != null, early: early, heard: () => reached = true);
         if (r['docs'] is Map && (r['docs'] as Map)['warn'] == true) warn = r['docs'] as Map;
         await store!.remove(p.cid);
         await store!.patch({'punches': r['punches'], 'next': r['next'], 'phone': 'this'});
@@ -722,7 +727,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         });
       } on ApiError catch (e) {
         if (punchRefused(e, live: true)) {
-          await store!.remove(p.cid); // the server said no: nothing is kept of it
+          // the server said no: he reads it now; (3.262.1) the reason stays on the phone too
+          await store!.refuse(p, e.message, e.code, told: true).catchError((_) => store!.remove(p.cid));
           rethrow;
         }
         // (3.255.0 – "Internet बंद झाल्यास … punch सुरक्षित ठेव … network आल्यावर automatically sync कर") his press BEGAN with the network and HR did not
@@ -814,7 +820,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       appBar: _head(context, sky, me == null ? '' : '${emp['name'] ?? s.name} · ${emp['code'] ?? ''}', next, punches),
       // (3.200.0 – his picture of 06-12-2026: "user location pasun lamb aahe but khali te slide to mark in … nko aahe") outside his work place
       // the slide is not shown – "Punch in from here – with reason" (or going inside: the place is read again by itself – _recheck) is the way
-      bottomNavigationBar: me == null || loading || widget.embedded || (hit != null && !hit!.inside) ? null : _punchBar(next, blocked || _dayDone || kept.isNotEmpty),
+      bottomNavigationBar: me == null || loading || widget.embedded || (hit != null && !hit!.inside) ? null : _punchBar(next, blocked || _dayDone || _held),
       body: loading
           ? const SkeletonList(tiles: 1, rows: 4)
           : RefreshIndicator(
@@ -1182,7 +1188,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                               alignment: Alignment.centerLeft,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(kept.isNotEmpty ? _t('Your punch waits – sent by itself', 'तुमची हजेरी वाट पाहत आहे – आपोआप जाईल') : _dayDone ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : next == 'in' ? _t('Slide to mark IN', 'IN लावण्यासाठी सरकवा') : _t('Slide to mark OUT', 'OUT लावण्यासाठी सरकवा'), maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: blocked ? sk.faint : Colors.white)),
+                                child: Text(_held ? _t('Your punch waits – sent by itself', 'तुमची हजेरी वाट पाहत आहे – आपोआप जाईल') : _dayDone ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : next == 'in' ? _t('Slide to mark IN', 'IN लावण्यासाठी सरकवा') : _t('Slide to mark OUT', 'OUT लावण्यासाठी सरकवा'), maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: blocked ? sk.faint : Colors.white)),
                               ),
                             ),
                           ),
