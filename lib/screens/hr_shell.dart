@@ -661,6 +661,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
 
   /// how many report to him – 0: no "My team" on Home
   int get _teamN => mine?['team'] is num ? (mine!['team'] as num).toInt() : 0;
+
+  /// (3.264.0) the HR office: how many sites My team shows him – also when nobody reports to him
+  int get _teamOffice => mine?['team_office'] is num ? (mine!['team_office'] as num).toInt() : 0;
   Future<void> _team() async {
     await Navigator.of(context).push(hrRoute<void>(MyTeamScreen(ask: _hr)));
     if (mounted) unawaited(_fresh());
@@ -1229,7 +1232,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   // (3.258.0 – his words of 26-12-2026: "my team ha option home screen war haway"; 3.261.0 – 27-12-2026: "My team home fkt tab haway te press kel ki tayche aat detail diste"; of its four designs his pick "3" – the gold
   // card) MY TEAM: one button above the Quick actions – no numbers on Home (nothing asked for it); pressed: My team, with Our team as its second part. Only who has a team.
   List<Widget> _teamTab() {
-    if (_teamN < 1) return const [];
+    if (_teamN < 1 && _teamOffice < 1) return const [];
     final d = sk.dark, r = BorderRadius.circular(22);
     final tight = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 270; // a folded phone, or big letters: the arrow alone – the name stays whole
     return [

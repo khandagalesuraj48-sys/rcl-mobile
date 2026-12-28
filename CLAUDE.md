@@ -1048,3 +1048,8 @@ Store; the short version:
 * **Emergency leave / late correction:** `specialCard` – "Waits for …" by name, the step (`sp-waits-<id>`); Approvals: kind `special` in the steps for him, its papers opened in the app (`wf-sp-<id>-<n>` → `spPaper`, only the person of its step).
 * **My Team:** `hidden` on an amount = "One person – not shown" (`tvEst(…, hidden:)`). PT / PF / ESIC / TDS working is web only (payroll).
 * Test: `test/out_gap_test.dart`. What's new 83. NOT checked on a real phone.
+
+## 3.264.0 – My team for the HR office (28-12-2026, rcl-hr's version of the same day live FIRST)
+* His words: "my team madhe HO HR la sagle site, nantr Site HR la site che … agodar je banwale te pn ok aahe". `MyTeamScreen` (hr_me.dart) has a third part, **All sites / My site** (`team-part-office`), only where rcl-hr `tvHome` says `office`; in it every My team question carries `scope: 'office'`
+  (`_officeAsk` – one place, so a NEW page of My team has it by itself). NO salary there – the server's rule. Nobody reports to him: that part by itself, no empty "My team". Home's card also for him (`myHr` `team_office`). An HR server of before: as it was.
+* What's new 84. Test: `test/team_tv_test.dart` (3.264.0). NOT checked on a real phone.

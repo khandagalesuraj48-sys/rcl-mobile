@@ -13,6 +13,7 @@
 import 'dart:async' show unawaited;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:image/image.dart' as img;
@@ -20,6 +21,7 @@ import 'package:image/image.dart' as img;
 import '../core/api.dart' show ApiError;
 import '../core/attend_pdf.dart' show payslipPdf;
 import '../core/hr_cache.dart';
+import '../core/team_tv.dart' show tvI, tvM;
 import '../core/kept_pic.dart';
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
@@ -282,17 +284,34 @@ class _MyTeamDoorState extends State<MyTeamScreen> {
   late bool old = TeamTv.on == false;
 
   /// (3.261.0 – his words of 27-12-2026: "my team madhech our team haway") the second part: everybody of every site, as the menu's page of before
-  int part = 0;
+  String part = 'team-part-mine';
+
+  /// (3.264.0 – his words of 28-12-2026: "my team madhe HO HR la sagle site, Site HR la site che … agodar je banwale te pn ok aahe") the third part, only for the HR office: every site of his / his site – rcl-hr says it, no salary in it
+  Map office = tvM(HrCache.now('tvHome')?['office']);
+  Future<Map<String, dynamic>> _officeAsk(Map<String, dynamic> q) => widget.ask('${q['action']}'.startsWith('tv') ? {...q, 'scope': 'office'} : q);
   @override
   Widget build(BuildContext context) {
-    final lead = SetSwitch(key: const Key('team-parts'), at: part, onPick: (i) => setState(() => part = i), parts: const [('team-part-mine', 'My team', 'माझी टीम'), ('team-part-all', 'Our team', 'आपली टीम')]);
-    if (part == 1) return OurTeamScreen(ask: widget.ask, lead: lead);
+    final alone = office['on'] == true && !(tvI(office['team']) > 0), sites = tvI(office['sites']);
+    final parts = [
+      if (!alone) ('team-part-mine', 'My team', 'माझी टीम'),
+      if (sites > 0 && !old) office['all'] == true ? ('team-part-office', 'All sites', 'सगळ्या साइट') : ('team-part-office', sites == 1 ? 'My site' : 'My sites', sites == 1 ? 'माझी साइट' : 'माझ्या साइट'),
+      ('team-part-all', 'Our team', 'आपली टीम'),
+    ];
+    final now = parts.indexWhere((p) => p.$1 == part), at = now < 0 ? 0 : now;
+    final lead = SetSwitch(key: const Key('team-parts'), at: at, onPick: (i) => setState(() => part = parts[i].$1), parts: parts);
+    if (parts[at].$1 == 'team-part-all') return OurTeamScreen(ask: widget.ask, lead: lead);
     if (old) return MyTeamListScreen(ask: widget.ask, lead: lead);
+    final off = parts[at].$1 == 'team-part-office' && !alone; // (alone: the server opens the office by itself)
     return TeamTvHome(
-      ask: widget.ask,
+      key: ValueKey(off ? 'tv-office' : 'tv-mine'),
+      ask: off ? _officeAsk : widget.ask,
       top: true,
       lead: lead,
-      first: HrCache.now('tvHome'),
+      mem: off ? 'tvHomeOffice' : 'tvHome',
+      first: HrCache.now(off ? 'tvHomeOffice' : 'tvHome'),
+      onOffice: (o) {
+        if (mounted && !mapEquals(o, office)) setState(() => office = o);
+      },
       whenOff: () {
         if (mounted) setState(() => old = true);
       },

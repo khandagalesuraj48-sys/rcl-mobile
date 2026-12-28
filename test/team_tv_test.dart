@@ -399,6 +399,54 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  // (3.264.0 – his words of 28-12-2026: "my team madhe HO HR la sagle site, nantr Site HR la site che … agodar je banwale te pn ok aahe"; rcl-hr lib/act_tv.js officeSites – what the server lets whom see is tested there)
+  testWidgets('(3.264.0) the HR office: All sites / My site beside My team – every question of it says so; a manager sees no such part', (t) async {
+    size(t, 390, 3200);
+    final s = Srv('manager');
+    var office = <String, dynamic>{'sites': 3, 'all': true, 'team': 2};
+    final asked = <Map>[];
+    Future<Map<String, dynamic>> ask(Map<String, dynamic> q) async {
+      asked.add(q);
+      final on = q['scope'] == 'office' || office['team'] == 0, r = await s.call({...q}..remove('scope'));
+      return q['action'] != 'tvHome' ? r : {...r, 'office': {...office, 'on': on}, if (on) 'heads': 7};
+    }
+
+    await show(t, MyTeamScreen(ask: ask));
+    expect(find.text('Direct'), findsOneWidget, reason: 'his own team first, as before');
+    expect(find.text('All sites'), findsOneWidget);
+    expect(asked.every((q) => !q.containsKey('scope')), isTrue);
+    asked.clear();
+    await t.tap(k('team-part-office'));
+    await net(t, 600);
+    expect(asked, isNotEmpty);
+    expect(asked.every((q) => q['scope'] == 'office'), isTrue);
+    expect(find.text('Direct'), findsNothing);
+    expect(text(t, 'tv-of-heads'), '7 Managers');
+    expect(find.text('Managers and their teams'), findsWidgets);
+    expect(screen(t), isNot(contains('₹')));
+    asked.clear();
+    await t.tap(k('tv-t-in'));
+    await net(t, 600);
+    expect(asked.every((q) => q['scope'] == 'office'), isTrue, reason: 'the list of a number too');
+    await back(t);
+    await t.tap(k('team-part-mine'));
+    await net(t, 600);
+    expect(find.text('Direct'), findsOneWidget);
+    // a Site HR nobody reports to: his site by itself, no empty "My team"
+    HrCache.who = 'sitehr@rig|1';
+    office = {'sites': 1, 'all': false, 'team': 0};
+    await show(t, MyTeamScreen(ask: ask));
+    expect(k('team-part-mine'), findsNothing);
+    expect(find.text('My site'), findsOneWidget);
+    expect(find.text('Managers and their teams'), findsWidgets);
+    // a manager: no such part
+    HrCache.who = 'mgr@rig|1';
+    await show(t, MyTeamScreen(ask: s.call));
+    expect(k('team-part-office'), findsNothing);
+    expect(s.missing, isEmpty);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('not on for him, or an HR server of before: the My team of before; known – not asked again', (t) async {
     size(t, 390, 844);
     for (final e in [ApiError('off', status: 409, code: 'teamoff'), ApiError('Unknown action', status: 400)]) {

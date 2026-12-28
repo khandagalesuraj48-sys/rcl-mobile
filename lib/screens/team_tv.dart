@@ -37,8 +37,14 @@ Future<T?> tvGo<T>(BuildContext context, Widget page) => Navigator.of(context).p
 
 /// THE FIRST SCREEN – of his whole team, of one site, or of one manager's team ([scope]).
 class TeamTvHome extends StatefulWidget {
-  const TeamTvHome({super.key, required this.ask, this.first, this.scope = const TvScope(), this.day = '', this.top = false, this.whenOff, this.lead});
+  const TeamTvHome({super.key, required this.ask, this.first, this.scope = const TvScope(), this.day = '', this.top = false, this.whenOff, this.lead, this.onOffice, this.mem = 'tvHome'});
   final HrAsk ask;
+
+  /// (3.264.0) the HR office: the server's word of his sites – { on, sites, all, team } – told to the door, which has the switch
+  final void Function(Map office)? onOffice;
+
+  /// where its last answer is kept in memory (his team and the office apart)
+  final String mem;
 
   /// (3.261.0) My team | Our team – over the page, when it is his whole team
   final Widget? lead;
@@ -84,8 +90,9 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
     if (r['team'] is! Map || r['live'] is! Map) throw ApiError('', status: 400); // (no such page on this HR server)
     if (widget.top) {
       TeamTv.on = true;
-      if (d.isEmpty && s.site.isEmpty) HrCache.putMem('tvHome', r); // (the next opening shows it at once and reads it again; in memory only)
+      if (d.isEmpty && s.site.isEmpty) HrCache.putMem(widget.mem, r); // (the next opening shows it at once and reads it again; in memory only)
     }
+    if (mounted) widget.onOffice?.call(tvM(r['office']));
     unawaited(_side(s, r));
     return r;
   }
@@ -167,7 +174,7 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
     if (tvI(team['n']) == 0) {
       return [
         if (sites.length > 1 && scope.boss.isEmpty) _siteChips(sites),
-        tvCard(child: tvEmpty(tv('Nobody reports to you in HR yet.'))),
+        tvCard(child: tvEmpty(tv(_office ? 'Nobody is on this site in HR yet.' : 'Nobody reports to you in HR yet.'))),
       ];
     }
     final wait = tvI(req['leave']) + tvI(req['regularize']) + tvI(req['outside']), counting = math.max(tvI(month['waiting']), tvI(prev['waiting'])), loose = tvI(j['loose']), you = j['you'] is Map ? j['you'] as Map : null, me = tvM(j['me']), of = tvM(j['of']);
@@ -194,7 +201,7 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
       ],
       if (tvL(_depts['rows']).length > 1) ..._deptCard(tvL(_depts['rows'])),
       if (tvL(j['people']).isNotEmpty) ...[
-        tvSection(scope.boss.isEmpty ? tv('Reports to me') : tv('Reports to {0}', [scope.bossName]), more: tv('All {0}', [tvL(j['people']).length + tvI(j['more'])]), key: 'tv-all', onTap: () => tvGo<void>(context, TeamTvList(ask: ask, scope: scope, group: 'all', day: day))),
+        tvSection(scope.boss.isEmpty ? tv(_office ? 'Managers and their teams' : 'Reports to me') : tv('Reports to {0}', [scope.bossName]), more: tv('All {0}', [tvL(j['people']).length + tvI(j['more'])]), key: 'tv-all', onTap: () => tvGo<void>(context, TeamTvList(ask: ask, scope: scope, group: 'all', day: day))),
         tvCard(
           pad: EdgeInsets.zero,
           child: Column(children: [for (final (i, p) in tvL(j['people']).indexed) p['team'] != null ? tvBoss(p, first: i == 0, onTap: () => _team(p)) : tvPerson(p, first: i == 0, onTap: () => _person(p))]),
@@ -212,15 +219,19 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
         ], on: scope.site.isEmpty ? 0 : 1 + sites.indexWhere((z) => z['code'] == scope.site)),
       );
 
+  /// (3.264.0) the HR office's view – the server says which one this is
+  bool get _office => tvM(j['office'])['on'] == true;
+
   Widget _hero(Map l, Map team) {
-    Widget box(Object? n, String t, String k) => Expanded(
+    final office = _office && scope.boss.isEmpty, sites = tvL(j['sites']).length;
+    Widget box(Object? n, String t, String k, {bool toSites = false}) => Expanded(
           child: Material(
             color: const Color(0x1FFFFFFF),
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               key: Key(k),
               borderRadius: BorderRadius.circular(14),
-              onTap: () => tvGo<void>(context, TeamTvChain(ask: ask)),
+              onTap: () => tvGo<void>(context, toSites ? TeamTvSites(ask: ask) : TeamTvChain(ask: ask)),
               child: Padding(padding: const EdgeInsets.fromLTRB(11, 8, 6, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${n ?? 0}', style: tvBig(17, c: tvWhite)), Text(tv(t), maxLines: 1, overflow: TextOverflow.ellipsis, style: tvSub(tvSoft))])),
             ),
           ),
@@ -233,9 +244,11 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
           const SizedBox(width: DS.s4),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, children: [Text('${tvI(team['n'])}', key: const Key('tv-team'), style: tvBig(32, c: tvGold, h: 1)), Text(tv('people in team'), style: tvSub(tvSoft, 13))]),
+              Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, children: [Text('${tvI(team['n'])}', key: const Key('tv-team'), style: tvBig(32, c: tvGold, h: 1)), Text(tv(office ? 'people' : 'people in team'), style: tvSub(tvSoft, 13))]),
               const SizedBox(height: DS.s3 - 2),
-              Row(children: [box(team['direct'], 'Direct', 'tv-direct'), const SizedBox(width: DS.s2), box(team['indirect'], 'Indirect', 'tv-indirect')]),
+              Row(children: office
+                  ? [box(sites, sites == 1 ? 'Site' : 'Sites', 'tv-of-sites', toSites: true), const SizedBox(width: DS.s2), box(j['heads'], 'Managers', 'tv-of-heads')]
+                  : [box(team['direct'], 'Direct', 'tv-direct'), const SizedBox(width: DS.s2), box(team['indirect'], 'Indirect', 'tv-indirect')]),
             ]),
           ),
         ]),

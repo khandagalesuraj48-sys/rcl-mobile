@@ -1,16 +1,13 @@
-# 3.263.0
+# 3.264.0
 <en-US>
-• OUT: where OUT is allowed only some hours after IN, the page says from what time.
-• Emergency leave: your request shows whom it waits for, by name; the approver sees its papers in Approvals.
-• IN / OUT: a punch not confirmed by HR yet is never removed from the phone – it goes by itself, once, with the time you pressed.
+• My team for the HR office: Head Office HR sees all sites, a site's HR sees its own site – today live, the managers and their teams.
+• A reporting manager's own team stays as it was.
 </en-US>
 <mr-IN>
-• OUT: IN नंतर ठराविक तासांनीच OUT चालत असेल तर किती वाजल्यापासून ते page वर दिसते.
-• तातडीची रजा: विनंती कोणाकडे प्रलंबित आहे ते नावासह; मंजूर करणाऱ्याला कागद Approvals मध्येच.
-• IN / OUT: HR कडून खात्री न आलेली हजेरी phone मधून कधीच काढली जात नाही – ती आपोआप एकदाच जाते, press केलेल्या वेळेसह.
+• My team – HR office साठी: Head Office HR ला सगळ्या साइट, साइटच्या HR ला त्यांची साइट – आजचे live, मॅनेजर आणि त्यांच्या टीम.
+• Reporting manager ची स्वतःची टीम आहे तशीच.
 </mr-IN>
 <hi-IN>
-• OUT: IN के कुछ घंटे बाद ही OUT हो सकता हो तो किस समय से, यह page पर दिखता है।
-• आपातकालीन छुट्टी: अनुरोध किसके पास रुका है, नाम के साथ; मंज़ूर करने वाले को कागज़ Approvals में ही।
-• IN / OUT: HR से पुष्टि न आई हाज़िरी phone से कभी नहीं हटती – वह अपने आप एक ही बार जाती है, press किए समय के साथ।
+• My team – HR office के लिए: Head Office HR को सभी साइट, साइट के HR को अपनी साइट – आज का live, मैनेजर और उनकी टीम।
+• Reporting manager की अपनी टीम पहले जैसी।
 </hi-IN>
