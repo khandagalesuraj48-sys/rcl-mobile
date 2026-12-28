@@ -63,7 +63,7 @@ void main() {
     expect(find.textContaining('IN marked at'), findsOneWidget);
     expect(selfies, 0, reason: 'no camera');
     expect(srv.hrPhotos, isEmpty);
-    expect(srv.hrSent.where((x) => x['action'] == 'selfieUrl'), isEmpty, reason: 'no photo asked for');
+    expect(srv.hrSent.where((x) => x['action'] == 'selfieUrl').length, 1, reason: '(3.262.1) asked once, only to know that HR is reached – no photo goes there');
     final p = srv.hrSent.where((x) => x['action'] == 'punch').toList();
     expect(p.length, 1);
     expect(p.single['lat'], isNotNull);

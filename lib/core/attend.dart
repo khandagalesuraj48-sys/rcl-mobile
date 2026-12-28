@@ -566,6 +566,38 @@ class AttendStore {
     await AttendKit.kit.delete('${_tag}_q_$cid.out');
   }
 
+  /// (3.262.1 – "Persist the rejection reason") A RULE OF HR SAID NO: which punch, when, where and HR's words are written first – sealed, the newest 30 – and only then
+  /// the punch leaves. [told]: he read it at his press; else it is said on the attendance page for two days, also after the app was closed.
+  Future<void> refuse(KeptPunch p, String why, String code, {bool told = false}) async {
+    final l = [for (final x in await refusals()) if ('${x['cid']}' != p.cid) x];
+    await _put('${_tag}_refused.json', jsonEncode([{...p.toJson(), 'why': why, 'code': code, 'on': AttendKit.kit.now(), 'told': told}, ...l].take(30).toList()));
+    await remove(p.cid);
+  }
+
+  /// the newest first
+  Future<List<Map<String, dynamic>>> refusals() async {
+    try {
+      final t = await _text('${_tag}_refused.json'), j = t == null ? null : jsonDecode(t);
+      return j is List ? [for (final x in j.whereType<Map>()) x.cast<String, dynamic>()] : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<List<String>> refusedWords() async {
+    final now = AttendKit.kit.now(), today = indiaDay(now);
+    return [
+      for (final x in await refusals())
+        if (x['told'] != true && x['on'] is num && now - (x['on'] as num) < 2 * 86400000)
+          '${x['kind'] == 'out' ? 'OUT' : 'IN'} ${_dayOf('${x['at_device']}', today)}${indiaTime('${x['at_device']}')} – ${x['why']}',
+    ];
+  }
+
+  static String _dayOf(String iso, String today) {
+    final d = DateTime.tryParse(iso), day = d == null ? today : indiaDay(d.millisecondsSinceEpoch);
+    return day == today || day.length < 10 ? '' : '${day.substring(8, 10)}-${day.substring(5, 7)} ';
+  }
+
   /// (3.187.0) SIGNED OUT: what was READ last for [email] (his places, today's state – "…_last.json") is removed, every site of his.
   /// His punches not sent yet ("…_q_…") are NEVER removed: they wait, sealed, and go when he signs in again.
   static Future<int> forgetRead(String email) async {

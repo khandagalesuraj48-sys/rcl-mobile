@@ -315,6 +315,11 @@ class FakeServer {
   bool hrHome = false;
   /// (3.238.0) the next punches answered with the gateway's 504 – kept first ([hrPunchKept]) or not
   int hrPunch504 = 0;
+  /// (3.262.1) HR's own 500 for the next punches (nothing saved) · for EVERY action while [hrDown] · the next punches SAVED and the answer lost on its way · the
+  /// next punches cut before HR had them · a
+  /// gateway's page (its status) instead of HR · the next photos refused by their place
+  int hrPunch500 = 0, hrPunchLost = 0, hrPunchCut = 0, hrPage = 0, hrPhoto500 = 0;
+  bool hrDown = false;
   /// (3.246.0) these HR actions wait until it is completed (a slow server)
   (Set<String>, Completer<void>)? hrHold;
   bool hrPunchKept = false;
@@ -2591,6 +2596,10 @@ class FakeServer {
         if (r.method != 'PUT' || r.headers['Content-Type'] != 'image/jpeg') return http.Response('Bad Request', 400);
         final cid = r.url.pathSegments.last.replaceAll('.jpg', '');
         if (hrPhotos.containsKey(cid)) return http.Response('Duplicate', 409);
+        if (hrPhoto500 > 0) {
+          hrPhoto500--;
+          return http.Response('storage fault', 500);
+        }
         hrPhotos[cid] = r.bodyBytes.length;
         return http.Response('{}', 200);
       }
@@ -2609,6 +2618,20 @@ class FakeServer {
       }
       if (hrHold != null && hrHold!.$1.contains('${b['action']}')) await hrHold!.$2.future;
       if (b['action'] == 'falconCard' && hrFalconHold != null) await hrFalconHold!.future;
+      if (hrPage > 0) return http.Response('<html>not here</html>', hrPage);
+      if (hrDown || (b['action'] == 'punch' && hrPunch500 > 0)) {
+        if (b['action'] == 'punch' && hrPunch500 > 0) hrPunch500--;
+        return _j({'error': 'The HR module hit a fault – please try again. If it stays, tell the Super Admin.'}, 500);
+      }
+      if (b['action'] == 'punch' && hrPunchCut > 0) {
+        hrPunchCut--;
+        throw http.ClientException('connection closed');
+      }
+      if (b['action'] == 'punch' && hrPunchLost > 0) {
+        hrPunchLost--;
+        _hrAct(b);
+        throw http.ClientException('connection closed');
+      }
       // (3.238.0) HR busy: the next [hrPunch504] punches get the gateway's 504 page; [hrPunchKept] – the punch was kept before its answer was lost
       if (b['action'] == 'punch' && hrPunch504 > 0) {
         hrPunch504--;

@@ -608,6 +608,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           if (mounted) _load();
         });
       }
+      unawaited(_sync.wait(attendSender(s), AttendStore('${s.email}|${hrSite(s)?.code ?? ''}')).then((_) {
+        if (mounted && _sync.waiting.isNotEmpty) setState(() {});
+      })); // (3.262.1) a punch that waits is said and sent by itself also now
       return;
     }
     final today = '${day?['day'] ?? asked}';

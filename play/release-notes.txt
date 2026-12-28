@@ -1,19 +1,19 @@
-# 3.262.0
+# 3.262.1
 <en-US>
-• My Work: your fixed work of the day in one minute – Done / Not done, photo, your voice. After OUT the app shows what is left; your OUT never waits for it.
-• For managers: who has not sent, remind, give a task, accept it.
+• IN / OUT: a punch not confirmed by HR yet is never removed from the phone – whatever fails on the way, also when the app is closed. It goes by itself, once, with the time you pressed.
+• My Work: your fixed work of the day in one minute; your OUT never waits for it.
 • Leave: "Change days & approve" – give fewer days, with why.
-• Salary: direct + indirect – accommodation, car, driver – and the assets with you.
+• Salary: direct + indirect, and the assets with you.
 </en-US>
 <mr-IN>
-• My Work: रोजचे ठरलेले काम एका मिनिटात पाठवा – झाले / झाले नाही, photo, तुमचा आवाज. OUT नंतर काय राहिले ते दिसते; OUT कधीही थांबत नाही.
-• Managers साठी: कोणाचे राहिले, आठवण, काम देणे आणि accept करणे.
+• IN / OUT: HR कडून खात्री न आलेली हजेरी phone मधून कधीच काढली जात नाही – वाटेत काहीही अडले किंवा app बंद केला तरी. ती आपोआप एकदाच जाते, press केलेल्या वेळेसह.
+• My Work: रोजचे ठरलेले काम एका मिनिटात पाठवा; OUT कधीही थांबत नाही.
 • रजा: "दिवस बदलून मंजूर करा" – कमी दिवस, कारणासह.
-• पगार: direct + indirect – घर, गाडी, driver – आणि तुमच्याकडचे assets.
+• पगार: direct + indirect, आणि तुमच्याकडचे assets.
 </mr-IN>
 <hi-IN>
-• My Work: रोज़ का तय काम एक मिनट में भेजें – हो गया / नहीं हुआ, photo, आपकी आवाज़। OUT के बाद क्या बाकी है दिखता है; OUT कभी नहीं रुकता।
-• Managers के लिए: किसका बाकी है, याद दिलाना, काम देना और accept करना।
+• IN / OUT: HR से पुष्टि न आई हाज़िरी phone से कभी नहीं हटती – रास्ते में कुछ भी अटके या app बंद हो जाए। वह अपने आप एक ही बार जाती है, press किए समय के साथ।
+• My Work: रोज़ का तय काम एक मिनट में भेजें; OUT कभी नहीं रुकता।
 • छुट्टी: "दिन बदलकर मंज़ूर करें" – कम दिन, कारण के साथ।
-• वेतन: direct + indirect – घर, गाड़ी, driver – और आपके पास के assets।
+• वेतन: direct + indirect, और आपके पास के assets।
 </hi-IN>

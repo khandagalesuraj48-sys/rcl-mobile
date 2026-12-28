@@ -1026,3 +1026,17 @@ Store; the short version:
   most once in 5 minutes; the sheet comes when the marking page is closed. **A NEW thing after a punch** goes the same way – never into the punch.
 * `wt(en, mr, hi)`: a short sentence whose pattern ("by …") would turn other screens' words gives its Hindi there – never as a pattern in app_hi.json.
 * What's new 81. Tests: `test/leave_give_test.dart`, `test/salary_cost_test.dart`, `test/my_work_test.dart` (+ pictures `s262_*`, tag golden). NOT checked on a real phone.
+
+## 3.262.1 – ATTENDANCE HOTFIX: nothing counts a waiting punch out (28-12-2026, with rcl-hr `lib/act_attend.js` of the same day – live first)
+* His order "PRIORITY 0 — Attendance Hotfix for 3.262.0": "Remove the five-failure deletion rule. Never delete a pending punch due to temporary server, network, photo or upload errors … Preserve the original punch ID, timestamp,
+  location and required photo across app restart … Delete from the queue only after confirmed HR acceptance or a definitive attendance-rule rejection. Persist the rejection reason … Do not change attendance rules or block OUT for My Work."
+* `core/attend_send.dart`: a kept punch leaves the phone ONLY when HR's answer carries the punch (`r['punch']`), or a rule of HR said no (`punchRefused`: a 4xx WITH HR's own code – a gateway's 403 / 404 / 413 says nothing; "the photo / the voice
+  did not arrive" = sent again). Before (since 3.255.0): five faults of the server removed it. **Never a counter, an age or a number of tries that removes a punch.**
+* **The refusal is written first** (`AttendStore.refuse` – `<tag>_refused.json`, sealed, the newest 30), then it leaves; said on the Attendance page and Home for two days, also after the app was closed (`refusedWords`, `readRefused`); told at his press = not said again.
+* **His camera switched off** (3.245.0): the photo's address is still asked once – only to know that HR was reached; cut on its way it is kept, and sent later without a photo and without the face check (HR judges it by its own day). HR needs a photo and there is
+  none anywhere: a clear no (`nophoto`).
+* One that HR cannot take for five tries AND two hours (`setAside`) holds neither his next press nor the ones after it – it stays and is still sent. His day cannot be read (HR's fault, no network – also right after the app was opened): what waits is shown and its next try
+  planned all the same (`AttendSync.wait`).
+* NOT changed: no answer of HR at all when he pressed = nothing is taken (21-11-2026); one press at a time; every rule of the server; My Work.
+* Tests: `test/attend_send_test.dart` (the old "five times" test now asks the opposite: ten faults – it stays), `test/punch_never_lost_test.dart` (the whole app: ten times HTTP 500, the app opened again, camera off + network cut, the answer lost after HR saved it), and
+  `test/rig_recovery_test.dart` – this sender against HR's REAL code and database, run by rcl-hr `test/rig/punch_recovery.js`. What's new 82. NOT checked on a real phone.
