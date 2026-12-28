@@ -337,7 +337,7 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
               const SizedBox(height: 3),
               FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tvAmount(m), key: Key(k), style: tvBig(18))),
               const SizedBox(height: 5),
-              tvEst(tvS(m['state'])),
+              tvEst(tvS(m['state']), hidden: m['hidden'] == true),
             ]),
           ),
         );

@@ -340,6 +340,15 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
       const SizedBox(height: 4),
       m.Text('${q['reason'] ?? ''}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
       if (st != 'pending' && '${q['note'] ?? ''}'.isNotEmpty) m.Text('HR: ${q['note']}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
+      // (3.263.0 – "kona kade pending ahe te kahich samjena") whom it waits for, by name; the step of its Approval Workflow
+      if (st == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: m.Text(
+              '${_t('Waits for', 'यांच्याकडे प्रलंबित')}: ${'${q['waits']}'.replaceFirst('the HO HR', 'HO HR')}${q['flow'] is Map && ((q['flow'] as Map)['of'] as num? ?? 1) > 1 ? ' · ${_t('step', 'step')} ${((q['flow'] as Map)['step'] as num? ?? 0).toInt() + 1} / ${(q['flow'] as Map)['of']}' : ''}',
+              key: Key('sp-waits-${q['id']}'),
+              style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w700, color: sk.ink)),
+        ),
       const SizedBox(height: 8),
       Row(children: [
         Flexible(child: stateChip(word, tone)),

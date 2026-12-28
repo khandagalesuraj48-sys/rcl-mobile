@@ -1040,3 +1040,11 @@ Store; the short version:
 * NOT changed: no answer of HR at all when he pressed = nothing is taken (21-11-2026); one press at a time; every rule of the server; My Work.
 * Tests: `test/attend_send_test.dart` (the old "five times" test now asks the opposite: ten faults – it stays), `test/punch_never_lost_test.dart` (the whole app: ten times HTTP 500, the app opened again, camera off + network cut, the answer lost after HR saved it), and
   `test/rig_recovery_test.dart` – this sender against HR's REAL code and database, run by rcl-hr `test/rig/punch_recovery.js`. What's new 82. NOT checked on a real phone.
+
+## 3.263.0 – OUT only so many hours after IN; an emergency leave on its workflow; HR's sealed time of the press (28-12-2026, rcl-hr #322, #323 / step 47)
+* His words: "in kel natrt lagech kahi lok out krtat … in kel ki 2 hours nantr out krta yeil tyahe adhi nahi"; "emergecny leave mi apply keli … kona akde pending kay te kahich samjena … yat pn work flow hawa aahe". The server decides; an HR server of before says none of it.
+* **OUT too soon** (`myAttend` `out_after`, `out_locked` – rcl-hr `min_shift`, OFF until HR sets it): said on the Attendance page (`att-out-after`); a press asks his day again first (the time may have come) and says it BEFORE a selfie; also when IN was marked on the same page (`_inHere`). The bar is never disabled by it.
+* **A punch cut on its way carries HR's sealed time of the press** (`selfieUrl` `now`, `anchor_sig` + the phone's running clock) – the page's older one only when that did not come.
+* **Emergency leave / late correction:** `specialCard` – "Waits for …" by name, the step (`sp-waits-<id>`); Approvals: kind `special` in the steps for him, its papers opened in the app (`wf-sp-<id>-<n>` → `spPaper`, only the person of its step).
+* **My Team:** `hidden` on an amount = "One person – not shown" (`tvEst(…, hidden:)`). PT / PF / ESIC / TDS working is web only (payroll).
+* Test: `test/out_gap_test.dart`. What's new 83. NOT checked on a real phone.

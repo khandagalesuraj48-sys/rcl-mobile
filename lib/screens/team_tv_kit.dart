@@ -291,7 +291,10 @@ Widget tvMark(String t, String tone, {Key? key}) {
   );
 }
 
-Widget tvEst(String state) => state == 'final'
+/// (3.263.0, rcl-hr act_tv `hidden`) [hidden]: the amount would be ONE person's – shown only with "Individual Employee Salary"
+Widget tvEst(String state, {bool hidden = false}) => hidden
+    ? tvMark(tv('One person – not shown'), 's')
+    : state == 'final'
     ? tvMark(tv('Final'), 'g')
     : state == 'none'
         ? tvMark(tv('Not configured'), 'y')

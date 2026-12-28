@@ -140,6 +140,7 @@ class AttendanceScreen extends StatefulWidget {
 }
 
 class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBindingObserver {
+  bool _inHere = false; // (3.263.0) IN was marked on this very page: HR's answer to it does not say from when OUT can be marked – asked before OUT
   Map<String, dynamic>? me; // the server's answer (myAttend) – or the one kept on the phone when there is no network
   List<KeptPunch> kept = [];
   PlaceHit? hit; // where he was at the last look
@@ -649,14 +650,23 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         if (offline) throw _noNet();
         if (_next != kind || _dayDone || _onLeave != null || _docsHeld) return; // (his day changed meanwhile: the page shows it)
       }
+      // (3.263.0, rcl-hr min_shift – "in kel ki 2 hours nantr out krta yeil") OUT too soon after IN: his day is read again (the time may have come) – still too soon: said before a selfie
+      if (kind == 'out' && (_inHere || me?['out_locked'] == true)) {
+        _inHere = false;
+        await _load(quiet: true);
+        if (!mounted) return;
+        if (me?['out_locked'] == true) throw AttendProblem('OUT can be marked after ${me?['out_after'] ?? ''}.', '${me?['out_after'] ?? ''} नंतर OUT मारता येईल.', 'tooearly');
+      }
       final h = await _where(kind, proof != null), f = fix!;
       if (!mounted) return;
       // (3.255.0) the photo's address is asked WHILE the selfie is taken – one wait less after it; answered = HR is there, his press began with the network
       final cid = newPunchId();
       var reached = false;
+      (int, int, String)? seal; // (3.263.0) HR's sealed time of THIS moment (selfieUrl `now`, `anchor_sig`) with the phone's running clock – a punch cut on its way is judged by it, not by the page's older one
       // (3.262.1) asked with his camera off too – there only to know that HR was reached: without it a punch cut on its way was taken for "no network" and dropped
       final early = _hr({'action': 'selfieUrl', 'client_id': cid}).then((u) {
         reached = true;
+        if (u['now'] is num && '${u['anchor_sig'] ?? ''}'.isNotEmpty) unawaited(AttendKit.kit.elapsed().then<void>((e) { if (e != null) seal = ((u['now'] as num).toInt(), e, '${u['anchor_sig']}'); }, onError: (_) {}));
         return u;
       });
       early.ignore();
@@ -688,6 +698,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         });
       }
       final info = await AttendKit.kit.info(), last = await store!.last();
+      final sl = seal;
       final p = KeptPunch(
         cid: cid,
         kind: kind,
@@ -697,9 +708,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         atDevice: DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now(), isUtc: true).toIso8601String(),
         place: h.place.name,
         elapsed: await AttendKit.kit.elapsed(),
-        anchorServer: last?['now'] is num ? (last!['now'] as num).toInt() : null,
-        anchorElapsed: last?['anchor_elapsed'] is num ? (last!['anchor_elapsed'] as num).toInt() : null,
-        anchorSig: '${last?['anchor_sig'] ?? ''}', // (3.134.0) the server's seal of that time
+        anchorServer: sl != null ? sl.$1 : last?['now'] is num ? (last!['now'] as num).toInt() : null,
+        anchorElapsed: sl != null ? sl.$2 : last?['anchor_elapsed'] is num ? (last!['anchor_elapsed'] as num).toInt() : null,
+        anchorSig: sl != null ? sl.$3 : '${last?['anchor_sig'] ?? ''}', // (3.134.0) the server's seal of that time
         deviceId: info['id'] ?? '',
         model: info['model'] ?? '',
         os: info['os'] ?? '',
@@ -720,6 +731,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         if (proof == null) okTime = t.isEmpty ? indiaTime(p.atDevice) : t; // (from outside it waits for its approval: never "marked")
         setState(() {
           me = {...?me, 'punches': r['punches'], 'next': r['next'], 'phone': 'this'};
+          _inHere = kind == 'in';
           offline = false;
           done = proof != null
               ? _t('${kind == 'in' ? 'IN' : 'OUT'} from outside is sent – pending. ${r['waits'] ?? ''}', 'बाहेरून ${kind == 'in' ? 'IN' : 'OUT'} पाठवले – Pending. ${r['waits'] ?? ''}')
@@ -893,6 +905,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                 ],
                 if (done.isNotEmpty) InfoLine(done, icon: Icons.check_circle_rounded, key: const Key('att-done')),
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('att-err')),
+                // (3.263.0) OUT only so many hours after IN – from what time (rcl-hr lib/attpolicy.js min_shift; not there = no such rule)
+                if (next == 'out' && me?['out_locked'] == true && !busy) InfoLine(_t('OUT can be marked after ${me?['out_after'] ?? ''}.', '${me?['out_after'] ?? ''} नंतर OUT मारता येईल.'), icon: Icons.schedule_rounded, help: false, key: const Key('att-out-after')),
                 // (3.236.0, rcl-hr lib/wfroute.js – myAttend outside_ok) nobody is set to decide a punch from outside on his site: the words, no button
                 if (outsideOffer && !busy && me?['outside_ok'] == false)
                   NoFlowCard(me?['outside_words'], key: const Key('att-outside-noflow'))

@@ -40,6 +40,7 @@ import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
 import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
+import 'my_docs.dart' show FileViewer, ViewFile;      // (3.263.0) a paper of an emergency leave
 import 'my_loans.dart' show LoanOneScreen;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
@@ -503,6 +504,21 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           stateChip(_t('Step $n of $of', 'Step $n / $of'), 'w'),
         ]),
         if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('wf-papers-$id')),      // (3.235.0) the leave's papers – to look
+        // (3.263.0, rcl-hr step 47) an emergency leave / a late correction: its papers – only for the person whose step it is (spPaper), opened in the app
+        if (q['kind'] == 'special')
+          for (final f in (q['papers'] as List? ?? const []).whereType<Map>())
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: stateChip('${_t('Paper', 'कागद')}: ${f['name'] ?? ''}', 'w', key: Key('wf-sp-$id-${f['n']}'), onTap: () {
+                final name = '${f['name'] ?? ''}';
+                Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                  fullscreenDialog: true,
+                  builder: (_) => FileViewer(title: '${q['name'] ?? ''}', files: [
+                    ViewFile(name: name, mime: name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg', sub: '', link: () async => '${(await widget.ask({'action': 'spPaper', 'id': q['ref'], 'n': f['n']}))['url']}'),
+                  ]),
+                ));
+              }),
+            ),
         // (3.258.0) a loan / a salary advance: the checks of the company's rules, the months, his papers – to look
         if (q['loan'] == true)
           Padding(padding: const EdgeInsets.only(top: 6), child: stateChip((q['files'] is num ? (q['files'] as num).toInt() : 0) > 0 ? _t('Checks · papers ${q['files']}', 'तपासणी · कागद ${q['files']}') : _t('Checks', 'तपासणी'), 'w', key: Key('wf-loan-$id'), onTap: () => Navigator.of(context).push<void>(hrRoute(LoanOneScreen(ask: widget.ask, id: q['ref']))))),

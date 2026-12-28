@@ -1,19 +1,16 @@
-# 3.262.1
+# 3.263.0
 <en-US>
-• IN / OUT: a punch not confirmed by HR yet is never removed from the phone – whatever fails on the way, also when the app is closed. It goes by itself, once, with the time you pressed.
-• My Work: your fixed work of the day in one minute; your OUT never waits for it.
-• Leave: "Change days & approve" – give fewer days, with why.
-• Salary: direct + indirect, and the assets with you.
+• OUT: where OUT is allowed only some hours after IN, the page says from what time.
+• Emergency leave: your request shows whom it waits for, by name; the approver sees its papers in Approvals.
+• IN / OUT: a punch not confirmed by HR yet is never removed from the phone – it goes by itself, once, with the time you pressed.
 </en-US>
 <mr-IN>
-• IN / OUT: HR कडून खात्री न आलेली हजेरी phone मधून कधीच काढली जात नाही – वाटेत काहीही अडले किंवा app बंद केला तरी. ती आपोआप एकदाच जाते, press केलेल्या वेळेसह.
-• My Work: रोजचे ठरलेले काम एका मिनिटात पाठवा; OUT कधीही थांबत नाही.
-• रजा: "दिवस बदलून मंजूर करा" – कमी दिवस, कारणासह.
-• पगार: direct + indirect, आणि तुमच्याकडचे assets.
+• OUT: IN नंतर ठराविक तासांनीच OUT चालत असेल तर किती वाजल्यापासून ते page वर दिसते.
+• तातडीची रजा: विनंती कोणाकडे प्रलंबित आहे ते नावासह; मंजूर करणाऱ्याला कागद Approvals मध्येच.
+• IN / OUT: HR कडून खात्री न आलेली हजेरी phone मधून कधीच काढली जात नाही – ती आपोआप एकदाच जाते, press केलेल्या वेळेसह.
 </mr-IN>
 <hi-IN>
-• IN / OUT: HR से पुष्टि न आई हाज़िरी phone से कभी नहीं हटती – रास्ते में कुछ भी अटके या app बंद हो जाए। वह अपने आप एक ही बार जाती है, press किए समय के साथ।
-• My Work: रोज़ का तय काम एक मिनट में भेजें; OUT कभी नहीं रुकता।
-• छुट्टी: "दिन बदलकर मंज़ूर करें" – कम दिन, कारण के साथ।
-• वेतन: direct + indirect, और आपके पास के assets।
+• OUT: IN के कुछ घंटे बाद ही OUT हो सकता हो तो किस समय से, यह page पर दिखता है।
+• आपातकालीन छुट्टी: अनुरोध किसके पास रुका है, नाम के साथ; मंज़ूर करने वाले को कागज़ Approvals में ही।
+• IN / OUT: HR से पुष्टि न आई हाज़िरी phone से कभी नहीं हटती – वह अपने आप एक ही बार जाती है, press किए समय के साथ।
 </hi-IN>
