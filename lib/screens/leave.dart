@@ -46,6 +46,7 @@ import 'attend_reqs.dart';
 import 'hr_me.dart' show docReady;
 import 'hr_shell.dart' show initials;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import 'leave_give.dart' show GivenCard;      // (3.262.0) the days asked and the days given
 import 'leave_rule.dart' show LeaveRuleBox;
 import 'paper_strip.dart';
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;
@@ -1149,7 +1150,7 @@ String _range(Object? from, Object? to, Object? days) {
     'refused' => _t('Refused', 'नाकारली'),
     'shortened' => _t('Made shorter', 'दिवस कमी केले'),
     'extended' => _t('Made longer – the extra days asked', 'दिवस वाढवले – वाढीव दिवसांचा अर्ज'),
-    'edited' => _t('Changed by the HR office', 'HR office ने बदलली'),
+    'edited' => h['give'] == true ? _t('Days changed at the approval', 'मंजूर करताना दिवस बदलले') : _t('Changed by the HR office', 'HR office ने बदलली'),
     'deleted' => _t('Deleted', 'Delete केली'),
     _ => k,
   };
@@ -1257,6 +1258,8 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final x in road.steps) m.Text(x.name, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE)))]),
           ]),
         ),
+        // (3.262.0) approved with other days than he asked: given, not given, back to work, what was written
+        if (GivenCard.of(q) && '${q['status']}' != 'cancelled') GivenCard(key: const Key('lvd-given'), given: q['given'], waiting: '${q['status']}' == 'pending'),
         const SizedBox(height: 14),
         // the road, step by step: the person of each step and its time
         hrCard(key: const Key('lvd-road'), [

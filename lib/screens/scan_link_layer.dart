@@ -29,6 +29,8 @@ import 'hr_shell.dart' show hrAsk;
 import 'leave.dart' show LeaveScreen;
 import 'my_assets.dart' show MyAssetsScreen; // (3.258.0)
 import 'my_loans.dart' show MyLoansScreen;
+import 'my_work.dart' show MyWorkScreen; // (3.262.0)
+import 'work_team.dart' show TeamWorkScreen, WorkSummaryScreen;
 import '../ui/hr_skin.dart' show hrRoute;
 import 'notes_screens.dart' show NotesScreen;
 import 'call.dart' show CallPickScreen;
@@ -224,6 +226,11 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'slip' => SalarySlipsScreen(ask: hr()),
           'assets' when ev == 'asset_given' => MyAssetsScreen(ask: hr(), openGive: t.id), // (3.258.0) given to him: "Have you received it?" (lost / not received – the HR office's, on the web)
           'loan' => MyLoansScreen(ask: hr(), openId: t.id), // (3.258.0) his loan / salary advance: a question, approved, paid …
+          // (3.262.0) My Work: his duties / a task given to him · 'team' – a task done, to accept, or who is missing · 'sum' – yesterday, all sites
+          'work' when ev == 'work_summary' => WorkSummaryScreen(ask: hr(), day: t.id),
+          'work' when ev == 'work_missing' => TeamWorkScreen(ask: hr(), day: t.id),
+          'work' when ev == 'work_task_done' => TeamWorkScreen(ask: hr(), task: int.tryParse(t.id) ?? 0),
+          'work' => MyWorkScreen(ask: hr(), task: int.tryParse(t.id) ?? 0),
           'team' => MyTeamScreen(ask: hr()), // (3.226.0) a person now reports to him (rcl-hr: his reporting person changed)
           // (3.232.0) an employee told HR his attendance is tied to another phone (rcl-hr myAskHr) – the HR office's Release phone; the server
           // checks who may release it

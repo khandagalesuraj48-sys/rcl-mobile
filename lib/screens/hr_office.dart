@@ -39,6 +39,7 @@ import 'leave.dart' show leavePapersChip, stepLabel;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
+import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
 import 'my_loans.dart' show LoanOneScreen;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
@@ -380,6 +381,23 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     }
   }
 
+  /// (3.262.0 – "I should be able to give the leave from 1st till 6th") approve a leave with the days he gives – the same action as his Approve, with
+  /// `from`, `to` and why; a refusal of the server is shown on that page (nothing was decided). true = done
+  Future<bool> _give(Map q, String from, String to, String why, {required bool step}) async {
+    final r = await widget.ask(step ? {'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], 'ok': true, 'from': from, 'to': to, 'note': why} : {'action': 'teamLeaveDecide', 'id': q['id'], 'decision': 'approved', 'from': from, 'to': to, 'note': why});
+    if (!mounted) return true;
+    toast(context, !step ? _t('Approved with the days you gave.', 'तुम्ही दिलेल्या दिवसांसह मंजूर.') : r['final'] == true ? _t('Approved – final.', 'मंजूर – final.') : _t('Approved – it went on to the next step.', 'मंजूर – पुढच्या step कडे गेले.'));
+    if (step) {
+      setState(() {
+        err = '';
+        steps = [for (final x in (r['rows'] as List? ?? const []).whereType<Map>()) if (x['flow'] != true) x];
+      });
+    } else {
+      await _load();
+    }
+    return true;
+  }
+
   Widget _backButton(Key key, VoidCallback go) => Padding(
         padding: const EdgeInsets.only(top: 8),
         child: OutlinedButton.icon(key: key, onPressed: busy.isNotEmpty ? null : go, style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), padding: const EdgeInsets.symmetric(vertical: 10)), icon: const Icon(Icons.reply_rounded, size: 17), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा')),
@@ -406,20 +424,22 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
-        teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']))),
+        teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']), give: (f, t, w) => _give(q, f, t, w, step: false))),
+        if (leave && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(key: Key('team-no-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, false, leave: leave), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
           const SizedBox(width: 10),
           Expanded(child: FilledButton(key: Key('team-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, true, leave: leave), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : _t('Approve', 'मंजूर')))),
         ]),
+        if (leave && mayGive(q)) giveButton(context, key: Key('team-give-$id'), ask: widget.ask, id: q['id'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, send: (f, t, w) => _give(q, f, t, w, step: false)),
         _backButton(Key('team-back-$id'), () => _back(q, leave: leave)),
       ]),
     );
   }
 
   /// (3.216.0) a leave / regularize request opened with its person's attendance of a period – decided there as on its card
-  Future<void> _history(Map q, {required bool leave, required Future<void> Function(bool yes) decide, Future<bool> Function(String note)? back, required bool Function() gone}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
+  Future<void> _history(Map q, {required bool leave, required Future<void> Function(bool yes) decide, Future<bool> Function(String note)? back, required bool Function() gone, Future<bool> Function(String from, String to, String why)? give}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
         ask: widget.ask,
         id: q['employee_id'],
         name: '${q['name'] ?? ''}',
@@ -431,6 +451,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           return gone();
         },
         sendBack: back,
+        give: give,
       )));
 
   Future<void> _stepDecide(Map q, bool ok) async {
@@ -486,7 +507,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if (q['loan'] == true)
           Padding(padding: const EdgeInsets.only(top: 6), child: stateChip((q['files'] is num ? (q['files'] as num).toInt() : 0) > 0 ? _t('Checks · papers ${q['files']}', 'तपासणी · कागद ${q['files']}') : _t('Checks', 'तपासणी'), 'w', key: Key('wf-loan-$id'), onTap: () => Navigator.of(context).push<void>(hrRoute(LoanOneScreen(ask: widget.ask, id: q['ref']))))),
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
-          teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id))),
+          teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id), give: (f, t, w) => _give(q, f, t, w, step: true))),
+        if (q['kind'] == 'leave' && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
         const SizedBox(height: 10),
@@ -495,6 +517,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           const SizedBox(width: 10),
           Expanded(child: FilledButton(key: Key('wf-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, true), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : n == of ? _t('Approve (final)', 'मंजूर (final)') : _t('Approve', 'मंजूर')))),
         ]),
+        if (q['kind'] == 'leave' && mayGive(q)) giveButton(context, key: Key('wf-give-$id'), ask: widget.ask, id: q['ref'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, send: (f, t, w) => _give(q, f, t, w, step: true)),
         if (q['back'] == true) _backButton(Key('wf-back-$id'), () => _back(q)),
       ]),
     );

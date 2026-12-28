@@ -33,13 +33,14 @@ import 'hr_more.dart' show NewEmployeesScreen, kHrOut;
 import 'hr_office.dart' show OurTeamScreen, ReleasePhoneScreen, TransfersScreen;
 import 'lion_ask.dart' show LionAskRow;
 import 'my_assets.dart' show MyAssetsScreen;
+import 'my_work.dart' show MyWorkScreen;
 import 'play_rows.dart';
 import 'small_mobile.dart' show SmallMobileScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
 class HrMeTab extends StatelessWidget {
-  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.inErp = false, this.docsLine = '', this.docsGood = true, this.small = const {}, this.onboards = false});
+  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.inErp = false, this.docsLine = '', this.docsGood = true, this.small = const {}, this.work = const {}, this.onboards = false});
 
   /// (3.115.0) inside the full app: what belongs to the whole app stays in the ERP's own Me
   final bool inErp;
@@ -57,6 +58,9 @@ class HrMeTab extends StatelessWidget {
 
   /// (3.258.0) rcl-hr myQuick `small`: { may, mark } – who fills the attendance of the people without the app; {} = an HR server of before / not his
   final Map small;
+
+  /// (3.262.0) rcl-hr myWork { brief }: something is asked of him, or he has a team whose work is asked, or the morning's page is his; {} = nothing of it
+  final Map work;
 
   /// he has Smart Onboarding on Home (rcl-hr myQuick): a new employee is started there, not here too
   final bool onboards;
@@ -106,6 +110,7 @@ class HrMeTab extends StatelessWidget {
             await Navigator.of(context).push(hrRoute<void>(CompanyPoliciesScreen(ask: ask)));
             await reload();
           }),
+          if (work['ready'] == true && (work['on'] == true || (work['may'] is Map && ((work['may'] as Map)['work'] == true || (work['may'] as Map)['summary'] == true)))) SetRow('me-work', Icons.assignment_outlined, SetC.orange, 'My Work', 'माझे काम', value: _workLine, tone: _workLeft == 0 ? 1 : 2, onTap: () => open(MyWorkScreen(ask: ask))), // (3.262.0)
           SetRow('me-assets', Icons.laptop_mac_outlined, SetC.slate, 'My assets', 'माझ्या वस्तू', onTap: () => open(MyAssetsScreen(ask: ask))), // (3.258.0) the company's things with him
         ]),
         // THE TEAM AND THE OFFICE – only what he may open ((3.160.0, rcl-hr step 21) the server refuses what he may not do)
@@ -127,6 +132,9 @@ class HrMeTab extends StatelessWidget {
       ]),
     );
   }
+
+  int get _workLeft => work['n'] is Map && (work['n'] as Map)['left'] is num ? ((work['n'] as Map)['left'] as num).toInt() : 0;
+  String get _workLine => work['on'] != true || work['n'] is! Map || (work['n'] as Map)['all'] == 0 ? '' : _workLeft == 0 ? _t('All done', 'सगळे झाले') : Lang.i.code == 'hi' ? '$_workLeft बाकी' : _t('$_workLeft left', '$_workLeft बाकी');
 
   /// He said yes in Settings (which is closed by then). (3.161.0, asked: "hr madhun sign out mhanje hr only") a person with the ERP and HR: HR's own sign-out – the HR sign-in ends, the ERP stays; HR opens again only
   /// with his password or a code (hr_more.dart HrSignIn). (3.197.0) his place for HR stops first – Android's mark goes at once; what waits stays on the phone under his name.

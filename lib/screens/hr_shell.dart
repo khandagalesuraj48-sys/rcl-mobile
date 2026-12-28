@@ -58,6 +58,8 @@ import 'hr_places.dart';
 import 'leave.dart';
 import 'hr_office.dart' show ApprovalsScreen;
 import 'my_docs.dart' show docsToVerify;
+import 'my_work.dart' show MyWorkScreen, askWorkAfterOut, workHomeCard, workOn; // (3.262.0)
+import '../core/my_work.dart' show WorkOut;
 import 'my_requests.dart';
 import 'notes_screens.dart' show NotesScreen;
 import 'record_fix.dart' show completeRecord, recordMissing;
@@ -170,6 +172,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// server's word of now comes a moment later; a power taken away hides its sign then, and its page is refused by the server as before.
   Map<String, dynamic> quick = const {};
 
+  /// (3.262.0) MY WORK (rcl-hr `myWork` { brief }): asked by itself AFTER Home is read – never with it, never while his place is read or a punch is made;
+  /// a fault, HR busy, an HR server of before: nothing is shown and nothing waits
+  Map? work;
+  int _workAt = 0;
+  Timer? _workLater;
+
   /// (3.198.0) where his papers stand (rcl-hr `myDocState`): the Documents tile's "2 to verify" and the paper in "For you"
   Map<String, dynamic>? docState;
 
@@ -227,6 +235,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     AttendWhere.i.addListener(_skin);
     AttendRemind.marked.addListener(_synced); // (3.256.0) marked from the reminder's own button
     AttendRemind.home.addListener(_toHome); // (3.257.0) "Mark Attendance" of the reminder
+    WorkOut.marked.addListener(_outMarked); // (3.262.0) an OUT was marked: what is left of his work is asked afterwards
     _sync.addListener(_synced); // (3.255.0) a punch that waited on the phone is settled: his day is read again
     _open++;
     unawaited(Future.microtask(_place)); // (3.257.0) after this frame: HR's Home may be opened over another one of it – that one hears the reading too
@@ -248,6 +257,48 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   final AttendSync _sync = AttendSync.i;
   void _synced() {
     if (mounted && !opening) _load(light: true);
+  }
+
+  /// (3.262.0) his work of today, asked quietly – at most once in 5 minutes (30 where nothing is asked of him)
+  void _workSoon({bool now = false}) {
+    final t = AttendKit.kit.now();
+    // before his IN nothing is asked of him – and nothing more is asked of HR in the attendance hours
+    if (!now && _punches.isEmpty && DateTime.fromMillisecondsSinceEpoch(_nowMs() + 19800000, isUtc: true).hour < 11) return;
+    final gap = work == null || workOn(work) || (work!['may'] is Map && (work!['may'] as Map)['work'] == true) ? 300000 : 1800000;
+    if (!now && _workAt > 0 && t - _workAt < gap) return;
+    _workAt = t;
+    _workLater?.cancel();
+    _workLater = Timer(const Duration(milliseconds: 1500), () async {
+      if (!mounted || opening) return;
+      Map? j;
+      try {
+        j = await _hr({'action': 'myWork', 'brief': true});
+      } catch (e) {
+        if (e is ApiError && e.status == 400) j = const {'ready': false}; // an HR server of before
+      }
+      if (j != null && mounted) setState(() => work = j);
+    });
+  }
+
+  Future<void> _workOpen() async {
+    await Navigator.of(context).push(hrRoute<void>(MyWorkScreen(ask: _hr)));
+    if (mounted) _workSoon(now: true);
+  }
+
+  /// (3.262.0 – his words: "linked to sign-out: 2 items pending, submit now … the OUT is still saved") the OUT is marked and its page is closed: only then
+  /// what is left is asked. Another page on top, nothing left, HR busy: nothing is shown.
+  void _outMarked() {
+    if (!mounted || work?['ready'] == false) return;
+    unawaited(() async {
+      for (var i = 0; i < 20 && mounted; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+        if (mounted && !opening && ModalRoute.of(context)?.isCurrent == true) {
+          await askWorkAfterOut(context, _hr);
+          if (mounted) _workSoon(now: true);
+          return;
+        }
+      }
+    }());
   }
 
   void _toHome() {
@@ -272,6 +323,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     HrSkin.i.removeListener(_skin);
     if (!widget.inErp) HrSkin.i.leave();
     AttendWhere.i.removeListener(_skin);
+    WorkOut.marked.removeListener(_outMarked);
+    _workLater?.cancel();
     _sync.removeListener(_synced);
     AttendRemind.marked.removeListener(_synced);
     AttendRemind.home.removeListener(_toHome);
@@ -587,6 +640,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         HrCache.put('myDocState', got[6]!);
       }
     });
+    if (!only) _workSoon(); // (3.262.0) after everything of Home – and only then
   }
 
   /// the server's word of now for each part; a part it could not say ("ok": false) keeps what was shown
@@ -722,7 +776,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         // (3.116.0, "ek feture ekach thikani asaw") Attendance = the month; today and marking are Home's
         1 => AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true),
         2 => LeaveScreen(key: ValueKey('tab-leave-$gen'), ask: _hr, embedded: true),
-        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, onboards: quick['onboarding'] is Map && (quick['onboarding'] as Map)['may'] == true),
+        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onboards: quick['onboarding'] is Map && (quick['onboarding'] as Map)['may'] == true),
         _ => Container(
             decoration: BoxDecoration(gradient: sk.pageFill),
             child: SafeArea(
@@ -753,6 +807,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                     const SizedBox(height: 12),
                     Rise(order: 1, child: _hero(s)),
                     ..._placesCard(),
+                    if (workOn(work)) ...[const SizedBox(height: DS.s4), workHomeCard(work!, _workOpen)], // (3.262.0) only while something is asked of him today
                     // (3.232.0 – his words of 17-12-2026: "HOME WARUN THIS WEEK HE TAB REMOVE KR KARAN ATTENDACE AMDHUN SAGLE DISTEY") no "This week" –
                     // his month is on Attendance (the bar)
                     // (3.198.0 – his pick "2" of 06-12-2026) QUICK ACTIONS: above the tiles – only what he may do

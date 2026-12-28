@@ -1,22 +1,19 @@
-# 3.261.0
+# 3.262.0
 <en-US>
-• A lighter menu: white cards, as the settings of a phone – each thing in one place only.
-• Your site and your modules are on Home, under your name.
-• My team is one row on Home; inside it My team and Our team.
-• My team shows everybody under you down the whole reporting chain, with photos, any day.
-• Language, password, privacy, app update and sign out are together in Settings.
+• My Work: your fixed work of the day in one minute – Done / Not done, photo, your voice. After OUT the app shows what is left; your OUT never waits for it.
+• For managers: who has not sent, remind, give a task, accept it.
+• Leave: "Change days & approve" – give fewer days, with why.
+• Salary: direct + indirect – accommodation, car, driver – and the assets with you.
 </en-US>
 <mr-IN>
-• हलका menu: पांढरी cards, phone च्या Settings सारखी – प्रत्येक गोष्ट एकाच ठिकाणी.
-• तुमची साइट आणि modules आता Home वर, नावाखाली.
-• माझी टीम Home वर एका ओळीत; आत माझी टीम आणि आपली टीम.
-• माझी टीम मध्ये पूर्ण reporting साखळी, photo सह, कोणताही दिवस.
-• भाषा, password, privacy, app update, sign out – Settings मध्ये.
+• My Work: रोजचे ठरलेले काम एका मिनिटात पाठवा – झाले / झाले नाही, photo, तुमचा आवाज. OUT नंतर काय राहिले ते दिसते; OUT कधीही थांबत नाही.
+• Managers साठी: कोणाचे राहिले, आठवण, काम देणे आणि accept करणे.
+• रजा: "दिवस बदलून मंजूर करा" – कमी दिवस, कारणासह.
+• पगार: direct + indirect – घर, गाडी, driver – आणि तुमच्याकडचे assets.
 </mr-IN>
 <hi-IN>
-• हल्का menu: सफ़ेद cards, phone की Settings जैसे – हर चीज़ एक ही जगह।
-• आपकी साइट और modules अब Home पर, नाम के नीचे।
-• मेरी टीम Home पर एक पंक्ति; अंदर मेरी टीम और हमारी टीम।
-• मेरी टीम में पूरी reporting श्रृंखला, photo के साथ, कोई भी दिन।
-• भाषा, password, privacy, app update, sign out – Settings में।
+• My Work: रोज़ का तय काम एक मिनट में भेजें – हो गया / नहीं हुआ, photo, आपकी आवाज़। OUT के बाद क्या बाकी है दिखता है; OUT कभी नहीं रुकता।
+• Managers के लिए: किसका बाकी है, याद दिलाना, काम देना और accept करना।
+• छुट्टी: "दिन बदलकर मंज़ूर करें" – कम दिन, कारण के साथ।
+• वेतन: direct + indirect – घर, गाड़ी, driver – और आपके पास के assets।
 </hi-IN>

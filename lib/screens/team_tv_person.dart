@@ -14,6 +14,7 @@ import '../ui/hr_skin.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_places.dart' show PlacesMap;
+import 'salary_cost.dart' show costCard, hasCost;      // (3.262.0) direct + indirect salary
 import 'team_boss.dart' show changeReportingPerson;
 import 'team_hist.dart' show TeamHistoryScreen;
 import 'team_tv.dart';
@@ -495,6 +496,7 @@ class _PayState extends _Part<_Pay> {
             if (!cur) tvLink(tv('‹ This month'), key: 'tv-pnow', onTap: () => _to('')),
           ]),
         ),
+        if (cur && hasCost(j['cost'])) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: costCard(context, j['cost'] as Map, key: const Key('tv-cost'), name: tvS(tvM(j['emp'])['name']))),
         if (days.isNotEmpty)
           tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.fact_check_rounded, tv('His days are counted'), end: Text(cur ? '1 – ${tvDm(today)}' : tvMonth(mo), style: tvSub())), tvSeg([(tvN(days['present']), tvBar['g']!), (tvN(days['absent']), tvBar['r']!), (tvN(days['paid_leave']) + tvN(days['unpaid_leave']), tvBar['b']!), (tvN(days['week_off']) + tvN(days['holiday']), tvBar['s']!)]), tvLegend([(tv('Present'), tvBar['g']!, tvNum(days['present'])), (tv('Absent'), tvBar['r']!, tvNum(days['absent'])), (tv('Weekly off, holiday'), tvBar['s']!, tvNum(tvN(days['week_off']) + tvN(days['holiday']))), (tv('Payable days'), tvBar['d']!, tvNum(days['payable']))])])),
         note,
@@ -516,6 +518,8 @@ class _PayState extends _Part<_Pay> {
           ]),
         ]),
       ),
+      // (3.262.0, his approved picture 1) direct + indirect salary and the assets with him – pressed: all of it
+      if (cur && hasCost(j['cost'])) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: costCard(context, j['cost'] as Map, key: const Key('tv-cost'), name: tvS(tvM(j['emp'])['name']))),
       tvCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           cap('Earned'),
