@@ -973,7 +973,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
       key: Key('pcs-c-$line-$id'),
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: on ? C.greenSoft : (l1 ? const Color(0xFFF3FAF5) : C.bg), borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? C.green : C.line, width: on ? 2 : 1)),
+      decoration: BoxDecoration(color: on ? C.greenSoft : (l1 ? const Color(0xFFF2F6FF) : C.bg), borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? C.green : C.line, width: on ? 2 : 1)),
       child: Row(children: [
         if (ed) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: on ? C.green : C.faint, size: 20)),
         Expanded(

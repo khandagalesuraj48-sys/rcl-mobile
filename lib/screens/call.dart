@@ -35,7 +35,7 @@ import '../core/applock.dart';
 import '../ui/sys_bars.dart';
 import '../ui/skeleton.dart';
 
-const _bg = Color(0xFF0B1410), _panel = Color(0xFF16231C), _btn = Color(0xFF1C1F28), _red = Color(0xFFE53935), _blue = Color(0xFF1E88E5);
+const _bg = Color(0xFF0A1020), _panel = Color(0xFF16203A), _btn = Color(0xFF1C1F28), _red = Color(0xFFE53935), _blue = Color(0xFF1E88E5);
 
 String _initials(String n) {
   // (3.92.0) a person of another site is named "Kiran Far (18B)": the site in brackets is not part of his initials

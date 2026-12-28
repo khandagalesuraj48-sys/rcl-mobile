@@ -1473,7 +1473,7 @@ class _HandoverScreenState extends State<HandoverScreen> {
               onTap: '${p['has'] ?? ''}'.isNotEmpty ? null : () => setState(() => to = '${p['email']}'),
               radius: 18,
               border: to == p['email'] ? C.green : null,
-              color: to == p['email'] ? const Color(0xFFF1FBF5) : Colors.white,
+              color: to == p['email'] ? const Color(0xFFF0F4FF) : Colors.white,
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Row(children: [
                 CircleAvatar(backgroundColor: _purpleSoft, child: Text('${p['name']}'.isEmpty ? '?' : '${p['name']}'.substring(0, 1).toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, color: _purple))),

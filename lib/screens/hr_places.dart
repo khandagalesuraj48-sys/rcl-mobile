@@ -187,7 +187,7 @@ class PlacesMap extends StatelessWidget {
       options: MapOptions(
         initialCenter: mid,
         initialZoom: zoom,
-        backgroundColor: sk.dark ? const Color(0xFF222226) : const Color(0xFFEAF0E6),
+        backgroundColor: sk.dark ? const Color(0xFF222226) : const Color(0xFFE8EDF8),
         interactionOptions: InteractionOptions(flags: live ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none),
       ),
       children: [

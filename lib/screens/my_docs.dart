@@ -910,7 +910,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
         Container(
           key: const Key('dockind-state'),
           padding: EdgeInsets.all(DS.card(w) + 2),
-          decoration: BoxDecoration(color: verified ? sk.tint(_green, const Color(0xFFF0FAF4)).$2 : sk.tint(_amber, const Color(0xFFFFF8E6)).$2, borderRadius: BorderRadius.circular(22), border: Border.all(color: (verified ? green : const Color(0xFFDDAD40)).withValues(alpha: .4))),
+          decoration: BoxDecoration(color: verified ? sk.tint(_green, const Color(0xFFF0F4FF)).$2 : sk.tint(_amber, const Color(0xFFFFF8E6)).$2, borderRadius: BorderRadius.circular(22), border: Border.all(color: (verified ? green : const Color(0xFFDDAD40)).withValues(alpha: .4))),
           child: Row(children: [
             Container(width: 50, height: 50, alignment: Alignment.center, decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16)), child: Icon(verified ? Icons.verified_rounded : Icons.hourglass_top_rounded, size: 28, color: verified ? green : const Color(0xFFA9741A))),
             const SizedBox(width: DS.s3),

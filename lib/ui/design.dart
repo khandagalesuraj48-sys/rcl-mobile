@@ -180,7 +180,7 @@ class _Chip extends StatelessWidget {
 /// refused / cancelled red, anything else grey.
 ({Color strip, Color fg, Color bg, String mr}) stateLook(String status) {
   final s = status.trim().toLowerCase();
-  if (s.isEmpty) return (strip: const Color(0xFFB9C0BB), fg: C.slate, bg: C.slateSoft, mr: '');
+  if (s.isEmpty) return (strip: const Color(0xFFB9BFCC), fg: C.slate, bg: C.slateSoft, mr: '');
   if (RegExp(r'reject|refus|cancel|sent back|returned|not ok|fail|lapsed|expired').hasMatch(s)) {
     return (strip: const Color(0xFFD9443A), fg: const Color(0xFFA61E1E), bg: C.redSoft, mr: s.contains('cancel') ? 'रद्द' : (s.contains('back') || s.contains('return') ? 'परत पाठवले' : 'नाकारले'));
   }
@@ -190,7 +190,7 @@ class _Chip extends StatelessWidget {
   if (RegExp(r'approv|verified|done|closed|complete|received|issued|accept|ok$|saved|passed|award').hasMatch(s)) {
     return (strip: const Color(0xFF24376C), fg: C.greenDark, bg: C.greenSoft, mr: s.contains('closed') ? 'बंद' : 'मंजूर');
   }
-  return (strip: const Color(0xFFB9C0BB), fg: C.slate, bg: C.slateSoft, mr: '');
+  return (strip: const Color(0xFFB9BFCC), fg: C.slate, bg: C.slateSoft, mr: '');
 }
 
 /// (design 9) A list card with a coloured strip on its left edge (its state). The card itself is as it was.
@@ -366,7 +366,7 @@ class StepBar extends StatelessWidget {
           border: now ? Border.all(color: color, width: 3) : null,
         ),
         alignment: Alignment.center,
-        child: ok ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : _plain(context, '${i + 1}', TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: now ? color : const Color(0xFF9AA29D))),
+        child: ok ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : _plain(context, '${i + 1}', TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: now ? color : const Color(0xFF9AA1B0))),
       );
     }
 
@@ -383,7 +383,7 @@ class StepBar extends StatelessWidget {
                 Expanded(child: i == steps.length - 1 ? const SizedBox() : Container(height: 3, decoration: BoxDecoration(color: i < done ? C.green : const Color(0xFFE5E0D4), borderRadius: BorderRadius.circular(2)))),
               ]),
               const SizedBox(height: 4),
-              _plain(context, tr(st.$1), TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: i < done ? C.green : (i == done ? color : const Color(0xFF9AA29D)))),
+              _plain(context, tr(st.$1), TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: i < done ? C.green : (i == done ? color : const Color(0xFF9AA1B0)))),
               if (mrOn) _plain(context, st.$2, const TextStyle(fontFamily: 'NotoDeva', fontSize: 10.5, color: C.faint)),
             ]),
           ),

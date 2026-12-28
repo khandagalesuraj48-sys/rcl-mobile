@@ -1211,7 +1211,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       // ONE size for every name: the biggest (11 down to 7) at which each name stands whole in two lines – no word cut (seven signs:
       // "Smart Onboarding" was cut at 7.5 on a 360 phone – the build's picture of 14-12-2026)
       bool fits(String t, double f) {
-        final st = TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, height: 1.15);
+        final st = TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, height: 1.15, letterSpacing: 0);
         final all = TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2, textAlign: TextAlign.center)..layout(maxWidth: room);
         return !all.didExceedMaxLines && t.split(RegExp(r'\s+')).every((w) => (TextPainter(text: TextSpan(text: w, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout()).width <= room);
       }
@@ -1240,7 +1240,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                       if (x.$6 > 0) Positioned(right: -8, top: -7, child: badge(x.$1, x.$6, x.$7)),
                     ]),
                     const SizedBox(height: 6),
-                    m.Text(x.$5, key: Key('${x.$1}-name'), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, color: sk.ink, height: 1.15)),
+                    m.Text(x.$5, key: Key('${x.$1}-name'), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, color: sk.ink, height: 1.15, letterSpacing: 0)),
                   ]),
                 ),
               ),

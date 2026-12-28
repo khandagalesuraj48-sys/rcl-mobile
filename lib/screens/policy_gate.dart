@@ -93,7 +93,7 @@ Widget policyStamp(Map s, {List<Map> rows = const []}) {
     key: const Key('pol-stamp'),
     width: double.infinity,
     padding: const EdgeInsets.all(DS.s4),
-    decoration: BoxDecoration(color: sk.dark ? _okSoft : const Color(0xFFF3FBF6), borderRadius: BorderRadius.circular(16), border: Border.all(color: _ok, width: 1.4)),
+    decoration: BoxDecoration(color: sk.dark ? _okSoft : const Color(0xFFF2F6FF), borderRadius: BorderRadius.circular(16), border: Border.all(color: _ok, width: 1.4)),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(width: 28, height: 28, decoration: const BoxDecoration(color: _green, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 19, color: Colors.white)),
       const SizedBox(width: DS.s3),

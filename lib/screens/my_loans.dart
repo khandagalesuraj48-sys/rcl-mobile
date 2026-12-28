@@ -317,7 +317,7 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
   Widget build(BuildContext context) {
     final pad = DS.page(MediaQuery.sizeOf(context).width), max = _n(widget.may['max']), gross = _n(widget.may['gross']), times = _n(widget.may['times']), pct = _n(widget.may['pct']);
     String num0(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
-    final (green, greenBg) = sk.tint(const Color(0xFF101D42), const Color(0xFFEAF6EE));
+    final (green, greenBg) = sk.tint(const Color(0xFF101D42), const Color(0xFFEAF0FF));
     final (gold, goldBg) = sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF5DC));
     Widget box(String text, bool on, VoidCallback tap, {required Key key, bool wide = false}) => Material(
           color: Colors.transparent,

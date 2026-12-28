@@ -1274,7 +1274,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-        decoration: BoxDecoration(color: _l.dark ? const Color(0x1F1D3474) : const Color(0xFFEEF8F1), borderRadius: BorderRadius.circular(14), border: Border.all(color: _l.dark ? const Color(0x401D3474) : const Color(0xFFCDD5EB))),
+        decoration: BoxDecoration(color: _l.dark ? const Color(0x1F1D3474) : const Color(0xFFEEF3FF), borderRadius: BorderRadius.circular(14), border: Border.all(color: _l.dark ? const Color(0x401D3474) : const Color(0xFFCDD5EB))),
         child: Row(children: [
           Icon(Icons.check_circle_rounded, size: 18, color: _l.dark ? const Color(0xFF3157C2) : CodeLook.good),
           const SizedBox(width: 8),
