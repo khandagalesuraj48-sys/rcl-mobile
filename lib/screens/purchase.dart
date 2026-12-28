@@ -5,6 +5,7 @@
  * Comparative Statement, Waiting for my approval (Admin), Suppliers and the CS limit (Super Admin) – purchase_work.dart. */
 import 'package:flutter/material.dart' hide Text;
 
+import '../ui/mod_switch.dart' show ModuleButton;
 import '../ui/ask_bot.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
@@ -105,7 +106,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
         mr: 'खरेदी',
         pic: 'inbox_tray',
         line: me == null ? '' : '${me?['siteName'] ?? s.siteName} · $role',
-        actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _start, icon: const Icon(Icons.refresh_rounded))]),
+        actions: withAsk([const ModuleButton(here: 'purchase'), IconButton(tooltip: tr('Refresh'), onPressed: _start, icon: const Icon(Icons.refresh_rounded))]),
       ),
       body: loading && me == null      // (3.203.0) a refresh keeps what is shown – the bones only while there is nothing yet
           ? const SkeletonList(tiles: 2, rows: 4)

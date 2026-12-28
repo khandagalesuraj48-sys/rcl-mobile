@@ -52,7 +52,7 @@ import 'label_scan.dart' show QrScanScreen;
 import 'logbook.dart' show LogBookScreen;
 import 'scan.dart';
 
-const _purple = Color(0xFF6D2FD0), _purpleDeep = Color(0xFF5521B5), _purpleSoft = Color(0xFFEFE7FB);
+const _purple = Color(0xFF3387CC), _purpleDeep = Color(0xFF2B71AB), _purpleSoft = Color(0xFFE9F2F9);
 
 /// (3.132.1, asked 17-11-2026: "apan jas tharwale tashi log book entry app madhe" – "Log Book = Smart Log Book") the site's Smart Log Book
 /// is on (its step 1zo run – Home's vlMe answered); set by Home at each reading. Off: the Log Book button opens the Log Book as before.
@@ -104,7 +104,7 @@ PreferredSizeWidget slbBar(BuildContext context, String title, String sub, {Stri
       preferredSize: const Size.fromHeight(92),
       child: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A4BE8), _purpleDeep]),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF5DA0D6), _purpleDeep]),
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
         ),
         child: SafeArea(
@@ -668,7 +668,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
         ),
       ..._pending(),
       // (3.176.0, his picture of 30-11-2026) ONE scan – the QR or the number plate, whichever the driver shows – and the list as big
-      _choice('slb-scan', 'Scan the vehicle', 'QR किंवा नंबर प्लेट – जे दाखवाल ते', Icons.qr_code_scanner_rounded, const [Color(0xFF2F9A66), Color(0xFF1E6B47)], _scanQr),
+      _choice('slb-scan', 'Scan the vehicle', 'QR किंवा नंबर प्लेट – जे दाखवाल ते', Icons.qr_code_scanner_rounded, const [Color(0xFF253B78), Color(0xFF172753)], _scanQr),
       _choice('slb-pick', 'Pick it from the list', 'यादीतून गाडी निवडा', Icons.list_rounded, const [Color(0xFF2F6FD6), Color(0xFF1E4FA8)], _pick),
       _box(
         color: C.blueSoft,
@@ -915,7 +915,7 @@ class _TakeVehicleScreenState extends State<TakeVehicleScreen> {
             alignment: Alignment.center,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF4ADE80), width: 3)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF2E53B9), width: 3)),
               child: Text(widget.seen, key: const Key('take-seen'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
             ),
           ),
@@ -1362,7 +1362,7 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
               child: Container(
                 width: 74,
                 height: 74,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFDC2626)]), boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 6))]),
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF9B116), Color(0xFFDC2626)]), boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 6))]),
                 child: const Icon(Icons.mic_rounded, color: Colors.white, size: 36),
               ),
             ),
@@ -1549,7 +1549,7 @@ class MyVehicleCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A4BE8), _purpleDeep]),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF5DA0D6), _purpleDeep]),
         boxShadow: [BoxShadow(color: _purple.withValues(alpha: .3), blurRadius: 22, offset: const Offset(0, 10))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

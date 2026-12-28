@@ -110,13 +110,13 @@ class Tone {
 }
 
 const tvTones = <String, Tone>{
-  'g': Tone(Color(0xFF0B7A45), Color(0xFFE4F5EC)),
-  'o': Tone(Color(0xFFB4500B), Color(0xFFFDEEDF)),
+  'g': Tone(Color(0xFF152553), Color(0xFFE4E9F5)),
+  'o': Tone(Color(0xFFB47E0B), Color(0xFFFDF4DF)),
   'r': Tone(Color(0xFFC22A1B), Color(0xFFFDE9E6)),
   'y': Tone(Color(0xFF8A5F00), Color(0xFFFBF1D6)),
   'b': Tone(Color(0xFF2563C9), Color(0xFFE5EEFC)),
   's': Tone(Color(0xFF59647E), Color(0xFFEDF0F5)),
-  'p': Tone(Color(0xFF7A4FC4), Color(0xFFF0EAFB)),
+  'p': Tone(Color(0xFF4F8FC4), Color(0xFFEBF3FA)),
   'h': Tone(Color(0xFF8F5B0F), Color(0xFFFBF0DC)),
   'n': Tone(Color(0xFF1B2C55), Color(0xFFE9EEF9)),
 };

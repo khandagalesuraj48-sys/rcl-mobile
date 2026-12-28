@@ -426,7 +426,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
           chip('wg-dx', days.contains(due) ? wt('Another day', 'दुसरा दिवस') : dayName(due), !days.contains(due), _date),
         ]),
         const SizedBox(height: DS.s4),
-        Material(color: Colors.transparent, child: Ink(decoration: sk.box(radius: 18), child: SwitchListTile(key: const Key('wg-photo'), value: photo, onChanged: busy ? null : (v) => setState(() => photo = v), title: Text('Photo needed', mr: 'Photo लागेल', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink)), activeTrackColor: const Color(0xFF17803F)))),
+        Material(color: Colors.transparent, child: Ink(decoration: sk.box(radius: 18), child: SwitchListTile(key: const Key('wg-photo'), value: photo, onChanged: busy ? null : (v) => setState(() => photo = v), title: Text('Photo needed', mr: 'Photo लागेल', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink)), activeTrackColor: const Color(0xFF182A5E)))),
         const SizedBox(height: DS.s3),
         Container(padding: const EdgeInsets.all(DS.s4), decoration: BoxDecoration(color: sk.dark ? const Color(0xFF232329) : const Color(0xFFE9EDF7), borderRadius: BorderRadius.circular(16)), child: Text('When it is done, the photo comes to you. The task closes only when you accept it – or you send it back with why.', mr: 'काम झाले की photo तुमच्याकडे येतो. तुम्ही accept केले तरच काम बंद होते – नाहीतर कारणासह परत.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4))),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wg-err'))),
@@ -650,7 +650,7 @@ class _WorkSummaryScreenState extends State<WorkSummaryScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     Row(children: [Expanded(child: m.Text(ws(x['name']), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))), m.Text('${wn(x['sent']).round()}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: workGreen)), m.Text(' / ${wn(x['n']).round()}', style: TextStyle(fontSize: 14.5, color: sk.muted))]),
                     const SizedBox(height: 8),
-                    ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(value: wn(x['n']) == 0 ? 0 : (wn(x['sent']) / wn(x['n'])).toDouble(), minHeight: 7, backgroundColor: sk.dark ? const Color(0xFF4A2B29) : const Color(0xFFF6D5D1), color: const Color(0xFF2C9A5B))),
+                    ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(value: wn(x['n']) == 0 ? 0 : (wn(x['sent']) / wn(x['n'])).toDouble(), minHeight: 7, backgroundColor: sk.dark ? const Color(0xFF4A2B29) : const Color(0xFFF6D5D1), color: const Color(0xFF223978))),
                   ]),
                 ),
             ]),

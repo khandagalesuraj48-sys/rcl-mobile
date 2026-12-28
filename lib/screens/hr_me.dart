@@ -43,6 +43,7 @@ import 'team_boss.dart' show changeReportingPerson;
 import 'team_tv.dart' show TeamTv, TeamTvHome;
 import 'wa_connect.dart';
 import 'hr_office.dart';
+import 'messages.dart' show openChat;
 import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
 import 'my_docs.dart' show FileViewer, ViewFile, verifyOrAdd;
@@ -57,7 +58,7 @@ export 'my_docs.dart' show MyDocsScreen;
 export 'policy_gate.dart' show CompanyPoliciesScreen, PolicyReadScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-const kMeSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF184833), Color(0xFF277E55), Color(0xFF59B585)], stops: <double>[0, .7, 1]);
+const kMeSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF131D38), Color(0xFF1E3162), Color(0xFF415692)], stops: <double>[0, .7, 1]);
 
 /// One line of a list card: a sign in its tile, the title, a small line, › (or nothing).
 Widget _li({required Key key, required String sign, IconData? icon, required Color c, required Color soft, required String en, required String mr, String sub = '', Color? ink, bool arrow = true, bool last = false, VoidCallback? onTap}) {
@@ -458,7 +459,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
   /// (3.258.0 – his words of 26-12-2026: "app madhe in jyani kel tyanche photo pn disu de … out kelel pn photo disu de … previous date che pn bghta yaw") the photo of his IN / of his OUT beside its
   /// time, on every day of the bar above; pressed – full screen, both. No photo (HR's own entry, the camera off for him, older than 90 days, an HR server of before): the time alone, as before.
   Widget _punch(Map p, String k) {
-    final url = '${p['${k}_photo'] ?? ''}', c = k == 'in' ? (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45)) : (sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B));
+    final url = '${p['${k}_photo'] ?? ''}', c = k == 'in' ? (sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655)) : (sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B));
     final none = Icon(Icons.person_outline_rounded, size: 22, color: sk.faint);
     final time = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       m.Text(k == 'in' ? 'IN' : 'OUT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c, height: 1.2)),
@@ -562,6 +563,14 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                   style: TextStyle(fontSize: 11.5, color: sk.faint)),
             ]),
           ),
+          if ('${p['id'] ?? ''}'.isNotEmpty)
+            IconButton(
+              key: Key('team-msg-${p['code']}'),
+              tooltip: _t('Message', 'Message'),
+              style: IconButton.styleFrom(backgroundColor: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFF14275C), fixedSize: const Size(44, 44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              onPressed: () => openChat(context, widget.ask, p, about: late > 0 ? {'day': '${j['day'] ?? ''}', 'in': '${p['in'] ?? ''}', 'late': late} : null),
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20, color: Color(0xFFF1D27A)),
+            ),
           // (3.226.0 – his words of 16-12-2026, his picture Team_1) ⋮ – Change reporting person · His attendance (history)
           PopupMenuButton<String>(
             key: Key('team-more-${p['code']}'),
@@ -640,7 +649,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                   _dayBar(),
                   const SizedBox(height: 12),
                   Row(children: [
-                    _count('in', isToday ? 'In' : 'Present', isToday ? 'आत' : 'हजर', n('in') + n('late') + n('present') + n('half'), const Color(0xFF0F7A45)),
+                    _count('in', isToday ? 'In' : 'Present', isToday ? 'आत' : 'हजर', n('in') + n('late') + n('present') + n('half'), const Color(0xFF152655)),
                     _count('late', 'Late', 'उशीर', n('late'), const Color(0xFF8A5A00)),
                     _count('leave', 'On leave', 'रजेवर', n('leave'), const Color(0xFF1F5FBF)),
                     _count('not', isToday ? 'Not marked' : 'Absent', isToday ? 'हजेरी नाही' : 'गैरहजर', n('not') + n('absent'), const Color(0xFFC22A1B)),
@@ -739,7 +748,7 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(border: i == n - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF3F5FA)))),
           child: Row(children: [
-            Icon(Icons.place_rounded, size: 20, color: r['counts'] == true ? const Color(0xFF0F7A45) : sk.faint),
+            Icon(Icons.place_rounded, size: 20, color: r['counts'] == true ? const Color(0xFF152655) : sk.faint),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -913,7 +922,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
       );
 
   Widget _slip(Map s, int i) {
-    final good = sk.tint(const Color(0xFF0F7A45), const Color(0xFFE3F7EC)).$1, bad = sk.tint(C.red, C.redSoft).$1;
+    final good = sk.tint(const Color(0xFF152655), const Color(0xFFE3E8F7)).$1, bad = sk.tint(C.red, C.redSoft).$1;
     final earn = (s['earnings'] as List? ?? const []).whereType<Map>().toList(), ded = (s['deductions'] as List? ?? const []).whereType<Map>().toList();
     // (3.138.0, rcl-hr step 18) the parts of his earned pay (his salary structure) and what the company pays beside it – only when there
     final parts = (s['components'] as List? ?? const []).whereType<Map>().toList(), er = (s['employer'] as List? ?? const []).whereType<Map>().toList();
@@ -1123,14 +1132,14 @@ class _AccountScreenState extends State<AccountScreen> {
       body: ListView(key: const Key('acc-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         hrCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), [
           _li(key: const Key('acc-id'), sign: '@', c: sk.accent, soft: const Color(0xFFEEF1F7), en: 'User ID', mr: 'User ID', sub: s.email, arrow: false),
-          if (s.mailVerified) _li(key: const Key('acc-verified'), sign: '✓', c: const Color(0xFF0F7A45), soft: const Color(0xFFE3F7EC), en: 'E-mail verified', mr: 'E-mail verify झाला', sub: s.mailLogin, arrow: false),
+          if (s.mailVerified) _li(key: const Key('acc-verified'), sign: '✓', c: const Color(0xFF152655), soft: const Color(0xFFE3E8F7), en: 'E-mail verified', mr: 'E-mail verify झाला', sub: s.mailLogin, arrow: false),
           if (s.mailCanVerify)
             _li(key: const Key('acc-verify'), sign: '!', c: const Color(0xFF8A5A00), soft: const Color(0xFFFFF3D1), en: 'Verify my e-mail', mr: 'माझा e-mail verify करा', sub: _t('Then you can also sign in with a code by e-mail', 'मग e-mail वरील code ने सुद्धा sign in करता येईल'), onTap: () async {
               await openVerifyEmail(context);
               if (mounted) setState(() {});
             }),
           // (3.167.0) the Portal's WhatsApp assistant – "My HR" people ask about their own attendance there
-          if (s.waBot) _li(key: const Key('acc-wa'), sign: 'W', c: const Color(0xFF0F7A45), soft: const Color(0xFFE3F7EC), en: 'Connect WhatsApp', mr: 'WhatsApp जोडा', sub: _t('Ask about your ERP on WhatsApp', 'WhatsApp वर ERP बद्दल विचारा'), onTap: () => openWaConnect(context)),
+          if (s.waBot) _li(key: const Key('acc-wa'), sign: 'W', c: const Color(0xFF152655), soft: const Color(0xFFE3E8F7), en: 'Connect WhatsApp', mr: 'WhatsApp जोडा', sub: _t('Ask about your ERP on WhatsApp', 'WhatsApp वर ERP बद्दल विचारा'), onTap: () => openWaConnect(context)),
           _li(key: const Key('acc-pw'), sign: 'P', c: sk.accent, soft: const Color(0xFFEEF1F7), en: 'Change password', mr: 'Password बदला', sub: _t('One password for everything', 'सगळ्यासाठी एकच password'), last: true, onTap: _password),
         ]),
       ]),

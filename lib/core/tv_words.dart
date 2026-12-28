@@ -184,6 +184,7 @@ const Map<String, (String, String)> kTvWords = {
   'Multiple Site Access': ('अनेक साइटचा Access', 'कई साइट का Access'),
   'Multiple sites': ('अनेक साइट', 'कई साइट'),
   'My Team Permissions': ('My Team परवानग्या', 'My Team अनुमतियाँ'),
+  'Message': ('मेसेज', 'मैसेज'),
   'My team': ('माझी टीम', 'मेरी टीम'),
   'My team › {0}': ('माझी टीम › {0}', 'मेरी टीम › {0}'),
   'Name': ('नाव', 'नाम'),

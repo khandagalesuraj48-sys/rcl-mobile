@@ -8,18 +8,17 @@ import 'package:flutter/material.dart' as m show Text;
 import '../core/ds.dart';
 import 'hr_skin.dart';
 import 'motion.dart' show Bounce;
-import 'net_chip.dart' show NetPin;
 import 't.dart';
 
 /// the colours of the signs – one a kind of thing, the same in the light and the dark
 abstract final class SetC {
-  static const blue = Color(0xFF2F6FDE), green = Color(0xFF1E9A5B), slate = Color(0xFF6A7387), violet = Color(0xFF5558C8), teal = Color(0xFF17919F), orange = Color(0xFFD9822B), red = Color(0xFFCF4A41), gold = Color(0xFFB9831A), grey = Color(0xFF7B8394);
+  static const blue = Color(0xFF2F6FDE), green = Color(0xFF1D3473), slate = Color(0xFF6A7387), violet = Color(0xFF5558C8), teal = Color(0xFF1C3372), orange = Color(0xFFD9A22B), red = Color(0xFFCF4A41), gold = Color(0xFFB9831A), grey = Color(0xFF7B8394);
   static Color get page => sk.dark ? sk.bg : const Color(0xFFF2F3F7);
   static Color get card => sk.dark ? const Color(0xFF1F1F22) : Colors.white;
   static Color get line => sk.dark ? const Color(0xFF313136) : const Color(0xFFE6E8EE);
   static Color get quiet => sk.dark ? const Color(0xFF9A9AA2) : const Color(0xFF6F778B);
   static Color get arrow => sk.dark ? const Color(0xFF5C5C64) : const Color(0xFFB4BAC8);
-  static Color get good => sk.dark ? const Color(0xFF58D68D) : const Color(0xFF12803F);
+  static Color get good => sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF17295B);
   static Color get warn => sk.dark ? const Color(0xFFE0B25A) : const Color(0xFF9A6414);
   static Color get bad => sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B);
 }
@@ -45,7 +44,6 @@ class SetPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(DS.s1, DS.s1, 0, DS.s3),
             child: Row(children: [
               Expanded(child: Text(title, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 27, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
-              const NetPin(),
             ]),
           ),
         ...children,
@@ -88,7 +86,6 @@ class SetPage extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  const NetPin(),
                 ]),
               ]),
             ),

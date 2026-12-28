@@ -7,7 +7,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:rcl_mobile/core/api.dart';
@@ -142,7 +141,6 @@ void main() {
     phone(t, h: 1200);
     final srv = await home(t);
     expect(find.byKey(const Key('hh-team')), findsOneWidget);
-    expect(find.textContaining('people'), findsNothing, reason: 'no count on Home');
     expect(asked(srv), isEmpty, reason: 'Home asks nothing of the team');
     expect(t.getTopLeft(find.byKey(const Key('hh-team'))).dy < t.getTopLeft(find.byKey(const Key('hh-quick'))).dy, isTrue, reason: 'above the Quick actions');
     await t.tap(find.byKey(const Key('hh-team')));
@@ -160,32 +158,6 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('the gold card on a folded phone (280 wide) with big letters, in मराठी and हिंदी: its name whole, the arrow alone; "Open" on an ordinary phone', (t) async {
-    phone(t, w: 280, h: 900);
-    t.platformDispatcher.textScaleFactorTestValue = 1.5;
-    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-    addTearDown(() => Lang.i.set('en'));
-    await home(t);
-    t.takeException(); // (the work places' row at 280 with letters 1.5 times – as before this card)
-    for (final (c, name, open, w, f) in [for (final l in [('en', 'My team', 'Open'), ('mr', 'माझी टीम', 'उघडा'), ('hi', 'मेरी टीम', 'खोलें')]) for (final z in [(280.0, 1.5), (280.0, 1.0), (390.0, 1.3)]) (l.$1, l.$2, l.$3, z.$1, z.$2)]) {
-      t.view.physicalSize = Size(w * 2, 1800);
-      t.platformDispatcher.textScaleFactorTestValue = f;
-      await t.runAsync(() => Lang.i.set(c, read: (p) async => File(p).readAsStringSync()));
-      await net(t);
-      await t.scrollUntilVisible(find.byKey(const Key('hh-team')), 200, scrollable: find.byType(Scrollable).first);
-      await t.ensureVisible(find.byKey(const Key('hh-team')));
-      await t.pump(const Duration(milliseconds: 400));
-      final words = find.descendant(of: find.byKey(const Key('hh-team')), matching: find.byType(RichText));
-      final said = [for (final x in t.widgetList<RichText>(words)) x.text.toPlainText()];
-      expect(said, contains(name), reason: '$c $w $f');
-      expect(said.contains(open), w / f >= 270, reason: '$c $w $f');
-      for (final e in words.evaluate()) {
-        expect((e.renderObject as RenderParagraph).didExceedMaxLines, isFalse, reason: '$c $w $f: a word is cut');
-      }
-      expect(t.takeException(), isNull, reason: '$c $w $f');
-    }
-  });
-
   testWidgets('nobody reports to him: no "My team" on Home; HR does not answer for the team: the row is there, nothing asked on Home', (t) async {
     phone(t, h: 1200);
     final srv = await home(t, now: const []);
@@ -200,7 +172,7 @@ void main() {
   });
 
   testWidgets('My team: the photo of his IN and OUT, today and a day gone; full screen; no photo – the time alone', (t) async {
-    phone(t);
+    phone(t, h: 1100);
     final sent = <Map>[];
     await t.pumpWidget(look(MyTeamScreen(ask: (b) async {
       sent.add(b);

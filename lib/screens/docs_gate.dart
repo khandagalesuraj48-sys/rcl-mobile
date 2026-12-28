@@ -153,12 +153,12 @@ class _DocGateScreenState extends State<DocGateScreen> {
   bool loading = true;
   String busy = '', err = '';
 
-  static const _acc = Color(0xFFCE3B2F), _accSoft = Color(0xFFFBE8E5), _grn = Color(0xFF139150), _grnSoft = Color(0xFFE2F6EA);
+  static const _acc = Color(0xFFCE3B2F), _accSoft = Color(0xFFFBE8E5), _grn = Color(0xFF1A2E66), _grnSoft = Color(0xFFE2E7F6);
   static const _ic = {
     'aadhaar': (Icons.badge_rounded, Color(0xFF3F5BD6), Color(0xFFEAEFFF)),
     'pan': (Icons.credit_card_rounded, Color(0xFFC9960A), Color(0xFFFBF2D8)),
-    'bank_passbook': (Icons.account_balance_rounded, Color(0xFF0E8D7E), Color(0xFFDEF5F1)),
-    'licence': (Icons.directions_car_rounded, Color(0xFF6B4FE6), Color(0xFFEDE8FF)),
+    'bank_passbook': (Icons.account_balance_rounded, Color(0xFF182C61), Color(0xFFDEE4F5)),
+    'licence': (Icons.directions_car_rounded, Color(0xFF5EA1D7), Color(0xFFEDF4FA)),
     'education': (Icons.school_rounded, Color(0xFFD5527A), Color(0xFFFCE7EE)),
   };
   static const _hint = {'aadhaar': 'front & back', 'pan': '', 'bank_passbook': 'passbook / cancelled cheque', 'licence': 'front & back', 'education': 'degree / marksheet'};
@@ -523,7 +523,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
         child: Container(
           width: 54,
           height: 54,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: pdf ? const Color(0xFFFBEAE3) : const Color(0xFFEFF2F7), border: Border.all(color: const Color(0xFFE7E2D8))),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: pdf ? const Color(0xFFFBF3E3) : const Color(0xFFEFF2F7), border: Border.all(color: const Color(0xFFE7E2D8))),
           child: Icon(pdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded, color: pdf ? const Color(0xFFC85A3C) : const Color(0xFF5E6C86), size: 22),
         ),
       ),

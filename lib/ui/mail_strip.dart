@@ -59,13 +59,13 @@ class _MailStripState extends State<MailStrip> {
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
       decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(14)),
       child: Row(children: [
-        const Icon(Icons.mark_email_unread_outlined, size: 20, color: Color(0xFF713F12)),
+        const Icon(Icons.mark_email_unread_outlined, size: 20, color: Color(0xFF715312)),
         const SizedBox(width: 8),
-        const Expanded(child: Text('Verify your e-mail', mr: 'तुमचा email verify करा', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF713F12)))),
+        const Expanded(child: Text('Verify your e-mail', mr: 'तुमचा email verify करा', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF715312)))),
         if (s.mailCanVerify)
           TextButton(
             key: const Key('mail-strip-go'),
-            style: TextButton.styleFrom(foregroundColor: const Color(0xFF713F12), backgroundColor: Colors.white, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+            style: TextButton.styleFrom(foregroundColor: const Color(0xFF715312), backgroundColor: Colors.white, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
             onPressed: () => openVerifyEmail(context),
             child: const Text('Verify now', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           ),

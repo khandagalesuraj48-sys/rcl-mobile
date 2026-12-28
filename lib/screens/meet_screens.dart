@@ -12,7 +12,7 @@ import '../core/meet.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 
-const _navy = Color(0xFF0F1F3D), _graphite = Color(0xFF0E0E10), _card = Color(0xFF1F1F23), _gold = Color(0xFFC9A25C), _red = Color(0xFFDC2626), _green = Color(0xFF16A34A);
+const _navy = Color(0xFF0F1F3D), _graphite = Color(0xFF0E0E10), _card = Color(0xFF1F1F23), _gold = Color(0xFFC9A25C), _red = Color(0xFFDC2626), _green = Color(0xFF1D3473);
 
 String _initials(String n) {
   final p = n.trim().split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();

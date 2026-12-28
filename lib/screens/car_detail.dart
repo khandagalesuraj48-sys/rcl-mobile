@@ -110,9 +110,9 @@ class _CarPicState extends State<CarPic> {
   }
 
   Widget _none(String w) => ColoredBox(
-        color: widget.dark ? const Color(0xFF2B3A33) : const Color(0xFFEFEADF),
+        color: widget.dark ? const Color(0xFF22252D) : const Color(0xFFEFEADF),
         child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(carIcon(widget.type), size: widget.full ? 72 : 40, color: widget.dark ? const Color(0xFF8FA399) : const Color(0xFFB9B19E)),
+          Icon(carIcon(widget.type), size: widget.full ? 72 : 40, color: widget.dark ? const Color(0xFF6C7283) : const Color(0xFFB9B19E)),
           if (widget.words && w.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(w, style: TextStyle(fontSize: widget.full ? 14 : 11.5, color: widget.dark ? const Color(0xFFC9D5CE) : const Color(0xFF9A9483)))),
         ])),
       );

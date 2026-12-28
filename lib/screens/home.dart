@@ -21,11 +21,12 @@ import '../core/push.dart' show pushUpdateTick;
 import '../core/session.dart';
 import '../core/update.dart';
 import '../core/whats_new.dart' show offerNews;
+import '../core/net.dart' as nt show w3;
+import '../ui/mod_switch.dart' show canSwitch, showModuleSwitch;
 import '../ui/advert.dart';
 import '../ui/mess_card.dart';
 import '../ui/brand.dart' show ClientLogo, ProductBlock;
 import '../ui/motion.dart';
-import '../ui/net_chip.dart' show NetChip;
 import '../ui/mail_strip.dart';
 import '../ui/ask_bot.dart';
 import '../ui/push_back.dart';
@@ -114,16 +115,16 @@ List<ModuleTile> vehicleMods(Session s) => [for (final m in kModules) if (m.visi
 
 // (3.97.0, his design 2) each module's tile in the module's own colour – the same as the band at the top of its screens
 const kModules = [
-  ModuleTile('Machinery', 'यंत्रे', 'tractor', Color(0xFF1E5A40), C.greenSoft, native: 'masters'), // (3.4.0) the app's own Master screens
-  ModuleTile('Logbook', 'लॉगबुक', 'notebook', Color(0xFF5E2BAA), C.purpleSoft, native: 'logbook', perm: 'Log Book'), // (3.142.0) the Log Book entry (old)
-  ModuleTile('Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', Color(0xFF6D2FD0), Color(0xFFEFE7FB), native: 'slb', perm: 'Log Book'), // (3.142.0) the Smart Log Book (new)
+  ModuleTile('Machinery', 'यंत्रे', 'tractor', Color(0xFF172446), C.greenSoft, native: 'masters'), // (3.4.0) the app's own Master screens
+  ModuleTile('Logbook', 'लॉगबुक', 'notebook', Color(0xFF2B71AA), C.purpleSoft, native: 'logbook', perm: 'Log Book'), // (3.142.0) the Log Book entry (old)
+  ModuleTile('Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', Color(0xFF3387CC), Color(0xFFE9F2F9), native: 'slb', perm: 'Log Book'), // (3.142.0) the Smart Log Book (new)
   ModuleTile('Diesel', 'डिझेल', 'fuel_pump', Color(0xFFA61E1E), C.redSoft, native: 'diesel'),
   ModuleTile('Maintenance', 'देखभाल', 'wrench', Color(0xFFC0461A), C.orangeSoft, native: 'breakdown', perm: 'Breakdown'), // (3.7.0) the app's own Breakdown
-  ModuleTile('Billing', 'बिलिंग', 'receipt', Color(0xFF4535B0), Color(0xFFE8E5FB), native: 'billing'), // (3.8.0) the app's own Billing screens
-  ModuleTile('Store', 'स्टोअर', 'package', Color(0xFFA65E00), C.amberSoft, native: 'store', module: 'store'), // (3.10.0) the app's own Store screens
+  ModuleTile('Billing', 'बिलिंग', 'receipt', Color(0xFF3579B0), Color(0xFFE7F1F9), native: 'billing'), // (3.8.0) the app's own Billing screens
+  ModuleTile('Store', 'स्टोअर', 'package', Color(0xFFA67100), C.amberSoft, native: 'store', module: 'store'), // (3.10.0) the app's own Store screens
   ModuleTile('Purchase', 'खरेदी', 'inbox_tray', Color(0xFF1A4FB0), C.blueSoft, native: 'purchase', module: 'purchase'), // (3.72.0) the Purchase Department (rcl-purchase)
-  ModuleTile('Engineering', 'अभियांत्रिकी', 'building_construction', Color(0xFF0B6870), Color(0xFFDDF2F3), native: 'engineering', module: 'engineering'), // (3.93.0) RFI, Hindrances, PPC (rcl-engineering)
-  ModuleTile('HR', 'हजेरी', 'calendar', Color(0xFF9C1F55), Color(0xFFFCE4EE), native: 'hr'), // (3.103.0) HR – my attendance (rcl-hr): 'hr' or "My HR" ('hrme')
+  ModuleTile('Engineering', 'अभियांत्रिकी', 'building_construction', Color(0xFF13234D), Color(0xFFDDE3F3), native: 'engineering', module: 'engineering'), // (3.93.0) RFI, Hindrances, PPC (rcl-engineering)
+  ModuleTile('HR', 'हजेरी', 'calendar', Color(0xFF256396), Color(0xFFE7F1F9), native: 'hr'), // (3.103.0) HR – my attendance (rcl-hr): 'hr' or "My HR" ('hrme')
   ModuleTile('Reports', 'रिपोर्ट्स', 'bar_chart', Color(0xFF344054), C.slateSoft, native: 'reports'),
   ModuleTile('Administration', 'प्रशासन', 'gear', C.slate, C.slateSoft, native: 'admin', admin: true), // (3.9.0) the app's own Admin screens
 ];
@@ -259,7 +260,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       final tankers = s.canSee('Log Book') && s.machines.any((m) => m.onSite(s.today) && m.waterTanker);
       return [
         if (oldLbFor(s)) ('logbook', 'Log Book', 'लॉग बुक', 'notebook', C.purpleSoft, () => then(openLogBook(context))),
-        if (smartLbFor(s)) ('slb', 'Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', const Color(0xFFEFE7FB), () => then(openSmartLogBook(context))),
+        if (smartLbFor(s)) ('slb', 'Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', const Color(0xFFE9F2F9), () => then(openSmartLogBook(context))),
         if (s.canSee('Vehicle Allocation')) ('valloc', 'Vehicle Allocation', 'गाडी वाटप', 'articulated_lorry', C.purpleSoft, () => then(openVehicleAllocation(context))),
         if (s.canSee('Driver Master')) ('drivers', 'Driver Master', 'ड्रायव्हर मास्टर', 'sport_utility_vehicle', C.greenSoft, () => then(openDriverMaster(context))),
         if (s.canSee('Live Tracking')) ('vtrack', 'Live Tracking', 'लाइव्ह ट्रॅकिंग', 'round_pushpin', C.blueSoft, () => then(openLiveTracking(context))),
@@ -529,13 +530,14 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
     // (3.18.0) every module is the app's own screens – no web page in the app
   }
 
+  /// (3.265.0) the same "Change module" as in every module (ui/mod_switch.dart): the module, then its site
   Future<void> _site() async {
     final s = SessionScope.read(context);
-    if (s.sites.length < 2) {
+    if (!canSwitch(s)) {
       toast(context, 'You have one site: ${s.siteName}.');
       return;
     }
-    if (await ask(context, 'Change site?', bi('Open another of your sites.', 'दुसरी site उघडायची?'), yes: 'Change')) s.pickAnotherSite();
+    await showModuleSwitch(context, here: 'mechanical');
   }
 
   String get _hello {
@@ -767,7 +769,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                     child: const DecoratedBox(
                       key: Key('home-ho-head'),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE3F1E8), C.bg]),
+                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE3E7F1), C.bg]),
                       ),
                     ),
                   )
@@ -844,10 +846,8 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(10, 14, 0, 0),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        // (3.171.0 patch 4 – SNI picture 1, option A) on Home the network's chip sits at the end of the greeting line
                         Row(children: [
                           Expanded(child: Text(_hello, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: C.greenDark))),
-                          const Padding(padding: EdgeInsets.only(right: 6), child: IntrinsicWidth(child: SizedBox(height: 20, child: OverflowBox(maxHeight: 26, child: NetChip(dark: false, pad: false))))),
                         ]),
                         Row(children: [
                           Flexible(child: Text(first.isEmpty ? 'Namaskar' : first, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, height: 1.15))),
@@ -872,11 +872,11 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                                  Text(s.sites.length > 1 ? bi('Change site', 'साइट बदला') : (s.site?.show ?? ''),      // (3.189.0) its short name (VTR), not its code (S1)
+                                  Text(canSwitch(s) ? nt.w3('Change module', 'Module बदला', 'Module बदलें') : (s.site?.show ?? ''),      // (3.189.0) its short name (VTR), not its code (S1)
                                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
                                 ]),
                               ),
-                              if (s.sites.length > 1) const Icon(Icons.chevron_right_rounded, color: C.faint, size: 20),
+                              if (canSwitch(s)) const Icon(Icons.grid_view_rounded, color: C.greenDark, size: 18),
                             ]),
                           ),
                         ),
@@ -950,7 +950,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           width: _slbPage == i ? 22 : 8,
                           height: 8,
-                          decoration: BoxDecoration(color: _slbPage == i ? (i == 0 ? C.green : const Color(0xFF6D2FD0)) : C.line, borderRadius: BorderRadius.circular(4)),
+                          decoration: BoxDecoration(color: _slbPage == i ? (i == 0 ? C.green : const Color(0xFF3387CC)) : C.line, borderRadius: BorderRadius.circular(4)),
                         ),
                     ]),
                   ]),
@@ -1126,7 +1126,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         'log': logEntries == null ? ('Log book of the vehicles', 'गाड्यांची लॉग बुक') : ('Today $logEntries entries${lbPend == null ? '' : ' · $lbPend pending'}', 'आज $logEntries नोंदी${lbPend == null ? '' : ' · $lbPend बाकी'}'),
         'maint': VehAlerts.i.n > 0 ? ('${VehAlerts.i.n} alerts to look at', '${VehAlerts.i.n} सूचना पाहायच्या') : ('Bills, breakdown, papers', 'Bills, ब्रेकडाऊन, कागदपत्रे'),
       };
-      const looks = {'fuel': ('fuel_pump', C.greenLight, C.greenEnd), 'log': ('notebook', Color(0xFF8A4FDC), Color(0xFF5E2BAA)), 'maint': ('wrench', Color(0xFFEA6A3C), Color(0xFFC0461A))};
+      const looks = {'fuel': ('fuel_pump', C.greenLight, C.greenEnd), 'log': ('notebook', Color(0xFF569CD5), Color(0xFF2B71AA)), 'maint': ('wrench', Color(0xFFEA6A3C), Color(0xFFC0461A))};
       return [
         Padding(
           padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, 28),
@@ -1417,7 +1417,7 @@ class _EdgeOpen extends StatelessWidget {
 }
 
 /// (3.31.0) the colours of the places in the stock bar (gold, light green, …)
-const _locTone = [C.goldLight, Color(0xFF90D7AE), Color(0xFFACC0F5), Color(0xFFECAA98)];
+const _locTone = [C.goldLight, Color(0xFF90A3D7), Color(0xFFACC0F5), Color(0xFFECAA98)];
 
 /// (3.31.0) ≡ – every module he may open, Call, Approvals, My settings, Help.
 class _HomeMenu extends StatelessWidget {

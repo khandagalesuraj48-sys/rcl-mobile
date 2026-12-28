@@ -61,8 +61,8 @@ String _inst(num n) => _t('${n.toInt()} ${n == 1 ? 'instalment' : 'instalments'}
 /// Waiting · Approved · Paid · Repaid · Refused · Taken back
 Widget _chip(Map q, {bool repaid = false, Key? key}) {
   final (String text, Color bg, Color ink) = switch ('${q['status']}') {
-    'approved' => (_t('Approved', 'मंजूर'), const Color(0xFFDDF3E4), const Color(0xFF0B5E32)),
-    'paid' => repaid ? (_t('Repaid', 'फेडले'), const Color(0xFFDDF3E4), const Color(0xFF0B5E32)) : (_t('Money paid', 'पैसे दिले'), const Color(0xFFDCE7FD), const Color(0xFF1B4DB3)),
+    'approved' => (_t('Approved', 'मंजूर'), const Color(0xFFDDE3F3), const Color(0xFF101D42)),
+    'paid' => repaid ? (_t('Repaid', 'फेडले'), const Color(0xFFDDE3F3), const Color(0xFF101D42)) : (_t('Money paid', 'पैसे दिले'), const Color(0xFFDCE7FD), const Color(0xFF1B4DB3)),
     'refused' => (_t('Refused', 'नाकारले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A)),
     'cancelled' => (_t('Closed', 'बंद'), const Color(0xFFEEF1F7), const Color(0xFF3A4356)),
     _ => askOf(q) != null ? (_t('Answer needed', 'उत्तर द्या'), const Color(0xFFFDE2E0), const Color(0xFFA3211A)) : (_t('Waiting', 'थांबले आहे'), const Color(0xFFFFF0CC), const Color(0xFF7A5200)),
@@ -196,7 +196,7 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
                     if (j != null && j!['ready'] != true) hrCard([Text('Advance and loan are not open in the app yet.', mr: 'Advance आणि loan अजून app मध्ये सुरू नाही.', key: const Key('ln-notready'), style: TextStyle(fontSize: 15, color: sk.ink))]),
                     for (final a in running) Padding(padding: const EdgeInsets.only(bottom: DS.s4), child: loanHero(a, key: Key('ln-run-${a['kind']}'), onTap: reqOf(a) == null ? null : () => _open(reqOf(a)))),
                     if (j?['ready'] == true) ...[
-                      _kind('advance', 'Salary advance', 'पगार advance', 'A small amount, cut from the next salaries', 'थोडी रक्कम, पुढच्या पगारातून कापली जाते', Icons.payments_outlined, const Color(0xFFDDF3E4), const Color(0xFF17603D)),
+                      _kind('advance', 'Salary advance', 'पगार advance', 'A small amount, cut from the next salaries', 'थोडी रक्कम, पुढच्या पगारातून कापली जाते', Icons.payments_outlined, const Color(0xFFDDE3F3), const Color(0xFF13214A)),
                       _kind('loan', 'Loan', 'Loan', 'Cut from your salary every month. No interest.', 'दर महिन्याच्या पगारातून कापले जाते. व्याज नाही.', Icons.savings_outlined, const Color(0xFFE0E9FC), const Color(0xFF1F55C4)),
                     ],
                     if (rows.isNotEmpty) ...[
@@ -317,7 +317,7 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
   Widget build(BuildContext context) {
     final pad = DS.page(MediaQuery.sizeOf(context).width), max = _n(widget.may['max']), gross = _n(widget.may['gross']), times = _n(widget.may['times']), pct = _n(widget.may['pct']);
     String num0(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
-    final (green, greenBg) = sk.tint(const Color(0xFF0B5E32), const Color(0xFFEAF6EE));
+    final (green, greenBg) = sk.tint(const Color(0xFF101D42), const Color(0xFFEAF6EE));
     final (gold, goldBg) = sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF5DC));
     Widget box(String text, bool on, VoidCallback tap, {required Key key, bool wide = false}) => Material(
           color: Colors.transparent,
@@ -350,7 +350,7 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
             Container(
               key: const Key('ln-may'),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: greenBg, borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.dark ? Colors.transparent : const Color(0xFFC4E5CF))),
+              decoration: BoxDecoration(color: greenBg, borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.dark ? Colors.transparent : const Color(0xFFC4CDE5))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 m.Text(_t('You may ask up to ${rupees(max)}', 'तुम्ही ${rupees(max)} पर्यंत मागू शकता'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: green)),
                 m.Text(
@@ -517,7 +517,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
   // one step of the road: done (✓ green) · now (gold) · still to come (grey) · no (red)
   Widget _step(String title, String sub, String state, {bool last = false, Key? key}) {
     final (Color bg, Color ink, IconData icon) = switch (state) {
-      'done' => (const Color(0xFF1B7F4B), Colors.white, Icons.check_rounded),
+      'done' => (const Color(0xFF182B60), Colors.white, Icons.check_rounded),
       'now' => (sk.dark ? const Color(0x55DDAD40) : const Color(0xFFFFF0CC), sk.dark ? const Color(0xFFF3D98F) : const Color(0xFF7A5200), Icons.hourglass_bottom_rounded),
       'no' => (sk.dark ? const Color(0x66C22A1B) : const Color(0xFFFDE2E0), sk.dark ? const Color(0xFFFFB4A9) : const Color(0xFFA3211A), Icons.close_rounded),
       _ => (sk.blank, sk.faint, Icons.schedule_rounded),
@@ -573,7 +573,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
       key: Key('ln-c-${c['k']}'),
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(width: 26, height: 26, decoration: BoxDecoration(color: ok ? const Color(0xFF1B7F4B) : const Color(0xFFB97A00), shape: BoxShape.circle), child: Icon(ok ? Icons.check_rounded : Icons.priority_high_rounded, size: 16, color: Colors.white)),
+        Container(width: 26, height: 26, decoration: BoxDecoration(color: ok ? const Color(0xFF182B60) : const Color(0xFFB97A00), shape: BoxShape.circle), child: Icon(ok ? Icons.check_rounded : Icons.priority_high_rounded, size: 16, color: Colors.white)),
         const SizedBox(width: 12),
         Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -592,7 +592,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
               Container(
                 width: w,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                decoration: BoxDecoration(color: x.cut ? (sk.dark ? const Color(0x3334C274) : const Color(0xFFE4F4EA)) : sk.blank, borderRadius: BorderRadius.circular(11)),
+                decoration: BoxDecoration(color: x.cut ? (sk.dark ? const Color(0x33294697) : const Color(0xFFE4E8F4)) : sk.blank, borderRadius: BorderRadius.circular(11)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   FittedBox(fit: BoxFit.scaleDown, child: m.Text('${x.cut ? '✓ ' : ''}${_short(x.month)}', style: TextStyle(fontSize: 12.5, color: sk.muted))),
                   FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(x.amount), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink))),

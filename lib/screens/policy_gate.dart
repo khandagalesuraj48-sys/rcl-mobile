@@ -29,19 +29,17 @@ import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
-import '../ui/set_list.dart' show SetC, SetCard, SetRow;
 import '../ui/skeleton.dart';
 import '../ui/design.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart' show InfoLine, errText, toast;
-import 'att_policy.dart' show AttPolicyScreen;
 import 'attendance.dart' show attendPdfOut;
 import 'my_docs.dart' show FileViewer, ViewFile;
 
 typedef PolAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-const _green = Color(0xFF1E7C43), _greenSoft = Color(0xFFDDF3E4), _amber = Color(0xFF6B4700), _amberSoft = Color(0xFFFFF1CC);
+const _green = Color(0xFF182B60), _greenSoft = Color(0xFFDDE3F3), _amber = Color(0xFF6B4700), _amberSoft = Color(0xFFFFF1CC);
 
 String _dmy(Object? d) {
   final s = '${d ?? ''}';
@@ -741,15 +739,12 @@ class _CompanyPoliciesScreenState extends State<CompanyPoliciesScreen> {
                   if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('pol-err')),
                   if (err.isEmpty && rows.isEmpty) InfoLine(_t('No company policy for you yet.', 'तुमच्यासाठी अजून company policy नाही.'), key: const Key('pol-none')),
                   for (final r in rows) _card(r),
-                  // (3.261.0 – "ekach gost 2 thikani nasu nko") the rules of leave and attendance stand with the policies – one place for every rule (it was a row of the menu)
-                  const SizedBox(height: DS.s2),
-                  SetCard(children: [SetRow('me-attpolicy', Icons.rule_rounded, SetC.orange, 'Leave & attendance policy', 'रजा व हजेरी नियम', onTap: () => Navigator.of(context).push(hrRoute<void>(AttPolicyScreen(ask: widget.ask))))]),
                 ]),
               ),
       );
 }
 
-const _sky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF184833), Color(0xFF277E55), Color(0xFF59B585)], stops: <double>[0, .7, 1]);
+const _sky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF131D38), Color(0xFF1E3162), Color(0xFF415692)], stops: <double>[0, .7, 1]);
 
 /// One policy: the stamp of his acceptance, its version, its PDF, his accepted copy, all versions. Of words only: the words and the tick.
 class PolicyReadScreen extends StatefulWidget {

@@ -105,7 +105,7 @@ class SelfieView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ok = fit == SelfieFit.ok, may = (ok || free) && !busy && onTake != null;
     final ring = switch (fit) {
-      SelfieFit.ok => const Color(0xFF2E9A5E),
+      SelfieFit.ok => const Color(0xFF243A78),
       SelfieFit.small || SelfieFit.off || SelfieFit.turned => const Color(0xFFE8A317),
       SelfieFit.none || SelfieFit.many => const Color(0xFFD2402F),
       SelfieFit.waiting => Colors.white70,
@@ -139,7 +139,7 @@ class SelfieView extends StatelessWidget {
                           constraints: const BoxConstraints(minHeight: 40),
                           margin: const EdgeInsets.symmetric(horizontal: 16),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(color: ok ? const Color(0xFF2E9A5E) : Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 4))]),
+                          decoration: BoxDecoration(color: ok ? const Color(0xFF243A78) : Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 4))]),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             ok ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : Container(width: 10, height: 10, decoration: BoxDecoration(color: free ? const Color(0xFF59647E) : ring, shape: BoxShape.circle)),
                             const SizedBox(width: 8),
@@ -166,7 +166,7 @@ class SelfieView extends StatelessWidget {
               height: 78,
               child: FilledButton(
                 key: const Key('selfie-take'),
-                style: FilledButton.styleFrom(shape: const CircleBorder(), backgroundColor: ok ? const Color(0xFF2E9A5E) : const Color(0xFFFFC93C), disabledBackgroundColor: const Color(0xFF3A3F4E), padding: EdgeInsets.zero),
+                style: FilledButton.styleFrom(shape: const CircleBorder(), backgroundColor: ok ? const Color(0xFF243A78) : const Color(0xFFFFC93C), disabledBackgroundColor: const Color(0xFF3A3F4E), padding: EdgeInsets.zero),
                 onPressed: may ? onTake : null,
                 child: busy ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : Icon(Icons.camera_alt_rounded, color: may ? (ok ? Colors.white : Colors.black) : const Color(0xFF9AA0AE), size: 32),
               ),
@@ -263,7 +263,7 @@ class PunchWait extends StatelessWidget {
             width: 28,
             height: 28,
             child: done && !last
-                ? Container(decoration: const BoxDecoration(color: Color(0xFF2E9A5E), shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 17, color: Colors.white))
+                ? Container(decoration: const BoxDecoration(color: Color(0xFF243A78), shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 17, color: Colors.white))
                 : run
                     ? const CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFC9960A), backgroundColor: Color(0xFFEDE3C6))
                     : Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: sk.line, width: 2))),
@@ -272,7 +272,7 @@ class PunchWait extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(en, mr: mr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-              m.Text(done && !last ? doneText : wait, style: TextStyle(fontSize: 12.5, fontWeight: done && !last ? FontWeight.w600 : FontWeight.w400, color: done && !last ? (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF1E7A47)) : sk.muted)),
+              m.Text(done && !last ? doneText : wait, style: TextStyle(fontSize: 12.5, fontWeight: done && !last ? FontWeight.w600 : FontWeight.w400, color: done && !last ? (sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF182B5F)) : sk.muted)),
             ]),
           ),
         ]),
@@ -311,7 +311,7 @@ class PunchWait extends StatelessWidget {
                         child: stage >= 3 && face != null
                             ? _FaceDone(face: face!)
                             : stage >= 2
-                                ? Container(key: const Key('att-auto-ok'), width: 160, height: 160, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFF279A5D), Color(0xFF1E7A47)]), boxShadow: [BoxShadow(color: Color(0x401E7A47), blurRadius: 34, offset: Offset(0, 14))]), child: const Icon(Icons.check_rounded, size: 76, color: Colors.white))
+                                ? Container(key: const Key('att-auto-ok'), width: 160, height: 160, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFF1E3678), Color(0xFF182B5F)]), boxShadow: [BoxShadow(color: Color(0x40182B5F), blurRadius: 34, offset: Offset(0, 14))]), child: const Icon(Icons.check_rounded, size: 76, color: Colors.white))
                                 : const PunchRadar(key: Key('att-auto-radar'), size: 230),
                       ),
                     ),
@@ -365,10 +365,10 @@ class _FaceDone extends StatelessWidget {
             width: 172,
             height: 226,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(86, 113)), border: Border.all(color: const Color(0xFF2E9A5E), width: 4), boxShadow: const [BoxShadow(color: Color(0x33141E3C), blurRadius: 26, offset: Offset(0, 12))]),
+            decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(86, 113)), border: Border.all(color: const Color(0xFF243A78), width: 4), boxShadow: const [BoxShadow(color: Color(0x33141E3C), blurRadius: 26, offset: Offset(0, 12))]),
             child: ClipRRect(borderRadius: const BorderRadius.all(Radius.elliptical(82, 109)), child: Image.memory(face, fit: BoxFit.cover, gaplessPlayback: true)),
           ),
-          Positioned(right: 0, bottom: 14, child: Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFF2E9A5E), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3.5)), child: const Icon(Icons.check_rounded, size: 24, color: Colors.white))),
+          Positioned(right: 0, bottom: 14, child: Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFF243A78), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3.5)), child: const Icon(Icons.check_rounded, size: 24, color: Colors.white))),
         ]),
       );
 }

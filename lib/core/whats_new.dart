@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(85, '28-12-2026', [
+    'Home fits on one screen on every phone. The ☰ menu is back; change module from every module.',
+    'After IN and OUT: a new greeting every day, with the santoor sound, in the app’s language.',
+    'Birthdays: fireworks, wishes with a card, GIF or photo, and thanks to each one.',
+    'Messages: one place for chat, with photos, PDF and voice. Only the two of you can read them.',
+    'My team: Lion’s look – who is on time, often late or often away.',
+  ], [
+    'Home प्रत्येक फोनवर एका screen मध्ये. ☰ menu आधीसारखा; प्रत्येक module मधून module बदला.',
+    'IN आणि OUT नंतर रोज नवीन greeting, संतूरच्या आवाजासह, app च्या भाषेत.',
+    'वाढदिवस: फटाके, card, GIF किंवा photo सह शुभेच्छा, आणि प्रत्येकाला धन्यवाद.',
+    'Messages: chat एका ठिकाणी – photo, PDF, आवाज. फक्त तुम्ही दोघेच वाचू शकता.',
+    'My team: Lion चा आढावा – कोण वेळेवर, कोण वारंवार उशिरा.',
+  ]),
   News(84, '28-12-2026', [
     'My team for the HR office: Head Office HR sees all sites, a site\'s HR sees its own site – today live, the managers and their teams.',
     'A reporting manager\'s own team stays as it was.',

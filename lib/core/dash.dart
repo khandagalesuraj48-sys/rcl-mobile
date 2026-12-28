@@ -46,7 +46,7 @@ String rangeText(String from, String to) {
   return (dateKey(t.subtract(const Duration(days: 6))), today);
 }
 
-const kOwnTone = {'Own': 0xFFF59E0B, 'Rental': 0xFF3B82F6, 'Hired': 0xFFA855F7, 'Debit': 0xFFEF4444, 'Other': 0xFF94A3B8, 'Not in Master': 0xFF64748B};
+const kOwnTone = {'Own': 0xFFF59E0B, 'Rental': 0xFF3B82F6, 'Hired': 0xFF71ABDB, 'Debit': 0xFFEF4444, 'Other': 0xFF94A3B8, 'Not in Master': 0xFF64748B};
 
 /* ---------------- stock by location ---------------- */
 class LocCard {

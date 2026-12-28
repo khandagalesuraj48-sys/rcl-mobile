@@ -31,7 +31,7 @@ import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 import 'smart_logbook.dart' show slbBar, slbTime;
 
-const _purple = Color(0xFF6D2FD0), _purpleSoft = Color(0xFFEFE7FB);
+const _purple = Color(0xFF3387CC), _purpleSoft = Color(0xFFE9F2F9);
 
 Future<void> openDriverMaster(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DriverMasterScreen()));
 Future<void> openVehicleAllocation(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VehicleAllocationScreen()));
@@ -408,7 +408,7 @@ class _HrDriversScreenState extends State<HrDriversScreen> {
         onRefresh: _load,
         child: ListView(key: const Key('dmh-list'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 30), children: [
           _card(color: _purpleSoft, Text('HR is only read – nothing is written there. "Link to him": the driver here is that employee (no second driver). A change in HR (name, mobile, left) is shown here – never written over by itself.',
-              style: const TextStyle(fontSize: 13.5, height: 1.35, color: Color(0xFF4C1D95)))),
+              style: const TextStyle(fontSize: 13.5, height: 1.35, color: Color(0xFF245E8E)))),
           if (loading && list.isEmpty) Skeleton.list(rows: 4),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (!loading && err.isEmpty && list.isEmpty) const EmptyState('No Driver / Operator of this site in HR.', '', pic: 'clipboard'),
@@ -877,10 +877,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     gmf.LatLng g(LatLng p) => gmf.LatLng(p.latitude, p.longitude);
     gmf.LatLng gm(Map<String, dynamic> m) => gmf.LatLng((asNum(m['lat']) ?? 0).toDouble(), (asNum(m['lng']) ?? 0).toDouble());
     final markers = <gmf.Marker>{}, polylines = <gmf.Polyline>{}, circles = <gmf.Circle>{};
-    if (ll.length > 1) polylines.add(gmf.Polyline(polylineId: const gmf.PolylineId('route'), points: [for (final p in ll) g(p)], color: const Color(0xFF6D28D9), width: 4));
+    if (ll.length > 1) polylines.add(gmf.Polyline(polylineId: const gmf.PolylineId('route'), points: [for (final p in ll) g(p)], color: const Color(0xFF3588CC), width: 4));
     if (ll.isNotEmpty) {
-      for (var i = 0; i < off.length; i++) circles.add(gmf.Circle(circleId: gmf.CircleId('off$i'), center: gm(off[i]), radius: 18, fillColor: const Color(0x66F59E0B), strokeColor: const Color(0xFFB45309), strokeWidth: 2));
-      circles.add(gmf.Circle(circleId: const gmf.CircleId('start'), center: g(ll.first), radius: 20, fillColor: const Color(0xCC15803D), strokeColor: Colors.white, strokeWidth: 2));
+      for (var i = 0; i < off.length; i++) circles.add(gmf.Circle(circleId: gmf.CircleId('off$i'), center: gm(off[i]), radius: 18, fillColor: const Color(0x66F59E0B), strokeColor: const Color(0xFFB47E09), strokeWidth: 2));
+      circles.add(gmf.Circle(circleId: const gmf.CircleId('start'), center: g(ll.first), radius: 20, fillColor: const Color(0xCC172A5D), strokeColor: Colors.white, strokeWidth: 2));
       circles.add(gmf.Circle(circleId: const gmf.CircleId('end'), center: g(ll.last), radius: 20, fillColor: const Color(0xCCB91C1C), strokeColor: Colors.white, strokeWidth: 2));
     }
     if (route == null) {
@@ -929,11 +929,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ),
           children: [
             if (SlbMap.tiles) TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'si.sketchline.lion', maxZoom: 19),
-            if (ll.length > 1) PolylineLayer(polylines: [Polyline(points: ll, color: const Color(0xFF6D28D9), strokeWidth: 4)]),
+            if (ll.length > 1) PolylineLayer(polylines: [Polyline(points: ll, color: const Color(0xFF3588CC), strokeWidth: 4)]),
             if (ll.isNotEmpty)
               CircleLayer(circles: [
-                for (final o in off) CircleMarker(point: _ll(o), radius: 6, color: const Color(0xFFF59E0B), borderColor: const Color(0xFFB45309), borderStrokeWidth: 2),
-                CircleMarker(point: ll.first, radius: 7, color: const Color(0xFF15803D), borderColor: Colors.white, borderStrokeWidth: 2),
+                for (final o in off) CircleMarker(point: _ll(o), radius: 6, color: const Color(0xFFF59E0B), borderColor: const Color(0xFFB47E09), borderStrokeWidth: 2),
+                CircleMarker(point: ll.first, radius: 7, color: const Color(0xFF172A5D), borderColor: Colors.white, borderStrokeWidth: 2),
                 CircleMarker(point: ll.last, radius: 7, color: const Color(0xFFB91C1C), borderColor: Colors.white, borderStrokeWidth: 2),
               ]),
             if (r == null) MarkerLayer(markers: [for (final v in _placed) Marker(point: _ll(_map(v['gps'])), width: 120, height: 42, alignment: Alignment.topCenter, child: GestureDetector(onTap: () => _focus(v), child: _pin(v)))]),
@@ -976,10 +976,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   key: const Key('vt-route-note'),
                   color: _purpleSoft,
                   Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(rNote, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF4C1D95))),
+                    Text(rNote, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF245E8E))),
                     const SizedBox(height: 8),
                     Wrap(spacing: 12, runSpacing: 4, children: [
-                      for (final (c, l) in const [(Color(0xFF15803D), 'Start'), (Color(0xFFB91C1C), 'End'), (Color(0xFFF59E0B), 'GPS off')])
+                      for (final (c, l) in const [(Color(0xFF172A5D), 'Start'), (Color(0xFFB91C1C), 'End'), (Color(0xFFF59E0B), 'GPS off')])
                         Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle)), const SizedBox(width: 4), Text(l, style: const TextStyle(fontSize: 12.5))]),
                     ]),
                     // (update-263) the closings of the day: the work written and its voice (kept 60 days)

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart' hide Text;
 
 import '../core/api.dart' show ApiError;
 import '../core/format.dart';
+import '../ui/mod_switch.dart' show ModuleButton;
 import '../ui/ask_bot.dart';
 import '../ui/fields.dart';
 import '../ui/scope.dart';
@@ -163,7 +164,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
     return Scaffold(
       backgroundColor: C.bg,
       // (3.97.0, his designs 1 and 2) the Engineering band (teal) with its picture and the site
-      appBar: moduleBar(context, Tone.engineering, en: 'Engineering', mr: 'अभियांत्रिकी', pic: 'building_construction', line: SessionScope.of(context).siteName, actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: moduleBar(context, Tone.engineering, en: 'Engineering', mr: 'अभियांत्रिकी', pic: 'building_construction', line: SessionScope.of(context).siteName, actions: withAsk([const ModuleButton(here: 'engineering'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: loading && setup == null      // (3.203.0) a refresh keeps what is shown – the bones only while there is nothing yet
           ? const SkeletonList(rows: 4)
           : RefreshIndicator(

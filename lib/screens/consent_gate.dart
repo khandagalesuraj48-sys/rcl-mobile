@@ -112,7 +112,7 @@ class _ConsentViewState extends State<_ConsentView> {
   Widget _point(IconData icon, String text) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 20, color: const Color(0xFF4C1D95)),
+          Icon(icon, size: 20, color: const Color(0xFF245E8E)),
           const SizedBox(width: 12),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 14.5, height: 1.35, color: Color(0xFF26324A)))),
         ]),
@@ -136,8 +136,8 @@ class _ConsentViewState extends State<_ConsentView> {
                   Container(
                     width: 52,
                     height: 52,
-                    decoration: BoxDecoration(color: const Color(0xFFEDE8FF), borderRadius: BorderRadius.circular(16)),
-                    child: const Icon(Icons.verified_user_rounded, color: Color(0xFF4C1D95), size: 28),
+                    decoration: BoxDecoration(color: const Color(0xFFEDF4FA), borderRadius: BorderRadius.circular(16)),
+                    child: const Icon(Icons.verified_user_rounded, color: Color(0xFF245E8E), size: 28),
                   ),
                   const SizedBox(height: 16),
                   Text(tr('Before you start'),
@@ -201,7 +201,7 @@ class _ConsentViewState extends State<_ConsentView> {
                     key: const Key('consent-allow'),
                     onPressed: _busy ? null : _allow,
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4C1D95),
+                        backgroundColor: const Color(0xFF245E8E),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                     child: _busy

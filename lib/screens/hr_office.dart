@@ -42,7 +42,7 @@ import 'hr_shell.dart' show initials;
 import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
 import 'my_docs.dart' show FileViewer, ViewFile;      // (3.263.0) a paper of an emergency leave
 import 'my_loans.dart' show LoanOneScreen;
-import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
+import 'req_talk.dart' show TalkView, kFileKinds, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -350,7 +350,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   /// (3.218.0) Send back with a question – his team's request (teamLeaveDecide / teamRegDecide 'back') or a step of an Approval Workflow
   /// (wfDecide back: true). It keeps waiting with him; the employee answers in My Requests. true = sent
   Future<bool> _back(Map q, {bool? leave, String? note}) async {
-    final n = note ?? await askSendBack(context, '${q['name'] ?? ''}');
+    final n = note ?? await askSendBack(context, '${q['name'] ?? ''}', files: leave != null || kFileKinds.contains('${q['kind']}'));
     if (n == null || !mounted) return false;
     final id = leave == null ? '${q['kind']}:${q['ref']}' : '${leave ? 'tl' : 'tr'}:${q['id']}';
     setState(() => busy = id);
@@ -563,7 +563,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
               m.Text('${q['what'] ?? ''}: ${q['text'] ?? ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
               if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
               m.Text([you + (when.isEmpty ? '' : ' · $when'), if (as.isNotEmpty) _t('as $as', '$as म्हणून')].join(' · '),
-                  key: Key('done-mine-$id'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ok ? const Color(0xFF0B6B3A) : const Color(0xFFC22A1B), height: 1.4)),
+                  key: Key('done-mine-$id'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ok ? const Color(0xFF12214A) : const Color(0xFFC22A1B), height: 1.4)),
               if (note.isNotEmpty) m.Text('“$note”', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35, fontStyle: FontStyle.italic)),
               if (now == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty) m.Text(_t('Now waits for: ${q['waits']}', 'आता थांबले: ${q['waits']}'), key: Key('done-waits-$id'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
             ]),
@@ -1051,7 +1051,7 @@ class _OutsideReasonScreenState extends State<OutsideReasonScreen> {
           Center(child: Text(listening ? 'Listening… press to stop' : 'Press and speak – or type below', mr: listening ? 'ऐकत आहे… थांबवायला दाबा' : 'दाबा आणि बोला – किंवा खाली टाइप करा', style: TextStyle(fontSize: 12.5, color: sk.muted))),
           const SizedBox(height: 10),
           TextField(key: const Key('outside-words'), controller: words, minLines: 2, maxLines: 5, maxLength: 600, decoration: InputDecoration(labelText: _t('What you said (you can correct it)', 'तुम्ही काय सांगितलं (दुरुस्त करू शकता)'), border: const OutlineInputBorder())),
-          if (voice != null) Row(children: [const Icon(Icons.graphic_eq_rounded, size: 18, color: Color(0xFF0F7A45)), const SizedBox(width: 6), Text('Your voice is kept', mr: 'तुमचा आवाज ठेवला आहे', key: const Key('outside-voice'), style: const TextStyle(fontSize: 12.5, color: Color(0xFF0F7A45), fontWeight: FontWeight.w600))]),
+          if (voice != null) Row(children: [const Icon(Icons.graphic_eq_rounded, size: 18, color: Color(0xFF152655)), const SizedBox(width: 6), Text('Your voice is kept', mr: 'तुमचा आवाज ठेवला आहे', key: const Key('outside-voice'), style: const TextStyle(fontSize: 12.5, color: Color(0xFF152655), fontWeight: FontWeight.w600))]),
         ]),
         const SizedBox(height: 10),
         hrCard(key: const Key('outside-photos'), [

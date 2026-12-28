@@ -188,7 +188,7 @@ class _Chip extends StatelessWidget {
     return (strip: const Color(0xFFE9A23B), fg: const Color(0xFF8A5200), bg: C.amberSoft, mr: s.contains('draft') ? 'मसुदा' : 'थांबलेले');
   }
   if (RegExp(r'approv|verified|done|closed|complete|received|issued|accept|ok$|saved|passed|award').hasMatch(s)) {
-    return (strip: const Color(0xFF2E8B5E), fg: C.greenDark, bg: C.greenSoft, mr: s.contains('closed') ? 'बंद' : 'मंजूर');
+    return (strip: const Color(0xFF24376C), fg: C.greenDark, bg: C.greenSoft, mr: s.contains('closed') ? 'बंद' : 'मंजूर');
   }
   return (strip: const Color(0xFFB9C0BB), fg: C.slate, bg: C.slateSoft, mr: '');
 }

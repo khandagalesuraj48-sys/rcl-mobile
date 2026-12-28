@@ -472,7 +472,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
       key: Key('sv-paper-$k'),
       margin: const EdgeInsets.only(bottom: DS.s3),
       padding: const EdgeInsets.all(DS.s3),
-      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: ok ? const Color(0xFF8FD3AC) : d == null ? _bad : sk.line, width: ok ? 1.5 : 1)),
+      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: ok ? const Color(0xFF8FA1D3) : d == null ? _bad : sk.line, width: ok ? 1.5 : 1)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InkWell(
           key: Key('sv-open-$k'),

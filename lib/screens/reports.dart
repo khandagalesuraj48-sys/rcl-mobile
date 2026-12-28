@@ -18,7 +18,6 @@ import '../ui/ask_bot.dart';
 import '../ui/scope.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
-import '../ui/net_chip.dart' show NetChip;
 import '../ui/widgets.dart';
 import 'billing.dart';
 import 'dashboard.dart';
@@ -180,11 +179,9 @@ class _ReportsTabState extends State<ReportsTab> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Reports', mr: 'रिपोर्ट्स', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-                  // (3.171.0 patch 4 – SNI picture 2) the network's chip at the end of the site's line (the title keeps its room)
                   Row(children: [
                     Flexible(child: Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: C.muted, fontWeight: FontWeight.w500))),
                     const SizedBox(width: 6),
-                    const IntrinsicWidth(child: SizedBox(height: 18, child: OverflowBox(maxHeight: 26, child: NetChip(dark: false, pad: false)))),
                   ]),
                 ]),
               ),
@@ -280,7 +277,7 @@ class _ReportsTabState extends State<ReportsTab> {
       final pct = (f != null && b != null && b > 0) ? (f.now - b) / b * 100 : null;
       final up = (pct ?? 0) >= 0;
       final good = lessIsGood ? !up : up;
-      final tone = pct == null ? C.muted : (good ? const Color(0xFF249556) : C.red);
+      final tone = pct == null ? C.muted : (good ? const Color(0xFF1D3473) : C.red);
       return Container(
         key: Key(key),
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
@@ -445,7 +442,7 @@ class _Bars extends CustomPainter {
       final v = m[i].$2.toDouble(), bh = maxV <= 0 ? 0.0 : h * v / maxV;
       final x = left + slot * i + (slot - bw) / 2, y = topPad + h - bh;
       final r = RRect.fromRectAndCorners(Rect.fromLTWH(x, y, bw, bh), topLeft: const Radius.circular(6), topRight: const Radius.circular(6));
-      canvas.drawRRect(r, Paint()..color = i == hi ? C.green : const Color(0xFF61B689));
+      canvas.drawRRect(r, Paint()..color = i == hi ? C.green : const Color(0xFF455A95));
       final l = tp(m[i].$1, 9.5, C.muted);
       l.paint(canvas, Offset(left + slot * i + (slot - l.width) / 2, size.height - bottom + 4));
       if (i == hi && v > 0) {

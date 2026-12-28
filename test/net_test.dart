@@ -371,14 +371,14 @@ void main() {
         checks++;
         return 140;
       };
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: Center(child: NetChip()))));
-    expect(find.text('Checking'), findsOneWidget);
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (c) => TextButton(key: const Key('net-row'), onPressed: () => showNetSheet(c), child: const Text('row'))))));
+    expect(netRowWords(), 'Checking');
     ok('mech', 240);
     ok('mech', 260);
     ok('hr', 310);
     await tester.pump();
-    expect(find.text('260 ms'), findsOneWidget, reason: 'the middle time of the answers of the last 2 minutes');
-    await tester.tap(find.byKey(const Key('net-chip')));
+    expect(netRowWords(), contains('260 ms'), reason: 'the middle time of the answers of the last 2 minutes');
+    await tester.tap(find.byKey(const Key('net-row')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('net-server-mech')), findsOneWidget);
     expect(find.byKey(const Key('net-server-hr')), findsOneWidget);
@@ -430,25 +430,4 @@ void main() {
     expect(find.text('Saved 10:12 AM · not live'), findsOneWidget);
     expect(afterAnswer(''), '', reason: 'a first opening (no copy shown) shows no line');
   });
-
-  testWidgets('a header with no room (withAsk, hrHead): the chip HANGS on its lower edge on the right – the title keeps its room; a box over the page: not shown', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-        home: NetHost(
-            child: Scaffold(
-                appBar: AppBar(title: const Text('New Diesel Issue'), actions: const [NetPin(), SizedBox(width: 40)]),
-                body: Builder(builder: (c) => TextButton(onPressed: () => showDialog<void>(context: c, builder: (_) => const AlertDialog(content: Text('box'))), child: const Text('open')))))));
-    await tester.pump(const Duration(milliseconds: 300));
-    final chip = find.byType(NetChip);
-    expect(chip, findsOneWidget);
-    final r = tester.getRect(chip), bar = tester.getRect(find.byType(AppBar));
-    expect((r.center.dy - bar.bottom).abs() < 2, true, reason: 'on the header\'s lower edge (${r.center.dy} / ${bar.bottom})');
-    expect((800 - r.right - 16).abs() < 1, true, reason: '16 from the right');
-    expect(tester.getRect(find.text('New Diesel Issue')).width > 100, true, reason: 'the title keeps its room');
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(NetChip), findsNothing, reason: 'a box over the page');
-    await tester.pumpWidget(const SizedBox());
-  });
 }
-

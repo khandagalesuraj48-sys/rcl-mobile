@@ -19,6 +19,7 @@ import 'team_boss.dart' show changeReportingPerson;
 import 'team_hist.dart' show TeamHistoryScreen;
 import 'team_tv.dart';
 import 'team_tv_kit.dart';
+import 'messages.dart' show openChat;
 
 class TeamTvPerson extends StatefulWidget {
   const TeamTvPerson({super.key, required this.ask, required this.id, required this.name, this.tab = 'o'});
@@ -85,6 +86,17 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
                 tvMark(tvState(tvS(e['k'])).$1, tvState(tvS(e['k'])).$2, key: const Key('tv-now')),
               ]),
             ),
+            if (tvS(e['id']).isNotEmpty) ...[
+              const SizedBox(height: DS.s3),
+              FilledButton.icon(
+                key: const Key('tv-message'),
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDAD40), foregroundColor: const Color(0xFF2A1D02), minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
+                onPressed: () => openChat(context, ask, e, about: tvI(e['late']) > 0 ? {'day': tvS(j['today']), 'in': tvS(e['in']), 'late': tvI(e['late'])} : null),
+                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+                label: Text(tv('Message'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(height: DS.s3),
+            ],
             tvSwitch([('o', tv('Overview')), ('a', tv('Attendance')), ('l', tv('Leave')), if (can) ('s', tv('Salary'))], tab, (t) => setState(() => tab = t)),
             if (tab == 'o') _overview(e, w) else if (tab == 'a') _Cal(key: const ValueKey('cal'), ask: ask, emp: e, w: w) else if (tab == 'l') _Leave(key: const ValueKey('leave'), ask: ask, id: widget.id) else if (can) _Pay(key: const ValueKey('pay'), ask: ask, id: widget.id, w: w),
           ]),
@@ -106,7 +118,7 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
     ];
     return tvTwo(w, [
       TvDayCard(p: e, day: tvS(j['today']), title: tv('Today'), live: true),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [box(tvI(e['work']) > 0 ? tvHrs(e['work']) : '–', 'Worked today', ''), const SizedBox(width: DS.s2), box(tvI(e['extra']) > 0 ? tvHrs(e['extra']) : '0', 'Extra hours', 'h'), const SizedBox(width: DS.s2), box('$late', 'Minutes late', late > 0 ? 'r' : 'g')]),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [box('$late', 'Minutes late', late > 0 ? 'r' : 'g')]),
     ], [
       tvCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -120,7 +132,7 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
             (tv('Weekly off, holiday'), tvBar['s']!, tvNum(off)),
             (tv('Late'), tvBar['y']!, tvNum(m['late'])),
             (tv('Payable days'), tvBar['d']!, tvNum(m['payable'])),
-            (tv('Outside'), const Color(0xFF7A4FC4), tvNum(m['outside'])),
+            (tv('Outside'), const Color(0xFF4F8FC4), tvNum(m['outside'])),
           ]),
           const SizedBox(height: DS.s2 + 2),
           Text(tv('Last updated {0}', [tvAt(m['counted_at'])]), style: tvSub()),
@@ -279,8 +291,8 @@ class _CalState extends _Part<_Cal> {
       ['Employee', '${e['name']} (${e['code']})'],
       ['Month', mo],
       [],
-      ['Date', 'Mark', 'IN', 'OUT', 'Worked (hours)', 'Late (min)', 'Extra (hours)', 'Site'],
-      for (final d in tvL(j['days'])) [tvDmy('$mo-${'${d['d']}'.padLeft(2, '0')}'), tvLetter(tvS(d['l'])).$1, d['in'], d['out'], (tvN(d['work']) / 6).round() / 10, d['late'], (tvN(d['extra']) / 6).round() / 10, d['site']],
+      ['Date', 'Mark', 'IN', 'OUT', 'Late (min)', 'Site'],
+      for (final d in tvL(j['days'])) [tvDmy('$mo-${'${d['d']}'.padLeft(2, '0')}'), tvLetter(tvS(d['l'])).$1, d['in'], d['out'], d['late'], d['site']],
     ];
     final ok = await tvSaveCsv('Attendance_${e['code']}_$mo.csv', rows);
     if (mounted) setState(() => saved = ok);
@@ -354,7 +366,7 @@ class _CalState extends _Part<_Cal> {
       ),
     ], [
       if (o != null) TvDayCard(p: o, day: tvS(o['_day']), title: tvS(o['_day']) == today ? tv('Today') : const {'in', 'out'}.contains(o['k']) ? tv('Present') : o['k'] == 'miss' ? tv('IN without OUT') : tvState(tvS(o['k'])).$1, live: tvS(o['_day']) == today),
-      tvFigures([(tv('Hours'), tvHrs0(t['work_min']), ''), (tv('Extra hours'), tvHrs0(t['extra_min']), ''), (tv('Payable days'), tvNum(t['payable']), '')]),
+      tvFigures([(tv('Payable days'), tvNum(t['payable']), '')]),
       Row(children: [Expanded(child: Text(tv('Last updated {0}', [tvAt(j['counted_at'])]), style: tvSub())), tvPill(saved ? tv('Saved') : tv('Excel (CSV)'), key: 'tv-csv', icon: Icons.download_rounded, onTap: _csv)]),
     ]);
   }

@@ -10,9 +10,9 @@ import 'package:flutter/material.dart';
 enum Sky { dawn, day, dusk, grey }
 
 const _skies = <Sky, List<Color>>{
-  Sky.dawn: [Color(0xFF1B1F4B), Color(0xFF7A3B6E), Color(0xFFF29E4C)],
+  Sky.dawn: [Color(0xFF1B1F4B), Color(0xFF3B5E7A), Color(0xFFF2BD4C)],
   Sky.day: [Color(0xFF0B5FA5), Color(0xFF3FA9E0), Color(0xFF8FD3F4)],
-  Sky.dusk: [Color(0xFF0A0B22), Color(0xFF2B2456), Color(0xFF5A3A6E)],
+  Sky.dusk: [Color(0xFF0A0B22), Color(0xFF244056), Color(0xFF3A576E)],
   Sky.grey: [Color(0xFF3B4257), Color(0xFF6A7289), Color(0xFF8B93A8)],
 };
 
@@ -38,8 +38,8 @@ class SunDisc extends StatelessWidget {
         ? const [Color(0xFFE3E5EC), Color(0xFFC5C9D6), Color(0xFFAFB4C4)]
         : moon
             ? const [Color(0xFFFFFFFF), Color(0xFFDDE3F6), Color(0xFFC9D2F0)]
-            : const [Color(0xFFFFF3B0), Color(0xFFFFC93C), Color(0xFFFF9A3C)];
-    final ink = dim ? const Color(0xFF4A5068) : moon ? const Color(0xFF1A1C3A) : const Color(0xFF3A2000);
+            : const [Color(0xFFFFF3B0), Color(0xFFFFC93C), Color(0xFFFFC13C)];
+    final ink = dim ? const Color(0xFF4A5068) : moon ? const Color(0xFF1A1C3A) : const Color(0xFF3A2800);
     return Container(
       width: size,
       height: size,
@@ -69,14 +69,14 @@ class PlaceRadar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 108,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: inside ? const Color(0xFFDCEBDD) : const Color(0xFFE6E8EE), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: inside ? const Color(0xFFDCE0EB) : const Color(0xFFE6E8EE), borderRadius: BorderRadius.circular(18)),
         child: CustomPaint(
           painter: _Radar(inside, distance),
           child: Align(
             alignment: Alignment.topLeft,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 9, 12, 0),
-              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF27412F))),
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF1E2433))),
             ),
           ),
         ),
@@ -90,9 +90,9 @@ class _Radar extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final mid = Offset(s.width * .62, s.height * .54), r = s.height * .36;
-    c.drawCircle(mid, r, Paint()..color = const Color(0xFF35C98A).withValues(alpha: .22));
+    c.drawCircle(mid, r, Paint()..color = const Color(0xFF29489D).withValues(alpha: .22));
     final edge = Paint()
-      ..color = const Color(0xFF0F7A45)
+      ..color = const Color(0xFF152655)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     for (var i = 0; i < 24; i += 2) {

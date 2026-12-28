@@ -20,7 +20,7 @@ import 'leave.dart' show roadFace;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(String d) => d.length >= 10 ? '${d.substring(8, 10)}-${d.substring(5, 7)}-${d.substring(0, 4)}' : d;
-Color get _green => sk.dark ? const Color(0xFF7BDCA0) : const Color(0xFF0F6B3E);
+Color get _green => sk.dark ? const Color(0xFF7B95DC) : const Color(0xFF13224C);
 Color get _red => sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E);
 Color get _amber => sk.dark ? const Color(0xFFF3D98F) : const Color(0xFF704A00);
 
@@ -279,7 +279,7 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
         );
     return Container(
         decoration: BoxDecoration(border: Border.all(color: sk.line, width: 1.3), borderRadius: BorderRadius.circular(14)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [b('P', const Color(0xFF1D7A45), true), Container(width: 1, height: 44, color: sk.line), b('A', const Color(0xFFC22A1B), false)]));
+        child: Row(mainAxisSize: MainAxisSize.min, children: [b('P', const Color(0xFF182A5E), true), Container(width: 1, height: 44, color: sk.line), b('A', const Color(0xFFC22A1B), false)]));
   }
 
   Widget _row(Map p, bool last) => InkWell(

@@ -20,6 +20,7 @@ import 'package:flutter/material.dart' as m show Text;
 import '../core/api.dart' show ApiError;
 import '../core/app_consent.dart';
 import '../core/attend.dart';
+import '../core/cheer.dart';
 import '../core/attend_pdf.dart';
 import '../core/attend_remind.dart';
 import '../core/attend_send.dart';
@@ -33,7 +34,7 @@ import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
-import '../ui/net_chip.dart' show NetPin, SavedLine, afterAnswer;
+import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/design.dart';
@@ -42,6 +43,7 @@ import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
 import '../web/files.dart' show handOver;
 import 'att_policy.dart' show uaNote;
+import 'cheer_screens.dart' show GreetPage;
 import 'attend_reqs.dart';
 import 'consent_gate.dart' show showConsent;
 import 'face_screens.dart';
@@ -768,7 +770,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       }
       // (3.105.0) from Home's strip: the punch the server took is said big, once – then Home again (its strip has turned)
       if (okTime.isNotEmpty && widget.quick && mounted) {
-        await Navigator.of(context).push(hrRoute<void>(AttendDone(kind: kind, time: okTime, place: h.place.name)));
+        final greet = Cheer.i.pick(kind); // (3.265.0) the greeting this phone has already – nothing is asked here
+        await Navigator.of(context).push(hrRoute<void>(greet == null ? AttendDone(kind: kind, time: okTime, place: h.place.name) : GreetPage(kind: kind, time: okTime, place: h.place.name, g: greet)));
         if (mounted) Navigator.of(context).pop();
       }
     } on AttendProblem catch (e) {
@@ -946,7 +949,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(child: _tile(const Key('att-month'), '${_monthDays('${me?['day'] ?? ''}')}', C.blue, C.blueSoft, 'This month', 'हा महिना', () => Navigator.of(context).push(hrRoute<void>(AttendMonthScreen(ask: _hr, who: '${emp['name'] ?? s.name} · ${emp['code'] ?? ''}'))))),
                     const SizedBox(width: 10),
-                    Expanded(child: _tile(const Key('att-leave'), 'L', kPurple, const Color(0xFFF1E8F6), 'Leave', 'रजा', () => Navigator.of(context).push(hrRoute<void>(LeaveScreen(ask: _hr))))),
+                    Expanded(child: _tile(const Key('att-leave'), 'L', kPurple, const Color(0xFFE8F0F6), 'Leave', 'रजा', () => Navigator.of(context).push(hrRoute<void>(LeaveScreen(ask: _hr))))),
                     const SizedBox(width: 10),
                     Expanded(
                         child: _tile(const Key('att-reqs'), 'R', const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularization', 'Regularization', () async {
@@ -1046,7 +1049,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         break;
       }
     }
-    final since = sky == Sky.day && kept.isEmpty ? sinceText(tin, DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now())) : '';
+    final since = sky == Sky.day && kept.isEmpty ? tin : ''; // (3.265.0) from when – never how many hours
     if (!sk.classic) return _lookHead(context, sky, who, next, lastP, since);
     return PreferredSize(
       preferredSize: const Size.fromHeight(176),
@@ -1068,7 +1071,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                       Row(children: [
                         IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded, color: Colors.white)),
                         const Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white))),
-                        const NetPin(), // (3.171.0 patch 4 – SNI picture 2: hanging on the header's lower edge)
                       ]),
                       Padding(
                         padding: const EdgeInsets.only(left: 16, right: 76, top: 2),
@@ -1085,7 +1087,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                                 key: const Key('att-state'),
                                 maxLines: 1,
                                 style: const TextStyle(fontFamily: 'Montserrat', fontSize: 27, fontWeight: FontWeight.w800, color: Colors.white)),
-                          if (since.isNotEmpty) Text('On duty · $since', mr: 'कामावर · $since', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
+                          if (since.isNotEmpty) Text('On duty since $since', mr: '$since पासून कामावर', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
                           if (sky == Sky.dusk) Text('Today\'s attendance is done', mr: 'आजची हजेरी पूर्ण', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
                         ]),
                       ),
@@ -1109,7 +1111,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         : kept.isNotEmpty
             ? '${kept.last.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(kept.last.atDevice)}'
             : '${lastP!['kind'] == 'in' ? 'IN' : 'OUT'} ${lastP['time'] ?? ''}';
-    final under = since.isNotEmpty ? _t('On duty · $since', 'कामावर · $since') : sky == Sky.dusk ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : who;
+    final under = since.isNotEmpty ? _t('On duty since $since', '$since पासून कामावर') : sky == Sky.dusk ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : who;
     return PreferredSize(
       preferredSize: const Size.fromHeight(160),
       child: Container(
@@ -1125,7 +1127,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                 Row(children: [
                   if (widget.embedded) const SizedBox(width: 18, height: 48) else Padding(padding: const EdgeInsets.fromLTRB(16, 4, 12, 4), child: hrIconBox(Icons.arrow_back_ios_new_rounded, size: 40, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
                   Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink))),
-                  const NetPin(), // (3.171.0 patch 4 – SNI picture 2: hanging on the header's lower edge)
                   Padding(padding: const EdgeInsets.only(right: 16), child: hrIconBox(Icons.refresh_rounded, size: 40, icon: 20, tooltip: tr('Refresh'), onTap: busy ? null : () => _load())),
                 ]),
                 Padding(
@@ -1569,7 +1570,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   }
 
   static const _names = {'P': 'Present', 'HD': 'Half day', 'A': 'Absent', 'L': 'Leave', 'WO': 'Weekly off', 'H': 'Holiday', 'WOP': 'Worked on off', 'HP': 'Worked on holiday', 'IN': 'At work', 'MIS': 'No OUT'};
-  static const _green = (Color(0xFF146C2E), Color(0xFFDDF3E4)), _yellow = (Color(0xFF8A5A00), Color(0xFFFFF3D1)), _red = (Color(0xFFC22A1B), Color(0xFFFFE6E3)), _leave = (kPurple, Color(0xFFF1E8F6)), _off = (Color(0xFF7B839C), Color(0xFFE4E7F0));
+  static const _green = (Color(0xFF142450), Color(0xFFDDE3F3)), _yellow = (Color(0xFF8A5A00), Color(0xFFFFF3D1)), _red = (Color(0xFFC22A1B), Color(0xFFFFE6E3)), _leave = (kPurple, Color(0xFFE8F0F6)), _off = (Color(0xFF7B839C), Color(0xFFE4E7F0));
   (Color, Color) _look(String c) {
     final p = switch (c) {
       'P' || 'WOP' || 'HP' || 'IN' => _green,
@@ -1779,11 +1780,11 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                decoration: BoxDecoration(color: const Color(0xFF0F7A45).withValues(alpha: sk.dark ? .16 : .09), borderRadius: BorderRadius.circular(13)),
+                decoration: BoxDecoration(color: const Color(0xFF152655).withValues(alpha: sk.dark ? .16 : .09), borderRadius: BorderRadius.circular(13)),
                 child: Row(children: [
-                  Icon(Icons.location_on_outlined, size: 16, color: sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45)),
+                  Icon(Icons.location_on_outlined, size: 16, color: sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655)),
                   const SizedBox(width: 7),
-                  Expanded(child: m.Text(place, key: const Key('att-day-place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45)))),
+                  Expanded(child: m.Text(place, key: const Key('att-day-place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655)))),
                 ]),
               ),
             ],
@@ -1940,13 +1941,13 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
                   decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0x29FFFFFF))),
                   child: Row(children: [
-                    stat('P', 'Present', 'हजर', total['P'], const Color(0xFF7BE3A7)),
+                    stat('P', 'Present', 'हजर', total['P'], const Color(0xFF7F99DF)),
                     bar(),
                     stat('HD', 'Half day', 'अर्धा दिवस', total['HD'], const Color(0xFFF7DE8E)),
                     bar(),
                     stat('A', 'Absent', 'गैरहजर', total['A'], const Color(0xFFFF9A92)),
                     bar(),
-                    stat('L', 'Leave', 'रजा', total['L'], const Color(0xFFC9B6FF)),
+                    stat('L', 'Leave', 'रजा', total['L'], const Color(0xFFC5DDF0)),
                   ]),
                 ),
               ],
@@ -2047,6 +2048,7 @@ class _AttendDoneState extends State<AttendDone> {
   void initState() {
     super.initState();
     _back = Timer(const Duration(milliseconds: 2600), _close);
+    unawaited(LionSound.play(widget.kind == 'in' ? 'in' : 'out')); // (3.265.0) the app's own sound
   }
 
   void _close() {

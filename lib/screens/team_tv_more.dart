@@ -75,7 +75,7 @@ class _TeamTvLiveState extends TvRead<TeamTvLive> {
                             child: Column(children: [
                               SizedBox(height: 86, child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [if (k < i.length && tvN(i[k]) > 0) FittedBox(fit: BoxFit.scaleDown, child: Text('${tvI(i[k])}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: tvTone('g').$1))), Container(height: k < i.length ? math.max(tvN(i[k]) > 0 ? 3 : 0, tvN(i[k]) / mx * 66) : 0, decoration: const BoxDecoration(gradient: tvGreenBar, borderRadius: BorderRadius.vertical(top: Radius.circular(5))))])),
                               Container(height: 1, color: sk.line),
-                              SizedBox(height: 50, child: Column(children: [Container(height: k < o.length ? math.max(tvN(o[k]) > 0 ? 3 : 0, tvN(o[k]) / mx * 32) : 0, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF0914B), Color(0xFFC2570C)]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(5)))), if (k < o.length && tvN(o[k]) > 0) FittedBox(fit: BoxFit.scaleDown, child: Text('${tvI(o[k])}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: tvTone('o').$1)))])),
+                              SizedBox(height: 50, child: Column(children: [Container(height: k < o.length ? math.max(tvN(o[k]) > 0 ? 3 : 0, tvN(o[k]) / mx * 32) : 0, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF0BC4B), Color(0xFFC2880C)]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(5)))), if (k < o.length && tvN(o[k]) > 0) FittedBox(fit: BoxFit.scaleDown, child: Text('${tvI(o[k])}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: tvTone('o').$1)))])),
                               Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Text('$k'.padLeft(2, '0'), style: tvSub(sk.faint, 11)))),
                             ]),
                           ),
@@ -378,8 +378,6 @@ const _cmp = <(String, String, String, int, int)>[
   ('Early going', 'early', '', 1, -1),
   ('Missing OUT', 'missing_out', '', 1, -1),
   ('Outside location', 'outside', '', 1, -1),
-  ('Working hours', 'work_min', ' h', 60, 0),
-  ('Extra hours', 'extra_min', ' h', 60, 0),
 ];
 
 class TeamTvCompare extends StatefulWidget {
@@ -436,7 +434,7 @@ class _TeamTvCompareState extends TvRead<TeamTvCompare> {
               tvNavy(
                 child: Row(children: [
                   side(a, tvGold, 26, false),
-                  if (up != null) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: (up >= 0 ? tvOnNavy['g']! : tvOnNavy['r']!).withValues(alpha: .18), borderRadius: BorderRadius.circular(14)), child: Column(children: [Text.rich(TextSpan(children: [tvUp(up >= 0, up >= 0 ? const Color(0xFF7BE3B2) : const Color(0xFFFFB3A6), 20), TextSpan(text: tvNum(up.abs()))]), key: const Key('tv-up'), style: tvBig(15.5, c: up >= 0 ? const Color(0xFF7BE3B2) : const Color(0xFFFFB3A6))), Text(tv(up >= 0 ? 'better' : 'lower'), style: tvSub(tvSoft, 11.5))])),
+                  if (up != null) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: (up >= 0 ? tvOnNavy['g']! : tvOnNavy['r']!).withValues(alpha: .18), borderRadius: BorderRadius.circular(14)), child: Column(children: [Text.rich(TextSpan(children: [tvUp(up >= 0, up >= 0 ? const Color(0xFF7F99DF) : const Color(0xFFFFB3A6), 20), TextSpan(text: tvNum(up.abs()))]), key: const Key('tv-up'), style: tvBig(15.5, c: up >= 0 ? const Color(0xFF7F99DF) : const Color(0xFFFFB3A6))), Text(tv(up >= 0 ? 'better' : 'lower'), style: tvSub(tvSoft, 11.5))])),
                   side(b, tvWhite, 21, true),
                 ]),
               ),
@@ -535,14 +533,14 @@ class _TeamTvCalState extends TvRead<TeamTvCal> {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => setState(() => pick = n),
                         child: Container(
-                          decoration: BoxDecoration(color: Color.lerp(sk.card, const Color(0xFF0B7A45), deep), borderRadius: BorderRadius.circular(12), border: n == pick || (pick == 0 && two(n) == today) ? Border.all(color: const Color(0xFFC9922A), width: 2.2) : null),
+                          decoration: BoxDecoration(color: Color.lerp(sk.card, const Color(0xFF152553), deep), borderRadius: BorderRadius.circular(12), border: n == pick || (pick == 0 && two(n) == today) ? Border.all(color: const Color(0xFFC9922A), width: 2.2) : null),
                           child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [Text('$n', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: dark ? Colors.white70 : sk.muted, height: 1.15)), Text('${tvI(p[1])}', style: tvBig(15, c: dark ? Colors.white : sk.ink))]))),
                         ),
                       ),
                     );
                   }, h: 52),
                   const SizedBox(height: DS.s1),
-                  Row(children: [Text(tv('Few'), style: tvSub()), const SizedBox(width: DS.s2), Expanded(child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), gradient: LinearGradient(colors: [Color.lerp(sk.card, const Color(0xFF0B7A45), .16)!, const Color(0xFF0B7A45)])))), const SizedBox(width: DS.s2), Text(tv('Many'), style: tvSub())]),
+                  Row(children: [Text(tv('Few'), style: tvSub()), const SizedBox(width: DS.s2), Expanded(child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), gradient: LinearGradient(colors: [Color.lerp(sk.card, const Color(0xFF152553), .16)!, const Color(0xFF152553)])))), const SizedBox(width: DS.s2), Text(tv('Many'), style: tvSub())]),
                 ]),
               ),
             ], [
@@ -860,7 +858,7 @@ class _TeamTvChainState extends TvRead<TeamTvChain> {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tvS(p['name']), maxLines: 2, overflow: TextOverflow.ellipsis, style: tvName(13.5).copyWith(color: r ? tvWhite : null)), Text('${tvS(p['designation']).isEmpty ? p['code'] : p['designation']} · ${r ? tv('You') : p['site']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: tvSub(r ? tvSoft : null, 12))])),
               const SizedBox(width: DS.s1 + 2),
               if (l.isNotEmpty)
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${tvI(p['team'])}', style: tvBig(15.5, c: r ? tvGold : null)), Text(tv('{0} present', [tvI(p['present'])]), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: r ? const Color(0xFF7BE3B2) : tvTone('g').$1, height: 1.3))])
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${tvI(p['team'])}', style: tvBig(15.5, c: r ? tvGold : null)), Text(tv('{0} present', [tvI(p['present'])]), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: r ? const Color(0xFF7F99DF) : tvTone('g').$1, height: 1.3))])
               else if (k == 'in')
                 Text(tvS(p['in']), style: tvBig(14, c: tvTone('g').$1))
               else

@@ -93,7 +93,7 @@ Widget _note(String text, {required Color fg, required Color bg, Key? key}) => C
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(DS.rCtl)),
       child: m.Text(text, style: TextStyle(fontSize: DS.fs, color: fg, height: 1.35)),
     );
-const _ok = Color(0xFF0B6B3A), _okSoft = Color(0xFFDDF5E6), _warn = Color(0xFF8A5300), _warnSoft = Color(0xFFFFF1DA), _bad = Color(0xFFB42318), _badSoft = Color(0xFFFDECEC), _blue = Color(0xFF1F4FD8), _blueSoft = Color(0xFFEAF0FF);
+const _ok = Color(0xFF12214A), _okSoft = Color(0xFFDDE3F5), _warn = Color(0xFF8A5300), _warnSoft = Color(0xFFFFF1DA), _bad = Color(0xFFB42318), _badSoft = Color(0xFFFDECEC), _blue = Color(0xFF1F4FD8), _blueSoft = Color(0xFFEAF0FF);
 
 /// Where it is: one line a step – done ✓, waiting now, still to come.
 Widget _road(List<Map> road) => Column(

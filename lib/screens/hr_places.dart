@@ -25,7 +25,7 @@ import '../ui/t.dart';
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
 const bool _useGoogle = bool.fromEnvironment('GMAPS');
-const _green = Color(0xFF0F7A45), _greenSoft = Color(0xFFE3F7EC), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE9E5), _blue = Color(0xFF1A56C4), _blueSoft = Color(0xFFE9F0FE);
+const _green = Color(0xFF152655), _greenSoft = Color(0xFFE3E8F7), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE9E5), _blue = Color(0xFF1A56C4), _blueSoft = Color(0xFFE9F0FE);
 
 /// The map pictures of OpenStreetMap are asked for on a phone only (a test has no internet).
 bool placesMapTiles = !Platform.environment.containsKey('FLUTTER_TEST');

@@ -260,8 +260,8 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: was ? const Color(0xFF35C98A) : on ? Colors.white : Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-          child: FittedBox(fit: BoxFit.scaleDown, child: Text(names[i].$1, mr: names[i].$2, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: was ? const Color(0xFF06301C) : on ? const Color(0xFF0F1F3D) : Colors.white70))),
+          decoration: BoxDecoration(color: was ? const Color(0xFF29489D) : on ? Colors.white : Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(names[i].$1, mr: names[i].$2, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: was ? const Color(0xFF0B132B) : on ? const Color(0xFF0F1F3D) : Colors.white70))),
         ),
       );
     }
@@ -279,7 +279,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(18), border: Border.all(color: good ? const Color(0xFF35C98A) : Colors.white24, width: 2)),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(18), border: Border.all(color: good ? const Color(0xFF29489D) : Colors.white24, width: 2)),
                   child: Row(children: [
                     Icon(icons[step < icons.length ? step : icons.length - 1], size: 40, color: const Color(0xFFF1D58A)),
                     const SizedBox(width: 12),
@@ -301,7 +301,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
                           width: 230,
                           height: 300,
                           clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(115, 150)), border: Border.all(color: good ? const Color(0xFF35C98A) : Colors.white54, width: 4)),
+                          decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(115, 150)), border: Border.all(color: good ? const Color(0xFF29489D) : Colors.white54, width: 4)),
                           child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: 230, height: 230 * (cam!.value.aspectRatio > 1 ? cam!.value.aspectRatio : 1 / cam!.value.aspectRatio), child: CameraPreview(cam!))),
                         ),
                 ),
@@ -337,7 +337,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF35C98A))),
+            const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF29489D))),
             Expanded(child: m.Text('$l', style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4))),
           ]),
         ),
@@ -370,7 +370,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF35C98A))),
+              const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF29489D))),
               Expanded(child: Text(l.$1, mr: l.$2, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4))),
             ]),
           ),

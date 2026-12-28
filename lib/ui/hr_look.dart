@@ -9,13 +9,12 @@ import 'package:flutter/material.dart' as m show Text;
 
 import 'attend_look.dart';
 import 'hr_skin.dart';
-import 'net_chip.dart' show NetPin;
 import 't.dart';
 import 'theme.dart';
 
 const kNavy = Color(0xFF0F1F3D);
-const kPurple = Color(0xFF7A3B6E);
-const kLeaveSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3B2A63), Color(0xFF7A3B6E), Color(0xFFC55A4E)], stops: <double>[0, .7, 1]);
+const kPurple = Color(0xFF3B5E7A);
+const kLeaveSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A4963), Color(0xFF3B5E7A), Color(0xFFC55A4E)], stops: <double>[0, .7, 1]);
 const kAskSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7A4A00), Color(0xFFD9902B), Color(0xFFF6C667)], stops: <double>[0, .75, 1]);
 final kDaySky = skyDown(Sky.day);
 const kSoftShadow = [BoxShadow(color: Color(0x12141E3C), blurRadius: 12, offset: Offset(0, 3))];
@@ -63,7 +62,6 @@ PreferredSizeWidget hrHead(BuildContext context, {required Gradient sky, require
                   const SizedBox(width: 18, height: 48),
                 Expanded(child: Text(title, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: s.classic ? 19 : 21, fontWeight: FontWeight.w800, color: s.onHead))),
                 // (3.171.0 patch 4 – SNI picture 2) the network's chip hangs on the header's lower edge (it takes nothing from the title)
-                const NetPin(),
                 if (pill != null) Padding(padding: EdgeInsets.only(right: s.classic ? 14 : 16), child: pill),
               ]),
               if (below.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(18, 4, 18, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: below)),
@@ -93,6 +91,25 @@ Widget hrIconBox(IconData sign, {Key? key, double size = 42, double icon = 21, S
     ),
   );
   return tooltip == null ? box : Tooltip(message: tooltip, child: box);
+}
+
+/// (3.265.0) a red count on a sign ("3", "99+")
+Widget countBadge(int n, {Key? key, Color color = const Color(0xFFD2342B)}) => Container(
+      constraints: const BoxConstraints(minWidth: 19),
+      height: 19,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10), border: Border.all(color: sk.card, width: 1.5)),
+      child: m.Text(n > 99 ? '99+' : '$n', key: key, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+    );
+
+/// (3.265.0) "Monday, 28 December" – [t] already in India's time
+String longDay(DateTime t) {
+  const d = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], dm = ['सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'], dh = ['सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'];
+  const o = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const om = ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'], oh = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+  final l = Lang.i.code;
+  return '${(l == 'mr' ? dm : l == 'hi' ? dh : d)[t.weekday - 1]}, ${t.day} ${(l == 'mr' ? om : l == 'hi' ? oh : o)[t.month - 1]}';
 }
 
 /// The small pill of a head ("Nov 2026").

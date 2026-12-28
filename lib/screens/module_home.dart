@@ -30,6 +30,8 @@ import '../core/api.dart' show ApiError;
 import '../core/format.dart' show dateKey, parseKey;
 import '../core/iphone.dart';
 import '../core/session.dart';
+import '../core/net.dart' show w3;
+import '../ui/mod_switch.dart' show canSwitch, showModuleSwitch;
 import '../ui/attend_strip.dart' show SiteAttendCard;
 import '../ui/brand.dart' show Arrive;
 import '../ui/crest.dart';
@@ -232,12 +234,11 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
   }
 
   Future<void> _site() async {
-    final s = SessionScope.read(context);
-    if (s.sites.length < 2) {
-      toast(context, 'You have one site: ${s.siteName}.');
+    if (!canSwitch(SessionScope.read(context))) {
+      toast(context, 'You have one site: ${SessionScope.read(context).siteName}.');
       return;
     }
-    s.pickAnotherSite();
+    await showModuleSwitch(context);
   }
 
   Future<void> _openHr() async {
@@ -300,7 +301,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                   Flexible(
                     child: Semantics(
                       button: true,
-                      label: tr('Change site'),
+                      label: w3('Change module', 'Module बदला', 'Module बदलें'),
                       child: InkWell(
                         key: const Key('mods-site'),
                         borderRadius: BorderRadius.circular(999),
@@ -320,9 +321,9 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
-                            if (s.sites.length > 1) ...[
-                              const SizedBox(width: 4),
-                              const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: ModC.goldPale)
+                            if (canSwitch(s)) ...[
+                              const SizedBox(width: 8),
+                              const Icon(Icons.grid_view_rounded, size: 17, color: ModC.goldPale)
                             ],
                           ]),
                         ),
@@ -782,9 +783,9 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     final state = switch (st) {
       'paused' => (self ? 'Your HR is paused' : 'HR is paused', ModC.red, ModC.redSoft),
       'due' => (grace == null ? 'Subscription due' : 'Due · $grace day${grace == 1 ? '' : 's'} of grace left', ModC.goldInk, ModC.goldSoft),
-      'trial' => (dmy(p['till']).isEmpty ? 'Free trial' : 'Free trial till ${dmy(p['till'])}', const Color(0xFF1F6F43), const Color(0xFFE3F4EA)),
-      'ok' => (dmy(p['till']).isEmpty ? 'Paid' : 'Paid till ${dmy(p['till'])}', const Color(0xFF1F6F43), const Color(0xFFE3F4EA)),
-      'free' => ('Free for your company', const Color(0xFF1F6F43), const Color(0xFFE3F4EA)),
+      'trial' => (dmy(p['till']).isEmpty ? 'Free trial' : 'Free trial till ${dmy(p['till'])}', const Color(0xFF182957), const Color(0xFFE3E8F4)),
+      'ok' => (dmy(p['till']).isEmpty ? 'Paid' : 'Paid till ${dmy(p['till'])}', const Color(0xFF182957), const Color(0xFFE3E8F4)),
+      'free' => ('Free for your company', const Color(0xFF182957), const Color(0xFFE3E8F4)),
       _ => ('', ModC.muted, ModC.page),
     };
     final total = a['total'];

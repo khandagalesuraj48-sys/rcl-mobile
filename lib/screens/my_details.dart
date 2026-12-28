@@ -133,15 +133,15 @@ class _MyProfileSectionState extends State<MyProfileSection> {
       Container(
         key: const Key('det-progress'),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: BoxDecoration(color: mine.isEmpty ? const Color(0xFF2E9A5E).withValues(alpha: .1) : const Color(0xFFFFF3D3).withValues(alpha: sk.dark ? .12 : 1), borderRadius: BorderRadius.circular(22), border: Border.all(color: mine.isEmpty ? const Color(0xFF2E9A5E).withValues(alpha: .35) : const Color(0xFFF2DDA0).withValues(alpha: sk.dark ? .3 : 1))),
+        decoration: BoxDecoration(color: mine.isEmpty ? const Color(0xFF243A78).withValues(alpha: .1) : const Color(0xFFFFF3D3).withValues(alpha: sk.dark ? .12 : 1), borderRadius: BorderRadius.circular(22), border: Border.all(color: mine.isEmpty ? const Color(0xFF243A78).withValues(alpha: .35) : const Color(0xFFF2DDA0).withValues(alpha: sk.dark ? .3 : 1))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           m.Text(mine.isEmpty ? _t('Your part is done', 'तुमचा भाग पूर्ण') : _t('${mine.length} details still needed from you', 'तुमच्याकडून अजून ${mine.length} माहिती हवी'),
-              key: const Key('det-mine-n'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: mine.isEmpty ? const Color(0xFF1E7A47) : sk.ink)),
+              key: const Key('det-mine-n'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: mine.isEmpty ? const Color(0xFF182B5F) : sk.ink)),
           if (mine.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(mine.join(' · '), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
           if (hrWait.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: m.Text(_t('${hrWait.length} pending from the HR office', '${hrWait.length} HR office कडे pending'), key: const Key('det-hr-n'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _blue))),
           if (pct is num) ...[
             const SizedBox(height: 10),
-            ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: (pct / 100).clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: sk.hair, color: mine.isEmpty ? const Color(0xFF2E9A5E) : const Color(0xFFE6B94E))),
+            ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: (pct / 100).clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: sk.hair, color: mine.isEmpty ? const Color(0xFF243A78) : const Color(0xFFE6B94E))),
             const SizedBox(height: 5),
             Row(children: [Expanded(child: Text('Profile complete', mr: 'Profile पूर्ण', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.muted))), m.Text('${pct.round()}%', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted))]),
           ],

@@ -42,8 +42,8 @@ Map? ownCost(Map pay, Map mine) {
 (IconData, Color, Color) _look(String kind) => switch (kind) {
       'house' => (Icons.home_work_rounded, const Color(0xFFE0E9FC), const Color(0xFF1F55C4)),
       'car' => (Icons.directions_car_rounded, const Color(0xFFFFF0CC), const Color(0xFF8A5A00)),
-      'driver' => (Icons.person_rounded, const Color(0xFFDDF3E4), const Color(0xFF17603D)),
-      'rent' => (Icons.sim_card_rounded, const Color(0xFFEFE4F7), const Color(0xFF6B3FA0)),
+      'driver' => (Icons.person_rounded, const Color(0xFFDDE3F3), const Color(0xFF13214A)),
+      'rent' => (Icons.sim_card_rounded, const Color(0xFFE4EEF7), const Color(0xFF3F74A0)),
       _ => (Icons.add_box_rounded, const Color(0xFFE6E8EE), const Color(0xFF3A4356)),
     };
 

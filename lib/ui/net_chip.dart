@@ -1,6 +1,6 @@
 /* (3.171.0 patch 4 – SNI, his approval of 25-11-2026: "he sagle tu dilel screen pn ok aahet asch banaw") WHAT THE PERSON SEES OF THE
  * NETWORK – the approved pictures:
- *   picture 1 / 2 – [NetChip]: a small chip in the header (dot + the measured time); see-through on a coloured band;
+ *   (3.265.0) no chip in a header any more: the ☰ menu's row "Network" (the Super Admin's) opens the sheet;
  *   picture 3     – [showNetSheet]: a tap on it – every server measured apart, Android's check, the last change, "Check now";
  *   picture 4     – [NetHost]: one line under the header when it matters – slow (a request waiting over 5 s), reconnecting, our server
  *                   not answering, no internet; it goes by itself when the state is good again (× hides it until the next change).
@@ -19,7 +19,6 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../core/net.dart';
 import '../core/net_cfg.dart';
-import 'goo_toast.dart' show gooOn;
 import 'scope.dart';
 import 'theme.dart';
 import 'widgets.dart' show showSheet; // (3.203.0) every bottom sheet clear of the navigation bar
@@ -70,64 +69,11 @@ class _NetSpinState extends State<NetSpin> {
       );
 }
 
-/// Picture 1 (option A): the indicator in the header – a tap opens the details. [dark]: on a coloured band (see-through, white words);
-/// null = from the header's own icon colour.
-class NetChip extends StatelessWidget {
-  const NetChip({super.key, this.dark, this.pad = true});
-  final bool? dark;
-
-  /// false: no room above and below it (Home's greeting line) – the chip alone.
-  final bool pad;
-
-  @override
-  Widget build(BuildContext context) {
-    final onBand = dark ?? ((IconTheme.of(context).color ?? C.ink).computeLuminance() > .6);
-    return ListenableBuilder(
-      listenable: Listenable.merge([NetMonitor.i, NetCfg.i]),
-      builder: (context, _) {
-        if (!NetCfg.i.tech) return const SizedBox.shrink(); // (06-12-2026) nobody's but who sees the diagnostics
-        final m = NetMonitor.i, s = m.state, col = netColor(s);
-        final lead = s == NetState.reconnecting
-            ? NetSpin(size: 12, color: onBand ? Colors.white : C.orange)
-            : Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: s == NetState.checking ? Colors.transparent : col,
-                  shape: BoxShape.circle,
-                  border: s == NetState.checking ? Border.all(color: onBand ? Colors.white70 : col, width: 1.6) : (onBand ? Border.all(color: Colors.white, width: 1.4) : null),
-                ),
-              );
-        return Semantics(
-          button: true,
-          label: '${w3('Network', 'नेटवर्क', 'नेटवर्क')}: ${netChipText(m)}',
-          child: GestureDetector(
-            key: const Key('net-chip'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => showNetSheet(context),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: pad ? 8 : 0),
-              child: Container(
-                height: 26,
-                padding: const EdgeInsets.fromLTRB(9, 0, 10, 0),
-                decoration: BoxDecoration(
-                  color: onBand ? Colors.white.withValues(alpha: .16) : Colors.white,
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: onBand ? Colors.white.withValues(alpha: .6) : const Color(0xFFE3DCCB)),
-                  boxShadow: onBand ? null : const [BoxShadow(color: Color(0x1A18221C), blurRadius: 3, offset: Offset(0, 1))],
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  lead,
-                  const SizedBox(width: 6),
-                  Text(netChipText(m), maxLines: 1, style: TextStyle(fontFamily: 'Rubik', fontSize: 12.5, fontWeight: FontWeight.w500, height: 1, color: onBand ? Colors.white : C.ink)),
-                ]),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+/// (3.265.0 – his words of 28-12-2026: "jr network ms disnare ek floting aahe n tyaal three line madhe ghal te konaalch nahi disnar only super admin") no chip on any page, floating or in a header: the network stands
+/// in the ☰ menu's row "Network", the Super Admin's alone (screens/hr_menu.dart NetRow, Vehicle's Me). **A NEW page never shows it.**
+String netRowWords() {
+  final m = NetMonitor.i, mid = m.middleAll;
+  return m.state == NetState.good && mid != null ? '${w3('Good', 'चांगले', 'अच्छा')} · ${msText(mid)}' : netChipText(m);
 }
 
 /// Picture 3: the details.
@@ -231,7 +177,7 @@ class _NetSheetState extends State<NetSheet> {
                         foregroundColor: C.green,
                         minimumSize: const Size(0, 44),
                         padding: const EdgeInsets.symmetric(horizontal: 18),
-                        side: const BorderSide(color: Color(0xFFCFE3D8), width: 1.5),
+                        side: const BorderSide(color: Color(0xFFCFD4E3), width: 1.5),
                         shape: const StadiumBorder(),
                         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     onPressed: _busy
@@ -367,157 +313,6 @@ String netLineKind(NetMonitor m) {
   return '';
 }
 
-/// Picture 2, a header with no room (a form, a page whose title is long): the chip HANGS on the header's lower edge, on the right –
-/// nothing is taken from the title. [NetPin] goes into the header (withAsk, hrHead): it takes no room; [NetHost] draws the chip where
-/// the page's header ends (its Scaffold's app bar), only while that page is the one in front (a box or a sheet over it: not shown).
-class NetPin extends StatefulWidget {
-  const NetPin({super.key});
-  @override
-  State<NetPin> createState() => _NetPinState();
-}
-
-class _NetPinState extends State<NetPin> {
-  // its page and whether it moves (the inherited widgets are read here, never while the chip looks for its place)
-  ModalRoute<dynamic>? _route;
-  bool _ticks = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _NetPins.i.add(this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _route = ModalRoute.of(context);
-    _ticks = TickerMode.valuesOf(context).enabled;
-    _NetPins.i.soon();
-  }
-
-  @override
-  void dispose() {
-    _NetPins.i.remove(this);
-    super.dispose();
-  }
-
-  /// Where it hangs now: the right end of the header's lower edge (on the screen), or null – its page is not the one in front.
-  Rect? where() {
-    if (!mounted) return null;
-    final r = _route;
-    if (r != null && (!r.isCurrent || !r.isActive)) return null;
-    if (!_ticks) return null;
-    final sc = context.findAncestorStateOfType<ScaffoldState>(), h = sc?.appBarMaxHeight;
-    if (sc == null || h == null) return null;
-    final box = sc.context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
-    final o = box.localToGlobal(Offset.zero);
-    return Rect.fromLTWH(o.dx, o.dy, box.size.width, h);
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-class _NetPins extends ChangeNotifier {
-  static final _NetPins i = _NetPins();
-  final List<_NetPinState> _all = [];
-  bool _asked = false;
-
-  /// Told after the frame – a pin comes or goes while the screen is being built.
-  void soon() {
-    if (_asked) return;
-    _asked = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _asked = false;
-      notifyListeners();
-    });
-  }
-
-  void add(_NetPinState p) {
-    _all.add(p);
-    soon();
-  }
-
-  void remove(_NetPinState p) {
-    _all.remove(p);
-    soon();
-  }
-
-  /// The pin of the page in front (the newest one that is on the screen).
-  Rect? get where {
-    for (final p in _all.reversed) {
-      final w = p.where();
-      if (w != null) return w;
-    }
-    return null;
-  }
-}
-
-class _NetHang extends StatefulWidget {
-  const _NetHang();
-  @override
-  State<_NetHang> createState() => _NetHangState();
-}
-
-class _NetHangState extends State<_NetHang> {
-  Timer? _t;
-  Rect? _at;
-
-  @override
-  void initState() {
-    super.initState();
-    _NetPins.i.addListener(_look);
-    NetCfg.i.addListener(_look);
-    gooOn.addListener(_goo);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _look());
-  }
-
-  @override
-  void dispose() {
-    _NetPins.i.removeListener(_look);
-    NetCfg.i.removeListener(_look);
-    gooOn.removeListener(_goo);
-    _t?.cancel();
-    super.dispose();
-  }
-
-  // (3.184.0) a message at the top of the screen: the chip steps aside while it is there (it stood over the message's words)
-  void _goo() {
-    if (mounted) setState(() {});
-  }
-
-  void _look() {
-    if (!mounted) return;
-    // (06-12-2026) the chip is not shown to him: no clock, nothing drawn
-    if (!NetCfg.i.tech) {
-      _t?.cancel();
-      _t = null;
-      if (_at != null) setState(() => _at = null);
-      return;
-    }
-    // a page that moves in or out, a box that opens over it: looked at again a few times a second – (3.174.1) the clock runs ONLY
-    // while a page has a pin (it ran 4 times a second for the whole life of the app before)
-    if (_NetPins.i._all.isEmpty) {
-      _t?.cancel();
-      _t = null;
-    } else {
-      _t ??= Timer.periodic(const Duration(milliseconds: 250), (_) => _look());
-    }
-    final w = _NetPins.i._all.isEmpty ? null : _NetPins.i.where;
-    if (w != _at) setState(() => _at = w);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final w = _at;
-    if (w == null || gooOn.value) return const SizedBox.shrink();
-    final full = MediaQuery.sizeOf(context).width;
-    // (over the pages, outside their Material: its own see-through Material gives the words their style)
-    return Positioned(right: full - w.right + 16, top: w.bottom - 13, child: const Material(type: MaterialType.transparency, child: NetChip(dark: false, pad: false)));
-  }
-}
-
 /// Holds the network monitor's rhythm while the app is in front (every 5 s; nothing in the background) and shows the line of
 /// picture 4 through [netMessenger].
 class NetHost extends StatefulWidget {
@@ -598,7 +393,7 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
     final (bg, fg, icon) = switch (kind) {
       'quiet' => (const Color(0xFFEEF0F3), const Color(0xFF344054), Icons.wifi_off_rounded),
       'slow' => (const Color(0xFFFFF3DC), const Color(0xFF7A4A00), Icons.speed_rounded),
-      'reconnect' => (const Color(0xFFFDEBE3), const Color(0xFF9A3A12), Icons.sync_rounded),
+      'reconnect' => (const Color(0xFFFDF5E3), const Color(0xFF9A6F12), Icons.sync_rounded),
       'server' => (const Color(0xFFFDECEC), const Color(0xFF9F1D1D), Icons.dns_rounded),
       _ => (const Color(0xFFEEF0F3), const Color(0xFF344054), Icons.wifi_off_rounded),
     };
@@ -669,7 +464,7 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [widget.child, const _NetHang()]);
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Picture 5: a page shown from what the phone read last says so, with the time – 'saved' (the server is being asked), 'live' (its

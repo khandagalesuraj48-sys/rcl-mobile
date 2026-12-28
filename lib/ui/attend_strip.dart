@@ -36,7 +36,7 @@ import 't.dart';
 
 /// The site home's colours (screens/module_home.dart ModC – the same values).
 const _navy = Color(0xFF0F1E3D), _goldPale = Color(0xFFE9D9A6), _goldInk = Color(0xFF8A6A12), _goldSoft = Color(0xFFFBF4DF);
-const _muted = Color(0xFF5B6475), _green = Color(0xFF1F7A4D), _greenInk = Color(0xFF17603D), _pill = Color(0xFFEEF1F7);
+const _muted = Color(0xFF5B6475), _green = Color(0xFF182B5F), _greenInk = Color(0xFF13214A), _pill = Color(0xFFEEF1F7);
 
 class SiteAttendCard extends StatefulWidget {
   const SiteAttendCard({super.key, required this.onHr, this.paused = false, this.onPay});
@@ -151,7 +151,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
 
     final tin = time('in'), tout = time('out');
     final dawn = sky == Sky.dawn, day = sky == Sky.day, done = !dawn && !day;
-    final since = day ? sinceText(tin, DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now())) : '';
+    final since = day ? tin : '';
     final a = '${_shift['start'] ?? ''}', b = '${_shift['end'] ?? ''}';
     final shift = a.isEmpty || b.isEmpty ? '' : '$a–$b';
     final title = dawn ? const Text('Attendance', mr: 'हजेरी', key: Key('att-title'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _navy)) : null;
@@ -163,7 +163,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
     } else if (day) {
       sub = Row(key: const Key('att-sub'), children: [
         const Text('On duty', mr: 'कामावर', style: TextStyle(fontSize: 13, color: _muted)),
-        if (since.isNotEmpty) Flexible(child: m.Text(' · $since', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: _muted))),
+        if (since.isNotEmpty) Flexible(child: m.Text(' · IN $since', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: _muted))),
       ]);
     } else {
       sub = m.Text(['IN $tin', if (tout.isNotEmpty) 'OUT $tout'].join(' – '), key: const Key('att-sub'), style: const TextStyle(fontSize: 13, color: _muted));

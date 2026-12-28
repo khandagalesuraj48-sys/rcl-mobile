@@ -234,7 +234,7 @@ class _Scene extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final r = Offset.zero & s;
-    c.drawRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0B4A24), Color(0xFF17803D), Color(0xFF6DBE7E)], stops: [0, .55, 1]).createShader(r));
+    c.drawRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0B1B45), Color(0xFF1E3F9A), Color(0xFF7FA6E8)], stops: [0, .55, 1]).createShader(r));
     // the sun's glow
     final sun = Offset(s.width * .78, s.height * .3);
     c.drawCircle(sun, s.width * .5, Paint()..shader = RadialGradient(colors: [const Color(0x55FFE8A3), const Color(0x00FFE8A3)]).createShader(Rect.fromCircle(center: sun, radius: s.width * .5)));
@@ -249,8 +249,8 @@ class _Scene extends CustomPainter {
     }
 
     c.drawPath(hill(.62, .16, .6), Paint()..color = const Color(0x33FFFFFF));
-    c.drawPath(hill(.74, .12, 2.4), Paint()..color = const Color(0x40114A26));
-    c.drawPath(hill(.86, .08, 4.1), Paint()..color = const Color(0x660A3D1E));
+    c.drawPath(hill(.74, .12, 2.4), Paint()..color = const Color(0x40112455));
+    c.drawPath(hill(.86, .08, 4.1), Paint()..color = const Color(0x660A1A44));
     // fine diagonal lines like a site plan
     final g = Paint()
       ..color = Colors.white.withValues(alpha: .05)

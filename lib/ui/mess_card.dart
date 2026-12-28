@@ -22,7 +22,7 @@ import 't.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-const _saffron = Color(0xFFC2560E), _saffronSoft = Color(0xFFFFF4E6), _saffronLine = Color(0xFFE8B98A);
+const _saffron = Color(0xFFC2890E), _saffronSoft = Color(0xFFFFF7E6), _saffronLine = Color(0xFFE8CA8A);
 
 mixin _MessData<T extends StatefulWidget> on State<T> {
   Map<String, dynamic>? card;

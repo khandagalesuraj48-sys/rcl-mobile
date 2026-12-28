@@ -5,7 +5,7 @@
 ///  · [WorkReportScreen] – ONE duty or task: Done / Not done, how much, the photos, his voice in words, Submit;
 ///  · [askWorkAfterOut] – after his OUT is marked: what is left, "Submit now" / "Later" – nothing of the OUT waits for it;
 ///  · [WorkScoreScreen] – the month: on time, late, missed;
-///  · [workHomeCard] – its card on HR Home, only when something is asked of him.
+///  · [workOn] – something is asked of him today: HR Home's "My task".
 /// rcl-hr decides everything (`lib/act_work.js`); an HR server of before (it does not know `myWork`): no card, no row, nothing.
 library;
 
@@ -33,7 +33,7 @@ import 'work_team.dart' show TeamWorkScreen, WorkSummaryScreen;
 
 const _night = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0C1533), Color(0xFF1D3478)]);
 const kWorkGold = Color(0xFFF2C75C), kWorkSoft = Color(0xFFC9D3EE);
-Color get workGreen => sk.dark ? const Color(0xFF7BD3A0) : const Color(0xFF17703F);
+Color get workGreen => sk.dark ? const Color(0xFF7B92D3) : const Color(0xFF152654);
 Color get workRed => sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E);
 Color get workAmber => sk.dark ? const Color(0xFFF2C75C) : const Color(0xFF8A5A00);
 
@@ -41,12 +41,12 @@ Color get workAmber => sk.dark ? const Color(0xFFF2C75C) : const Color(0xFF8A5A0
 (IconData, Color, Color) workLook(Map d, {bool task = false}) => task
     ? (Icons.task_alt_rounded, const Color(0xFFFFE6E3), const Color(0xFFB3261E))
     : switch (ws(d['auto'])) {
-        'diesel' => (Icons.local_gas_station_rounded, const Color(0xFFDDF3E4), const Color(0xFF17703F)),
-        'logbook' => (Icons.menu_book_rounded, const Color(0xFFDDF3E4), const Color(0xFF17703F)),
+        'diesel' => (Icons.local_gas_station_rounded, const Color(0xFFDDE3F3), const Color(0xFF152654)),
+        'logbook' => (Icons.menu_book_rounded, const Color(0xFFDDE3F3), const Color(0xFF152654)),
         _ => ws(d['unit']).isNotEmpty
             ? (Icons.flag_rounded, const Color(0xFFE0E9FC), const Color(0xFF1F55C4))
             : wn(d['photos']) > 0
-                ? (Icons.photo_camera_rounded, const Color(0xFFEFE4F7), const Color(0xFF6B3FA0))
+                ? (Icons.photo_camera_rounded, const Color(0xFFE4EEF7), const Color(0xFF3F74A0))
                 : (Icons.checklist_rounded, const Color(0xFFFFF0CC), const Color(0xFF8A5A00)),
       };
 
@@ -65,12 +65,12 @@ Widget workState(Map? rep) {
   if (rep['auto'] == true) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF1F3A2B) : const Color(0xFFDDF3E4), borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF181E2D) : const Color(0xFFDDE3F3), borderRadius: BorderRadius.circular(99)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.bolt_rounded, size: 15, color: workGreen), const SizedBox(width: 3), m.Text('Auto', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: workGreen))]),
     );
   }
   final ok = rep['done'] == true;
-  return Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, color: ok ? const Color(0xFF17803F) : const Color(0xFFB8860B)), child: Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 18, color: Colors.white));
+  return Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, color: ok ? const Color(0xFF182A5E) : const Color(0xFFB8860B)), child: Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 18, color: Colors.white));
 }
 
 /// what was sent, in one line: "14:20 · 120 m · 1 photo · voice · late"
@@ -461,7 +461,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
             if (w['back'] is Map) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(wt('${wm(w['back'])['by']} sent it back: ${wm(w['back'])['why']}', '${wm(w['back'])['by']} यांनी परत पाठवले: ${wm(w['back'])['why']}'), key: const Key('wr-back'), style: TextStyle(fontSize: 14, color: workRed, height: 1.4))),
           ])
         else
-          Row(children: [_pick('wr-done', true, Icons.check_rounded, 'Done', 'झाले', const Color(0xFF17803F)), const SizedBox(width: DS.s3), _pick('wr-not', false, Icons.close_rounded, 'Not done', 'झाले नाही', const Color(0xFFB3261E))]),
+          Row(children: [_pick('wr-done', true, Icons.check_rounded, 'Done', 'झाले', const Color(0xFF182A5E)), const SizedBox(width: DS.s3), _pick('wr-not', false, Icons.close_rounded, 'Not done', 'झाले नाही', const Color(0xFFB3261E))]),
         if (done == true && unit.isNotEmpty) ...[
           _label('Quantity', 'किती झाले'),
           TextField(key: const Key('wr-qty'), controller: qty, enabled: !busy, keyboardType: const TextInputType.numberWithOptions(decimal: true), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink), decoration: InputDecoration(suffixText: unit, hintText: '0', filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
@@ -543,7 +543,7 @@ Future<void> askWorkAfterOut(BuildContext context, HrAsk ask) async {
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF17803F), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.check_rounded, color: Colors.white, size: 25)),
+            Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF182A5E), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.check_rounded, color: Colors.white, size: 25)),
             const SizedBox(width: DS.s3),
             Expanded(child: m.Text(wt('Your OUT is saved.', 'तुमचा OUT नोंदला आहे.'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: workGreen))),
           ]),
@@ -655,38 +655,3 @@ class _WorkScoreScreenState extends State<WorkScoreScreen> {
 /// Is something of My Work asked of him today? (rcl-hr `myWork` { brief }) – only once he is IN
 bool workOn(Map? b) => b != null && b['ready'] == true && b['on'] == true && b['in'] == true && ws(b['off']).isEmpty && wn(wm(b['n'])['all']) > 0;
 
-/// Its card on Home: "2 of 5 done" with a thin bar; pressed: My Work.
-Widget workHomeCard(Map b, VoidCallback open) {
-  final n = wm(b['n']), all = wn(n['all']).round(), done = wn(n['done']).round(), ok = done >= all;
-  return Semantics(
-    button: true,
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: const Key('hh-work'),
-        borderRadius: BorderRadius.circular(22),
-        onTap: open,
-        child: Ink(
-          decoration: BoxDecoration(gradient: _night, borderRadius: BorderRadius.circular(22), boxShadow: sk.box().boxShadow),
-          padding: const EdgeInsets.fromLTRB(15, 13, 14, 13),
-          child: Row(children: [
-            const Icon(Icons.assignment_rounded, size: 32, color: kWorkGold),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: DS.s2, children: [
-                  Text('My Work', mr: 'माझे काम', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white)),
-                  m.Text(ok ? wt('All done', 'सगळे झाले') : wt('$done of $all done', '$all पैकी $done झाले'), key: const Key('hh-work-n'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: kWorkGold)),
-                ]),
-                const SizedBox(height: 8),
-                ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(value: all == 0 ? 0 : done / all, minHeight: 6, backgroundColor: const Color(0xFF43568F), color: kWorkGold)),
-              ]),
-            ),
-            const SizedBox(width: 10),
-            const Icon(Icons.chevron_right_rounded, size: 22, color: Colors.white),
-          ]),
-        ),
-      ),
-    ),
-  );
-}

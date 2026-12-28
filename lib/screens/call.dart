@@ -35,7 +35,7 @@ import '../core/applock.dart';
 import '../ui/sys_bars.dart';
 import '../ui/skeleton.dart';
 
-const _bg = Color(0xFF0B1410), _panel = Color(0xFF16231C), _btn = Color(0xFF243329), _red = Color(0xFFE53935), _blue = Color(0xFF1E88E5);
+const _bg = Color(0xFF0B1410), _panel = Color(0xFF16231C), _btn = Color(0xFF1C1F28), _red = Color(0xFFE53935), _blue = Color(0xFF1E88E5);
 
 String _initials(String n) {
   // (3.92.0) a person of another site is named "Kiran Far (18B)": the site in brackets is not part of his initials
@@ -148,7 +148,7 @@ class _CallLayerState extends State<CallLayer> {
         color: n.bad ? C.red : C.ink,
         stay: Duration(seconds: n.act.isNotEmpty ? 12 : (n.text.length > 80 ? 7 : 4)),
         action: n.act.isEmpty ? null : tr(n.act),
-        actionColor: const Color(0xFF7CE495),
+        actionColor: const Color(0xFF819ADF),
         onAction: n.act.isEmpty ? null : () => launchUrl(Uri.parse(n.url), mode: LaunchMode.externalApplication));
   }
 
@@ -401,7 +401,7 @@ class _CallPickScreenState extends State<CallPickScreen> {
         child: Row(children: [
           Stack(children: [
             CircleAvatar(radius: 22, backgroundColor: C.greenSoft, child: Text(_initials(u.name), style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w800))),
-            Positioned(right: 0, bottom: 0, child: Container(width: 13, height: 13, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? const Color(0xFF22C55E) : bz ? C.amber : C.faint, border: Border.all(color: Colors.white, width: 2)))),
+            Positioned(right: 0, bottom: 0, child: Container(width: 13, height: 13, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? const Color(0xFF244190) : bz ? C.amber : C.faint, border: Border.all(color: Colors.white, width: 2)))),
           ]),
           const SizedBox(width: 12),
           Expanded(
@@ -463,7 +463,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
         child: Scaffold(
           backgroundColor: _bg,
           body: Container(
-            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0E5A2A), _bg])),
+            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF101D41), _bg])),
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 30, 24, 20),
@@ -476,7 +476,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                       for (final k in [0.0, .5])
                         Opacity(
                           opacity: (1 - (_pulse.value + k) % 1) * .45,
-                          child: Container(width: 130 + 90 * ((_pulse.value + k) % 1), height: 130 + 90 * ((_pulse.value + k) % 1), decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF22C55E))),
+                          child: Container(width: 130 + 90 * ((_pulse.value + k) % 1), height: 130 + 90 * ((_pulse.value + k) % 1), decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF244190))),
                         ),
                       child!,
                     ]),
@@ -516,7 +516,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                   Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                     _round(const Key('ring-decline'), _red, Icons.call_end_rounded, 'Decline', () => widget.rtc.decline()),
                     _round(const Key('ring-reply'), _btn, Icons.message_rounded, 'Reply', () => setState(() => _replies = !_replies)),
-                    _round(const Key('ring-accept'), const Color(0xFF22C55E), Icons.call_rounded, 'Accept', () => widget.rtc.accept()),
+                    _round(const Key('ring-accept'), const Color(0xFF244190), Icons.call_rounded, 'Accept', () => widget.rtc.accept()),
                   ]),
                 ]),
               ),
@@ -697,7 +697,7 @@ class _CallScreenState extends State<CallScreen> {
   Widget _alone(Rtc r, RtcCall c) {
     final n = r.people.isEmpty ? '' : r.people.first;
     return Container(
-      decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF184A2C), Colors.black], radius: 1.1)),
+      decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF131D3A), Colors.black], radius: 1.1)),
       alignment: Alignment.center,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         CircleAvatar(radius: 58, backgroundColor: C.green, child: Text(_initials(n), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, color: Colors.white))),

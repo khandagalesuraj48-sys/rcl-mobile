@@ -13,6 +13,7 @@ import '../core/more_imports.dart' show storeImportRows, asShown;
 import '../core/rdoc.dart';
 import '../core/sheet_read.dart' show readSheets, isZipSheet, SheetError;
 import '../core/xlsx.dart';
+import '../ui/mod_switch.dart' show ModuleButton;
 import '../ui/fields.dart';
 import '../ui/outputs.dart';
 import '../ui/pick_file.dart';
@@ -273,7 +274,7 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
           mr: 'स्टोअर',
           pic: 'package',
           line: me == null ? '' : '${me?['siteName'] ?? s.siteName} · ${_admin ? 'Store Admin' : 'Store User'}',
-          actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: me == null ? _start : _load, icon: const Icon(Icons.refresh_rounded))]),
+          actions: withAsk([const ModuleButton(here: 'store'), IconButton(tooltip: tr('Refresh'), onPressed: me == null ? _start : _load, icon: const Icon(Icons.refresh_rounded))]),
         ),
         // (3.55.0) "Add item" – not on the Work tab (its pages have their own); (3.97.0) only on the Item Master – on the Dashboard it
         // covered the last card
