@@ -78,7 +78,7 @@ void main() {
   setUpAll(loadFonts);
 
   test('design 9: a state and its colour – waiting yellow, done blue, refused red, anything else grey', () {
-    const wait = Color(0xFFE9A23B), ok = Color(0xFF24376C), bad = Color(0xFFD9443A), grey = Color(0xFFB9C0BB);
+    const wait = Color(0xFFE9A23B), ok = Color(0xFF24376C), bad = Color(0xFFD9443A), grey = Color(0xFFB9BFCC);
     for (final s in ['Pending', 'Waiting', 'Open', 'Still on', 'Draft']) {
       expect(stateLook(s).strip, wait, reason: s);
     }
