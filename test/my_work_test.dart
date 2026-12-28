@@ -277,7 +277,7 @@ void main() {
       await net(t, 1000);
     }
     expect(find.byKey(const Key('wo-sheet')), findsNothing);
-    expect(find.byKey(const Key('hh-work')), findsNothing);
+    expect(find.byKey(const Key('hh-work')), findsOneWidget); // (3.265.0) "My task" stands on Home always – his picture
     srv.hrWork = (Work()
           ..items = [duty(1, 'Site photos', photos: 1, rep: rep(photos: 1))]
           ..tasks = [])
