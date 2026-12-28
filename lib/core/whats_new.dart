@@ -23,6 +23,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(84, '28-12-2026', [
+    'My team for the HR office: Head Office HR sees all sites, a site\'s HR sees its own site – today live, the managers and their teams.',
+    'A reporting manager\'s own team stays as it was.',
+  ], [
+    'My team – HR office साठी: Head Office HR ला सगळ्या साइट, साइटच्या HR ला त्यांची साइट – आजचे live, मॅनेजर आणि त्यांच्या टीम.',
+    'Reporting manager ची स्वतःची टीम आहे तशीच.',
+  ]),
   News(83, '28-12-2026', [
     'OUT: where your company allows OUT only some hours after IN, the Attendance page says from what time – before a selfie is taken.',
     'Emergency leave and late correction: your request shows whom it waits for, by name.',
