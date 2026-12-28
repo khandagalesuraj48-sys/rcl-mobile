@@ -9883,23 +9883,11 @@ void main() {
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_gold_leave.png'));
     await tapKey('nav-home');
-    // ---- (3.153.0) the big map of his work locations: a touch on Home's small map opens it; ✕ goes back to Home
-    await tapKey('hh-map-open');
-    expect(find.byKey(const Key('pm-page')), findsOneWidget);
-    await pics(t);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_gold_places_map.png'));
-    await t.tap(find.byKey(const Key('pm-close')));
-    await net(t);
-    expect(find.byKey(const Key('hr-home')), findsOneWidget);
+    // (3.265.0) no small map on Home (one screen): "My work locations" opens its page (its own picture: 9z_my_places)
     t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     await net(t);
     expect(HrSkin.i.look, 'pearl');
     expect(Theme.of(t.element(find.byKey(const Key('hr-home')))).brightness, Brightness.light);
-    await tapKey('hh-map-open');
-    await pics(t);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_places_map.png'));
-    await t.tap(find.byKey(const Key('pm-close')));
-    await net(t);
     // ---- (3.153.0) OUT: the dial asks first ("kahi lokanche chukun sign out hot") – "No" keeps him on duty, "Yes, sign out" marks
     await tapKey('hh-slide');
     expect(find.byKey(const Key('so-ask')), findsOneWidget);
