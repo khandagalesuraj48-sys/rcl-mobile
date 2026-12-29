@@ -79,7 +79,7 @@ void main() {
     expect(find.byKey(const Key('leave-t-led')), findsNothing);
     expect(find.byKey(const Key('leave-ledger')), findsNothing);
     // the papers of the request
-    expect(find.descendant(of: find.byKey(const Key('lv-files-7')), matching: find.textContaining('Papers 1')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('lv-files-7')), matching: find.textContaining('Attachments 1')), findsOneWidget);
     await t.tap(find.byKey(const Key('lv-files-7')));
     await settle(t, 900);
     expect(find.byKey(const Key('lf-page')), findsOneWidget);
