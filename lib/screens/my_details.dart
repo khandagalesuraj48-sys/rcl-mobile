@@ -111,7 +111,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
     Widget head(String en, String mr, {VoidCallback? onEdit, Key? key, Widget? side}) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(children: [
-            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
             if (side != null) side,
             if (onEdit != null && !left)
               GestureDetector(
@@ -136,7 +136,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
         decoration: BoxDecoration(color: mine.isEmpty ? const Color(0xFF243A78).withValues(alpha: .1) : const Color(0xFFFFF3D3).withValues(alpha: sk.dark ? .12 : 1), borderRadius: BorderRadius.circular(22), border: Border.all(color: mine.isEmpty ? const Color(0xFF243A78).withValues(alpha: .35) : const Color(0xFFF2DDA0).withValues(alpha: sk.dark ? .3 : 1))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           m.Text(mine.isEmpty ? _t('Your part is done', 'तुमचा भाग पूर्ण') : _t('${mine.length} details still needed from you', 'तुमच्याकडून अजून ${mine.length} माहिती हवी'),
-              key: const Key('det-mine-n'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: mine.isEmpty ? const Color(0xFF182B5F) : sk.ink)),
+              key: const Key('det-mine-n'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: mine.isEmpty ? const Color(0xFF182B5F) : sk.ink)),
           if (mine.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(mine.join(' · '), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
           if (hrWait.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: m.Text(_t('${hrWait.length} pending from the HR office', '${hrWait.length} HR office कडे pending'), key: const Key('det-hr-n'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _blue))),
           if (pct is num) ...[
@@ -201,7 +201,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
             Padding(
               padding: const EdgeInsets.only(top: 6, bottom: 2),
               child: Row(children: [
-                Expanded(child: m.Text(tr('${d['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink))),
+                Expanded(child: m.Text(tr('${d['name']}'), style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))),
                 if (!left)
                   GestureDetector(
                     key: Key('det-add-${d['key']}'),
@@ -333,7 +333,7 @@ class _MyProfileFormState extends State<MyProfileForm> {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .8),
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 18, 18, 12), children: [
-            m.Text(tr('${f['label']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(tr('${f['label']}'), style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
             const SizedBox(height: 8),
             for (final i in items) ListTile(key: Key('pick-${i['id']}'), contentPadding: EdgeInsets.zero, title: m.Text('${i['name']}', style: TextStyle(fontSize: 15.5, color: sk.ink, fontWeight: pick[k] == '${i['id']}' ? FontWeight.w700 : FontWeight.w400)), trailing: pick[k] == '${i['id']}' ? Icon(Icons.check_rounded, color: sk.accent) : null, onTap: () => Navigator.of(c).pop('${i['id']}')),
             const SizedBox(height: 8),
@@ -571,7 +571,7 @@ class _RowSheetState extends State<_RowSheet> {
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 18, 18, 14), children: [
-          m.Text(edit ? tr('${widget.def['name']}') : _t('Add a ${widget.def['one']}', '${tr('${widget.def['name']}')} जोडा'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+          m.Text(edit ? tr('${widget.def['name']}') : _t('Add a ${widget.def['one']}', '${tr('${widget.def['name']}')} जोडा'), style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
           const SizedBox(height: 14),
           for (final f in fields) ...[
             m.Text(tr('${f['label']}') + (f['need'] == true ? ' *' : ''), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.muted)),

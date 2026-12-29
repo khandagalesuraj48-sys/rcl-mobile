@@ -45,7 +45,7 @@ class PunchDial extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(big, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, height: 1.2, color: ink)),
+                Text(big, style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, height: 1.2, color: ink)),
                 const SizedBox(height: 2),
                 Text(under, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.2, color: on ? ink : sk.muted)),
               ]),

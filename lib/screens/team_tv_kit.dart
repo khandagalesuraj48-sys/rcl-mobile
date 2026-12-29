@@ -26,8 +26,8 @@ import 'messages.dart' show openChat;
   return sk.tint(x.c, x.soft);
 }
 
-/// numbers and headings – the app's Montserrat
-TextStyle tvBig(double size, {Color? c, double h = 1.15}) => TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, color: c ?? sk.ink, height: h);
+/// numbers and headings – Poppins
+TextStyle tvBig(double size, {Color? c, double h = 1.15}) => TextStyle(fontFamily: 'Poppins', fontSize: size, fontWeight: FontWeight.w600, color: c ?? sk.ink, height: h);
 TextStyle tvSub([Color? c, double size = 12.5]) => TextStyle(fontSize: size, color: c ?? sk.muted, height: 1.3);
 TextStyle tvName([double size = 14.5]) => TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: sk.ink, height: 1.3);
 
@@ -590,7 +590,7 @@ class _LinePaint extends CustomPainter {
       canvas.drawCircle(last, 2.6, Paint()..color = dot);
     }
     for (final d in {1, 7, 14, 21, days}.where((d) => d == days || days - d > 2)) {
-      final t = TextPainter(text: TextSpan(text: '$d', style: TextStyle(fontFamily: 'Rubik', fontSize: 11, color: c2)), textDirection: TextDirection.ltr)..layout();
+      final t = TextPainter(text: TextSpan(text: '$d', style: TextStyle(fontFamily: 'Poppins', fontSize: 11, color: c2)), textDirection: TextDirection.ltr)..layout();
       final x = 4 + (d - 1) * (z.width - 8) / (days - 1);
       t.paint(canvas, Offset((x - t.width / 2).clamp(0, z.width - t.width), h + 4));
     }

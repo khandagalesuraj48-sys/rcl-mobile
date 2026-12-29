@@ -216,7 +216,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
       final d = DateTime.tryParse(q.applied)?.toUtc().add(const Duration(hours: 5, minutes: 30)), mo = d == null ? '' : '${_mon[d.month - 1]} ${d.year}';
       if (mo != month) {
         month = mo;
-        rows.add(Padding(padding: const EdgeInsets.fromLTRB(DS.s1, DS.s5, DS.s1, DS.s2), child: m.Text(mo, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.muted))));
+        rows.add(Padding(padding: const EdgeInsets.fromLTRB(DS.s1, DS.s5, DS.s1, DS.s2), child: m.Text(mo, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.muted))));
       }
       rows.add(_card(q));
     }
@@ -269,7 +269,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
   Widget _hero(int p, int a, int x, int c) {
     Widget stat(String key, int v, Color col, String en, String mr) => Expanded(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            m.Text('$v', key: Key('myreq-n-$key'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: col, height: 1.1)),
+            m.Text('$v', key: Key('myreq-n-$key'), style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w600, color: col, height: 1.1)),
             const SizedBox(height: 2),
             FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFFC9D3EE)))),
           ]),
@@ -329,7 +329,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(child: m.Text(q.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
+                      Expanded(child: m.Text(q.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink))),
                       const SizedBox(width: DS.s2),
                       Container(key: Key('myreq-st-${q.type}-${q.id}'), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)), child: m.Text(word, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: fg))),
                     ]),
@@ -523,7 +523,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             m.Text(kicker.toUpperCase(), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: st == 'approved' ? const Color(0xFF9DB0E6) : st == 'rejected' ? const Color(0xFFFFB4AA) : const Color(0xFFF2CC62))),
             const SizedBox(height: DS.s1),
-            m.Text(big, key: const Key('myreq-one-big'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
+            m.Text(big, key: const Key('myreq-one-big'), style: const TextStyle(fontFamily: 'Royal', fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white, height: 1.25)),
             if (small.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(small, style: const TextStyle(fontSize: 13.5, color: Color(0xFFD8DEF0), height: 1.3))),
             if (st == 'pending' && n > 1) ...[
               const SizedBox(height: DS.s4),
@@ -553,7 +553,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
             padding: EdgeInsets.fromLTRB(DS.card(w) + 3, DS.s4, DS.card(w) + 3, DS.s3),
             decoration: sk.box(radius: 22),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              Text('Questions and answers', mr: 'प्रश्न आणि उत्तरे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+              Text('Questions and answers', mr: 'प्रश्न आणि उत्तरे', style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
               const SizedBox(height: DS.s3),
               TalkView(talk: talkOf(q.raw), ask: askOf(q.raw), mine: true),
               // (3.240.0, rcl-hr #278) a punch from outside asked about too – his answer (myReqAnswer kind outside_punch)
@@ -585,7 +585,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
                   const SizedBox(width: DS.s3),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(q.type == 'leave' ? '${q.title} · ${leaveDays(q.raw).split(' · ').last}' : q.title, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                      m.Text(q.type == 'leave' ? '${q.title} · ${leaveDays(q.raw).split(' · ').last}' : q.title, style: TextStyle(fontFamily: 'Poppins', fontSize: 16.5, fontWeight: FontWeight.w600, color: sk.ink)),
                       m.Text(q.type == 'leave' ? _range() : q.dates, style: TextStyle(fontSize: 14, color: sk.muted)),
                     ]),
                   ),
@@ -633,7 +633,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
           padding: EdgeInsets.fromLTRB(DS.card(w) + 3, DS.s4, DS.card(w) + 3, DS.s2),
           decoration: sk.box(radius: 22),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Text(q.type == 'leave' ? 'Approval history' : 'Status timeline', mr: q.type == 'leave' ? 'मंजुरीचा इतिहास' : 'स्थिती', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+            Text(q.type == 'leave' ? 'Approval history' : 'Status timeline', mr: q.type == 'leave' ? 'मंजुरीचा इतिहास' : 'स्थिती', style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
             const SizedBox(height: DS.s3),
             for (final (i, e) in timeline.indexed) _step(e, i == timeline.length - 1),
           ]),
@@ -656,7 +656,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         m.Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c)),
         const SizedBox(height: 2),
-        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
       ]),
     );
   }

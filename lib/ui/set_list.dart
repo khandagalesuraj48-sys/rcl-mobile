@@ -44,7 +44,7 @@ class SetPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(DS.s1, DS.s1, 0, DS.s3),
             child: Row(children: [
-              Expanded(child: Text(title, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 27, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
+              Expanded(child: Text(title, mr: mr, style: TextStyle(fontFamily: 'Royal', fontSize: 27, fontWeight: FontWeight.w700, color: sk.ink, height: 1.2))),
             ]),
           ),
         ...children,

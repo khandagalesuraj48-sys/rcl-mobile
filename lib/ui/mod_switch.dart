@@ -190,7 +190,7 @@ class _SheetState extends State<_Sheet> {
     );
   }
 
-  Widget _title(String en, String mr, String hi, {Key? key}) => m.Text(w3(en, mr, hi), key: key, style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2));
+  Widget _title(String en, String mr, String hi, {Key? key}) => m.Text(w3(en, mr, hi), key: key, style: TextStyle(fontFamily: 'Royal', fontSize: 20, fontWeight: FontWeight.w700, color: sk.ink, height: 1.2));
 
   Widget _mods() => Column(key: const ValueKey('mods'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         _title('Change module', 'Module बदला', 'Module बदलें'),
@@ -449,7 +449,7 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
                                 child: Transform.translate(
                                   offset: Offset(0, 14 * (1 - words)),
                                   child: Column(children: [
-                                    m.Text(widget.mod.say, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white)),
+                                    m.Text(widget.mod.say, style: const TextStyle(fontFamily: 'Royal', fontSize: 25, fontWeight: FontWeight.w700, color: Colors.white)),
                                     const SizedBox(height: DS.s1),
                                     ConstrainedBox(constraints: const BoxConstraints(maxWidth: 300), child: m.Text(widget.site, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: Color(0xFFF1D27A)))),
                                   ]),

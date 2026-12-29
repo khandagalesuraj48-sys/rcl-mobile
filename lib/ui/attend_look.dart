@@ -53,7 +53,7 @@ class SunDisc extends StatelessWidget {
           ? Icon(Icons.check_rounded, size: size * .62, color: ink)
           : label.isEmpty
               ? null
-              : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: size * .26, color: ink, height: 1)),
+              : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: size * .26, color: ink, height: 1)),
     );
   }
 }
@@ -76,7 +76,7 @@ class PlaceRadar extends StatelessWidget {
             alignment: Alignment.topLeft,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 9, 12, 0),
-              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF1E2433))),
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 12, color: Color(0xFF1E2433))),
             ),
           ),
         ),
@@ -115,7 +115,7 @@ class _Radar extends CustomPainter {
     }
     c.drawCircle(me, 7, Paint()..color = Colors.white);
     c.drawCircle(me, 5, Paint()..color = const Color(0xFFC22A1B));
-    final tp = TextPainter(text: TextSpan(text: '$distance m', style: const TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFFC22A1B))), textDirection: TextDirection.ltr)..layout();
+    final tp = TextPainter(text: TextSpan(text: '$distance m', style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 12, color: Color(0xFFC22A1B))), textDirection: TextDirection.ltr)..layout();
     tp.paint(c, me + const Offset(12, -18));
   }
 
@@ -168,7 +168,7 @@ class MarkDisc extends StatelessWidget {
       ),
       child: tick
           ? Icon(Icons.check_rounded, size: size * .62, color: ink)
-          : child ?? (label.isEmpty ? null : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: size * .26, color: ink, height: 1))),
+          : child ?? (label.isEmpty ? null : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: size * .26, color: ink, height: 1))),
     );
   }
 }
@@ -205,7 +205,7 @@ class ShiftDial extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: disc * .1),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (top.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, child: Text(top, maxLines: 1, style: TextStyle(fontSize: disc * .078, fontWeight: FontWeight.w700, letterSpacing: .8, color: ink.withValues(alpha: .82), height: 1.2))),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(big, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: disc * .27, fontWeight: FontWeight.w800, color: ink, height: 1.1))),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(big, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontSize: disc * .27, fontWeight: FontWeight.w600, color: ink, height: 1.1))),
               if (under.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, child: Text(under, maxLines: 1, style: TextStyle(fontSize: disc * .088, fontWeight: FontWeight.w600, color: ink.withValues(alpha: .9), height: 1.25))),
             ]),
           ),

@@ -178,7 +178,7 @@ Future<String?> askAttach(BuildContext context) => showSheet<String>(
         return Padding(
           padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s6),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Attach', mr: 'जोडा', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+            Text('Attach', mr: 'जोडा', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
             const SizedBox(height: DS.s4),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               one('camera', Icons.photo_camera_rounded, w3('Camera', 'Camera', 'Camera')),

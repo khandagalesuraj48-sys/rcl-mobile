@@ -46,7 +46,7 @@ class LeaveRuleBox extends StatelessWidget {
                 child: Column(children: [
                   m.Text(_t('Your leave can begin from', 'तुम्हाला रजा मिळू शकते'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted)),
                   const SizedBox(height: 4),
-                  m.Text(_t(first, '$first पासून'), key: const Key('lr-first'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink)),
+                  m.Text(_t(first, '$first पासून'), key: const Key('lr-first'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 21, fontWeight: FontWeight.w700, color: sk.ink)),
                 ]),
               ),
               const SizedBox(height: 6),

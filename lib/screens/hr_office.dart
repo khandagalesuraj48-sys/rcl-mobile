@@ -73,14 +73,14 @@ Widget _face(Map p, {double size = 48}) {
     decoration: BoxDecoration(shape: BoxShape.circle, color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFE8ECF8)),
     alignment: Alignment.center,
     child: url.isEmpty
-        ? m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))
+        ? m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontFamily: 'Poppins', fontSize: size * .32, fontWeight: FontWeight.w600, color: const Color(0xFF2C5BD8)))
         : Image(image: KeptPic(url), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))),
   );
 }
 
 Widget _title(String en, String mr) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-      child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
+      child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Poppins', fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink)),
     );
 
 /// The three parts of a page: Waiting · Approved · Rejected (or any others).

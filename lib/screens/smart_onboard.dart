@@ -273,7 +273,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
           automaticallyImplyLeading: false,
           leading: screen == 'paper' || screen == 'details' ? IconButton(key: const Key('so-back'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => setState(() => screen = 'home')) : null,
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            m.Text(sub ? _t('Welcome, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत, ${'${ob['name'] ?? ''}'.split(' ').first}') : _t(title, mr), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
+            m.Text(sub ? _t('Welcome, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत, ${'${ob['name'] ?? ''}'.split(' ').first}') : _t(title, mr), style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white)),
             m.Text('Smart Onboarding${'${ob['company'] ?? ''}'.isNotEmpty ? ' · ${ob['company']}' : ''}', style: const TextStyle(fontSize: DS.fsSm, color: Color(0xFFF1D27A))),
           ]),
           actions: [

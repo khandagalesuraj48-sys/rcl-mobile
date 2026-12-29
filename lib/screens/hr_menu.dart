@@ -115,7 +115,7 @@ class HrMeTab extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             const SizedBox(width: 4),
-            Expanded(child: Text('Menu', mr: 'Menu', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white))),
+            Expanded(child: Text('Menu', mr: 'Menu', style: const TextStyle(fontFamily: 'Royal', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white))),
             if (onClose != null)
               GestureDetector(
                 key: const Key('me-close'),
@@ -156,7 +156,7 @@ class HrMeTab extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(name, key: const Key('me-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                m.Text(name, key: const Key('me-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15)),
                 if (role.isNotEmpty || code.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -374,7 +374,7 @@ BoxDecoration _boxOf({double radius = 20}) => BoxDecoration(
     );
 
 /// The name of a part of the menu ("Company", "Settings").
-Widget _part(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(20, 22, 20, 10), child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)));
+Widget _part(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(20, 22, 20, 10), child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)));
 
 enum _Mark { docs, policies }
 

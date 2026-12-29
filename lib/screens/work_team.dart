@@ -152,7 +152,7 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: DS.s3, horizontal: 4),
               decoration: sk.box(radius: 18).copyWith(border: on ? Border.all(color: const Color(0xFFDDAD40), width: 1.6) : null),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(v).round()}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: c)), FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted)))]),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(v).round()}', style: TextStyle(fontFamily: 'Poppins', fontSize: 23, fontWeight: FontWeight.w600, color: c)), FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted)))]),
             ),
           ),
         ),
@@ -633,9 +633,9 @@ class _WorkSummaryScreenState extends State<WorkSummaryScreen> {
               padding: const EdgeInsets.symmetric(horizontal: DS.s5, vertical: DS.s4),
               decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0C1533), Color(0xFF1D3478)]), borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [FittedBox(fit: BoxFit.scaleDown, child: m.Text(wt('${wn(t['sent']).round()} of ${wn(t['n']).round()}', '${wn(t['n']).round()} पैकी ${wn(t['sent']).round()}', '${wn(t['n']).round()} में से ${wn(t['sent']).round()}'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 26, fontWeight: FontWeight.w800, color: kWorkGold))), Text('reports submitted', mr: 'reports आले', style: const TextStyle(fontSize: 13.5, color: kWorkSoft))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [FittedBox(fit: BoxFit.scaleDown, child: m.Text(wt('${wn(t['sent']).round()} of ${wn(t['n']).round()}', '${wn(t['n']).round()} पैकी ${wn(t['sent']).round()}', '${wn(t['n']).round()} में से ${wn(t['sent']).round()}'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 26, fontWeight: FontWeight.w600, color: kWorkGold))), Text('reports submitted', mr: 'reports आले', style: const TextStyle(fontSize: 13.5, color: kWorkSoft))])),
                 const SizedBox(width: DS.s3),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(t['overdue']).round()}', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)), Text('tasks overdue', mr: 'कामांची तारीख गेली', style: const TextStyle(fontSize: 13, color: kWorkSoft))]),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(t['overdue']).round()}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 21, fontWeight: FontWeight.w600, color: Colors.white)), Text('tasks overdue', mr: 'कामांची तारीख गेली', style: const TextStyle(fontSize: 13, color: kWorkSoft))]),
               ]),
             ),
             const SizedBox(height: DS.s3),

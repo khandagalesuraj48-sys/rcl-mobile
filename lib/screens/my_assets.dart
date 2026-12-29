@@ -272,13 +272,13 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
                           Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             const Text('With you now', mr: 'तुमच्याकडे सध्या', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EA))),
-                            m.Text('${rows.length}', key: const Key('ma-n'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFFF2CC62))),
+                            m.Text('${rows.length}', key: const Key('ma-n'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 30, fontWeight: FontWeight.w600, color: Color(0xFFF2CC62))),
                           ])),
                           if (total > 0)
                             Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                               const Text('Total value', mr: 'एकूण किंमत', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EA))),
-                              FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(total), key: const Key('ma-value'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white))),
+                              FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(total), key: const Key('ma-value'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 23, fontWeight: FontWeight.w600, color: Colors.white))),
                             ])),
                         ]),
                       ),

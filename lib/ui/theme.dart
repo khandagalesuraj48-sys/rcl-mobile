@@ -1,6 +1,6 @@
 /* THE APP'S LOOK – premium phone design (asked 14-10-2026, with three pictures): white cards on a soft green-white page, deep
  * green for the main things, a soft colour for each kind of work (diesel green, store amber, machines blue, Log Book purple,
- * maintenance orange), 3D pictures, Rubik with Marathi under the English.
+ * maintenance orange), 3D pictures, Poppins and Royal with Marathi under the English.
  * (3.31.0, asked 20-10-2026 with his picture: "HE BGH SAME AS IT IS HAW AAHE" – "TAS DARK EKDAM NKO") a forest green that is not
  * too dark, a warm cream page, gold for the + and the links; one spacing for every screen (Sp).
  * (3.31.1, asked 20-10-2026: "COLOUR THODE DIM DISAT AAHE APP THODI ENHANCE KR") the same colours a little brighter and fuller: the
@@ -75,24 +75,27 @@ class Sp {
   static const chips = 10.0; // buttons side by side, and their rows
 }
 
-const kFonts = ['NotoDeva']; // Marathi / Hindi letters come from Noto Sans Devanagari
+const kFonts = ['Poppins', 'NotoDeva']; // Marathi / Hindi letters come from Noto Sans Devanagari
 
 /// A soft shadow under the white cards.
 List<BoxShadow> softShadow([double a = .07]) => [BoxShadow(color: const Color(0xFF3A3020).withValues(alpha: a), blurRadius: 22, offset: const Offset(0, 8))];
 
 /// The app's look. [site]: (3.97.0, his design 12) SITE MODE – for the sun at a site: thicker lines round the boxes, bigger
 /// buttons and chips (the letters are made bigger in main.dart, on top of his "Size of the text").
+/// (3.267.0) a heading: the royal letters (Marathi / Hindi: Poppins' own)
+TextStyle royal(double size, Color c, {double h = 1.2}) => TextStyle(fontFamily: 'Royal', fontFamilyFallback: kFonts, fontSize: size, fontWeight: FontWeight.w700, color: c, height: h);
+
 ThemeData appTheme({bool site = false}) {
-  final base = ThemeData(useMaterial3: true, fontFamily: 'Rubik', colorScheme: ColorScheme.fromSeed(seedColor: C.green, surface: C.bg, primary: C.green));
-  TextStyle t(double s, FontWeight w, [Color c = C.ink]) => TextStyle(fontFamily: 'Rubik', fontFamilyFallback: kFonts, fontSize: s, fontWeight: w, color: c, height: 1.25);
+  final base = ThemeData(useMaterial3: true, fontFamily: 'Poppins', colorScheme: ColorScheme.fromSeed(seedColor: C.green, surface: C.bg, primary: C.green));
+  TextStyle t(double s, FontWeight w, [Color c = C.ink]) => TextStyle(fontFamily: 'Poppins', fontFamilyFallback: kFonts, fontSize: s, fontWeight: w, color: c, height: 1.25);
   return base.copyWith(
     scaffoldBackgroundColor: C.bg,
     splashFactory: InkSparkle.splashFactory,
     pageTransitionsTheme: appPageTransitions,      // (3.96.0) every new screen: zoom in / out on Android, the iPhone's own slide
     textTheme: base.textTheme.copyWith(
-      headlineMedium: t(26, FontWeight.w700),
-      headlineSmall: t(22, FontWeight.w700),
-      titleLarge: t(19, FontWeight.w600),
+      headlineMedium: royal(26, C.ink),
+      headlineSmall: royal(22, C.ink),
+      titleLarge: royal(19.5, C.ink),
       titleMedium: t(16, FontWeight.w600),
       bodyLarge: t(16, FontWeight.w400),
       bodyMedium: t(14.5, FontWeight.w400),
@@ -100,7 +103,7 @@ ThemeData appTheme({bool site = false}) {
       labelLarge: t(15, FontWeight.w600),
     ),
     // (3.31.0) a thin line under the bar while the page goes under it (the page no longer looks cut)
-    appBarTheme: AppBarTheme(backgroundColor: C.bg, surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 1, shadowColor: const Color(0x33000000), foregroundColor: C.ink, titleTextStyle: t(21, FontWeight.w700), centerTitle: false),
+    appBarTheme: AppBarTheme(backgroundColor: C.bg, surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 1, shadowColor: const Color(0x33000000), foregroundColor: C.ink, titleTextStyle: royal(21, C.ink), centerTitle: false),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,

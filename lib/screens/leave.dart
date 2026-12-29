@@ -249,7 +249,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.add_rounded, size: 19, color: Sk.goldInk),
                                 const SizedBox(width: 4),
-                                Text('Apply', mr: 'अर्ज', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: Sk.goldInk)),
+                                Text('Apply', mr: 'अर्ज', style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Sk.goldInk)),
                               ]),
                             ),
                           )),
@@ -314,8 +314,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
 
   /// the part of the page that is open: 0 waiting, 1 approved, 2 rejected (3.241.0)
   int tabIn = 0;
-  static const _heroNum = TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFF7DE8E), height: 1.15);
-  static const _heroBig = TextStyle(fontFamily: 'Montserrat', fontSize: 46, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
+  static const _heroNum = TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFFF7DE8E), height: 1.15);
+  static const _heroBig = TextStyle(fontFamily: 'Poppins', fontSize: 46, fontWeight: FontWeight.w600, color: Colors.white, height: 1.1);
 }
 
 /// APPLY FOR LEAVE – the form. Gives the server's answer (his leave, read again) when it was sent.
@@ -504,7 +504,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
             child: Row(children: [
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 const Text('Balance now', mr: 'आत्ताची शिल्लक', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                m.Text(_n(have), key: const Key('la-now'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                m.Text(_n(have), key: const Key('la-now'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
               ]),
               Expanded(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -514,7 +514,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                 const Text('After approval', mr: 'मंजुरीनंतर', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                m.Text(_n(have - days), key: const Key('la-after'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFFF2CC62), height: 1.15)),
+                m.Text(_n(have - days), key: const Key('la-after'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w600, color: Color(0xFFF2CC62), height: 1.15)),
               ]),
             ]),
           ),
@@ -1032,7 +1032,7 @@ Widget roadFace(String who, {double size = 34}) => Container(
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF24408A), Color(0xFF0B1733)]), border: Border.all(color: _roadGold, width: 1.5)),
-      child: who.isEmpty ? Icon(Icons.person_outline_rounded, size: size * .5, color: const Color(0xFFF3D889)) : m.Text(who.startsWith('HR ') ? 'HR' : initials(who.split('(').first.split('/').first), style: TextStyle(fontFamily: 'Montserrat', fontSize: size * .35, fontWeight: FontWeight.w800, color: const Color(0xFFF3D889))),
+      child: who.isEmpty ? Icon(Icons.person_outline_rounded, size: size * .5, color: const Color(0xFFF3D889)) : m.Text(who.startsWith('HR ') ? 'HR' : initials(who.split('(').first.split('/').first), style: TextStyle(fontFamily: 'Poppins', fontSize: size * .35, fontWeight: FontWeight.w600, color: const Color(0xFFF3D889))),
     );
 
 (Color, Color, Color) roadTone(String tone) => switch (tone) {
@@ -1061,7 +1061,7 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
           child: d == null
               ? Icon(Icons.event_rounded, size: 20, color: sk.link)
               : Column(mainAxisSize: MainAxisSize.min, children: [
-                  m.Text(d.day.toString().padLeft(2, '0'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink, height: 1)),
+                  m.Text(d.day.toString().padLeft(2, '0'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1)),
                   const SizedBox(height: 2),
                   m.Text(mon[d.month - 1], style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5, color: sk.link, height: 1)),
                 ]),
@@ -1069,7 +1069,7 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
             if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${q['reason']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
           ]),
         ),
@@ -1241,7 +1241,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   m.Text(road.title.toUpperCase(), key: const Key('lvd-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: bad ? const Color(0xFFFF9A92) : const Color(0xFFF3D889))),
                   const SizedBox(height: 2),
-                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('lvd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
+                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('lvd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Poppins', fontSize: 16.5, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
                   if ('${q['reason'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFC9D3EE), height: 1.3))),
                 ]),
               ),
@@ -1282,7 +1282,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
                   child: Padding(
                     padding: EdgeInsets.only(top: 3, bottom: i < road.steps.length - 1 ? 16 : 2),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(x.name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
+                      m.Text(x.name, style: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
                       if (i > 0 && x.who.isNotEmpty)
                         Container(
                           key: Key('lvd-who-$i'),

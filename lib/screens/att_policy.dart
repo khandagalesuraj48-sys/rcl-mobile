@@ -110,7 +110,7 @@ class _LeaveCalState extends State<LeaveCal> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           arrow('lcal-prev', Icons.chevron_left_rounded, prev, -1),
-          Expanded(child: m.Text('${_mon[month.month - 1]} ${month.year}', key: const Key('lcal-month'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+          Expanded(child: m.Text('${_mon[month.month - 1]} ${month.year}', key: const Key('lcal-month'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
           arrow('lcal-next', Icons.chevron_right_rounded, next, 1),
         ]),
         Row(children: [for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Expanded(child: m.Text(w, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.muted)))]),
@@ -336,7 +336,7 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
     padding: const EdgeInsets.only(bottom: 12),
     child: hrCard(key: Key('sp-${q['id']}'), [
       m.Text('${'${q['kind']}' == 'day' ? _t('Late correction', 'उशिरा दुरुस्ती') : _t('Emergency leave', 'तातडीची रजा')} · ${_dmy(from)}${to != from && to.isNotEmpty ? ' – ${_dmy(to)}' : ''}',
-          style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
+          style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
       const SizedBox(height: 4),
       m.Text('${q['reason'] ?? ''}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
       if (st != 'pending' && '${q['note'] ?? ''}'.isNotEmpty) m.Text('HR: ${q['note']}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
@@ -454,7 +454,7 @@ class _AttPolicyScreenState extends State<AttPolicyScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: hrCard(key: Key('policy-${p['key']}'), [
-                      m.Text('${(p['title'] as Map?)?['mr'] ?? ''}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                      m.Text('${(p['title'] as Map?)?['mr'] ?? ''}', style: TextStyle(fontFamily: 'Poppins', fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink)),
                       m.Text('${(p['title'] as Map?)?['en'] ?? ''}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
                       if ('${p['from'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: stateChip('${_dmy('${p['from']}')} पासून · From', 'w')),
                       ...lines(p['lines'], 'mr', sk.ink),

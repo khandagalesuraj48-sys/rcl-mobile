@@ -577,7 +577,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     const gold = Color(0xFFDDAD40);
     Widget stat(String key, int v, String en, String mr) => Expanded(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            m.Text('$v', key: Key('regs-n-$key'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFF7DE8E), height: 1.15)),
+            m.Text('$v', key: Key('regs-n-$key'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFFF7DE8E), height: 1.15)),
             const SizedBox(height: 2),
             FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE)))),
           ]),
@@ -622,7 +622,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  m.Text('${q['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                  m.Text('${q['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
                   m.Text(['${q['code'] ?? ''}', leave ? _t('Leave', 'रजा') : dayName('${q['day']}', week: true)].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
                 ]),
               ),
@@ -696,7 +696,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                           ShaderMask(
                             blendMode: BlendMode.srcIn,
                             shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBEBB5), Color(0xFFE6B94E), Color(0xFFB8860B)], stops: <double>[0, .6, 1]).createShader(r),
-                            child: const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Regularization', mr: 'Regularization', maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25))),
+                            child: const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Regularization', mr: 'Regularization', maxLines: 1, style: TextStyle(fontFamily: 'Royal', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white, height: 1.25))),
                           ),
                           const Text('Forgot IN or OUT? It counts only when approved.', mr: 'IN किंवा OUT राहिले? मंजूर झाल्यावरच धरले जाते.', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFF3D889), height: 1.3)),
                         ]),
@@ -713,7 +713,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                           child: const Row(mainAxisSize: MainAxisSize.min, children: [
                             Icon(Icons.add_rounded, size: 19, color: Sk.goldInk),
                             SizedBox(width: 4),
-                            Text('New', mr: 'नवीन', style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: Sk.goldInk)),
+                            Text('New', mr: 'नवीन', style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Sk.goldInk)),
                           ]),
                         ),
                       ),
@@ -824,7 +824,7 @@ Widget _dateTile(String day) {
     child: d == null
         ? Icon(Icons.event_rounded, size: 20, color: sk.link)
         : Column(mainAxisSize: MainAxisSize.min, children: [
-            m.Text(d.day.toString().padLeft(2, '0'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink, height: 1)),
+            m.Text(d.day.toString().padLeft(2, '0'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1)),
             const SizedBox(height: 2),
             m.Text(mon[d.month - 1], style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5, color: sk.link, height: 1)),
           ]),
@@ -845,7 +845,7 @@ Widget regCard(Map q, {Key? key}) {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(dayName('${q['day']}', week: true), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(dayName('${q['day']}', week: true), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
             m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
           ]),
         ),
@@ -957,7 +957,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   m.Text(road.title.toUpperCase(), key: const Key('regd-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: bad ? const Color(0xFFFF9A92) : const Color(0xFFF3D889))),
                   const SizedBox(height: 2),
-                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('regd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
+                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('regd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Poppins', fontSize: 16.5, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
                   Padding(padding: const EdgeInsets.only(top: 3), child: m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFC9D3EE)))),
                 ]),
               ),
@@ -995,7 +995,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
                   child: Padding(
                     padding: EdgeInsets.only(top: 3, bottom: i < road.steps.length - 1 ? 16 : 2),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(x.name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
+                      m.Text(x.name, style: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
                       if (i > 0 && x.who.isNotEmpty)
                         Container(
                           margin: const EdgeInsets.only(top: 7, bottom: 5),
@@ -1069,7 +1069,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         m.Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
         const SizedBox(height: 2),
-        m.Text(value, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3)),
+        m.Text(value, style: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
       ]),
     );
   }

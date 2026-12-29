@@ -83,7 +83,7 @@ class _WhyStop extends StatelessWidget {
       child: Column(key: const Key('ws-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-          child: Text('Why IN / OUT cannot be marked', mr: 'हजेरी का लागत नाही', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+          child: Text('Why IN / OUT cannot be marked', mr: 'हजेरी का लागत नाही', style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),

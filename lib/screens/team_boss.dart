@@ -108,7 +108,7 @@ class _BossPickState extends State<_BossPick> {
             key: const Key('tb-sure'),
             backgroundColor: sk.card,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-            title: m.Text(_t('Change $_name\'s reporting person?', '$_name चा reporting person बदलायचा?'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+            title: m.Text(_t('Change $_name\'s reporting person?', '$_name चा reporting person बदलायचा?'), style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
             scrollable: true,
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               m.Text.rich(TextSpan(style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink), children: [
@@ -218,7 +218,7 @@ class _BossPickState extends State<_BossPick> {
         child: Column(key: const Key('tb-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0), // (the sheet's own handle is above it)
-            child: Text('Change reporting person', mr: 'Reporting person बदला', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+            child: Text('Change reporting person', mr: 'Reporting person बदला', style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
           ),
           Container(
             key: const Key('tb-who'),

@@ -113,7 +113,7 @@ class SelfieView extends StatelessWidget {
     final words = free ? ('Take your selfie', 'तुमचा selfie घ्या') : selfieWords(fit);
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('Selfie – only your face', mr: 'Selfie – फक्त चेहरा', style: const TextStyle(color: Colors.white, fontSize: 17, fontFamily: 'Montserrat', fontWeight: FontWeight.w800))),
+      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('Selfie – only your face', mr: 'Selfie – फक्त चेहरा', style: const TextStyle(color: Colors.white, fontSize: 17, fontFamily: 'Poppins', fontWeight: FontWeight.w600))),
       body: SafeArea(
         top: false,
         child: Column(children: [
@@ -296,7 +296,7 @@ class PunchWait extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: const Color(0xFF0F1F3D), borderRadius: BorderRadius.circular(16)),
-                  child: m.Text(k, key: const Key('att-auto-kind'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, fontWeight: FontWeight.w800, color: kind == 'out' ? const Color(0xFFFF9C92) : const Color(0xFFE6B94E))),
+                  child: m.Text(k, key: const Key('att-auto-kind'), style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: kind == 'out' ? const Color(0xFFFF9C92) : const Color(0xFFE6B94E))),
                 ),
               ),
             Center(
@@ -316,7 +316,7 @@ class PunchWait extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    m.Text(title, key: const Key('att-auto-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink)),
+                    m.Text(title, key: const Key('att-auto-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 21, fontWeight: FontWeight.w700, color: sk.ink)),
                     const SizedBox(height: 6),
                     m.Text(sub, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted, height: 1.35)),
                     const SizedBox(height: 22),

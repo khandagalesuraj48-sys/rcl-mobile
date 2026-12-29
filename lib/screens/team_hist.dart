@@ -61,7 +61,7 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen, String
   Widget part(String v, String en, String mr, Color c) => Padding(
         padding: const EdgeInsets.only(right: DS.s3),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: c)),
+          m.Text(v, style: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, color: c)),
           const SizedBox(width: 3),
           Text(en, mr: mr, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
         ]),
@@ -189,7 +189,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         const SizedBox(width: DS.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text('${e['name'] ?? widget.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text('${e['name'] ?? widget.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink)),
             m.Text(['${e['code'] ?? widget.code}', '${e['designation'] ?? ''}', '${e['site_name'] ?? e['site'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '),
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
           ]),
@@ -224,7 +224,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text('He asks', mr: 'त्याची विनंती', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.muted)),
         const SizedBox(height: 3),
-        m.Text(what, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3)),
+        m.Text(what, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
         if ('${q['reason'] ?? ''}'.isNotEmpty)
           Container(
             margin: const EdgeInsets.only(top: DS.s2),
@@ -330,7 +330,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
           padding: const EdgeInsets.fromLTRB(DS.s3, DS.s3 - 2, DS.s2, DS.s3 - 2),
           decoration: sk.box(radius: 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: c, height: 1.15)),
+            m.Text(v, style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w600, color: c, height: 1.15)),
             Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
             if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: sk.faint)),
           ]),
@@ -380,7 +380,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         padding: const EdgeInsets.fromLTRB(DS.s2 + 2, DS.s2 + 2, DS.s2 + 2, DS.s2),
         decoration: sk.box(radius: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(_monFull[mm - 1], mr: _monMr[mm - 1], style: TextStyle(fontFamily: 'Montserrat', fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text(_monFull[mm - 1], mr: _monMr[mm - 1], style: TextStyle(fontFamily: 'Poppins', fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: DS.s1 + 2),
           Row(children: [for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Expanded(child: Center(child: m.Text(w, style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: sk.faint))))]),
           const SizedBox(height: 2),
@@ -523,7 +523,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted))),
-          m.Text(_num(v), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
+          m.Text(_num(v), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(width: 3),
           Text('days', mr: 'दिवस', style: TextStyle(fontSize: 11, color: sk.muted)),
         ]),
