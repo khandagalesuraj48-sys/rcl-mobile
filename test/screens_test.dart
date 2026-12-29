@@ -10269,9 +10269,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_my_request_reg.png'));
     await t.pageBack();
     await net(t);
-    await t.pageBack();
-    await net(t);
-    await tapKey('hr-back');
+    await tapKey('hr-back');      // (3.270.0) Requests is a part of My Attendance: one step back
 
     // ---- MY DOCUMENTS: Lion not switched on – the paper is saved as before and stays "Not verified" (never a false "Verified")
     srv.hrLionOff = true;
