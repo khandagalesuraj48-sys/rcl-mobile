@@ -16,7 +16,7 @@ import 'package:rcl_mobile/main.dart';
 import 'fake_attend.dart';
 import 'fake_chat.dart';
 import 'fake_server.dart';
-import 'home_one_test.dart' show tapKey;
+import 'home_one_test.dart' show openChat5, openPeople, tapKey;
 import 'my_team_home_test.dart' show person;
 import 'screens_test.dart' show loadFonts, net, pics;
 
@@ -157,10 +157,11 @@ void main() {
     phone(t);
     final (_, srv) = await home(t, notes: []);
     expect(k('pop-card'), findsNothing);
-    await tapKey(t, 'nav-chat');
-    await tapKey(t, 'msg-5');
-    await tapKey(t, 'hr-back');
-    await tapKey(t, 'nav-home');
+    await openPeople(t);
+    await openChat5(t);
+    for (var i = 0; i < 3; i++) {
+      await tapKey(t, 'hr-back');
+    }
     await t.runAsync(() => peerSays('Yes sir, I will join on 22nd.'));
     Notes.i.changed.value++;
     for (var i = 0; i < 4; i++) {
@@ -206,11 +207,14 @@ void main() {
   testWidgets('the work chat: Pending on top, Completed under it; a new chat needs its subject; marked as completed = it can only be read', (t) async {
     phone(t);
     await home(t, notes: []);
-    expect(t.widget<Text>(k('nav-chat-n')).data, '3');
-    await tapKey(t, 'nav-chat');
-    expect(t.getTopLeft(k('msg-5')).dy, lessThan(t.getTopLeft(k('msg-6')).dy));
-    expect(find.textContaining('Leave • 20 – 21 October'), findsOneWidget);
-    await tapKey(t, 'msg-new');
+    expect(t.widget<Text>(k('hh-work-badge')).data, '3');
+    await openPeople(t);
+    expect(t.getTopLeft(k('mate-E00031')).dy, lessThan(t.getTopLeft(k('mate-E00003')).dy));
+    await tapKey(t, 'mate-E00003');
+    expect(k('mate-done-n'), findsOneWidget);
+    await tapKey(t, 'hr-back');
+    await tapKey(t, 'mt-new');
+    await tapKey(t, 'new-chat');
     await tapKey(t, 'who-E00031');
     expect(k('topic-page'), findsOneWidget);
     await t.tap(k('topic-start'));
@@ -311,17 +315,23 @@ void main() {
       await tapKey(t, 'leave-new');
       await shot('apply_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'nav-chat');
+      await tapKey(t, 'nav-home');
+      await openPeople(t);
       await shot('chats_$name');
-      await tapKey(t, 'msg-5');
+      await tapKey(t, 'mate-E00031');
+      await shot('mate_$name');
+      await tapKey(t, 'work-5');
       await shot('chat_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'msg-new');
+      await tapKey(t, 'hr-back');
+      await tapKey(t, 'mt-new');
+      await shot('new_$name');
+      await tapKey(t, 'new-chat');
       await tapKey(t, 'who-E00031');
       await tapKey(t, 'topic-task');
       await shot('topic_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'nav-home');
+      await tapKey(t, 'hr-back');
       await t.runAsync(() => peerSays('Yes sir, I will join on 22nd.'));
       Notes.i.changed.value++;
       for (var i = 0; i < 4; i++) {

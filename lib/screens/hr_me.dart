@@ -954,9 +954,11 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
     setState(() => making = i);
     try {
       final ses = SessionScope.read(context), name = '${who['name'] ?? ''}'.trim().isEmpty ? ses.name : '${who['name']}'.trim(), code = '${who['code'] ?? ''}'.trim();
-      final hs = hrSite(ses) ?? ses.site, company = (hs?.company ?? '').isNotEmpty ? hs!.company : (ses.company.isNotEmpty ? ses.company : 'Salary slip');
+      // (3.268.0) his OWN site and company, whichever site is open
+      final own = who['site'] is Map ? who['site'] as Map : const {}, ownName = '${own['name'] ?? ''}'.trim(), ownCo = '${own['company'] ?? ''}'.trim();
+      final hs = hrSite(ses) ?? ses.site, company = ownCo.isNotEmpty ? ownCo : (hs?.company ?? '').isNotEmpty ? hs!.company : (ses.company.isNotEmpty ? ses.company : 'Salary slip');
       final now = DateTime.now().toUtc().add(const Duration(minutes: 330)).toIso8601String();
-      final bytes = await payslipPdf(company: company, site: hs?.name ?? ses.siteName, name: name, code: code, slip: s, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
+      final bytes = await payslipPdf(company: company, site: ownName.isNotEmpty ? ownName : hs?.name ?? ses.siteName, name: name, code: code, slip: s, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Salary_slip_${code.isEmpty ? name : code}_${s['month']}.pdf');
     } catch (_) {
       if (mounted) toast(context, _t('The PDF could not be created. Please try again.', 'PDF बनली नाही – पुन्हा करा.'));

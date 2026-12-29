@@ -272,7 +272,7 @@ Widget rkEmpty(IconData icon, String title, String text, {Key? key, Widget? acti
     );
 
 /// A page whose royal head goes on into its first card (his approved picture Final_2): title and [end], then [below] on the same ground; it scrolls with the page – the phone's clock keeps the blue under it.
-class RoyalScroll extends StatelessWidget {
+class RoyalScroll extends StatefulWidget {
   const RoyalScroll({super.key, required this.title, this.sub = '', this.back = false, this.end, this.below, this.note, required this.children, required this.listKey, this.onRefresh, this.foot = 40});
   final String title, sub;
   final bool back;
@@ -282,7 +282,21 @@ class RoyalScroll extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final double foot;
   @override
+  State<RoyalScroll> createState() => _RoyalScrollState();
+}
+
+class _RoyalScrollState extends State<RoyalScroll> {
+  final gone = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    gone.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final title = widget.title, sub = widget.sub, back = widget.back, end = widget.end, below = widget.below, note = widget.note, children = widget.children, listKey = widget.listKey, onRefresh = widget.onRefresh, foot = widget.foot;
     final top = MediaQuery.paddingOf(context).top;
     final list = ListView(key: listKey, physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: foot + MediaQuery.paddingOf(context).bottom), children: [
       RoyalGround(
@@ -298,18 +312,22 @@ class RoyalScroll extends StatelessWidget {
                   if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: sk.dark ? Royal.goldDark : Royal.gold)),
                 ]),
               ),
-              if (end != null) ...[const SizedBox(width: DS.s2), end!],
+              if (end != null) ...[const SizedBox(width: DS.s2), end],
             ]),
             if (below != null) Padding(padding: const EdgeInsets.only(top: DS.s4), child: below),
           ]),
         ),
       ),
-      if (note != null) note!,
+      if (note != null) note,
       Padding(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
     ]);
+    // (3.268.0 – his words: "attendance warti black line distey") one blue ground up to the phone's clock; only when the page is scrolled past its head does the same blue stand behind the clock
     return Stack(children: [
-      Positioned.fill(child: onRefresh == null ? list : RefreshIndicator(edgeOffset: top, onRefresh: onRefresh!, child: list)),
-      Positioned(left: 0, right: 0, top: 0, height: top, child: IgnorePointer(child: ColoredBox(color: sk.dark ? const Color(0xFF18181B) : const Color(0xFF070D24)))),
+      Positioned.fill(child: NotificationListener<ScrollNotification>(onNotification: (n) {
+        if (n.metrics.axis == Axis.vertical && n.depth == 0) gone.value = n.metrics.pixels > 90;
+        return false;
+      }, child: onRefresh == null ? list : RefreshIndicator(edgeOffset: top, onRefresh: onRefresh, child: list))),
+      Positioned(left: 0, right: 0, top: 0, height: top, child: IgnorePointer(child: ValueListenableBuilder<bool>(valueListenable: gone, builder: (_, on, __) => AnimatedOpacity(opacity: on ? 1 : 0, duration: const Duration(milliseconds: 160), child: DecoratedBox(decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue)))))),
     ]);
   }
 }

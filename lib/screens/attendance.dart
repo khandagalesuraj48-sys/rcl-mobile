@@ -1447,6 +1447,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   List<Map> days = [], every = []; // (every: each day of the month as the server said it – the PDF's rows)
   Map total = const {};
   int regDays = 0;
+  Map own = const {}; // (3.268.0) his own site { code, name, company }
   Map reg = const {}; // (3.204.0, rcl-hr of 09-12-2026) this month closed for a request – his salary of it paid / the HO HR approved it
   bool loading = true, making = false;
 
@@ -1467,6 +1468,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     days = all.isNotEmpty ? [for (final d in all) if ('${d['code'] ?? ''}'.isNotEmpty || (d['punches'] is num && (d['punches'] as num) > 0)) d] : [for (final x in (j['days'] as List? ?? const []).whereType<Map>()) x];
     total = (j['total'] as Map?) ?? const {};
     regDays = j['reg_days'] is num ? (j['reg_days'] as num).toInt() : 0;
+    own = j['site'] is Map ? j['site'] as Map : const {};
     reg = j['reg'] is Map ? j['reg'] as Map : const {};
     loading = false;
     if (sel.isEmpty && today.startsWith(month)) sel = today; // today's IN and OUT stand under the calendar at once
@@ -1551,9 +1553,11 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     try {
       final s = SessionScope.read(context), who = widget.who.split(' · ');
       final name = who.first.trim().isEmpty ? s.name : who.first.trim(), code = who.length > 1 ? who.last.trim() : '';
-      final hs = hrSite(s) ?? s.site, company = (hs?.company ?? '').isNotEmpty ? hs!.company : (s.company.isNotEmpty ? s.company : 'Attendance');
+      // (3.268.0 – his words: "konti pn site open asudet, PDF war tyachi swatachi site") his OWN site and company as HR says them, whichever site is open; an HR server of before: the site open, as before
+      final hs = hrSite(s) ?? s.site, ownName = '${own['name'] ?? ''}'.trim(), ownCo = '${own['company'] ?? ''}'.trim();
+      final company = ownCo.isNotEmpty ? ownCo : (hs?.company ?? '').isNotEmpty ? hs!.company : (s.company.isNotEmpty ? s.company : 'Attendance');
       final now = DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now() + 19800000, isUtc: true).toIso8601String();
-      final bytes = await attendancePdf(company: company, site: hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
+      final bytes = await attendancePdf(company: company, site: ownName.isNotEmpty ? ownName : hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Attendance_${code.isEmpty ? name : code}_$month.pdf');
     } catch (_) {
       if (mounted) toast(context, _t('The PDF could not be created. Please try again.', 'PDF बनली नाही – पुन्हा करा.'));

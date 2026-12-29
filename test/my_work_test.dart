@@ -359,7 +359,8 @@ void main() {
     expect([d['id'], d['ok'], d['note']], [12, false, 'North side is left']);
     await settle(t, 3500);
     // a task
-    await tapKey(t, 'mt-give');
+    await tapKey(t, 'mt-new');
+    await tapKey(t, 'new-task');
     await tapKey(t, 'wg-send');
     expect(find.textContaining('select the person'), findsOneWidget);
     await tapKey(t, 'wg-to');

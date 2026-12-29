@@ -68,7 +68,6 @@ import 'my_docs.dart' show docsToVerify;
 import 'my_tasks.dart' show MyTasksScreen; // (3.267.0)
 import 'my_work.dart' show askWorkAfterOut, workOn; // (3.262.0)
 import '../core/my_work.dart' show WorkOut;
-import 'messages.dart' show MessagesScreen;
 import 'my_requests.dart';
 import 'notes_screens.dart' show NotesScreen;
 import 'pop_cards.dart' show PopCards;
@@ -161,7 +160,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// (3.161.0) he signed out of HR on this phone – [HrSignIn] is shown instead of the pages
   bool _hrOut = false;
 
-  int tab = 0; // 0 Home · 1 Attendance (with Apply leave) · 2 Chat · 3 Me
+  int tab = 0; // 0 Home · 1 Attendance (with Apply leave) · 3 Menu (3.268.0: the chat is in My tasks)
   int gen = 0; // (the Attendance and Leave pages of the bar are read again after a punch)
   Map<String, dynamic>? day, month, leave, mine; // myAttend, myMonth, myLeave, myHr
   List<Map> regs = [];
@@ -336,7 +335,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
 
   Future<void> _workOpen() async {
     await Navigator.of(context).push(hrRoute<void>(MyTasksScreen(ask: _hr)));
-    if (mounted) _workSoon(now: true);
+    if (mounted) {
+      _workSoon(now: true);
+      _chatSoon(now: true);
+    }
   }
 
   /// (3.262.0 – his words: "linked to sign-out: 2 items pending, submit now … the OUT is still saved") the OUT is marked and its page is closed: only then
@@ -839,14 +841,13 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       bottomNavigationBar: _nav(),
       body: Builder(builder: (context) {
         final under = MediaQuery.paddingOf(context).bottom; // (the bar's own height: a list's last line stands above it)
-        return TabSlide(
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SysBars.on(darkTop: true, darkBottom: sk.dark), // (3.268.0) Attendance, Chat, Menu: the clock white on their blue head, as Home
+          child: TabSlide(
         index: tab, // (3.122.0) the page of the tab chosen slides in from that tab's side
         child: switch (tab) {
         // (3.116.0, "ek feture ekach thikani asaw") Attendance = the month; today and marking are Home's
         1 => AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true),
-        2 => MessagesScreen(key: const Key('tab-chat'), ask: _hr, embedded: true, onRead: (n) { // (3.267.0) the work chat has its own place in the bar
-            if (mounted && n != _unread) setState(() => _chat = {..._chat, 'on': true, 'unread': n});
-          }),
         3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onClose: _closeMenu),
         _ => AnnotatedRegion<SystemUiOverlayStyle>(
             value: SysBars.on(darkTop: true, darkBottom: sk.dark), // (3.266.0) the phone's clock and signs white on the royal head
@@ -877,7 +878,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             ),
           )),
       },
-      );
+      ));
       }),
       ),
     );
@@ -965,25 +966,35 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             onTap: _notices,
             child: Bounce(
               to: .92,
-              child: Container(
-                height: 46,
-                constraints: const BoxConstraints(minWidth: 60),
-                padding: EdgeInsets.symmetric(horizontal: n > 0 ? 9 : 16),
-                decoration: BoxDecoration(color: sk.dark ? const Color(0xFF26262B) : Colors.white, borderRadius: BorderRadius.circular(23), border: Border.all(color: const Color(0xFFD9A93F), width: 1.8), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4))]),
-                child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  if (n > 0) const SizedBox(width: 7),
-                  Icon(Icons.notifications_rounded, size: 24, color: sk.dark ? Royal.goldDark : const Color(0xFF0E1C44)),
-                  if (n > 0) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 28),
-                      height: 28,
-                      padding: const EdgeInsets.symmetric(horizontal: 7),
+              // (3.268.0, 29-12-2026 – his approved picture 1) a big round gold bell, what waits in red on its shoulder
+              child: SizedBox(
+                width: 64,
+                height: 62,
+                child: Stack(clipBehavior: Clip.none, children: [
+                  Positioned(
+                    left: 0,
+                    top: 2,
+                    child: Container(
+                      width: 60,
+                      height: 60,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: const Color(0xFFD93025), borderRadius: BorderRadius.circular(14)),
-                      child: m.Text(n > 99 ? '99+' : '$n', key: const Key('hh-bell-n'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.dark ? Sk.goldQuiet : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF8DF90), Color(0xFFDEB04A), Color(0xFFB27D1B)], stops: [0, .55, 1]), border: Border.all(color: const Color(0x33FFFFFF), width: 3), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 5))]),
+                      child: const Icon(Icons.notifications_rounded, size: 34, color: Color(0xFF2A1C04)),
                     ),
-                  ],
+                  ),
+                  if (n > 0)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 27),
+                        height: 27,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: const Color(0xFFD93025), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF14235B), width: 2)),
+                        child: m.Text(n > 99 ? '99+' : '$n', key: const Key('hh-bell-n'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                      ),
+                    ),
                 ]),
               ),
             ),
@@ -1045,6 +1056,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           ]),
         );
     Widget thin(double h) => Container(width: 1, height: h, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00FFFFFF), Color(0x8CFFFFFF), Color(0x00FFFFFF)])));
+    // (3.268.0 – his words: "konti pn site open kru pn maz main site ji aahe tich disaw") his OWN site always; another one opened: a gold line under it says which
+    final own = e['site'] is Map ? e['site'] as Map : const {}, here = hrSite(s)?.name ?? s.siteName, code = hrSite(s)?.code ?? '', mySite = '${own['name'] ?? ''}'.trim();
+    final away = mySite.isNotEmpty && code.isNotEmpty && '${own['code'] ?? ''}' != code;
     return ColoredBox(
       key: const Key('hh-id'),
       color: Colors.transparent, // (touched anywhere: his card)
@@ -1068,9 +1082,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               m.Text(name, key: const Key('hh-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: tight ? 14.5 : name.length > 20 ? 15 : 18, fontWeight: FontWeight.w800, color: Colors.white, height: 1.18)),
               if (des.isNotEmpty) m.Text(des, key: const Key('hh-desig'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.45)),
               Row(children: [
-                const Icon(Icons.location_on_rounded, size: 14, color: Royal.gold),
-                const SizedBox(width: 3),
-                Flexible(child: m.Text(hrSite(s)?.name ?? s.siteName, key: const Key('hh-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFDCE4F8), height: 1.4))),
+                Icon(mySite.isEmpty ? Icons.location_on_rounded : Icons.home_work_rounded, size: 15, color: Royal.gold),
+                const SizedBox(width: 4),
+                Flexible(child: m.Text(mySite.isEmpty ? here : mySite, key: const Key('hh-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFDCE4F8), height: 1.4))),
               ]),
             ]),
           ),
@@ -1091,9 +1105,23 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             cell('hh-boss', 'Reporting Manager', 'Reporting Manager', '${e['manager'] ?? ''}', 13),
           ]),
         );
+        final other = !away
+            ? null
+            : Container(
+                key: const Key('hh-away'),
+                padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: 6),
+                decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(14)),
+                child: Row(children: [
+                  const Icon(Icons.visibility_rounded, size: 19, color: Sk.goldInk),
+                  const SizedBox(width: DS.s2),
+                  Text('You have opened', mr: 'तुम्ही उघडली आहे', style: const TextStyle(fontSize: 12, color: Sk.goldInk, height: 1.2)),
+                  const SizedBox(width: DS.s2),
+                  Expanded(child: m.Text(here, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Sk.goldInk, height: 1.2))),
+                ]),
+              );
         return wide && box.maxWidth >= 820 - DS.s4 * 2 + 1
-            ? Row(children: [Expanded(child: who), const SizedBox(width: DS.s5), Expanded(child: facts)])
-            : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [who, const SizedBox(height: DS.s3 + 2), facts]);
+            ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [Row(children: [Expanded(child: who), const SizedBox(width: DS.s5), Expanded(child: facts)]), if (other != null) Padding(padding: const EdgeInsets.only(top: DS.s2), child: other)])
+            : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [who, if (other != null) ...[const SizedBox(height: DS.s3), other], const SizedBox(height: DS.s3), facts]);
       }),
     );
   }
@@ -1374,9 +1402,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final has = work?['ready'] != false; // (an HR server of before: no My Work)
     final n = work?['n'] is Map ? work!['n'] as Map : const {}, all = n['all'] is num ? (n['all'] as num).toInt() : 0, done = n['done'] is num ? (n['done'] as num).toInt() : 0;
     final team = _teamN > 0 || _teamOffice > 0, pend = n['pend'] is num ? (n['pend'] as num).toInt() : (workOn(work) ? all - done : 0);
+    final fresh = n['fresh'] is num ? (n['fresh'] as num).toInt() : 0; // (3.268.0) given to him and not opened yet
     if (!team && !has) return null;
     final said = workOn(work) && all > 0;
-    Widget card(String key, IconData sign, String title, String sub, VoidCallback go, {double? part}) => Expanded(
+    Widget card(String key, IconData sign, String title, String sub, VoidCallback go, {double? part, int badge = 0}) => Expanded(
           child: Semantics(
             button: true,
             child: GestureDetector(
@@ -1391,7 +1420,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                   // (3.266.0 – his words: "my task and my team yancha colour golden mix de") gold, with the royal blue on it
                   decoration: BoxDecoration(gradient: sk.dark ? Sk.goldQuiet : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFBEBB8), Color(0xFFEFCB6B), Color(0xFFD9A63C)], stops: <double>[0, .55, 1]), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFFFF3CF)), boxShadow: sk.shadow),
                   child: Row(children: [
-                    Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(14)), child: Icon(sign, size: 23, color: Royal.gold)),
+                    Stack(clipBehavior: Clip.none, children: [
+                      Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(14)), child: Icon(sign, size: 23, color: Royal.gold)),
+                      if (badge > 0) Positioned(right: -8, top: -9, child: countBadge(badge, key: Key('$key-badge'))),
+                    ]),
                     const SizedBox(width: DS.s2 + 2),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -1413,7 +1445,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
         if (team && has) const SizedBox(width: DS.s3),
         if (has)
-          card('hh-work', Icons.task_alt_rounded, _t('My tasks', 'माझी कामे'), work == null ? _t('Today', 'आज') : pend > 0 ? _t('$pend pending', '$pend बाकी') : said ? _t('All done', 'सगळे झाले') : _t('Nothing pending', 'काही बाकी नाही'), _workOpen, part: said ? done / all : null),
+          card('hh-work', Icons.task_alt_rounded, _t('My tasks', 'माझी कामे'), work == null ? _t('Today', 'आज') : fresh > 0 ? _t('$fresh new, $pend to do', '$fresh नवीन, $pend बाकी') : pend > 0 ? _t('$pend pending', '$pend बाकी') : said ? _t('All done', 'सगळे झाले') : _t('Nothing pending', 'काही बाकी नाही'), _workOpen, part: said ? done / all : null, badge: fresh + _unread), // (3.268.0) the new tasks and the unread messages: both are there
       ]),
     );
   }
@@ -1423,14 +1455,13 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   // ---- THE BAR – "the hill" (ui/hill_bar.dart; 3.265.0, his pick "4"): Home · Attendance · Chat · ☰ (✕ while the menu is open, a red dot when something in it waits)
   Widget _nav() => HillBar(
         key: const Key('hr-nav'),
-        at: tab,
+        at: tab == 3 ? 2 : tab,
         items: [
           const HillItem('nav-home', Icons.home_rounded, 'Home'),
           HillItem('nav-att', Icons.event_available_rounded, _t('Attendance', 'हजेरी')),
-          HillItem('nav-chat', Icons.forum_rounded, 'Chat', count: _unread),
           tab == 3 ? HillItem('nav-me', Icons.close_rounded, _t('Close', 'बंद')) : HillItem('nav-me', Icons.menu_rounded, 'Menu', dot: _menuWaits, dotKey: 'nav-me-dot'),
         ],
-        onTap: (i) => i == 3 ? (tab == 3 ? _closeMenu() : _openMenu()) : _go(i),
+        onTap: (i) => i == 2 ? (tab == 3 ? _closeMenu() : _openMenu()) : _go(i),
       );
 
   /// (3.214.0) Something in the menu waits for him: a paper missing or to verify, a policy to accept.

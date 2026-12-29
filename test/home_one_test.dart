@@ -33,6 +33,18 @@ Future<void> tapKey(WidgetTester t, String key) async {
   await net(t);
 }
 
+
+/// (3.268.0) the chat is in My tasks: Home's card → Chat; a person → his work → its chat
+Future<void> openPeople(WidgetTester t) async {
+  await tapKey(t, 'hh-work');
+  await tapKey(t, 'mt-s-people');
+}
+
+Future<void> openChat5(WidgetTester t) async {
+  await tapKey(t, 'mate-E00031');
+  await tapKey(t, 'work-5');
+}
+
 var box = Chat();
 
 void main() {
@@ -140,7 +152,8 @@ void main() {
     expect(t.widget<Text>(k('hh-boss')).data, 'Amit Patil');
     expect(t.widget<Text>(k('hh-team-n')).data, contains('people'));
     expect(t.widget<Text>(k('hh-work-n')).data, 'Today', reason: 'asked only once he is IN');
-    expect(t.widget<Text>(k('nav-chat-n')).data, '3');
+    expect(t.widget<Text>(k('hh-work-badge')).data, '3');
+    expect(k('nav-chat'), findsNothing);
     for (final x in ['hh-site', 'hh-mods', 'net-chip', 'hh-week']) {
       expect(k(x), findsNothing, reason: x);
     }
@@ -243,14 +256,15 @@ void main() {
     await home(t);
     await t.pump(const Duration(seconds: 3));
     await net(t);
-    await tapKey(t, 'nav-chat');
-    expect(k('msg-5'), findsOneWidget);
-    expect(k('msg-req-leave-44'), findsOneWidget);
-    await tapKey(t, 'msg-req-leave-44');
+    await openPeople(t);
+    expect(k('mate-E00031'), findsOneWidget);
+    await tapKey(t, 'mate-E00033');
+    await tapKey(t, 'work-req-leave-44');
     expect(k('msg-talk'), findsOneWidget);
     expect(find.text('Handover.pdf'), findsOneWidget);
     await tapKey(t, 'hr-back');
-    await tapKey(t, 'msg-5');
+    await tapKey(t, 'hr-back');
+    await openChat5(t);
     expect(k('chat-1'), findsOneWidget);
     expect(find.text('IN 09:22 · 22 min late'), findsOneWidget);
     expect(find.text('Today work plan.pdf'), findsOneWidget);
@@ -282,8 +296,8 @@ void main() {
     await home(t);
     await t.pump(const Duration(seconds: 3));
     await net(t);
-    await tapKey(t, 'nav-chat');
-    await tapKey(t, 'msg-5');
+    await openPeople(t);
+    await openChat5(t);
     expect(box.myKid, ChatSeal.i.kid);
     expect(find.text('Online'), findsOneWidget);
     await t.runAsync(() async {
@@ -322,6 +336,9 @@ void main() {
     expect(find.text('Very good work'), findsOneWidget);
     ChatVoice.fake = () => kTinyPng;
     addTearDown(() => ChatVoice.fake = null);
+    expect(k('chat-mic'), findsNothing, reason: '(3.268.0) he writes: only Send');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.pump();
     await tapKey(t, 'chat-mic');
     await t.pump(const Duration(seconds: 1));
     await tapKey(t, 'mic-send');
@@ -420,10 +437,13 @@ void main() {
       await tapKey(t, 'nav-me');
       await shot('menu_$name');
       await tapKey(t, 'nav-me');
-      await tapKey(t, 'nav-chat');
+      await openPeople(t);
       await shot('messages_$name');
-      await tapKey(t, 'msg-5');
+      await openChat5(t);
       await shot('chat_$name');
+      await tapKey(t, 'hr-back');
+      await shot('mate_$name');
+      await tapKey(t, 'hr-back');
       await tapKey(t, 'hr-back');
       await tapKey(t, 'nav-att');
       await shot('attendance_$name');
