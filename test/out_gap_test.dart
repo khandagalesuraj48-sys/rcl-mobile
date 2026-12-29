@@ -102,8 +102,8 @@ void main() {
           ],
         })));
     await settle(t, 1500);
-    expect(find.text('Waits for: Demo Manager · step 1 / 2'), findsOneWidget);
-    expect(find.text('Waits for: HO HR: Demo HR'), findsOneWidget);
+    expect(find.text('Pending with: Demo Manager · step 1 / 2'), findsOneWidget);
+    expect(find.text('Pending with: HO HR: Demo HR'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     final asked = <Map>[];
     await t.pumpWidget(MaterialApp(
@@ -119,6 +119,8 @@ void main() {
     })));
     await settle(t, 1200);
     expect(find.textContaining('Medical – Fever'), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('wf-sp-special:5-0')));
+    await settle(t, 300);
     await t.tap(find.byKey(const Key('wf-sp-special:5-0')));
     await settle(t, 900);
     expect(find.byType(FileViewer), findsOneWidget);

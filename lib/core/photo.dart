@@ -208,7 +208,7 @@ Future<Uint8List> stamp(Uint8List raw, List<String> lines) async {
   c.drawRect(ui.Rect.fromLTWH(0, h.toDouble(), w.toDouble(), band.toDouble()), ui.Paint()..color = const ui.Color(0xFF111827));
   final fs = band * .32, x = fs * .6;
   void line(String t, double y, ui.FontWeight wt, double size) {
-    final tp = TextPainter(text: TextSpan(text: t, style: TextStyle(color: const ui.Color(0xFFFFFFFF), fontSize: size, fontWeight: wt, fontFamily: 'Rubik')), maxLines: 1, ellipsis: '…', textDirection: ui.TextDirection.ltr)
+    final tp = TextPainter(text: TextSpan(text: t, style: TextStyle(color: const ui.Color(0xFFFFFFFF), fontSize: size, fontWeight: wt, fontFamily: 'Poppins')), maxLines: 1, ellipsis: '…', textDirection: ui.TextDirection.ltr)
       ..layout(maxWidth: w - 2 * x);
     tp.paint(c, ui.Offset(x, y - tp.height / 2));
   }

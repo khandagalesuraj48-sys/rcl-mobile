@@ -20,7 +20,7 @@ Future<String?> askNotAvailable(BuildContext context, String name) async {
   final yes = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+      title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('$name will be marked "Not available". HR will see this — you can upload it later.',
             mr: '$name "उपलब्ध नाही" असे लागेल. HR ला दिसेल — नंतर upload करता येईल.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
@@ -51,7 +51,7 @@ Future<void> showPanMonth(BuildContext context, Object? answer) async {
     builder: (c) => AlertDialog(
       key: const Key('pan-month'),
       icon: const Icon(Icons.event_available_rounded, size: 34, color: Color(0xFFD0021B)),
-      title: Text('Give your PAN card within 1 month', mr: '1 महिन्यात PAN कार्ड द्या', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+      title: Text('Give your PAN card within 1 month', mr: '1 महिन्यात PAN कार्ड द्या', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(

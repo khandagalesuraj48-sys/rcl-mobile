@@ -85,7 +85,7 @@ class TalkView extends StatelessWidget {
           ),
         ),
       if (ask != null)
-        m.Text(mine ? _t('This waits for your answer.', 'याचे उत्तर तुम्ही द्यायचे आहे.') : _t('It waits for his answer – you may still approve or refuse.', 'त्याच्या उत्तराची वाट – तरीही मंजूर / नकार करू शकता.'),
+        m.Text(mine ? _t('Your reply is needed.', 'याचे उत्तर तुम्ही द्यायचे आहे.') : _t('Waiting for the reply. You can still approve or reject.', 'त्याच्या उत्तराची वाट – तरीही मंजूर / नकार करू शकता.'),
             key: const Key('talk-wait'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1)),
     ]);
   }
@@ -231,7 +231,7 @@ class _AnswerBoxState extends State<AnswerBox> {
           textInputAction: TextInputAction.newline,
           decoration: InputDecoration(labelText: _t('Your answer to ${widget.asker}', '${widget.asker} यांना तुमचे उत्तर'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(DS.rCtl))),
         ),
-        if (kFileKinds.contains(widget.kind)) FilesRow(hold, button: true),
+        if (kFileKinds.contains(widget.kind)) Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: FilesRow(hold, button: true)),
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         Align(
           alignment: Alignment.centerLeft,

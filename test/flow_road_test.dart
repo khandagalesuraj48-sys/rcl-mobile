@@ -31,12 +31,12 @@ void main() {
     final r = regRoad(q, boss: 'Somebody Else');
     expect(r.title, 'Step 2 of 3');
     expect(r.holder, 'Sunita Jadhav');
-    expect(reqState(q, 'Forgot to punch').$3, 'Forgot to punch · waits for Verification – Sunita Jadhav');
+    expect(reqState(q, 'Forgot to punch').$3, 'Forgot to punch · pending with Verification – Sunita Jadhav');
   });
 
   test('no workflow (a request of before, a server of before): the road of before', () {
     final r = leaveRoad({'status': 'pending', 'level': 1, 'asked_at': '2026-12-04T05:00:00Z'});
-    expect(r.title, 'In verification');
+    expect(r.title, 'Under verification');
     final g = regRoad({'status': 'pending', 'level': 2, 'asked_at': '2026-12-04T05:00:00Z', 'steps': const []}, boss: 'Amit Patil');
     expect(g.title, 'Pending approval');
     // a decided one keeps its own road even when the server still sends where it was

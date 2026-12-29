@@ -62,7 +62,7 @@ void main() {
     await tap(t, 'att-ask');
     expect(find.byKey(const Key('reg-over')), findsOneWidget);
     expect(find.text('Your 4th request this month. The first 3 go by the usual steps – this one goes to Demo HO HR.'), findsOneWidget);
-    expect(find.textContaining('your reporting person (when you have one)'), findsNothing, reason: 'not the usual steps');
+    expect(find.textContaining('your reporting manager (when you have one)'), findsNothing, reason: 'not the usual steps');
     await t.enterText(find.byKey(const Key('reg-why')), 'Phone was dead');
     await t.tap(find.byKey(const Key('reg-in')));
     await settle(t, 600);
@@ -83,7 +83,7 @@ void main() {
     await month(t, {'closed': false, 'why': '', 'count': 1, 'limit': 3, 'to_name': 'Demo HO HR', 'next_to': ''});
     await tap(t, 'att-ask');
     expect(find.byKey(const Key('reg-over')), findsNothing);
-    expect(find.textContaining('your reporting person (when you have one)'), findsOneWidget);
+    expect(find.textContaining('Sent to your reporting manager'), findsOneWidget);
   });
 
   testWidgets('an HR server of before (no "reg"): exactly as before', (t) async {
@@ -98,7 +98,7 @@ void main() {
   testWidgets('a month whose salary is paid: no "Regularize" – why, in his words', (t) async {
     await month(t, {'closed': true, 'why': 'paid', 'count': 0, 'limit': null});
     expect(find.byKey(const Key('att-ask')), findsNothing);
-    expect(find.text('Your salary of this month is paid – a day of it can no longer be set right. Ask the HR office.'), findsOneWidget);
+    expect(find.text('Salary of this month is already paid, so attendance cannot be regularized. Please contact HR.'), findsOneWidget);
     await t.ensureVisible(find.byKey(const Key('att-closed')));
     await settle(t, 300);
     await pics(t);
@@ -108,7 +108,7 @@ void main() {
   testWidgets('a month the HO HR approved: no "Regularize" – why', (t) async {
     await month(t, {'closed': true, 'why': 'approved', 'count': 0, 'limit': null});
     expect(find.byKey(const Key('att-ask')), findsNothing);
-    expect(find.text('The attendance of this month is approved by the HO HR – ask the HR office.'), findsOneWidget);
+    expect(find.text('Attendance of this month is already approved by HO HR. Please contact HR.'), findsOneWidget);
   });
 }
 

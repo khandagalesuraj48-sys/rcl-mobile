@@ -84,7 +84,7 @@ void main() {
       ..hrCamEnded = true);
     await punchIn(t);
     expect(srv.hrPunches, isEmpty);
-    expect(find.textContaining('camera is ON again'), findsOneWidget);
+    expect(find.textContaining('Selfie is required again'), findsOneWidget);
     await punchIn(t);
     expect(selfies, 1);
     expect(srv.hrPunches.length, 1);
@@ -93,10 +93,10 @@ void main() {
   testWidgets('(3.245.0) the waiting of a one-press punch without a camera (his pictures 7 and 8)', (t) async {
     phone(t);
     for (final st in [2, 3]) {
-      await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Rubik'), home: PunchWait(stage: st, kind: 'in', place: 'Site office', camOff: '25-12-2026')));
+      await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Poppins'), home: PunchWait(stage: st, kind: 'in', place: 'Site office', camOff: '25-12-2026')));
       await t.pump(const Duration(milliseconds: 900));
       expect(find.text('No selfie – camera off'), findsOneWidget);
-      expect(find.text(st == 2 ? 'Camera is off for you – no selfie' : 'Marked by your location only – no photo.'), findsOneWidget);
+      expect(find.text(st == 2 ? 'Selfie is not required for you' : 'Attendance is marked by location only. No photo is needed.'), findsOneWidget);
       expect(find.text(st == 2 ? 'Camera off by HR until 25-12-2026' : 'Location only · until 25-12-2026'), findsOneWidget);
       expect(t.takeException(), isNull);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s245_camoff_$st.png'));

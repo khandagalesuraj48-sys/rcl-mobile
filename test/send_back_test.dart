@@ -13,7 +13,7 @@ import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendKit;
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
-import 'package:rcl_mobile/screens/attend_reqs.dart' show AttendRegsScreen, HrAsk;
+import 'package:rcl_mobile/screens/attend_reqs.dart' show HrAsk;
 import 'package:rcl_mobile/screens/hr_office.dart' show ApprovalsScreen;
 import 'package:rcl_mobile/screens/hr_shell.dart' show hrAsk;
 import 'package:rcl_mobile/screens/my_requests.dart' show MyRequestsScreen;
@@ -113,18 +113,17 @@ void main() {
     await settle(t, 4000);
   });
 
-  testWidgets('(3.218.0) Attendance → Regularization → To approve: a day sent back with a question', (t) async {
+  testWidgets('(3.218.0, 3.267.0 in Approvals) his team\'s regularization: a day sent back with a question', (t) async {
     phone(t);
     final (srv, ask) = await start(t, (srv) => srv.hrRegs.add({'id': 11, 'employee_id': 32, 'code': 'E00032', 'name': 'Ravi Shinde', 'day': '2026-10-10', 'in_time': '', 'out_time': '18:30', 'out_next_day': false, 'reason': 'Forgot OUT – phone was switched off', 'status': 'pending', 'level': 1, 'steps': []}));
-    await open(t, AttendRegsScreen(ask: ask));
-    await tapKey(t, 'regs-t-team');
-    await tapKey(t, 'team-back-11');
+    await open(t, ApprovalsScreen(ask: ask));
+    await tapKey(t, 'team-back-tr:11');
     await t.enterText(find.byKey(const Key('back-box')), 'Was the gate register signed?');
     await t.tap(find.byKey(const Key('back-yes')));
     await net(t);
     final sent = srv.hrSent.lastWhere((x) => x['action'] == 'teamRegDecide');
     expect([sent['decision'], sent['note']], ['back', 'Was the gate register signed?']);
-    expect(find.byKey(const Key('team-talk-11')), findsOneWidget);
+    expect(find.byKey(const Key('team-talk-tr:11')), findsOneWidget);
     await settle(t, 4000);
   });
 
@@ -145,11 +144,12 @@ void main() {
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s218_myreq_answer.png'));
     expect(find.text('Who covers your site those days?'), findsOneWidget);
-    expect(find.text('This waits for your answer.'), findsOneWidget);
+    expect(find.text('Your reply is needed.'), findsOneWidget);
     await tapKey(t, 'answer-send');
     expect(srv.hrAnswers, isEmpty, reason: 'nothing written: not sent');
     expect(find.text('Write your answer first.'), findsOneWidget);
     await t.enterText(find.byKey(const Key('answer-box')), 'Ravi covers it.');
+    await settle(t, 600);
     await tapKey(t, 'answer-send');
     expect(srv.hrAnswers.single, {'kind': 'leave', 'id': 31, 'text': 'Ravi covers it.'});
     expect(find.text('You answered · 14-10 10:40'), findsOneWidget, reason: 'his answer in the chat');

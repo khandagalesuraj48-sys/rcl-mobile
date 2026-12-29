@@ -14,7 +14,7 @@
  * EVERY site of a person who has HR on any of his sites (his HR site – screens/attendance.dart hrSite). "Mark IN" / "Mark OUT" opens
  * the one-press marking of HR itself (AttendanceScreen quick + auto): his place is read, the selfie camera opens by itself, the punch
  * goes with every check of HR's (work place, his one phone, Developer Options, the network, the face where the site asks, the
- * server's day) – nothing of it is new or skipped; what stops it is said there. OUT asks "Do you really want to punch out?" first,
+ * server's day) – nothing of it is new or skipped; what stops it is said there. OUT asks "Do you want to punch out?" first,
  * as HR's dial. */
 import 'dart:async';
 

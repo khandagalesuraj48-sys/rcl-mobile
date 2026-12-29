@@ -50,7 +50,7 @@ class LionCard extends StatelessWidget {
         Row(children: [
           Icon(stop ? Icons.block_rounded : Icons.warning_amber_rounded, size: 20, color: c),
           const SizedBox(width: 8),
-          Expanded(child: m.Text(stop ? 'LION – IN / OUT stopped' : 'LION – warning', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: c))),
+          Expanded(child: m.Text(stop ? 'LION – IN / OUT stopped' : 'LION – warning', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: c))),
         ]),
         const SizedBox(height: 8),
         _three(words, ink: const Color(0xFF2B2B33)),
@@ -81,7 +81,7 @@ Future<bool> lionWarnDialog(BuildContext context, Map words) async {
     builder: (c) => AlertDialog(
       key: const Key('lion-warn'),
       icon: const Icon(Icons.warning_amber_rounded, color: _amber, size: 32),
-      title: m.Text('LION – warning', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+      title: m.Text('LION – warning', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
       content: SingleChildScrollView(child: _three(words)),
       actions: [
         TextButton(key: const Key('lion-warn-ok'), onPressed: () => Navigator.pop(c, false), child: const Text('Later', mr: 'नंतर')),
@@ -135,7 +135,7 @@ class LionPapers extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       decoration: sk.box(radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text('LION check – Aadhaar, PAN, bank', mr: 'LION तपासणी – आधार, PAN, बँक', style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink)),
+        Text('LION check – Aadhaar, PAN, bank', mr: 'LION तपासणी – आधार, PAN, बँक', style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
         const SizedBox(height: 4),
         for (final p in papers) row(p),
       ]),

@@ -147,7 +147,7 @@ void main() {
     await t.tap(find.byKey(const Key('tb-change')));
     await settle(t, 600);
     expect(find.byKey(const Key('tb-sure')), findsOneWidget, reason: 'asked once – what happens');
-    expect(find.text('Change Suraj Patil\'s reporting person?'), findsOneWidget);
+    expect(find.text('Change Suraj Patil\'s reporting manager?'), findsOneWidget);
     expect(find.text('Suraj does not report to you any more.'), findsOneWidget);
     expect(find.text('No approval is needed.'), findsOneWidget);
     await t.tap(find.byKey(const Key('tb-sure-no')));
@@ -160,7 +160,7 @@ void main() {
     expect(srv.hrBossSet.single['id'], 42);
     expect(srv.hrBossSet.single['manager'], 51);
     expect(find.byKey(const Key('tb-sheet')), findsNothing, reason: 'the sheet closed');
-    expect(find.text('Reporting person changed'), findsOneWidget);
+    expect(find.text('Reporting manager changed'), findsOneWidget);
     await settle(t, 3000);
     expect(find.text('Suraj Patil'), findsNothing, reason: 'he has left My Team at once');
     expect(find.text('Amit Pawar'), findsOneWidget);

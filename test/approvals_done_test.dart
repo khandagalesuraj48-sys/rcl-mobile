@@ -88,7 +88,7 @@ void main() {
     expect(find.byKey(const Key('done-leave:41')), findsOneWidget, reason: 'the leave he verified');
     expect(find.byKey(const Key('done-salary:7')), findsOneWidget, reason: 'the salary he approved');
     expect(find.byKey(const Key('done-leave:42')), findsNothing, reason: 'the refused one is not in Approved');
-    expect(textOf(t, 'done-mine-leave:41'), contains('You approved · 13-10-2026 11:45'));
+    expect(textOf(t, 'done-mine-leave:41'), contains('You approved • 13-10-2026 11:45'));
     expect(textOf(t, 'done-mine-leave:41'), contains('as Verification'));
     expect(textOf(t, 'done-waits-leave:41'), contains('Approval – HO HR'), reason: 'it waits for the next person now');
     expect(find.descendant(of: find.byKey(const Key('done-now-salary:7')), matching: find.text('Approved')), findsOneWidget);
@@ -103,7 +103,7 @@ void main() {
     await tapKey(t, 'tab-rejected');
     expect(find.byKey(const Key('done-leave:42')), findsOneWidget, reason: 'the leave he refused');
     expect(find.byKey(const Key('done-leave:41')), findsNothing);
-    expect(textOf(t, 'done-mine-leave:42'), contains('You refused'));
+    expect(textOf(t, 'done-mine-leave:42'), contains('You rejected'));
     expect(find.text('“The site is short of people that week”'), findsOneWidget, reason: 'his note');
     expect(find.descendant(of: find.byKey(const Key('done-now-leave:42')), matching: find.text('Rejected')), findsOneWidget);
     expect(find.byKey(const Key('appr-none')), findsNothing);

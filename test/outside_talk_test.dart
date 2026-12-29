@@ -91,6 +91,7 @@ void main() {
     expect([sent['back'], sent['note']], [true, 'Which truck – its number?'], reason: 'flowDecide – back: true with his question');
     expect(find.byKey(const Key('appr-talk')), findsOneWidget, reason: 'the question on the screen');
     expect(find.text('Which truck – its number?'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('appr-yes')), 200, scrollable: find.byType(Scrollable).first);
     expect(find.byKey(const Key('appr-yes')), findsOneWidget, reason: 'Verify still there – nothing decided by it');
     await settle(t, 4000);
   });

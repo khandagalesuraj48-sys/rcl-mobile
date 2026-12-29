@@ -15,9 +15,11 @@ import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/attach_box.dart' show pickAttFiles;
+import 'package:rcl_mobile/screens/hr_places.dart' show StillMap, StillMapState;
 import 'package:rcl_mobile/ui/one_screen.dart';
 
 import 'fake_attend.dart';
+import 'fake_chat.dart';
 import 'fake_server.dart';
 import 'my_team_home_test.dart' show person;
 import 'screens_test.dart' show loadFonts, net, pics;
@@ -29,73 +31,6 @@ Future<void> tapKey(WidgetTester t, String key) async {
   await t.pump(const Duration(milliseconds: 50));
   await t.tap(f.first);
   await net(t);
-}
-
-/// rcl-hr's Messages, as small as the screens need
-class Chat {
-  final sent = <Map>[], asked = <Map>[];
-  bool cut = false;
-  int unread = 3;
-
-  /// Ganesh's phone (its key is there from the start) and what the app said of its own key
-  final peer = ChatSeal.other();
-  String myKid = '';
-  final keys = <String, String>{}, put = <String, List<int>>{};
-  bool newApp = true;
-  Map<String, dynamic> who(String id, String name, String code) => {'id': id, 'name': name, 'code': code, 'designation': 'Supervisor', 'photo': '', 'left': false};
-  late List<Map<String, dynamic>> msgs = [
-    {'id': 1, 'mine': true, 'text': 'Why are you late today?', 'at': '2026-10-14T03:54:00Z', 'files': [], 'about': {'day': '2026-10-14', 'in': '09:22', 'late': 22}},
-    {'id': 2, 'mine': false, 'text': 'Sir, the tyre was punctured on the way.', 'at': '2026-10-14T03:55:00Z', 'files': [{'k': 'photo', 'n': 'Tyre.jpg', 's': 9, 't': 'x.y'}]},
-    {'id': 3, 'mine': true, 'text': 'OK. See this plan and start work.', 'at': '2026-10-14T03:57:00Z', 'files': [{'k': 'pdf', 'n': 'Today work plan.pdf', 's': 9, 't': 'x.z'}]},
-  ];
-  Map<String, dynamic> call(Map b) {
-    asked.add(b);
-    switch ('${b['action']}') {
-      case 'chatHome':
-        return {'ok': true, 'on': true, 'unread': unread};
-      case 'chatList':
-        return {
-          'ok': true, 'me': 'me', 'unread': unread,
-          'rows': [
-            {'id': 5, 'who': who('g', 'Ganesh Pawar', 'E00031'), 'last': 'Yes Sir, starting now', 'at': '2026-10-14T03:59:00Z', 'mine': false, 'n': 3},
-            {'id': 6, 'who': who('a', 'Amit Patil', 'E00003'), 'last': 'Culvert photos sent', 'at': '2026-10-13T08:00:00Z', 'mine': true, 'n': 0},
-          ],
-          'reqs': [
-            {'kind': 'leave', 'id': 44, 'own': false, 'emp': 'y', 'status': 'pending', 'day': '2026-10-30', 'to': '2026-10-31', 'waits': false, 'at': '2026-10-13T09:00:00Z', 'last': 'Who takes your work?', 'mine': true, 'who': who('y', 'Yogesh Bhosale', 'E00033'), 'talk': [{'who': 'asked', 'name': 'Sujit Mule', 'note': 'Who takes your work?', 'at': '2026-10-13T09:00:00Z'}, {'who': 'answered', 'name': 'Yogesh Bhosale', 'note': 'Ganesh Pawar', 'at': '2026-10-13T09:10:00Z', 'files': [{'k': 'pdf', 'n': 'Handover.pdf', 's': 9, 't': 'x.q'}]}]},
-          ],
-        };
-      case 'chatOpen':
-        unread = 0;
-        return {'ok': true, 'id': 5, 'who': who('g', 'Ganesh Pawar', 'E00031'), 'write': true, 'more': false, 'seen': 1, 'msgs': msgs, 'kid': newApp ? peer.kid : '', 'my_kid': myKid, 'keys': {...keys, if (newApp) peer.kid: peer.pub}, 'online': true, 'seen_at': ''};
-      case 'chatKey':
-        myKid = '${b['kid']}';
-        keys[myKid] = '${b['pub']}';
-        return {'ok': true, 'kid': myKid};
-      case 'chatReact':
-        msgs = [for (final m in msgs) m['id'] == b['id'] ? {...m, 'react': {'me': b['r'], 'other': ''}} : m];
-        return {'ok': true, 'r': b['r']};
-      case 'chatPinOpen':
-        return {'ok': true, 'has': false};
-      case 'chatPinSave':
-        return {'ok': true};
-      case 'chatSend':
-        sent.add(b);
-        if (cut) {
-          cut = false;
-          return {'error': 'HR is busy – please try again.', 'code': 'x', 'status': 409};
-        }
-        final m = {'id': msgs.length + 1, 'mine': true, 'text': '', 'enc': b['enc'], 'kind': b['kind'], 'at': '2026-10-14T04:10:00Z', 'files': [for (final _ in b['files'] as List) {'k': 'bin', 'n': '', 's': 1, 't': 'x.n'}]};
-        msgs = [...msgs, m];
-        return {'ok': true, 'id': 5, 'msg': m};
-      case 'chatPeople':
-        return {'ok': true, 'total': 1, 'people': [{...who('g', 'Ganesh Pawar', 'E00031'), 'why': 'team'}]};
-      case 'chatFileUrl':
-        return {'ok': true, 'path': b['kind'] == 'bin' ? 'chat/f/1.bin' : 'chat/f/1.jpg', 'url': 'https://photos.test/hr-docs/chat/f/1.jpg'};
-      case 'chatFile':
-        return {'ok': true, 'url': 'https://photos.test/hr-docs/chat/f/1.jpg'};
-    }
-    return {'error': 'no', 'status': 400};
-  }
 }
 
 var box = Chat();
@@ -205,12 +140,36 @@ void main() {
     expect(t.widget<Text>(k('hh-boss')).data, 'Amit Patil');
     expect(t.widget<Text>(k('hh-team-n')).data, contains('people'));
     expect(t.widget<Text>(k('hh-work-n')).data, 'Today', reason: 'asked only once he is IN');
-    expect(t.widget<Text>(k('hh-chat-n')).data, '3');
+    expect(t.widget<Text>(k('nav-chat-n')).data, '3');
     for (final x in ['hh-site', 'hh-mods', 'net-chip', 'hh-week']) {
       expect(k(x), findsNothing, reason: x);
     }
     expect(find.textContaining(RegExp(r'\d+ ?(ms|hr)\b')), findsNothing);
     expect(k('hh-for'), findsNothing, reason: '(3.266.0)');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('(3.267.0) the map of Home stands still: the clock, his place read again, Home read again, a line above it – the SAME map, one size; he moves far: made once more', (t) async {
+    phone(t);
+    await home(t);
+    await t.pump(const Duration(seconds: 3));
+    await net(t);
+    final kit = AttendKit.kit as FakeAttendKit, map = t.state<StillMapState>(find.byType(StillMap)), el = t.element(k('hh-map')), size = t.renderObject<RenderBox>(k('hh-map')).size, made = map.made;
+    for (var i = 0; i < 8; i++) {
+      kit.lat += i.isEven ? .00009 : -.00009; // some 10 m, as a phone lying on a table says
+      await t.pump(const Duration(seconds: 15));
+      await net(t);
+    }
+    await t.pump(const Duration(minutes: 2));
+    await t.drag(k('hr-home'), const Offset(0, 400)); // pulled down: everything read again
+    await t.pump(const Duration(seconds: 1));
+    await net(t);
+    await t.pump(const Duration(seconds: 2));
+    expect([map.mounted, map.made, identical(el, t.element(k('hh-map'))), t.renderObject<RenderBox>(k('hh-map')).size == size], [true, made, true, true], reason: 'the same map');
+    kit.lat += .02;
+    await t.pump(const Duration(seconds: 15));
+    await net(t);
+    expect([map.mounted, map.made, identical(el, t.element(k('hh-map')))], [true, made + 1, true], reason: 'he is somewhere else: its pins once more, never a new map');
     expect(t.takeException(), isNull);
   });
 
@@ -284,7 +243,7 @@ void main() {
     await home(t);
     await t.pump(const Duration(seconds: 3));
     await net(t);
-    await tapKey(t, 'hh-chat');
+    await tapKey(t, 'nav-chat');
     expect(k('msg-5'), findsOneWidget);
     expect(k('msg-req-leave-44'), findsOneWidget);
     await tapKey(t, 'msg-req-leave-44');
@@ -323,7 +282,7 @@ void main() {
     await home(t);
     await t.pump(const Duration(seconds: 3));
     await net(t);
-    await tapKey(t, 'hh-chat');
+    await tapKey(t, 'nav-chat');
     await tapKey(t, 'msg-5');
     expect(box.myKid, ChatSeal.i.kid);
     expect(find.text('Online'), findsOneWidget);
@@ -396,7 +355,7 @@ void main() {
     await t.pump();
     await t.tap(b.first);
     await net(t);
-    expect(k('chat-page'), findsOneWidget);
+    expect(k('topic-page'), findsOneWidget, reason: '(3.267.0) a new chat begins with its subject');
     expect(t.takeException(), isNull);
   });
 
@@ -461,15 +420,14 @@ void main() {
       await tapKey(t, 'nav-me');
       await shot('menu_$name');
       await tapKey(t, 'nav-me');
-      await tapKey(t, 'hh-chat');
+      await tapKey(t, 'nav-chat');
       await shot('messages_$name');
       await tapKey(t, 'msg-5');
       await shot('chat_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'hr-back');
       await tapKey(t, 'nav-att');
       await shot('attendance_$name');
-      await tapKey(t, 'nav-leave');
+      await tapKey(t, 'att-v-leave');
       await shot('leave_$name');
       await tapKey(t, 'nav-home');
       await tapKey(t, 'hh-team');

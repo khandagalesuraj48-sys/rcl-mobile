@@ -47,7 +47,7 @@ import 'team_boss.dart' show changeReportingPerson;
 import 'team_tv.dart' show TeamTv, TeamTvHome;
 import 'wa_connect.dart';
 import 'hr_office.dart';
-import 'messages.dart' show openChat;
+import 'messages.dart' show openChat, askAttach;
 import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
 import 'my_docs.dart' show FileViewer, ViewFile, verifyOrAdd;
@@ -75,7 +75,7 @@ Widget _li({required Key key, required String sign, IconData? icon, required Col
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
       child: Row(children: [
-        Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)), child: icon != null ? Icon(icon, size: 19, color: fg) : m.Text(sign, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, fontWeight: FontWeight.w800, color: fg))),
+        Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)), child: icon != null ? Icon(icon, size: 19, color: fg) : m.Text(sign, style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: fg))),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -115,8 +115,8 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'My details', mr: 'माझी माहिती', height: 100, below: [
         fill
-            ? Text('Fill in your details and save them. Code, joining date, department, designation and site – only the HR office.', mr: 'तुमची माहिती भरून Save करा. Code, joining date, department, designation व site – फक्त HR office.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft))
-            : Text('What the HR office has of you. To change a detail, ask the HR office.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
+            ? Text('Fill in your details and save. Code, joining date, department, designation and site can be changed only by HR.', mr: 'तुमची माहिती भरून Save करा. Code, joining date, department, designation व site – फक्त HR office.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft))
+            : Text('Your details as per HR records. To change any detail, please contact HR.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
       ]),
       body: ListView(key: const Key('det-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         if (onPhoto != null) ...[
@@ -126,8 +126,8 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
-                  m.Text(has ? _t('Shown on your profile', 'तुमच्या profile वर दिसतो') : _t('Take or choose – shown on your profile', 'काढा किंवा निवडा – profile वर दिसेल'), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
+                  Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
+                  m.Text(has ? _t('Shown on your profile', 'तुमच्या profile वर दिसतो') : _t('Take or choose a photo for your profile', 'काढा किंवा निवडा – profile वर दिसेल'), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -144,7 +144,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
           ]),
           const SizedBox(height: 12),
         ],
-        if (mine == null) hrNote(_t('Your details could not be read – pull down on Me to try again.', 'माहिती वाचता आली नाही – Me वर खाली ओढून पुन्हा करा.')),
+        if (mine == null) hrNote(_t('Your details could not be loaded. Pull down to try again.', 'माहिती वाचता आली नाही – Me वर खाली ओढून पुन्हा करा.')),
         // (3.200.0) he fills his own: what is still his to fill, his parts with Edit, the office's locked / "Pending from HR"
         if (fill && mine != null)
           MyProfileSection(
@@ -157,7 +157,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
         if (!fill && missing.isNotEmpty) ...[hrNote('${_t('Still needed', 'अजून हवे')}: ${missing.join(', ')}', key: const Key('det-missing')), const SizedBox(height: 12)],
         if (!fill) for (final g in groups) ...[
           hrCard(key: Key('det-${g['name']}'), [
-            m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(height: 6),
             for (final r in (g['rows'] as List? ?? const []).whereType<Map>())
               Padding(
@@ -411,7 +411,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(color: c.withValues(alpha: on ? .18 : .08), borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? c.withValues(alpha: .7) : Colors.transparent, width: 1.4)),
           child: Column(children: [
-            m.Text('${n ?? 0}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: c)),
+            m.Text('${n ?? 0}', style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w600, color: c)),
             FittedBox(fit: BoxFit.scaleDown, child: m.Text(_t(en, mr), maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted))),
           ]),
         ),
@@ -444,11 +444,11 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
             onTap: _pick,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               m.Text(d == null ? day : '${_t(wd[d.weekday - 1], wdMr[d.weekday - 1])}, ${d.day} ${mon[d.month - 1]} ${d.year}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.calendar_month_rounded, size: 14, color: sk.link),
                 const SizedBox(width: 4),
-                Text(isToday ? 'Today · choose a day' : 'Choose a day', mr: isToday ? 'आज · दिवस निवडा' : 'दिवस निवडा', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.link)),
+                Flexible(child: Text(isToday ? 'Today · choose a day' : 'Choose a day', mr: isToday ? 'आज · दिवस निवडा' : 'दिवस निवडा', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.link))),
               ]),
             ]),
           ),
@@ -592,7 +592,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                 child: Row(children: [
                   Icon(Icons.swap_horiz_rounded, size: 20, color: sk.ink),
                   const SizedBox(width: 10),
-                  Text('Change reporting person', mr: 'Reporting person बदला', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                  Text('Change reporting manager', mr: 'Reporting person बदला', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
                 ]),
               ),
               PopupMenuItem<String>(
@@ -601,7 +601,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                 child: Row(children: [
                   Icon(Icons.calendar_month_rounded, size: 20, color: sk.ink),
                   const SizedBox(width: 10),
-                  Text('His attendance (history)', mr: 'त्याची हजेरी (history)', style: TextStyle(fontSize: 14.5, color: sk.ink)),
+                  Text('Attendance history', mr: 'त्याची हजेरी (history)', style: TextStyle(fontSize: 14.5, color: sk.ink)),
                 ]),
               ),
             ],
@@ -618,7 +618,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
     final r = await changeReportingPerson(context, ask: widget.ask, person: p);
     if (r == null || !mounted) return;
     final to = '${(r['manager'] as Map?)?['name'] ?? ''}';
-    donePop(context, _t('Reporting person changed', 'Reporting person बदलला'), detail: _t('${p['name']} now reports to $to – from today.', '${p['name']} आता $to कडे report करतो – आजपासून.'));
+    donePop(context, _t('Reporting manager changed', 'Reporting person बदलला'), detail: _t('${p['name']} now reports to $to – from today.', '${p['name']} आता $to कडे report करतो – आजपासून.'));
     await _load();
   }
 
@@ -695,7 +695,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 16, 40),
                     sliver: SliverToBoxAdapter(
-                      child: Text('Tap a person to see his last 1, 2 or 3 months; his three dots – change his reporting person.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting person बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                      child: Text('Tap an employee to see the attendance history. Use the three dots to change the reporting manager.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting manager बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
                     ),
                   ),
                 ],
@@ -836,7 +836,7 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
               onRefresh: _load,
               child: ListView(key: const Key('places-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('places-err')),
-                if (err.isEmpty && now.isEmpty) InfoLine(_t('No work place counts for you today – ask the HR office.', 'आज तुमच्यासाठी कोणतंही work place नाही – HR office ला सांगा.'), bad: true, key: const Key('places-none')),
+                if (err.isEmpty && now.isEmpty) InfoLine(_t('No work location is assigned to you for today. Please contact HR.', 'आज तुमच्यासाठी कोणतंही work place नाही – HR office ला सांगा.'), bad: true, key: const Key('places-none')),
                 if (shown.isNotEmpty) _map(shown),
                 if (now.isNotEmpty) hrCard(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), [
                   hrTitle('You can sign in / out at', 'येथे sign in / out करता येतं'),
@@ -959,7 +959,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
       final bytes = await payslipPdf(company: company, site: hs?.name ?? ses.siteName, name: name, code: code, slip: s, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Salary_slip_${code.isEmpty ? name : code}_${s['month']}.pdf');
     } catch (_) {
-      if (mounted) toast(context, _t('The PDF could not be made – try again.', 'PDF बनली नाही – पुन्हा करा.'));
+      if (mounted) toast(context, _t('The PDF could not be created. Please try again.', 'PDF बनली नाही – पुन्हा करा.'));
     }
     if (mounted) setState(() => making = -1);
   }
@@ -1001,8 +1001,8 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: hrCard(key: Key('slip-$i'), [
         Row(children: [
-          Expanded(child: m.Text(monthName('${s['month']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink))),
-          m.Text(_rs(s['net']), key: Key('slip-net-$i'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: good)),
+          Expanded(child: m.Text(monthName('${s['month']}'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+          m.Text(_rs(s['net']), key: Key('slip-net-$i'), style: TextStyle(fontFamily: 'Poppins', fontSize: 19, fontWeight: FontWeight.w600, color: good)),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 8),
@@ -1229,17 +1229,7 @@ class _AccountScreenState extends State<AccountScreen> {
 /// (3.109.0, asked 12-11-2026: "user swatacha photo pn set karu shakel profile picture") MY PHOTO: he takes or chooses a picture
 /// of himself – it is kept as his paper "Photo" (the HR office sees it on his page and in its list). true = set.
 Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
-  final how = await showSheet<String>(
-    context: context,
-    builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(padding: EdgeInsets.fromLTRB(20, 16, 20, 6), child: Align(alignment: Alignment.centerLeft, child: Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)))),
-        ListTile(key: const Key('photo-camera'), leading: const Icon(Icons.photo_camera_rounded), title: const Text('Take a photo', mr: 'Photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-        ListTile(key: const Key('photo-gallery'), leading: const Icon(Icons.photo_library_rounded), title: const Text('Choose a photo', mr: 'Photo निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-        const SizedBox(height: 8),
-      ]),
-    ),
-  );
+  final how = await askAttach(context, title: _t('My photo', 'माझा photo'), pdf: false);
   if (how == null || !context.mounted) return false;
   try {
     final got = await pickAttFiles(how, 1);
@@ -1270,7 +1260,7 @@ Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
 
 /// His face: his photo when he has set one (a link of the HR server), else the first letters of his name.
 Widget hrFace(String name, String url, {required double size, required double radius, Color bg = const Color(0xFF0F1F3D), Color? border, Color ink = Colors.white, double letters = 15}) {
-  final abc = m.Text(initials(name), style: TextStyle(fontFamily: 'Montserrat', fontSize: letters, fontWeight: FontWeight.w800, color: ink));
+  final abc = m.Text(initials(name), style: TextStyle(fontFamily: 'Poppins', fontSize: letters, fontWeight: FontWeight.w600, color: ink));
   // (3.153.0, asked 20-11-2026: "user cha jo image aahe to sarkha blink krt asto … stable nahi rahat, proper circle madhe disat
   // nahi") The HR server gives a NEW link to the same picture at every reading (good for ten minutes): the picture was fetched
   // again each time and the letters showed meanwhile – the blink. The first link of a picture is kept while the app runs, so the

@@ -19,6 +19,7 @@ import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/attendance.dart' show attendSelfieForTest;
 import 'package:rcl_mobile/screens/attend_reqs.dart' show HrAsk;
 import 'package:rcl_mobile/screens/hr_shell.dart' show hrAsk;
+import 'package:rcl_mobile/screens/my_tasks.dart';
 import 'package:rcl_mobile/screens/my_work.dart';
 import 'package:rcl_mobile/screens/work_team.dart';
 import 'package:rcl_mobile/ui/hr_skin.dart' show hrRoute;
@@ -33,6 +34,12 @@ Map<String, dynamic> rep({bool done = true, String why = '', num? qty, String no
     {'id': 90, 'done': done, 'why': why, 'qty': qty, 'note': note, 'photos': photos, 'voice': voice, 'auto': auto, 'late': late, 'at': '2026-10-14T04:50:00+00:00'};
 
 /// rcl-hr's side, as small as the screens need
+Map<String, dynamic> gave(int id, String what, String who, String name, String des, String due, {String status = 'open', bool over = false, Map? done, int papers = 0}) => {
+      'id': id, 'what': what, 'due': due, 'over': over, 'today': due == '2026-10-14', 'photo': false, 'status': status, 'by': 'Babu Demo', 'done': done, 'back': null, 'papers': papers, 'reminded': '', 'closed_at': status == 'accepted' ? '2026-10-10T05:00:00Z' : '', //
+      'who': {'id': who, 'name': name, 'code': 'E000$who', 'designation': des, 'photo': ''},
+      'road': [{'k': 'given', 'at': '2026-10-12T12:00:00Z', 'name': 'Babu Demo', 'note': ''}, if (done != null) {'k': 'done', 'at': done['at'], 'name': name, 'note': ''}],
+    };
+
 class Work {
   final sent = <Map>[], files = <String>[];
   List<Map<String, dynamic>> items = [
@@ -48,12 +55,16 @@ class Work {
   bool isIn = true, busyOnce = false, teamWork = true;
   Map<String, dynamic> mine() {
     final all = items.length + tasks.where((t) => t['status'] == 'open').length, done = items.where((i) => i['rep'] != null).length;
-    return {'ok': true, 'ready': true, 'on': all > 0, 'day': '2026-10-14', 'today': '2026-10-14', 'off': '', 'in': isIn, 'over': false, 'n': {'all': all, 'done': done, 'left': all - done}, 'may': {'team': teamWork, 'work': teamWork, 'summary': teamWork}, 'items': items, 'tasks': tasks, 'back': back, 'by': '2026-10-14T12:30:00+00:00', 'start': '2026-10-14T02:30:00.000Z', 'me': {'id': 'e1', 'name': 'Babu Demo', 'code': 'E1'}};
+    return {'ok': true, 'ready': true, 'on': all > 0, 'day': '2026-10-14', 'today': '2026-10-14', 'off': '', 'in': isIn, 'over': false, 'n': {'all': all, 'done': done, 'left': all - done, if (isIn) 'pend': all - done}, 'may': {'team': teamWork, 'work': teamWork, 'summary': teamWork}, 'items': items, 'tasks': tasks, 'back': back, 'by': '2026-10-14T12:30:00+00:00', 'start': '2026-10-14T02:30:00.000Z', 'me': {'id': 'e1', 'name': 'Babu Demo', 'code': 'E1'}};
   }
 
   Map<String, dynamic> person(String id, String name, List<Map<String, dynamic>> i, {int before = 0, bool over = true}) => {'id': id, 'name': name, 'code': 'E000$id', 'designation': 'Site Engineer', 'site': 'S1', 'boss': 'Babu Demo', 'st': i.every((x) => x['rep'] != null) ? 'done' : 'left', 'over': over, 'by': '2026-10-14T12:30:00+00:00', 'n': i.length, 'sent': 0, 'before': before, 'told': '', 'left': [for (final x in i) if (x['rep'] == null) {'name': x['name'], 'mr': x['mr']}], 'items': i};
-  List<Map<String, dynamic>> accept = [
-    {'id': 12, 'what': 'Culvert marking', 'due': '2026-10-14', 'over': false, 'today': true, 'photo': true, 'status': 'done', 'by': 'Babu Demo', 'done': {'at': '2026-10-14T04:20:00+00:00', 'note': 'Both sides are marked', 'photos': 1, 'voice': false}, 'back': null, 'who': {'id': '31', 'name': 'Amit Pawar', 'code': 'E00031'}},
+  /// the tasks he gave
+  List<Map<String, dynamic>> given = [
+    gave(12, 'Shuttering check at pier P3', '32', 'Vikas Kadam', 'Surveyor', '2026-10-14', status: 'done', done: {'at': '2026-10-14T04:20:00+00:00', 'note': 'Level and props checked. Ready for concrete.', 'photos': 2, 'pdfs': 0, 'voice': false}),
+    gave(13, 'Site photos of km 14', '33', 'Ravi Patil', 'Site Engineer', '2026-10-13', over: true),
+    gave(14, 'Safety talk attendance sheet', '31', 'Amit Pawar', 'Site Engineer', '2026-10-14', papers: 1),
+    for (var i = 0; i < 4; i++) gave(20 + i, 'Old task ${i + 1}', i < 3 ? '32' : '31', i < 3 ? 'Vikas Kadam' : 'Amit Pawar', 'Surveyor', '2026-10-0${i + 1}', status: 'accepted'),
   ];
   final reminded = <String>{};
   Map<String, dynamic> call(Map b) {
@@ -62,6 +73,12 @@ class Work {
     switch (a) {
       case 'myWork':
         return mine();
+      case 'workTasks':
+        final given = b['side'] == 'given', l = given ? this.given : [for (final t in tasks) {...t, 'papers': 0, 'closed_at': '', 'reminded': '', 'road': [{'k': 'given', 'at': '2026-10-13T12:00:00Z', 'name': 'Suresh Kale', 'note': ''}, if (t['done'] != null) {'k': 'done', 'at': '2026-10-14T05:00:00Z', 'name': 'Babu Demo', 'note': ''}], 'who': {'id': '9', 'name': 'Suresh Kale', 'code': 'E00009', 'designation': 'Project Manager', 'photo': ''}}];
+        int n(bool Function(Map t) f) => l.where(f).length;
+        return {'ok': true, 'side': b['side'], 'today': '2026-10-14', 'n': {'pending': n((t) => t['status'] == 'open' && t['over'] != true), 'overdue': n((t) => t['status'] == 'open' && t['over'] == true), 'review': n((t) => t['status'] == 'done'), 'completed': n((t) => t['status'] == 'accepted')}, 'may': {'give': teamWork}, 'rows': l};
+      case 'workTaskRemind':
+        return {'ok': true, 'told': true, if (!reminded.add('t${b['id']}')) 'again': true};
       case 'workFileUrl':
         files.add('work/e1/2026-10-14/${b['kind'] == 'voice' ? 'v' : 'p'}${files.length}.jpg');
         return {'ok': true, 'path': files.last, 'url': 'https://photos.test/work/up/${files.length}'};
@@ -79,7 +96,7 @@ class Work {
         return {'ok': true, 'month': b['month'] ?? '2026-10', 'today': '2026-10-14', 'on': 23, 'late': 1, 'missed': 1, 'free': 3, 'n': 25, 'pct': 92, 'days': []};
       case 'workTeam':
         final m = [person('32', 'Vikas Kadam', [duty(3, 'Today\'s progress'), duty(4, 'Site photos')]), person('33', 'Ravi Patil', [duty(4, 'Site photos')], before: 2)], s = [person('31', 'Amit Pawar', [duty(3, 'Today\'s progress', unit: 'm', rep: rep(qty: 120, note: 'GSB complete, WMM tomorrow', photos: 2, voice: true))])];
-        return {'ok': true, 'today': '2026-10-14', 'day': b['day'] ?? '2026-10-14', 'all': b['all'] == true, 'more': true, 'team': 5, 'n': {'sent': 1, 'left': 2, 'over': 2, 'leave': 1, 'notin': 1}, 'missing': m, 'sent': s, 'away': [{'id': '34', 'name': 'Sunil Jadhav', 'code': 'E00034', 'why': 'leave'}, {'id': '35', 'name': 'Anil More', 'code': 'E00035', 'why': 'notin'}], 'accept': accept, 'tasks': [{'id': 13, 'what': 'Bar bending list', 'due': '2026-10-12', 'over': true, 'today': false, 'photo': false, 'status': 'open', 'by': 'Babu Demo', 'who': {'id': '32', 'name': 'Vikas Kadam', 'code': 'E00032'}}]};
+        return {'ok': true, 'today': '2026-10-14', 'day': b['day'] ?? '2026-10-14', 'all': b['all'] == true, 'more': true, 'team': 5, 'n': {'sent': 1, 'left': 2, 'over': 2, 'leave': 1, 'notin': 1}, 'missing': m, 'sent': s, 'away': [{'id': '34', 'name': 'Sunil Jadhav', 'code': 'E00034', 'why': 'leave'}, {'id': '35', 'name': 'Anil More', 'code': 'E00035', 'why': 'notin'}], 'accept': const [], 'tasks': [{'id': 13, 'what': 'Bar bending list', 'due': '2026-10-12', 'over': true, 'today': false, 'photo': false, 'status': 'open', 'by': 'Babu Demo', 'who': {'id': '32', 'name': 'Vikas Kadam', 'code': 'E00032'}}]};
       case 'workRemind':
         return {'ok': true, 'told': true, if (!reminded.add('${b['id']}')) 'again': true};
       case 'workPeople':
@@ -88,7 +105,7 @@ class Work {
       case 'workTaskGive':
         return {'ok': true, 'given': true, 'id': 21};
       case 'workTaskDecide':
-        accept = [];
+        given = [for (final t in given) if (t['id'] == b['id']) {...t, 'status': b['ok'] == true ? 'accepted' : 'open', 'closed_at': '2026-10-14T05:30:00Z'} else t];
         return {'ok': true, 'done': true, 'status': b['ok'] == true ? 'accepted' : 'open'};
       case 'workTaskCancel':
         return {'ok': true, 'done': true};
@@ -162,10 +179,12 @@ void main() {
     voice.listenOnce = (lang, heard) async => 'पाऊस झाला';
     addTearDown(() => voice.listenOnce = l0);
     final (_, w, ask) = await start(t);
-    await open(t, MyWorkScreen(ask: ask));
-    expect(find.text('2 of 5 done'), findsOneWidget);
+    await open(t, MyTasksScreen(ask: ask));
+    expect(txt(t, 'mt-daily'), '2 of 4 completed');
     expect(find.text('Submit by 18:00'), findsOneWidget);
-    expect(find.textContaining('From Suresh Kale · due today'), findsOneWidget);
+    expect(find.text('Assigned by Suresh Kale'), findsOneWidget);
+    expect(find.text('Due today'), findsOneWidget);
+    expect(txt(t, 'mt-n-pending-v'), '1');
     await shot(t, 'work_list');
     // Today's progress: one photo and a quantity
     await tapKey(t, 'mw-i-3');
@@ -193,7 +212,7 @@ void main() {
     await net(t);
     final s = w.sent.where((x) => x['action'] == 'workSubmit').toList();
     expect([s.length, s[0]['client_id'] == s[1]['client_id'], s[1]['duty'], s[1]['done'], s[1]['qty'], (s[1]['files'] as List).length, s[1]['note'], w.files.length], [2, true, 3, true, 120, 1, 'पाऊस झाला', 1], reason: 'the same number; the photo that arrived is not sent twice');
-    expect(find.text('3 of 5 done'), findsOneWidget);
+    expect(txt(t, 'mt-daily'), '3 of 4 completed');
     // Site photos: not done, why by voice
     await tapKey(t, 'mw-i-4');
     await tapKey(t, 'wr-not');
@@ -204,16 +223,18 @@ void main() {
     await net(t);
     final no = w.sent.lastWhere((x) => x['action'] == 'workSubmit');
     expect([no['duty'], no['done'], no['why'], no['files']], [4, false, 'पाऊस झाला', []]);
-    // the task
-    await tapKey(t, 'mw-t-7');
+    // the task: a photo or a PDF is never compulsory (3.267.0)
+    await t.drag(find.byKey(const Key('mt-page')), const Offset(0, 900));
+    await settle(t, 300);
+    await tapKey(t, 'mt-done-7');
     expect(find.byKey(const Key('wr-done')), findsNothing);
     await tapKey(t, 'wr-send');
-    expect(find.textContaining('Take the photo'), findsOneWidget);
-    await tapKey(t, 'wr-camera');
-    await tapKey(t, 'wr-send');
     await net(t);
-    expect(w.sent.last['action'], 'workTaskDone');
-    expect(find.textContaining('waiting for them to accept'), findsOneWidget);
+    final dn = w.sent.lastWhere((x) => x['action'] == 'workTaskDone');
+    expect([dn['id'], dn['files']], [7, []]);
+    expect(txt(t, 'mt-n-pending-v'), '0');
+    await tapKey(t, 'mt-n-review');
+    expect(find.text('In review'), findsNWidgets(2), reason: 'the count and the card');
     // what was sent opens to look, and can be corrected
     await tapKey(t, 'mw-i-3');
     expect(find.byKey(const Key('wr-sent')), findsOneWidget);
@@ -231,7 +252,7 @@ void main() {
     final (srv, w, _) = await start(t);
     await settle(t, 2000);
     await net(t);
-    expect(find.textContaining('of 5 done'), findsNothing, reason: 'not IN yet: nothing is asked of HR or of him');
+    expect(find.textContaining('3 pending'), findsNothing, reason: 'not IN yet: nothing is asked of HR or of him');
     expect(srv.hrSent.where((x) => x['action'] == 'myWork'), isEmpty);
     Future<void> mark(String yes) async {
       final want = srv.hrPunches.length + 1;
@@ -244,10 +265,10 @@ void main() {
     }
 
     await mark('');
-    for (var i = 0; i < 12 && find.text('2 of 5 done').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 12 && find.text('3 pending').evaluate().isEmpty; i++) {
       await net(t, 1500);
     }
-    expect(find.text('2 of 5 done'), findsOneWidget);
+    expect(find.text('3 pending'), findsOneWidget);
     await settle(t, 500);
     await shot(t, 'work_home');
     expect(w.sent.where((x) => x['action'] == 'myWork'), isEmpty, reason: 'only the counts are asked by Home');
@@ -297,18 +318,6 @@ void main() {
     expect(w.reminded, {'32'});
     expect(find.text('Reminded'), findsOneWidget);
     await settle(t, 3500);
-    await tapKey(t, 'wt-a-12');
-    expect(txt(t, 'wa-note'), 'Both sides are marked');
-    await shot(t, 'work_accept');
-    await tapKey(t, 'wa-no');
-    await tapKey(t, 'wa-no');
-    expect(find.textContaining('Write why it goes back'), findsOneWidget);
-    await t.enterText(find.byKey(const Key('wa-why')), 'North side is left');
-    await tapKey(t, 'wa-no');
-    await net(t);
-    final d = w.sent.lastWhere((x) => x['action'] == 'workTaskDecide');
-    expect([d['id'], d['ok'], d['note']], [12, false, 'North side is left']);
-    await settle(t, 3500);
     // one person
     await tapKey(t, 'wt-p-E00031');
     expect(find.text('GSB complete, WMM tomorrow'), findsOneWidget);
@@ -316,10 +325,43 @@ void main() {
     expect(find.byKey(const Key('wf-voice')), findsOneWidget);
     await shot(t, 'work_person');
     await tapKey(t, 'hr-back');
+    await tapKey(t, 'hr-back');
+    // the tasks he gave: by task, by person, search, Remind, Review – send back, accept
+    await open(t, MyTasksScreen(ask: ask));
+    await tapKey(t, 'mt-s-given');
+    expect([for (final k in ['pending', 'overdue', 'review', 'completed']) txt(t, 'mt-n-$k-v')], ['2', '1', '1', '4']);
+    await shot(t, 'tasks_given');
+    await tapKey(t, 'mt-remind-13');
+    expect(w.reminded.contains('t13'), isTrue);
+    expect(find.text('Reminded'), findsOneWidget);
+    await settle(t, 3500);
+    await tapKey(t, 'mt-by-person');
+    expect(find.text('3 completed'), findsOneWidget);
+    await shot(t, 'tasks_people');
+    await tapKey(t, 'mt-by-task');
+    await t.enterText(find.byKey(const Key('mt-q')), 'safety');
+    await settle(t, 300);
+    expect(txt(t, 'mt-n-pending-v'), '1');
+    expect(find.text('Site photos of km 14'), findsNothing);
+    await t.enterText(find.byKey(const Key('mt-q')), '');
+    await settle(t, 300);
+    await tapKey(t, 'mt-n-review');
+    await tapKey(t, 'mt-review-12');
+    expect(txt(t, 'wa-note'), 'Level and props checked. Ready for concrete.');
+    await shot(t, 'work_accept');
+    await tapKey(t, 'wa-no');
+    await tapKey(t, 'wa-no');
+    expect(find.textContaining('Write what is still to be done'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('wa-why')), 'North side is left');
+    await tapKey(t, 'wa-no');
+    await net(t);
+    final d = w.sent.lastWhere((x) => x['action'] == 'workTaskDecide');
+    expect([d['id'], d['ok'], d['note']], [12, false, 'North side is left']);
+    await settle(t, 3500);
     // a task
-    await tapKey(t, 'wt-give');
+    await tapKey(t, 'mt-give');
     await tapKey(t, 'wg-send');
-    expect(find.textContaining('Choose the person'), findsOneWidget);
+    expect(find.textContaining('select the person'), findsOneWidget);
     await tapKey(t, 'wg-to');
     await t.enterText(find.byKey(const Key('ww-q')), 'vikas');
     await settle(t, 500);
@@ -331,7 +373,7 @@ void main() {
     await tapKey(t, 'wg-send');
     await net(t);
     final g = w.sent.lastWhere((x) => x['action'] == 'workTaskGive');
-    expect([g['to'], g['what'], g['photo'], '${g['client_id']}'.length >= 8, '${g['due']}'.length], ['32', 'Culvert 12/400 marking पूर्ण करा', true, true, 10]);
+    expect([g['to'], g['what'], g['photo'] == null, '${g['client_id']}'.length >= 8, '${g['due']}'.length], ['32', 'Culvert 12/400 marking पूर्ण करा', true, true, 10]);
     await settle(t, 3500);
     await open(t, WorkSummaryScreen(ask: ask));
     expect(find.text('46 of 54'), findsOneWidget);
@@ -350,14 +392,14 @@ void main() {
     Lang.i.set('mr');
     t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
-    await open(t, MyWorkScreen(ask: ask)); // (the pages are looked at – not Home under them)
+    await open(t, MyTasksScreen(ask: ask)); // (the pages are looked at – not Home under them)
     t.view.physicalSize = const Size(280, 640) * 3;
     t.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await settle(t, 300);
     t.takeException();
     await settle(t, 300);
-    for (final p in [MyWorkScreen(ask: ask), WorkReportScreen(ask: ask, what: w.items[3], day: '2026-10-14'), TeamWorkScreen(ask: ask), GiveTaskScreen(ask: ask), AcceptTaskScreen(ask: ask, task: w.accept.first), WorkSummaryScreen(ask: ask), WorkScoreScreen(ask: ask)]) {
+    for (final p in [MyTasksScreen(ask: ask), WorkReportScreen(ask: ask, what: w.items[3], day: '2026-10-14'), TeamWorkScreen(ask: ask), GiveTaskScreen(ask: ask), TaskScreen(ask: ask, task: w.given.first, given: true, today: '2026-10-14'), MyTasksScreen(ask: ask, given: true), WorkSummaryScreen(ask: ask), WorkScoreScreen(ask: ask)]) {
       await open(t, p);
       if (p is WorkReportScreen) await tapKey(t, 'wr-done');
       for (var i = 0; i < 6; i++) {
@@ -367,7 +409,7 @@ void main() {
       final ex = t.takeException();
       if (ex is FlutterError) debugPrint(ex.toStringDeep());
       expect(ex, isNull, reason: '${p.runtimeType}');
-      if (p is MyWorkScreen) {
+      if (p is MyTasksScreen) {
         await t.drag(find.byType(ListView).last, const Offset(0, 4000));
         await settle(t, 300);
         await shot(t, 'work_list_dark_mr');

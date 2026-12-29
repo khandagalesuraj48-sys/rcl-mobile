@@ -44,7 +44,7 @@ void main() {
     expect(isNoFlow({'ok': true}), false);
     expect(isNoFlow(null), false, reason: 'an HR server of before says nothing: as before');
     expect(noFlowText(words), contains('Contact the HR office'));
-    expect(noFlowText(null), contains('HR office'));
+    expect(noFlowText(null), contains('contact HR'));
     expect(isNoFlowError(ApiError('x', code: 'noflow')), true);
   });
 
@@ -69,10 +69,10 @@ void main() {
     await t.tap(find.byKey(const Key('leave-new')));
     await settle(t, 900);
     expect(find.byKey(const Key('leave-ask-page')), findsOneWidget, reason: 'Apply opens the form at once – before the server answered');
-    expect(textOf(t, 'la-now'), '1');
+    expect(textOf(t, 'la-after'), '0 days');
     live.complete(leave(available: 4));
     await settle(t, 900);
-    expect(textOf(t, 'la-now'), '4', reason: 'the live balance when it comes');
+    expect(textOf(t, 'la-after'), '3 days', reason: 'the live balance when it comes');
   });
 
   Future<void> regForm(WidgetTester t, bool flow) async {

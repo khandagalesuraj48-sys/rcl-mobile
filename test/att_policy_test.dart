@@ -51,7 +51,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('lp-add')));
     await t.tap(find.byKey(const Key('lp-add')));
     await settle(t, 600);
-    await t.tap(find.byKey(const Key('lp-pdf')));
+    await t.tap(find.byKey(const Key('att-pdf')));
     await settle(t, 600);
   }
 
@@ -80,7 +80,7 @@ void main() {
     await press(t, 'lcal-2026-12-31');
     expect(find.text(words['mr']!), findsOneWidget);
     expect(find.text(words['en']!), findsOneWidget);
-    expect(find.text('Press the first day, then the last day.'), findsOneWidget, reason: 'the grey day is not chosen');
+    expect(find.text('Select the first day, then the last day.'), findsOneWidget, reason: 'the grey day is not chosen');
     expect(find.byKey(const Key('leave-emergency')), findsOneWidget);
     await press(t, 'leave-send');
     expect(sent.where((b) => b['action'] == 'leaveAsk'), isEmpty, reason: 'nothing chosen: nothing sent');
@@ -176,7 +176,7 @@ void main() {
     await settle(t, 1500);
     await press(t, 'lr-ok');
     expect(find.byKey(const Key('sp-5')), findsOneWidget);
-    expect(find.text('Pending – not approved'), findsOneWidget);
+    expect(find.text('Pending approval'), findsOneWidget);
     await press(t, 'sp-back-5');
     await t.tap(find.widgetWithText(FilledButton, 'Take back'));
     await settle(t, 900);

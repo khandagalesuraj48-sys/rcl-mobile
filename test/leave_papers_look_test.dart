@@ -82,7 +82,7 @@ void main() {
     await open(t, ApprovalsScreen(ask: ask));
     // his team's leave: Papers 2
     expect(find.byKey(const Key('team-papers-tl:21')), findsOneWidget, reason: 'the leave with its 2 papers');
-    expect(find.text('Papers 2'), findsOneWidget);
+    expect(find.text('Attachments 2'), findsOneWidget);
     expect(find.byKey(const Key('team-papers-tl:22')), findsNothing, reason: 'no paper – no chip');
     await tapKey(t, 'team-papers-tl:21');
     expect(srv.hrSent.where((x) => x['action'] == 'myLeaveFiles').last['request'], 21);

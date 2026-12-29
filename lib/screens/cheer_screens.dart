@@ -123,7 +123,7 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, height: 1.25, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 22, height: 1.25, fontWeight: FontWeight.w700, color: sk.ink)),
             const SizedBox(height: 8),
             m.Text(g.text, key: const Key('greet-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, height: 1.45, color: sk.muted)),
             if (has) ...[
@@ -770,7 +770,7 @@ class _PostsScreenState extends State<PostsScreen> {
                     ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(minHeight: 9, value: (p['of'] as num? ?? 0) > 0 ? ((p['seen'] as num) / (p['of'] as num)).clamp(0, 1).toDouble() : 0, backgroundColor: sk.blank, color: const Color(0xFFDDAD40))),
                     const SizedBox(height: 8),
                     Row(children: [
-                      Expanded(child: m.Text(p['waits'] == true ? w3('Waits for its time', 'वेळ झाल्यावर जाईल', 'समय पर जाएगा') : w3('${p['seen']} of ${p['of']} saw it', '${p['of']} पैकी ${p['seen']} जणांनी पाहिले', '${p['of']} में से ${p['seen']} ने देखा'), style: TextStyle(fontSize: 13, color: sk.muted))),
+                      Expanded(child: m.Text(p['waits'] == true ? w3('Scheduled', 'वेळ झाल्यावर जाईल', 'समय पर जाएगा') : w3('${p['seen']} of ${p['of']} saw it', '${p['of']} पैकी ${p['seen']} जणांनी पाहिले', '${p['of']} में से ${p['seen']} ने देखा'), style: TextStyle(fontSize: 13, color: sk.muted))),
                       if ((p['liked'] as num? ?? 0) > 0) ...[const Icon(Icons.thumb_up_rounded, size: 17, color: Color(0xFFC08E27)), const SizedBox(width: 5), m.Text('${p['liked']}', style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink))],
                       IconButton(
                         key: Key('post-del-${p['id']}'),

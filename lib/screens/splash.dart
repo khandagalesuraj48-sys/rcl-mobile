@@ -169,7 +169,7 @@ class SplashButton extends StatelessWidget {
           disabledForegroundColor: const Color(0xB32A1D00),
           minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(fontFamily: 'Rubik', fontFamilyFallback: ['NotoDeva'], fontSize: 17, fontWeight: FontWeight.w800), // (the app's own letters)
+          textStyle: const TextStyle(fontFamily: 'Poppins', fontFamilyFallback: ['NotoDeva'], fontSize: 17, fontWeight: FontWeight.w800), // (the app's own letters)
         ),
         onPressed: onPressed,
         icon: Icon(icon, size: 26),
@@ -240,7 +240,7 @@ class _Brand extends StatelessWidget {
             child: Text(Product.line.toUpperCase(),
                 key: const Key('splash-sub'),
                 maxLines: 1,
-                style: TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: s * .026, height: 1, letterSpacing: s * .026 * .32, color: tone.name)),
+                style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: s * .026, height: 1, letterSpacing: s * .026 * .32, color: tone.name)),
           ),
         ),
         if (full) ...[
@@ -249,7 +249,7 @@ class _Brand extends StatelessWidget {
             width: s * .7,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text('Build  •  Manage  •  Move Forward', key: const Key('splash-line'), maxLines: 1, style: TextStyle(fontFamily: 'Rubik', fontWeight: FontWeight.w600, fontSize: s * .03, height: 1, letterSpacing: s * .002, color: tone.soft)),
+              child: Text('Build  •  Manage  •  Move Forward', key: const Key('splash-line'), maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: s * .03, height: 1, letterSpacing: s * .002, color: tone.soft)),
             ),
           ),
         ],
@@ -283,7 +283,7 @@ class _VersionState extends State<_Version> {
   @override
   Widget build(BuildContext context) => v.isEmpty
       ? const SizedBox.shrink()
-      : MediaQuery.withNoTextScaling(child: Text('Version ${v.split(' ').first}', key: const Key('splash-version'), textAlign: TextAlign.center, maxLines: 1, style: TextStyle(fontFamily: 'Rubik', fontSize: (widget.s * .026).clamp(10.0, 14.0), color: widget.color)));
+      : MediaQuery.withNoTextScaling(child: Text('Version ${v.split(' ').first}', key: const Key('splash-version'), textAlign: TextAlign.center, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontSize: (widget.s * .026).clamp(10.0, 14.0), color: widget.color)));
 }
 
 /// "Preparing your workspace..." with how far the opening is, and the bar – moving smoothly to each real step.
@@ -295,7 +295,7 @@ class _Progress extends StatelessWidget {
   Widget build(BuildContext context) {
     final still = MediaQuery.of(context).disableAnimations;
     final fs = (s * .0305).clamp(11.0, 17.0);
-    final style = TextStyle(fontFamily: 'Rubik', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.2, color: tone.label, fontWeight: FontWeight.w600);
+    final style = TextStyle(fontFamily: 'Poppins', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.2, color: tone.label, fontWeight: FontWeight.w600);
     return MediaQuery.withNoTextScaling(
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: value.clamp(0.0, 1.0)),
@@ -326,7 +326,7 @@ class _SlowNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fs = (s * .0305).clamp(11.0, 17.0);
-    final style = TextStyle(fontFamily: 'Rubik', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.3, color: tone.soft, fontWeight: FontWeight.w500);
+    final style = TextStyle(fontFamily: 'Poppins', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.3, color: tone.soft, fontWeight: FontWeight.w500);
     return Column(key: const Key('splash-slow'), mainAxisSize: MainAxisSize.min, children: [
       Text('Opening $site is taking longer than usual – the server is slow. It goes on by itself.',
           mr: '$site उघडायला नेहमीपेक्षा जास्त वेळ लागत आहे – server हळू आहे. ते आपोआप चालू राहील.', textAlign: TextAlign.center, style: style),

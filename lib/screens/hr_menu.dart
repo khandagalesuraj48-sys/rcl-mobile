@@ -36,7 +36,6 @@ import 'hr_more.dart' show NewEmployeesScreen, kHrOut;
 import 'hr_office.dart' show OurTeamScreen, ReleasePhoneScreen, TransfersScreen;
 import 'lion_ask.dart' show LionAskRow;
 import 'my_assets.dart' show MyAssetsScreen;
-import 'my_work.dart' show MyWorkScreen;
 import 'play_rows.dart';
 import 'cheer_screens.dart' show BdaysScreen, PostsScreen;
 import 'small_mobile.dart' show SmallMobileScreen;
@@ -115,7 +114,7 @@ class HrMeTab extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             const SizedBox(width: 4),
-            Expanded(child: Text('Menu', mr: 'Menu', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white))),
+            Expanded(child: Text('Menu', mr: 'Menu', style: const TextStyle(fontFamily: 'Royal', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white))),
             if (onClose != null)
               GestureDetector(
                 key: const Key('me-close'),
@@ -156,7 +155,7 @@ class HrMeTab extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(name, key: const Key('me-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                m.Text(name, key: const Key('me-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15)),
                 if (role.isNotEmpty || code.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -258,9 +257,7 @@ class HrMeTab extends StatelessWidget {
     ];
 
     // ---- SETTINGS: one card of rows
-    final may = work['may'] is Map ? work['may'] as Map : const {};
     final rows = <Widget>[
-      if (work['ready'] == true && work['on'] != true && (may['work'] == true || may['summary'] == true)) _row('me-work', Icons.assignment_outlined, 'My Work', 'माझे काम', onTap: () => open(MyWorkScreen(ask: ask))),
       // (3.265.0 – his words: "jr network ms disnare ek floting aahe … three line madhe ghal te konaalch nahi disnar only super admin") the network – nowhere else in the app
       if (s.superAdmin) const NetRow(),
       if (Cheer.i.on) _row('me-bdays', Icons.cake_outlined, 'Birthdays', 'वाढदिवस', value: Cheer.i.today.isEmpty ? '' : '${Cheer.i.today.length}', onTap: () => open(BdaysScreen(ask: ask))), // (3.265.0)
@@ -374,7 +371,7 @@ BoxDecoration _boxOf({double radius = 20}) => BoxDecoration(
     );
 
 /// The name of a part of the menu ("Company", "Settings").
-Widget _part(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(20, 22, 20, 10), child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)));
+Widget _part(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(20, 22, 20, 10), child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)));
 
 enum _Mark { docs, policies }
 
@@ -651,7 +648,7 @@ mixin _Update<T extends StatefulWidget> on State<T> {
 
   Future<void> check() async {
     if (checking) return;
-    if (onIphone()) return toast(context, _t('The App Store brings the updates of this app by itself.', 'या app चे updates App Store मधून आपोआप येतात.'));
+    if (onIphone()) return toast(context, _t('The App Store updates this app automatically.', 'या app चे updates App Store मधून आपोआप येतात.'));
     final s = SessionScope.read(context);
     setState(() => checking = true);
     if (onPlay()) {

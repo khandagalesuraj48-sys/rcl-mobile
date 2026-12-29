@@ -83,7 +83,7 @@ class _PaperStripState extends State<PaperStrip> {
 
   void _view(int at) => Navigator.of(context).push(MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => FileViewer(title: _t('Leave paper', 'रजेचा कागद'), start: at, download: widget.download, files: [
+        builder: (_) => FileViewer(title: _t('Leave attachment', 'रजेचा कागद'), start: at, download: widget.download, files: [
           for (final f in files) ViewFile(name: '${f['name'] ?? _t('Paper', 'कागद')}', mime: '${f['mime'] ?? ''}', sub: '', link: () => _link(f)),
         ]),
       ));

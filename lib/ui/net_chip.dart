@@ -541,7 +541,7 @@ class _SavedLineState extends State<SavedLine> {
             child: Row(children: [
               Icon(icon, size: 16, color: fg),
               const SizedBox(width: 7),
-              Expanded(child: Text(words, maxLines: 2, style: TextStyle(fontFamily: 'Rubik', fontSize: 12.5, fontWeight: FontWeight.w500, color: fg, height: 1.25))),
+              Expanded(child: Text(words, maxLines: 2, style: TextStyle(fontFamily: 'Poppins', fontSize: 12.5, fontWeight: FontWeight.w500, color: fg, height: 1.25))),
             ]),
           ),
           if (k == 'saved') const SizedBox(height: 2, child: LinearProgressIndicator(minHeight: 2, color: C.green, backgroundColor: Color(0xFFE4E7EC))),

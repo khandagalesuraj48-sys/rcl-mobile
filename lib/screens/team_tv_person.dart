@@ -45,7 +45,7 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
           builder: (c) => Padding(
             padding: const EdgeInsets.all(DS.s3),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (j['direct'] == true) tvRow(key: const Key('tv-boss'), first: true, lead: Icon(Icons.swap_horiz_rounded, color: sk.link), name: tv('Change reporting person'), onTap: () => Navigator.pop(c, 'boss')),
+              if (j['direct'] == true) tvRow(key: const Key('tv-boss'), first: true, lead: Icon(Icons.swap_horiz_rounded, color: sk.link), name: tv('Change reporting manager'), onTap: () => Navigator.pop(c, 'boss')),
               tvRow(key: const Key('tv-hist'), first: j['direct'] != true, lead: Icon(Icons.history_rounded, color: sk.link), name: tv('Attendance history'), onTap: () => Navigator.pop(c, 'hist')),
             ]),
           ),
@@ -408,7 +408,7 @@ class _LeaveState extends _Part<_Leave> {
     Widget box(String t, Object? n, String tone, String s) => Expanded(child: tvCard(pad: const EdgeInsets.fromLTRB(DS.s3, DS.s3 - 1, DS.s1, DS.s3 - 1), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tv(t), maxLines: 2, style: tvSub(null, 12)), const SizedBox(height: 3), Text(tvNum(n), style: tvBig(22, c: tone.isEmpty ? null : tvTone(tone).$1)), Text(s, style: tvSub(null, 11.5))])));
     (String, String) st(Map r) {
       if (r['status'] == 'approved') return tvN(r['unpaid']) <= 0 ? (tv('Paid'), 'b') : tvN(r['unpaid']) >= tvN(r['days']) ? (tv('Unpaid'), 'r') : (tv('Part unpaid'), 'r');
-      return r['status'] == 'pending' ? (tv('Waiting'), 'y') : (tv('Refused'), 's');
+      return r['status'] == 'pending' ? (tv('Waiting'), 'y') : (tv('Rejected'), 's');
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -426,12 +426,12 @@ class _LeaveState extends _Part<_Leave> {
             ].join(' · '), tvS(r['by']).isEmpty ? '' : tv(r['status'] == 'refused' ? 'Refused by {0}' : 'Approved by {0}', [r['by']]), st(r)),
         ]),
       ),
-      tvSection(tv('Set a day right'), more: regs.isEmpty ? '' : '${regs.length}'),
+      tvSection(tv('Regularize attendance'), more: regs.isEmpty ? '' : '${regs.length}'),
       tvCard(
         pad: EdgeInsets.zero,
         child: Column(children: [
           if (regs.isEmpty) tvEmpty(tv('No request.')),
-          for (final (i, r) in regs.take(12).indexed) _line(i == 0, tvDm(tvS(r['day'])), tv('Asked: {0} – {1}', [tvS(r['in']).isEmpty ? '–' : r['in'], tvS(r['out']).isEmpty ? '–' : r['out']]), tvS(r['reason']), r['status'] == 'approved' ? (tv('Approved'), 'g') : r['status'] == 'pending' ? (tv('Waiting'), 'y') : (tv('Refused'), 's')),
+          for (final (i, r) in regs.take(12).indexed) _line(i == 0, tvDm(tvS(r['day'])), tv('Asked: {0} – {1}', [tvS(r['in']).isEmpty ? '–' : r['in'], tvS(r['out']).isEmpty ? '–' : r['out']]), tvS(r['reason']), r['status'] == 'approved' ? (tv('Approved'), 'g') : r['status'] == 'pending' ? (tv('Waiting'), 'y') : (tv('Rejected'), 's')),
         ]),
       ),
     ]);

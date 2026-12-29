@@ -80,12 +80,12 @@ void main() {
 
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'Rubik'),
+      theme: ThemeData(fontFamily: 'Poppins'),
       home: Scaffold(body: ListView(padding: const EdgeInsets.all(16), children: [MyProfileSection(call: call, employee: const [{'label': 'Code', 'value': 'E00012'}, {'label': 'Department', 'value': 'Engineering'}, {'label': 'Designation', 'value': 'Site Engineer'}, {'label': 'Active from', 'value': '01-11-2026'}])])),
     ));
     await settle(t, 600);
     expect(find.text('5 details still needed from you'), findsOneWidget);
-    expect(find.text('2 pending from the HR office'), findsOneWidget);
+    expect(find.text('2 pending from HR'), findsOneWidget);
     expect(find.text('Pending from HR'), findsNWidgets(2), reason: 'the office\'s compulsory details still empty');
     expect(find.text('HR will fill'), findsOneWidget, reason: 'blood group – he said he does not know');
     expect(find.byKey(const Key('det-edit-profile')), findsOneWidget);

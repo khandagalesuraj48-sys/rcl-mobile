@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(87, '29-12-2026', [
+    'Home: Chat in the bottom bar, My tasks, a steady map, and new messages and approvals as pop-up cards.',
+    'Attendance and leave together: Calendar and Apply leave on one page. All approvals are only in Approvals.',
+    'My tasks: tasks given to me and by me, with search and reminder. Photo or PDF is optional.',
+    'Chat for work: every chat has a subject and closes when the work is completed.',
+    'Add a photo or PDF from Camera, Gallery or Files in every form. New look, new fonts and simple English.',
+  ], [
+    'Home: खाली Chat, My tasks, स्थिर map, आणि नवीन messages व approvals मोठ्या pop-up card मध्ये.',
+    'Attendance आणि Leave एकत्र: Calendar आणि Apply leave एकाच page वर. सगळे approvals फक्त Approvals मध्ये.',
+    'My tasks: मला दिलेली आणि मी दिलेली कामं, search आणि reminder सह. Photo किंवा PDF सक्तीचा नाही.',
+    'कामासाठी Chat: प्रत्येक chat ला विषय, काम पूर्ण झाले की chat बंद.',
+    'प्रत्येक form मध्ये Camera, Gallery किंवा Files मधून photo / PDF जोडा. नवीन रूप, नवीन fonts, सोपे English.',
+  ]),
   News(86, '29-12-2026', [
     'HR has a new royal look in dark blue and gold – Home, Attendance, Leave, My team, documents and notifications.',
     'Home: the greeting and the bell stand on your blue card; your work locations on a map at the end.',

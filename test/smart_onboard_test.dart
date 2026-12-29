@@ -129,7 +129,7 @@ void main() {
     expect(asked.map((b) => b['action']).toList(), containsAllInOrder(['onbSave', 'onbSubmit']));
     expect(asked.last['declare'], isTrue);
     expect(asked.firstWhere((b) => b['action'] == 'onbSave')['data']['site'], 'S1', reason: 'one site: chosen by itself');
-    expect(find.text('Your papers are with Priya Kulkarni'), findsOneWidget);
+    expect(find.text('Your documents are with Priya Kulkarni'), findsOneWidget);
     expect(find.byKey(const Key('so-road')), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
   });
@@ -179,7 +179,7 @@ void main() {
 
     expect(find.text('open'), findsOneWidget, reason: 'approved – the screen closed itself');
     await openOn(t, SmartOpenScreen(key: const Key('pm'), ask: (b) async => {'ok': true, 'full': false, 'onboarding': {'id': 'o1', 'name': 'Ramesh Patil', 'state': 'with_hr', 'state_text': 'With HR', 'waits': 'Site HR · Priya Kulkarni', 'road': ob(state: 'with_hr')['road']}}, id: 'o1'), again: true);
-    expect(find.textContaining('never the papers'), findsOneWidget);
+    expect(find.textContaining('not the documents'), findsOneWidget);
     expect(find.byKey(const Key('so-approve')), findsNothing);
     expect(find.byKey(const Key('so-checks')), findsNothing);
   });
@@ -227,7 +227,12 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  bool goOn(WidgetTester t) => t.widget<FilledButton>(find.byKey(const Key('sv-go'))).onPressed != null;
+  bool goOn(WidgetTester t, [String k = 'sv-go']) => t.widget<InkWell>(find.byKey(Key(k))).onTap != null;
+  Future<void> foot(WidgetTester t, String k) async {
+    await t.tap(find.byKey(Key(k)));
+    await t.pumpAndSettle();
+  }
+
   String todo(WidgetTester t) => t.widget<Text>(find.byKey(const Key('sv-todo'))).data ?? '';
 
   testWidgets('(v2 one screen) who verifies: Matches, what is missing typed on the own screen of the paper, Undo; the work with a new project; Send', (t) async {
@@ -253,14 +258,17 @@ void main() {
       if (b['action'] == 'onbWork') o = full(verified: true, work: true);
       return {'ok': true, if (b['action'] == 'onbVerify' || b['action'] == 'onbWork') 'onboarding': o};
     }, id: 'o2'));
-    expect(find.text('Your turn: verify'), findsOneWidget);
-    expect(find.text('0 of 1 checked'), findsOneWidget, reason: 'the licence he does not have is not a paper to check');
-    expect(todo(t), 'Still to do: 1 paper · Joining date');
+    expect(find.byKey(const Key('sv-steps')), findsOneWidget);
+    expect(find.text('Document 1 of 1'), findsOneWidget, reason: 'the licence he does not have is not a paper to check');
+    expect(todo(t), 'Fill in what is missing: Gender, Aadhaar number');
+    expect(find.text('Not on the document'), findsNWidgets(2));
+    await foot(t, 'sv-s-send');
+    expect(todo(t), 'Still to do: 1 document • Joining date');
     expect(goOn(t), isFalse, reason: '"Send for approval" is closed until nothing is left');
-    expect(find.textContaining('not on it: Gender, Aadhaar number'), findsOneWidget);
-    await tapKey(t, 'sv-ok-aadhaar:front'); // "Type what is missing" – the paper's own screen
-    expect(find.text('✓ Lion: this is an Aadhaar card'), findsOneWidget);
-    expect(find.text('Type from the original: Gender, Aadhaar number'), findsOneWidget);
+    await foot(t, 'sv-s-docs');
+    await foot(t, 'sv-ok-aadhaar:front'); // "Fill details" – the paper's own screen
+    expect(find.text('Lion: this is an Aadhaar card'), findsOneWidget);
+    expect(find.text('Fill in from the original: Gender, Aadhaar number'), findsOneWidget);
     expect(t.widget<FilledButton>(find.byKey(const Key('svp-ok'))).onPressed, isNull);
     Future<void> show(String k) => t.scrollUntilVisible(find.byKey(Key(k)), 120, scrollable: find.descendant(of: find.byKey(const Key('svp-list')), matching: find.byType(Scrollable)).first);
     await show('sv-f-aadhaar');
@@ -275,21 +283,29 @@ void main() {
     await t.pumpAndSettle();
     expect(asked.where((b) => b['action'] == 'onbVerify').single, {'action': 'onbVerify', 'id': 'o2', 'paper': 'aadhaar:front', 'data': {'aadhaar': '234567890124', 'gender': 'male'}, 'verify': true, 'compared': true}, reason: 'only what he changed is sent');
     expect(asked.where((b) => b['action'] == 'onbOpen').length, 1, reason: 'the answer of the save is shown – not asked again');
-    expect(find.text('✓ Matched – by Demo Site HR'), findsOneWidget);
-    await tapKey(t, 'sv-undo-aadhaar:front');
+    expect(find.byKey(const Key('sv-work')), findsOneWidget, reason: 'every document is verified: the next part opens by itself');
+    await foot(t, 'sv-s-docs');
+    expect(find.text('Verified by Demo Site HR'), findsOneWidget);
+    await foot(t, 'sv-undo-aadhaar:front');
     expect(asked.last, {'action': 'onbVerify', 'id': 'o2', 'paper': 'aadhaar:front', 'undo': true});
     o = full(verified: true);
     unawaited(t.state<RefreshIndicatorState>(find.byType(RefreshIndicator).first).show());
     await t.pumpAndSettle();
+    await foot(t, 'sv-s-send');
     expect(todo(t), 'Still to do: Joining date', reason: 'a site with no project: its own name is ready as the project');
+    await foot(t, 'sv-s-work');
+    expect(find.text('Select a date'), findsOneWidget);
+    expect(goOn(t, 'sv-go-on'), isFalse);
     expect(t.widget<TextField>(find.byKey(const Key('sv-w-pnew'), skipOffstage: false)).controller!.text, 'VTR');
-    await t.scrollUntilVisible(find.byKey(const Key('sv-w-joined')), 150, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
+    await tapKey(t, 'sv-w-pnew');
     await t.enterText(find.byKey(const Key('sv-w-pnew')), 'Demo Road');
     await t.pumpAndSettle();
     await tapKey(t, 'sv-w-joined');
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
-    expect(todo(t), 'Everything is checked. It goes to Demo MD.');
+    expect(goOn(t, 'sv-go-on'), isTrue);
+    await foot(t, 'sv-go-on');
+    expect(todo(t), 'Everything is verified. It goes to Demo MD for approval.');
     expect(goOn(t), isTrue);
     await t.tap(find.byKey(const Key('sv-go')));
     await t.pumpAndSettle();
@@ -322,11 +338,12 @@ void main() {
       if (b['action'] == 'onbSeen') seen = {...seen, '${b['part']}': '2026-12-06T09:00:00Z'};
       return {'ok': true};
     }, id: 'o3'));
-    expect(find.text('Your turn: final approval'), findsOneWidget);
-    expect(find.textContaining('All 1 checked by Demo Site HR'), findsOneWidget);
-    expect(find.text('✓ matched'), findsOneWidget);
-    expect(todo(t), 'Approve = you have seen his papers, his work.');
+    expect(find.text('Final approval'), findsOneWidget);
+    expect(find.text('Approve and add'), findsOneWidget);
+    expect(find.text('1 of 1 verified by Demo Site HR'), findsOneWidget);
+    expect(todo(t), 'By approving, you confirm that you have seen the documents and work details.');
     expect(goOn(t), isTrue);
+    await tapKey(t, 'sv-see-work');
     await t.scrollUntilVisible(find.text('NH 848'), 120, scrollable: find.descendant(of: find.byKey(const Key('so-open')), matching: find.byType(Scrollable)).first);
     expect(find.byKey(const Key('sv-salary')), findsNothing, reason: 'no salary draft for him');
     await t.tap(find.byKey(const Key('sv-go')));
@@ -370,15 +387,38 @@ void main() {
   group('pictures', () {
   setUpAll(loadFonts);
   testWidgets('(3.245.0) picture: who verifies, one paper opened, who approves', (t) async {
-    await phone(t, w: 390, h: 2350);
+    await phone(t, w: 390, h: 844);
     await openOn(t, SmartOpenScreen(ask: (b) async => {'ok': true, 'full': true, 'onboarding': five(approve: false)}, id: 'o9'), theme: appTheme());
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s245_onb_verify.png'));
+    while (find.byKey(const Key('sv-open-pan')).evaluate().isEmpty) {
+      final next = find.byKey(const Key('sv-next')), back = t.widget<IconButton>(next).onPressed == null;
+      await t.tap(back ? find.byKey(const Key('sv-prev')) : next);
+      await t.pumpAndSettle();
+    }
     await t.tap(find.byKey(const Key('sv-open-pan')));
     await t.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s245_onb_paper.png'));
+    await t.tap(find.byKey(const Key('hr-back')));
+    await t.pumpAndSettle();
+    for (final k in ['work', 'send']) {
+      await t.tap(find.byKey(Key('sv-s-$k')));
+      await t.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s267_onb_$k.png'));
+    }
+  }, tags: ['golden']);
+  testWidgets('(3.267.0) picture: the list', (t) async {
+    await phone(t, w: 390, h: 844);
+    await openOn(t, SmartOfficeScreen(ask: (b) async => b['action'] == 'onbSetup'
+        ? {'v': 2, 'site': 'S1', 'sites': [{'code': 'S1', 'name': 'NH 45 Site'}], 'may': {'start': true, 'check': true}}
+        : {'rows': [
+            {'id': '1', 'name': 'Kiran Desai', 'designation': 'Surveyor', 'department': 'Quality', 'state': 'with_hr', 'stage': 'verification', 'can': true, 'papers': '5 of 5'},
+            {'id': '2', 'name': 'Pooja More', 'designation': 'Accountant', 'department': 'Finance', 'state': 'with_hr', 'stage': 'approval', 'can': true, 'papers': '5 of 5'},
+            {'id': '3', 'name': 'Anil Sawant', 'designation': 'Driver', 'department': 'Vehicles', 'state': 'in_progress', 'stage': 'documents', 'can': false, 'papers': '2 of 5'},
+          ], 'board': {'mine': 2, 'employee': 3, 'verification': 2, 'approval': 1, 'activated': 6, 'correction': 0}}), theme: appTheme());
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s267_onb_list.png'));
   }, tags: ['golden']);
   testWidgets('(3.245.0) picture: who approves', (t) async {
-    await phone(t, w: 390, h: 1700);
+    await phone(t, w: 390, h: 1100);
     await openOn(t, SmartOpenScreen(ask: (b) async => {'ok': true, 'full': true, 'onboarding': five(approve: true)}, id: 'o9'), theme: appTheme());
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s245_onb_approve.png'));
   }, tags: ['golden']);

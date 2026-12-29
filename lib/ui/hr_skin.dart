@@ -227,18 +227,18 @@ class HrSkin extends ChangeNotifier with WidgetsBindingObserver {
 
 /// The app's theme under a look (dialogs, pickers, fields and plain words follow it).
 ThemeData hrTheme(Sk s, ThemeData base) {
-  TextStyle t(double size, FontWeight w, [Color? c]) => TextStyle(fontFamily: 'Rubik', fontFamilyFallback: kFonts, fontSize: size, fontWeight: w, color: c ?? s.ink, height: 1.25);
+  TextStyle t(double size, FontWeight w, [Color? c]) => TextStyle(fontFamily: 'Poppins', fontFamilyFallback: kFonts, fontSize: size, fontWeight: w, color: c ?? s.ink, height: 1.25);
   final scheme = ColorScheme.fromSeed(seedColor: s.dark ? const Color(0xFFDDAD40) : const Color(0xFF0F1F3D), brightness: s.dark ? Brightness.dark : Brightness.light).copyWith(primary: s.accent, onPrimary: s.onAccent, surface: s.card, onSurface: s.ink);
-  final fresh = ThemeData(useMaterial3: true, fontFamily: 'Rubik', colorScheme: scheme);
+  final fresh = ThemeData(useMaterial3: true, fontFamily: 'Poppins', colorScheme: scheme);
   OutlineInputBorder edge(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: c, width: w));
   return fresh.copyWith(
     scaffoldBackgroundColor: s.bg,
     splashFactory: base.splashFactory,
     pageTransitionsTheme: base.pageTransitionsTheme,
     textTheme: fresh.textTheme.copyWith(
-      headlineMedium: t(26, FontWeight.w700),
-      headlineSmall: t(22, FontWeight.w700),
-      titleLarge: t(19, FontWeight.w600),
+      headlineMedium: royal(26, s.ink),
+      headlineSmall: royal(22, s.ink),
+      titleLarge: royal(19.5, s.ink),
       titleMedium: t(16, FontWeight.w600),
       bodyLarge: t(16, FontWeight.w400),
       bodyMedium: t(14.5, FontWeight.w400),
@@ -246,7 +246,7 @@ ThemeData hrTheme(Sk s, ThemeData base) {
       labelLarge: t(15, FontWeight.w600),
     ),
     tabBarTheme: const TabBarThemeData(labelColor: Royal.gold, unselectedLabelColor: Color(0xCCFFFFFF), indicatorColor: Royal.gold, dividerColor: Colors.transparent), // (every TabBar stands in the bar)
-    appBarTheme: royalBar(t(21, FontWeight.w700, Colors.white), dark: s.dark),
+    appBarTheme: royalBar(royal(21, Colors.white), dark: s.dark),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: s.card,

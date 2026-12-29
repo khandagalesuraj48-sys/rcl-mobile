@@ -21,7 +21,7 @@ import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/widgets.dart' show errText, showSheet;
+import '../ui/widgets.dart' show errText;
 import 'attach_box.dart' show pickAttFiles;
 import 'attendance.dart' show hrModule;
 import 'consent_gate.dart' show lionMay, lionNoWords;
@@ -33,6 +33,7 @@ import 'not_available.dart' show showPanMonth;
 import 'papers_time.dart' show showPapersTime;
 import 'policy_gate.dart' show PolicyGateScreen;
 import '../ui/skeleton.dart';
+import 'messages.dart' show askAttach;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -179,7 +180,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
         content: Text('The phone closed the app while the camera was open. The photo you took for ${doc['name']} was kept – attach it?',
             mr: 'Camera उघडा असताना phone ने app बंद केले. ${doc['name']} साठी काढलेला photo ठेवला आहे – जोडायचा का?', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
         actions: [
@@ -228,28 +229,14 @@ class _DocGateScreenState extends State<DocGateScreen> {
   Future<void> _add(Map doc) async {
     if (busy.isNotEmpty) return;
     final key = '${doc['key']}';
-    final how = await showSheet<String>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 2), child: Align(alignment: Alignment.centerLeft, child: Text('Add ${doc['name']}', mr: '${doc['name']} जोडा', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)))),
-          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text('Pick one or more — photos or a PDF.', mr: 'एक किंवा अनेक निवडा — photos किंवा PDF.', style: TextStyle(fontSize: 12.5, color: sk.muted)))),
-          ListTile(key: const Key('dg-camera'), leading: const Icon(Icons.photo_camera_rounded, color: _acc), title: const Text('Camera', mr: 'Camera'), subtitle: const Text('Take a photo now', mr: 'आता photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-          ListTile(key: const Key('dg-gallery'), leading: const Icon(Icons.photo_library_rounded, color: Color(0xFF3F5BD6)), title: const Text('Photos', mr: 'Photos'), subtitle: const Text('Pick several at once', mr: 'एकत्र अनेक निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-          ListTile(key: const Key('dg-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFC85A3C)), title: const Text('PDF file', mr: 'PDF file'), subtitle: const Text('A scan or document', mr: 'scan किंवा document'), onTap: () => Navigator.pop(c, 'pdf')),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
+    final how = await askAttach(context, title: _t('Add ${doc['name']}', '${doc['name']} जोडा'), sub: _t('One or more photos, or a PDF.', 'एक किंवा अनेक photo, किंवा PDF.'));
     if (how == null || !mounted) return;
     setState(() {
       busy = key;
       err = '';
     });
     try {
-      if (how != 'pdf') await LostPhoto.expect('hrdoc:$key:');
+      if (how != 'pdf' && how != 'files') await LostPhoto.expect('hrdoc:$key:');
       final got = await pickAttFiles(how, 10);
       await LostPhoto.done();
       if (got.isEmpty) {
@@ -296,7 +283,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${doc['name']} will be marked "Not available". HR will see this — you can add it later.', mr: '${doc['name']} "उपलब्ध नाही" असे लागेल. HR ला दिसेल — नंतर जोडता येईल.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
           const SizedBox(height: 12),
@@ -329,7 +316,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Remove this file?', mr: 'ही file काढायची?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+        title: Text('Remove this file?', mr: 'ही file काढायची?', style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
         content: Text('You can add it again.', mr: 'पुन्हा जोडता येईल.', style: TextStyle(fontSize: 14, color: sk.muted)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Back', mr: 'मागे')),
@@ -393,7 +380,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
                         InkWell(key: const Key('dg-signout'), onTap: () => SessionScope.read(context).signOut(), borderRadius: BorderRadius.circular(8), child: Padding(padding: const EdgeInsets.all(6), child: Text('Sign out', mr: 'Sign out', style: TextStyle(fontSize: 12.5, color: sk.muted)))),
                       ]),
                       const SizedBox(height: 10),
-                      Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, letterSpacing: -.3, color: sk.ink)),
+                      Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontFamily: 'Royal', fontSize: 25, fontWeight: FontWeight.w700, letterSpacing: -.3, color: sk.ink)),
                       const SizedBox(height: 4),
                       Text('Upload these once to start. Aadhaar & Bank must be uploaded; for the others you may tap “I don’t have this”. You can add more than one file, and edit or delete any.',
                           mr: 'सुरू करण्यासाठी ही एकदा upload करा. Aadhaar व Bank upload करावीच; बाकीसाठी “माझ्याकडे नाही” दाबू शकता. अनेक files चालतात, बदलता/काढता येतात.',
@@ -421,7 +408,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
                           key: const Key('dg-submit'),
                           style: FilledButton.styleFrom(backgroundColor: ready ? _acc : const Color(0xFFE8D9D6), foregroundColor: ready ? Colors.white : const Color(0xFFB98C85), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           onPressed: ready && busy.isEmpty ? widget.onDone : null,
-                          child: Text('Submit', mr: 'Submit', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800)),
+                          child: Text('Submit', mr: 'Submit', style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
                       ),
                     ]),

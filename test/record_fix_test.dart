@@ -69,15 +69,15 @@ void main() {
   testWidgets('(3.227.0) Home: "Cannot be marked" pressed – what is missing, his date of birth, Submit – the circle says PUNCH IN', (t) async {
     phone(t);
     final srv = await start(t);
-    expect(find.text('Cannot be marked'), findsOneWidget);
-    expect(find.text('Tap – fill details'), findsOneWidget, reason: 'the circle says it can be pressed');
+    expect(find.text('Attendance not allowed'), findsOneWidget);
+    expect(find.text('Tap to fill details'), findsOneWidget, reason: 'the circle says it can be pressed');
     await tapKey(t, 'hh-slide');
     expect(find.byKey(const Key('rf-sheet')), findsOneWidget, reason: 'the circle opens the sheet – not the Attendance page');
     expect(find.text('Missing: Date of birth'), findsOneWidget);
     expect(find.byKey(const Key('rf-contact')), findsNothing, reason: 'his mobile / e-mail are there');
     await t.tap(find.byKey(const Key('rf-save')));
     await settle(t, 300);
-    expect(find.text('Choose your date of birth.'), findsOneWidget);
+    expect(find.text('Please select your date of birth.'), findsOneWidget);
     expect(srv.hrRecordSaved, isEmpty, reason: 'nothing sent without the date');
     final dob = await chooseBirth(t);
     expect(find.text('${dob.substring(8)}-${dob.substring(5, 7)}-${dob.substring(0, 4)}'), findsOneWidget, reason: 'the date chosen, as DD-MM-YYYY');
@@ -88,7 +88,7 @@ void main() {
     expect(find.text('Saved'), findsOneWidget);
     await settle(t, 3000);
     await net(t);
-    expect(find.text('Cannot be marked'), findsNothing);
+    expect(find.text('Attendance not allowed'), findsNothing);
     expect(find.text('Not marked yet'), findsOneWidget, reason: 'his day read again – he may punch in');
     expect(find.text('PUNCH IN'), findsOneWidget);
   });
@@ -142,7 +142,7 @@ void main() {
     final srv = await start(t, missing: null);
     expect(find.text('Open Attendance'), findsOneWidget);
     await markingPage(t);
-    expect(find.textContaining('ask the HR office'), findsOneWidget);
+    expect(find.textContaining('Please contact HR'), findsOneWidget);
     expect(find.byKey(const Key('att-complete')), findsNothing);
     Navigator.of(t.element(find.byKey(const Key('att-page')))).pop();
     await net(t);

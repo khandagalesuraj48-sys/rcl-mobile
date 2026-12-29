@@ -178,7 +178,7 @@ class _MessCardState extends State<MessCard> with _MessData<MessCard> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text('Mess', mr: 'मेस', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: s.ink)),
+                      Text('Mess', mr: 'मेस', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: s.ink)),
                       const SizedBox(width: 6),
                       Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(8)),
                           child: m.Text('FALCON', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c))),

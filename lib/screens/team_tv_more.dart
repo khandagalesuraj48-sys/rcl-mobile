@@ -118,7 +118,7 @@ class TeamTvSites extends StatefulWidget {
   const TeamTvSites({super.key, required this.ask, this.loose = false});
   final HrAsk ask;
 
-  /// opened for the people without a reporting person: they stand on top
+  /// opened for the people without a reporting manager: they stand on top
   final bool loose;
   @override
   State<TeamTvSites> createState() => _TeamTvSitesState();
@@ -153,7 +153,7 @@ class _TeamTvSitesState extends TvRead<TeamTvSites> {
                       child: Row(children: [
                         Container(width: 40, height: 40, decoration: BoxDecoration(color: tvTone('r').$2, borderRadius: BorderRadius.circular(13)), child: Icon(Icons.person_search_rounded, size: 21, color: tvTone('r').$1)),
                         const SizedBox(width: DS.s3 - 1),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tv('{0} without a reporting person', [tvPeople(loose.length)]), style: tvName()), Text(tv('Set it on the HR web: Employees › his page › Reporting.'), style: tvSub())])),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tv('{0} without a reporting manager', [tvPeople(loose.length)]), style: tvName()), Text(tv('Set it on the HR web: Employees › his page › Reporting.'), style: tvSub())])),
                       ]),
                     ),
                     for (final p in loose) tvRow(key: Key('tv-lo-${p['code']}'), lead: tvFace(p), name: tvS(p['name']), lines: [Text([tvS(p['code']), tvS(p['designation']), tvS(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), style: tvSub())], onTap: tvS(p['id']).isEmpty ? null : () => tvGo<void>(context, TeamTvPerson(ask: ask, id: tvS(p['id']), name: tvS(p['name'])))),

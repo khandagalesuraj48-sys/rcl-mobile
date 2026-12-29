@@ -83,12 +83,12 @@ class _WhyStop extends StatelessWidget {
       child: Column(key: const Key('ws-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-          child: Text('Why IN / OUT cannot be marked', mr: 'हजेरी का लागत नाही', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+          child: Text('Why IN / OUT cannot be marked', mr: 'हजेरी का लागत नाही', style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
           child: m.Text(
-              why.length == 1 ? _t('One thing stops it – here is what to do.', 'एक गोष्ट अडवते आहे – काय करायचे ते इथे आहे.') : _t('${why.length} things stop it – here is what to do for each.', '${why.length} गोष्टी अडवत आहेत – प्रत्येकासाठी काय करायचे ते इथे आहे.'),
+              why.length == 1 ? _t('One item needs your attention.', 'एक गोष्ट अडवते आहे – काय करायचे ते इथे आहे.') : _t('${why.length} things stop it – here is what to do for each.', '${why.length} गोष्टी अडवत आहेत – प्रत्येकासाठी काय करायचे ते इथे आहे.'),
               style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.muted)),
         ),
         for (final r in why)
@@ -96,19 +96,19 @@ class _WhyStop extends StatelessWidget {
             'record' => _reason(
                 'record',
                 Icons.badge_outlined,
-                _t('Your record is not complete', 'तुमची माहिती अपूर्ण आहे'),
+                _t('Your record is incomplete', 'तुमची माहिती अपूर्ण आहे'),
                 _t('Missing: ${missingWords(miss)}. Fill it yourself – you can punch in at once.', 'बाकी: ${missingWords(miss)}. ती तुम्ही स्वतः भरा – लगेच Punch in करता येईल.'),
                 hrButton('Fill now', 'आता भरा', key: const Key('ws-fill'), onTap: () => Navigator.of(context).pop('fill'))),
-            'office' => _reason('office', Icons.badge_outlined, _t('Your record is not complete', 'तुमची माहिती अपूर्ण आहे'),
-                _t('Date of birth, e-mail or mobile number is missing – the HR office fills it.', 'जन्मतारीख, e-mail किंवा mobile नंबर बाकी आहे – HR office ते भरेल.'), null),
+            'office' => _reason('office', Icons.badge_outlined, _t('Your record is incomplete', 'तुमची माहिती अपूर्ण आहे'),
+                _t('Date of birth, e-mail or mobile number is missing. HR will fill it.', 'जन्मतारीख, e-mail किंवा mobile नंबर बाकी आहे – HR office ते भरेल.'), null),
             'phone' => _reason(
                 'phone',
                 Icons.phonelink_lock_rounded,
-                _t('Tied to another phone', 'दुसऱ्या phone ला बांधलेली'),
-                _t('Your attendance is tied to another phone${'${day['phone_model'] ?? ''}'.isEmpty ? '' : ' (${day['phone_model']})'}. Only the HR office can release it – then this phone will work.', 'तुमची हजेरी दुसऱ्या phone ला बांधलेली आहे${'${day['phone_model'] ?? ''}'.isEmpty ? '' : ' (${day['phone_model']})'}. फक्त HR office तो सोडू शकते – मग हा phone चालेल.'),
+                _t('Registered on another phone', 'दुसऱ्या phone ला बांधलेली'),
+                _t('Your attendance is tied to another phone${'${day['phone_model'] ?? ''}'.isEmpty ? '' : ' (${day['phone_model']})'}. Only HR can release it – then this phone will work.', 'तुमची हजेरी दुसऱ्या phone ला बांधलेली आहे${'${day['phone_model'] ?? ''}'.isEmpty ? '' : ' (${day['phone_model']})'}. फक्त HR office तो सोडू शकते – मग हा phone चालेल.'),
                 TellHr(ask: ask, kind: 'phone')),
-            _ => _reason('place', Icons.location_off_outlined, _t('No work place given', 'Work place दिलेले नाही'),
-                _t('No work place is set for you yet. Only the HR office can give you one.', 'तुमच्यासाठी अजून work place ठरवलेले नाही. फक्त HR office ते देऊ शकते.'), TellHr(ask: ask, kind: 'place')),
+            _ => _reason('place', Icons.location_off_outlined, _t('No work location assigned', 'Work place दिलेले नाही'),
+                _t('No work location is assigned to you yet. Only HR can assign it.', 'तुमच्यासाठी अजून work place ठरवलेले नाही. फक्त HR office ते देऊ शकते.'), TellHr(ask: ask, kind: 'place')),
           },
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -154,14 +154,14 @@ class _TellHrState extends State<TellHr> {
       setState(() {
         busy = false;
         done = r['again'] == true
-            ? _t('HR was told today${at.isEmpty ? '' : ' at $at'} – they will put it right.', 'HR ला आज${at.isEmpty ? '' : ' $at ला'} कळवले आहे – ते दुरुस्त करतील.')
-            : _t('HR has been told – they will put it right.', 'HR ला कळवले – ते दुरुस्त करतील.');
+            ? _t('HR was informed today${at.isEmpty ? '' : ' at $at'} – they will put it right.', 'HR ला आज${at.isEmpty ? '' : ' $at ला'} कळवले आहे – ते दुरुस्त करतील.')
+            : _t('HR has been informed and will correct it.', 'HR ला कळवले – ते दुरुस्त करतील.');
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         busy = false;
-        err = e is ApiError && e.code == 'notso' ? '${e.message} ${_t('Pull the page down to read it again.', 'पान खाली ओढून पुन्हा वाचा.')}' : errText(e);
+        err = e is ApiError && e.code == 'notso' ? '${e.message} ${_t('Pull down to refresh.', 'पान खाली ओढून पुन्हा वाचा.')}' : errText(e);
       });
     }
   }

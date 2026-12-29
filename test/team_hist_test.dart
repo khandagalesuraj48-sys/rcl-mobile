@@ -9,7 +9,6 @@ import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendKit;
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
-import 'package:rcl_mobile/screens/attend_reqs.dart' show AttendRegsScreen;
 import 'package:rcl_mobile/screens/hr_me.dart' show MyTeamScreen;
 import 'package:rcl_mobile/screens/hr_office.dart' show ApprovalsScreen;
 import 'package:rcl_mobile/screens/team_hist.dart' show teamRangeForTest;
@@ -228,16 +227,15 @@ void main() {
     srv.hrRegs.add({'id': 11, 'employee_id': 32, 'code': 'E00032', 'name': 'Ravi Shinde', 'day': '2026-12-10', 'in_time': '', 'out_time': '18:30', 'out_next_day': false, 'reason': 'Forgot OUT – phone was switched off', 'status': 'pending', 'level': 1, 'steps': [], 'h3': h3r});
     await myTeam(t);
     final ask = t.widget<MyTeamScreen>(find.byType(MyTeamScreen)).ask;
-    Navigator.of(t.element(find.byType(Scaffold).first)).push(hrRoute<void>(AttendRegsScreen(ask: ask))).ignore();
+    Navigator.of(t.element(find.byType(Scaffold).first)).push(hrRoute<void>(ApprovalsScreen(ask: ask))).ignore();
     await net(t);
-    await tapKey(t, 'regs-t-team');
-    expect(find.byKey(const Key('tl-hist-21')), findsOneWidget);
-    expect(find.byKey(const Key('team-hist-11')), findsOneWidget);
-    await t.drag(find.byKey(const Key('regs-page')), const Offset(0, -360));
+    expect(find.byKey(const Key('team-hist-tl:21')), findsOneWidget);
+    expect(find.byKey(const Key('team-hist-tr:11')), findsOneWidget);
+    await t.drag(find.byType(ListView).last, const Offset(0, -360));
     await settle(t, 600);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t216_to_approve.png'));
-    await tapKey(t, 'tl-hist-21');
+    await tapKey(t, 'team-hist-tl:21');
     expect(find.byKey(const Key('th-asks')), findsOneWidget);
     // (3.241.0) opened from a request: this month first, back 3 months at most – no "1 month", no dates of his own
     expect(srv.hrHistAsked.last['period'], 'this');
@@ -262,7 +260,7 @@ void main() {
     expect(find.byKey(const Key('th-page')), findsNothing, reason: 'decided – back to the list');
     await settle(t, 4000); // (the "Passed to the HR office" sign goes by itself)
     // the regularize request opened the same way
-    await tapKey(t, 'team-hist-11');
+    await tapKey(t, 'team-hist-tr:11');
     expect(find.text('His 2nd regularize request this month (the limit is 3).'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t216_reg_open.png'));
