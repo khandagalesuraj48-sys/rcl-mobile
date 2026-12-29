@@ -9,13 +9,14 @@ import '../core/ds.dart';
 import '../screens/hr_me.dart' show hrFace;
 import 'hr_look.dart';
 import 'hr_skin.dart';
+import 'blue.dart' show kPresentOnBlue;
 import 'motion.dart' show Bounce;
 import 'royal.dart';
 import 'theme.dart' show royal;
 
 /// work that is over (his approved pictures Final_4, Final_8: "Completed")
 const kDone = Color(0xFF146C2E), kDoneSoft = Color(0xFFDDF3E4);
-Color doneInk() => sk.dark ? const Color(0xFF9ADBB0) : kDone;
+Color doneInk() => sk.dark ? kPresentOnBlue : kDone;
 Color waitInk() => sk.dark ? const Color(0xFFE6CF9A) : const Color(0xFF8A5A0B);
 Color lateInk() => sk.dark ? const Color(0xFFF2A59C) : const Color(0xFFB3261E);
 
@@ -76,7 +77,7 @@ Widget rkTag(String text, String tone, {Key? key, IconData? icon}) {
     'y' => d ? (const Color(0x33C8A664), const Color(0xFFE6CF9A)) : (const Color(0xFFFDEFD5), const Color(0xFF8A5A0B)),
     'b' => d ? (const Color(0x336C8BE0), const Color(0xFFC6D3F5)) : (const Color(0xFFDCE2F2), const Color(0xFF1E3162)),
     'r' => d ? (const Color(0x33E5695C), const Color(0xFFF2A59C)) : (const Color(0xFFFCE4E0), const Color(0xFFB3261E)),
-    'g' => d ? (kDone.withValues(alpha: .25), const Color(0xFF9ADBB0)) : (kDoneSoft, kDone),
+    'g' => d ? (kDone.withValues(alpha: .25), kPresentOnBlue) : (kDoneSoft, kDone),
     _ => (sk.blank, sk.muted),
   };
   return Container(

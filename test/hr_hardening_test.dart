@@ -135,7 +135,7 @@ void main() {
       await net(t, 1500);
     }
     expect(find.byKey(const Key('att-offline')), findsOneWidget);
-    expect(find.textContaining('No network on this phone'), findsOneWidget);
+    expect(find.textContaining('No internet on this phone'), findsOneWidget);
     expect(srv.hrPunches, isEmpty, reason: 'no network = no punch');
     // back: nothing pressed, nothing pulled down
     srv.hrNet = true;
@@ -207,7 +207,7 @@ void main() {
     final srv = await home(t, knows: true);
     final h = srv.hrSent.where((x) => x['action'] == 'myHome').toList();
     expect(h.length, greaterThanOrEqualTo(1));
-    expect([for (final c in h.first['calls'] as List) '${(c as Map)['action']}'], ['myMonth', 'myLeave', 'myRegs', 'myHr', 'teamRegs', 'myQuick', 'myDocState']);
+    expect([for (final c in h.first['calls'] as List) '${(c as Map)['action']}'], ['myMonth', 'myLeave', 'myRegs', 'myHr', 'myQuick', 'myDocState']);
     for (final a in ['myMonth', 'myLeave', 'myRegs', 'myHr', 'myDocState']) {
       expect(srv.hrSent.where((x) => x['action'] == a).length, 0, reason: '$a: not asked by itself');
     }

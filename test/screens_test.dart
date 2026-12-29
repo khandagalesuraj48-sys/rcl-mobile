@@ -223,6 +223,15 @@ Future<void> clearOfBar(WidgetTester t, Finder f) async {
 }
 
 Future<void> seen(WidgetTester t, Finder f) async {
+  // (3.267.0) a long list builds only what is near the screen: what is not built yet is scrolled to – up first, then down
+  for (final way in [250.0, -250.0]) {
+    for (var i = 0; i < 24 && f.evaluate().isEmpty; i++) {
+      final list = find.byType(Scrollable).hitTestable();
+      if (list.evaluate().isEmpty) break;
+      await t.drag(list.last, Offset(0, way), warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 50));
+    }
+  }
   await t.ensureVisible(f);
   await t.pump();
   for (var i = 0; i < 6; i++) {

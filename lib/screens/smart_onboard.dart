@@ -37,6 +37,7 @@ import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import '../ui/skeleton.dart';
+import '../ui/blue.dart' show kPresentBar, kPresentOnBlue;
 import '../ui/design.dart' show SkeletonList; // (3.203.0)
 
 part 'smart_verify.dart';

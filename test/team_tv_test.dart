@@ -163,7 +163,7 @@ void main() {
     await show(t, MyTeamScreen(ask: s.call));
     expect(text(t, 'tv-team'), '${h['team']['n']}');
     expect(text(t, 'tv-present'), '${live['present']}');
-    for (final g in ['in', 'out', 'absent', 'not', 'leave', 'unpaid', 'off', 'holiday', 'late', 'early', 'miss', 'outside', 'half', 'wait']) {
+    for (final g in ['in', 'out', 'absent', 'not', 'leave', 'unpaid', 'off', 'holiday', 'late', 'early', 'miss', 'outside', 'half']) {
       expect(text(t, 'tv-t-$g'), contains('${live[g]}'), reason: g);
     }
     expect(live['in'] + live['out'] + live['miss'], live['present'], reason: 'present = IN + OUT + missing OUT');

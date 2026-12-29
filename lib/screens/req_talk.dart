@@ -231,7 +231,7 @@ class _AnswerBoxState extends State<AnswerBox> {
           textInputAction: TextInputAction.newline,
           decoration: InputDecoration(labelText: _t('Your answer to ${widget.asker}', '${widget.asker} यांना तुमचे उत्तर'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(DS.rCtl))),
         ),
-        if (kFileKinds.contains(widget.kind)) FilesRow(hold, button: true),
+        if (kFileKinds.contains(widget.kind)) Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: FilesRow(hold, button: true)),
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         Align(
           alignment: Alignment.centerLeft,

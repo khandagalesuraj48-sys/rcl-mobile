@@ -263,7 +263,7 @@ void main() {
                   _ => {'ok': true, 'rows': [], 'flows': []},
                 })));
     await settle(t, 1200);
-    expect(find.text('Checks · papers 1'), findsOneWidget);
+    expect(find.text('Checks · documents 1'), findsOneWidget);
     await press(t, 'wf-loan-loan:5');
     expect(find.byKey(const Key('ln-checks')), findsOneWidget);
     expect(t.takeException(), isNull);

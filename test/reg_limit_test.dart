@@ -83,7 +83,7 @@ void main() {
     await month(t, {'closed': false, 'why': '', 'count': 1, 'limit': 3, 'to_name': 'Demo HO HR', 'next_to': ''});
     await tap(t, 'att-ask');
     expect(find.byKey(const Key('reg-over')), findsNothing);
-    expect(find.textContaining('your reporting manager (when you have one)'), findsOneWidget);
+    expect(find.textContaining('Sent to your reporting manager'), findsOneWidget);
   });
 
   testWidgets('an HR server of before (no "reg"): exactly as before', (t) async {

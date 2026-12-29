@@ -129,7 +129,7 @@ void main() {
     expect(asked.map((b) => b['action']).toList(), containsAllInOrder(['onbSave', 'onbSubmit']));
     expect(asked.last['declare'], isTrue);
     expect(asked.firstWhere((b) => b['action'] == 'onbSave')['data']['site'], 'S1', reason: 'one site: chosen by itself');
-    expect(find.text('Your papers are with Priya Kulkarni'), findsOneWidget);
+    expect(find.text('Your documents are with Priya Kulkarni'), findsOneWidget);
     expect(find.byKey(const Key('so-road')), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
   });
@@ -179,7 +179,7 @@ void main() {
 
     expect(find.text('open'), findsOneWidget, reason: 'approved – the screen closed itself');
     await openOn(t, SmartOpenScreen(key: const Key('pm'), ask: (b) async => {'ok': true, 'full': false, 'onboarding': {'id': 'o1', 'name': 'Ramesh Patil', 'state': 'with_hr', 'state_text': 'With HR', 'waits': 'Site HR · Priya Kulkarni', 'road': ob(state: 'with_hr')['road']}}, id: 'o1'), again: true);
-    expect(find.textContaining('never the papers'), findsOneWidget);
+    expect(find.textContaining('not the documents'), findsOneWidget);
     expect(find.byKey(const Key('so-approve')), findsNothing);
     expect(find.byKey(const Key('so-checks')), findsNothing);
   });

@@ -98,7 +98,7 @@ String smartSub(Map o) {
   return [des.isNotEmpty ? des : '${iv['designation'] ?? ''}', _t('joins ${at.isEmpty ? site : at}', '${at.isEmpty ? site : at}')].where((x) => x.isNotEmpty).join(' • ');
 }
 
-Widget _tick(bool ok) => Icon(ok ? Icons.check_circle_rounded : Icons.error_rounded, size: 24, color: ok ? (sk.dark ? const Color(0xFF5FBF86) : const Color(0xFF1F9D57)) : _amber);
+Widget _tick(bool ok) => Icon(ok ? Icons.check_circle_rounded : Icons.error_rounded, size: 24, color: ok ? (sk.dark ? kPresentOnBlue : kPresentBar) : _amber);
 
 class _SmartVerifyV2State extends State<SmartVerifyV2> {
   String err = '', workErr = '';

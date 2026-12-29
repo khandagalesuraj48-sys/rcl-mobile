@@ -142,7 +142,7 @@ void main() {
     final srv = await start(t, missing: null);
     expect(find.text('Open Attendance'), findsOneWidget);
     await markingPage(t);
-    expect(find.textContaining('ask HR'), findsOneWidget);
+    expect(find.textContaining('Please contact HR'), findsOneWidget);
     expect(find.byKey(const Key('att-complete')), findsNothing);
     Navigator.of(t.element(find.byKey(const Key('att-page')))).pop();
     await net(t);
