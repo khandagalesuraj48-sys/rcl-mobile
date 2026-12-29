@@ -2287,7 +2287,7 @@ class _EntryFormState extends State<EntryForm> {
       child: Column(children: [
         Icon(cash ? Icons.payments_rounded : Icons.credit_card_rounded, size: 30, color: on ? C.green : C.ink),
         const SizedBox(height: 6),
-        Text(acct != null ? acct.name : cash ? 'Cash' : 'Card', mr: acct != null ? null : cash ? 'रोख' : 'कार्ड', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: on ? C.greenDark : C.ink)),
+        Text(acct != null ? acct.name : cash ? 'Cash' : 'Card', mr: acct != null ? acct.name : cash ? 'रोख' : 'कार्ड', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: on ? C.greenDark : C.ink)),
       ]),
     );
   }
