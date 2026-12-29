@@ -88,7 +88,7 @@ Widget rkTag(String text, String tone, {Key? key, IconData? icon}) {
 }
 
 /// Two (or three) parts of one page – the open one navy with gold words. [onHead]: it stands on the royal head (gold with dark words)
-Widget rkSeg(List<(String, IconData, String)> parts, String at, void Function(String) pick, {bool onHead = false, String prefix = 'seg-'}) => Container(
+Widget rkSeg(List<(String, IconData?, String)> parts, String at, void Function(String) pick, {bool onHead = false, String prefix = 'seg-'}) => Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: onHead ? const Color(0x1FFFFFFF) : sk.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: onHead ? const Color(0x33FFFFFF) : (sk.cardLine ?? const Color(0xFFEFE6CC)))),
       child: Row(children: [
@@ -110,7 +110,7 @@ Widget rkSeg(List<(String, IconData, String)> parts, String at, void Function(St
                     fit: BoxFit.scaleDown,
                     child: () {
                       final c = at == k ? (onHead ? Sk.goldInk : Royal.gold) : (onHead ? Royal.soft : sk.muted);
-                      return Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 18, color: c), const SizedBox(width: 6), m.Text(name, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c))]);
+                      return Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 18, color: c), const SizedBox(width: 6)], m.Text(name, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c))]);
                     }(),
                   ),
                 ),
@@ -269,3 +269,82 @@ Widget rkEmpty(IconData icon, String title, String text, {Key? key, Widget? acti
         if (action != null) Padding(padding: const EdgeInsets.only(top: DS.s4), child: action),
       ]),
     );
+
+/// A page whose royal head goes on into its first card (his approved picture Final_2): title and [end], then [below] on the same ground; it scrolls with the page – the phone's clock keeps the blue under it.
+class RoyalScroll extends StatelessWidget {
+  const RoyalScroll({super.key, required this.title, this.sub = '', this.back = false, this.end, this.below, this.note, required this.children, required this.listKey, this.onRefresh, this.foot = 40});
+  final String title, sub;
+  final bool back;
+  final Widget? end, below, note;
+  final List<Widget> children;
+  final Key listKey;
+  final Future<void> Function()? onRefresh;
+  final double foot;
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final list = ListView(key: listKey, physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: foot + MediaQuery.paddingOf(context).bottom), children: [
+      RoyalGround(
+        dark: sk.dark,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(DS.s4 + 2, top + DS.s3, DS.s4 + 2, DS.s5),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              if (back) ...[Builder(builder: (c) => hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hr-back'), size: 42, icon: 17, tooltip: MaterialLocalizations.of(c).backButtonTooltip, onTap: () => Navigator.of(c).maybePop())), const SizedBox(width: DS.s3)],
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, key: const Key('rh-title'), maxLines: 1, style: royal(24, Colors.white))),
+                  if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: sk.dark ? Royal.goldDark : Royal.gold)),
+                ]),
+              ),
+              if (end != null) ...[const SizedBox(width: DS.s2), end!],
+            ]),
+            if (below != null) Padding(padding: const EdgeInsets.only(top: DS.s4), child: below),
+          ]),
+        ),
+      ),
+      if (note != null) note!,
+      Padding(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
+    ]);
+    return Stack(children: [
+      Positioned.fill(child: onRefresh == null ? list : RefreshIndicator(edgeOffset: top, onRefresh: onRefresh!, child: list)),
+      Positioned(left: 0, right: 0, top: 0, height: top, child: IgnorePointer(child: ColoredBox(color: sk.dark ? const Color(0xFF18181B) : const Color(0xFF070D24)))),
+    ]);
+  }
+}
+
+/// Figures in one glass strip on the royal ground.
+Widget rkStrip(List<(Key, String, String, Color)> l, {Key? key}) => Container(
+      key: key,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0x47FFFFFF))),
+      child: Row(children: [
+        for (final (i, x) in l.indexed) ...[
+          if (i > 0) Container(width: 1, height: 32, color: const Color(0x33FFFFFF)),
+          Expanded(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              FittedBox(child: m.Text(x.$2, key: x.$1, maxLines: 1, style: TextStyle(fontSize: 18.5, fontWeight: FontWeight.w700, color: x.$4, height: 1.2))),
+              FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: m.Text(x.$3, maxLines: 1, style: const TextStyle(fontSize: 12, color: Color(0xFFDCE4F8))))),
+            ]),
+          ),
+        ],
+      ]),
+    );
+
+/// The date of a card: the day over its month, gold on navy.
+Widget rkDate(String ymd, {double size = 48}) {
+  const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  final d = DateTime.tryParse('${ymd}T00:00:00Z');
+  return Container(
+    width: size,
+    height: size + 2,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(15)),
+    child: d == null
+        ? const Icon(Icons.event_rounded, size: 21, color: Royal.gold)
+        : Column(mainAxisSize: MainAxisSize.min, children: [
+            m.Text(d.day.toString().padLeft(2, '0'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Royal.gold, height: 1.1)),
+            m.Text(mon[d.month - 1], style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.2)),
+          ]),
+  );
+}

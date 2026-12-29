@@ -65,7 +65,8 @@ import 'hr_more.dart' show HrSignIn, kHrOut;
 import 'hr_places.dart';
 import 'hr_office.dart' show ApprovalsScreen;
 import 'my_docs.dart' show docsToVerify;
-import 'my_work.dart' show MyWorkScreen, askWorkAfterOut, workOn; // (3.262.0)
+import 'my_tasks.dart' show MyTasksScreen; // (3.267.0)
+import 'my_work.dart' show askWorkAfterOut, workOn; // (3.262.0)
 import '../core/my_work.dart' show WorkOut;
 import 'messages.dart' show MessagesScreen;
 import 'my_requests.dart';
@@ -164,7 +165,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   int gen = 0; // (the Attendance and Leave pages of the bar are read again after a punch)
   Map<String, dynamic>? day, month, leave, mine; // myAttend, myMonth, myLeave, myHr
   List<Map> regs = [];
-  int teamWait = 0;
 
   /// (3.198.0 – his brief "… DYNAMIC ACCESS CONTROL AND MY REQUESTS") what HR Home's Quick actions may show HIM now (rcl-hr `myQuick`):
   /// asked at every reading of Home – opening, coming back to the front, after every page – and when a notification comes.
@@ -335,7 +335,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   }
 
   Future<void> _workOpen() async {
-    await Navigator.of(context).push(hrRoute<void>(MyWorkScreen(ask: _hr)));
+    await Navigator.of(context).push(hrRoute<void>(MyTasksScreen(ask: _hr)));
     if (mounted) _workSoon(now: true);
   }
 
@@ -533,10 +533,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     leave = got[1] ?? leave;
     if (got[2] != null) regs = [for (final x in (got[2]!['rows'] as List? ?? const []).whereType<Map>()) x];
     mine = got[3] ?? mine;
-    if (got[4] != null) teamWait = (got[4]!['rows'] as List? ?? const []).length;
   }
 
-  static const _kept = ['myMonth', 'myLeave', 'myRegs', 'myHr', 'teamRegs'];
+  static const _kept = ['myMonth', 'myLeave', 'myRegs', 'myHr'];
 
   /// (3.157.0, asked 21-11-2026 with his picture of Home under "The server did not answer in time": "as sarkhe hote, he nahi aale
   /// pahije") ONE reading at a time: Home is read when it opens, when the app comes back, after every page and every tab – on a
@@ -621,7 +620,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     // (3.246.0) the parts of Home and his salary are asked BESIDE his day – before, only after it answered (two waits one after the other)
     if (!light && !only) _whole = true;
     final asked = indiaDay(AttendKit.kit.now());
-    final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': asked.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'teamRegs'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
+    final calls = <Map<String, dynamic>>[{'action': 'myMonth', 'month': asked.substring(0, 7)}, {'action': 'myLeave'}, {'action': 'myRegs'}, {'action': 'myHr'}, {'action': 'myQuick'}, {'action': 'myDocState'}];
     final home = only ? Future.value(<Map<String, dynamic>?>[null]) : light ? _homeParts(calls.sublist(0, 1)) : _homeParts(calls);      // (3.256.0) his salary is asked on the Salary page only
     try {
       final info = await AttendKit.kit.info();
@@ -682,7 +681,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     for (var i = 1; i < _kept.length; i++) {
       if (got[i] != null) HrCache.put(_kept[i], got[i]!);
     }
-    if (got[5] != null) HrCache.put('myQuick', got[5]!);
+    if (got[4] != null) HrCache.put('myQuick', got[4]!);
     if (!light && !only && _whole) {
       _fullAt = AttendKit.kit.now();
       _seen = writes;
@@ -696,11 +695,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       leave = got[1] ?? leave;
       if (got[2] != null) regs = [for (final x in (got[2]!['rows'] as List? ?? const []).whereType<Map>()) x];
       mine = got[3] ?? mine;
-      if (got[4] != null) teamWait = (got[4]!['rows'] as List? ?? const []).length;
-      if (got[5] != null) quick = _quickOf(got[5]!);
-      if (got[6] != null) {
-        docState = got[6];
-        HrCache.put('myDocState', got[6]!);
+        if (got[4] != null) quick = _quickOf(got[4]!);
+      if (got[5] != null) {
+        docState = got[5];
+        HrCache.put('myDocState', got[5]!);
       }
     });
     if (!only) _workSoon(); // (3.262.0) after everything of Home – and only then
@@ -1295,7 +1293,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     Map? part(String k) => quick[k] is Map && (quick[k] as Map)['may'] == true ? quick[k] as Map : null;
     int n(Map? p, String k) => p?[k] is num ? (p![k] as num).toInt() : 0;
     final ap = part('approvals'), on = part('onboarding'), rq = part('requests');
-    final waiting = regs.where((q) => q['status'] == 'pending').length + teamWait;
+    final waiting = regs.where((q) => q['status'] == 'pending').length; // (3.267.0) his own only – his team's are in Approvals
     const red = Color(0xFFD93025);
     final items = <(String, IconData, Color, Color, String, int, Color, VoidCallback)>[
       if (ap != null) ('hq-appr', Icons.fact_check_outlined, const Color(0xFF1F55C4), const Color(0xFFE3EBFB), _t('Approvals', 'Approvals'), n(ap, 'count'), red, () => _quickOpen(ApprovalsScreen(ask: _hr))),

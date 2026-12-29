@@ -36,7 +36,6 @@ import 'hr_more.dart' show NewEmployeesScreen, kHrOut;
 import 'hr_office.dart' show OurTeamScreen, ReleasePhoneScreen, TransfersScreen;
 import 'lion_ask.dart' show LionAskRow;
 import 'my_assets.dart' show MyAssetsScreen;
-import 'my_work.dart' show MyWorkScreen;
 import 'play_rows.dart';
 import 'cheer_screens.dart' show BdaysScreen, PostsScreen;
 import 'small_mobile.dart' show SmallMobileScreen;
@@ -258,9 +257,7 @@ class HrMeTab extends StatelessWidget {
     ];
 
     // ---- SETTINGS: one card of rows
-    final may = work['may'] is Map ? work['may'] as Map : const {};
     final rows = <Widget>[
-      if (work['ready'] == true && work['on'] != true && (may['work'] == true || may['summary'] == true)) _row('me-work', Icons.assignment_outlined, 'My Work', 'माझे काम', onTap: () => open(MyWorkScreen(ask: ask))),
       // (3.265.0 – his words: "jr network ms disnare ek floting aahe … three line madhe ghal te konaalch nahi disnar only super admin") the network – nowhere else in the app
       if (s.superAdmin) const NetRow(),
       if (Cheer.i.on) _row('me-bdays', Icons.cake_outlined, 'Birthdays', 'वाढदिवस', value: Cheer.i.today.isEmpty ? '' : '${Cheer.i.today.length}', onTap: () => open(BdaysScreen(ask: ask))), // (3.265.0)

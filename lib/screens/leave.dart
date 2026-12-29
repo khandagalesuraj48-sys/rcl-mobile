@@ -30,8 +30,12 @@ import '../core/attend.dart';
 import '../core/hr_cache.dart';
 import '../ui/crest.dart' show CrestLines;
 import '../ui/done_pop.dart';
+import '../core/ds.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal.dart';
+import '../ui/royal_kit.dart';
+import '../ui/theme.dart' show royal;
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/no_flow.dart';
@@ -63,11 +67,14 @@ String _n(Object? v) {
 }
 
 class LeaveScreen extends StatefulWidget {
-  const LeaveScreen({super.key, required this.ask, this.embedded = false});
+  const LeaveScreen({super.key, required this.ask, this.embedded = false, this.tabs});
   final HrAsk ask;
 
   /// (3.114.0) a tab of the attendance app: no way back in its head
   final bool embedded;
+
+  /// (3.267.0) it stands in Attendance › Apply leave: that page's two parts, under the head
+  final Widget? tabs;
   @override
   State<LeaveScreen> createState() => _LeaveScreenState();
 }
@@ -145,7 +152,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
   Future<void> _new() async {
     // (3.236.0, rcl-hr lib/wfroute.js) nobody is set to decide a leave on his site: the words, no form
     if (isNoFlow(me?['ask'])) return showNoFlow(context, (me!['ask'] as Map)['words']);
-    final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveAskScreen(ask: widget.ask, today: '${me?['today'] ?? indiaDay(AttendKit.kit.now())}', available: me?['available'], paper: me?['paper'] == true, notice: me?['notice'], live: _src == 'live' ? null : _live)));
+    final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveAskScreen(ask: widget.ask, today: '${me?['today'] ?? indiaDay(AttendKit.kit.now())}', available: me?['available'], paper: me?['paper'] == true, notice: me?['notice'], live: _src == 'live' ? null : _live, to: _to(me?['ask']))));
     if (j == null || !mounted) return;
     setState(() => me = j);
     donePop(context, _t('Leave request sent', 'रजेचा अर्ज पाठवला'), detail: _t('Pending – not approved. Applying is not approval.', 'प्रलंबित – मंजूर नाही. अर्ज म्हणजे मंजुरी नाही.'));
@@ -175,152 +182,134 @@ class _LeaveScreenState extends State<LeaveScreen> {
      * and rejected as thew") three tabs: Waiting · Approved · Rejected (a deleted / taken back one under Rejected, said so); no Ledger, no Rules */
     final part = tabIn, waiting = [for (final q in reqs) if ('${q['status']}' == 'pending') q], approved = [for (final q in reqs) if ('${q['status']}' == 'approved') q];
     final rejected = [for (final q in reqs) if ('${q['status']}' != 'pending' && '${q['status']}' != 'approved') q], shown = part == 1 ? approved : part == 2 ? rejected : waiting;
-    // one number of the card's strip: it counts up to its value
-    Widget stat(String key, Object? v, String en, String mr) => Expanded(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            me == null ? m.Text('–', key: Key('leave-$key'), style: _heroNum) : CountUp(value: _num(v), ms: 500, textKey: Key('leave-$key'), text: (x) => _n(x), style: _heroNum),
-            const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE)))),
-          ]),
-        );
-    Widget bar() => Container(width: 1, height: 30, color: const Color(0x33FFFFFF));
-    Widget tab(int i, String key, String en, String mr, {int? n}) => Expanded(
-          child: GestureDetector(
-            key: Key('leave-t-$key'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => tabIn = i),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: part == i ? sk.blank : Colors.transparent, borderRadius: BorderRadius.circular(99), border: Border.all(color: part == i ? const Color(0xFFDDAD40).withValues(alpha: .75) : Colors.transparent, width: 1.2)),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: part == i ? sk.ink : sk.faint)),
-                  if (n != null && n > 0) Padding(padding: const EdgeInsets.only(left: 5), child: m.Text('$n', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: sk.link))),
-                ]),
-              ),
-            ),
-          ),
-        );
+    final wait = me == null ? 0 : waiting.length + [for (final q in (me?['special'] as List? ?? const []).whereType<Map>()) if ('${q['status']}' == 'pending') q].length;
+    String num_(Object? v) => me == null ? '–' : _n(v);
     return Scaffold(
-      appBar: hrHead(context, sky: kLeaveSky, title: 'Leave', mr: 'रजा', pill: headPill(monthName(today)), height: 64, back: !widget.embedded),
-      body: Column(children: [
-        SavedLine(kind: _src, at: HrCache.savedAt('myLeave')), // (3.171.0 patch 4 – SNI picture 5)
-        Expanded(child: loading
-          ? const SkeletonList(tiles: 0, rows: 4)
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(key: const Key('leave-page'), padding: EdgeInsets.fromLTRB(16, 6, 16, 40 + MediaQuery.paddingOf(context).bottom), children: [ // (3.154.0: its end stands clear of the bar that floats over the page)
-                // (3.155.0, his choice of 21-11-2026 – "b ok ahe he fix") THE CARD: his balance large in gold, "+ Apply" on it, and
-                // in one strip what was added this month, what was used, how many requests
-                leaveHero(
-                  key: const Key('leave-hero'),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          const Text('Leave balance', mr: 'रजा शिल्लक', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                            ShaderMask(
-                              blendMode: BlendMode.srcIn,
-                              shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBEBB5), Color(0xFFE6B94E), Color(0xFFB8860B)], stops: <double>[0, .6, 1]).createShader(r),
-                              child: me == null ? m.Text('–', key: const Key('leave-bal'), style: _heroBig) : CountUp(value: _num(me?['balance']), ms: 500, textKey: const Key('leave-bal'), text: (x) => _n(x), style: _heroBig),
-                            ),
-                            const SizedBox(width: 7),
-                            const Text('days', mr: 'दिवस', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                          ]),
-                          if (book) m.Text(_t('Paid leave ${_n(me?['paid'])} · Comp-off ${_n(me?['comp'])}', 'Paid रजा ${_n(me?['paid'])} · Comp-off ${_n(me?['comp'])}'), key: const Key('leave-two'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFF3D889))),
-                        ]),
-                      ),
-                      if (me != null)
-                        GestureDetector(
-                          key: const Key('leave-new'),
-                          behavior: HitTestBehavior.opaque,
-                          // (3.236.0) Apply at once – also on what was read before; the form takes the live balance when it comes (LeaveAskScreen.live)
-                          onTap: _new,
-                          child: Opacity(opacity: isNoFlow(me?['ask']) ? .55 : 1, child: Bounce(
-                            to: .94,
-                            child: Container(
-                              height: 42,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(21), boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 7))]),
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Icon(Icons.add_rounded, size: 19, color: Sk.goldInk),
-                                const SizedBox(width: 4),
-                                Text('Apply', mr: 'अर्ज', style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Sk.goldInk)),
-                              ]),
-                            ),
-                          )),
-                        ),
-                    ]),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-                      decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0x29FFFFFF))),
-                      child: Row(children: [
-                        stat('add', month['credit'], 'Added this month', 'या महिन्यात जमा'),
-                        bar(),
-                        stat('used', month['used'], 'Used', 'वापरली'),
-                        bar(),
-                        stat('n', reqs.length, 'Requests', 'विनंत्या'),
-                      ]),
-                    ),
+      backgroundColor: sk.bg,
+      body: RoyalScroll(
+        listKey: const Key('leave-page'),
+        title: widget.tabs != null ? _t('Attendance', 'हजेरी') : _t('Leave', 'रजा'),
+        back: !widget.embedded,
+        onRefresh: _load,
+        end: Builder(builder: (_) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0x47FFFFFF))), child: m.Text(monthName(today), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)))),
+        note: SavedLine(kind: _src, at: HrCache.savedAt('myLeave')), // (3.171.0 patch 4 – SNI picture 5)
+        // (3.267.0 – his approved picture Final_2) his balance and "Apply for leave" on the head itself; one strip: added this month, used, pending
+        below: Column(key: const Key('leave-hero'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                m.Text(_t('Leave balance', 'रजा शिल्लक'), style: const TextStyle(fontSize: 13.5, color: Color(0xFFDCE4F8))),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                    me == null ? m.Text('–', key: const Key('leave-bal'), style: royal(40, Royal.gold)) : CountUp(value: _num(me?['balance']), ms: 500, textKey: const Key('leave-bal'), text: (x) => _n(x), style: royal(40, Royal.gold)),
+                    const SizedBox(width: DS.s2),
+                    m.Text(_t(_num(me?['balance']) == 1 ? 'day' : 'days', 'दिवस'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
                   ]),
                 ),
-                if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true, help: false, key: const Key('leave-err'))),
-                if (isNoFlow(me?['ask'])) NoFlowCard((me!['ask'] as Map)['words'], key: const Key('leave-noflow')),
-                if (me != null) ...[
-                  // (3.241.0) his requests in three tabs: Waiting · Approved · Rejected
-                  Container(
-                    margin: const EdgeInsets.only(top: 16, bottom: 12),
-                    padding: const EdgeInsets.all(5),
-                    decoration: sk.box(radius: 99),
-                    child: Row(children: [
-                      tab(0, 'wait', 'Waiting', 'प्रलंबित', n: waiting.length),
-                      tab(1, 'ok', 'Approved', 'मंजूर', n: approved.length),
-                      tab(2, 'no', 'Rejected', 'नाकारले', n: rejected.length),
-                    ]),
-                  ),
-                  Column(key: const Key('leave-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      // (3.251.0) his emergency / special requests – an approved leave of one stands among his leaves too
-                      for (final q in (me?['special'] as List? ?? const []).whereType<Map>())
-                        if (('${q['status']}' == 'pending' ? 0 : '${q['status']}' == 'approved' ? 1 : 2) == part) specialCard(context, widget.ask, q, _load),
-                      if (shown.isEmpty)
-                        hrCard([
-                          Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: m.Text(part == 1 ? _t('No approved leave.', 'मंजूर रजा नाही.') : part == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is waiting.', 'काही प्रलंबित नाही.'), key: Key('leave-none-$part'), style: TextStyle(fontSize: 13.5, color: sk.faint))),
-                        ]),
-                      for (final (i, q) in shown.indexed)
-                        // (3.147.0) a touch opens the request: where it stands and who it waits for, its history, change, delete
-                        Rise(
-                          order: i < 4 ? i : 4,
-                          child: GestureDetector(
-                            key: Key('lv-open-${q['id']}'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _open(q),
-                            child: leaveCard(q, key: Key('lv-${q['id']}'), onPapers: () => _papers(q)),
-                          ),
-                        ),
-                    ]),
-                ],
+                if (book) m.Text(_t('Paid leave ${_n(me?['paid'])} • Comp-off ${_n(me?['comp'])}', 'Paid रजा ${_n(me?['paid'])} • Comp-off ${_n(me?['comp'])}'), key: const Key('leave-two'), style: const TextStyle(fontSize: 12.5, color: Color(0xFFDCE4F8))),
               ]),
-            )),
+            ),
+            // (3.236.0) Apply at once – also on what was read before; the form takes the live balance when it comes (LeaveAskScreen.live)
+            if (me != null) Opacity(opacity: isNoFlow(me?['ask']) ? .55 : 1, child: SizedBox(width: MediaQuery.sizeOf(context).width < 340 ? 118 : 176, child: rkButton(MediaQuery.sizeOf(context).width < 340 ? _t('Apply', 'अर्ज') : _t('Apply for leave', 'रजेसाठी अर्ज'), key: const Key('leave-new'), icon: Icons.add_rounded, onTap: _new))),
+          ]),
+          const SizedBox(height: DS.s4),
+          rkStrip([
+            (const Key('leave-add'), num_(month['credit']), _t('Added this month', 'या महिन्यात जमा'), const Color(0xFFF7DE8E)),
+            (const Key('leave-used'), num_(month['used']), _t('Used', 'वापरली'), const Color(0xFFF7DE8E)),
+            (const Key('leave-n'), me == null ? '–' : '$wait', _t('Pending', 'बाकी'), const Color(0xFFF7DE8E)),
+          ]),
+        ]),
+        children: [
+          if (widget.tabs != null) widget.tabs!,
+          if (loading) const SkeletonList(tiles: 0, rows: 4),
+          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: InfoLine(err, bad: true, help: false, key: const Key('leave-err'))),
+          if (isNoFlow(me?['ask'])) NoFlowCard((me!['ask'] as Map)['words'], key: const Key('leave-noflow')),
+          if (me != null) ...[
+            // (3.241.0) his requests in three parts
+            Padding(
+              padding: const EdgeInsets.only(bottom: DS.s3),
+              child: rkSeg([('wait', null, wait > 0 ? '${_t('Pending', 'बाकी')} $wait' : _t('Pending', 'बाकी')), ('ok', null, _t('Approved', 'मंजूर')), ('no', null, _t('Rejected', 'नाकारले'))], const ['wait', 'ok', 'no'][part], (k) => setState(() => tabIn = const ['wait', 'ok', 'no'].indexOf(k)), prefix: 'leave-t-'),
+            ),
+            Column(key: const Key('leave-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              // (3.251.0) his emergency / special requests – an approved leave of one stands among his leaves too
+              for (final q in (me?['special'] as List? ?? const []).whereType<Map>())
+                if (('${q['status']}' == 'pending' ? 0 : '${q['status']}' == 'approved' ? 1 : 2) == part) specialCard(context, widget.ask, q, _load),
+              if (shown.isEmpty && !(part == 0 && wait > 0))
+                hrCard([
+                  Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved leave.', 'मंजूर रजा नाही.') : part == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('leave-none'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                ]),
+              for (final (i, q) in shown.indexed)
+                // (3.147.0) a touch opens the request: where it stands and who it waits for, its history, change, delete
+                Rise(
+                  order: i < 4 ? i : 4,
+                  child: GestureDetector(key: Key('lv-open-${q['id']}'), behavior: HitTestBehavior.opaque, onTap: () => _open(q), child: leaveCard(q, key: Key('lv-${q['id']}'), onPapers: () => _papers(q))),
+                ),
+              // what was decided before stands under what is pending
+              if (part == 0 && (approved.isNotEmpty || rejected.isNotEmpty)) ...[
+                rkDay(_t('Earlier', 'आधीचे')),
+                for (final q in ([...approved, ...rejected]..sort((a, b) => '${b['from']}'.compareTo('${a['from']}'))).take(4)) GestureDetector(key: Key('lv-old-${q['id']}'), behavior: HitTestBehavior.opaque, onTap: () => _open(q), child: _old(q)),
+              ],
+            ]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _old(Map q) {
+    final st = '${q['status']}';
+    return Container(
+      margin: const EdgeInsets.only(bottom: DS.s2 + 2),
+      padding: const EdgeInsets.all(DS.s3),
+      decoration: sk.box(radius: 22),
+      child: Row(children: [
+        rkDate('${q['from'] ?? ''}'),
+        const SizedBox(width: DS.s3),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+            if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${q['reason']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, color: sk.muted)),
+          ]),
+        ),
+        const SizedBox(width: DS.s2),
+        st == 'approved' ? rkTag(_t('Approved', 'मंजूर'), 'g') : st == 'cancelled' ? rkTag(_t('Cancelled', 'रद्द'), '') : rkTag(_t('Rejected', 'नाकारले'), 'r'),
       ]),
     );
   }
 
   /// the part of the page that is open: 0 waiting, 1 approved, 2 rejected (3.241.0)
   int tabIn = 0;
-  static const _heroNum = TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFFF7DE8E), height: 1.15);
-  static const _heroBig = TextStyle(fontFamily: 'Poppins', fontSize: 46, fontWeight: FontWeight.w600, color: Colors.white, height: 1.1);
 }
+
+List<String> _to(Object? ask) => [for (final x in (ask is Map && ask['to'] is List ? ask['to'] as List : const [])) '$x'];
+
+/// "Goes for approval to" – the names of the steps (a request's form)
+Widget goesTo(List<String> to, {Key? key}) => Container(
+      key: key,
+      margin: const EdgeInsets.only(top: DS.s3),
+      padding: const EdgeInsets.all(DS.s3 + 2),
+      decoration: sk.box(radius: 22),
+      child: Row(children: [
+        rkFace(to.first, '', size: 44),
+        const SizedBox(width: DS.s3),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            m.Text(_t('Goes for approval to', 'मंजुरीसाठी जाईल'), style: TextStyle(fontSize: 12.8, color: sk.muted)),
+            m.Text(to.first, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
+            if (to.length > 1) m.Text(_t('then ${to.skip(1).join(', ')}', 'नंतर ${to.skip(1).join(', ')}'), style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.35)),
+          ]),
+        ),
+      ]),
+    );
 
 /// APPLY FOR LEAVE – the form. Gives the server's answer (his leave, read again) when it was sent.
 class LeaveAskScreen extends StatefulWidget {
-  const LeaveAskScreen({super.key, required this.ask, required this.today, this.available, this.paper = false, this.live, this.notice});
+  const LeaveAskScreen({super.key, required this.ask, required this.today, this.available, this.paper = false, this.live, this.notice, this.to = const []});
+
+  /// (3.267.0) who decides it, in order (rcl-hr `ask.to`; a server of before: nothing is said)
+  final List<String> to;
 
   /// (3.251.0, rcl-hr lib/attpolicy.js) the notice of a leave: { days, today, earliest, renew_at, words } – null: no such rule (as before)
   final Object? notice;
@@ -378,6 +367,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
   }
 
   late Object? have = widget.available;
+  late List<String> to_ = widget.to;
   Object? noFlow;
 
   @override
@@ -389,6 +379,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
       _took(j['notice']);
       setState(() {
         have = j['available'];
+        if (_to(j['ask']).isNotEmpty) to_ = _to(j['ask']);
         if (isNoFlow(j['ask'])) noFlow = (j['ask'] as Map)['words'] ?? const {};
       });
     });
@@ -469,7 +460,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
-            child: Row(children: [Expanded(child: m.Text(_dmy(ymd), style: TextStyle(fontSize: 15, color: sk.ink))), Icon(Icons.calendar_month_rounded, size: 19, color: sk.faint)]),
+            child: Row(children: [Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text('${dayName(ymd, week: true)} ${ymd.substring(0, 4)}', maxLines: 1, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))), const SizedBox(width: 4), Icon(Icons.calendar_month_rounded, size: 18, color: waitInk())]),
           ),
         );
     Widget seg(String v, String en, String mr) => Expanded(
@@ -483,89 +474,90 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
                       if (v != 'full') to = from;
                     }),
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              constraints: const BoxConstraints(minHeight: 42),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: part == v ? sk.blank : sk.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: part == v ? const Color(0xFFDDAD40) : sk.line, width: part == v ? 1.4 : 1)),
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: part == v ? sk.ink : sk.faint))),
+              decoration: BoxDecoration(gradient: part == v ? (sk.dark ? Royal.graphite : Royal.blue) : null, color: part == v ? null : sk.card, borderRadius: BorderRadius.circular(21), border: part == v ? null : Border.all(color: sk.line)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: part == v ? Royal.gold : sk.ink))),
             ),
           ),
         );
+    Widget head(String t) => Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: m.Text(t, style: royal(17, sk.ink)));
+    Widget sum(String t, Key k, String v) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [FittedBox(fit: BoxFit.scaleDown, child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 12.8, color: sk.muted))), m.Text(v, key: k, style: TextStyle(fontSize: 18.5, fontWeight: FontWeight.w700, color: sk.ink))]));
+    String nDays(num v) => '${_n(v)} ${_t(v == 1 || v == .5 ? 'day' : 'days', 'दिवस')}';
     return Scaffold(
-      appBar: hrHead(context, sky: kLeaveSky, title: 'Apply for leave', mr: 'रजेसाठी अर्ज', height: 64),
-      body: SingleChildScrollView(
-        key: const Key('leave-ask-page'),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          // (3.155.0) his balance now and what it is after approval, at the top – it follows the days he chooses
-          leaveHero(
-            key: const Key('leave-after'),
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-            child: Row(children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                const Text('Balance now', mr: 'आत्ताची शिल्लक', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                m.Text(_n(have), key: const Key('la-now'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: _t('Apply for leave', 'रजेसाठी अर्ज'), sub: _t('Balance: ${nDays(have)}', 'शिल्लक: ${nDays(have)}')),
+      body: Column(children: [
+        Expanded(
+          child: SingleChildScrollView(
+            key: const Key('leave-ask-page'),
+            padding: const EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              hrCard(padding: const EdgeInsets.all(DS.s4), [
+                head(_t('Which days?', 'कोणते दिवस?')),
+                // (3.251.0) the notice of a leave: a booking calendar – the days that cannot be asked for are grey; no rule: the two dates as before
+                if (_first.isNotEmpty) ...[
+                  LeaveCal(
+                    key: ValueKey('cal-$_first'),
+                    first: _first,
+                    today: widget.today,
+                    from: picked ? from : '',
+                    to: picked ? to : '',
+                    one: part != 'full',
+                    onPick: (a, b) => setState(() {
+                      picked = true;
+                      said = null;
+                      err = '';
+                      from = a;
+                      to = b;
+                    }),
+                    onBlocked: () => setState(() => said = (notice as Map)['words']),
+                  ),
+                  if (said != null) Padding(padding: const EdgeInsets.only(top: 10), child: bothWords(said, key: const Key('leave-said'))),
+                  emergencyLink(context, widget.ask, widget.today, done: () => Navigator.of(context).maybePop()),
+                  Padding(padding: const EdgeInsets.only(bottom: 2), child: m.Text(picked ? '${_t('Chosen', 'निवडले')}: ${_range(from, to, null)}' : _t('Press the first day, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस.'), key: const Key('leave-chosen'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: picked ? sk.ink : sk.muted))),
+                ] else
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(child: hrField('From', 'पासून', day('leave-from', from, true))),
+                    const SizedBox(width: 10),
+                    Expanded(child: hrField('To', 'पर्यंत', day('leave-to', to, false))),
+                  ]),
+                const SizedBox(height: DS.s3 + 2),
+                Row(children: [seg('full', 'Full day', 'पूर्ण दिवस'), seg('first', 'First half', 'पहिला अर्धा'), seg('second', 'Second half', 'दुसरा अर्धा')]),
               ]),
-              Expanded(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.arrow_forward_rounded, size: 20, color: Color(0xFFF2CC62)),
-                  m.Text('− ${_n(days)} ${_t(days == 1 || days == .5 ? 'day' : 'days', 'दिवस')}', key: const Key('la-days'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFF3D889))),
-                ]),
+              const SizedBox(height: DS.s3),
+              hrCard(padding: const EdgeInsets.all(DS.s4), [
+                head(_t('Reason', 'कारण')),
+                TextField(key: const Key('leave-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('Why do you need leave?', 'रजा कशासाठी?')).copyWith(counterText: '')),
+                // (3.147.0) the paper – where the server asks it
+                if (widget.paper) ...[
+                  const SizedBox(height: 14),
+                  leavePaperBox(papers: papers, busy: busy, onAdd: _addPaper, onRemove: (i) => setState(() => papers.removeAt(i))),
+                ],
+              ]),
+              const SizedBox(height: DS.s3),
+              // his balance after approval – it follows the days he chooses
+              Container(
+                key: const Key('leave-after'),
+                padding: const EdgeInsets.all(DS.s4),
+                decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFF9EC), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFF0E2BC))),
+                child: Row(children: [sum(_t('You are applying for', 'तुम्ही मागत आहात'), const Key('la-days'), nDays(days)), const SizedBox(width: DS.s3), sum(_t('Balance after approval', 'मंजुरीनंतर शिल्लक'), const Key('la-after'), nDays(have - days))]),
               ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                const Text('After approval', mr: 'मंजुरीनंतर', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                m.Text(_n(have - days), key: const Key('la-after'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w600, color: Color(0xFFF2CC62), height: 1.15)),
-              ]),
+              if (to != from) Padding(padding: const EdgeInsets.only(top: DS.s2), child: hrNote(key: const Key('leave-note'), _t('Weekly offs and holidays between these days are counted too.', 'या दिवसांमधील साप्ताहिक सुट्टी आणि holiday पण मोजले जातात.'))),
+              if (to_.isNotEmpty) goesTo(to_, key: const Key('leave-goes')),
+              if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('leave-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
             ]),
           ),
-          const SizedBox(height: 16),
-          // (3.251.0) the notice of a leave: a booking calendar – the days that cannot be asked for are grey; no rule: the two dates as before
-          if (_first.isNotEmpty) ...[
-            LeaveCal(
-              key: ValueKey('cal-$_first'),
-              first: _first,
-              today: widget.today,
-              from: picked ? from : '',
-              to: picked ? to : '',
-              one: part != 'full',
-              onPick: (a, b) => setState(() {
-                picked = true;
-                said = null;
-                err = '';
-                from = a;
-                to = b;
-              }),
-              onBlocked: () => setState(() => said = (notice as Map)['words']),
-            ),
-            if (said != null) Padding(padding: const EdgeInsets.only(top: 10), child: bothWords(said, key: const Key('leave-said'))),
-            emergencyLink(context, widget.ask, widget.today, done: () => Navigator.of(context).maybePop()),
-            Padding(padding: const EdgeInsets.only(bottom: 2), child: m.Text(picked ? '${_t('Chosen', 'निवडले')}: ${_range(from, to, null)}' : _t('Press the first day, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस.'), key: const Key('leave-chosen'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink))),
-          ] else
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: hrField('From', 'पासून', day('leave-from', from, true))),
-              const SizedBox(width: 10),
-              Expanded(child: hrField('To', 'पर्यंत', day('leave-to', to, false))),
-            ]),
-          const SizedBox(height: 14),
-          Row(children: [seg('full', 'Full day', 'पूर्ण दिवस'), seg('first', 'First half', 'पहिला अर्धा'), seg('second', 'Second half', 'दुसरा अर्धा')]),
-          const SizedBox(height: 14),
-          hrField('Reason', 'कारण', TextField(key: const Key('leave-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('Why', 'का')).copyWith(counterText: ''))),
-          const SizedBox(height: 12),
-          hrNote(
-              key: const Key('leave-note'),
-              '${_t('${_n(days)} ${days == 1 || days == .5 ? 'day' : 'days'}', '${_n(days)} दिवस')}'
-              '${to != from ? ' · ${_t('a weekly off or a holiday inside is not counted.', 'मधली साप्ताहिक सुट्टी किंवा holiday मोजली जात नाही.')}' : ''}'),
-          // (3.147.0) the paper – needed with every leave
-          if (widget.paper) ...[
-            const SizedBox(height: 14),
-            leavePaperBox(papers: papers, busy: busy, onAdd: _addPaper, onRemove: (i) => setState(() => papers.removeAt(i))),
-          ],
-          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('leave-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
-          const SizedBox(height: 14),
+        ),
+        Container(
+          padding: EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3 + MediaQuery.paddingOf(context).bottom),
+          decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
           // (3.236.0) the live answer says nobody is set to decide a leave on his site: the words, no Send
-          if (noFlow != null) NoFlowCard(noFlow, key: const Key('leave-ask-noflow'), margin: EdgeInsets.zero) else hrButton('Send', 'पाठवा', key: const Key('leave-send'), onTap: _send, busy: busy),
-        ]),
-      ),
+          child: noFlow != null ? NoFlowCard(noFlow, key: const Key('leave-ask-noflow'), margin: EdgeInsets.zero) : rkButton(_t('Submit request', 'अर्ज पाठवा'), key: const Key('leave-send'), height: 52, size: 16, onTap: _send, busy: busy),
+        ),
+      ]),
     );
   }
 }
@@ -962,7 +954,7 @@ LeaveRoad leaveRoad(Map q) {
       final stage = w != null ? '${w['stage']}' : (q['level'] == 1 ? 'verify' : 'approve');
       final who = w != null ? names(w) : (q['level'] == 1 ? _t('Reporting person', 'Reporting person') : _t('HR office', 'HR office'));
       // (a server of before names no person: "with the HR office")
-      final sub = _t(w != null ? 'with $who' : 'with the ${q['level'] == 1 ? 'reporting person' : 'HR office'}', '$who कडे');
+      final sub = _t(w != null ? 'with $who' : 'with the ${q['level'] == 1 ? 'reporting manager' : 'HR office'}', '$who कडे');
       if (stage == 'verify') {
         return LeaveRoad([sent, step('v', who, 'now', _t('Waiting', 'प्रलंबित')), step('a', '', 'todo', _t('After verification', 'Verification नंतर'))], _t('In verification', 'Verification मध्ये'), sub, 'w', who);
       }
@@ -1044,8 +1036,7 @@ Widget roadFace(String who, {double size = 34}) => Container(
 
 /// One request on the Leave page: its days, its reason, its papers, the road, and in words who it is with.
 Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
-  final road = leaveRoad(q), tone = roadTone(road.tone), from = '${q['from'] ?? ''}', d = DateTime.tryParse('${from}T00:00:00Z');
-  const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  final road = leaveRoad(q), tone = roadTone(road.tone), from = '${q['from'] ?? ''}';
   return Container(
     key: key,
     margin: const EdgeInsets.only(bottom: 12),
@@ -1053,19 +1044,7 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
     decoration: sk.box(radius: 24),
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
-        Container(
-          width: 46,
-          height: 50,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14), border: Border.all(color: _roadGold.withValues(alpha: .45))),
-          child: d == null
-              ? Icon(Icons.event_rounded, size: 20, color: sk.link)
-              : Column(mainAxisSize: MainAxisSize.min, children: [
-                  m.Text(d.day.toString().padLeft(2, '0'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1)),
-                  const SizedBox(height: 2),
-                  m.Text(mon[d.month - 1], style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5, color: sk.link, height: 1)),
-                ]),
-        ),
+        rkDate(from),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

@@ -68,7 +68,10 @@ String chatWhen(Object? at, {bool day = false}) {
 
 /// The files of one message / question / answer. Each is sent to HR's private store as soon as it is chosen; [lines] – how they stand in a text of a request.
 class FileHold extends ChangeNotifier {
-  FileHold(this.ask, this.put, {this.locked = false});
+  FileHold(this.ask, this.put, {this.locked = false, this.via = 'chatFileUrl'});
+
+  /// which action of HR gives the place (a task: 'workFileUrl')
+  final String via;
 
   /// a conversation: each file is sealed on this phone before it is sent
   final bool locked;
@@ -79,7 +82,7 @@ class FileHold extends ChangeNotifier {
   String err = '';
   bool get busy => files.any((f) => f.path.isEmpty);
   String get lines => files.map((f) => '\n[[file:${f.path}|${f.name.replaceAll(RegExp(r'[\[\]|\r\n]'), ' ')}]]').join();
-  List<Map> get body => [for (final f in files) {'path': f.path, 'name': f.name, 'size': f.bytes?.length ?? 0}];
+  List<Map> get body => [for (final f in files) {'path': f.path, 'name': f.name, 'size': f.bytes?.length ?? 0, if (via == 'workFileUrl') 'kind': f.pdf ? 'pdf' : 'photo'}];
 
   /// what stands of them INSIDE the sealed message, in the same order
   List<Map> get inner => [for (final f in files) {'k': f.key, 'n': f.name, 't': f.voice > 0 ? 'voice' : f.pdf ? 'pdf' : 'photo', if (f.voice > 0) 'd': f.voice}];
@@ -124,7 +127,7 @@ class FileHold extends ChangeNotifier {
         notifyListeners();
         return;
       }
-      final u = await ask({'action': 'chatFileUrl', 'kind': f.pdf ? 'pdf' : 'photo'});
+      final u = await ask({'action': via, 'kind': f.pdf ? 'pdf' : 'photo'});
       await put(_s(u['url']), b, f.pdf ? 'application/pdf' : 'image/jpeg');
       f
         ..bytes = b
@@ -162,7 +165,7 @@ class HeldFile {
   String path = '';
 }
 
-/// Camera · Photos · PDF
+/// (3.267.0 – his approved picture "Attachments") the ONE sheet of every attachment: Camera · Gallery · Files
 Future<String?> askAttach(BuildContext context) => showSheet<String>(
       context: context,
       backgroundColor: sk.card,
@@ -187,8 +190,8 @@ Future<String?> askAttach(BuildContext context) => showSheet<String>(
             const SizedBox(height: DS.s4),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               one('camera', Icons.photo_camera_rounded, w3('Camera', 'Camera', 'Camera')),
-              one('gallery', Icons.photo_library_rounded, w3('Photos', 'Photos', 'Photos')),
-              one('pdf', Icons.picture_as_pdf_rounded, w3('PDF file', 'PDF file', 'PDF file')),
+              one('gallery', Icons.photo_library_rounded, w3('Gallery', 'Gallery', 'Gallery')),
+              one('pdf', Icons.description_rounded, w3('Files', 'Files', 'Files')),
             ]),
           ]),
         );

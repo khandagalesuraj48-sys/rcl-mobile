@@ -2,10 +2,10 @@
  * whose phone was dead, asks for a day already gone – the IN and / or OUT time and what happened. It counts only when approved: by
  * the HR office, or first by the person he reports to (the HR office's setting). Today is never asked for – today is marked with
  * the phone.
+ * (3.267.0) Only his OWN requests are here now – what waits for his decision is in Approvals alone; photos and PDFs go with a request.
  * (3.156.0, his choice of 21-11-2026 from the pictures – "approved … he ask to set he name nay thewaych, ethe regularization as")
  * The page is called REGULARIZATION. On top the navy card with "+ New" and how many wait / are approved / are rejected; the parts
- * "My requests" and – for a person others report to – "To approve" (their requests and their leave: Reject / Approve). Every
- * request is a card with its road (Sent → Verification by the reporting person → Approval by the HR office) and in words who
+ * by where they stand. Every request is a card with its road (Sent → Verification by the reporting person → Approval by the HR office) and in words who
  * it is with; a touch opens it. The form is "Regularize a day". Nothing new is asked of the server (rcl-hr, lib/act_muster.js,
  * lib/act_leave.js) – it checks everything again. */
 import 'package:flutter/material.dart' hide Text;
@@ -18,16 +18,21 @@ import '../core/hr_cache.dart';
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../core/ds.dart';
+import '../ui/royal.dart';
+import '../ui/scope.dart';
+import '../ui/royal_kit.dart';
+import '../ui/theme.dart' show royal;
+import 'hr_office.dart' show papersOf;
+import 'messages.dart' show ChatFiles, FileHold, FilesRow;
 import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
 import 'att_policy.dart' show askSpecial;
-import 'leave.dart' show LeaveRoad, flowRoad, leaveHero, leavePapersChip, leaveTrack, roadFace, roadTone;
-import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
-import 'req_talk.dart' show AnswerBox, TalkView, askOf, askSendBack, talkOf;
-import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
+import 'leave.dart' show LeaveRoad, flowRoad, goesTo, leaveHero, leaveTrack, roadFace, roadTone;
+import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -39,7 +44,7 @@ const _week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday
 String _times(Map q) => [
       if ('${q['in_time'] ?? ''}'.isNotEmpty) 'IN ${q['in_time']}',
       if ('${q['out_time'] ?? ''}'.isNotEmpty) 'OUT ${q['out_time']}${q['out_next_day'] == true ? ' (+1)' : ''}',
-    ].join(' · ');
+    ].join(' • ');
 
 /// The last word written by a person who decided ('' = none).
 String _note(Map q) {
@@ -53,11 +58,11 @@ String _note(Map q) {
 (String, String, String) reqState(Map q, String reason) {
   final st = '${q['status']}';
   if (st == 'approved') return (_t('Approved', 'मंजूर'), 'a', [if (reason.isNotEmpty) reason, _t('approved by HR office', 'HR office ने मंजूर केले')].join(' · '));
-  if (st == 'refused') return (_t('Refused', 'नाकारले'), 'x', '${_t('Refused', 'नाकारले')}: ${_note(q)}');
+  if (st == 'refused') return (_t('Rejected', 'नाकारले'), 'x', '${_t('Rejected', 'नाकारले')}: ${_note(q)}');
   if (st == 'cancelled') return (_t('Taken back', 'मागे घेतले'), 's', reason);
   final wf = q['flow'] is Map ? '${(q['flow'] as Map)['waits'] ?? ''}' : ''; // (3.186.0) on its Approval Workflow: "Approval – (name)"
-  if (wf.isNotEmpty) return (_t('Waiting', 'प्रलंबित'), 'w', [if (reason.isNotEmpty) reason, _t('waits for $wf', '$wf कडे थांबले आहे')].join(' · '));
-  return (_t('Waiting', 'प्रलंबित'), 'w', [if (reason.isNotEmpty) reason, q['level'] == 1 ? _t('waits for reporting person', 'reporting person कडे') : _t('waits for HR office', 'HR office कडे')].join(' · '));
+  if (wf.isNotEmpty) return (_t('Pending', 'बाकी'), 'w', [if (reason.isNotEmpty) reason, _t('pending with $wf', '$wf कडे थांबले आहे')].join(' · '));
+  return (_t('Pending', 'बाकी'), 'w', [if (reason.isNotEmpty) reason, q['level'] == 1 ? _t('pending with the reporting manager', 'reporting person कडे') : _t('pending with the HR office', 'HR office कडे')].join(' · '));
 }
 
 /// (3.204.0, rcl-hr of 09-12-2026 – his words: "REGULARIZATION LIMIT HAWAY EMPLOYEE 3 … 3 NANTRCHE DIRECT HEAD OFFICE HR KADE"; "jo parynt
@@ -220,6 +225,14 @@ class _RegAskScreenState extends State<RegAskScreen> {
   late bool known = widget.known;
   bool next = false, busy = false;
   String err = '';
+  FileHold? hold; // (3.267.0 – his words: "pratek thikana hun image camera file galary madhun photo pdf attch krta yawet") photos and PDFs with the request
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    hold ??= FileHold(widget.ask, SessionScope.read(context).api.hrFile);
+  }
+
   Map one = const {}; // (3.251.0) the day itself as the server said it: `reg_until`, `reg_open` – the 24 hours of rcl-hr lib/attpolicy.js
   Map reg = const {}; // (3.204.0) the day's month: closed, or past the month's limit – asked when the form opens and when a day is chosen
 
@@ -243,6 +256,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
 
   @override
   void dispose() {
+    hold?.dispose();
     tin.dispose();
     tout.dispose();
     why.dispose();
@@ -290,7 +304,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
   }
 
   Future<void> _send() async {
-    if (busy) return;
+    if (busy || hold!.busy) return;
     if (day.isEmpty) {
       setState(() => err = _t('Choose the day first.', 'आधी दिवस निवडा.'));
       return;
@@ -300,7 +314,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
       err = '';
     });
     try {
-      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': tin.text.trim(), 'out_time': tout.text.trim(), 'out_next_day': next, 'reason': why.text.trim()});
+      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': tin.text.trim(), 'out_time': tout.text.trim(), 'out_next_day': next, 'reason': why.text.trim(), if (hold!.files.isNotEmpty) 'files': hold!.body});
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -321,7 +335,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final d = DateTime.tryParse('${day}T00:00:00Z');
+    final d = DateTime.tryParse('${day}T00:00:00Z'), goes = [for (final x in (reg['flow'] is Map && (reg['flow'] as Map)['to'] is List ? (reg['flow'] as Map)['to'] as List : const [])) '$x'];
     Widget time(String key, TextEditingController c, String title, String start) => GestureDetector(
           key: Key(key),
           behavior: HitTestBehavior.opaque,
@@ -337,7 +351,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
           ),
         );
     return Scaffold(
-      appBar: hrHead(context, sky: kAskSky, title: 'Regularize a day', mr: 'दिवस Regularize करा', height: 64),
+      appBar: hrHead(context, sky: kAskSky, title: 'Regularize attendance', mr: 'हजेरी Regularize करा', height: 64),
       body: SingleChildScrollView(
         key: const Key('reg-page'),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
@@ -380,7 +394,8 @@ class _RegAskScreenState extends State<RegAskScreen> {
               ]),
             ),
           ),
-          hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened', 'काय झाले')).copyWith(counterText: ''))),
+          hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened?', 'काय झाले?')).copyWith(counterText: ''))),
+          FilesRow(hold!, button: true),
           const SizedBox(height: 12),
           // (3.251.0) till when this day can be asked for; after it: no Send – a late correction with proof
           if (one['reg_until'] != null && reg['closed'] != true)
@@ -394,11 +409,11 @@ class _RegAskScreenState extends State<RegAskScreen> {
           else if (regOverWords(reg).isNotEmpty)
             regRedNote(regOverWords(reg), key: const Key('reg-over'))
           else
-            hrNote(_t('Goes for approval – your reporting person (when you have one), then the HR office.', 'मंजुरीसाठी जाते – reporting person (असल्यास), मग HR office.')),
+            goes.isNotEmpty ? goesTo(goes, key: const Key('reg-goes')) : hrNote(_t('It goes to your reporting manager and the HR office for approval.', 'मंजुरीसाठी reporting manager आणि HR office कडे जाते.')),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
           if (reg['closed'] != true && !isNoFlow(reg['flow']) && one['reg_open'] != false) ...[
             const SizedBox(height: 14),
-            hrButton('Send', 'पाठवा', key: const Key('reg-send'), onTap: _send, busy: busy),
+            ListenableBuilder(listenable: hold!, builder: (_, __) => rkButton(_t('Submit request', 'विनंती पाठवा'), key: const Key('reg-send'), height: 52, size: 16, onTap: hold!.busy ? null : _send, busy: busy)),
           ],
         ]),
       ),
@@ -406,7 +421,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
   }
 }
 
-/// REQUESTS: his own requests to set a day right, the newest first – and what waits for him of the people who report to him.
+/// MY REGULARIZATION: his OWN requests, the newest first. (3.267.0 – his words: "approvals fkt approvals madhech … regularize madhe fkt swatachech") what waits for his decision is in Approvals only.
 class AttendRegsScreen extends StatefulWidget {
   const AttendRegsScreen({super.key, required this.ask});
   final HrAsk ask;
@@ -415,10 +430,9 @@ class AttendRegsScreen extends StatefulWidget {
 }
 
 class _AttendRegsScreenState extends State<AttendRegsScreen> {
-  List<Map> rows = [], team = [], teamLeave = [];
-  int people = 0;
+  List<Map> rows = [];
   String err = '';
-  bool loading = true, busy = false;
+  bool loading = true;
 
   @override
   void initState() {
@@ -444,21 +458,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
           err = errText(e);
         });
       }
-      return;
     }
-    // his team's – asked quietly: a server without them, or a person nobody reports to, simply shows nothing
-    try {
-      final t = await widget.ask({'action': 'teamRegs', 'h3': 'this'}); // (3.216.0) with each person's attendance – (3.241.0) this month
-      if (!mounted) return;
-      setState(() {
-        people = t['team'] is num ? (t['team'] as num).toInt() : 0;
-        team = _rows(t);
-      });
-      if (people > 0) {
-        final l = await widget.ask({'action': 'teamLeaves', 'h3': 'this'});
-        if (mounted) setState(() => teamLeave = _rows(l));
-      }
-    } catch (_) {/* nothing to show */}
   }
 
   Future<void> _new() async {
@@ -468,298 +468,56 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     _load();
   }
 
-  Future<void> _decide(Map q, bool yes, {bool leave = false}) async {
-    if (busy) return;
-    var note = '';
-    if (!yes) {
-      final n = await askNote(context, _t('Reject this request', 'ही विनंती नाकारा'), label: _t('Why', 'का'), ok: _t('Reject', 'नाकारा'), danger: true, max: 200);
-      if (n == null) return;
-      note = n;
-    }
-    setState(() {
-      busy = true;
-      err = '';
-    });
-    try {
-      final j = await widget.ask({'action': leave ? 'teamLeaveDecide' : 'teamRegDecide', 'id': q['id'], 'decision': yes ? 'approved' : 'refused', 'note': note});
-      if (!mounted) return;
-      setState(() {
-        if (leave) {
-          teamLeave = _rows(j);
-        } else {
-          team = _rows(j);
-        }
-        busy = false;
-      });
-      if (yes) {
-        donePop(context, _t('Passed to the HR office', 'HR office कडे पाठवले'));
-      } else {
-        toast(context, _t('Rejected.', 'नाकारले.'));
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          busy = false;
-          err = errText(e);
-        });
-      }
-    }
-  }
-
-  /// (3.218.0) Send back with a question – it keeps waiting with him; the employee answers in My Requests. true = sent
-  Future<bool> _back(Map q, {bool leave = false, String? note}) async {
-    if (busy) return false;
-    final n = note ?? await askSendBack(context, '${q['name'] ?? ''}');
-    if (n == null || !mounted) return false;
-    setState(() {
-      busy = true;
-      err = '';
-    });
-    try {
-      final j = await widget.ask({'action': leave ? 'teamLeaveDecide' : 'teamRegDecide', 'id': q['id'], 'decision': 'back', 'note': n});
-      if (!mounted) return true;
-      setState(() {
-        if (leave) {
-          teamLeave = _rows(j);
-        } else {
-          team = _rows(j);
-        }
-        busy = false;
-      });
-      toast(context, _t('Sent back with your question.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
-      return true;
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          busy = false;
-          err = errText(e);
-        });
-      }
-      return false;
-    }
-  }
-
-  /// (3.262.0) approve a leave of his team with the days he gives – his Approve with `from`, `to` and why; a refusal is shown on that page
-  Future<bool> _give(Map q, String from, String to, String why) async {
-    final j = await widget.ask({'action': 'teamLeaveDecide', 'id': q['id'], 'decision': 'approved', 'from': from, 'to': to, 'note': why});
-    if (!mounted) return true;
-    setState(() => teamLeave = _rows(j));
-    donePop(context, _t('Approved with the days you gave', 'तुम्ही दिलेल्या दिवसांसह मंजूर'));
-    return true;
-  }
-
-  /// (3.216.0) a request of his team opened with the person's last 1–3 months: decided there as on its card
-  Future<void> _history(Map q, {bool leave = false}) => Navigator.of(context).push<bool>(hrRoute<bool>(TeamHistoryScreen(
-        ask: widget.ask,
-        id: q['employee_id'],
-        name: '${q['name'] ?? ''}',
-        code: '${q['code'] ?? ''}',
-        request: q,
-        leave: leave,
-        decide: (yes) async {
-          await _decide(q, yes, leave: leave);
-          return !(leave ? teamLeave : team).any((x) => x['id'] == q['id']);
-        },
-        sendBack: (note) => _back(q, leave: leave, note: note),
-        give: leave ? (f, t, w) => _give(q, f, t, w) : null,
-      )));
-
-  /// the part of the page that is open: (3.241.0) 0 his waiting, 1 approved, 2 rejected, 3 what waits for him of his team
+  /// the part of the page that is open: (3.241.0) 0 pending, 1 approved, 2 rejected
   int part = 0;
 
   @override
   Widget build(BuildContext context) {
-    final wait = team.length + teamLeave.length, open = people > 0 || part < 3 ? part : 0;
-    int n(String st) => rows.where((q) => (st == 'pending' ? '${q['status']}' != 'approved' && '${q['status']}' != 'refused' && '${q['status']}' != 'cancelled' : '${q['status']}' == st)).length;
     // (3.241.0 – his words: "fkt request approved and rejected as thew") his requests in three tabs – a deleted one under Rejected, said so
     bool inTab(Map q, int t) => t == 1 ? '${q['status']}' == 'approved' && q['deleted'] == null : t == 2 ? '${q['status']}' == 'refused' || '${q['status']}' == 'cancelled' || q['deleted'] != null : '${q['status']}' == 'pending';
-    final shown = [for (final q in rows) if (inTab(q, open)) q];
-    const gold = Color(0xFFDDAD40);
-    Widget stat(String key, int v, String en, String mr) => Expanded(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            m.Text('$v', key: Key('regs-n-$key'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFFF7DE8E), height: 1.15)),
-            const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE)))),
-          ]),
-        );
-    Widget bar() => Container(width: 1, height: 30, color: const Color(0x33FFFFFF));
-    Widget tab(int i, String key, String en, String mr, int count) => Expanded(
-          child: GestureDetector(
-            key: Key('regs-t-$key'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => part = i),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: open == i ? sk.blank : Colors.transparent, borderRadius: BorderRadius.circular(99), border: Border.all(color: open == i ? gold.withValues(alpha: .75) : Colors.transparent, width: 1.2)),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: open == i ? sk.ink : sk.faint)),
-                  if (count > 0) Padding(padding: const EdgeInsets.only(left: 5), child: m.Text('$count', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: sk.link))),
-                ]),
-              ),
-            ),
-          ),
-        );
-    Widget why(String text) => Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(top: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-          decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
-          child: m.Text(text, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
-        );
-    // a request of his team: who, what he asked, why – Reject / Approve
-    Widget mine(Map q, String p, String asked, {bool leave = false}) => Container(
-          key: Key('${leave ? 'lv' : 'reg'}-${q['id']}'),
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(14),
-          decoration: sk.box(radius: 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              roadFace('${q['name'] ?? ''}', size: 44),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  m.Text('${q['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                  m.Text(['${q['code'] ?? ''}', leave ? _t('Leave', 'रजा') : dayName('${q['day']}', week: true)].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                ]),
-              ),
-            ]),
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
-              decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(15)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text('Asked', mr: 'मागितले', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: sk.muted)),
-                const SizedBox(height: 2),
-                m.Text(asked, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
-              ]),
-            ),
-            if ('${q['reason'] ?? ''}'.isNotEmpty) why('${q['reason']}'),
-            if (leave && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
-            if (leave) leavePapersChip(context, widget.ask, q, key: Key('$p-papers-${q['id']}')),      // (3.235.0) his leave's papers – to look
-            // (3.218.0) Send back: what was asked and answered
-            if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TalkView(key: Key('$p-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q), fold: true)),
-            // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
-            teamStrip(q['h3'] as Map?, key: Key('$p-hist-${q['id']}'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave)),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                flex: 10,
-                child: FilledButton.icon(
-                  key: Key('$p-no-${q['id']}'),
-                  onPressed: busy ? null : () => _decide(q, false, leave: leave),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  icon: const Icon(Icons.close_rounded, size: 17),
-                  label: const Text('Reject', mr: 'नाकारा', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 13,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(16)),
-                  child: FilledButton.icon(
-                    key: Key('$p-yes-${q['id']}'),
-                    onPressed: busy ? null : () => _decide(q, true, leave: leave),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), elevation: 0, backgroundColor: Colors.transparent, disabledBackgroundColor: Colors.transparent, shadowColor: Colors.transparent, foregroundColor: Sk.goldInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                    icon: const Icon(Icons.check_rounded, size: 17),
-                    label: const Text('Approve', mr: 'मंजूर करा', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-                  ),
-                ),
-              ),
-            ]),
-            if (leave && mayGive(q)) giveButton(context, key: Key('$p-give-${q['id']}'), ask: widget.ask, id: q['id'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy, quiet: true, send: (f, t, w) => _give(q, f, t, w)),
-            // (3.218.0) Send back with a question
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: OutlinedButton.icon(key: Key('$p-back-${q['id']}'), onPressed: busy ? null : () => _back(q, leave: leave), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.reply_rounded, size: 17), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800))),
-            ),
-          ]),
-        );
+    final shown = [for (final q in rows) if (inTab(q, part)) q], n = rows.where((q) => inTab(q, 0)).length;
     return Scaffold(
-      appBar: hrHead(context, sky: kAskSky, title: 'Regularization', mr: 'Regularization', height: 64),
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: _t('My regularization', 'माझे Regularization'), sub: _t('Only your own requests', 'फक्त तुमच्या विनंत्या')),
       body: loading
           ? const SkeletonList(tiles: 0, rows: 4)
           : RefreshIndicator(
               onRefresh: _load,
-              child: ListView(key: const Key('regs-page'), padding: const EdgeInsets.fromLTRB(16, 6, 16, 40), children: [
+              child: ListView(key: const Key('regs-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
                 leaveHero(
                   key: const Key('regs-hero'),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          const Text('Attendance', mr: 'हजेरी', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                          ShaderMask(
-                            blendMode: BlendMode.srcIn,
-                            shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBEBB5), Color(0xFFE6B94E), Color(0xFFB8860B)], stops: <double>[0, .6, 1]).createShader(r),
-                            child: const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Regularization', mr: 'Regularization', maxLines: 1, style: TextStyle(fontFamily: 'Royal', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white, height: 1.25))),
-                          ),
-                          const Text('Forgot IN or OUT? It counts only when approved.', mr: 'IN किंवा OUT राहिले? मंजूर झाल्यावरच धरले जाते.', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFF3D889), height: 1.3)),
-                        ]),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        key: const Key('regs-new'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _new,
-                        child: Container(
-                          height: 42,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(21), boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 7))]),
-                          child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(Icons.add_rounded, size: 19, color: Sk.goldInk),
-                            SizedBox(width: 4),
-                            Text('New', mr: 'नवीन', style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Sk.goldInk)),
-                          ]),
-                        ),
-                      ),
-                    ]),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-                      decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0x29FFFFFF))),
-                      child: Row(children: [stat('wait', n('pending'), 'Waiting', 'प्रलंबित'), bar(), stat('ok', n('approved'), 'Approved', 'मंजूर'), bar(), stat('no', n('refused'), 'Rejected', 'नाकारले')]),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_t('Missed IN or OUT?', 'IN किंवा OUT राहिले?'), maxLines: 1, style: royal(19, Royal.gold))),
+                        const SizedBox(height: 3),
+                        m.Text(_t('Send a request. It counts after approval.', 'विनंती पाठवा. मंजूर झाल्यावर धरले जाते.'), style: const TextStyle(fontSize: 13, color: Color(0xFFDCE4F8), height: 1.4)),
+                      ]),
                     ),
+                    const SizedBox(width: DS.s3),
+                    SizedBox(width: 104, child: rkButton(_t('New', 'नवीन'), key: const Key('regs-new'), icon: Icons.add_rounded, height: 46, onTap: _new)),
                   ]),
                 ),
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true, help: false)),
-                Container(
-                  margin: const EdgeInsets.only(top: 16, bottom: 12),
-                  padding: const EdgeInsets.all(5),
-                  decoration: sk.box(radius: 99),
-                  child: Row(children: [
-                    tab(0, 'mine', 'Waiting', 'प्रलंबित', rows.where((q) => inTab(q, 0)).length),
-                    tab(1, 'ok', 'Approved', 'मंजूर', rows.where((q) => inTab(q, 1)).length),
-                    tab(2, 'no', 'Rejected', 'नाकारले', rows.where((q) => inTab(q, 2)).length),
-                    if (people > 0) tab(3, 'team', 'To approve', 'मंजुरीसाठी', wait),
-                  ]),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: DS.s3),
+                  child: rkSeg([('mine', null, n > 0 ? '${_t('Pending', 'बाकी')} $n' : _t('Pending', 'बाकी')), ('ok', null, _t('Approved', 'मंजूर')), ('no', null, _t('Rejected', 'नाकारले'))], const ['mine', 'ok', 'no'][part], (k) => setState(() => part = const ['mine', 'ok', 'no'].indexOf(k)), prefix: 'regs-t-'),
                 ),
-                if (open < 3)
-                  Column(key: const Key('regs-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (shown.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(open == 1 ? _t('No approved request.', 'मंजूर विनंती नाही.') : open == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is waiting.', 'काही प्रलंबित नाही.'), style: TextStyle(fontSize: 13.5, color: sk.faint)))]),
-                    for (final q in shown)
-                      GestureDetector(
-                        key: Key('reg-open-${q['id']}'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () async {
-                          final said = await Navigator.of(context).push<String>(hrRoute<String>(RegDetailScreen(request: q, ask: widget.ask)));
-                          if (!mounted) return;
-                          if (said != null && said.isNotEmpty) donePop(context, said);
-                          _load();
-                        },
-                        child: regCard(q, key: Key('reg-${q['id']}')),
-                      ),
-                  ]),
-                if (open == 3)
-                  Column(key: const Key('regs-team'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (wait == 0) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('Nothing is waiting.', mr: 'काही प्रलंबित नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint)))]),
-                    for (final q in team) mine(q, 'team', _times(q)),
-                    for (final q in teamLeave) mine(q, 'tl', '${_t('Leave', 'रजा')} · ${leaveDays(q)}', leave: true),
-                  ]),
+                Column(key: const Key('regs-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (shown.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved request.', 'मंजूर विनंती नाही.') : part == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('regs-none'), style: TextStyle(fontSize: 13.5, color: sk.muted)))]),
+                  for (final q in shown)
+                    GestureDetector(
+                      key: Key('reg-open-${q['id']}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () async {
+                        final said = await Navigator.of(context).push<String>(hrRoute<String>(RegDetailScreen(request: q, ask: widget.ask)));
+                        if (!mounted) return;
+                        if (said != null && said.isNotEmpty) donePop(context, said);
+                        _load();
+                      },
+                      child: regCard(q, key: Key('reg-${q['id']}')),
+                    ),
+                ]),
               ]),
             ),
     );
@@ -781,9 +539,9 @@ String _at(Object? at) {
 LeaveRoad regRoad(Map q, {String? boss}) {
   final st = '${q['status']}', steps = [for (final x in (q['steps'] as List? ?? const []).whereType<Map>()) x];
   final mgr = boss ?? '${((HrCache.now('myHr')?['employee'] as Map?)?['manager']) ?? ''}';
-  final rp = mgr.isNotEmpty ? mgr : _t('Reporting person', 'Reporting person'), hr = _t('HR office', 'HR office');
+  final rp = mgr.isNotEmpty ? mgr : _t('Reporting manager', 'Reporting manager'), hr = _t('HR office', 'HR office');
   // (in a sentence: "with Amit Patil", "with the HR office")
-  String the(String who) => who == mgr && mgr.isNotEmpty ? who : _t('the ${who == hr ? 'HR office' : 'reporting person'}', who);
+  String the(String who) => who == mgr && mgr.isNotEmpty ? who : _t('the ${who == hr ? 'HR office' : 'reporting manager'}', who);
   Map? of(int level) => steps.where((x) => x['level'] == level).lastOrNull;
   final s1 = of(1), s2 = of(2);
   ({String name, String who, String state, String when}) step(bool verify, String who, String state, String when) => (name: verify ? 'Verification' : _t('Approval', 'मंजुरी'), who: who, state: state, when: when);
@@ -807,28 +565,10 @@ LeaveRoad regRoad(Map q, {String? boss}) {
       final onFlow = flowRoad(q, sent); // (3.186.0) on its Approval Workflow: every step with its person's name
       if (onFlow != null) return onFlow;
       if (q['level'] == 1) {
-        return LeaveRoad([sent, step(true, rp, 'now', _t('Waiting', 'प्रलंबित')), step(false, hr, 'todo', _t('After verification', 'Verification नंतर'))], _t('In verification', 'Verification मध्ये'), _t('with ${the(rp)}', '$rp कडे'), 'w', rp);
+        return LeaveRoad([sent, step(true, rp, 'now', _t('Pending', 'बाकी')), step(false, hr, 'todo', _t('After verification', 'Verification नंतर'))], _t('In verification', 'Verification मध्ये'), _t('with ${the(rp)}', '$rp कडे'), 'w', rp);
       }
-      return LeaveRoad([sent, if (verDone != null) verDone, step(false, hr, 'now', _t('Waiting', 'प्रलंबित'))], _t('Pending approval', 'मंजुरीसाठी प्रलंबित'), _t('with ${the(hr)}', '$hr कडे'), 'w', hr);
+      return LeaveRoad([sent, if (verDone != null) verDone, step(false, hr, 'now', _t('Pending', 'बाकी'))], _t('Pending approval', 'मंजुरीसाठी प्रलंबित'), _t('with ${the(hr)}', '$hr कडे'), 'w', hr);
   }
-}
-
-Widget _dateTile(String day) {
-  final d = DateTime.tryParse('${day}T00:00:00Z');
-  const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  return Container(
-    width: 46,
-    height: 50,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFDDAD40).withValues(alpha: .45))),
-    child: d == null
-        ? Icon(Icons.event_rounded, size: 20, color: sk.link)
-        : Column(mainAxisSize: MainAxisSize.min, children: [
-            m.Text(d.day.toString().padLeft(2, '0'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1)),
-            const SizedBox(height: 2),
-            m.Text(mon[d.month - 1], style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5, color: sk.link, height: 1)),
-          ]),
-  );
 }
 
 /// One request on the page: the day, the times asked, the reason, its road, and in words who it is with.
@@ -841,7 +581,7 @@ Widget regCard(Map q, {Key? key}) {
     decoration: sk.box(radius: 24),
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
-        _dateTile('${q['day']}'),
+        rkDate('${q['day']}'),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -1027,6 +767,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
           reqRow(key: const Key('regd-times'), main: _times(q), small: _t('The times asked', 'मागितलेल्या वेळा'), chips: const [], last: '${q['reason'] ?? ''}'.isEmpty),
           if ('${q['reason'] ?? ''}'.isNotEmpty) reqRow(key: const Key('regd-why'), main: '${q['reason']}', small: _t('Reason', 'कारण'), chips: const [], last: true),
         ]),
+        if (papersOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: hrCard(key: const Key('regd-papers'), [hrTitle('Attachments', 'जोडलेले'), ChatFiles(papersOf(q))])),
         // (3.241.0) the question and his answer – here too
         if (talkOf(q).isNotEmpty || askOf(q) != null) ...[
           const SizedBox(height: 12),

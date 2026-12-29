@@ -294,8 +294,8 @@ Future<bool> ask(BuildContext context, String title, String body, {String yes = 
           if (askNeedsHelp('$title $yes $body')) FixHelpLink(body, color: Theme.of(context).colorScheme.primary), // (3.16.0) the web's help in such a question
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(no)),
-          FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
+          TextButton(key: const Key('ask-no'), onPressed: () => Navigator.pop(c, false), child: Text(no)),
+          FilledButton(key: const Key('ask-yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
         ],
       ),
     ) ??

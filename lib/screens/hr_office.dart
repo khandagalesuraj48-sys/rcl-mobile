@@ -29,7 +29,6 @@ import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) whe
 import '../ui/design.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
-import '../ui/royal.dart';
 import '../ui/royal_kit.dart';
 import '../core/ds.dart';
 import '../ui/scope.dart';
@@ -86,26 +85,7 @@ Widget _title(String en, String mr) => Padding(
     );
 
 /// The three parts of a page: Waiting · Approved · Rejected (or any others).
-Widget _tabs(List<(String, String, String)> tabs, String on, void Function(String) pick) => Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.cardLine ?? sk.line)),
-      child: Row(children: [
-        for (final t in tabs)
-          Expanded(
-            child: GestureDetector(
-              key: Key('tab-${t.$1}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => pick(t.$1),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: on == t.$1 ? (sk.dark ? Royal.graphite : Royal.blue) : null, borderRadius: BorderRadius.circular(11)),
-                child: Text(t.$2, mr: t.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: on == t.$1 ? Royal.gold : sk.muted)),
-              ),
-            ),
-          ),
-      ]),
-    );
+Widget _tabs(List<(String, String, String)> tabs, String on, void Function(String) pick) => rkSeg([for (final t in tabs) (t.$1, null, _t(t.$2, t.$3))], on, pick, prefix: 'tab-');
 
 /// why it is rejected (also on the pop-up cards)
 Future<String?> askRejectReason(BuildContext context) => _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'नाकारा');
@@ -441,10 +421,10 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         const SizedBox(width: DS.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' • '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
+            m.Text('${q['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
             m.Text(line, style: TextStyle(fontSize: 13, color: sk.ink, height: 1.4)),
             if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.4)),
-            if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 12, color: sk.muted, height: 1.45)),
+            if ('${q['code'] ?? ''}'.isNotEmpty || sub.isNotEmpty) m.Text([if ('${q['code'] ?? ''}'.isNotEmpty) '${q['code']}', if (sub.isNotEmpty) sub].join('  •  '), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.45)),
           ]),
         ),
         if (tag.isNotEmpty) ...[const SizedBox(width: DS.s2), rkTag(tag, 'b')],
@@ -518,11 +498,12 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     final id = '${q['kind']}:${q['ref']}', n = (q['step'] as num? ?? 0).toInt() + 1, of = q['of'] ?? 1;
     // (3.237.0) each step with what it is ("Verification + Final approval" – one action), and who is told at the end
     final fy = [for (final x in (q['fyi'] as List? ?? const [])) '$x'].where((x) => x.isNotEmpty).toList();
-    final chain = [for (final c in (q['chain'] as List? ?? const []).whereType<Map>()) '${c['done'] == true ? '✓' : c['here'] == true ? '●' : '○'} ${c['name'] ?? ''} (${stepLabel(c)})'].join('  →  ') + (fy.isEmpty ? '' : _t('  ·  then told: ${fy.join(', ')}', '  ·  नंतर कळवले: ${fy.join(', ')}'));
+    final next = [for (final c in (q['chain'] as List? ?? const []).whereType<Map>()) if (c['done'] != true && c['here'] != true) '${c['name'] ?? ''}${stepLabel(c).isEmpty ? '' : ' (${stepLabel(c)})'}'].join(', ');
+    final chain = [if (next.isNotEmpty) _t('then $next', 'नंतर $next'), if (fy.isNotEmpty) _t('told at the end: ${fy.join(', ')}', 'शेवटी कळवले: ${fy.join(', ')}')].join('  •  ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: hrCard(key: Key('wf-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
-        _who(q, '${q['text'] ?? ''}', tag: apKind('${q['kind']}', '${q['what'] ?? ''}'), sub: of == 1 ? '' : '${_t('Step $n of $of', 'Step $n / $of')}  •  $chain'),
+        _who(q, '${q['text'] ?? ''}', tag: apKind('${q['kind']}', '${q['what'] ?? ''}'), sub: [if (of != 1) _t('Step $n of $of', 'Step $n / $of'), if (chain.isNotEmpty) chain].join('  •  ')),
         if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('wf-papers-$id')),      // (3.235.0) the leave's papers – to look
         // (3.263.0, rcl-hr step 47) an emergency leave / a late correction: its papers – only for the person whose step it is (spPaper), opened in the app
         if (q['kind'] == 'special')

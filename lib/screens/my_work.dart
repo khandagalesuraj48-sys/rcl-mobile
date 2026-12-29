@@ -1,7 +1,7 @@
 /// (3.262.0 – his words of 28-12-2026: "fixed duties by role … set once, appear every day"; "1-minute report … Done / Not done, photo or Marathi voice note,
 /// submit"; "linked to sign-out: 2 items pending, submit now … the OUT is still saved"; "monthly score, not linked to salary"; his approved picture 3)
 /// MY WORK – the employee's own:
-///  · [MyWorkScreen] – today: how much is done and until when, each duty and each one-time task with where it stands; yesterday's that can still be sent;
+///  · (3.267.0) the page itself – his tasks, the ones he gave and his daily work – is my_tasks.dart;
 ///  · [WorkReportScreen] – ONE duty or task: Done / Not done, how much, the photos, his voice in words, Submit;
 ///  · [askWorkAfterOut] – after his OUT is marked: what is left, "Submit now" / "Later" – nothing of the OUT waits for it;
 ///  · [WorkScoreScreen] – the month: on time, late, missed;
@@ -29,9 +29,9 @@ import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_me.dart' show kMeSky;
-import 'work_team.dart' show TeamWorkScreen, WorkSummaryScreen;
+import 'messages.dart' show FileHold, FilesRow;
+import 'my_tasks.dart' show MyTasksScreen, taskWhen;
 
-const _night = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0C1533), Color(0xFF1D3478)]);
 const kWorkGold = Color(0xFFF2C75C), kWorkSoft = Color(0xFFC9D3EE);
 Color get workGreen => sk.dark ? const Color(0xFF7B92D3) : const Color(0xFF152654);
 Color get workRed => sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E);
@@ -118,158 +118,6 @@ Widget workRow({required Key key, required (IconData, Color, Color) look, requir
       ),
     );
 
-String taskLine(Map t) => [
-      if (ws(t['by']).isNotEmpty) wt('From ${t['by']}', '${t['by']} यांच्याकडून', '${t['by']} की ओर से'),
-      if (ws(t['status']) == 'done') wt('waiting for them to accept', 'त्यांनी accept करायचे आहे') else if (t['over'] == true) wt('was due ${dayName(ws(t['due']))}', '${dayName(ws(t['due']))} पर्यंत होते', '${dayName(ws(t['due']))} तक था') else if (t['today'] == true) wt('due today', 'आजपर्यंत') else wt('by ${dayName(ws(t['due']))}', '${dayName(ws(t['due']))} पर्यंत', '${dayName(ws(t['due']))} तक'),
-      if (t['photo'] == true && ws(t['status']) != 'done') wt('photo needed', 'photo लागेल'),
-    ].join(' · ');
-
-class MyWorkScreen extends StatefulWidget {
-  const MyWorkScreen({super.key, required this.ask, this.task = 0});
-  final HrAsk ask;
-
-  /// a notification of a one-time task: that task is opened
-  final int task;
-  @override
-  State<MyWorkScreen> createState() => _MyWorkScreenState();
-}
-
-class _MyWorkScreenState extends State<MyWorkScreen> {
-  Map? d;
-  String err = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _load(first: true);
-  }
-
-  Future<void> _load({bool first = false}) async {
-    try {
-      final j = await widget.ask({'action': 'myWork'});
-      if (!mounted) return;
-      setState(() {
-        d = j;
-        err = '';
-      });
-      if (first && widget.task > 0) {
-        final t = wl(j['tasks']).where((x) => wn(x['id']) == widget.task && ws(x['status']) == 'open').firstOrNull;
-        if (t != null) await _open(t, task: true);
-      }
-    } catch (e) {
-      if (mounted) setState(() => err = errText(e));
-    }
-  }
-
-  Future<void> _open(Map x, {bool task = false, String day = ''}) async {
-    final j = await Navigator.of(context).push<Map>(hrRoute<Map>(WorkReportScreen(ask: widget.ask, what: x, task: task, day: day)));
-    if (!mounted) return;
-    if (j != null) {
-      setState(() => d = j);
-    } else {
-      unawaited(_load());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    LangScope.of(context);
-    final j = d ?? const {}, pad = DS.page(MediaQuery.sizeOf(context).width), items = wl(j['items']), tasks = wl(j['tasks']), back = wl(j['back']), n = wm(j['n']), may = wm(j['may']), off = ws(j['off']);
-    final day = ws(j['day']), by = indiaTime(ws(j['by'])), start = indiaTime(ws(j['start']));
-    return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'My Work', mr: 'माझे काम', height: day.isEmpty ? 64 : 84, below: [
-        if (day.isNotEmpty) m.Text([workDay(day), if (start.isNotEmpty && by.isNotEmpty) '$start – $by'].join(' · '), key: const Key('mw-day'), style: TextStyle(fontSize: 13, color: sk.onHead.withValues(alpha: .72))),
-      ]),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(key: const Key('mw-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
-          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('mw-err'))),
-          if (d == null && err.isEmpty) const SkeletonList(),
-          if (d != null) ...[
-            if (off.isNotEmpty)
-              hrCard(key: const Key('mw-off'), [Row(children: [workSign((Icons.weekend_rounded, const Color(0xFFE0E9FC), const Color(0xFF1F55C4))), const SizedBox(width: DS.s3), Expanded(child: Text(off == 'holiday' ? 'A holiday – nothing is asked today.' : 'Your weekly off – nothing is asked today.', mr: off == 'holiday' ? 'सुट्टी आहे – आज काही विचारले जात नाही.' : 'तुमची weekly off – आज काही विचारले जात नाही.', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.35)))])])
-            else if (wn(n['all']) > 0)
-              _count(n, by, j['over'] == true)
-            else
-              hrCard(key: const Key('mw-none'), [Text('No work is set for you today.', mr: 'आज तुमच्यासाठी काम ठरवलेले नाही.', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))]),
-            const SizedBox(height: DS.s3),
-            if (off.isEmpty)
-              for (final i in items)
-                workRow(
-                  key: Key('mw-i-${i['id']}'),
-                  look: workLook(i),
-                  name: dutyName(i),
-                  sub: i['rep'] is Map ? repLine(i, i['rep'] as Map) : dutyNeeds(i),
-                  end: workState(i['rep'] is Map ? i['rep'] as Map : null),
-                  onTap: () => _open(i, day: day),
-                ),
-            for (final t in tasks)
-              workRow(
-                key: Key('mw-t-${t['id']}'),
-                look: workLook(t, task: true),
-                name: ws(t['what']),
-                sub: [taskLine(t), if (t['back'] is Map) wt('Sent back: ${wm(t['back'])['why']}', 'परत पाठवले: ${wm(t['back'])['why']}')].join('\n'),
-                red: ws(t['status']) == 'open' && (t['over'] == true || t['today'] == true || t['back'] is Map),
-                end: ws(t['status']) == 'done' ? Icon(Icons.hourglass_top_rounded, size: 24, color: workAmber) : workState(null),
-                onTap: ws(t['status']) == 'open' ? () => _open(t, task: true) : null,
-              ),
-            for (final b in back) ...[
-              Padding(padding: const EdgeInsets.fromLTRB(2, DS.s2, 2, DS.s2), child: m.Text(wt('Not sent on ${workDay(ws(b['day']))} – it can still be sent today', '${workDay(ws(b['day']))} चे राहिले – आज अजून पाठवता येईल'), key: Key('mw-back-${b['day']}'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: workAmber))),
-              for (final i in wl(b['items']).where((x) => x['rep'] is! Map))
-                workRow(key: Key('mw-b-${i['id']}'), look: workLook(i), name: dutyName(i), sub: dutyNeeds(i), end: workState(null), onTap: () => _open(i, day: ws(b['day']))),
-            ],
-            const SizedBox(height: DS.s2),
-            if (items.isNotEmpty) _way('mw-score', Icons.donut_large_rounded, 'My score of the month', 'माझा महिन्याचा score', () => Navigator.of(context).push(hrRoute<void>(WorkScoreScreen(ask: widget.ask)))),
-            if (may['team'] == true) _way('mw-team', Icons.groups_rounded, 'Team work', 'टीमचे काम', () => Navigator.of(context).push(hrRoute<void>(TeamWorkScreen(ask: widget.ask)))),
-            if (may['summary'] == true) _way('mw-sum', Icons.summarize_rounded, 'Yesterday\'s work – all sites', 'कालचे काम – सगळ्या sites', () => Navigator.of(context).push(hrRoute<void>(WorkSummaryScreen(ask: widget.ask)))),
-          ],
-        ]),
-      ),
-    );
-  }
-
-  Widget _count(Map n, String by, bool over) {
-    final all = wn(n['all']).round(), done = wn(n['done']).round(), left = wn(n['left']).round();
-    return Container(
-      key: const Key('mw-count'),
-      padding: const EdgeInsets.fromLTRB(DS.s5, DS.s4, DS.s5, DS.s4),
-      decoration: BoxDecoration(gradient: _night, borderRadius: BorderRadius.circular(22)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(fit: BoxFit.scaleDown, child: m.Text(wt('$done of $all done', '$all पैकी $done झाले'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 25, fontWeight: FontWeight.w600, color: kWorkGold))),
-              const SizedBox(height: 2),
-              m.Text(left == 0 ? wt('All sent – thank you', 'सगळे पाठवले – धन्यवाद') : over ? wt('The time is over – send it now, it is marked late', 'वेळ संपली – आता पाठवा, उशिरा अशी नोंद होईल') : by.isEmpty ? '' : wt('Submit by $by', '$by पर्यंत पाठवा'), style: const TextStyle(fontSize: 13.5, color: kWorkSoft, height: 1.3)),
-            ]),
-          ),
-          const SizedBox(width: DS.s3),
-          const Icon(Icons.assignment_rounded, size: 40, color: kWorkGold),
-        ]),
-        const SizedBox(height: DS.s3),
-        ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: all == 0 ? 0 : done / all, minHeight: 8, backgroundColor: const Color(0xFF43568F), color: kWorkGold)),
-      ]),
-    );
-  }
-
-  Widget _way(String k, IconData i, String en, String mr, VoidCallback go) => Padding(
-        padding: const EdgeInsets.only(bottom: DS.s2),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: Key(k),
-            borderRadius: BorderRadius.circular(16),
-            onTap: go,
-            child: Ink(
-              decoration: sk.box(radius: 16),
-              padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s3),
-              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 24), child: Row(children: [Icon(i, size: 22, color: sk.link), const SizedBox(width: DS.s3), Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, size: 21, color: sk.muted)])),
-            ),
-          ),
-        ),
-      );
-}
-
 /* ───────────────────────── ONE REPORT ───────────────────────── */
 class WorkReportScreen extends StatefulWidget {
   const WorkReportScreen({super.key, required this.ask, required this.what, this.task = false, this.day = ''});
@@ -290,10 +138,11 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
   bool busy = false, listening = false, again = false, camera = false;
   String err = '';
   WorkSend? _send;
+  late final FileHold hold = FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c), via: 'workFileUrl');
 
   Map get w => widget.what;
   Map? get rep => w['rep'] is Map ? w['rep'] as Map : null;
-  int get need => widget.task ? (w['photo'] == true ? 1 : 0) : wn(w['photos']).round();
+  int get need => widget.task ? 0 : wn(w['photos']).round(); // (3.267.0) a task: a photo or a PDF is never compulsory
   String get unit => widget.task ? '' : ws(w['unit']);
   static const _max = 6;
 
@@ -305,6 +154,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
 
   @override
   void dispose() {
+    if (widget.task) hold.dispose();
     qty.dispose();
     words.dispose();
     super.dispose();
@@ -364,6 +214,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
   }
 
   Future<void> _submit() async {
+    if (widget.task && hold.busy) return;
     final say = words.text.trim(), q = qty.text.trim().replaceAll(',', '');
     String bad = '';
     if (done == null) {
@@ -384,11 +235,11 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
     try {
       final f = await s.files([for (final p in photos) p.jpg], voice, secs);
       final j = widget.task
-          ? await widget.ask({'action': 'workTaskDone', 'id': w['id'], 'note': say, 'files': f})
+          ? await widget.ask({'action': 'workTaskDone', 'id': w['id'], 'note': say, 'files': [...hold.body, ...f]})
           : await widget.ask({'action': 'workSubmit', 'client_id': s.cid, 'day': widget.day, 'duty': w['id'], 'done': done, if (unit.isNotEmpty && q.isNotEmpty) 'qty': num.parse(q), if (done == true) 'note': say else 'why': say, 'files': f});
       if (!mounted) return;
       HapticFeedback.lightImpact();
-      toast(context, widget.task ? wt('Sent – it closes when they accept it.', 'पाठवले – त्यांनी accept केले की बंद होईल.') : wt('Sent.', 'पाठवले.'));
+      toast(context, widget.task ? wt('Submitted for review.', 'तपासणीसाठी पाठवले.', 'जाँच के लिए भेजा।') : wt('Sent.', 'पाठवले.'));
       Navigator.of(context).pop(j);
     } catch (e) {
       if (mounted) {
@@ -407,7 +258,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
     return PopScope(
       canPop: !busy,
       child: Scaffold(
-        appBar: hrHead(context, sky: kMeSky, title: widget.task ? wt('Task', 'काम') : name, mr: widget.task ? 'काम' : name, height: 84, below: [m.Text(widget.task ? taskLine(w) : wt('My Work', 'माझे काम') + (widget.day.isEmpty ? '' : ' · ${workDay(widget.day)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.onHead.withValues(alpha: .72)))]),
+        appBar: hrHead(context, sky: kMeSky, title: widget.task ? wt('Mark as done', 'काम पूर्ण झाले', 'काम पूरा हुआ') : name, mr: widget.task ? 'काम पूर्ण झाले' : name, height: 84, below: [m.Text(widget.task ? taskWhen(w, '') : wt('Daily work', 'रोजचे काम', 'रोज़ का काम') + (widget.day.isEmpty ? '' : ' · ${workDay(widget.day)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.onHead.withValues(alpha: .72)))]),
         body: ListView(key: const Key('wr-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
           if (look) ..._sent(r) else ..._form(name),
         ]),
@@ -458,7 +309,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
         if (widget.task)
           hrCard(key: const Key('wr-what'), [
             m.Text(name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: sk.ink, height: 1.4)),
-            if (w['back'] is Map) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(wt('${wm(w['back'])['by']} sent it back: ${wm(w['back'])['why']}', '${wm(w['back'])['by']} यांनी परत पाठवले: ${wm(w['back'])['why']}'), key: const Key('wr-back'), style: TextStyle(fontSize: 14, color: workRed, height: 1.4))),
+            if (w['back'] is Map) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(wt('Sent back by ${wm(w['back'])['by']}: ${wm(w['back'])['why']}', '${wm(w['back'])['by']} यांनी परत पाठवले: ${wm(w['back'])['why']}'), key: const Key('wr-back'), style: TextStyle(fontSize: 14, color: workRed, height: 1.4))),
           ])
         else
           Row(children: [_pick('wr-done', true, Icons.check_rounded, 'Done', 'झाले', const Color(0xFF182A5E)), const SizedBox(width: DS.s3), _pick('wr-not', false, Icons.close_rounded, 'Not done', 'झाले नाही', const Color(0xFFB3261E))]),
@@ -467,15 +318,15 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
           TextField(key: const Key('wr-qty'), controller: qty, enabled: !busy, keyboardType: const TextInputType.numberWithOptions(decimal: true), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink), decoration: InputDecoration(suffixText: unit, hintText: '0', filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
         ],
         if (done != null) ...[
-          _label(need > 0 && done == true ? (need == 1 ? 'Photo' : 'Photos ($need needed)') : 'Photo (if you want)', need > 0 && done == true ? (need == 1 ? 'Photo' : 'Photo ($need हवेत)') : 'Photo (हवा असेल तर)'),
-          _photos(),
-          _label(done == false ? 'Why? Say it – no need to write' : 'Say it – no need to write', done == false ? 'का? बोला – लिहायची गरज नाही' : 'मराठीत बोला – लिहायची गरज नाही'),
+          _label(widget.task ? 'Photo or PDF (optional)' : need > 0 && done == true ? (need == 1 ? 'Photo' : 'Photos ($need needed)') : 'Photo (optional)', widget.task ? 'Photo किंवा PDF (हवे असेल तर)' : need > 0 && done == true ? (need == 1 ? 'Photo' : 'Photo ($need हवेत)') : 'Photo (हवा असेल तर)'),
+          if (widget.task) FilesRow(hold, button: true) else _photos(),
+          _label(done == false ? 'Reason – speak or write' : 'Note – speak or write', done == false ? 'का? बोला – लिहायची गरज नाही' : 'मराठीत बोला – लिहायची गरज नाही'),
           _voice(),
         ],
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wr-err'))),
         const SizedBox(height: DS.s5),
         hrButton('Submit', 'Submit करा', key: const Key('wr-send'), busy: busy, onTap: listening || camera ? null : _submit),
-        if (widget.task) Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('It is closed when the person who gave it accepts it.', mr: 'ज्यांनी दिले त्यांनी accept केले की काम बंद होते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted))),
+        if (widget.task) Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('The task closes after it is accepted.', mr: 'स्वीकारल्यावर काम बंद होते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted))),
       ];
 
   Widget _photos() => Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
@@ -561,7 +412,7 @@ Future<void> askWorkAfterOut(BuildContext context, HrAsk ask) async {
       ),
     ),
   );
-  if (go == true && context.mounted) await Navigator.of(context).push(hrRoute<void>(MyWorkScreen(ask: ask)));
+  if (go == true && context.mounted) await Navigator.of(context).push(hrRoute<void>(MyTasksScreen(ask: ask)));
 }
 
 /* ───────────────────────── THE MONTH ───────────────────────── */

@@ -181,11 +181,15 @@ class _NotesScreenState extends State<NotesScreen> {
     final act = Notes.i.pending > 0 ? Notes.i.pending : rows.where((n) => n.pending).length;
     final yes = await showSheet<bool>(
       context: context,
-      backgroundColor: sk.card,
+      backgroundColor: const Color(0xFFD9A93F),
+      showDragHandle: false,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
       builder: (c) => Container(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFD9A93F), width: 4))),
-        padding: const EdgeInsets.fromLTRB(DS.s5, DS.s6, DS.s5, DS.s5),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        margin: const EdgeInsets.only(top: 4),
+        decoration: BoxDecoration(color: sk.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
+        padding: EdgeInsets.fromLTRB(DS.s5, DS.s6, DS.s5, DS.s5 + MediaQuery.paddingOf(c).bottom),
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           rkMedal(Icons.done_all_rounded, size: 76, gold: true),
           const SizedBox(height: DS.s4),
           m.Text(_t('Clear all notifications?', 'सगळ्या सूचना काढायच्या?'), textAlign: TextAlign.center, style: royal(21, sk.ink)),
@@ -202,7 +206,7 @@ class _NotesScreenState extends State<NotesScreen> {
             const SizedBox(width: DS.s3),
             Expanded(child: rkButton(_t('Clear all', 'सगळ्या काढा'), key: const Key('ask-yes'), onTap: () => Navigator.of(c).pop(true))),
           ]),
-        ]),
+        ])),
       ),
     );
     if (yes != true || !mounted) return;

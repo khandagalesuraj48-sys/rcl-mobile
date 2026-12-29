@@ -1,8 +1,8 @@
 /// (3.262.0 – his words of 28-12-2026: "1 hour later: reporting manager gets one list of missing names"; "one-time tasks (person, due date, photo proof;
 /// closes only when the manager accepts)"; "next morning: he gets one site-wise summary"; his approved picture 4) MY WORK – who has people under him:
-///  · [TeamWorkScreen] – a day: sent, missing, on leave; who is missing with what and "Remind"; tasks to accept; "Give a task";
+///  · [TeamWorkScreen] – a day: sent, missing, on leave; who is missing with what and "Remind";
 ///  · [PersonWorkScreen] – one person's day: each duty, his words, the photos (full screen inside the app), his voice;
-///  · [GiveTaskScreen] – to whom, what, by when, a photo needed · [AcceptTaskScreen] – what he did: Accept, or send back with why;
+///  · [GiveTaskScreen] – to whom, what, by when, its photos / PDFs (3.267.0: his tasks and the ones to review are in my_tasks.dart);
 ///  · [WorkSummaryScreen] – yesterday, site by site, who is missing again and again, the tasks overdue.
 /// Whom he may see or give to is rcl-hr's (`lib/act_work.js` – the whole chain under him); nobody accepts his own.
 library;
@@ -19,10 +19,12 @@ import '../core/my_work.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_me.dart' show hrFace, kMeSky;
+import 'messages.dart' show FileHold, FilesRow;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import 'my_work.dart' show WorkScoreScreen, kWorkGold, kWorkSoft, repLine, workAmber, workDay, workGreen, workLook, workRed, workSign, workState;
 
@@ -62,12 +64,9 @@ Widget _line(Widget lead, String a, String b, Widget? end, {Key? key, bool last 
     );
 
 class TeamWorkScreen extends StatefulWidget {
-  const TeamWorkScreen({super.key, required this.ask, this.day = '', this.task = 0});
+  const TeamWorkScreen({super.key, required this.ask, this.day = ''});
   final HrAsk ask;
   final String day;
-
-  /// a notification "Done: …": that task is opened to accept
-  final int task;
   @override
   State<TeamWorkScreen> createState() => _TeamWorkScreenState();
 }
@@ -83,10 +82,10 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
   @override
   void initState() {
     super.initState();
-    _load(first: true);
+    _load();
   }
 
-  Future<void> _load({bool first = false}) async {
+  Future<void> _load() async {
     if (mounted) setState(() => reading = true);
     try {
       final j = await widget.ask({'action': 'workTeam', if (day.isNotEmpty) 'day': day, if (all) 'all': true});
@@ -96,10 +95,6 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
         day = ws(j['day']);
         err = '';
       });
-      if (first && widget.task > 0) {
-        final t = wl(j['accept']).where((x) => wn(x['id']) == widget.task).firstOrNull;
-        if (t != null) await _accept(t);
-      }
     } catch (e) {
       if (mounted) setState(() => err = errText(e));
     } finally {
@@ -121,16 +116,6 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
     }
   }
 
-  Future<void> _accept(Map t) async {
-    final ok = await Navigator.of(context).push<bool>(hrRoute<bool>(AcceptTaskScreen(ask: widget.ask, task: t)));
-    if (ok == true && mounted) unawaited(_load());
-  }
-
-  Future<void> _give() async {
-    final ok = await Navigator.of(context).push<bool>(hrRoute<bool>(GiveTaskScreen(ask: widget.ask)));
-    if (ok == true && mounted) unawaited(_load());
-  }
-
   void _person(Map p) => Navigator.of(context).push(hrRoute<void>(PersonWorkScreen(ask: widget.ask, person: p, day: day)));
 
   static String why(String w) => switch (w) { 'leave' => wt('On leave', 'रजेवर'), 'off' => wt('Weekly off', 'Weekly off'), 'holiday' => wt('Holiday', 'सुट्टी'), _ => wt('Not in', 'आलेले नाहीत') };
@@ -138,7 +123,7 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
   @override
   Widget build(BuildContext context) {
     LangScope.of(context);
-    final j = d ?? const {}, n = wm(j['n']), today = ws(j['today']), missing = wl(j['missing']), sent = wl(j['sent']), away = wl(j['away']), accept = wl(j['accept']), open = wl(j['tasks']);
+    final j = d ?? const {}, n = wm(j['n']), today = ws(j['today']), missing = wl(j['missing']), sent = wl(j['sent']), away = wl(j['away']);
     Widget count(String k, String en, String mr, Object? v, Color c) {
       final on = only == k;
       return Expanded(
@@ -201,25 +186,11 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
                   ),
               ]),
             if (only.isEmpty && missing.isEmpty) hrCard(key: const Key('wt-none'), [m.Text(sent.isEmpty && away.isEmpty ? wt('No work is set for your team yet. HR sets it on the web: My Work.', 'तुमच्या टीमसाठी काम अजून ठरवलेले नाही. HR ते web वर ठरवते: My Work.') : sent.isEmpty ? wt('Nobody of your team is at work yet.', 'टीममधील कोणी अजून कामावर नाही.') : wt('Everybody who is at work has sent it.', 'कामावर असलेल्या सगळ्यांनी पाठवले आहे.'), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.35))]),
-            if (only.isEmpty && accept.isNotEmpty) ...[
-              const SizedBox(height: DS.s3),
-              hrCard(key: const Key('wt-accept'), [
-                hrTitle('Tasks to accept', 'Accept करायची कामे'),
-                for (final (i, t) in accept.indexed) _line(_face(ws(wm(t['who'])['name'])), ws(t['what']), [ws(wm(t['who'])['name']), if (wn(wm(t['done'])['photos']) > 0) photosWord(wn(wm(t['done'])['photos']).round())].join(' · '), _small(Key('wt-a-${t['id']}'), 'Look', 'पाहा', () => _accept(t), navy: true), last: i == accept.length - 1, onTap: () => _accept(t)),
-              ]),
-            ],
             if ((only.isEmpty || only == 'sent') && sent.isNotEmpty) ...[
               const SizedBox(height: DS.s3),
               hrCard(key: const Key('wt-sent'), [
                 hrTitle('Submitted', 'पाठवले'),
                 for (final (i, p) in sent.indexed) _line(_face(ws(p['name'])), ws(p['name']), wl(p['items']).map((x) => wm(x['rep'])['done'] == true ? dutyName(x) : wt('${dutyName(x)}: not done', '${dutyName(x)}: झाले नाही', '${dutyName(x)}: नहीं हुआ')).join(' · '), ws(p['st']) == 'late' ? stateChip(wt('Late', 'उशिरा'), 's') : Icon(Icons.chevron_right_rounded, size: 21, color: sk.muted), key: Key('wt-p-${p['code']}'), last: i == sent.length - 1, onTap: () => _person(p)),
-              ]),
-            ],
-            if (only.isEmpty && open.isNotEmpty) ...[
-              const SizedBox(height: DS.s3),
-              hrCard(key: const Key('wt-tasks'), [
-                hrTitle('Tasks given', 'दिलेली कामे'),
-                for (final (i, t) in open.indexed) _line(_face(ws(wm(t['who'])['name'])), ws(t['what']), '${wm(t['who'])['name']} · ${t['over'] == true ? wt('was due ${dayName(ws(t['due']))}', '${dayName(ws(t['due']))} पर्यंत होते', '${dayName(ws(t['due']))} तक था') : wt('by ${dayName(ws(t['due']))}', '${dayName(ws(t['due']))} पर्यंत', '${dayName(ws(t['due']))} तक')}', IconButton(key: Key('wt-x-${t['id']}'), tooltip: wt('Take it back', 'परत घ्या'), onPressed: () => _off(t), icon: const Icon(Icons.undo_rounded, size: 20)), red: t['over'] == true, last: i == open.length - 1),
               ]),
             ],
             if ((only.isEmpty || only == 'away') && away.isNotEmpty) ...[
@@ -229,23 +200,12 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
                 for (final (i, p) in away.indexed) _line(_face(ws(p['name'])), ws(p['name']), why(ws(p['why'])), null, last: i == away.length - 1),
               ]),
             ],
-            const SizedBox(height: DS.s5),
-            hrButton('+ Give a task', '+ काम द्या', key: const Key('wt-give'), onTap: _give),
           ],
         ]),
       ),
     );
   }
 
-  Future<void> _off(Map t) async {
-    if (!await ask(context, wt('Take this task back?', 'हे काम परत घ्यायचे?'), '${t['what']}\n\n${wt('${wm(t['who'])['name']} is told.', '${wm(t['who'])['name']} यांना कळवले जाईल.')}', yes: wt('Take it back', 'परत घ्या'), danger: true)) return;
-    try {
-      await widget.ask({'action': 'workTaskCancel', 'id': t['id']});
-      if (mounted) unawaited(_load());
-    } catch (e) {
-      if (mounted) toast(context, errText(e), bad: true);
-    }
-  }
 }
 
 /// The photos and the voice of a report / a task – asked when it is opened; a photo opens full screen inside the app, the voice in the phone's player.
@@ -281,7 +241,7 @@ class _WorkFilesState extends State<WorkFiles> {
   }
 
   void _open(int at) => Navigator.of(context).push(hrRoute<void>(FileViewer(title: widget.title, start: at, files: [
-        for (final (i, _) in files!.where((f) => f['kind'] == 'photo').indexed) ViewFile(name: '${widget.title} ${i + 1}', mime: 'image/jpeg', sub: '', link: () async => ws((await _read()).where((f) => f['kind'] == 'photo').elementAt(i)['url'])),
+        for (final (i, f) in files!.where((f) => f['kind'] != 'voice').indexed) ViewFile(name: ws(f['name']).isNotEmpty ? ws(f['name']) : '${widget.title} ${i + 1}', mime: f['kind'] == 'pdf' ? 'application/pdf' : 'image/jpeg', sub: '', link: () async => ws((await _read()).where((f) => f['kind'] != 'voice').elementAt(i)['url'])),
       ])));
 
   @override
@@ -289,11 +249,11 @@ class _WorkFilesState extends State<WorkFiles> {
     if (err.isNotEmpty) return m.Text(err, style: TextStyle(fontSize: 13, color: workRed));
     final l = files;
     if (l == null) return const Padding(padding: EdgeInsets.all(DS.s3), child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)));
-    final ph = [for (final f in l) if (f['kind'] == 'photo') f], v = l.where((f) => f['kind'] == 'voice').firstOrNull;
+    final ph = [for (final f in l) if (f['kind'] != 'voice') f], v = l.where((f) => f['kind'] == 'voice').firstOrNull;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       if (ph.isNotEmpty)
         Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-          for (final (i, f) in ph.indexed) GestureDetector(key: Key('wf-$i'), onTap: () => _open(i), child: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(ws(f['url']), width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFDDE3EE), child: Icon(Icons.image_outlined, color: sk.muted))))),
+          for (final (i, f) in ph.indexed) GestureDetector(key: Key('wf-$i'), onTap: () => _open(i), child: f['kind'] == 'pdf' ? Container(width: 104, height: 104, padding: const EdgeInsets.all(DS.s2), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.picture_as_pdf_rounded, size: 34, color: sk.link), const SizedBox(height: 4), m.Text(ws(f['name']), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: sk.ink))])) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(ws(f['url']), width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFDDE3EE), child: Icon(Icons.image_outlined, color: sk.muted))))),
         ]),
       if (v != null)
         TextButton.icon(
@@ -356,7 +316,8 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   final what = TextEditingController();
   late Map to = widget.to;
   late String due = today;
-  bool photo = true, busy = false;
+  bool busy = false;
+  late final FileHold hold = FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c), via: 'workFileUrl');
   String err = '';
   late final String cid = WorkSend(widget.ask, (a, b, c) async {}).cid;
 
@@ -364,6 +325,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
 
   @override
   void dispose() {
+    hold.dispose();
     what.dispose();
     super.dispose();
   }
@@ -384,16 +346,17 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   }
 
   Future<void> _give() async {
-    final w = what.text.trim(), bad = to.isEmpty ? wt('Choose the person.', 'कोणाला ते निवडा.') : w.length < 3 ? wt('Write the work.', 'काम लिहा.') : '';
+    final w = what.text.trim(), bad = to.isEmpty ? wt('Choose the person.', 'कोणाला ते निवडा.') : w.length < 3 ? wt('Write the task.', 'काम लिहा.') : '';
     if (bad.isNotEmpty) return setState(() => err = bad);
+    if (hold.busy) return;
     setState(() {
       busy = true;
       err = '';
     });
     try {
-      await widget.ask({'action': 'workTaskGive', 'client_id': cid, 'to': to['id'], 'what': w, 'due': due, 'photo': photo});
+      await widget.ask({'action': 'workTaskGive', 'client_id': cid, 'to': to['id'], 'what': w, 'due': due, if (hold.files.isNotEmpty) 'files': hold.body});
       if (!mounted) return;
-      toast(context, wt('Given – ${to['name']} is told.', 'दिले – ${to['name']} यांना कळवले आहे.'));
+      toast(context, wt('Task assigned to ${to['name']}.', '${to['name']} यांना काम दिले.', '${to['name']} को काम दिया।'));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -412,13 +375,13 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     Widget label(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2), child: Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.muted)));
     Widget chip(String k, String text, bool on, VoidCallback go) => ChoiceChip(key: Key(k), label: m.Text(text), selected: on, onSelected: busy ? null : (_) => go(), showCheckmark: false, selectedColor: sk.dark ? const Color(0xFF3A3427) : const Color(0xFF14224A), backgroundColor: sk.card, side: BorderSide(color: on ? Colors.transparent : sk.hair), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11), labelStyle: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: on ? Colors.white : sk.ink));
     return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'Give a task', mr: 'काम द्या', height: 64),
+      appBar: hrHead(context, sky: kMeSky, title: 'Assign a task', mr: 'काम द्या', height: 64),
       body: ListView(key: const Key('wg-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: _pad(context), children: [
-        label('To whom', 'कोणाला'),
+        label('Assign to', 'कोणाला'),
         Material(color: Colors.transparent, child: InkWell(key: const Key('wg-to'), borderRadius: BorderRadius.circular(18), onTap: busy ? null : _who, child: Ink(decoration: sk.box(radius: 18), padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s4), child: Row(children: [Expanded(child: m.Text(to.isEmpty ? wt('Choose', 'निवडा') : '${to['name']} · ${to['code']}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: to.isEmpty ? sk.muted : sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.muted)])))),
-        label('What', 'काय काम'),
+        label('Task', 'काय काम'),
         TextField(key: const Key('wg-what'), controller: what, enabled: !busy, minLines: 3, maxLines: 8, maxLength: 500, keyboardType: TextInputType.multiline, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 15.5, color: sk.ink), decoration: InputDecoration(filled: true, fillColor: sk.card, counterText: '', border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)))),
-        label('By when', 'कधीपर्यंत'),
+        label('Due date', 'कधीपर्यंत'),
         Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
           chip('wg-d0', wt('Today', 'आज'), due == days[0], () => setState(() => due = days[0])),
           chip('wg-d1', wt('Tomorrow', 'उद्या'), due == days[1], () => setState(() => due = days[1])),
@@ -426,12 +389,13 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
           chip('wg-dx', days.contains(due) ? wt('Another day', 'दुसरा दिवस') : dayName(due), !days.contains(due), _date),
         ]),
         const SizedBox(height: DS.s4),
-        Material(color: Colors.transparent, child: Ink(decoration: sk.box(radius: 18), child: SwitchListTile(key: const Key('wg-photo'), value: photo, onChanged: busy ? null : (v) => setState(() => photo = v), title: Text('Photo needed', mr: 'Photo लागेल', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink)), activeTrackColor: const Color(0xFF182A5E)))),
+        label('Photo or PDF (optional)', 'Photo किंवा PDF (हवे असेल तर)'),
+        FilesRow(hold, button: true),
         const SizedBox(height: DS.s3),
-        Container(padding: const EdgeInsets.all(DS.s4), decoration: BoxDecoration(color: sk.dark ? const Color(0xFF232329) : const Color(0xFFE9EDF7), borderRadius: BorderRadius.circular(16)), child: Text('When it is done, the photo comes to you. The task closes only when you accept it – or you send it back with why.', mr: 'काम झाले की photo तुमच्याकडे येतो. तुम्ही accept केले तरच काम बंद होते – नाहीतर कारणासह परत.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4))),
+        m.Text(wt('The task closes only after you accept it.', 'तुम्ही स्वीकारल्यावरच काम बंद होते.', 'आपके स्वीकारने पर ही काम बंद होगा।'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wg-err'))),
         const SizedBox(height: DS.s5),
-        hrButton('Give', 'काम द्या', key: const Key('wg-send'), busy: busy, onTap: _give),
+        hrButton('Assign task', 'काम द्या', key: const Key('wg-send'), busy: busy, onTap: _give),
       ]),
     );
   }
@@ -482,7 +446,7 @@ class _WhoScreenState extends State<_WhoScreen> {
     LangScope.of(context);
     final l = people;
     return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'To whom', mr: 'कोणाला', height: 64),
+      appBar: hrHead(context, sky: kMeSky, title: 'Assign to', mr: 'कोणाला', height: 64),
       body: ListView(key: const Key('ww-page'), padding: _pad(context), children: [
         TextField(
           key: const Key('ww-q'),
@@ -498,75 +462,6 @@ class _WhoScreenState extends State<_WhoScreen> {
         if (l == null && err.isEmpty) const SkeletonList(),
         if (l != null && l.isEmpty) hrCard([Text('Nobody under you has this name or code.', mr: 'तुमच्या टीममध्ये या नावाचे कोणी नाही.', style: TextStyle(fontSize: 14, color: sk.muted))]),
         if (l != null && l.isNotEmpty) hrCard([for (final (i, p) in l.indexed) _line(_face(ws(p['name'])), ws(p['name']), [ws(p['code']), if (ws(p['designation']).isNotEmpty) ws(p['designation'])].join(' · '), null, key: Key('ww-${p['code']}'), last: i == l.length - 1, onTap: () => Navigator.of(context).pop(p))]),
-      ]),
-    );
-  }
-}
-
-class AcceptTaskScreen extends StatefulWidget {
-  const AcceptTaskScreen({super.key, required this.ask, required this.task});
-  final HrAsk ask;
-  final Map task;
-  @override
-  State<AcceptTaskScreen> createState() => _AcceptTaskScreenState();
-}
-
-class _AcceptTaskScreenState extends State<AcceptTaskScreen> {
-  final note = TextEditingController();
-  bool busy = false, back = false;
-  String err = '';
-
-  @override
-  void dispose() {
-    note.dispose();
-    super.dispose();
-  }
-
-  Future<void> _decide(bool ok) async {
-    if (!ok && !back) return setState(() => back = true); // why – first
-    if (!ok && note.text.trim().length < 3) return setState(() => err = wt('Write why it goes back.', 'परत का पाठवता ते लिहा.'));
-    setState(() {
-      busy = true;
-      err = '';
-    });
-    try {
-      await widget.ask({'action': 'workTaskDecide', 'id': widget.task['id'], 'ok': ok, 'note': note.text.trim()});
-      if (!mounted) return;
-      toast(context, ok ? wt('Accepted – the task is closed.', 'Accept केले – काम बंद झाले.') : wt('Sent back – he is told.', 'परत पाठवले – त्यांना कळवले आहे.'));
-      Navigator.of(context).pop(true);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          busy = false;
-          err = errText(e);
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    LangScope.of(context);
-    final t = widget.task, w = wm(t['who']), d = wm(t['done']);
-    return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'Task done', mr: 'काम झाले', height: 64),
-      body: ListView(key: const Key('wa-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: _pad(context), children: [
-        hrCard([
-          m.Text(ws(t['what']), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink, height: 1.35)),
-          const SizedBox(height: DS.s2),
-          m.Text(['${w['name']} · ${w['code']}', wt('due ${dayName(ws(t['due']))}', '${dayName(ws(t['due']))} पर्यंत', '${dayName(ws(t['due']))} तक'), if (ws(d['at']).isNotEmpty) wt('done at ${indiaTime(ws(d['at']))}', '${indiaTime(ws(d['at']))} ला झाले', '${indiaTime(ws(d['at']))} को हुआ')].join(' · '), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
-          if (ws(d['note']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: m.Text(ws(d['note']), key: const Key('wa-note'), style: TextStyle(fontSize: 15, color: sk.ink, height: 1.4))),
-          if (wn(d['photos']) > 0 || d['voice'] == true) Padding(padding: const EdgeInsets.only(top: DS.s3), child: WorkFiles(ask: widget.ask, of: {'task': t['id']}, title: ws(t['what']))),
-        ]),
-        if (back) ...[
-          Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2), child: Text('What is still to be done?', mr: 'अजून काय करायचे आहे?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.muted))),
-          TextField(key: const Key('wa-why'), controller: note, autofocus: true, enabled: !busy, minLines: 2, maxLines: 6, maxLength: 500, decoration: InputDecoration(filled: true, fillColor: sk.card, counterText: '', border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)))),
-        ],
-        if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wa-err'))),
-        const SizedBox(height: DS.s5),
-        if (!back) hrButton('Accept – close the task', 'Accept – काम बंद करा', key: const Key('wa-yes'), busy: busy, onTap: () => _decide(true)),
-        const SizedBox(height: DS.s3),
-        OutlinedButton(key: const Key('wa-no'), onPressed: busy ? null : () => _decide(false), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: workRed, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), child: Text('Send back', mr: 'परत पाठवा')),
       ]),
     );
   }

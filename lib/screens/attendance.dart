@@ -33,6 +33,11 @@ import '../core/session.dart';
 import '../ui/attend_look.dart';
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
+import '../ui/royal.dart';
+import '../core/ds.dart';
+import '../ui/royal_kit.dart';
+import '../ui/theme.dart' show royal;
+import 'leave.dart' show LeaveScreen;
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
@@ -107,10 +112,6 @@ AttendSender? attendSender(Session s) {
   );
 }
 
-String _or(Object? v) {
-  final t = '${v ?? ''}';
-  return t.isEmpty ? '–' : t;
-}
 
 /// (3.107.0, the clean screens he approved: "je required nahi te text kadhayche … app purn english") ONE language on these
 /// screens: English while none is chosen, the app's own Marathi words when Marathi is (Me → Language).
@@ -151,7 +152,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
   AttendFix? fix;
   String err = '', done = '';
   bool loading = true, started = false, busy = false, dev = false, looking = false;
-  int teamWait = 0; // the requests of the people who report to him that wait for him (rcl-hr step 5)
   double slide = 0; // how far the punch bar's sun is pulled
   bool _autoDone = false, _autoOn = false; // (auto) tried once; going on now
   Uint8List? _shot; // (3.200.0) the face just taken – shown while the punch is marked
@@ -389,7 +389,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       });
       // (3.255.0) one press: the punch first – what the page would show beside it is asked only when the page stays open (_auto)
       if (!widget.auto || _autoDone) {
-        _team();
         _lionLoad();
       }
       _auto();
@@ -434,15 +433,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     await Navigator.of(context).push(hrRoute<void>(MyDocsScreen(ask: _hr)));
     if (!mounted) return;
     await _lionLoad();
-  }
-
-  // the requests of his team that wait for him – asked quietly: a server without them (before its step 5) simply shows nothing
-  Future<void> _team() async {
-    try {
-      final t = await _hr({'action': 'teamRegs'});
-      if (!mounted) return;
-      setState(() => teamWait = (t['rows'] as List? ?? const []).length);
-    } catch (_) {/* nothing to show */}
   }
 
   /// One punch to the server (core/attend_send.dart AttendSender.send) – what is being sent again is shown meanwhile.
@@ -593,7 +583,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     _autoDone = true;
     if (_held || me?['may'] == false || dev || '${me?['phone'] ?? ''}' == 'other' || _places.isEmpty || _dayDone || _onLeave != null || _docsHeld || (widget.want.isNotEmpty && _next != widget.want)) {
       setState(() {});
-      _team();
       _lionLoad();
       return;
     }
@@ -601,7 +590,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     _punch().whenComplete(() {
       if (!mounted) return;
       setState(() => _autoOn = false);
-      _team(); // (3.255.0) the page stays open: what it shows beside the punch
       _lionLoad();
     });
   }
@@ -956,8 +944,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     Expanded(
                         child: _tile(const Key('att-reqs'), 'R', const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularization', 'Regularization', () async {
                       await Navigator.of(context).push(hrRoute<void>(AttendRegsScreen(ask: _hr)));
-                      _team();
-                    }, badge: teamWait)),
+                    })),
                   ]),
                 ],
               ]),
@@ -1482,6 +1469,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     regDays = j['reg_days'] is num ? (j['reg_days'] as num).toInt() : 0;
     reg = j['reg'] is Map ? j['reg'] as Map : const {};
     loading = false;
+    if (sel.isEmpty && today.startsWith(month)) sel = today; // today's IN and OUT stand under the calendar at once
   }
 
   /// (3.154.0, asked 21-11-2026: "attendance tab nehmi server kadhun data ghetoy … cache data dakhwel … new lagech disel") the
@@ -1591,16 +1579,9 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   /// gone. A day to come (and a day with nothing) is an empty box that cannot be touched.
   /// (3.108.0, his screens) the head is the sky with his days for pay "9.5 days · of 11 working days so far" and the month in
   /// its pill (‹ ›); Present · Half day · Absent · Leave; the colours' names under the calendar.
-  /// 0 the calendar, 1 the list of days; the list's filter ('' all, a code, 'late')
+  /// 0 the calendar, 1 Apply leave (3.267.0 – his words: "attendance tab madhe calendar ani apply leave")
   int view = 0;
-  String filt = '';
 
-  static int? _hm(Object? v) {
-    final t = '${v ?? ''}', i = t.indexOf(':');
-    if (i < 1) return null;
-    final h = int.tryParse(t.substring(0, i)), mi = int.tryParse(t.substring(i + 1, (i + 3).clamp(0, t.length)));
-    return h == null || mi == null ? null : h * 60 + mi;
-  }
 
 
 
@@ -1621,92 +1602,45 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     final paid = total['paid'] is num ? total['paid'] as num : null;
     final pct = paid == null || work <= 0 ? null : (paid / work).clamp(0.0, 1.0).toDouble();
     bool late(Map d) => d['late_min'] is num && (d['late_min'] as num) > 0;
-    final lates = days.where(late).length, ins = [for (final d in days) if (_hm(d['in']) != null) _hm(d['in'])!];
-    final avgIn = ins.isEmpty ? null : (ins.reduce((x, z) => x + z) / ins.length).round();
     const gold = Color(0xFFDDAD40);
 
-    Widget stat(String key, String en, String mr, Object? v, Color c) => Expanded(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('${v ?? 0}', key: Key('att-t-$key'), style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w600, color: c, height: 1.15)),
-            const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE)))),
-          ]),
-        );
-    Widget bar() => Container(width: 1, height: 30, color: const Color(0x33FFFFFF));
-    Widget tile(String key, IconData icon, String v, String en, String mr) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-            decoration: sk.box(radius: 18),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 17, color: sk.link),
-              const SizedBox(height: 5),
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, key: Key('att-i-$key'), maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: sk.muted))),
-            ]),
-          ),
-        );
-    Widget seg(int i, String key, IconData icon, String en, String mr) => Expanded(
-          child: GestureDetector(
-            key: Key('att-v-$key'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => view = i),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(color: view == i ? sk.blank : Colors.transparent, borderRadius: BorderRadius.circular(99), border: Border.all(color: view == i ? gold.withValues(alpha: .75) : Colors.transparent, width: 1.2)),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 16, color: view == i ? sk.ink : sk.faint),
-                const SizedBox(width: 7),
-                Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: view == i ? sk.ink : sk.faint)),
-              ]),
-            ),
-          ),
-        );
-    // a day of the calendar: round, in the colour of what it counts as; today in a gold ring; the day opened: navy
+    // a day of the calendar (3.267.0 – his approved picture Final_2): a square in the colour of what it counts as, its letters under the date; the day opened in a gold edge; a dot on a late day
     Widget cell(int n) {
       final day = '$month-${n.toString().padLeft(2, '0')}', d = byDay[day];
       if (d == null) {
-        return SizedBox(height: 40, child: Center(child: m.Text('$n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.blankInk))));
+        return Container(height: 46, alignment: Alignment.center, decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: sk.hair)), child: m.Text('$n', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: sk.blankInk)));
       }
-      final code = '${d['code'] ?? ''}', lk = _look(code), on = sel == day, off = code == 'WO' || code == 'H' || code.isEmpty;
+      final code = '${d['code'] ?? ''}', lk = code == 'H' ? sk.tint(const Color(0xFF2B62C9), const Color(0xFFE0EAFC)) : _look(code), on = sel == day, bare = code.isEmpty || code == 'IN';
+      final word = bare ? (day == now ? _t('Today', 'आज') : '') : switch (code) { 'WOP' || 'HP' => 'P', 'MIS' => 'A', _ => code };
       return GestureDetector(
         key: Key('att-d-$day'),
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => sel = day),
-        child: SizedBox(
-          height: 40,
-          child: Center(
-            child: Stack(clipBehavior: Clip.none, children: [
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: on ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF24408A), Color(0xFF0B1733)]) : null,
-                  color: on || off ? null : lk.$2,
-                  border: day == now ? Border.all(color: gold, width: 2) : null,
-                ),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  m.Text('$n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.1, color: on ? const Color(0xFFF7DE8E) : off ? sk.faint : lk.$1)),
-                  if (code.isNotEmpty) Container(width: 5, height: 5, margin: const EdgeInsets.only(top: 2), decoration: BoxDecoration(color: on ? const Color(0xFFF7DE8E) : code == 'H' ? const Color(0xFF3D7BE0) : lk.$1, shape: BoxShape.circle)),
-                ]),
-              ),
-              if (late(d)) Positioned(right: -1, top: -1, child: Container(width: 10, height: 10, decoration: BoxDecoration(color: const Color(0xFFE6A417), shape: BoxShape.circle, border: Border.all(color: sk.card, width: 2)))),
-            ]),
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: bare ? sk.card : lk.$2, borderRadius: BorderRadius.circular(13), border: Border.all(color: on ? gold : bare ? sk.line : Colors.transparent, width: on ? 2.2 : 1), boxShadow: on ? const [BoxShadow(color: Color(0x40DDAD40), blurRadius: 9, offset: Offset(0, 3))] : null),
+            child: FittedBox(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                m.Text('$n', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.15, color: bare ? sk.ink : lk.$1)),
+                if (word.isNotEmpty) m.Text(word, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, height: 1.2, color: bare ? sk.ink : lk.$1)),
+              ]),
+            ),
           ),
-        ),
+          if (late(d)) Positioned(right: 3, top: 3, child: Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFFE6A417), shape: BoxShape.circle))),
+        ]),
       );
     }
 
     // (3.122.0) the days turn in, a row after a row (again when another month is opened)
-    final cells = <Widget>[for (var i = 0; i < first; i++) const SizedBox(height: 40), for (var n = 1; n <= count; n++) Rise(key: ValueKey('turn-$month-$n'), order: (first + n - 1) ~/ 4, flip: true, child: cell(n))];
+    final cells = <Widget>[for (var i = 0; i < first; i++) const SizedBox(height: 46), for (var n = 1; n <= count; n++) Rise(key: ValueKey('turn-$month-$n'), order: (first + n - 1) ~/ 4, flip: true, child: cell(n))];
     while (cells.length % 7 != 0) {
-      cells.add(const SizedBox(height: 40));
+      cells.add(const SizedBox(height: 46));
     }
-    Widget leg(Color c, String en, String mr) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 7, height: 7, margin: const EdgeInsets.only(right: 5), decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          Text(en, mr: mr, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: sk.muted)),
+    Widget leg(Color c, String k, String en, String mr) => Row(mainAxisSize: MainAxisSize.min, children: [
+          if (k.isEmpty) Container(width: 7, height: 7, margin: const EdgeInsets.only(right: 5), decoration: BoxDecoration(color: c, shape: BoxShape.circle)) else m.Text('$k ', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c)),
+          Text(en, mr: mr, style: TextStyle(fontSize: 11.5, color: sk.muted)),
         ]);
     Widget arrow(String key, IconData icon, int by) => GestureDetector(
           key: Key(key),
@@ -1714,100 +1648,39 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           onTap: () => _move(by),
           child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5), child: Builder(builder: (c) => Icon(icon, size: 18, color: headInk(c)))),
         );
-    Widget dateTile(String day) {
-      final d = DateTime.tryParse('${day}T00:00:00Z');
-      const wd = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-      return Container(
-        width: 46,
-        height: 50,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14), border: Border.all(color: gold.withValues(alpha: .45))),
-        child: d == null
-            ? null
-            : Column(mainAxisSize: MainAxisSize.min, children: [
-                m.Text('${d.day}', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1)),
-                const SizedBox(height: 2),
-                m.Text(wd[d.weekday - 1], style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5, color: sk.link, height: 1)),
-              ]),
-      );
-    }
-
     Widget chip(String text, Color fg, Color bg) => Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)), child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: fg)));
-    Widget three(IconData icon, String v, String en, String mr) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 9, 6, 9),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(15)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 16, color: sk.link),
-              const SizedBox(height: 4),
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: sk.muted))),
-            ]),
-          ),
-        );
-
-    final open = sel.isEmpty ? null : byDay[sel];
+    final open = byDay[sel];
     // THE DAY OPENED: everything the server says of it
     Widget dayCard(Map open) {
-      final oc = '${open['code'] ?? ''}', oin = '${open['in'] ?? ''}', oout = '${open['out'] ?? ''}', place = '${open['place'] ?? ''}', shift = open['shift'] is String ? '${open['shift']}' : '';
-      final d = DateTime.tryParse('${sel}T00:00:00Z'), lk = _look(oc);
-      const amber = Color(0xFFE6A417);
+      final oc = '${open['code'] ?? ''}', oin = '${open['in'] ?? ''}', oout = '${open['out'] ?? ''}', place = '${open['place'] ?? ''}';
+      final d = DateTime.tryParse('${sel}T00:00:00Z'), lk = _look(oc), missed = const {'A', 'MIS', 'HD'}.contains(oc) || (sel.compareTo(now) < 0 && (oin.isEmpty != oout.isEmpty));
+      final can = _canAsk(sel) && open['order'] is! Map && open['reg_open'] != false;
+      Widget at(IconData icon, String v, (Color, Color) c) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 18, color: sk.tint(c.$1, c.$2).$1), const SizedBox(width: 6), m.Text(v.isEmpty ? '– –' : ampm(v), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))]);
+      final line = oin.isEmpty && oout.isEmpty ? (oc == 'A' || oc.isEmpty ? _t('No punch on this day', 'या दिवशी हजेरी नाही') : tr(_names[oc] ?? oc)) : sel.compareTo(now) < 0 && oout.isEmpty ? _t('OUT is missing', 'OUT राहिले') : sel.compareTo(now) < 0 && oin.isEmpty ? _t('IN is missing', 'IN राहिले') : place;
       return Container(
         key: const Key('att-day'),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .6), width: 1.3), boxShadow: sk.shadow),
+        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+        decoration: sk.box(radius: 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
-            dateTile(sel),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(d == null ? sel : '${_t(_weekFull[d.weekday - 1], _weekFull[d.weekday - 1])}, ${dayName(sel)}', key: const Key('att-day-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
-                if (shift.isNotEmpty) m.Text(shift, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(d == null ? sel : longDay(d), key: const Key('att-day-name'), maxLines: 1, style: royal(16, sk.ink))),
+                if (oin.isNotEmpty || oout.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Wrap(spacing: 18, runSpacing: 4, children: [at(Icons.login_rounded, oin, _green), at(Icons.logout_rounded, oout, _red)])),
+                if (line.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(line, key: Key(oin.isEmpty && oout.isEmpty ? 'att-day-none' : 'att-day-place'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, color: sk.muted))),
               ]),
             ),
-            if (late(open))
-              chip(_t('Late ${open['late_min']} min', 'उशीर ${open['late_min']} मि'), sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFF9A6B00), amber.withValues(alpha: .18))
+            const SizedBox(width: DS.s2),
+            if (can && missed)
+              SizedBox(width: 118, child: rkButton('Regularize', key: const Key('att-ask'), height: 44, size: 14, onTap: () => _ask(open)))
+            else if (late(open))
+              chip(_t('Late ${open['late_min']} min', 'उशीर ${open['late_min']} मि'), sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFF9A6B00), const Color(0xFFE6A417).withValues(alpha: .18))
             else if (oc.isNotEmpty)
               chip(tr(_names[oc] ?? oc), lk.$1, lk.$2),
           ]),
-          const SizedBox(height: 12),
-          if (oin.isEmpty && oout.isEmpty)
-            Text(oc == 'A' || oc.isEmpty ? _t('No punch on this day', 'या दिवशी हजेरी नाही') : tr(_names[oc] ?? oc), key: const Key('att-day-none'), style: TextStyle(fontSize: 14, color: sk.ink))
-          else ...[
-            Row(children: [
-              three(Icons.login_rounded, _or(open['in']), 'Check in', 'Check in'),
-              const SizedBox(width: 8),
-              three(Icons.logout_rounded, _or(open['out']), 'Check out', 'Check out'),      // (3.184.0: no total hours – his word of 02-12-2026)
-            ]),
-            if (place.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                decoration: BoxDecoration(color: const Color(0xFF152655).withValues(alpha: sk.dark ? .16 : .09), borderRadius: BorderRadius.circular(13)),
-                child: Row(children: [
-                  Icon(Icons.location_on_outlined, size: 16, color: sk.dark ? const Color(0xFF9DB4F5) : const Color(0xFF152655)),
-                  const SizedBox(width: 7),
-                  Expanded(child: m.Text(place, key: const Key('att-day-place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFF9DB4F5) : const Color(0xFF152655)))),
-                ]),
-              ),
-            ],
-            const SizedBox(height: 12),
-            for (final (i, x) in [if (oin.isNotEmpty) (_t('Punched in', 'Punch in केले'), oin), if (oout.isNotEmpty) (_t('Punched out', 'Punch out केले'), '$oout${open['next_day'] == true ? ' (+1)' : ''}')].indexed)
-              Padding(
-                padding: EdgeInsets.only(left: 4, top: i == 0 ? 0 : 9),
-                child: Row(children: [
-                  Container(width: 11, height: 11, decoration: const BoxDecoration(color: gold, shape: BoxShape.circle)),
-                  const SizedBox(width: 12),
-                  m.Text(x.$1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.ink)),
-                  const SizedBox(width: 8),
-                  m.Text(x.$2, style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                ]),
-              ),
-          ],
           if ((open['review'] is num) && (open['review'] as num) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [const Icon(Icons.hourglass_top_rounded, size: 16, color: C.amber), const SizedBox(width: 6), Expanded(child: Text('A punch of this day waits for the HR office.', mr: 'या दिवसाची एक हजेरी HR office कडे थांबली आहे.', style: TextStyle(fontSize: 12.5, color: sk.muted)))])),
           // (3.110.0) why the day counts so: closed by itself (OUT forgotten), or a half day by the late rule
-          if (open['auto'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('OUT was not marked – the day was closed by itself: absent.', 'OUT लावले नाही – दिवस आपोआप बंद झाला: गैरहजर.'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
+          if (open['auto'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('OUT was not marked. Closed automatically: absent.', 'OUT लावले नाही – दिवस आपोआप बंद झाला: गैरहजर.'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
           if (open['late_half'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('Late – counted as a half day (the late rule of your site).', 'उशीर – अर्धा दिवस धरला (तुमच्या site चा उशिराचा नियम).'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
           // (3.185.0, HR's step 23 – his words of 02-12-2026: "forcely absent lagli tr … leave pn use krta yenar nahi"; "employee la reason pn
           // disaw") ABSENT BY ORDER of the management: who ordered it and why; this day is not set right by a request
@@ -1829,211 +1702,138 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           // (3.251.0, rcl-hr lib/attpolicy.js) a day without an approval: what is recorded; till when it can be set right – after it, only with proof
           if (uaNote(open['ua']) case final Widget note) note,
           if (_canAsk(sel) && open['order'] is! Map && open['reg_open'] == false) Padding(padding: const EdgeInsets.only(top: 10), child: regEnded(context, widget.ask, sel, '${open['reg_until']}')),
-          if (_canAsk(sel) && open['order'] is! Map && open['reg_open'] != false) ...[
+          if (can) ...[
             if (open['reg_until'] != null) Padding(padding: const EdgeInsets.only(top: 10), child: m.Text(_t('Regularize before ${open['reg_until']}', '${open['reg_until']} पूर्वी Regularize करा'), key: const Key('att-until'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted))),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              key: const Key('att-ask'),
-              onPressed: () => _ask(open),
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), foregroundColor: sk.ink, side: BorderSide(color: gold.withValues(alpha: .8), width: 1.3), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
-              icon: const Icon(Icons.edit_outlined, size: 17),
-              label: const Text('Regularize', mr: 'Regularize', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            ),
+            if (!missed) Padding(padding: const EdgeInsets.only(top: DS.s3), child: rkButton('Regularize', key: const Key('att-ask'), kind: RK.line, height: 42, size: 14, onTap: () => _ask(open))),
           ],
         ]),
       );
     }
 
-    // the list of days: the newest first; what he chose to see
-    final listed = [for (final d in days.reversed) if (filt.isEmpty || (filt == 'late' ? late(d) : filt == 'P' ? const ['P', 'WOP', 'HP', 'IN'].contains('${d['code']}') : filt == 'A' ? const ['A', 'MIS'].contains('${d['code']}') : '${d['code']}' == filt)) d];
-    Widget pick(String v, String en, String mr) => GestureDetector(
-          key: Key('att-f-${v.isEmpty ? 'all' : v}'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => filt = v),
-          child: Container(
-            margin: const EdgeInsets.only(right: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(color: filt == v ? sk.blank : sk.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: filt == v ? gold.withValues(alpha: .8) : (sk.cardLine ?? sk.line))),
-            child: Text(en, mr: mr, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: filt == v ? sk.ink : sk.muted)),
-          ),
-        );
-    Widget row(Map d, bool last) {
-      final day = '${d['day']}', code = '${d['code'] ?? ''}', lk = _look(code), has = '${d['in'] ?? ''}'.isNotEmpty || '${d['out'] ?? ''}'.isNotEmpty;
-      return GestureDetector(
-        key: Key('att-r-$day'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => sel = sel == day ? '' : day),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
-          child: Row(children: [
-            dateTile(day),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(has ? '${_or(d['in'])} – ${_or(d['out'])}' : tr(_names[code] ?? code), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-                m.Text([if (late(d)) _t('late ${d['late_min']} min', 'उशीर ${d['late_min']} मि'), if ('${d['place'] ?? ''}'.isNotEmpty) '${d['place']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+    String n(Object? v) => '${v is num ? (v == v.roundToDouble() ? v.round() : v) : 0}';
+    final tabs = Padding(
+      padding: const EdgeInsets.only(bottom: DS.s3),
+      child: rkSeg([('cal', Icons.calendar_month_rounded, 'Calendar'), ('leave', Icons.event_note_rounded, _t('Apply leave', 'रजेचा अर्ज'))], view == 0 ? 'cal' : 'leave', (k) => setState(() => view = k == 'cal' ? 0 : 1), prefix: 'att-v-'),
+    );
+    if (view == 1) return LeaveScreen(key: const Key('att-leave'), ask: widget.ask, embedded: true, tabs: tabs);
+    final pill = Builder(
+        builder: (context) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0x47FFFFFF))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                arrow('att-m-prev', Icons.chevron_left_rounded, -1),
+                m.Text(monthName(month), key: const Key('att-m-name'), maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                arrow('att-m-next', Icons.chevron_right_rounded, 1),
               ]),
-            ),
-            if (code.isNotEmpty) chip(tr(_names[code] ?? code), lk.$1, lk.$2),
-          ]),
-        ),
-      );
-    }
-
+            ));
     return Scaffold(
-      appBar: hrHead(context,
-          sky: kDaySky,
-          title: widget.embedded ? 'Attendance' : 'This month',
-          mr: widget.embedded ? 'हजेरी' : 'हा महिना',
-          back: !widget.embedded,
-          height: 64,
-          pill: Builder(
-            builder: (context) => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: headGlassBox(context),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              arrow('att-m-prev', Icons.chevron_left_rounded, -1),
-              m.Text(monthName(month), key: const Key('att-m-name'), maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: headInk(context))),
-              arrow('att-m-next', Icons.chevron_right_rounded, 1),
-            ]),
-          ))),
-      body: Column(children: [
-        SavedLine(kind: _src, at: HrCache.savedAt('myMonth:$month')), // (3.171.0 patch 4 – SNI picture 5)
-        Expanded(child: ListView(key: const Key('att-month-page'), padding: EdgeInsets.fromLTRB(16, 6, 16, 40 + MediaQuery.paddingOf(context).bottom), children: [ // (3.154.0: its end stands clear of the bar that floats over the page)
-        if (loading) const SkeletonList(tiles: 1, rows: 5),      // (3.203.0) the month's shape while a month without a kept copy comes
-        if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
-        if (!loading && err.isEmpty) ...[
-          leaveHero(
-            key: const Key('att-hero'),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                if (pct != null) ...[
-                  SizedBox(
-                    width: 84,
-                    height: 84,
-                    child: Stack(alignment: Alignment.center, children: [
-                      SizedBox(width: 84, height: 84, child: CircularProgressIndicator(value: pct, strokeWidth: 8, strokeCap: StrokeCap.round, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62))),
-                      m.Text('${(pct * 100).round()}%', key: const Key('att-m-pct'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white)),
+      backgroundColor: sk.bg,
+      body: RoyalScroll(
+        listKey: const Key('att-month-page'),
+        title: widget.embedded ? _t('Attendance', 'हजेरी') : _t('This month', 'हा महिना'),
+        back: !widget.embedded,
+        end: pill,
+        onRefresh: _load,
+        note: SavedLine(kind: _src, at: HrCache.savedAt('myMonth:$month')), // (3.171.0 patch 4 – SNI picture 5)
+        below: loading || err.isNotEmpty
+            ? null
+            : Column(key: const Key('att-hero'), mainAxisSize: MainAxisSize.min, children: [
+                Row(children: [
+                  if (pct != null) ...[
+                    SizedBox(
+                      width: 78,
+                      height: 78,
+                      child: Stack(alignment: Alignment.center, children: [
+                        SizedBox(width: 78, height: 78, child: CircularProgressIndicator(value: pct, strokeWidth: 9, strokeCap: StrokeCap.butt, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62))),
+                        m.Text('${(pct * 100).round()}%', key: const Key('att-m-pct'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                      ]),
+                    ),
+                    const SizedBox(width: DS.s4),
+                  ],
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                          m.Text(paid == null ? '${days.length}' : n(paid), key: const Key('att-m-paid'), style: royal(31, Royal.gold)),
+                          m.Text(' ${_t(paid == 1 ? 'day' : 'days', 'दिवस')}', style: royal(31, Royal.gold)),
+                        ]),
+                      ),
+                      if (total.isNotEmpty)
+                        Text(month == now.substring(0, 7) ? _t('present out of $work working days so far', 'आतापर्यंतच्या $work कामाच्या दिवसांपैकी हजर') : _t('present out of $work working days', '$work कामाच्या दिवसांपैकी हजर'), key: const Key('att-m-work'), maxLines: 2, style: const TextStyle(fontSize: 13.5, color: Color(0xFFDCE4F8), height: 1.35))
+                      else
+                        Text(_t('Days with a punch: ${days.length}', 'हजेरीचे दिवस: ${days.length}'), key: const Key('att-m-count'), maxLines: 1, style: const TextStyle(fontSize: 13.5, color: Color(0xFFDCE4F8))),
                     ]),
                   ),
-                  const SizedBox(width: 16),
+                ]),
+                if (total.isNotEmpty) ...[
+                  const SizedBox(height: DS.s4),
+                  rkStrip([
+                    (const Key('att-t-P'), n(total['P']), _t('Present', 'हजर'), kPresentOnBlue),
+                    (const Key('att-t-HD'), n(total['HD']), _t('Half day', 'अर्धा दिवस'), const Color(0xFFF7DE8E)),
+                    (const Key('att-t-A'), n(total['A']), _t('Absent', 'गैरहजर'), const Color(0xFFFF9A92)),
+                    (const Key('att-t-L'), n(total['L']), _t('Leave', 'रजा'), Colors.white),
+                  ], key: const Key('att-m-total')),
                 ],
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    if (widget.who.isNotEmpty) m.Text(widget.who, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                    Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                      ShaderMask(
-                        blendMode: BlendMode.srcIn,
-                        shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBEBB5), Color(0xFFE6B94E), Color(0xFFB8860B)], stops: <double>[0, .6, 1]).createShader(r),
-                        child: m.Text(paid == null ? '${days.length}' : (paid == paid.roundToDouble() ? '${paid.round()}' : '$paid'), key: const Key('att-m-paid'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 40, fontWeight: FontWeight.w600, color: Colors.white, height: 1.1)),
-                      ),
-                      const SizedBox(width: 7),
-                      const Text('days', mr: 'दिवस', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE))),
-                    ]),
-                    if (total.isNotEmpty)
-                      Text(month == now.substring(0, 7) ? _t('of $work working days so far', 'आतापर्यंतच्या $work कामाच्या दिवसांपैकी') : _t('of $work working days', '$work कामाच्या दिवसांपैकी'),
-                          key: const Key('att-m-work'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFF3D889)))
-                    else
-                      Text(_t('Days with a punch: ${days.length}', 'हजेरीचे दिवस: ${days.length}'), key: const Key('att-m-count'), maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFF3D889))),
-                  ]),
-                ),
               ]),
-              if (total.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Container(
-                  key: const Key('att-m-total'),
-                  padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-                  decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0x29FFFFFF))),
-                  child: Row(children: [
-                    stat('P', 'Present', 'हजर', total['P'], kPresentOnBlue),
-                    bar(),
-                    stat('HD', 'Half day', 'अर्धा दिवस', total['HD'], const Color(0xFFF7DE8E)),
-                    bar(),
-                    stat('A', 'Absent', 'गैरहजर', total['A'], const Color(0xFFFF9A92)),
-                    bar(),
-                    stat('L', 'Leave', 'रजा', total['L'], const Color(0xFFC5DDF0)),
-                  ]),
-                ),
-              ],
-            ]),
-          ),
-          if (days.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Row(children: [
-              tile('late', Icons.timer_outlined, '$lates', 'Late days', 'उशिराचे दिवस'),
-              const SizedBox(width: 10),
-              tile('in', Icons.login_rounded, avgIn == null ? '–' : '${(avgIn ~/ 60).toString().padLeft(2, '0')}:${(avgIn % 60).toString().padLeft(2, '0')}', 'Average in', 'सरासरी IN'),
-            ]),
-          ],
-          Container(
-            margin: const EdgeInsets.only(top: 14, bottom: 12),
-            padding: const EdgeInsets.all(5),
-            decoration: sk.box(radius: 99),
-            child: Row(children: [seg(0, 'cal', Icons.calendar_month_outlined, 'Calendar', 'Calendar'), seg(1, 'list', Icons.format_list_bulleted_rounded, 'Day list', 'दिवसांची यादी')]),
-          ),
-          if (view == 0) ...[
-            hrCard(padding: const EdgeInsets.fromLTRB(8, 14, 8, 12), [
-              Row(children: [for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Expanded(child: Center(child: m.Text(w, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.faint))))]),
-              const SizedBox(height: 6),
-              for (var r = 0; r < cells.length; r += 7) Padding(padding: const EdgeInsets.only(bottom: 4), child: Row(children: [for (var c = r; c < r + 7; c++) Expanded(child: cells[c])])),
+        children: [
+          tabs,
+          if (loading) const SkeletonList(tiles: 1, rows: 5), // (3.203.0) the month's shape while a month without a kept copy comes
+          if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
+          if (!loading && err.isEmpty) ...[
+            hrCard(padding: const EdgeInsets.fromLTRB(9, 14, 9, 12), [
+              Row(children: [
+                for (final (i, w) in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed) Expanded(child: Center(child: FittedBox(child: m.Text(w, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: i == 6 ? sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$1 : sk.muted))))),
+              ]),
+              const SizedBox(height: DS.s2),
+              for (var r = 0; r < cells.length; r += 7) Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [for (var c = r; c < r + 7; c++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: cells[c]))])),
               const SizedBox(height: 6),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Wrap(spacing: 12, runSpacing: 5, children: [
-                  for (final (c, en, mr) in const [('P', 'Present', 'हजर'), ('HD', 'Half day', 'अर्धा दिवस'), ('A', 'Absent', 'गैरहजर'), ('L', 'Leave', 'रजा'), ('WO', 'Week off', 'साप्ताहिक सुट्टी')]) leg(_look(c).$1, en, mr),
-                  leg(const Color(0xFF3D7BE0), 'Holiday', 'Holiday'),
-                  leg(const Color(0xFFE6A417), 'Late', 'उशीर'),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Wrap(spacing: 11, runSpacing: 5, children: [
+                  for (final (c, en, mr) in const [('P', 'Present', 'हजर'), ('HD', 'Half day', 'अर्धा दिवस'), ('A', 'Absent', 'गैरहजर'), ('L', 'Leave', 'रजा'), ('WO', 'Off', 'सुट्टी')]) leg(_look(c).$1, c, en, mr),
+                  leg(sk.tint(const Color(0xFF2B62C9), const Color(0xFFE0EAFC)).$1, 'H', 'Holiday', 'Holiday'),
+                  if (days.any(late)) leg(const Color(0xFFE6A417), '', 'Late', 'उशीर'),
                 ]),
               ),
             ]),
             if (days.isEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Center(child: Text(_t('No punch in this month.', 'या महिन्यात हजेरी नाही.'), style: TextStyle(color: sk.faint)))),
-            if (open != null) ...[const SizedBox(height: 12), dayCard(open)] else if (days.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), child: Text(_t('Touch a day to open it.', 'दिवसावर touch करा.'), style: TextStyle(fontSize: 12.5, color: sk.muted))),
-          ] else ...[
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [pick('', 'All', 'सर्व'), pick('P', 'Present', 'हजर'), pick('A', 'Absent', 'गैरहजर'), pick('HD', 'Half day', 'अर्धा दिवस'), pick('L', 'Leave', 'रजा'), pick('late', 'Late', 'उशीर')]),
-            ),
-            const SizedBox(height: 12),
-            if (open != null) ...[dayCard(open), const SizedBox(height: 12)],
-            hrCard(key: const Key('att-list'), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2), [
-              if (listed.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(days.isEmpty ? _t('No punch in this month.', 'या महिन्यात हजेरी नाही.') : _t('No such day in this month.', 'या महिन्यात असा दिवस नाही.'), style: TextStyle(fontSize: 13.5, color: sk.faint))),
-              for (final (i, d) in listed.indexed) row(d, i == listed.length - 1),
-            ]),
-          ],
-          if (every.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            hrButton('Download PDF – ${monthName(month)}', 'PDF घ्या – ${monthName(month)}', key: const Key('att-m-pdf'), busy: making, onTap: _pdf),
-          ],
-          if (widget.embedded) ...[
-            const SizedBox(height: 12),
-            GestureDetector(
-              key: const Key('att-m-reqs'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                await Navigator.of(context).push(hrRoute<void>(AttendRegsScreen(ask: widget.ask)));
-                if (mounted) _load();
-              },
-              child: hrCard(padding: const EdgeInsets.fromLTRB(16, 12, 10, 12), [
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text('Regularization', mr: 'Regularization', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-                      Text('Forgot IN or OUT – what I asked and what waits for me', mr: 'IN किंवा OUT राहिले – मी मागितलेले आणि माझ्याकडे आलेले', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
-                    ]),
-                  ),
-                  Icon(Icons.chevron_right_rounded, size: 22, color: sk.blankInk),
+            if (open != null) ...[const SizedBox(height: 12), dayCard(open)] else if (days.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), child: Text(_t('Tap a date to see its IN and OUT.', 'तारखेवर दाबा – त्या दिवसाचे IN आणि OUT दिसतील.'), style: TextStyle(fontSize: 12.8, color: sk.muted))),
+            if (widget.embedded) ...[
+              const SizedBox(height: 12),
+              GestureDetector(
+                key: const Key('att-m-reqs'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  await Navigator.of(context).push(hrRoute<void>(AttendRegsScreen(ask: widget.ask)));
+                  if (mounted) _load();
+                },
+                child: hrCard(padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), [
+                  Row(children: [
+                    rkMedal(Icons.edit_calendar_rounded, size: 42),
+                    const SizedBox(width: DS.s3),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text('My regularization', mr: 'माझे Regularization', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                        Text('Missed IN or OUT: your requests', mr: 'राहिलेले IN किंवा OUT: तुमच्या विनंत्या', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+                      ]),
+                    ),
+                    Icon(Icons.chevron_right_rounded, size: 22, color: sk.blankInk),
+                  ]),
                 ]),
-              ]),
-            ),
+              ),
+            ],
+            if (every.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              rkButton(_t('Download PDF for ${monthName(month)}', '${monthName(month)} ची PDF घ्या'), key: const Key('att-m-pdf'), kind: RK.line, icon: Icons.picture_as_pdf_rounded, height: 46, size: 14, busy: making, onTap: _pdf),
+            ],
           ],
         ],
-      ])),
-      ]),
+      ),
     );
   }
 
-  static const _weekFull = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 }
 
 /// (3.105.0) MARKED JUST NOW – said big, once (after a punch from Home's strip): the sun with a tick and the time for IN, the

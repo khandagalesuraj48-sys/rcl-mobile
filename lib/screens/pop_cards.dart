@@ -22,6 +22,7 @@ import '../core/ds.dart';
 import '../core/net.dart' show w3;
 import '../core/notes.dart';
 import '../core/session.dart';
+import '../core/site_show.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart' show Mo;
@@ -34,7 +35,7 @@ import 'attend_reqs.dart' show HrAsk;
 import 'hr_office.dart' show ApprovalsScreen, apKind, askRejectReason, papersOf;
 import 'leave.dart' show leavePapersChip;
 import 'messages.dart';
-import 'my_work.dart' show MyWorkScreen;
+import 'my_tasks.dart' show MyTasksScreen;
 import 'notes_screens.dart' show noteOpen, noteSign;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
 
@@ -468,8 +469,8 @@ class _PopBodyState extends State<_PopBody> {
     final lines = <Widget>[
       if (k == 'regularize') ...[
         _line(Icons.event_rounded, w3('Date', 'तारीख', 'तारीख़'), dayName(_s(q['day']), week: true)),
-        if (_s(q['in_time']).isNotEmpty) _line(Icons.login_rounded, w3('IN (requested)', 'IN (मागितले)', 'IN (माँगा)'), _s(q['in_time'])),
-        if (_s(q['out_time']).isNotEmpty) _line(Icons.logout_rounded, w3('OUT (requested)', 'OUT (मागितले)', 'OUT (माँगा)'), _s(q['out_time'])),
+        if (_s(q['in_time']).isNotEmpty) _line(Icons.login_rounded, w3('IN (requested)', 'IN (मागितले)', 'IN (माँगा)'), ampm(_s(q['in_time']))),
+        if (_s(q['out_time']).isNotEmpty) _line(Icons.logout_rounded, w3('OUT (requested)', 'OUT (मागितले)', 'OUT (माँगा)'), ampm(_s(q['out_time']))),
       ] else if (k == 'leave') ...[
         _line(Icons.event_rounded, w3('Leave', 'रजा', 'छुट्टी'), topicDays(_s(q['from']), _s(q['to']))),
         if (n > 0) _line(Icons.timelapse_rounded, w3('Days', 'दिवस', 'दिन'), n == n.roundToDouble() ? '${n.round()}' : '$n'),
@@ -482,7 +483,7 @@ class _PopBodyState extends State<_PopBody> {
       rkFace(_s(q['name']), _s(q['photo']), size: 84),
       const SizedBox(height: DS.s3),
       m.Text(_s(q['name']), key: const Key('pop-name'), textAlign: TextAlign.center, style: royal(23, sk.ink)),
-      m.Text([_s(q['code']), _s(q['site'])].where((x) => x.isNotEmpty).join(' • '), style: TextStyle(fontSize: 13, color: sk.muted)),
+      m.Text([_s(q['code']), siteShow(q['site'])].where((x) => x.isNotEmpty).join(' • '), style: TextStyle(fontSize: 13, color: sk.muted)),
       const SizedBox(height: DS.s4),
       ...lines,
       if (_s(q['reason']).isNotEmpty) _box([m.Text(w3('Reason', 'कारण', 'कारण'), style: TextStyle(fontSize: 12, color: sk.muted)), const SizedBox(height: 2), m.Text(_s(q['reason']), style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.ink))]),
@@ -506,7 +507,7 @@ class _PopBodyState extends State<_PopBody> {
     final n = widget.x.note!, act = n.pending, task = widget.x.kind == 'task';
     void open() => widget.leave((nav) {
           if (task && n.event != 'work_summary' && n.event != 'work_missing' && n.event != 'work_task_done') {
-            unawaited(nav.push(hrRoute<void>(MyWorkScreen(ask: widget.ask, task: int.tryParse(_s(n.route['id'])) ?? 0))));
+            unawaited(nav.push(hrRoute<void>(MyTasksScreen(ask: widget.ask, task: int.tryParse(_s(n.route['id'])) ?? 0))));
             unawaited(Notes.i.opened(n.id));
           } else {
             noteOpen(n);
