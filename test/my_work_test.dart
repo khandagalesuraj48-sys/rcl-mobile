@@ -172,6 +172,21 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s262_$name.png'));
   }
 
+  testWidgets('(3.269.0) nothing for him, but he gave 3: said so, with the way to them – never a bare "nothing"', (t) async {
+    phone(t);
+    final (srv, w, ask) = await start(t);
+    w.tasks.clear();
+    Future<Map<String, dynamic>> ask2(Map<String, dynamic> b) async => {...await ask(b), if (b['action'] == 'workTasks' && b['side'] == 'mine') 'given': 3};
+    await open(t, MyTasksScreen(ask: ask2));
+    expect(find.text('0 for you, 3 given by you'), findsOneWidget);
+    expect(find.text('No task for you now'), findsOneWidget);
+    expect(txt(t, 'mt-s-given-n'), '3');
+    await shot(t, 'tasks_gave');
+    await tapKey(t, 'mt-gave-see');
+    expect(find.byKey(const Key('mt-gave')), findsNothing);
+    expect(srv.hrSent.where((x) => x['action'] == 'workTasks').last['side'], 'given');
+  }, tags: 'golden');
+
   testWidgets('(3.262.0) the list; a report: what is missing is said, sent once after a fault; not done by voice; a task done', (t) async {
     phone(t);
     hoCamera();

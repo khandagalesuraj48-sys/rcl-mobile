@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(89, '29-12-2026', [
+    'Home: four cards – My team, My tasks, My approvals, My attendance. Lion, Home and Menu below.',
+    'My attendance: Calendar, Leave, Regularize and Salary in one place.',
+    'Press the Lion: a fan of pictures opens. Turn it, press one and see what is new.',
+    'Notifications: what needs you is on top, then the new ones, then what you have read.',
+    'My team: Birthdays of every site; a person\'s details come first.',
+  ], [
+    'Home वर चार cards: माझी टीम, माझी कामे, माझ्या मंजुऱ्या, माझी हजेरी. खाली Lion, Home आणि Menu.',
+    'माझी हजेरी: Calendar, रजा, Regularize आणि पगार एकाच ठिकाणी.',
+    'Lion दाबा: चित्रांचा पंखा उघडतो. फिरवा, दाबा आणि नवीन काय ते पहा.',
+    'सूचना: तुमची कृती हवी ते सगळ्यात वर, मग नवीन, मग वाचलेले.',
+    'माझी टीम: सगळ्या sites चे वाढदिवस; माणसाची माहिती आधी दिसते.',
+  ]),
   News(88, '29-12-2026', [
     'My tasks: tasks and chat in one place. Press a name to see that person\'s work, then the task to chat. Search finds everything.',
     'Give a task to anybody. New, opened and completed are easy to see. Quick chat disappears by itself.',

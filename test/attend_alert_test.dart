@@ -175,7 +175,7 @@ void main() {
   testWidgets('"Mark Attendance": HR\'s Home with the circle – from another tab too; his day read again; nothing marked by itself', (t) async {
     final srv = await home(t);
     int asked() => srv.hrSent.where((x) => x['action'] == 'myAttend').length;
-    await t.tap(find.byKey(const Key('nav-att')));
+    await t.tap(find.byKey(const Key('hh-att')));
     await net(t);
     expect(find.byKey(const Key('hh-slide')), findsNothing);
     final before = asked();

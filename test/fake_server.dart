@@ -1769,6 +1769,11 @@ class FakeServer {
 
   /// (3.100.0) the Advertise Corner: what the Portal gives ('live'), and what was asked
   List<Map<String, dynamic>> ads = [];
+
+  /// (3.269.0, the Portal's step 29) the Lion page: its posts and its own words
+  List<Map<String, dynamic>> lionPosts = [];
+  Map<String, dynamic> lionPage = {'on': true, 'title': 'What’s', 'gold': 'new.', 'sub': 'Turn the fan. Tap to open.', 'first': 'fan', 'turn': false};
+  bool lionDown = false;
   final List<Map<String, dynamic>> adsAsked = [];
   http.Response _j(Object o, [int code = 200, Map<String, String> h = const {}]) => http.Response(jsonEncode(o), code, headers: {'content-type': 'application/json', ...h});
 
@@ -2421,6 +2426,7 @@ class FakeServer {
       final x = (jsonDecode(r.body) as Map).cast<String, dynamic>();
       adsAsked.add(x);
       if (r.headers['X-RCL'] != '1') return _j({'error': 'Refused'}, 403);
+      if (x['platform'] == 'lion') return lionDown ? _j({'error': 'busy'}, 503) : _j({'posts': lionPosts, 'page': lionPage});
       return _j({'posts': ads});
     }
     // (3.17.0) the Portal's Super Admin console: only the Super Admin, signed in (his own password set)

@@ -104,7 +104,8 @@ void main() {
   // (3.232.0 – his words of 17-12-2026: "SALARY CHE APAN ATTENDACE MADEH SHOW KEL AAHE TYALA TITHE NAKO … TE SALARY SLIP AAHE N TYAT GHE ANI SALARY
   // SLIP CH NAME FKT SALARY DE") his salary is on HR Home → Salary, not on Attendance
   Future<void> toSalary(WidgetTester t) async {
-    await tapKey(t, 'hh-slip');
+    await tapKey(t, 'hh-att'); // (3.269.0) his salary: My attendance › Salary
+    await tapKey(t, 'att-v-pay');
     await net(t);
   }
 
@@ -228,7 +229,6 @@ void main() {
     phone(t);
     final srv = await start(t, pay: livePay());
     await toSalary(t);
-    expect((t.widget(find.byKey(const Key('hh-slip-name'), skipOffstage: false)) as Text).data, 'Salary', reason: 'the quick action is "Salary" (not "Salary slip")');
     expect(srv.hrPayAsked, isNotEmpty, reason: 'asked by the Salary page');
     expect(find.byKey(const Key('slips-pay')), findsOneWidget);
     expect(find.text('OCTOBER SALARY · TILL 14 OCT'), findsOneWidget);
@@ -243,10 +243,8 @@ void main() {
     expect(find.text('Final after HR approval'), findsOneWidget);
     expect(find.byKey(const Key('pl-see')), findsOneWidget);
     // the Attendance page: the ring and the days as before, no salary, not asked
-    await t.pageBack();
-    await net(t);
     srv.hrPayAsked.clear();
-    await tapKey(t, 'nav-att');
+    await tapKey(t, 'att-v-cal');
     await net(t);
     expect(srv.hrPayAsked, isEmpty, reason: 'the attendance page does not ask for his salary');
     expect(find.byKey(const Key('pl-top')), findsNothing);
@@ -375,11 +373,8 @@ void main() {
     int asked(String a) => srv.hrSent.where((x) => x['action'] == a).length;
     expect([asked('myPayLive'), asked('mySlips')], [0, 0], reason: 'HR Home does not ask it');
     Future<void> open() async {
-      if (find.byKey(const Key('hh-slip')).evaluate().isEmpty) await t.scrollUntilVisible(find.byKey(const Key('hh-slip')), 250, scrollable: find.byType(Scrollable).first);
-      await t.ensureVisible(find.byKey(const Key('hh-slip')));
-      await settle(t, 300);
-      await clearOfBar(t, find.byKey(const Key('hh-slip')));
-      await t.tap(find.byKey(const Key('hh-slip')));
+      if (find.byKey(const Key('att-v-pay')).evaluate().isEmpty) await tapKey(t, 'hh-att');
+      await t.tap(find.byKey(const Key('att-v-pay')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
     }

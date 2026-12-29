@@ -114,7 +114,7 @@ void main() {
 
   Finder k(String x) => find.byKey(Key(x));
   List<String> rows(WidgetTester t, List<String> keys) => [for (final x in keys) if (k(x).evaluate().isNotEmpty) x];
-  const parts = ['hh-id', 'hh-hero', 'hh-team', 'hh-work', 'hh-quick', 'hh-places'];
+  const parts = ['hh-id', 'hh-hero', 'hh-team', 'hh-work', 'hh-att', 'hh-places'];
   const sizes = [('412', 412.0, 868.0, 1.0), ('360', 360.0, 640.0, 1.0), ('360big', 360.0, 640.0, 1.6), ('280', 280.0, 653.0, 1.0), ('717', 717.0, 800.0, 1.0), ('land', 800.0, 360.0, 1.0), ('tablet', 820.0, 1180.0, 1.0)];
 
   testWidgets('HR Home stands on ONE screen at every size – nothing scrolls, nothing is under the bar, every part is there', (t) async {
@@ -445,11 +445,15 @@ void main() {
       await shot('mate_$name');
       await tapKey(t, 'hr-back');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'nav-att');
+      await tapKey(t, 'hh-att');
       await shot('attendance_$name');
       await tapKey(t, 'att-v-leave');
       await shot('leave_$name');
-      await tapKey(t, 'nav-home');
+      await tapKey(t, 'att-v-reg');
+      await shot('reg_$name');
+      await tapKey(t, 'att-v-pay');
+      await shot('pay_$name');
+      await tapKey(t, 'hr-back');
       await tapKey(t, 'hh-team');
       await shot('team_$name');
     }

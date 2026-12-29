@@ -52,6 +52,8 @@ import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
 import 'my_docs.dart' show FileViewer, ViewFile, verifyOrAdd;
 import 'my_details.dart' show MyProfileSection;
+import '../core/cheer.dart';
+import 'cheer_screens.dart' show BdaysScreen;
 import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'my_loans.dart' show MyLoansScreen;
@@ -301,9 +303,12 @@ class _MyTeamDoorState extends State<MyTeamScreen> {
       if (!alone) ('team-part-mine', 'My team', 'माझी टीम'),
       if (sites > 0 && !old) office['all'] == true ? ('team-part-office', 'All sites', 'सगळ्या साइट') : ('team-part-office', sites == 1 ? 'My site' : 'My sites', sites == 1 ? 'माझी साइट' : 'माझ्या साइट'),
       ('team-part-all', 'Our team', 'आपली टीम'),
+      // (3.269.0 – his words of 29-12-2026: "birthday menu tab madhun kadhun my team madhe yeyla hawa, all site konacha pn bday aso")
+      if (Cheer.i.on) ('team-part-bday', 'Birthdays', 'वाढदिवस'),
     ];
     final now = parts.indexWhere((p) => p.$1 == part), at = now < 0 ? 0 : now;
-    final lead = SetSwitch(key: const Key('team-parts'), at: at, onPick: (i) => setState(() => part = parts[i].$1), parts: parts);
+    final lead = SetSwitch(key: const Key('team-parts'), counts: {'team-part-bday': Cheer.i.today.length}, at: at, onPick: (i) => setState(() => part = parts[i].$1), parts: parts);
+    if (parts[at].$1 == 'team-part-bday') return BdaysScreen(ask: widget.ask, lead: lead);
     if (parts[at].$1 == 'team-part-all') return OurTeamScreen(ask: widget.ask, lead: lead);
     if (old) return MyTeamListScreen(ask: widget.ask, lead: lead);
     final off = parts[at].$1 == 'team-part-office' && !alone; // (alone: the server opens the office by itself)
@@ -857,7 +862,10 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
 
 /// SALARY SLIPS – they come from payroll, which the HR office has not started yet: nothing is shown before.
 class SalarySlipsScreen extends StatefulWidget {
-  const SalarySlipsScreen({super.key, required this.ask});
+  const SalarySlipsScreen({super.key, required this.ask, this.tabs});
+
+  /// (3.269.0) it stands in My attendance › Salary: that page's parts, under the head – the page itself is as it was
+  final Widget? tabs;
   final HrAsk ask;
   @override
   State<SalarySlipsScreen> createState() => _SalarySlipsScreenState();
@@ -1048,10 +1056,11 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: hrHead(context, sky: kMeSky, title: 'Salary', mr: 'पगार', height: 64),
+        appBar: hrHead(context, sky: kMeSky, title: widget.tabs != null ? 'My attendance' : 'Salary', mr: widget.tabs != null ? 'माझी हजेरी' : 'पगार', height: widget.tabs != null ? 74 : 64),
         body: loading
-            ? const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
+            ? widget.tabs != null ? ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [widget.tabs!, const SkeletonList(tiles: 0, rows: 4)]) : const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
             : ListView(key: const Key('slips-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
+                if (widget.tabs != null) widget.tabs!,
                 if (pay.isEmpty && payOn) ...[Skeleton.box(key: const Key('slips-pay-wait'), height: 150), const SizedBox(height: 16)],
                 if (payTop(context, pay, onOpen: () => openMySalary(context, pay, ask: widget.ask)) case final top?) ...[
                   leaveHero(key: const Key('slips-pay'), child: top),

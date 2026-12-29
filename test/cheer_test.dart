@@ -17,6 +17,7 @@ import 'package:rcl_mobile/ui/hr_skin.dart';
 import 'fake_attend.dart';
 import 'fake_server.dart';
 import 'home_one_test.dart' show tapKey;
+import 'package:rcl_mobile/screens/hr_me.dart' show MyTeamScreen;
 import 'screens_test.dart' show loadFonts, net, pics;
 
 class Hr {
@@ -32,7 +33,7 @@ class Hr {
           'ok': true, 'on': true, 'today': '2026-10-14', 'first': 'Rahul', 'may_post': may,
           'greets': [g(1, 'in', 'Good morning, {name}!', 'What we build today will carry people for the next fifty years. Give it your best.', 'team'), g(2, 'out', 'Well done today, {name}!', 'Your family is waiting. Phone down, stories up.', 'home'), g(3, 'bday', 'Happy birthday, {name}!', 'The whole team wishes you health, luck and long roads.', 'cake')],
           'bday': bday ? {'today': true, 'day': '2026-10-14', 'last': '2026-10-15', 'all_thanked': false, 'wishes': [{'id': 7, 'by': 'Sujit Demo', 'code': 'E1', 'designation': 'Director', 'photo': '', 'card': 'gfire', 'text': 'Many happy returns of the day!', 'pic': '', 'at': '2026-10-14T03:00:00Z', 'thanked': false}, {'id': 8, 'by': 'Amit Demo', 'code': 'E2', 'designation': 'Engineer', 'photo': '', 'card': 'cake', 'text': 'Keep smiling!', 'pic': '', 'at': '2026-10-14T03:10:00Z', 'thanked': true}]} : null,
-          'near': [{'id': 'r', 'name': 'Ganesh Pawar', 'site': 'S1', 'designation': 'Supervisor', 'in': 0, 'day': '2026-10-14', 'photo': '', 'wished': wished.contains('r')}, {'id': 'q', 'name': 'Yogesh Bhosale', 'site': 'S1', 'designation': 'Driver', 'in': 3, 'day': '2026-10-17', 'photo': '', 'wished': false}],
+          'near': [{'id': 'r', 'name': 'Ganesh Pawar', 'site': 'S1', 'designation': 'Supervisor', 'in': 0, 'day': '2026-10-14', 'photo': '', 'wished': wished.contains('r')}, {'id': 'q', 'name': 'Yogesh Bhosale', 'site': 'TT', 'site_name': 'Trump Tower', 'designation': 'Driver', 'in': 3, 'day': '2026-10-17', 'photo': '', 'wished': false}],
           'posts': post ? [{'id': 4, 'kind': 'md', 'topic': 'win', 'by': 'Sujit Demo', 'role': 'Director', 'title': 'The bridge is ready', 'text': 'Two months early. Every one of you built it.', 'pic': '', 'gif': false, 'at': '2026-10-14T03:00:00Z'}] : [],
           'thanks': [],
         };
@@ -193,6 +194,33 @@ void main() {
     expect(hr.asked.last['span'], 3);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('(3.269.0) Birthdays inside My team: every site; my site; a chosen site; a wish from there', (t) async {
+    phone(t);
+    final s = await home(t);
+    Future<Map<String, dynamic>> ask(Map<String, dynamic> b) => hrAsk(s, b);
+    await t.runAsync(() => Cheer.i.load(ask, now: true));
+    go(t, MyTeamScreen(ask: ask));
+    await net(t);
+    await net(t);
+    expect(t.widget<Text>(find.descendant(of: k('team-part-bday-n'), matching: find.byType(Text))).data, '1', reason: 'today\'s');
+    await tapKey(t, 'team-part-bday');
+    expect(find.text('Ganesh Pawar'), findsOneWidget);
+    expect(find.text('Yogesh Bhosale'), findsOneWidget);
+    expect(find.text('Trump Tower'), findsWidgets);
+    await tapKey(t, 'bdays-s-TT');
+    expect(find.text('Ganesh Pawar'), findsNothing);
+    expect(find.text('Yogesh Bhosale'), findsOneWidget);
+    await tapKey(t, 'bdays-my');
+    expect(find.text('Ganesh Pawar'), findsOneWidget);
+    expect(find.text('Yogesh Bhosale'), findsNothing);
+    await tapKey(t, 'bdays-all');
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s269_bdays.png'));
+    await tapKey(t, 'wish-to-r');
+    expect(k('wish-box'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  }, tags: 'golden');
 
   testWidgets('pictures', (t) async {
     Future<void> shot(String n) async {

@@ -64,11 +64,44 @@ String awayText(int metres) {
 ///
 /// (3.214.0 – his words: "my work location madeh map left side la asel ani right side la locations name astil te tyach tab madhe slide hou
 /// shaktil") [compact]: the narrow list beside Home's map – the name on two lines when it is long, a smaller sign, Directions as its sign only.
-Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact = false}) {
+Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact = false, bool onBlue = false}) {
+  // (3.269.0) [onBlue]: on Home's royal card – white words, gold for the place he is at
   final inside = hit != null && hit.inside, known = hit != null, dist = hit == null ? 0 : hit.distance;
   final (Color c, Color soft) = !known ? (sk.muted, sk.blank) : inside ? sk.tint(_green, _greenSoft) : sk.tint(_red, _redSoft);
   final (Color bc, Color bsoft) = sk.tint(_blue, _blueSoft);
   final at = placeCentre(p);
+  if (onBlue) {
+    const gold = Color(0xFFF1D27A), soft = Color(0xFFBAC4E2);
+    return Container(
+      key: Key('pl-${p.id}'),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: Color(0x24FFFFFF)))),
+      child: LayoutBuilder(
+          builder: (_, box) => Row(children: [
+                Icon(Icons.location_on_rounded, size: 20, color: inside ? gold : soft),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    m.Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white, height: 1.2)),
+                    m.Text(!known ? _t('Finding your location…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: soft)),
+                  ]),
+                ),
+                const SizedBox(width: 6),
+                if (inside && box.maxWidth < 165)
+                  Icon(Icons.check_circle_rounded, size: 18, color: gold, semanticLabel: _t('Inside', 'आत'))
+                else if (inside)
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Sk.goldInk)))
+                else if (at != null)
+                  GestureDetector(
+                    key: Key('pl-dir-${p.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => openDirections(at.latitude, at.longitude),
+                    child: Container(width: 34, height: 34, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x1FFFFFFF), shape: BoxShape.circle), child: Icon(Icons.directions_rounded, size: 17, color: gold, semanticLabel: _t('Directions', 'रस्ता'))),
+                  ),
+              ])),
+    );
+  }
   return Container(
     key: Key('pl-${p.id}'),
     padding: EdgeInsets.only(top: first ? 0 : 9, bottom: 9),

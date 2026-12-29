@@ -63,6 +63,19 @@ class PopItem {
 const _direct = {'leave', 'regularize', 'outside_punch', 'overtime', 'compoff', 'extra_leave', 'special'};
 const _notHere = {'chat', 'post', 'home', 'mark', 'bday'};
 
+/// What decides the request [q] (its row and where it came from) – [how]: yes · no · ask (sent back with a question). The same actions as on the Approvals page.
+Map<String, dynamic> decideBody(Map q, String src, String how, String note) => switch (src) {
+      'wf' => {'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], if (how == 'ask') 'back': true else 'ok': how == 'yes', 'note': note},
+      'fl' => {'action': 'flowDecide', 'id': q['ref'], if (how == 'ask') 'back': true else 'ok': how == 'yes', 'note': note},
+      _ => {'action': 'teamLeaveDecide', 'id': q['id'], 'decision': how == 'ask' ? 'back' : how == 'yes' ? 'approved' : 'refused', 'note': note},
+    };
+
+/// The request a notification [id] is about, among the steps that wait for him ([steps] – rcl-hr `wfMine`): its row and where it is decided; null = it has its own page.
+(Map, String)? stepOf(List<Map> steps, String id) {
+  final r = steps.where((r) => _direct.contains(r['kind']) && id.isNotEmpty && (r['flow'] == true ? _s(r['ref']) == id : _s(r['run']) == id)).firstOrNull;
+  return r == null ? null : (r, r['flow'] == true ? 'fl' : 'wf');
+}
+
 class PopCards {
   PopCards._();
   static bool _busy = false;
@@ -98,12 +111,11 @@ class PopCards {
       final steps = _l(w?['rows']), team = [for (final x in _l(tl?['rows'])) if (x['flow'] == null) x];
       for (final x in list) {
         if (x.kind == 'review') {
-          final id = _s(x.note!.route['id']);
-          final r = steps.where((r) => _direct.contains(r['kind']) && id.isNotEmpty && (r['flow'] == true ? _s(r['ref']) == id : _s(r['run']) == id)).firstOrNull;
+          final r = stepOf(steps, _s(x.note!.route['id']));
           if (r != null) {
             x
-              ..row = r
-              ..src = r['flow'] == true ? 'fl' : 'wf';
+              ..row = r.$1
+              ..src = r.$2;
           }
         } else if (x.chat != null) {
           final t = _m(x.chat!['topic']), ref = _s(t['ref']);
@@ -373,12 +385,7 @@ class _PopBodyState extends State<_PopBody> {
       if (r == null || !mounted) return;
       note = r;
     }
-    final back = how == 'ask';
-    final body = switch (src) {
-      'wf' => {'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], if (back) 'back': true else 'ok': how == 'yes', 'note': note},
-      'fl' => {'action': 'flowDecide', 'id': q['ref'], if (back) 'back': true else 'ok': how == 'yes', 'note': note},
-      _ => {'action': 'teamLeaveDecide', 'id': q['id'], 'decision': back ? 'back' : how == 'yes' ? 'approved' : 'refused', 'note': note},
-    };
+    final back = how == 'ask', body = decideBody(q, src, how, note);
     await _run(how, () async {
       await widget.ask(body);
       final n = widget.x.note;

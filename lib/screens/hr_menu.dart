@@ -15,6 +15,7 @@ import '../core/iphone.dart' show onIphone;
 import '../core/play_update.dart' show PlayHas, onPlay, playLook;
 import '../core/update.dart';
 import '../core/whats_new.dart' show NewsScreen, newsList;
+import '../ui/hr_look.dart' show countBadge;
 import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
 import '../ui/set_list.dart';
@@ -48,7 +49,14 @@ String _t(String en, String mr) => Lang.i.pair(en, mr);
 /// policies as two cards over the head's edge; Company as round signs of one size; Settings as rows; Sign out. Every page it opens, every
 /// check and every server action as before – only the look. Gone from it (his picture): the profile's % bar and the person he reports to.
 class HrMeTab extends StatelessWidget {
-  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.inErp = false, this.onClose, this.docsLine = '', this.docsGood = true, this.small = const {}, this.work = const {}});
+  const HrMeTab({super.key, required this.mine, required this.day, required this.ask, required this.onDocs, required this.onPhoto, required this.reload, this.onboarding, this.onOnboard, this.hasTeam = false, this.inErp = false, this.onClose, this.docsLine = '', this.docsGood = true, this.small = const {}, this.work = const {}});
+
+  /// (3.269.0) rcl-hr myQuick `onboarding` – null: he has nothing to do with it
+  final Map? onboarding;
+  final VoidCallback? onOnboard;
+
+  /// (3.269.0) people report to him: Birthdays stand in My team, not here
+  final bool hasTeam;
 
   /// (3.115.0) inside the full app: what belongs to the whole app stays in the ERP's own Me
   final bool inErp;
@@ -251,6 +259,8 @@ class HrMeTab extends StatelessWidget {
       _round('me-ourteam', Icons.groups_outlined, false, 'Our team', 'आपली टीम', () => open(OurTeamScreen(ask: ask))), // (My team: Home)
       _round('me-assets', Icons.devices_other_rounded, false, 'My assets', 'माझ्या वस्तू', () => open(MyAssetsScreen(ask: ask))), // (3.258.0) the company's things with him
       if (small['may'] == true) _round('me-small', Icons.phone_android_rounded, true, 'Small mobile', 'Small mobile', () => open(SmallMobileScreen(ask: ask, canMark: small['mark'] == true))),
+      // (3.269.0 – his words: "quick action madhle smart onboarding he menu madhe jail") only for whom rcl-hr myQuick says it
+      if (onboarding != null) _round('me-onb', Icons.how_to_reg_outlined, true, 'Smart Onboarding', 'Smart Onboarding', onOnboard ?? () {}, n: onboarding!['count'] is num ? (onboarding!['count'] as num).toInt() : 0),
       if (office) _round('me-newemp', Icons.person_add_alt_1_outlined, true, 'New employees', 'नवीन employees', () => open(NewEmployeesScreen(ask: ask))),
       if (office) _round('me-transfers', Icons.swap_horiz_rounded, false, 'Transfers', 'Transfers', () => open(TransfersScreen(ask: ask))),
       if (office) _round('me-phones', Icons.phonelink_lock_outlined, true, 'Release phone', 'Phone release', () => open(ReleasePhoneScreen(ask: ask))),
@@ -260,7 +270,7 @@ class HrMeTab extends StatelessWidget {
     final rows = <Widget>[
       // (3.265.0 – his words: "jr network ms disnare ek floting aahe … three line madhe ghal te konaalch nahi disnar only super admin") the network – nowhere else in the app
       if (s.superAdmin) const NetRow(),
-      if (Cheer.i.on) _row('me-bdays', Icons.cake_outlined, 'Birthdays', 'वाढदिवस', value: Cheer.i.today.isEmpty ? '' : '${Cheer.i.today.length}', onTap: () => open(BdaysScreen(ask: ask))), // (3.265.0)
+      if (Cheer.i.on && !hasTeam) _row('me-bdays', Icons.cake_outlined, 'Birthdays', 'वाढदिवस', value: Cheer.i.today.isEmpty ? '' : '${Cheer.i.today.length}', onTap: () => open(BdaysScreen(ask: ask))), // (3.265.0)
       if (Cheer.i.mayPost) _row('me-posts', Icons.campaign_outlined, 'Message to everybody', 'सगळ्यांना संदेश', onTap: () => open(PostsScreen(ask: ask))),
       _row('me-attpolicy', Icons.rule_rounded, 'Leave & attendance policy', 'रजा व हजेरी नियम', onTap: () => open(AttPolicyScreen(ask: ask))),      // (3.251.0)
       if (AttendRemind.alerts) _row('me-alerts', Icons.notifications_active_outlined, 'Attendance alerts', 'हजेरीची आठवण', onTap: () => open(const AttendAlertsScreen())), // (3.256.0) only where HR switched the reminder ON
@@ -423,7 +433,7 @@ Widget _card({required String key, required _Mark mark, required String en, requ
 }
 
 /// (3.214.0) a round sign of Company: one size, one text size, the name on two lines at most
-Widget _round(String key, IconData icon, bool gold, String en, String mr, VoidCallback onTap) {
+Widget _round(String key, IconData icon, bool gold, String en, String mr, VoidCallback onTap, {int n = 0}) {
   final dark = sk.dark;
   return GestureDetector(
     key: Key(key),
@@ -432,6 +442,7 @@ Widget _round(String key, IconData icon, bool gold, String en, String mr, VoidCa
     child: Bounce(
       to: .94,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Stack(clipBehavior: Clip.none, children: [
         Container(
           width: 52,
           height: 52,
@@ -446,6 +457,8 @@ Widget _round(String key, IconData icon, bool gold, String en, String mr, VoidCa
           ),
           child: Icon(icon, size: 24, color: dark ? (gold ? const Color(0xFFD9BE7E) : const Color(0xFFC9CDD6)) : (gold ? const Color(0xFFA9741A) : const Color(0xFF0F1F3D))),
         ),
+          if (n > 0) Positioned(right: -3, top: -3, child: countBadge(n, key: Key('$key-n'))),
+        ]),
         const SizedBox(height: 8),
         SizedBox(
           height: 30, // (two lines of every name: the signs stand in one line, the names of one size)

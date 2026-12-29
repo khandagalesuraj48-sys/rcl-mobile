@@ -500,7 +500,10 @@ class _RegAskScreenState extends State<RegAskScreen> {
 
 /// MY REGULARIZATION: his OWN requests, the newest first. (3.267.0 – his words: "approvals fkt approvals madhech … regularize madhe fkt swatachech") what waits for his decision is in Approvals only.
 class AttendRegsScreen extends StatefulWidget {
-  const AttendRegsScreen({super.key, required this.ask});
+  const AttendRegsScreen({super.key, required this.ask, this.tabs});
+
+  /// (3.269.0) it stands in My attendance › Regularize: that page's parts, under the head
+  final Widget? tabs;
   final HrAsk ask;
   @override
   State<AttendRegsScreen> createState() => _AttendRegsScreenState();
@@ -570,12 +573,13 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     final shown = [for (final q in rows) if (inTab(q, part)) q], n = rows.where((q) => inTab(q, 0)).length;
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: RoyalHead(title: _t('My regularization', 'माझे Regularization'), sub: _t('Only your own requests', 'फक्त तुमच्या विनंत्या')),
+      appBar: RoyalHead(title: widget.tabs != null ? _t('My attendance', 'माझी हजेरी') : _t('My regularization', 'माझे Regularization'), sub: widget.tabs != null ? '' : _t('Only your own requests', 'फक्त तुमच्या विनंत्या')),
       body: loading
-          ? const SkeletonList(tiles: 0, rows: 4)
+          ? (widget.tabs == null ? const SkeletonList(tiles: 0, rows: 4) : ListView(padding: const EdgeInsets.all(DS.s4), children: [widget.tabs!, const SkeletonList(tiles: 0, rows: 4)]))
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(key: const Key('regs-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
+                if (widget.tabs != null) widget.tabs!,
                 leaveHero(
                   key: const Key('regs-hero'),
                   child: Row(children: [

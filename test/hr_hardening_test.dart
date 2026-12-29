@@ -241,7 +241,7 @@ void main() {
     await net(t);
     await net(t);
     expect(find.byKey(const Key('hq-appr'), skipOffstage: false), findsOneWidget);
-    expect(t.widget<Text>(find.byKey(const Key('hq-appr-n'), skipOffstage: false)).data, '5');
+    expect(t.widget<Text>(find.byKey(const Key('hq-appr-badge'), skipOffstage: false)).data, '5');
     // opened again; the server does not answer yet – and Approvals was taken away from him meanwhile
     srv.hrQuick = {...srv.hrQuick!, 'approvals': {'ok': true, 'may': false, 'count': 0}};
     final hold = Completer<void>();
@@ -251,14 +251,13 @@ void main() {
     await t.pumpWidget(RclApp(key: const Key('second'), session: s));
     await net(t);
     expect(find.byKey(const Key('hq-appr'), skipOffstage: false), findsOneWidget, reason: 'at once – not after the server');
-    expect(find.byKey(const Key('hq-req'), skipOffstage: false), findsOneWidget);
-    expect(find.byKey(const Key('hh-slip'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const Key('hh-att'), skipOffstage: false), findsOneWidget);
     expect(find.byKey(const Key('hq-appr-n'), skipOffstage: false), findsNothing, reason: 'an old count is never shown');
     expect(srv.hrSent.any((x) => x['action'] == 'myHome'), true, reason: 'asked beside his day, which has not answered');
     hold.complete();
     await net(t);
     await net(t);
     expect(find.byKey(const Key('hq-appr'), skipOffstage: false), findsNothing, reason: 'taken away: hidden at the server\'s word');
-    expect(t.widget<Text>(find.byKey(const Key('hq-req-n'), skipOffstage: false)).data, '1');
+    expect(find.byKey(const Key('hh-att'), skipOffstage: false), findsOneWidget);
   });
 }

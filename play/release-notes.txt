@@ -1,22 +1,22 @@
-# 3.268.0
+# 3.269.0
 <en-US>
-• My tasks: tasks and chat in one place. Press a name to see that person's work, then the task to chat. Search finds everything.
-• Give a task to anybody. New, opened and completed are easy to see. Quick chat disappears by itself.
-• Chat shows sent, delivered and read with the time.
-• Regularization: Personal or Official. Office work is not counted in your monthly limit.
-• New notifications open as a big card on any page. The font of before is back.
+• Home: four cards – My team, My tasks, My approvals, My attendance. Lion, Home and Menu below.
+• My attendance: Calendar, Leave, Regularize and Salary in one place.
+• Press the Lion: a fan of pictures opens. Turn it, press one and see what is new.
+• Notifications: what needs you is on top, then the new ones, then what you have read.
+• My team: Birthdays of every site; a person's details come first.
 </en-US>
 <mr-IN>
-• My tasks: काम आणि chat एकाच ठिकाणी. नावावर दाबा, त्याची कामं दिसतात; कामावर दाबा, chat उघडते. Search मध्ये सगळे सापडते.
-• कोणालाही काम द्या. नवीन, उघडलेले, पूर्ण लगेच दिसते. Quick chat आपोआप जाते.
-• Chat मध्ये पोहोचले आणि वाचले, वेळेसह.
-• Regularization: Personal किंवा Official. ऑफिसचे काम महिन्याच्या मर्यादेत धरत नाही.
-• नवीन notification कोणत्याही page वर मोठ्या card मध्ये. आधीचा font परत.
+• Home वर चार cards: माझी टीम, माझी कामे, माझ्या मंजुऱ्या, माझी हजेरी. खाली Lion, Home आणि Menu.
+• माझी हजेरी: Calendar, रजा, Regularize आणि पगार एकाच ठिकाणी.
+• Lion दाबा: चित्रांचा पंखा उघडतो. फिरवा, दाबा आणि नवीन काय ते पहा.
+• सूचना: तुमची कृती हवी ते सगळ्यात वर, मग नवीन, मग वाचलेले.
+• माझी टीम: सगळ्या sites चे वाढदिवस; माणसाची माहिती आधी दिसते.
 </mr-IN>
 <hi-IN>
-• My tasks: काम और chat एक ही जगह. नाम दबाएँ, उसके काम दिखते हैं; काम दबाएँ, chat खुलती है. Search में सब मिलता है.
-• किसी को भी काम दें. नया, खोला हुआ, पूरा तुरंत दिखता है. Quick chat अपने आप चली जाती है.
-• Chat में पहुँचा और पढ़ा, समय के साथ.
-• Regularization: Personal या Official. ऑफिस का काम महीने की सीमा में नहीं गिनते.
-• नई notification किसी भी page पर बड़े card में. पहले वाला font वापस.
+• Home पर चार cards: मेरी टीम, मेरे काम, मेरी मंज़ूरियाँ, मेरी हाज़िरी. नीचे Lion, Home और Menu.
+• मेरी हाज़िरी: Calendar, छुट्टी, Regularize और वेतन एक ही जगह.
+• Lion दबाएँ: चित्रों का पंखा खुलता है. घुमाएँ, दबाएँ और नया क्या है देखें.
+• सूचनाएँ: जिनमें आपका काम है वे सबसे ऊपर, फिर नई, फिर पढ़ी हुई.
+• मेरी टीम: सभी sites के जन्मदिन; व्यक्ति की जानकारी पहले.
 </hi-IN>

@@ -22,7 +22,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+import 'package:flutter/services.dart' show HapticFeedback, SystemUiOverlayStyle;
 
 import '../core/pop_hold.dart';
 import '../core/live_chan.dart' show LiveChan;
@@ -57,10 +57,10 @@ import '../ui/royal.dart';
 import '../ui/sys_bars.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
-import 'attend_reqs.dart';
 import 'attendance.dart';
 
 import 'cheer_screens.dart' show cheerPops;
+import 'lion_page.dart' show openLion;
 import 'hr_me.dart';
 import 'hr_more.dart' show HrSignIn, kHrOut;
 import 'hr_places.dart';
@@ -69,7 +69,6 @@ import 'my_docs.dart' show docsToVerify;
 import 'my_tasks.dart' show MyTasksScreen; // (3.267.0)
 import 'my_work.dart' show askWorkAfterOut, workOn; // (3.262.0)
 import '../core/my_work.dart' show WorkOut;
-import 'my_requests.dart';
 import 'notes_screens.dart' show NotesScreen;
 import 'pop_cards.dart' show PopCards;
 import 'record_fix.dart' show completeRecord, recordMissing;
@@ -760,8 +759,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     await _fresh(); // (a decision there counts as a change: everything is read again)
   }
 
-  Future<void> _push(Widget page) async {
-    await Navigator.of(context).push(hrRoute<void>(page));
+  Future<void> _push(Widget page, {String? name}) async {
+    await Navigator.of(context).push(hrRoute<void>(page, name: name));
     unawaited(_fresh());
   }
 
@@ -797,14 +796,20 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   }
 
   String get _who => '${(day?['employee'] as Map?)?['name'] ?? SessionScope.read(context).name} · ${(day?['employee'] as Map?)?['code'] ?? ''}';
-  void _requests() => _push(AttendRegsScreen(ask: _hr));
+  /// MY ATTENDANCE (3.269.0): calendar, leave, regularize, salary – one page, opened from Home
+  void _att([String part = 'cal']) => _push(AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true, part: part), name: kMyAttendance);
+
+  /// THE LION of the bar (3.269.0 – his words: "lion icon warti click kel ki te fan circle and advertising astil tyat")
+  void _lion() {
+    HapticFeedback.selectionClick();
+    openLion(context, go: (g) => switch (g) { 'team' => _team(), 'tasks' => _workOpen(), 'approvals' => _quickOpen(ApprovalsScreen(ask: _hr)), 'attendance' => _att(), 'leave' => _att('leave'), 'salary' => _att('pay'), 'policies' => _push(CompanyPoliciesScreen(ask: _hr)), _ => null });
+  }
   // (3.232.0 – his words of 17-12-2026: "NOTIFICATION MADHE … CLEAR CHA OPTON DE ANI HA NOTIFICATIION HISTRY HE EK TAB BANW BELL ICON APP MADHUN …
   // NOTIFICATION WAR CLICK KEL KI TE KAY KASHYA RELATED AAHE TE OEPN HOYLA HAW") the bell: the ONE Notifications page (the Portal's engine –
   // HR's notifications are in it since 05-12-2026): Notifications · History, Clear / Clear all, a notification pressed opens its place
-  void _notices() => _push(const NotesScreen());
+  void _notices() => _push(NotesScreen(ask: _hr));
   void _places() => _push(MyPlacesScreen(ask: _hr));
   void _docs() => _push(MyDocsScreen(ask: _hr));
-  void _slips() => _push(SalarySlipsScreen(ask: _hr));
   Future<bool> _photo() async {
     final ok = await setMyPhoto(context, _hr);
     if (ok && mounted) await _load();
@@ -852,9 +857,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           child: TabSlide(
         index: tab, // (3.122.0) the page of the tab chosen slides in from that tab's side
         child: switch (tab) {
-        // (3.116.0, "ek feture ekach thikani asaw") Attendance = the month; today and marking are Home's
-        1 => AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true),
-        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onClose: _closeMenu),
+        3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onboarding: quick['onboarding'] is Map && (quick['onboarding'] as Map)['may'] == true ? quick['onboarding'] as Map : null, onOnboard: () => _quickOpen(SmartOfficeScreen(ask: _hr)), hasTeam: _teamN > 0 || _teamOffice > 0, onClose: _closeMenu),
         _ => AnnotatedRegion<SystemUiOverlayStyle>(
             value: SysBars.on(darkTop: true, darkBottom: sk.dark), // (3.266.0) the phone's clock and signs white on the royal head
             child: Container(
@@ -917,14 +920,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       return one([
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_head(s, card: false, wide: wide), live]),
         for (final x in say) in_(x),
-        if (loading && quick.isNotEmpty) in_(_quick()), // (3.246.0) the first opening of a day: his signs do not wait for his day
+        if (loading && quick.isNotEmpty) in_(_cards()), // (3.246.0) the first opening of a day: his cards do not wait for his day
         if (loading) in_(Skeleton.dashboard(tiles: 2)), // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
         // (3.170.0) the Super Admin (no day of his own here) sees the Mess card – or why there is none – on HR Home too
         if (!loading && s.superAdmin && !s.siteHome) in_(const MessCard(key: Key('hh-mess-super'))),
         if (!loading && canSwitch(s)) Align(child: _switchButton(s)),
       ]);
     }
-    final team = _teamTask(), locs = _placesCard();
+    final team = _cards(), locs = _placesCard();
     // (23-11-2026, picture N6) FALCON's Mess – nothing when FALCON is not connected or has no mess for his site; (3.174.0) with a site home it is there
     final mess = s.siteHome ? null : const MessCard();
     if (wide) {
@@ -934,7 +937,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_head(s, wide: true), live]),
         for (final x in say) in_(x),
         // a phone held sideways: very wide and very low – three columns
-        in_(Row(crossAxisAlignment: CrossAxisAlignment.start, children: h < 330 ? [side([hero, team]), gap, side([_quick()]), gap, side([locs, mess])] : [side([hero, team]), gap, side([_quick(), locs, mess])])),
+        in_(Row(crossAxisAlignment: CrossAxisAlignment.start, children: h < 330 ? [side([hero]), gap, side([team]), gap, side([locs, mess])] : [side([hero, team]), gap, side([locs, mess])])),
       ]);
     }
     return one([
@@ -942,8 +945,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       if (_src.isNotEmpty) live,
       for (final x in say) in_(x),
       in_(Rise(order: 1, child: _hero(s)), 'hero'),
-      if (team != null) in_(Rise(order: 2, child: team), 'team'),
-      in_(Rise(order: 3, child: _quick()), 'quick'),
+      in_(Rise(order: 2, child: team), 'team'),
       if (locs != null) in_(Rise(order: 4, child: locs), 'locs'),
       if (mess != null) in_(mess),
     ]);
@@ -1182,7 +1184,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             : miss != null
                 ? _complete
                 : sky == Sky.dusk || sky == Sky.grey
-                    ? () => _go(1)
+                    ? () => _att()
                     : _mark;
     Widget stat(String key, String v, String en) => Expanded(
           child: Container(
@@ -1241,7 +1243,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final r = await whyStop(context, ask: _hr, day: d);
     if (!mounted) return;
     if (r == 'fill') await _complete();
-    if (r == 'open') _go(1);
+    if (r == 'open') _att();
   }
 
   // ---- MY WORK LOCATIONS (3.266.0 – his words of 29-12-2026: "my work location tab nko, adhi jas hote ek side map ek side location tas thew") one card: the map on the left (a touch opens the big one), his places on the
@@ -1267,7 +1269,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         key: const Key('hh-locs'),
         height: 148,
         clipBehavior: Clip.antiAlias,
-        decoration: sk.box(radius: 22),
+        // (3.269.0 – his words: "my work location je aahe tasach haway but te card style royal look madhe haway") the same card on the head's blue, its edge gold
+        decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.dark ? const Color(0x8CC8A664) : const Color(0xFFD9A93F), width: 1.4), boxShadow: sk.shadow),
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // the map of Home never moves: every touch on it opens the big one
           Expanded(
@@ -1292,7 +1295,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               ]),
             ),
           ),
-          Container(width: 1, color: sk.cardLine ?? sk.line),
+          Container(width: 1.4, color: sk.dark ? const Color(0x8CC8A664) : const Color(0xFFD9A93F)),
           Expanded(
             flex: 55,
             child: Scrollbar(
@@ -1302,7 +1305,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 controller: _locs,
                 primary: false,
                 padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2 + 2, DS.s2 + 2, DS.s2),
-                children: [for (var i = 0; i < places.length; i++) placeRow(places[i], hits[places[i].id], first: i == 0, compact: true)],
+                children: [for (var i = 0; i < places.length; i++) placeRow(places[i], hits[places[i].id], first: i == 0, compact: true, onBlue: true)],
               ),
             ),
           ),
@@ -1311,105 +1314,17 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     ]);
   }
 
-  // ---- (3.198.0 – his brief "… HR HOME, DYNAMIC ACCESS CONTROL AND MY REQUESTS"; pictures 01–03 and his pick "2") QUICK ACTIONS: only
-  //      what he may do NOW (the server's word – rcl-hr myQuick): Approvals (something can wait for his decision), Smart Onboarding (he
-  //      may start / verify / approve it), My Requests (an employee). Never a card shown greyed out; the cards close up when one goes.
-  //      The counts: what waits for HIM (never another's).
-  //      (3.214.0 – his words of 14-12-2026: "quick action tab sagle tab card chi size ek sarkhi"; "etke mothe nkot"; "slide nkoy small kr";
-  //      "card names small kr ek size thew") with Leave · Regularize · Documents · Salary slip in ONE line, every one the same size, every
-  //      name the same size (the biggest that lets every name stand whole), what waits as a red count on its sign; nothing slides
-  //      (3.216.0 – his words of 15-12-2026: "quick action madhun leave and document he 2 option remove kr fkt approvals smart onbording my
-  //      request regulariz salari slip ethkech thew mhanje he proper distil text nit distil") Leave (the bar's own) and Documents (the ☰
-  //      menu's "My documents", For you) are not in it: Approvals · Smart Onboarding · My Requests (as the server says) · Regularize ·
-  //      Salary slip – fewer signs, so the names stand bigger (up to 12.5)
-  Widget _quick() {
-    final short = MediaQuery.sizeOf(context).width < 340; // a folded phone: the names of one word
-    Map? part(String k) => quick[k] is Map && (quick[k] as Map)['may'] == true ? quick[k] as Map : null;
-    int n(Map? p, String k) => p?[k] is num ? (p![k] as num).toInt() : 0;
-    final ap = part('approvals'), on = part('onboarding'), rq = part('requests');
-    final waiting = regs.where((q) => q['status'] == 'pending').length; // (3.267.0) his own only – his team's are in Approvals
-    const red = Color(0xFFD93025);
-    final items = <(String, IconData, Color, Color, String, int, Color, VoidCallback)>[
-      if (ap != null) ('hq-appr', Icons.fact_check_outlined, const Color(0xFF1F55C4), const Color(0xFFE3EBFB), _t('Approvals', 'Approvals'), n(ap, 'count'), red, () => _quickOpen(ApprovalsScreen(ask: _hr))),
-      if (on != null) ('hq-onb', Icons.how_to_reg_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), short ? 'Onboarding' : 'Smart Onboarding', n(on, 'count'), red, () => _quickOpen(SmartOfficeScreen(ask: _hr))),
-      if (rq != null) ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), short ? _t('Requests', 'विनंत्या') : _t('My requests', 'माझ्या विनंत्या'), n(rq, 'pending'), sk.dark ? const Color(0xFF5A5A62) : const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
-      ('hh-reqs', Icons.edit_calendar_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularize', waiting, red, _requests),
-      // (3.232.0 – his words of 17-12-2026: "SALARY SLIP CH NAME FKT SALARY DE") – this month so far on top, then the slips
-      ('hh-slip', Icons.payments_outlined, const Color(0xFF0B5FA5), const Color(0xFFE3EEFB), _t('Salary', 'पगार'), 0, red, _slips),
-    ];
-    Widget badge(String key, int v, Color c) => Container(
-          constraints: const BoxConstraints(minWidth: 18),
-          height: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(9), border: Border.all(color: sk.card, width: 1.5)),
-          child: m.Text(v > 99 ? '99+' : '$v', key: Key('$key-n'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
-        );
-    final body = LayoutBuilder(builder: (context, box) {
-      final cell = (box.maxWidth - 8) / items.length, room = cell - 2, scale = MediaQuery.textScalerOf(context);
-      // ONE size for every name: the biggest (11 down to 7) at which each name stands whole in two lines – no word cut (seven signs:
-      // "Smart Onboarding" was cut at 7.5 on a 360 phone – the build's picture of 14-12-2026)
-      bool fits(String t, double f) {
-        final st = TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, height: 1.15, letterSpacing: 0);
-        final all = TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2, textAlign: TextAlign.center)..layout(maxWidth: room);
-        return !all.didExceedMaxLines && t.split(RegExp(r'\s+')).every((w) => (TextPainter(text: TextSpan(text: w, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout()).width <= room);
-      }
-      var f = 12.5;
-      while (f > 7 && !items.every((x) => fits(x.$5, f))) {
-        f -= .25;
-      }
-      return Container(
-        padding: const EdgeInsets.fromLTRB(4, 11, 4, 10),
-        decoration: sk.box(radius: 20),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final x in items)
-            Expanded(
-              child: GestureDetector(
-                key: Key(x.$1),
-                behavior: HitTestBehavior.opaque,
-                onTap: x.$8,
-                child: Bounce(
-                  to: .92,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Stack(clipBehavior: Clip.none, children: [
-                      () {
-                        // (3.266.0) royal blue with a gold sign and gold with a dark sign, one after the other – as My team | My task above
-                        final gold = items.indexOf(x).isOdd;
-                        return Container(
-                            width: 38,
-                            height: 38,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(gradient: gold ? sk.fill : Royal.blue, borderRadius: BorderRadius.circular(13), boxShadow: [BoxShadow(color: (gold ? const Color(0xFFDDAD40) : const Color(0xFF16286A)).withValues(alpha: .28), blurRadius: 8, offset: const Offset(0, 3))]),
-                            child: Icon(x.$2, size: 20, color: gold ? Sk.goldInk : Royal.gold));
-                      }(),
-                      if (x.$6 > 0) Positioned(right: -8, top: -7, child: badge(x.$1, x.$6, x.$7)),
-                    ]),
-                    const SizedBox(height: 6),
-                    m.Text(x.$5, key: Key('${x.$1}-name'), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, color: sk.ink, height: 1.15, letterSpacing: 0)),
-                  ]),
-                ),
-              ),
-            ),
-        ]),
-      );
-    });
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(DS.s1, 0, DS.s1, 6),
-        child: Text('Quick actions', mr: 'झटपट कामे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
-      ),
-      KeyedSubtree(key: const Key('hh-quick'), child: body),
-    ]);
-  }
-
   // ---- MY TEAM | MY TASKS, side by side (3.265.0 – his words: "My team je aahe te 2 yat split, my team and my task as asel"). My team: who has a team (or the HR office's sites); My task: his work of today (rcl-hr `myWork`: how many of it are done – asked only once he is IN) –
   //      without a team it takes the whole width.
-  Widget? _teamTask() {
+  //      (3.269.0, 29-12-2026 – his words: "home screen war jas my team may task aahe tas ajun 2 astil my approvals my my attendace … quick action … nkoo") four cards of one kind: My team · My tasks · My approvals (only who may
+  //      decide something – rcl-hr myQuick) · My attendance; no Quick actions: Smart Onboarding is in the Menu, his own requests, leave and salary in My attendance
+  Widget _cards() {
     final has = work?['ready'] != false; // (an HR server of before: no My Work)
     final n = work?['n'] is Map ? work!['n'] as Map : const {}, all = n['all'] is num ? (n['all'] as num).toInt() : 0, done = n['done'] is num ? (n['done'] as num).toInt() : 0;
     final team = _teamN > 0 || _teamOffice > 0, pend = n['pend'] is num ? (n['pend'] as num).toInt() : (workOn(work) ? all - done : 0);
     final fresh = n['fresh'] is num ? (n['fresh'] as num).toInt() : 0; // (3.268.0) given to him and not opened yet
-    if (!team && !has) return null;
+    final ap = quick['approvals'] is Map && (quick['approvals'] as Map)['may'] == true ? quick['approvals'] as Map : null, wait = ap?['count'] is num ? (ap!['count'] as num).toInt() : 0;
+    final given = n['given'] is num ? (n['given'] as num).toInt() : 0, here = (month?['total'] as Map?)?['P'], days = here is num ? here : null;
     final said = workOn(work) && all > 0;
     Widget card(String key, IconData sign, String title, String sub, VoidCallback go, {double? part, int badge = 0}) => Expanded(
           child: Semantics(
@@ -1433,7 +1348,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                     const SizedBox(width: DS.s2 + 2),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: const Color(0xFF0E1C44)))),
+                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.2, fontWeight: FontWeight.w800, color: const Color(0xFF0E1C44)))),
                         if (sub.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(sub, key: Key('$key-n'), maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF3F3413), height: 1.35))),
                         if (part != null) Padding(padding: const EdgeInsets.only(top: 5), child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: part, minHeight: 4, color: const Color(0xFF14275C), backgroundColor: const Color(0x66FFFFFF)))),
                       ]),
@@ -1444,30 +1359,35 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             ),
           ),
         );
-    return IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (team)
-          card('hh-team', Icons.groups_rounded, _t('My team', 'माझी टीम'),
-              _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
-        if (team && has) const SizedBox(width: DS.s3),
-        if (has)
-          card('hh-work', Icons.task_alt_rounded, _t('My tasks', 'माझी कामे'), work == null ? _t('Today', 'आज') : fresh > 0 ? _t('$fresh new, $pend to do', '$fresh नवीन, $pend बाकी') : pend > 0 ? _t('$pend pending', '$pend बाकी') : said ? _t('All done', 'सगळे झाले') : _t('Nothing pending', 'काही बाकी नाही'), _workOpen, part: said ? done / all : null, badge: fresh + _unread), // (3.268.0) the new tasks and the unread messages: both are there
-      ]),
-    );
+    // (3.269.0 – "nothing mhanun yet … noting nay ale pahije, je count ahe asign aso ki dilela") what waits for him and what he gave – never a bare "nothing"
+    final todo = fresh > 0 ? _t('$fresh new, $pend to do', '$fresh नवीन, $pend बाकी') : given > 0 ? _t('$pend for me, $given given', '$pend माझी, $given दिलेली') : pend > 0 ? _t('$pend pending', '$pend बाकी') : said ? _t('All done', 'सगळे झाले') : _t('0 for me', 'माझी 0');
+    final l = <Widget>[
+      if (team) card('hh-team', Icons.groups_rounded, _t('My team', 'माझी टीम'), _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
+      if (has) card('hh-work', Icons.task_alt_rounded, _t('My tasks', 'माझी कामे'), work == null ? _t('Today', 'आज') : todo, _workOpen, part: said ? done / all : null, badge: fresh + _unread), // (3.268.0) the new tasks and the unread messages: both are there
+      if (ap != null) card('hq-appr', Icons.fact_check_rounded, _t('My approvals', 'माझ्या मंजुऱ्या'), ap['count'] is num ? _t('$wait waiting', '$wait बाकी') : '', () => _quickOpen(ApprovalsScreen(ask: _hr)), badge: wait),
+      card('hh-att', Icons.event_available_rounded, _t('My attendance', 'माझी हजेरी'), days == null ? _t('Leave, salary', 'रजा, पगार') : _t('${days == days.roundToDouble() ? days.round() : days} ${days == 1 ? 'day' : 'days'} present', '${days == days.roundToDouble() ? days.round() : days} दिवस हजर'), _att),
+    ];
+    return Column(key: const Key('hh-cards'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var i = 0; i < l.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: DS.s3),
+        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [l[i], if (i + 1 < l.length) ...[const SizedBox(width: DS.s3), l[i + 1]]])),
+      ],
+    ]);
   }
 
   // (3.266.0 – his words of 29-12-2026: "remove for you section from home screen") no "For you" on Home: a day without a punch is in Attendance, his papers in the menu, what waits in the bell
 
-  // ---- THE BAR – "the hill" (ui/hill_bar.dart; 3.265.0, his pick "4"): Home · Attendance · Chat · ☰ (✕ while the menu is open, a red dot when something in it waits)
+  // ---- THE BAR – "the hill" (ui/hill_bar.dart; 3.265.0, his pick "4"). (3.269.0 – his words: "tab bar madhe left la lion ch aicon de, centre la home, right la menu ani menu war click kel ki te close as diste tr te menuch rahude")
+  //      the Lion · Home · Menu – Attendance is Home's card; the Menu's sign stays "Menu" (pressed again: back to the page he was on)
   Widget _nav() => HillBar(
         key: const Key('hr-nav'),
-        at: tab == 3 ? 2 : tab,
+        at: tab == 3 ? 2 : 1,
         items: [
+          const HillItem('nav-lion', Icons.circle, 'Lion', pic: 'assets/brand/sketchline_lion.png'),
           const HillItem('nav-home', Icons.home_rounded, 'Home'),
-          HillItem('nav-att', Icons.event_available_rounded, _t('Attendance', 'हजेरी')),
-          tab == 3 ? HillItem('nav-me', Icons.close_rounded, _t('Close', 'बंद')) : HillItem('nav-me', Icons.menu_rounded, 'Menu', dot: _menuWaits, dotKey: 'nav-me-dot'),
+          HillItem('nav-me', Icons.menu_rounded, 'Menu', dot: tab != 3 && _menuWaits, dotKey: 'nav-me-dot'),
         ],
-        onTap: (i) => i == 2 ? (tab == 3 ? _closeMenu() : _openMenu()) : _go(i),
+        onTap: (i) => i == 0 ? _lion() : i == 2 ? (tab == 3 ? _closeMenu() : _openMenu()) : _go(0),
       );
 
   /// (3.214.0) Something in the menu waits for him: a paper missing or to verify, a policy to accept.

@@ -86,6 +86,7 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
                 tvMark(tvState(tvS(e['k'])).$1, tvState(tvS(e['k'])).$2, key: const Key('tv-now')),
               ]),
             ),
+            if (e.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: _facts(e)), // (3.269.0 – his words: "jyach bghtoy tyach profile adhi war asayla haw")
             if (tvS(e['id']).isNotEmpty) ...[
               const SizedBox(height: DS.s3),
               FilledButton.icon(
@@ -103,9 +104,9 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
     );
   }
 
-  Widget _overview(Map e, double w) {
-    final m = tvM(j['month']), p = tvM(j['prev']), off = tvN(m['week_off']) + tvN(m['holiday']), late = tvI(e['late']), shift = e['shift'] is Map ? e['shift'] as Map : null, boss = tvS(e['boss']), mobile = tvS(e['mobile']);
-    Widget box(String v, String t, String tone) => Expanded(child: tvCard(pad: const EdgeInsets.fromLTRB(DS.s3 - 1, DS.s3 - 1, DS.s1, DS.s3 - 1), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: tvBig(16.5, c: tone.isEmpty ? null : tvTone(tone).$1))), const SizedBox(height: 2), Text(tv(t), maxLines: 2, style: tvSub(null, 11.5))])));
+  /// (3.269.0) WHO HE IS – department, reporting manager, site, shift, joined on, mobile, his team – right under his name on every part of the page (it stood at the end before)
+  Widget _facts(Map e) {
+    final shift = e['shift'] is Map ? e['shift'] as Map : null, boss = tvS(e['boss']), mobile = tvS(e['mobile']);
     final kv = <Widget>[
       if (tvS(e['department']).isNotEmpty) tvLine(tv('Department'), tvS(e['department'])),
       tvLine(tv('Reporting Manager'), boss.isEmpty ? tv('Not set') : boss, right: tvS(e['boss_id']).isEmpty || boss.isEmpty ? null : tvLink('$boss ›', key: 'tv-hisboss', onTap: () => tvGo<void>(context, TeamTvPerson(ask: ask, id: tvS(e['boss_id']), name: boss)))),
@@ -116,6 +117,12 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
       if (mobile.isNotEmpty) tvLine(tv('Mobile'), mobile, right: tvLink('$mobile · ${tv('Call')} ›', key: 'tv-call', onTap: () => launchUrl(Uri.parse('tel:$mobile')))),
       if (tvI(e['team']) > 0) tvLine(tv('His team'), '', right: tvLink('${tvPeople(tvI(e['team']))} ›', key: 'tv-histeam', onTap: () => tvGo<void>(context, TeamTvHome(ask: ask, scope: TvScope(boss: tvS(e['id']), bossName: tvS(e['name'])))))),
     ];
+    return KeyedSubtree(key: const Key('tv-facts'), child: tvCard(pad: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s1), child: Column(children: [for (final (i, x) in kv.indexed) i == 0 ? DecoratedBox(position: DecorationPosition.foreground, decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.card))), child: x) : x])));
+  }
+
+  Widget _overview(Map e, double w) {
+    final m = tvM(j['month']), p = tvM(j['prev']), off = tvN(m['week_off']) + tvN(m['holiday']), late = tvI(e['late']);
+    Widget box(String v, String t, String tone) => Expanded(child: tvCard(pad: const EdgeInsets.fromLTRB(DS.s3 - 1, DS.s3 - 1, DS.s1, DS.s3 - 1), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: tvBig(16.5, c: tone.isEmpty ? null : tvTone(tone).$1))), const SizedBox(height: 2), Text(tv(t), maxLines: 2, style: tvSub(null, 11.5))])));
     return tvTwo(w, [
       TvDayCard(p: e, day: tvS(j['today']), title: tv('Today'), live: true),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [box('$late', 'Minutes late', late > 0 ? 'r' : 'g')]),
@@ -138,7 +145,6 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
           Text(tv('Last updated {0}', [tvAt(m['counted_at'])]), style: tvSub()),
         ]),
       ),
-      tvCard(pad: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s1), child: Column(children: [for (final (i, x) in kv.indexed) i == 0 ? DecoratedBox(position: DecorationPosition.foreground, decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.card))), child: x) : x])),
     ]);
   }
 }

@@ -53,11 +53,12 @@ import '../web/files.dart' show handOver;
 import 'att_policy.dart' show uaNote;
 import 'cheer_screens.dart' show GreetPage;
 import 'attend_reqs.dart';
+import 'my_requests.dart' show MyRequestsScreen;
 import 'consent_gate.dart' show showConsent;
 import 'face_screens.dart';
 import 'hr_office.dart' show OutsideProof, OutsideReasonScreen, sendOutsideProof;
 import 'hr_places.dart' show PlacesMap;
-import 'hr_me.dart' show MyDocsScreen;
+import 'hr_me.dart' show MyDocsScreen, SalarySlipsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
@@ -72,6 +73,8 @@ Future<void> openAttendance(BuildContext context) => openAttendanceOver(Navigato
 
 /// (3.257.0) HR's pages over whatever is open; the route is named – the reminder's "Mark Attendance" does not open them twice
 const kHrHome = 'hr-home';
+/// (3.269.0) My attendance as Home's card opens it – only looked at: "Mark Attendance" closes it and shows the Home under it
+const kMyAttendance = 'hr-my-attendance';
 Future<void> openAttendanceOver(NavigatorState nav) => nav.push(hrRoute<void>(const HrShell(inErp: true), name: kHrHome));
 
 /// (a test) the selfie without a camera; null = the real camera screen.
@@ -1429,7 +1432,10 @@ Future<void> Function(Uint8List bytes, String name) attendPdfOut = (bytes, name)
 Future<PdfLogo?> Function(String company) attendPdfLogo = pdfLogo;
 
 class AttendMonthScreen extends StatefulWidget {
-  const AttendMonthScreen({super.key, required this.ask, this.who = '', this.embedded = false});
+  const AttendMonthScreen({super.key, required this.ask, this.who = '', this.embedded = false, this.part = 'cal'});
+
+  /// (3.269.0) which of the four parts opens first: 'cal' · 'leave' · 'reg' · 'pay'
+  final String part;
 
   /// (3.116.0, "ek feture ekach thikani asaw") the Attendance page of the attendance app's bar: the month and nothing else –
   /// no way back in its head, and the way to his requests (to set a day right) under the calendar.
@@ -1584,8 +1590,9 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   /// gone. A day to come (and a day with nothing) is an empty box that cannot be touched.
   /// (3.108.0, his screens) the head is the sky with his days for pay "9.5 days · of 11 working days so far" and the month in
   /// its pill (‹ ›); Present · Half day · Absent · Leave; the colours' names under the calendar.
-  /// 0 the calendar, 1 Apply leave (3.267.0 – his words: "attendance tab madhe calendar ani apply leave")
-  int view = 0;
+  /// MY ATTENDANCE – ONE PLACE (3.269.0, 29-12-2026 – his words: "regularization pn attendace madhe jail ani salary pn attendance madhe jail mhanje my attendace maddeh jail"; "attendace tab bar madhe option nko he karan
+  /// apan home war my attendace madhech sagle kahi asel"): Calendar · Leave · Regularize · Salary, each page as it was – only its place changed. Opened from Home's card.
+  late String view = widget.part;
 
 
 
@@ -1718,9 +1725,19 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     String n(Object? v) => '${v is num ? (v == v.roundToDouble() ? v.round() : v) : 0}';
     final tabs = Padding(
       padding: const EdgeInsets.only(bottom: DS.s3),
-      child: rkSeg([('cal', Icons.calendar_month_rounded, 'Calendar'), ('leave', Icons.event_note_rounded, _t('Apply leave', 'रजेचा अर्ज'))], view == 0 ? 'cal' : 'leave', (k) => setState(() => view = k == 'cal' ? 0 : 1), prefix: 'att-v-'),
+      child: rkParts([
+        ('cal', Icons.calendar_month_rounded, _t('Calendar', 'Calendar')),
+        ('leave', Icons.event_note_rounded, _t('Leave', 'रजा')),
+        ('reg', Icons.edit_calendar_rounded, 'Regularize'),
+        ('pay', Icons.payments_rounded, _t('Salary', 'पगार')),
+      ], view, (k) {
+        setState(() => view = k);
+        if (k == 'cal') _load(); // (a request sent in another part shows on its day)
+      }, prefix: 'att-v-'),
     );
-    if (view == 1) return LeaveScreen(key: const Key('att-leave'), ask: widget.ask, embedded: true, tabs: tabs);
+    if (view == 'leave') return LeaveScreen(key: const Key('att-leave'), ask: widget.ask, tabs: tabs);
+    if (view == 'reg') return AttendRegsScreen(key: const Key('att-regs'), ask: widget.ask, tabs: tabs);
+    if (view == 'pay') return SalarySlipsScreen(key: const Key('att-pay'), ask: widget.ask, tabs: tabs);
     final pill = Builder(
         builder: (context) => Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -1735,8 +1752,8 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
       backgroundColor: sk.bg,
       body: RoyalScroll(
         listKey: const Key('att-month-page'),
-        title: widget.embedded ? _t('Attendance', 'हजेरी') : _t('This month', 'हा महिना'),
-        back: !widget.embedded,
+        title: _t('My attendance', 'माझी हजेरी'),
+        back: true,
         end: pill,
         onRefresh: _load,
         note: SavedLine(kind: _src, at: HrCache.savedAt('myMonth:$month')), // (3.171.0 patch 4 – SNI picture 5)
@@ -1805,23 +1822,24 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
             ]),
             if (days.isEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Center(child: Text(_t('No punch in this month.', 'या महिन्यात हजेरी नाही.'), style: TextStyle(color: sk.faint)))),
             if (open != null) ...[const SizedBox(height: 12), dayCard(open)] else if (days.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), child: Text(_t('Tap a date to see its IN and OUT.', 'तारखेवर दाबा – त्या दिवसाचे IN आणि OUT दिसतील.'), style: TextStyle(fontSize: 12.8, color: sk.muted))),
+            // (3.269.0) every request of his in one list – it was Home's "My requests"
             if (widget.embedded) ...[
               const SizedBox(height: 12),
               GestureDetector(
-                key: const Key('att-m-reqs'),
+                key: const Key('att-m-mine'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
-                  await Navigator.of(context).push(hrRoute<void>(AttendRegsScreen(ask: widget.ask)));
+                  await Navigator.of(context).push(hrRoute<void>(MyRequestsScreen(ask: widget.ask)));
                   if (mounted) _load();
                 },
                 child: hrCard(padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), [
                   Row(children: [
-                    rkMedal(Icons.edit_calendar_rounded, size: 42),
+                    rkMedal(Icons.assignment_outlined, size: 42),
                     const SizedBox(width: DS.s3),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text('My regularization', mr: 'माझे Regularization', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                        Text('Missed IN or OUT: your requests', mr: 'राहिलेले IN किंवा OUT: तुमच्या विनंत्या', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+                        Text('My requests', mr: 'माझ्या विनंत्या', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                        Text('Where each one stands', mr: 'प्रत्येक विनंती कुठे आहे', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
                       ]),
                     ),
                     Icon(Icons.chevron_right_rounded, size: 22, color: sk.blankInk),

@@ -189,7 +189,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
       backgroundColor: sk.bg,
       body: RoyalScroll(
         listKey: const Key('leave-page'),
-        title: widget.tabs != null ? _t('Attendance', 'हजेरी') : _t('Leave', 'रजा'),
+        title: widget.tabs != null ? _t('My attendance', 'माझी हजेरी') : _t('Leave', 'रजा'),
         back: !widget.embedded,
         onRefresh: _load,
         end: Builder(builder: (_) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0x47FFFFFF))), child: m.Text(monthName(today), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)))),

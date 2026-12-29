@@ -121,6 +121,13 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
     super.dispose();
   }
 
+  /// (3.269.0) how many tasks HE gave are not finished yet (rcl-hr says it with his own list too)
+  int get gave {
+    final g = lists[true], m = lists[false];
+    if (g != null) return wl(g['rows']).where((t) => _open(t) || taskGroup(t) == 'review').length;
+    return m?['given'] is num ? (m!['given'] as num).toInt() : 0;
+  }
+
   Future<void> _load({bool first = false}) async {
     if (tab == 'people' || tab == 'all') return;
     try {
@@ -168,7 +175,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
   /// the four parts of one place (3.268.0 – his words: "tab bar warun chat remove krun apan my task madhe he sagle theu"; his approved picture 13)
   Widget _tabs() {
     final all = [...lists.values].any((x) => wm(x['may'])['all'] == true) || widget.tab == 'all';
-    final l = [('mine', Icons.task_alt_rounded, wt('My tasks', 'माझी कामे', 'मेरे काम'), 0), ('people', Icons.forum_rounded, wt('Chat', 'Chat', 'Chat'), unread), ('given', Icons.outbox_rounded, wt('Assigned', 'मी दिलेली', 'मेरे दिए'), 0), if (all) ('all', Icons.apartment_rounded, wt('All sites', 'सगळ्या sites', 'सभी sites'), 0)];
+    final l = [('mine', Icons.task_alt_rounded, wt('My tasks', 'माझी कामे', 'मेरे काम'), 0), ('people', Icons.forum_rounded, wt('Chat', 'Chat', 'Chat'), unread), ('given', Icons.outbox_rounded, wt('Assigned', 'मी दिलेली', 'मेरे दिए'), gave), if (all) ('all', Icons.apartment_rounded, wt('All sites', 'सगळ्या sites', 'सभी sites'), 0)];
     return Container(
       key: const Key('mt-tabs'),
       padding: const EdgeInsets.all(5),
@@ -283,7 +290,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                 if (fresh.isNotEmpty) wt('${fresh.length} new', '${fresh.length} नवीन', '${fresh.length} नए'),
                 if (late > 0) wt('$late late', '$late उशीर', '$late देर से'),
                 if (dueNow > 0) wt('$dueNow due today', '$dueNow आजपर्यंत', '$dueNow आज तक'),
-                if (fresh.isEmpty && late == 0 && dueNow == 0) todo == 0 ? wt('Nothing is left', 'काही बाकी नाही', 'कुछ बाक़ी नहीं') : wt('$todo to do', '$todo करायची', '$todo करने हैं'),
+                if (gave > 0 && fresh.isEmpty && late == 0 && dueNow == 0) wt('$todo for you, $gave given by you', '$todo तुमची, $gave तुम्ही दिलेली', '$todo आपके, $gave आपके दिए') else if (fresh.isEmpty && late == 0 && dueNow == 0) todo == 0 ? wt('All tasks are done', 'सगळी कामे झाली', 'सब काम पूरे') : wt('$todo to do', '$todo करायची', '$todo करने हैं'),
               ].join(', ');
     return Scaffold(
       backgroundColor: sk.bg,
@@ -327,7 +334,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                 for (final t in fresh) _card(t, today),
               ],
               if (!given && at == 'todo' && shown.isNotEmpty) _title(wt('To do', 'करायची', 'करने हैं'), shown.length),
-              if (shown.isEmpty && (at != 'todo' || fresh.isEmpty)) Padding(padding: EdgeInsets.only(top: !given && at == 'todo' ? DS.s3 : 0), child: _none()),
+              if (shown.isEmpty && (at != 'todo' || fresh.isEmpty)) Padding(padding: EdgeInsets.only(top: !given && at == 'todo' ? DS.s3 : 0), child: !given && at == 'todo' && gave > 0 && q.isEmpty && due.isEmpty ? _gave() : _none()),
               for (final t in shown) _card(t, today),
               if (!given && at == 'todo' && todo > 0)
                 Padding(
@@ -346,6 +353,21 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
   Widget _title(String t, int n) => Padding(
         padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2),
         child: Row(children: [m.Text(t, style: royal(16.5, sk.ink)), const SizedBox(width: DS.s2), m.Text('$n', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.muted))]),
+      );
+
+  /// (3.269.0 – his words of 29-12-2026: "task … nothing mhanun yet … noting nay ale pahije, je count ahe asign aso ki dilela") nothing for him – but what he gave, and the way to it
+  Widget _gave() => Container(
+        key: const Key('mt-gave'),
+        padding: const EdgeInsets.all(DS.s4),
+        margin: const EdgeInsets.only(bottom: DS.s3),
+        decoration: sk.box(radius: 22),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          m.Text(wt('No task for you now', 'आता तुमच्यासाठी काम नाही', 'अभी आपके लिए काम नहीं'), style: royal(16, sk.ink)),
+          const SizedBox(height: 3),
+          m.Text(gave == 1 ? wt('You have given 1 task to others.', 'तुम्ही इतरांना 1 काम दिले आहे.', 'आपने दूसरों को 1 काम दिया है।') : wt('You have given $gave tasks to others.', 'तुम्ही इतरांना $gave कामे दिली आहेत.', 'आपने दूसरों को $gave काम दिए हैं।'), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4)),
+          const SizedBox(height: DS.s3),
+          rkButton(gave == 1 ? wt('See the task', 'ते काम पहा', 'वह काम देखें') : wt('See the $gave tasks', 'ती $gave कामे पहा', 'वे $gave काम देखें'), key: const Key('mt-gave-see'), onTap: () => _side('given')),
+        ]),
       );
 
   Widget _none() => Container(

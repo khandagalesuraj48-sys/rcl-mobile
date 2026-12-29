@@ -121,6 +121,37 @@ Widget rkSeg(List<(String, IconData?, String)> parts, String at, void Function(S
       ]),
     );
 
+/// (3.269.0) The parts of a page as one row, a sign over each word – as My tasks has them.
+Widget rkParts(List<(String, IconData, String)> parts, String at, void Function(String) pick, {String prefix = 'part-', Key? key}) => Container(
+      key: key,
+      padding: const EdgeInsets.all(5),
+      decoration: sk.box(radius: 23),
+      child: Row(children: [
+        for (final (k, icon, name) in parts)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: at == k,
+              child: GestureDetector(
+                key: Key('$prefix$k'),
+                behavior: HitTestBehavior.opaque,
+                onTap: at == k ? null : () => pick(k),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                  decoration: BoxDecoration(gradient: at == k ? (sk.dark ? Royal.graphite : Royal.blue) : null, borderRadius: BorderRadius.circular(18)),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+                    Icon(icon, size: 21, color: at == k ? Royal.gold : sk.muted),
+                    const SizedBox(height: 2),
+                    FittedBox(fit: BoxFit.scaleDown, child: m.Text(name, maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: at == k ? Royal.gold : sk.muted))),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+
 /// A row of round words to choose from (filters): the open one navy.
 Widget rkChips(List<(String, String)> l, String at, void Function(String) pick, {String prefix = 'chip-', Widget? end}) => Row(children: [
       Expanded(
