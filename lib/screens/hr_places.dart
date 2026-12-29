@@ -79,7 +79,7 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           m.Text(p.name, maxLines: compact ? 2 : 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 12.5 : 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: compact ? 1.2 : null)),
-          m.Text(!known ? _t('Finding your place…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 11 : 11.5, fontWeight: FontWeight.w600, color: c)),
+          m.Text(!known ? _t('Finding your location…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 11 : 11.5, fontWeight: FontWeight.w600, color: c)),
         ]),
       ),
       SizedBox(width: compact ? 6 : 8),

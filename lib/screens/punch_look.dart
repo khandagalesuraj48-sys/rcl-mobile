@@ -113,7 +113,7 @@ class SelfieView extends StatelessWidget {
     final words = free ? ('Take your selfie', 'तुमचा selfie घ्या') : selfieWords(fit);
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('Selfie – only your face', mr: 'Selfie – फक्त चेहरा', style: const TextStyle(color: Colors.white, fontSize: 17, fontFamily: 'Poppins', fontWeight: FontWeight.w600))),
+      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('Selfie: only your face', mr: 'Selfie – फक्त चेहरा', style: const TextStyle(color: Colors.white, fontSize: 17, fontFamily: 'Poppins', fontWeight: FontWeight.w600))),
       body: SafeArea(
         top: false,
         child: Column(children: [
@@ -156,7 +156,7 @@ class SelfieView extends StatelessWidget {
           if (stamp.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(24, 12, 24, 0), child: m.Text(stamp, key: const Key('selfie-stamp'), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600))),
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 6, 28, 0),
-            child: m.Text(note.isNotEmpty ? note : (ok ? _t('Taken by itself in a moment – or press the button.', 'थोड्याच वेळात आपोआप घेतला जाईल – किंवा बटण दाबा.') : _t('Only your face is taken – show your face inside the oval.', 'फक्त तुमचा चेहरा घेतला जातो – चेहरा oval मध्ये आणा.')),
+            child: m.Text(note.isNotEmpty ? note : (ok ? _t('The photo is taken automatically, or press the button.', 'थोड्याच वेळात आपोआप घेतला जाईल – किंवा बटण दाबा.') : _t('Please keep your face inside the oval.', 'फक्त तुमचा चेहरा घेतला जातो – चेहरा oval मध्ये आणा.')),
                 key: const Key('selfie-note'), textAlign: TextAlign.center, style: TextStyle(color: note.isNotEmpty ? const Color(0xFFFFB4A8) : Colors.white60, fontSize: 13, height: 1.35)),
           ),
           Padding(
@@ -242,17 +242,17 @@ class PunchWait extends StatelessWidget {
     final k = kind == 'out' ? 'OUT' : 'IN';
     final title = switch (stage) {
       0 => _t('One moment…', 'एक क्षण…'),
-      1 => _t('Checking your place…', 'तुमची जागा तपासत आहे…'),
-      2 => place.isEmpty ? _t('You are at your work place', 'तुम्ही work place वर आहात') : _t('You are at $place', 'तुम्ही $place येथे आहात'),
+      1 => _t('Checking your location…', 'तुमची जागा तपासत आहे…'),
+      2 => place.isEmpty ? _t('You are at your work location', 'तुम्ही work place वर आहात') : _t('You are at $place', 'तुम्ही $place येथे आहात'),
       _ => _t('Marking $k…', '$k लावत आहे…'),
     };
     final sub = switch (stage) {
-      0 => _t('Reading your day', 'तुमचा दिवस वाचत आहे'),
+      0 => _t('Loading your attendance', 'तुमचा दिवस वाचत आहे'),
       1 => _t('Your phone\'s location against your work places', 'तुमच्या phone चे location – तुमच्या work places शी'),
-      2 when camOff.isNotEmpty => _t('Camera is off for you – no selfie', 'तुमचा camera बंद आहे – selfie नाही'),
+      2 when camOff.isNotEmpty => _t('Selfie is not required for you', 'तुमचा camera बंद आहे – selfie नाही'),
       2 => _t('Opening the camera…', 'Camera उघडत आहे…'),
-      _ when camOff.isNotEmpty => _t('Marked by your location only – no photo.', 'फक्त तुमच्या location वरून – photo नाही.'),
-      _ => _t('Only your face is kept – nothing around it.', 'फक्त तुमचा चेहरा ठेवला जातो – आजूबाजूचे काही नाही.'),
+      _ when camOff.isNotEmpty => _t('Attendance is marked by location only. No photo is needed.', 'फक्त तुमच्या location वरून – photo नाही.'),
+      _ => _t('Only your face is saved, not the background.', 'फक्त तुमचा चेहरा ठेवला जातो – आजूबाजूचे काही नाही.'),
     };
     Widget step(int at, String en, String mr, String wait, String doneText, {bool last = false}) {
       final done = stage > at, run = stage == at || (last && stage >= at);
@@ -324,17 +324,17 @@ class PunchWait extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                       decoration: sk.box(radius: 22),
                       child: Column(children: [
-                        step(0, 'Your day', 'तुमचा दिवस', _t('Shift, work places', 'Shift, work places'), _t('Ready', 'तयार')),
+                        step(0, 'Your day', 'तुमचा दिवस', _t('Shift and work locations', 'Shift and work locations'), _t('Ready', 'तयार')),
                         Divider(height: 1, color: sk.hair),
-                        step(1, 'Your place', 'तुमची जागा', stage == 1 ? _t('Checking…', 'तपासत आहे…') : _t('Next', 'पुढे'), place.isEmpty ? _t('Inside your work place', 'Work place मध्ये') : _t('Inside $place', '$place मध्ये')),
+                        step(1, 'Your place', 'तुमची जागा', stage == 1 ? _t('Checking…', 'तपासत आहे…') : _t('Next', 'पुढे'), place.isEmpty ? _t('At your work location', 'Work place मध्ये') : _t('Inside $place', '$place मध्ये')),
                         Divider(height: 1, color: sk.hair),
                         if (camOff.isNotEmpty)
                           step(2, 'No selfie – camera off', 'Selfie नाही – camera बंद', _t('Camera off by HR until $camOff', 'HR ने $camOff पर्यंत camera बंद केला आहे'), _t('Location only · until $camOff', 'फक्त location · $camOff पर्यंत'))
                         else
-                          step(2, 'Selfie – only your face', 'Selfie – फक्त चेहरा', stage == 2 ? _t('Opening the camera…', 'Camera उघडत आहे…') : _t('Then it is marked', 'मग हजेरी लागते'), _t('Your face', 'तुमचा चेहरा')),
+                          step(2, 'Selfie: only your face', 'Selfie – फक्त चेहरा', stage == 2 ? _t('Opening the camera…', 'Camera उघडत आहे…') : _t('Attendance is then marked', 'मग हजेरी लागते'), _t('Your face', 'तुमचा चेहरा')),
                         if (stage >= 3) ...[
                           Divider(height: 1, color: sk.hair),
-                          step(3, 'Marking', 'हजेरी लावत आहे', again > 0 ? _t('${noAnswer ? 'Internet is slow' : 'HR is busy'} – sending again (${again + 1} of ${kPunchTries + 1})…', '${noAnswer ? 'Internet slow आहे' : 'HR व्यस्त आहे'} – पुन्हा पाठवत आहे (${again + 1} / ${kPunchTries + 1})…') : _t('Sending to the HR office…', 'HR office कडे पाठवत आहे…'), '', last: true),
+                          step(3, 'Marking', 'हजेरी लावत आहे', again > 0 ? _t('${noAnswer ? 'Internet is slow' : 'HR is busy'} – sending again (${again + 1} of ${kPunchTries + 1})…', '${noAnswer ? 'Internet slow आहे' : 'HR व्यस्त आहे'} – पुन्हा पाठवत आहे (${again + 1} / ${kPunchTries + 1})…') : _t('Sending to HR…', 'HR office कडे पाठवत आहे…'), '', last: true),
                         ],
                       ]),
                     ),
@@ -511,8 +511,8 @@ class _StillWorkingState extends State<StillWorking> {
       padding: const EdgeInsets.only(bottom: 10),
       child: m.Text(
         widget.stage == 1
-            ? _t('Your phone is still finding your location – stand in the open for a moment.', 'Phone अजून तुमचे location शोधत आहे – थोडा वेळ मोकळ्या जागेत उभे राहा.')
-            : _t('Your internet is slow – still working, please wait. It is marked only when HR confirms.', 'तुमचे internet slow आहे – काम सुरू आहे, थोडे थांबा. HR ने खात्री दिल्यावरच हजेरी लागते.'),
+            ? _t('Your phone is finding your location. Please stand in an open area for a moment.', 'Phone अजून तुमचे location शोधत आहे – थोडा वेळ मोकळ्या जागेत उभे राहा.')
+            : _t('Your internet is slow. Please wait. Attendance is marked only after HR confirms.', 'तुमचे internet slow आहे – काम सुरू आहे, थोडे थांबा. HR ने खात्री दिल्यावरच हजेरी लागते.'),
         key: const Key('att-slow'),
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: sk.muted),

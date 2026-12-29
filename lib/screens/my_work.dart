@@ -172,7 +172,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
     } on PhotoProblem catch (e) {
       if (mounted) setState(() => err = '$e');
     } catch (_) {
-      if (mounted) setState(() => err = wt('The photo could not be taken – try again.', 'Photo काढता आला नाही – पुन्हा करा.'));
+      if (mounted) setState(() => err = wt('The photo could not be taken. Please try again.', 'Photo काढता आला नाही – पुन्हा करा.'));
     } finally {
       if (mounted) setState(() => camera = false);
     }
@@ -407,7 +407,7 @@ Future<void> askWorkAfterOut(BuildContext context, HrAsk ask) async {
           const SizedBox(height: DS.s2 + 2),
           OutlinedButton(key: const Key('wo-later'), onPressed: () => Navigator.of(c).pop(false), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), child: const Text('Later', mr: 'नंतर')),
           const SizedBox(height: DS.s3),
-          Text('Your OUT never waits for it. It changes nothing of your attendance or salary.', mr: 'राहिले तरी OUT कधीही थांबत नाही. हजेरी आणि पगारावर परिणाम नाही.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Text('Your OUT is already marked. This does not affect your attendance or salary.', mr: 'राहिले तरी OUT कधीही थांबत नाही. हजेरी आणि पगारावर परिणाम नाही.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
         ]),
       ),
     ),

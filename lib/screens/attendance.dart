@@ -480,7 +480,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       throw AttendProblem('Developer Options are ON in this phone: switch them off (Settings › Developer options) to mark attendance.', 'या phone मध्ये Developer Options चालू आहेत: हजेरीसाठी ते बंद करा (Settings › Developer options).', 'devoptions');
     }
     final places = _places;
-    if (places.isEmpty) throw AttendProblem('No work place is set for you yet – ask the HR office.', 'तुमच्यासाठी अजून work place ठरवलेले नाही – HR office ला सांगा.', 'noplace');
+    if (places.isEmpty) throw AttendProblem('No work location is assigned to you yet. Please contact HR.', 'तुमच्यासाठी अजून work place ठरवलेले नाही – HR office ला सांगा.', 'noplace');
     // (3.117.0) one press from the attendance app: its reading of a moment ago is used while it is young – else read now
     // (3.171.0 patch 1, "location fetching … khup fast hoyla haw") a reading still going on is waited for – no second one beside it;
     // a reading of a moment ago that is not exact enough or puts him outside is not the last word: the phone is read once more, now
@@ -508,7 +508,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     }
     // (3.135.0, rcl-hr step 15) only the places where he may mark THIS (IN or OUT) – the server checks the same
     final usable = kind.isEmpty ? places : places.where((p) => p.may(kind)).toList(), k = kind == 'out' ? 'OUT' : 'IN';
-    if (usable.isEmpty) throw AttendProblem('You may not mark $k at any of your work places – ask the HR office.', 'तुमच्या कोणत्याही work place वर $k लावता येत नाही – HR office ला सांगा.', 'inout');
+    if (usable.isEmpty) throw AttendProblem('You cannot mark $k at any of your work locations. Please contact HR.', 'तुमच्या कोणत्याही work place वर $k लावता येत नाही – HR office ला सांगा.', 'inout');
     final h = nearestPlace(usable, f.lat, f.lng)!, out = !h.inside && !outsideOk;
     if (show || !out) {
       fix = f;
@@ -521,7 +521,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         final where = usable.take(3).map((p) => p.name).join(', ');
         throw AttendProblem('At ${any.place.name} you may not mark $k – $k is marked at: $where.', '${any.place.name} येथे $k लावता येत नाही – $k येथे लागते: $where.', 'inout');
       }
-      throw AttendProblem('You are outside your work place (${h.place.name} – ${h.distance} m away). Attendance is marked only inside.', 'तुम्ही work place च्या बाहेर आहात (${h.place.name} – ${h.distance} m). हजेरी फक्त आत लागते.', 'outside');
+      throw AttendProblem('You are outside your work location (${h.place.name} – ${h.distance} m away). Attendance can be marked only at the work location.', 'तुम्ही work place च्या बाहेर आहात (${h.place.name} – ${h.distance} m). हजेरी फक्त आत लागते.', 'outside');
     }
     return h;
   }
@@ -569,7 +569,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       await _load(quiet: true);
       if (!mounted) return;
       if (_onLeave == null) {
-        setState(() => done = _t('Your leave is changed – mark IN now.', 'रजा बदलली – आता IN लावा.'));
+        setState(() => done = _t('Your leave is changed. Please mark IN now.', 'रजा बदलली – आता IN लावा.'));
         if (widget.auto) unawaited(_punch());
       }
     } catch (e) {
@@ -617,7 +617,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     // (3.255.0) one press at a time – this page's and HR Home's; and never a new one while a punch of his still waits for HR
     if (busy || me == null || _held) return;
     if (AttendSender.going.isNotEmpty) {
-      setState(() => err = _t('Your last press is still being sent – wait a moment, then look at Today.', 'तुमचा मागचा press अजून पाठवला जात आहे – थोडे थांबा, मग Today बघा.'));
+      setState(() => err = _t('Your punch is being sent. Please wait a moment and check Today.', 'तुमचा मागचा press अजून पाठवला जात आहे – थोडे थांबा, मग Today बघा.'));
       return;
     }
     final kind = _next;
@@ -680,7 +680,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       final jpg = raw == null ? null : smallJpg(raw);
       if (jpg == null && !noCam) throw AttendProblem('The photo could not be read – take it again.', 'Photo वाचता आला नाही – पुन्हा काढा.', 'selfie');
       if (noCam && widget.auto) {
-        await Future<void>.delayed(const Duration(milliseconds: 700)); // "Camera is off for you – no selfie" is read
+        await Future<void>.delayed(const Duration(milliseconds: 700)); // "Selfie is not required for you" is read
         if (!mounted) return;
       }
       if (widget.auto && mounted) {
@@ -783,7 +783,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         setState(() {
           _noPhoto = false;
           if (again) {
-            err = _t('Your camera is ON again – the selfie is needed. Press again.', 'तुमचा camera परत चालू आहे – selfie लागेल. पुन्हा press करा.');
+            err = _t('Selfie is required again. Please press once more.', 'तुमचा camera परत चालू आहे – selfie लागेल. पुन्हा press करा.');
           } else if (e.code == 'onleave' && e.data['leave'] is Map) {
             _leaveErr = e.data['leave'] as Map;
           } else if (e.code == 'policy' && e.data['policy'] is Map) {
@@ -797,7 +797,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         });
         if (e.code == 'policy' && await openPolicyGate(context, _hr) && mounted) {
           setState(() => err = '');
-          toast(context, _t('Accepted. Now press again to mark.', 'Accept झाली. आता पुन्हा press करा.'));
+          toast(context, _t('Policy accepted. Please press again to mark attendance.', 'Accept झाली. आता पुन्हा press करा.'));
         }
       }
     } catch (_) {
@@ -835,7 +835,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
               },
               child: ListView(key: const Key('att-page'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
                 if (me != null) ...[
-                  if (offline) InfoLine(_t('No network on this phone – shown as read last. Attendance is marked only with the network on. When it is back, this page refreshes by itself.', 'या phone वर network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते. Network आले की हे page आपोआप ताजे होईल.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
+                  if (offline) InfoLine(_t('No internet on this phone. Last loaded details are shown. Attendance can be marked only with internet. This page refreshes automatically when it is back.', 'या phone वर network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते. Network आले की हे page आपोआप ताजे होईल.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
                   // ---- what stops a punch on this phone
                   // (3.227.0 – his words of 16-12-2026: "tyanch ky pending aahe tyana te fill krun submit krta yaw") what is missing – filled by himself
                   if (!may && recordMissing(me) != null) ...[
@@ -844,7 +844,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     hrButton('Complete it now', 'आता पूर्ण करा', key: const Key('att-complete'), onTap: _complete),
                     const SizedBox(height: 10),
                   ] else if (!may)
-                    InfoLine(_t('Your employee record is not complete (date of birth, e-mail, mobile) – ask the HR office.', 'तुमची employee माहिती अपूर्ण आहे (जन्मतारीख, e-mail, mobile) – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-incomplete')),
+                    InfoLine(_t('Your employee record is incomplete (date of birth, e-mail, mobile). Please contact HR.', 'तुमची employee माहिती अपूर्ण आहे (जन्मतारीख, e-mail, mobile) – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-incomplete')),
                   if (dev) InfoLine(_t('Developer Options are ON in this phone. Switch them off (Settings › Developer options), then come back – attendance cannot be marked until then.', 'या phone मध्ये Developer Options चालू आहेत. ते बंद करा (Settings › Developer options) आणि परत या – तोपर्यंत हजेरी लावता येणार नाही.'), bad: true, help: false, key: const Key('att-dev')),
                   // (3.232.0 – his answer of 17-12-2026: "'HR ला कळवा' button – HR ला लगेच notification") what only the HR office puts right: Tell HR
                   if (phone == 'other') ...[
@@ -852,7 +852,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     Padding(padding: const EdgeInsets.only(top: 8, bottom: 10), child: TellHr(ask: _hr, kind: 'phone')),
                   ],
                   if (_places.isEmpty) ...[
-                    InfoLine(_t('No work place is set for you yet – ask the HR office.', 'तुमच्यासाठी अजून work place ठरवलेले नाही – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-noplace')),
+                    InfoLine(_t('No work location is assigned to you yet. Please contact HR.', 'तुमच्यासाठी अजून work place ठरवलेले नाही – HR office ला सांगा.'), bad: true, help: false, key: const Key('att-noplace')),
                     Padding(padding: const EdgeInsets.only(top: 8, bottom: 10), child: TellHr(ask: _hr, kind: 'place')),
                   ],
                   if (_onLeave != null) _leaveCard(_onLeave!),
@@ -863,7 +863,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     LionCard(words: _lion!['words'] as Map, stop: _lion!['warned'] == true, onUpload: _uploadDocs, key: const Key('att-docs')),
                   // (3.110.0) once a day / closed by itself – said plainly, with what he can do
                   if (_closed.isNotEmpty)
-                    InfoLine(_t('OUT was not marked: today was closed by itself at $_closed and counts as absent. Regularize the day (Regularization).', 'OUT लावले नाही: आजचा दिवस $_closed ला आपोआप बंद झाला आणि गैरहजर धरला आहे. दुरुस्तीसाठी विनंती करा (Requests).'), bad: true, help: false, key: const Key('att-closed'))
+                    InfoLine(_t('OUT was not marked. Today was closed automatically at $_closed and is counted as absent. Please send a regularization request.', 'OUT लावले नाही: आजचा दिवस $_closed ला आपोआप बंद झाला आणि गैरहजर धरला आहे. दुरुस्तीसाठी विनंती करा (Requests).'), bad: true, help: false, key: const Key('att-closed'))
                   else if (_dayDone)
                     InfoLine(_t('Today\'s attendance is done – one IN and one OUT a day. A mistake: regularize the day (Regularization).', 'आजची हजेरी पूर्ण – दिवसात एकदाच IN आणि एकदाच OUT. चूक झाली असेल तर दुरुस्तीसाठी विनंती करा (Requests).'), icon: Icons.check_circle_rounded, help: false, key: const Key('att-once')),
                   const SizedBox(height: 4),
@@ -1148,7 +1148,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
 
   /// (24-12-2026) what the bar says while an IN / OUT is being marked
   String get _waitWords => offline
-      ? _t('No network – trying…', 'Network नाही – प्रयत्न सुरू…')
+      ? _t('No internet. Trying again…', 'Network नाही – प्रयत्न सुरू…')
       : sendingAgain > 0
           ? _t('${sendingNet ? 'Internet is slow' : 'HR is busy'} – sending again (${sendingAgain + 1} of ${kPunchTries + 1})…', '${sendingNet ? 'Internet slow आहे' : 'HR व्यस्त आहे'} – पुन्हा पाठवत आहे (${sendingAgain + 1} / ${kPunchTries + 1})…')
           : _t('Please wait…', 'थोडे थांबा…');
@@ -1194,7 +1194,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                               alignment: Alignment.centerLeft,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(_held ? _t('Your punch waits – sent by itself', 'तुमची हजेरी वाट पाहत आहे – आपोआप जाईल') : _dayDone ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : next == 'in' ? _t('Slide to mark IN', 'IN लावण्यासाठी सरकवा') : _t('Slide to mark OUT', 'OUT लावण्यासाठी सरकवा'), maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: blocked ? sk.faint : Colors.white)),
+                                child: Text(_held ? _t('Punch saved. It will be sent automatically.', 'तुमची हजेरी वाट पाहत आहे – आपोआप जाईल') : _dayDone ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : next == 'in' ? _t('Slide to mark IN', 'IN लावण्यासाठी सरकवा') : _t('Slide to mark OUT', 'OUT लावण्यासाठी सरकवा'), maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: blocked ? sk.faint : Colors.white)),
                               ),
                             ),
                           ),
@@ -1384,7 +1384,7 @@ class _SelfieScreenState extends State<SelfieScreen> {
       if (mounted) {
         setState(() {
           taking = false;
-          note = bi('The photo could not be taken – try again.', 'Photo काढता आला नाही – पुन्हा करा.', '\n');
+          note = bi('The photo could not be taken. Please try again.', 'Photo काढता आला नाही – पुन्हा करा.', '\n');
         });
         try {
           if (!stop) await c.startImageStream(_frame);
@@ -1399,7 +1399,7 @@ class _SelfieScreenState extends State<SelfieScreen> {
     if (c == null) {
       return Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(bi('Selfie – only your face', 'Selfie – फक्त चेहरा'), style: const TextStyle(color: Colors.white, fontSize: 17))),
+        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(bi('Selfie: only your face', 'Selfie – फक्त चेहरा'), style: const TextStyle(color: Colors.white, fontSize: 17))),
         body: Center(child: err.isEmpty ? const CircularProgressIndicator(color: Colors.white) : Padding(padding: const EdgeInsets.all(24), child: Text(err, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4)))),
       );
     }
@@ -1540,7 +1540,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     if (isNoFlow(reg['flow'])) return showNoFlow(context, (reg['flow'] as Map)['words']);      // (3.236.0, rcl-hr lib/wfroute.js) nobody set to decide it: the words
     final ok = await askRegularize(context, widget.ask, '${d['day']}', inNow: '${d['in'] ?? ''}', outNow: '${d['out'] ?? ''}', code: '${d['code'] ?? ''}');
     if (!ok || !mounted) return;
-    donePop(context, _t('Request sent', 'विनंती पाठवली'), detail: _t('It counts when it is approved.', 'मंजूर झाल्यावर धरले जाईल.'));
+    donePop(context, _t('Request sent', 'विनंती पाठवली'), detail: _t('It counts after approval.', 'मंजूर झाल्यावर धरले जाईल.'));
   }
 
   /// (3.117.0, "user application madhun attednnce pdf download kru shakel … kontya hi month chi") the month shown, as a PDF:
@@ -1556,7 +1556,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
       final bytes = await attendancePdf(company: company, site: hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Attendance_${code.isEmpty ? name : code}_$month.pdf');
     } catch (_) {
-      if (mounted) toast(context, _t('The PDF could not be made – try again.', 'PDF बनली नाही – पुन्हा करा.'));
+      if (mounted) toast(context, _t('The PDF could not be created. Please try again.', 'PDF बनली नाही – पुन्हा करा.'));
     }
     if (mounted) setState(() => making = false);
   }
@@ -1678,10 +1678,10 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
             else if (oc.isNotEmpty)
               chip(tr(_names[oc] ?? oc), lk.$1, lk.$2),
           ]),
-          if ((open['review'] is num) && (open['review'] as num) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [const Icon(Icons.hourglass_top_rounded, size: 16, color: C.amber), const SizedBox(width: 6), Expanded(child: Text('A punch of this day waits for the HR office.', mr: 'या दिवसाची एक हजेरी HR office कडे थांबली आहे.', style: TextStyle(fontSize: 12.5, color: sk.muted)))])),
+          if ((open['review'] is num) && (open['review'] as num) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [const Icon(Icons.hourglass_top_rounded, size: 16, color: C.amber), const SizedBox(width: 6), Expanded(child: Text('A punch of this day is pending with HR.', mr: 'या दिवसाची एक हजेरी HR office कडे थांबली आहे.', style: TextStyle(fontSize: 12.5, color: sk.muted)))])),
           // (3.110.0) why the day counts so: closed by itself (OUT forgotten), or a half day by the late rule
           if (open['auto'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('OUT was not marked. Closed automatically: absent.', 'OUT लावले नाही – दिवस आपोआप बंद झाला: गैरहजर.'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-          if (open['late_half'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('Late – counted as a half day (the late rule of your site).', 'उशीर – अर्धा दिवस धरला (तुमच्या site चा उशिराचा नियम).'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
+          if (open['late_half'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('Late. Counted as a half day as per your site rule.', 'उशीर – अर्धा दिवस धरला (तुमच्या site चा उशिराचा नियम).'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
           // (3.185.0, HR's step 23 – his words of 02-12-2026: "forcely absent lagli tr … leave pn use krta yenar nahi"; "employee la reason pn
           // disaw") ABSENT BY ORDER of the management: who ordered it and why; this day is not set right by a request
           if (open['order'] is Map)

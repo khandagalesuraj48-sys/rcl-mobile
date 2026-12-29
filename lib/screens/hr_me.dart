@@ -115,8 +115,8 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'My details', mr: 'माझी माहिती', height: 100, below: [
         fill
-            ? Text('Fill in your details and save them. Code, joining date, department, designation and site – only the HR office.', mr: 'तुमची माहिती भरून Save करा. Code, joining date, department, designation व site – फक्त HR office.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft))
-            : Text('What the HR office has of you. To change a detail, ask the HR office.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
+            ? Text('Fill in your details and save. Code, joining date, department, designation and site can be changed only by HR.', mr: 'तुमची माहिती भरून Save करा. Code, joining date, department, designation व site – फक्त HR office.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft))
+            : Text('Your details as per HR records. To change any detail, please contact HR.', mr: 'HR office कडे तुमची असलेली माहिती. बदलासाठी HR office ला सांगा.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.onHeadSoft)),
       ]),
       body: ListView(key: const Key('det-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         if (onPhoto != null) ...[
@@ -127,7 +127,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-                  m.Text(has ? _t('Shown on your profile', 'तुमच्या profile वर दिसतो') : _t('Take or choose – shown on your profile', 'काढा किंवा निवडा – profile वर दिसेल'), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
+                  m.Text(has ? _t('Shown on your profile', 'तुमच्या profile वर दिसतो') : _t('Take or choose a photo for your profile', 'काढा किंवा निवडा – profile वर दिसेल'), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -144,7 +144,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
           ]),
           const SizedBox(height: 12),
         ],
-        if (mine == null) hrNote(_t('Your details could not be read – pull down on Me to try again.', 'माहिती वाचता आली नाही – Me वर खाली ओढून पुन्हा करा.')),
+        if (mine == null) hrNote(_t('Your details could not be loaded. Pull down to try again.', 'माहिती वाचता आली नाही – Me वर खाली ओढून पुन्हा करा.')),
         // (3.200.0) he fills his own: what is still his to fill, his parts with Edit, the office's locked / "Pending from HR"
         if (fill && mine != null)
           MyProfileSection(
@@ -592,7 +592,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                 child: Row(children: [
                   Icon(Icons.swap_horiz_rounded, size: 20, color: sk.ink),
                   const SizedBox(width: 10),
-                  Text('Change reporting person', mr: 'Reporting person बदला', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                  Text('Change reporting manager', mr: 'Reporting person बदला', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
                 ]),
               ),
               PopupMenuItem<String>(
@@ -601,7 +601,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                 child: Row(children: [
                   Icon(Icons.calendar_month_rounded, size: 20, color: sk.ink),
                   const SizedBox(width: 10),
-                  Text('His attendance (history)', mr: 'त्याची हजेरी (history)', style: TextStyle(fontSize: 14.5, color: sk.ink)),
+                  Text('Attendance history', mr: 'त्याची हजेरी (history)', style: TextStyle(fontSize: 14.5, color: sk.ink)),
                 ]),
               ),
             ],
@@ -618,7 +618,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
     final r = await changeReportingPerson(context, ask: widget.ask, person: p);
     if (r == null || !mounted) return;
     final to = '${(r['manager'] as Map?)?['name'] ?? ''}';
-    donePop(context, _t('Reporting person changed', 'Reporting person बदलला'), detail: _t('${p['name']} now reports to $to – from today.', '${p['name']} आता $to कडे report करतो – आजपासून.'));
+    donePop(context, _t('Reporting manager changed', 'Reporting person बदलला'), detail: _t('${p['name']} now reports to $to – from today.', '${p['name']} आता $to कडे report करतो – आजपासून.'));
     await _load();
   }
 
@@ -695,7 +695,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 16, 40),
                     sliver: SliverToBoxAdapter(
-                      child: Text('Tap a person to see his last 1, 2 or 3 months; his three dots – change his reporting person.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting person बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                      child: Text('Tap an employee to see the attendance history. Use the three dots to change the reporting manager.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting manager बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
                     ),
                   ),
                 ],
@@ -836,7 +836,7 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
               onRefresh: _load,
               child: ListView(key: const Key('places-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('places-err')),
-                if (err.isEmpty && now.isEmpty) InfoLine(_t('No work place counts for you today – ask the HR office.', 'आज तुमच्यासाठी कोणतंही work place नाही – HR office ला सांगा.'), bad: true, key: const Key('places-none')),
+                if (err.isEmpty && now.isEmpty) InfoLine(_t('No work location is assigned to you for today. Please contact HR.', 'आज तुमच्यासाठी कोणतंही work place नाही – HR office ला सांगा.'), bad: true, key: const Key('places-none')),
                 if (shown.isNotEmpty) _map(shown),
                 if (now.isNotEmpty) hrCard(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), [
                   hrTitle('You can sign in / out at', 'येथे sign in / out करता येतं'),
@@ -959,7 +959,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
       final bytes = await payslipPdf(company: company, site: hs?.name ?? ses.siteName, name: name, code: code, slip: s, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Salary_slip_${code.isEmpty ? name : code}_${s['month']}.pdf');
     } catch (_) {
-      if (mounted) toast(context, _t('The PDF could not be made – try again.', 'PDF बनली नाही – पुन्हा करा.'));
+      if (mounted) toast(context, _t('The PDF could not be created. Please try again.', 'PDF बनली नाही – पुन्हा करा.'));
     }
     if (mounted) setState(() => making = -1);
   }

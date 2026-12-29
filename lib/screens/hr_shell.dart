@@ -99,7 +99,7 @@ Future<bool> askPunchOut(BuildContext context, {required List<Map> punches, Map 
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 60, height: 60, alignment: Alignment.center, decoration: BoxDecoration(color: redSoft, borderRadius: BorderRadius.circular(20)), child: Icon(Icons.logout_rounded, size: 28, color: red)),
           const SizedBox(height: 14),
-          Text('Do you really want to punch out?', mr: 'खरंच punch out करायचं आहे का?', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
+          Text('Do you want to punch out?', mr: 'खरंच punch out करायचं आहे का?', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
           const SizedBox(height: 8),
           m.Text([if (lastIn.isNotEmpty) _t('You are on duty since $lastIn.', 'तुम्ही $lastIn पासून कामावर आहात.'), if (end.isNotEmpty) _t('Your shift ends at $end.', 'तुमची shift $end ला संपते.')].join(' '), key: const Key('so-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.45, color: sk.muted)),
           const SizedBox(height: 18),
@@ -437,7 +437,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         key: const Key('gps-ask'),
         icon: Icon(Icons.location_off_rounded, size: 34, color: sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$1),
         title: Text('Location is off', mr: 'Location बंद आहे', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
-        content: Text('Attendance is marked only inside your work place – the location of the phone must be on.', mr: 'हजेरी फक्त तुमच्या work place च्या आत लागते – phone चे location चालू हवे.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.muted)),
+        content: Text('Attendance can be marked only at your work location. Please keep the phone location on.', mr: 'हजेरी फक्त तुमच्या work place च्या आत लागते – phone चे location चालू हवे.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.muted)),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
           TextButton(key: const Key('gps-later'), onPressed: () => Navigator.of(c).pop(false), child: Text('Not now', mr: 'आत्ता नाही', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.muted))),
@@ -457,14 +457,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final w = AttendWhere.i, places = [for (final x in (day?['places'] as List? ?? const [])) WorkPlace.fromJson(x)].whereType<WorkPlace>().toList();
     final f = w.fix, hit = f == null || places.isEmpty ? null : nearestPlace(places, f.lat, f.lng);
     final (String text, bool? ok) = w.problem == 'off'
-        ? (_t('Location is off – turn on', 'Location बंद – चालू करा'), false)
+        ? (_t('Location is off. Turn it on.', 'Location बंद – चालू करा'), false)
         : places.isEmpty
-            ? (_t('No work place for you', 'तुमच्यासाठी work place नाही'), false)
+            ? (_t('No work location assigned', 'तुमच्यासाठी work place नाही'), false)
             : hit != null
                 ? (hit.inside ? hit.place.name : _t('${hit.place.name} · ${hit.distance} m away', '${hit.place.name} · ${hit.distance} m दूर'), hit.inside)
                 : w.busy || w.problem.isEmpty
-                    ? (_t('Finding your place…', 'जागा शोधत आहे…'), null)
-                    : (_t('Location not found – tap', 'Location मिळाले नाही – दाबा'), false);
+                    ? (_t('Finding your location…', 'जागा शोधत आहे…'), null)
+                    : (_t('Location not found. Tap here.', 'Location मिळाले नाही – दाबा'), false);
     final (Color ink, Color bg) = ok == null ? (sk.muted, sk.blank) : ok ? sk.tint(const Color(0xFF142450), const Color(0xFFDDE3F3)) : sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3));
     return GestureDetector(
       key: const Key('hh-place'),
@@ -1133,9 +1133,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           : (_t('Today is done', 'आजची हजेरी पूर्ण'), _t('DONE', 'पूर्ण'), _t('See your month', 'महिना पहा')),
       // (3.232.0 – his words of 17-12-2026: "KAY PROBLEM AAHE KONTE DETAIL MISSING AAHE TE EMPLOYEE SWATAA FILL KREL") pressed: why, with what to do
       Sky.grey => (
-          _t('Cannot be marked', 'लावता येत नाही'),
+          _t('Attendance not allowed', 'लावता येत नाही'),
           '–',
-          why.length == 1 && miss != null ? _t('Tap – fill details', 'दाबा – माहिती भरा') : why.isNotEmpty ? _t('Tap – see why', 'दाबा – कारण पहा') : _t('Open Attendance', 'Attendance उघडा')
+          why.length == 1 && miss != null ? _t('Tap to fill details', 'दाबा – माहिती भरा') : why.isNotEmpty ? _t('Tap – see why', 'दाबा – कारण पहा') : _t('Open Attendance', 'Attendance उघडा')
         ),
       _ => (_t('Not marked yet', 'अजून लावलेली नाही'), 'PUNCH IN', _t('Tap to mark', 'दाबा')),
     };

@@ -23,7 +23,7 @@ bool isNoFlowError(Object e) => e is ApiError && e.code == 'noflow';
 String noFlowText(Object? words) {
   final w = words is Map ? words : const {};
   final en = '${w['en'] ?? ''}'.trim(), mr = '${w['mr'] ?? ''}'.trim();
-  if (en.isEmpty && mr.isEmpty) return Lang.i.pair('This is not set up for your site yet – nobody is there to approve it. Contact the HR office.', 'हे तुमच्या site साठी अजून set केलेले नाही – approve करणारे कोणी नाही. HR office शी संपर्क करा.');
+  if (en.isEmpty && mr.isEmpty) return Lang.i.pair('This is not set up for your site yet, as no approver is assigned. Please contact HR.', 'हे तुमच्या site साठी अजून set केलेले नाही – approve करणारे कोणी नाही. HR office शी संपर्क करा.');
   return Lang.i.pair(en.isEmpty ? mr : en, mr);
 }
 

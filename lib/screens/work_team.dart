@@ -297,7 +297,7 @@ class PersonWorkScreen extends StatelessWidget {
           }(),
           const SizedBox(height: DS.s3),
         ],
-        OutlinedButton(key: const Key('wp-score'), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => Navigator.of(context).push(hrRoute<void>(WorkScoreScreen(ask: ask, id: ws(person['id']), name: ws(person['name'])))), child: Text('The score of the month', mr: 'महिन्याचा score')),
+        OutlinedButton(key: const Key('wp-score'), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => Navigator.of(context).push(hrRoute<void>(WorkScoreScreen(ask: ask, id: ws(person['id']), name: ws(person['name'])))), child: Text('Score of the month', mr: 'महिन्याचा score')),
       ]),
     );
   }
@@ -346,7 +346,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   }
 
   Future<void> _give() async {
-    final w = what.text.trim(), bad = to.isEmpty ? wt('Choose the person.', 'कोणाला ते निवडा.') : w.length < 3 ? wt('Write the task.', 'काम लिहा.') : '';
+    final w = what.text.trim(), bad = to.isEmpty ? wt('Please select the person.', 'कोणाला ते निवडा.') : w.length < 3 ? wt('Write the task.', 'काम लिहा.') : '';
     if (bad.isNotEmpty) return setState(() => err = bad);
     if (hold.busy) return;
     setState(() {
@@ -460,7 +460,7 @@ class _WhoScreenState extends State<_WhoScreen> {
         const SizedBox(height: DS.s3),
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         if (l == null && err.isEmpty) const SkeletonList(),
-        if (l != null && l.isEmpty) hrCard([Text('Nobody under you has this name or code.', mr: 'तुमच्या टीममध्ये या नावाचे कोणी नाही.', style: TextStyle(fontSize: 14, color: sk.muted))]),
+        if (l != null && l.isEmpty) hrCard([Text('No team member found with this name or code.', mr: 'तुमच्या टीममध्ये या नावाचे कोणी नाही.', style: TextStyle(fontSize: 14, color: sk.muted))]),
         if (l != null && l.isNotEmpty) hrCard([for (final (i, p) in l.indexed) _line(_face(ws(p['name'])), ws(p['name']), [ws(p['code']), if (ws(p['designation']).isNotEmpty) ws(p['designation'])].join(' · '), null, key: Key('ww-${p['code']}'), last: i == l.length - 1, onTap: () => Navigator.of(context).pop(p))]),
       ]),
     );
@@ -536,7 +536,7 @@ class _WorkSummaryScreenState extends State<WorkSummaryScreen> {
             const SizedBox(height: DS.s3),
             hrCard(key: const Key('wy-sites'), [
               hrTitle('Sites', 'Sites'),
-              if (sites.isEmpty) Text('Nothing was asked on this day.', mr: 'या दिवशी काही विचारले नव्हते.', style: TextStyle(fontSize: 14, color: sk.muted)),
+              if (sites.isEmpty) Text('No request on this day.', mr: 'या दिवशी काही विचारले नव्हते.', style: TextStyle(fontSize: 14, color: sk.muted)),
               for (final (i, x) in sites.indexed)
                 Container(
                   key: Key('wy-s-${x['code']}'),

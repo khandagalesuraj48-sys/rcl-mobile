@@ -357,7 +357,7 @@ Widget tvButton(String t, {required String key, IconData? icon, required VoidCal
       ),
     );
 
-/// said on top: the total is not complete, no reporting person …
+/// said on top: the total is not complete, no reporting manager …
 Widget tvNote(String t, {String key = '', IconData icon = Icons.warning_amber_rounded, String link = '', String linkKey = '', VoidCallback? onTap}) {
   final c = sk.dark ? const Color(0xFFE2C27A) : const Color(0xFF6B4C07);
   return Container(

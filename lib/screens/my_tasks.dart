@@ -51,7 +51,7 @@ String taskGroup(Map t) => switch (ws(t['status'])) { 'open' => t['over'] == tru
       'overdue' => (wt('Overdue', 'मुदत संपली', 'समय बीता'), 'r'),
       'review' => (given ? wt('To review', 'तपासायचे', 'जाँचना है') : wt('In review', 'तपासणीत', 'जाँच में'), 'b'),
       'completed' => (wt('Completed', 'पूर्ण', 'पूरा'), 'g'),
-      'off' => (wt('Taken back', 'परत घेतले', 'वापस लिया'), ''),
+      'off' => (wt('Withdrawn', 'परत घेतले', 'वापस लिया'), ''),
       _ => t['back'] is Map ? (wt('Sent back', 'परत पाठवले', 'वापस भेजा'), 'r') : (wt('Pending', 'बाकी', 'बाकी'), 'y'),
     };
 
@@ -247,7 +247,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
         child: Row(children: [
           Icon(Icons.search_rounded, size: 21, color: sk.muted),
           const SizedBox(width: DS.s2 + 2),
-          Expanded(child: TextField(key: const Key('mt-q'), controller: find, onChanged: (v) => setState(() => q = v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14.5, color: sk.ink), decoration: InputDecoration(isCollapsed: true, contentPadding: const EdgeInsets.symmetric(vertical: 14), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: given ? wt('Search a task or a person', 'काम किंवा व्यक्ती शोधा', 'काम या व्यक्ति खोजें') : wt('Search a task', 'काम शोधा', 'काम खोजें'), hintStyle: TextStyle(fontSize: 14, color: sk.muted)))),
+          Expanded(child: TextField(key: const Key('mt-q'), controller: find, onChanged: (v) => setState(() => q = v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14.5, color: sk.ink), decoration: InputDecoration(isCollapsed: true, contentPadding: const EdgeInsets.symmetric(vertical: 14), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: given ? wt('Search task or name', 'काम किंवा व्यक्ती शोधा', 'काम या व्यक्ति खोजें') : wt('Search a task', 'काम शोधा', 'काम खोजें'), hintStyle: TextStyle(fontSize: 14, color: sk.muted)))),
           IconButton(key: const Key('mt-filter'), tooltip: wt('Filter', 'Filter', 'Filter'), onPressed: _filter, icon: Badge(isLabelVisible: due.isNotEmpty, smallSize: 9, backgroundColor: const Color(0xFFD9A93F), child: Icon(Icons.tune_rounded, size: 21, color: sk.ink))),
         ]),
       );
@@ -474,7 +474,7 @@ class _TaskScreenState extends State<TaskScreen> {
 
   Future<void> _cancel() async {
     if (!await ask(context, wt('Take back this task?', 'हे काम परत घ्यायचे?', 'यह काम वापस लें?'), '${t['what']}\n\n${wt('${wm(t['who'])['name']} will be informed.', '${wm(t['who'])['name']} यांना कळवले जाईल.', '${wm(t['who'])['name']} को बताया जाएगा।')}', yes: wt('Take back', 'परत घ्या', 'वापस लें'), danger: true) || !mounted) return;
-    await _run({'action': 'workTaskCancel', 'id': t['id']}, wt('Task taken back.', 'काम परत घेतले.', 'काम वापस लिया।'));
+    await _run({'action': 'workTaskCancel', 'id': t['id']}, wt('Task withdrawn.', 'काम परत घेतले.', 'काम वापस लिया।'));
   }
 
   Future<void> _done() async {
@@ -569,7 +569,7 @@ class _TaskScreenState extends State<TaskScreen> {
           'done' => wt('Completed by ${given ? by(x) : me}', '${given ? by(x) : me} ${given ? 'यांनी पूर्ण केले' : 'पूर्ण केले'}', '${given ? by(x) : me} ने पूरा किया'),
           'back' => wt('Sent back by ${given ? me : by(x)}', '${given ? me : by(x)} ${given ? 'परत पाठवले' : 'यांनी परत पाठवले'}', '${given ? me : by(x)} ने वापस भेजा'),
           'accepted' => wt('Accepted by ${given ? me : by(x)}', '${given ? me : by(x)} ${given ? 'स्वीकारले' : 'यांनी स्वीकारले'}', '${given ? me : by(x)} ने स्वीकारा'),
-          _ => wt('Taken back by ${given ? me : by(x)}', '${given ? me : by(x)} ${given ? 'परत घेतले' : 'यांनी परत घेतले'}', '${given ? me : by(x)} ने वापस लिया'),
+          _ => wt('Withdrawn by ${given ? me : by(x)}', '${given ? me : by(x)} ${given ? 'परत घेतले' : 'यांनी परत घेतले'}', '${given ? me : by(x)} ने वापस लिया'),
         }, [_cap(_when(ws(x['at']), widget.today)), if (ws(x['k']) == 'back' && ws(x['note']).isNotEmpty) '“${x['note']}”'].join('\n'), true),
       if (ws(t['status']) == 'done') (given ? wt('Waiting for your review', 'तुम्ही तपासायचे आहे', 'आपकी जाँच बाकी') : wt('Waiting for $name to review', '$name यांनी तपासायचे आहे', '$name की जाँच बाकी'), given ? wt('Accept it to close the task', 'स्वीकारले की काम बंद होईल', 'स्वीकारने पर काम बंद होगा') : '', false),
       if (_open(t)) (given ? wt('Waiting for $name', '$name यांच्याकडे बाकी', '$name के पास बाकी') : wt('Waiting for you', 'तुमच्याकडे बाकी', 'आपके पास बाकी'), _cap(taskWhen(t, widget.today)), false),

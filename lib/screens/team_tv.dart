@@ -196,7 +196,7 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
       tvSection(tv('Needs attention')),
       _attention(live, w),
       if (pay != null) _pay(pay, today, month, prev),
-      if (loose > 0) tvNote(tv(loose == 1 ? '{0} person has no reporting person in HR.' : '{0} people have no reporting person in HR.', [loose]), key: 'tv-loose', icon: Icons.person_search_rounded, link: tv('Show'), linkKey: 'tv-loose-show', onTap: () => tvGo<void>(context, TeamTvSites(ask: ask, loose: true))),
+      if (loose > 0) tvNote(tv(loose == 1 ? '{0} person has no reporting manager in HR.' : '{0} people have no reporting manager in HR.', [loose]), key: 'tv-loose', icon: Icons.person_search_rounded, link: tv('Show'), linkKey: 'tv-loose-show', onTap: () => tvGo<void>(context, TeamTvSites(ask: ask, loose: true))),
       if (counting > 0) tvNote(tvCounting(counting), key: 'tv-counting', icon: Icons.schedule_rounded),
       _month(month, prev, w),
       if (scope.boss.isNotEmpty && tvS(of['id']).isNotEmpty)
@@ -1044,7 +1044,7 @@ class _FiltersState extends State<_Filters> {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   groups(const ['late', 'early', 'miss', 'outside']),
                   const SizedBox(height: DS.s2),
-                  _wrap([_chip(tv('No reporting person'), s.flags.contains('loose'), () => _set(s.copy(flags: _tog(s.flags, 'loose'))), key: 'tv-f-loose'), if (total) _chip(tv('Salary not set'), s.flags.contains('nopay'), () => _set(s.copy(flags: _tog(s.flags, 'nopay'))), key: 'tv-f-nopay')]),
+                  _wrap([_chip(tv('No reporting manager'), s.flags.contains('loose'), () => _set(s.copy(flags: _tog(s.flags, 'loose'))), key: 'tv-f-loose'), if (total) _chip(tv('Salary not set'), s.flags.contains('nopay'), () => _set(s.copy(flags: _tog(s.flags, 'nopay'))), key: 'tv-f-nopay')]),
                 ]),
               ),
               Padding(

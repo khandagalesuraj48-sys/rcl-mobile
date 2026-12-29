@@ -156,7 +156,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
     final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveAskScreen(ask: widget.ask, today: '${me?['today'] ?? indiaDay(AttendKit.kit.now())}', available: me?['available'], paper: me?['paper'] == true, notice: me?['notice'], live: _src == 'live' ? null : _live, to: _to(me?['ask']))));
     if (j == null || !mounted) return;
     setState(() => me = j);
-    donePop(context, _t('Leave request sent', 'रजेचा अर्ज पाठवला'), detail: _t('Pending – not approved. Applying is not approval.', 'प्रलंबित – मंजूर नाही. अर्ज म्हणजे मंजुरी नाही.'));
+    donePop(context, _t('Leave request sent', 'रजेचा अर्ज पाठवला'), detail: _t('Pending approval. The leave is valid only after approval.', 'प्रलंबित – मंजूर नाही. अर्ज म्हणजे मंजुरी नाही.'));
   }
 
   // (3.121.0) the papers of a request: looked at, attached, removed – then the list is read again (its count)
@@ -239,7 +239,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                 if (('${q['status']}' == 'pending' ? 0 : '${q['status']}' == 'approved' ? 1 : 2) == part) specialCard(context, widget.ask, q, _load),
               if (shown.isEmpty && !(part == 0 && wait > 0))
                 hrCard([
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved leave.', 'मंजूर रजा नाही.') : part == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('leave-none'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                  Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved leave.', 'मंजूर रजा नाही.') : part == 2 ? _t('No rejected requests.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('leave-none'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
                 ]),
               for (final (i, q) in shown.indexed)
                 // (3.147.0) a touch opens the request: where it stands and who it waits for, its history, change, delete
@@ -425,7 +425,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
   Future<void> _send() async {
     if (busy) return;
     if (_first.isNotEmpty && !picked) {
-      setState(() => err = _t('Choose the day in the calendar first.', 'आधी calendar मधून दिवस निवडा.'));
+      setState(() => err = _t('Please select the date in the calendar first.', 'आधी calendar मधून दिवस निवडा.'));
       return;
     }
     setState(() {
@@ -433,7 +433,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
       err = '';
     });
     try {
-      if (widget.paper && papers.isEmpty) throw ApiError(_t('Attach a paper (a photo or a PDF) – a leave is not sent without it.', 'कागद जोडा (photo किंवा PDF) – त्याशिवाय रजा पाठवली जात नाही.'));
+      if (widget.paper && papers.isEmpty) throw ApiError(_t('Please add an attachment (photo or PDF). It is required for a leave request.', 'कागद जोडा (photo किंवा PDF) – त्याशिवाय रजा पाठवली जात नाही.'));
       final files = widget.paper ? await sendLeavePapers(context, widget.ask, papers) : null;
       final j = await widget.ask({'action': 'leaveAsk', 'from': from, 'to': to, 'part': part, 'reason': why.text.trim(), if (files != null) 'files': files});
       if (mounted) Navigator.of(context).pop(j);
@@ -518,7 +518,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
                   ),
                   if (said != null) Padding(padding: const EdgeInsets.only(top: 10), child: bothWords(said, key: const Key('leave-said'))),
                   emergencyLink(context, widget.ask, widget.today, done: () => Navigator.of(context).maybePop()),
-                  Padding(padding: const EdgeInsets.only(bottom: 2), child: m.Text(picked ? '${_t('Chosen', 'निवडले')}: ${_range(from, to, null)}' : _t('Press the first day, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस.'), key: const Key('leave-chosen'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: picked ? sk.ink : sk.muted))),
+                  Padding(padding: const EdgeInsets.only(bottom: 2), child: m.Text(picked ? '${_t('Chosen', 'निवडले')}: ${_range(from, to, null)}' : _t('Select the first day, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस.'), key: const Key('leave-chosen'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: picked ? sk.ink : sk.muted))),
                 ] else
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(child: hrField('From', 'पासून', day('leave-from', from, true))),
@@ -578,7 +578,7 @@ Widget leavePapersChip(BuildContext context, HrAsk ask, Map q, {Object? id, Key?
       padding: const EdgeInsets.only(top: 8),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: stateChip(_t('Papers $n', 'कागद $n'), 'w', key: key, onTap: () => Navigator.of(context).push<void>(hrRoute(LeavePapersScreen(ask: ask, request: {...q, 'id': rid})))),
+        child: stateChip(_t('Attachments $n', 'कागद $n'), 'w', key: key, onTap: () => Navigator.of(context).push<void>(hrRoute(LeavePapersScreen(ask: ask, request: {...q, 'id': rid})))),
       ),
     ),
   ]);
@@ -636,13 +636,13 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
       final files = await pickAttFiles(how, 1);
       if (files.isNotEmpty) {
         final f = docReady(files.first.name, files.first.bytes);
-        if (f == null) throw ApiError('This file could not be read – a photo or a PDF.');
+        if (f == null) throw ApiError('This file could not be read. Please add a photo or a PDF.');
         final u = await widget.ask({'action': 'myLeaveFileUrl', 'request': widget.request['id'], 'type': f.$2, 'bytes': f.$1.length});
         if (!mounted) return;
         await SessionScope.read(context).api.hrFile('${u['url']}', f.$1, f.$2);
         await widget.ask({'action': 'myLeaveFileAdd', 'request': widget.request['id'], 'path': u['path'], 'name': files.first.name, 'bytes': f.$1.length});
         await _load();
-        if (mounted) donePop(context, _t('Paper attached', 'कागद जोडला'));
+        if (mounted) donePop(context, _t('Attachment added', 'कागद जोडला'));
       }
     } catch (e) {
       if (mounted) setState(() => err = errText(e));
@@ -656,14 +656,14 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
     final files = [for (final x in (got?['files'] as List? ?? const []).whereType<Map>()) x], at = files.indexWhere((x) => x['id'] == f['id']);
     await Navigator.of(context).push(MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => FileViewer(title: _t('Leave paper', 'रजेचा कागद'), start: at < 0 ? 0 : at, download: got?['canAdd'] == true, files: [
+      builder: (_) => FileViewer(title: _t('Leave attachment', 'रजेचा कागद'), start: at < 0 ? 0 : at, download: got?['canAdd'] == true, files: [
         for (final x in files) ViewFile(name: '${x['name'] ?? _t('Paper', 'कागद')}', mime: '${x['mime'] ?? ''}', sub: _dmy('${x['added_at'] ?? ''}'), link: () async => '${(await widget.ask({'action': 'myLeaveFileLink', 'file': x['id']}))['url']}'),
       ]),
     ));
   }
 
   Future<void> _remove(Map f) async {
-    if (busy || !await ask(context, _t('Remove this paper?', 'हा कागद काढायचा?'), '${f['name'] ?? ''}', yes: _t('Remove', 'काढा'), danger: true) || !mounted) return;
+    if (busy || !await ask(context, _t('Remove this attachment?', 'हा कागद काढायचा?'), '${f['name'] ?? ''}', yes: _t('Remove', 'काढा'), danger: true) || !mounted) return;
     setState(() {
       busy = true;
       err = '';
@@ -682,16 +682,16 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
     final files = [for (final x in (got?['files'] as List? ?? const []).whereType<Map>()) x];
     final max = _num(got?['max']), room = got?['canAdd'] == true && files.length < max;
     return Scaffold(
-      appBar: hrHead(context, sky: kLeaveSky, title: 'Papers of the leave', mr: 'रजेचे कागद', pill: headPill(leaveDays(widget.request)), height: 64),
+      appBar: hrHead(context, sky: kLeaveSky, title: 'Leave attachments', mr: 'रजेचे कागद', pill: headPill(leaveDays(widget.request)), height: 64),
       body: loading
           ? const SkeletonList(tiles: 0, rows: 3)
           : ListView(key: const Key('lf-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
-              if (room) hrButton('+ Attach a paper', '+ कागद जोडा', key: const Key('lf-add'), onTap: _add, busy: busy),
+              if (room) hrButton('Add attachment', '+ कागद जोडा', key: const Key('lf-add'), onTap: _add, busy: busy),
               if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('lf-err')),
               const SizedBox(height: 12),
               hrCard(key: const Key('lf-list'), [
                 hrTitle('Attached', 'जोडलेले'),
-                if (files.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('No paper is attached.', mr: 'कागद जोडलेला नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint, height: 1.4))),
+                if (files.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('No attachment.', mr: 'कागद जोडलेला नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint, height: 1.4))),
                 for (final (i, f) in files.indexed)
                   reqRow(
                       key: Key('lf-${f['id']}'),
@@ -703,7 +703,7 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
                       ],
                       last: i == files.length - 1),
               ]),
-              if (got != null && !room && got?['canAdd'] == true) Padding(padding: const EdgeInsets.only(top: 10), child: Text('This request holds ${_n(max)} papers – no more can be attached.', mr: 'या अर्जाला ${_n(max)} कागद आहेत – आणखी जोडता येत नाही.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
+              if (got != null && !room && got?['canAdd'] == true) Padding(padding: const EdgeInsets.only(top: 10), child: Text('This request holds ${_n(max)} attachments. No more can be added.', mr: 'या अर्जाला ${_n(max)} कागद आहेत – आणखी जोडता येत नाही.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
             ]),
     );
   }
@@ -731,7 +731,7 @@ Future<LeavePaper?> pickLeavePaper(BuildContext context) async {
   final files = await pickAttFiles(how, 1);
   if (files.isEmpty) return null;
   final f = docReady(files.first.name, files.first.bytes);
-  if (f == null) throw ApiError(_t('This file could not be read – a photo or a PDF.', 'ही file वाचता आली नाही – photo किंवा PDF द्या.'));
+  if (f == null) throw ApiError(_t('This file could not be read. Please add a photo or a PDF.', 'ही file वाचता आली नाही – photo किंवा PDF द्या.'));
   return LeavePaper(files.first.name, f.$1, f.$2);
 }
 
@@ -747,9 +747,9 @@ Future<List<Map<String, dynamic>>> sendLeavePapers(BuildContext context, HrAsk a
   return [for (final p in list) p.sent!];
 }
 
-/// The paper part of a form: what is chosen, "+ Attach a paper" – needed with every leave.
+/// The paper part of a form: what is chosen, "Add attachment" – needed with every leave.
 Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, required VoidCallback onAdd, required void Function(int) onRemove, bool needed = true, bool special = false}) => hrField(
-    needed ? (special ? 'Proof (needed)' : 'Paper (needed)') : 'Paper (if you have it)',
+    needed ? (special ? 'Proof (required)' : 'Attachment (required)') : 'Attachment (optional)',
     needed ? (special ? 'पुरावा (आवश्यक)' : 'कागद (आवश्यक)') : 'कागद (असल्यास)',
     Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       AttachTiles(
@@ -762,15 +762,15 @@ Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, requ
         onAdd: onAdd,
         onRemove: onRemove,
       ),
-      if (papers.isEmpty && !special) Padding(padding: const EdgeInsets.only(top: 6), child: Text('A photo or a PDF – a doctor\'s note, a card, a ticket. A leave is not sent without it.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
+      if (papers.isEmpty && !special) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Photo or PDF, for example a doctor\'s note, an invitation or a ticket. An attachment is required for every leave.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
     ]));
 
-String _role(String r) => switch (r) { 'reporting' => _t('Reporting person', 'Reporting person'), 'site_hr' => 'Site HR Admin', 'ho_hr' => 'HO HR', 'super' => 'Super Admin', 'office' => 'HR office', _ => r };
+String _role(String r) => switch (r) { 'reporting' => _t('Reporting manager', 'Reporting manager'), 'site_hr' => 'Site HR Admin', 'ho_hr' => 'HO HR', 'super' => 'Super Admin', 'office' => 'HR office', _ => r };
 
 /// Who a waiting request waits for – the server's "waits" (his leave policy, else the reporting person, then the HR office).
 String leaveWaits(Map q) {
   final w = q['waits'];
-  if (w is! Map) return q['level'] == 1 ? _t('Waits for the reporting person', 'Reporting person कडे थांबली आहे') : _t('Waits for the HR office', 'HR office कडे थांबली आहे');
+  if (w is! Map) return q['level'] == 1 ? _t('Pending with reporting manager', 'Reporting person कडे थांबली आहे') : _t('Pending with HR', 'HR office कडे थांबली आहे');
   final who = [
     for (final x in (w['who'] as List? ?? const []).whereType<Map>())
       '${x['role']}' == 'person'
@@ -779,13 +779,13 @@ String leaveWaits(Map q) {
               ? '${x['name']} (${_role('${x['role']}')})'
               : _role('${x['role']}')
   ].join(' / ');
-  return '${w['stage']}' == 'verify' ? _t('Waits for verify: $who', 'Verify साठी थांबली आहे: $who') : _t('Waits for approval: $who', 'मंजुरीसाठी थांबली आहे: $who');
+  return '${w['stage']}' == 'verify' ? _t('Pending verification: $who', 'Verify साठी थांबली आहे: $who') : _t('Pending approval: $who', 'मंजुरीसाठी थांबली आहे: $who');
 }
 
 /// The word of a request's state and its tone.
 (String, String) leaveChip(Map q) => switch ('${q['status']}') {
       'approved' => (_t('Approved', 'मंजूर'), 'a'),
-      'refused' => (_t('Refused', 'नाकारली'), 'x'),
+      'refused' => (_t('Rejected', 'नाकारली'), 'x'),
       'cancelled' => (_t('Deleted', 'Delete केली'), 's'),
       _ => (_t('Waiting', 'प्रलंबित'), 'w'),
     };
@@ -802,9 +802,9 @@ String leaveSmall(Map q) {
       return leaveWaits(q);
     case 'approved':
       final a = _lastOf(q, 'approved');
-      return a == null ? _t('Approved by HR office', 'HR office ने मंजूर केले') : _t('Approved by ${a['by']}', '${a['by']} यांनी मंजूर केली');
+      return a == null ? _t('Approved by HR', 'HR office ने मंजूर केले') : _t('Approved by ${a['by']}', '${a['by']} यांनी मंजूर केली');
     case 'refused':
-      return '${_t('Refused', 'नाकारली')}: ${q['note'] ?? ''}';
+      return '${_t('Rejected', 'नाकारली')}: ${q['note'] ?? ''}';
     default:
       final d = _lastOf(q, 'deleted');
       if (d == null) return '${q['reason'] ?? ''}';
@@ -845,7 +845,7 @@ class LeaveRoad {
   /// each step: its name, its person ('' = not known yet), its state – done / now / bad / todo –, its time or what it waits for
   final List<({String name, String who, String state, String when})> steps;
 
-  /// in words: "In verification" and "with Ravi Patil"; the tone – w (waits), a (approved), x (rejected), s (deleted)
+  /// in words: "Under verification" and "with Ravi Patil"; the tone – w (waits), a (approved), x (rejected), s (deleted)
   final String title, sub, tone;
 
   /// the person it is with now, or who decided it ('' = nobody to name)
@@ -882,7 +882,7 @@ List<String> fyiOf(Map? f) => [for (final n in (f?['fyi'] as List? ?? const []))
 /// the last line of a road: told at the end, for information (nothing for him to wait for)
 ({String name, String who, String state, String when})? fyiStep(Map? f) {
   final names = fyiOf(f);
-  return names.isEmpty ? null : (name: _t('Told at the end', 'शेवटी कळवले जाईल'), who: names.join(', '), state: 'todo', when: _t('For information', 'माहितीसाठी'));
+  return names.isEmpty ? null : (name: _t('Informed after approval', 'शेवटी कळवले जाईल'), who: names.join(', '), state: 'todo', when: _t('For information', 'माहितीसाठी'));
 }
 
 LeaveRoad? flowRoad(Map q, ({String name, String who, String state, String when}) sent) {
@@ -921,11 +921,11 @@ LeaveRoad leaveRoad(Map q) {
       final onFlow = flowRoad(q, sent);
       if (onFlow != null) return onFlow;
       final stage = w != null ? '${w['stage']}' : (q['level'] == 1 ? 'verify' : 'approve');
-      final who = w != null ? names(w) : (q['level'] == 1 ? _t('Reporting person', 'Reporting person') : _t('HR office', 'HR office'));
+      final who = w != null ? names(w) : (q['level'] == 1 ? _t('Reporting manager', 'Reporting manager') : _t('HR office', 'HR office'));
       // (a server of before names no person: "with the HR office")
       final sub = _t(w != null ? 'with $who' : 'with the ${q['level'] == 1 ? 'reporting manager' : 'HR office'}', '$who कडे');
       if (stage == 'verify') {
-        return LeaveRoad([sent, step('v', who, 'now', _t('Waiting', 'प्रलंबित')), step('a', '', 'todo', _t('After verification', 'Verification नंतर'))], _t('In verification', 'Verification मध्ये'), sub, 'w', who);
+        return LeaveRoad([sent, step('v', who, 'now', _t('Waiting', 'प्रलंबित')), step('a', '', 'todo', _t('After verification', 'Verification नंतर'))], _t('Under verification', 'Verification मध्ये'), sub, 'w', who);
       }
       return LeaveRoad([sent, if (verDone != null) verDone, step('a', who, 'now', _t('Waiting', 'प्रलंबित'))], _t('Pending approval', 'मंजुरीसाठी प्रलंबित'), sub, 'w', who);
     case 'approved':
@@ -1031,7 +1031,7 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.attach_file_rounded, size: 15, color: sk.muted),
-                m.Text((q['files'] as num) > 0 ? _t('Papers ${_n(q['files'])}', 'कागद ${_n(q['files'])}') : _t('+ Paper', '+ कागद'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)),
+                m.Text((q['files'] as num) > 0 ? _t('Attachments ${_n(q['files'])}', 'कागद ${_n(q['files'])}') : _t('+ Paper', '+ कागद'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)),
               ]),
             ),
           ),
@@ -1049,7 +1049,7 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               m.Text(road.title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: tone.$1)),
               // (3.251.0) applying is not approval – said until the final approval
-              if ('${q['status']}' == 'pending') m.Text(_t('Pending – not approved', 'प्रलंबित – मंजूर नाही'), key: Key('lv-pend-${q['id']}'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              if ('${q['status']}' == 'pending') m.Text(_t('Pending approval', 'प्रलंबित – मंजूर नाही'), key: Key('lv-pend-${q['id']}'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink)),
               if (road.sub.isNotEmpty) m.Text(road.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.25)),
             ]),
           ),
@@ -1092,13 +1092,13 @@ String _range(Object? from, Object? to, Object? days) {
   final k = '${h['kind']}';
   final what = switch (k) {
     'asked' => _t('Asked', 'अर्ज केला'),
-    'extension' => _t('Asked – the extra days of a leave', 'अर्ज – रजेचे वाढीव दिवस'),
+    'extension' => _t('Leave extension requested', 'अर्ज – रजेचे वाढीव दिवस'),
     'verified' => _t('Verified', 'Verify केली'),
     'approved' => _t('Approved', 'मंजूर केली'),
-    'refused' => _t('Refused', 'नाकारली'),
+    'refused' => _t('Rejected', 'नाकारली'),
     'shortened' => _t('Made shorter', 'दिवस कमी केले'),
-    'extended' => _t('Made longer – the extra days asked', 'दिवस वाढवले – वाढीव दिवसांचा अर्ज'),
-    'edited' => h['give'] == true ? _t('Days changed at the approval', 'मंजूर करताना दिवस बदलले') : _t('Changed by the HR office', 'HR office ने बदलली'),
+    'extended' => _t('Extension requested', 'दिवस वाढवले – वाढीव दिवसांचा अर्ज'),
+    'edited' => h['give'] == true ? _t('Days changed during approval', 'मंजूर करताना दिवस बदलले') : _t('Changed by HR', 'HR office ने बदलली'),
     'deleted' => _t('Deleted', 'Delete केली'),
     _ => k,
   };
@@ -1136,8 +1136,8 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
     // (3.241.0 – his answers: the employee himself, "Month open asepryant") an approved leave too: its days then count by his punches
     final appr = '${q['status']}' == 'approved';
     if (busy ||
-        !await ask(context, appr ? _t('Delete this approved leave?', 'ही मंजूर रजा Delete करायची?') : _t('Delete this leave?', 'ही रजा Delete करायची?'),
-            appr ? '${leaveDays(q)}\n\n${_t('Its days go back to your balance; the days count by your punches. Only while the month is open.', 'तिचे दिवस balance मध्ये परत येतात; ते दिवस तुमच्या punch प्रमाणे धरले जातात. Month open असेपर्यंतच.')}' : leaveDays(q),
+        !await ask(context, appr ? _t('Cancel this approved leave?', 'ही मंजूर रजा Delete करायची?') : _t('Cancel this leave?', 'ही रजा Delete करायची?'),
+            appr ? '${leaveDays(q)}\n\n${_t('The days are returned to your balance and attendance is taken from your punches. Possible only while the month is open.', 'तिचे दिवस balance मध्ये परत येतात; ते दिवस तुमच्या punch प्रमाणे धरले जातात. Month open असेपर्यंतच.')}' : leaveDays(q),
             yes: _t('Delete', 'Delete करा'), danger: true) ||
         !mounted) {
       return;
@@ -1163,7 +1163,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
     final j = await Navigator.of(context).push<Map<String, dynamic>>(hrRoute(LeaveChangeScreen(ask: widget.ask, request: q, today: widget.today, paper: widget.paper)));
     if (j == null || !mounted) return;
     final c = j['changed'] is Map ? j['changed'] as Map : const {};
-    Navigator.of(context).pop('${c['kind']}' == 'longer' ? _t('The extra days are sent for approval', 'वाढीव दिवस मंजुरीसाठी पाठवले') : _t('Leave made shorter', 'रजेचे दिवस कमी केले'));
+    Navigator.of(context).pop('${c['kind']}' == 'longer' ? _t('Extension sent for approval', 'वाढीव दिवस मंजुरीसाठी पाठवले') : _t('Leave shortened', 'रजेचे दिवस कमी केले'));
   }
 
   Future<void> _papers() async {
@@ -1256,14 +1256,14 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
             onPressed: busy ? null : _delete,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Delete this leave', mr: 'ही रजा Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            label: const Text('Cancel this leave', mr: 'ही रजा Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           ),
-        if ('${q['status']}' == 'approved' && _can['delete'] != true) Padding(padding: const EdgeInsets.only(top: 4), child: Text('The month is closed – ask the HR office.', mr: 'महिना बंद आहे – HR office ला सांगा.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
+        if ('${q['status']}' == 'approved' && _can['delete'] != true) Padding(padding: const EdgeInsets.only(top: 4), child: Text('The month is closed. Please contact HR.', mr: 'महिना बंद आहे – HR office ला सांगा.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
         if (q['files'] is num && '${q['status']}' != 'cancelled') ...[
           // (3.241.0) his papers themselves – a touch opens one in the app
           if ((q['files'] as num) > 0) PaperStrip(key: const Key('lvd-papers'), ask: widget.ask, request: q['id'], count: (q['files'] as num).toInt(), size: 96, download: true),
           const SizedBox(height: 10),
-          Align(alignment: Alignment.centerLeft, child: stateChip((q['files'] as num) > 0 ? _t('Papers ${_n(q['files'])}', 'कागद ${_n(q['files'])}') : _t('+ Paper', '+ कागद'), 'w', key: const Key('lvd-files'), onTap: _papers)),
+          Align(alignment: Alignment.centerLeft, child: stateChip((q['files'] as num) > 0 ? _t('Attachments ${_n(q['files'])}', 'कागद ${_n(q['files'])}') : _t('+ Paper', '+ कागद'), 'w', key: const Key('lvd-files'), onTap: _papers)),
         ],
         // (3.241.0) the question and his answer – here too, not only in My Requests
         if (talkOf(q).isNotEmpty || askOf(q) != null) ...[
@@ -1365,7 +1365,7 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
     if (busy) return;
     final k = _kind;
     if (k == 'same' || k == 'mixed') {
-      setState(() => err = k == 'same' ? _t('Choose the new days first.', 'आधी नवे दिवस निवडा.') : _t('Make it shorter, or longer – one at a time.', 'दिवस कमी करा किंवा वाढवा – एका वेळी एकच.'));
+      setState(() => err = k == 'same' ? _t('Please select the new dates first.', 'आधी नवे दिवस निवडा.') : _t('Shorten or extend the leave, one at a time.', 'दिवस कमी करा किंवा वाढवा – एका वेळी एकच.'));
       return;
     }
     setState(() {
@@ -1375,7 +1375,7 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
     try {
       List<Map<String, dynamic>>? files;
       if (k == 'longer' && widget.paper) {
-        if (papers.isEmpty) throw ApiError(_t('Attach a paper (a photo or a PDF) – the extra days are not sent without it.', 'कागद जोडा (photo किंवा PDF) – त्याशिवाय वाढीव दिवस पाठवले जात नाहीत.'));
+        if (papers.isEmpty) throw ApiError(_t('Please add an attachment (photo or PDF). It is required to extend the leave.', 'कागद जोडा (photo किंवा PDF) – त्याशिवाय वाढीव दिवस पाठवले जात नाहीत.'));
         files = await sendLeavePapers(context, widget.ask, papers);
       }
       final j = await widget.ask({'action': 'leaveChange', 'id': widget.request['id'], 'from': from, 'to': to, if (k == 'longer') 'reason': why.text.trim(), if (files != null) 'files': files});
@@ -1405,10 +1405,10 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
           ),
         );
     final note = switch (k) {
-      'shorter' => approved ? _t('Shorter – saved at once. It stays approved; the days taken off are work days again.', 'कमी – लगेच save होईल. रजा मंजूरच राहते; काढलेले दिवस परत कामाचे होतात.') : _t('Shorter – saved at once. It still waits for approval.', 'कमी – लगेच save होईल. रजा अजून मंजुरीसाठी थांबलेलीच राहते.'),
-      'longer' => _t('Longer – the extra days $ex are a new request: it waits for approval. The days you have now stay as they are.', 'वाढ – वाढीव दिवस $ex हा नवा अर्ज: तो मंजुरीसाठी थांबेल. आताचे दिवस आहेत तसेच राहतात.'),
-      'mixed' => _t('Make it shorter, or longer – one at a time.', 'दिवस कमी करा किंवा वाढवा – एका वेळी एकच.'),
-      _ => _t('Choose the new days. A day gone stays as it is.', 'नवे दिवस निवडा. गेलेला दिवस आहे तसाच राहतो.'),
+      'shorter' => approved ? _t('Shortening is saved immediately. The leave remains approved and the removed days become working days.', 'कमी – लगेच save होईल. रजा मंजूरच राहते; काढलेले दिवस परत कामाचे होतात.') : _t('Shortening is saved immediately. The leave is still pending approval.', 'कमी – लगेच save होईल. रजा अजून मंजुरीसाठी थांबलेलीच राहते.'),
+      'longer' => _t('The extra days $ex are sent as a new request for approval. Your present leave remains the same.', 'वाढ – वाढीव दिवस $ex हा नवा अर्ज: तो मंजुरीसाठी थांबेल. आताचे दिवस आहेत तसेच राहतात.'),
+      'mixed' => _t('Shorten or extend the leave, one at a time.', 'दिवस कमी करा किंवा वाढवा – एका वेळी एकच.'),
+      _ => _t('Select the new dates. Past dates cannot be changed.', 'नवे दिवस निवडा. गेलेला दिवस आहे तसाच राहतो.'),
     };
     return Scaffold(
       appBar: hrHead(context, sky: kLeaveSky, title: 'Change days', mr: 'दिवस बदला', pill: headPill(_range(f0, t0, null)), height: 64),

@@ -59,10 +59,10 @@ String _note(Map q) {
   final st = '${q['status']}';
   if (st == 'approved') return (_t('Approved', 'मंजूर'), 'a', [if (reason.isNotEmpty) reason, _t('approved by HR office', 'HR office ने मंजूर केले')].join(' · '));
   if (st == 'refused') return (_t('Rejected', 'नाकारले'), 'x', '${_t('Rejected', 'नाकारले')}: ${_note(q)}');
-  if (st == 'cancelled') return (_t('Taken back', 'मागे घेतले'), 's', reason);
+  if (st == 'cancelled') return (_t('Withdrawn', 'मागे घेतले'), 's', reason);
   final wf = q['flow'] is Map ? '${(q['flow'] as Map)['waits'] ?? ''}' : ''; // (3.186.0) on its Approval Workflow: "Approval – (name)"
   if (wf.isNotEmpty) return (_t('Pending', 'बाकी'), 'w', [if (reason.isNotEmpty) reason, _t('pending with $wf', '$wf कडे थांबले आहे')].join(' · '));
-  return (_t('Pending', 'बाकी'), 'w', [if (reason.isNotEmpty) reason, q['level'] == 1 ? _t('pending with the reporting manager', 'reporting person कडे') : _t('pending with the HR office', 'HR office कडे')].join(' · '));
+  return (_t('Pending', 'बाकी'), 'w', [if (reason.isNotEmpty) reason, q['level'] == 1 ? _t('pending with the reporting manager', 'reporting manager कडे') : _t('pending with HR', 'HR office कडे')].join(' · '));
 }
 
 /// (3.204.0, rcl-hr of 09-12-2026 – his words: "REGULARIZATION LIMIT HAWAY EMPLOYEE 3 … 3 NANTRCHE DIRECT HEAD OFFICE HR KADE"; "jo parynt
@@ -70,8 +70,8 @@ String _note(Map q) {
 /// is closed – his salary of it is paid, or the HO HR approved it – or this request goes past the month's limit straight to the person
 /// chosen. An HR server of before says nothing: nothing is shown. In the words of the web's My HR.
 String regClosedWords(Map reg) => '${reg['why']}' == 'paid'
-    ? _t('Your salary of this month is paid – a day of it can no longer be set right. Ask the HR office.', 'या महिन्याचा पगार झाला आहे – त्या महिन्यातील दिवस आता Regularize करता येत नाही. HR office ला विचारा.')
-    : _t('The attendance of this month is approved by the HO HR – ask the HR office.', 'या महिन्याची हजेरी HO HR ने मंजूर केली आहे – HR office ला विचारा.');
+    ? _t('Salary of this month is already paid, so attendance cannot be regularized. Please contact HR.', 'या महिन्याचा पगार झाला आहे – त्या महिन्यातील दिवस आता Regularize करता येत नाही. HR office ला विचारा.')
+    : _t('Attendance of this month is already approved by HO HR. Please contact HR.', 'या महिन्याची हजेरी HO HR ने मंजूर केली आहे – HR office ला विचारा.');
 
 /// '' = the usual steps; else "Your 4th request this month … goes to (name)."
 String regOverWords(Map reg) {
@@ -101,7 +101,7 @@ Widget regEnded(BuildContext context, HrAsk ask, String day, String until) => Co
         style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: sk.link),
         onPressed: () => askSpecial(context, ask, kind: 'day', today: indiaDay(AttendKit.kit.now()), day: day),
         icon: const Icon(Icons.fact_check_outlined, size: 19),
-        label: m.Text(_t('Technical failure or unavoidable reason? Ask HR with proof', 'तांत्रिक अडचण किंवा अपरिहार्य कारण? पुराव्यासह HR ला विचारा'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+        label: m.Text(_t('Technical or unavoidable reason? Request HR with proof', 'तांत्रिक अडचण किंवा अपरिहार्य कारण? पुराव्यासह HR ला विचारा'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
       ),
     ]);
 
@@ -306,7 +306,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
   Future<void> _send() async {
     if (busy || hold!.busy) return;
     if (day.isEmpty) {
-      setState(() => err = _t('Choose the day first.', 'आधी दिवस निवडा.'));
+      setState(() => err = _t('Please select the date first.', 'आधी दिवस निवडा.'));
       return;
     }
     setState(() {
@@ -390,7 +390,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
               child: Row(children: [
                 Icon(next ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 22, color: next ? sk.accent : sk.faint),
                 const SizedBox(width: 8),
-                Expanded(child: Text('OUT was on the next day (night)', mr: 'OUT दुसऱ्या दिवशी (रात्रपाळी)', style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                Expanded(child: Text('OUT on the next day (night shift)', mr: 'OUT दुसऱ्या दिवशी (रात्रपाळी)', style: TextStyle(fontSize: 13.5, color: sk.muted))),
               ]),
             ),
           ),
@@ -409,7 +409,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
           else if (regOverWords(reg).isNotEmpty)
             regRedNote(regOverWords(reg), key: const Key('reg-over'))
           else
-            goes.isNotEmpty ? goesTo(goes, key: const Key('reg-goes')) : hrNote(_t('It goes to your reporting manager and the HR office for approval.', 'मंजुरीसाठी reporting manager आणि HR office कडे जाते.')),
+            goes.isNotEmpty ? goesTo(goes, key: const Key('reg-goes')) : hrNote(_t('Sent to your reporting manager and HR for approval.', 'मंजुरीसाठी reporting manager आणि HR office कडे जाते.')),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
           if (reg['closed'] != true && !isNoFlow(reg['flow']) && one['reg_open'] != false) ...[
             const SizedBox(height: 14),
@@ -464,7 +464,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
   Future<void> _new() async {
     final ok = await askRegularize(context, widget.ask, '');
     if (!ok || !mounted) return;
-    donePop(context, _t('Request sent', 'विनंती पाठवली'), detail: _t('It counts when it is approved.', 'मंजूर झाल्यावर धरले जाईल.'));
+    donePop(context, _t('Request sent', 'विनंती पाठवली'), detail: _t('It counts after approval.', 'मंजूर झाल्यावर धरले जाईल.'));
     _load();
   }
 
@@ -504,7 +504,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                   child: rkSeg([('mine', null, n > 0 ? '${_t('Pending', 'बाकी')} $n' : _t('Pending', 'बाकी')), ('ok', null, _t('Approved', 'मंजूर')), ('no', null, _t('Rejected', 'नाकारले'))], const ['mine', 'ok', 'no'][part], (k) => setState(() => part = const ['mine', 'ok', 'no'].indexOf(k)), prefix: 'regs-t-'),
                 ),
                 Column(key: const Key('regs-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (shown.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved request.', 'मंजूर विनंती नाही.') : part == 2 ? _t('Nothing rejected.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('regs-none'), style: TextStyle(fontSize: 13.5, color: sk.muted)))]),
+                  if (shown.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved request.', 'मंजूर विनंती नाही.') : part == 2 ? _t('No rejected requests.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('regs-none'), style: TextStyle(fontSize: 13.5, color: sk.muted)))]),
                   for (final q in shown)
                     GestureDetector(
                       key: Key('reg-open-${q['id']}'),
@@ -560,12 +560,12 @@ LeaveRoad regRoad(Map q, {String? boss}) {
       final bad = step(atVerify, by, 'bad', '${_t('Rejected', 'नाकारले')}${last == null ? '' : ' · ${_at(last['at'])}'}');
       return LeaveRoad([sent, if (verDone != null) verDone, bad, if (atVerify) step(false, hr, 'todo', '')], _t('Rejected', 'नाकारले'), [_t('by ${the(by)}', '$by यांनी'), if (note.isNotEmpty) '“$note”'].join(' – '), 'x', by);
     case 'cancelled':
-      return LeaveRoad([sent, step(false, hr, 'todo', '')], _t('Taken back', 'मागे घेतले'), '', 's', '');
+      return LeaveRoad([sent, step(false, hr, 'todo', '')], _t('Withdrawn', 'मागे घेतले'), '', 's', '');
     default:
       final onFlow = flowRoad(q, sent); // (3.186.0) on its Approval Workflow: every step with its person's name
       if (onFlow != null) return onFlow;
       if (q['level'] == 1) {
-        return LeaveRoad([sent, step(true, rp, 'now', _t('Pending', 'बाकी')), step(false, hr, 'todo', _t('After verification', 'Verification नंतर'))], _t('In verification', 'Verification मध्ये'), _t('with ${the(rp)}', '$rp कडे'), 'w', rp);
+        return LeaveRoad([sent, step(true, rp, 'now', _t('Pending', 'बाकी')), step(false, hr, 'todo', _t('After verification', 'Verification नंतर'))], _t('Under verification', 'Verification मध्ये'), _t('with ${the(rp)}', '$rp कडे'), 'w', rp);
       }
       return LeaveRoad([sent, if (verDone != null) verDone, step(false, hr, 'now', _t('Pending', 'बाकी'))], _t('Pending approval', 'मंजुरीसाठी प्रलंबित'), _t('with ${the(hr)}', '$hr कडे'), 'w', hr);
   }
@@ -656,8 +656,8 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
     final a = widget.ask;
     if (a == null || busy) return;
     final appr = '${q['status']}' == 'approved';
-    if (!await ask(context, appr ? _t('Delete this approved request?', 'ही मंजूर विनंती Delete करायची?') : _t('Delete this request?', 'ही विनंती Delete करायची?'),
-            '${dayName('${q['day']}', week: true)} · ${_times(q)}${appr ? '\n\n${_t('The day goes back to your punches as they came. Only while the month is open.', 'तो दिवस तुमच्या punch प्रमाणे परत धरला जातो. Month open असेपर्यंतच.')}' : ''}',
+    if (!await ask(context, appr ? _t('Cancel this approved request?', 'ही मंजूर विनंती Delete करायची?') : _t('Cancel this request?', 'ही विनंती Delete करायची?'),
+            '${dayName('${q['day']}', week: true)} · ${_times(q)}${appr ? '\n\n${_t('The day goes back to your original punches. Possible only while the month is open.', 'तो दिवस तुमच्या punch प्रमाणे परत धरला जातो. Month open असेपर्यंतच.')}' : ''}',
             yes: _t('Delete', 'Delete करा'), danger: true) ||
         !mounted) {
       return;
@@ -668,7 +668,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
     });
     try {
       await a({'action': 'myRegDelete', 'id': q['id']});
-      if (mounted) Navigator.of(context).pop(_t('Request deleted', 'विनंती Delete केली'));
+      if (mounted) Navigator.of(context).pop(_t('Request cancelled', 'विनंती Delete केली'));
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -764,7 +764,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
         hrCard(key: const Key('regd-asked'), [
           hrTitle('What you asked', 'तुम्ही काय मागितले'),
           reqRow(key: const Key('regd-day'), main: dayName('${q['day']}', week: true), small: _dmy('${q['day']}'), chips: const []),
-          reqRow(key: const Key('regd-times'), main: _times(q), small: _t('The times asked', 'मागितलेल्या वेळा'), chips: const [], last: '${q['reason'] ?? ''}'.isEmpty),
+          reqRow(key: const Key('regd-times'), main: _times(q), small: _t('Requested time', 'मागितलेल्या वेळा'), chips: const [], last: '${q['reason'] ?? ''}'.isEmpty),
           if ('${q['reason'] ?? ''}'.isNotEmpty) reqRow(key: const Key('regd-why'), main: '${q['reason']}', small: _t('Reason', 'कारण'), chips: const [], last: true),
         ]),
         if (papersOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: hrCard(key: const Key('regd-papers'), [hrTitle('Attachments', 'जोडलेले'), ChatFiles(papersOf(q))])),
@@ -795,7 +795,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
             onPressed: busy ? null : _delete,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Delete this request', mr: 'ही विनंती Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            label: const Text('Cancel this request', mr: 'ही विनंती Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           ),
         ],
       ]),

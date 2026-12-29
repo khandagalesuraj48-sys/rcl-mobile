@@ -326,9 +326,9 @@ class _NotesScreenState extends State<NotesScreen> {
                         Padding(
                           key: Key('note-act-${n.id}'),
                           padding: const EdgeInsets.only(top: DS.s2 + 1),
-                          child: Row(children: [
+                          child: Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
                             SizedBox(width: task ? 116 : 96, child: rkButton(task ? _t('Open task', 'काम उघडा') : _t('Review', 'तपासा'), key: Key('note-go-${n.id}'), height: 38, size: 13.5, onTap: () => _open(n))),
-                            if (n.unread) ...[const SizedBox(width: DS.s2), SizedBox(width: 82, child: rkButton(_t('Later', 'नंतर'), key: Key('note-later-${n.id}'), kind: RK.line, height: 38, size: 13.5, onTap: () => _act('read', [n.id])))],
+                            if (n.unread) SizedBox(width: 82, child: rkButton(_t('Later', 'नंतर'), key: Key('note-later-${n.id}'), kind: RK.line, height: 38, size: 13.5, onTap: () => _act('read', [n.id]))),
                           ]),
                         ),
                     ]),
@@ -784,7 +784,7 @@ const _kStep = <String, (String, String, String, String, IconData)>{
   'background': ('Allow the app in the background', 'App ला background मध्ये चालू द्या', 'Android has stopped the app in the background – notifications can stop.', 'Android ने app background मध्ये थांबवले आहे – सूचना थांबू शकतात.', Icons.sync_rounded),
   'battery': ('Battery – no restrictions', 'Battery – निर्बंध नको', 'This phone stops apps to save battery – notifications can come late.', 'हा phone battery वाचवण्यासाठी apps थांबवतो – सूचना उशिरा येऊ शकतात.', Icons.battery_charging_full_rounded),
   'maker': ('Auto-start', 'Auto-start', 'This phone has its own switch for apps that start by themselves.', 'या phone मध्ये apps आपोआप सुरू होण्यासाठी स्वतःचा switch आहे.', Icons.rocket_launch_rounded),
-  'auto': ('Automatic updates', 'आपोआप updates', 'Google Play keeps the app up to date by itself. On the Play Store page press ⋮ and tick "Enable auto update".', 'Google Play app आपोआप update ठेवते. Play Store च्या page वर ⋮ दाबा आणि "Enable auto update" टिक करा.', Icons.system_update_rounded),
+  'auto': ('Automatic updates', 'आपोआप updates', 'Google Play updates the app automatically. On the Play Store page press ⋮ and tick "Enable auto update".', 'Google Play app आपोआप update ठेवते. Play Store च्या page वर ⋮ दाबा आणि "Enable auto update" टिक करा.', Icons.system_update_rounded),
   'test': ('Test notifications', 'Test सूचना', 'A test notification is sent to this phone now.', 'आता या phone वर test सूचना पाठवली जाईल.', Icons.send_rounded),
 };
 

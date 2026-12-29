@@ -100,7 +100,7 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Center(child: Container(width: 42, height: 5, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(9)))),
           const SizedBox(height: DS.s3),
-          Text(over ? 'IN / OUT is stopped' : 'Upload your papers', style: TextStyle(fontSize: DS.fsH1(w), fontWeight: FontWeight.w800, color: over ? _red : sk.ink)),
+          Text(over ? 'IN / OUT is stopped' : 'Upload your documents', style: TextStyle(fontSize: DS.fsH1(w), fontWeight: FontWeight.w800, color: over ? _red : sk.ink)),
           const SizedBox(height: DS.s3),
           // how many days are left
           Container(

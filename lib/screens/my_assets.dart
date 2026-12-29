@@ -1,6 +1,6 @@
 /* (3.258.0 – his words of 26-12-2026 for the employees' assets – laptop, mobile, SIM, bike …; his picture 8, final) MY ASSETS – what the company has given him. Menu › My assets.
  *   MyAssetsScreen – a new thing on top: its details and "Have you received it?" – Yes, received / No (the HR office is told); then what is with him, its value; what he gave back before.
- *   one thing      – its photo, every detail (an insurance that ends is red), the bill and the papers inside the app, "Lost or damaged? Tell HR".
+ *   one thing      – its photo, every detail (an insurance that ends is red), the bill and the papers inside the app, "Lost or damaged? Inform HR".
  * rcl-hr lib/act_assets.js: myAssets · myAssetAnswer · myAssetTellSave · myAssetFile. Nothing of it is kept on the phone. */
 import 'dart:typed_data';
 
@@ -87,8 +87,8 @@ Widget _chip(String text, Color bg, Color ink, {Key? key}) => Container(
 /// what is said under one thing: he said something · it waits for him · its paper ends · received
 Widget? _state(Map a) {
   final told = a['told'] as Map?, k = '${a['answer'] ?? ''}', id = a['give'];
-  if (told != null) return _chip('${told['kind']}' == 'lost' ? _t('Lost – HR was told', 'हरवली – HR ला कळवले') : _t('Damaged – HR was told', 'बिघडली – HR ला कळवले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
-  if (k == 'no') return _chip(_t('Not received – HR was told', 'मिळाली नाही – HR ला कळवले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
+  if (told != null) return _chip('${told['kind']}' == 'lost' ? _t('Lost. HR has been informed.', 'हरवली – HR ला कळवले') : _t('Damaged. HR has been informed.', 'बिघडली – HR ला कळवले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
+  if (k == 'no') return _chip(_t('Not received. HR has been informed.', 'मिळाली नाही – HR ला कळवले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
   if (k.isEmpty) return _chip(_t('Confirm', 'Confirm करा'), const Color(0xFFFFF0CC), const Color(0xFF7A5200), key: Key('ma-st-$id'));
   if ('${a['ends'] ?? ''}'.isNotEmpty) return _chip(_endsText(a), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
   return null;
@@ -140,7 +140,7 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
   Future<void> _answer(Map a, bool ok) async {
     var note = '';
     if (!ok) {
-      final said = await _askText(context, title: _t('Not received?', 'मिळाली नाही?'), body: _t('The HR office is told that ${a['name']} has not reached you.', '${a['name']} तुमच्यापर्यंत पोहोचली नाही असे HR ला कळवले जाईल.'), hint: _t('Anything to add (optional)', 'काही सांगायचे असल्यास (optional)'), must: false, yes: _t('Tell HR', 'HR ला कळवा'));
+      final said = await _askText(context, title: _t('Not received?', 'मिळाली नाही?'), body: _t('HR will be informed that ${a['name']} has not reached you.', '${a['name']} तुमच्यापर्यंत पोहोचली नाही असे HR ला कळवले जाईल.'), hint: _t('Remarks (optional)', 'काही सांगायचे असल्यास (optional)'), must: false, yes: _t('Tell HR', 'HR ला कळवा'));
       if (said == null) return;
       note = said;
     }
@@ -150,7 +150,7 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
       final r = await widget.ask({'action': 'myAssetAnswer', 'give': a['give'], 'ok': ok, 'note': note});
       if (!mounted) return;
       _put(r);
-      donePop(context, ok ? _t('Received', 'मिळाली') : _t('HR was told', 'HR ला कळवले'), detail: '${a['name']}');
+      donePop(context, ok ? _t('Received', 'मिळाली') : _t('HR informed', 'HR ला कळवले'), detail: '${a['name']}');
     } catch (e) {
       if (mounted) toast(context, errText(e), bad: true);
     }
@@ -264,7 +264,7 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
                   constraints: const BoxConstraints(maxWidth: 640),
                   child: ListView(key: const Key('ma-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(pad, 8, pad, 28), children: [
                     if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('ma-err')),
-                    if (j != null && rows.isEmpty) hrCard([Text('Nothing of the company is with you now.', mr: 'सध्या कंपनीची कोणतीही वस्तू तुमच्याकडे नाही.', key: const Key('ma-none'), style: TextStyle(fontSize: 15, height: 1.4, color: sk.ink))]),
+                    if (j != null && rows.isEmpty) hrCard([Text('No company asset is with you now.', mr: 'सध्या कंपनीची कोणतीही वस्तू तुमच्याकडे नाही.', key: const Key('ma-none'), style: TextStyle(fontSize: 15, height: 1.4, color: sk.ink))]),
                     if (top != null) _waits(top),
                     if (top == null && rows.isNotEmpty) ...[
                       leaveHero(
@@ -337,7 +337,7 @@ Future<String?> _askText(BuildContext context, {required String title, required 
   return ok == true ? t.text.trim() : null;
 }
 
-/// ONE THING: its photo, its details, the bill and the papers, "Lost or damaged? Tell HR". Closed with the list as it is now (what he said).
+/// ONE THING: its photo, its details, the bill and the papers, "Lost or damaged? Inform HR". Closed with the list as it is now (what he said).
 class MyAssetScreen extends StatefulWidget {
   const MyAssetScreen({super.key, required this.ask, required this.a});
   final HrAsk ask;
@@ -373,7 +373,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
   }
 
   void _view(List<Map> l, int at) => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => FileViewer(title: '${a['name']}', start: at, files: [for (final f in l) ViewFile(name: _paper(f), mime: '${f['mime'] ?? ''}', sub: '', link: () => _link(f))])));
-  String _paper(Map f) => switch ('${f['k']}') { 'photo' => 'Photo', 'bill' => 'Bill', 'insurance' => _t('Insurance paper', 'Insurance चा कागद'), _ => '${f['n']}' };
+  String _paper(Map f) => switch ('${f['k']}') { 'photo' => 'Photo', 'bill' => 'Bill', 'insurance' => _t('Insurance document', 'Insurance चा कागद'), _ => '${f['n']}' };
 
   Future<void> _tell() async {
     final kind = await showSheet<String>(
@@ -392,7 +392,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
     );
     if (kind == null || !mounted) return;
     final hold = FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c)); // (3.267.0) photos or a PDF of it
-    final text = await _askText(context, title: kind == 'lost' ? _t('Lost – tell HR', 'हरवली – HR ला कळवा') : _t('Damaged – tell HR', 'बिघडली – HR ला कळवा'), body: kind == 'lost' ? _t('Write what happened. HR and your reporting person are told at once. Stolen? File a police complaint first and write its number here (Asset Policy).', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते. चोरी झाली असेल तर आधी police complaint करा आणि तिचा नंबर इथे लिहा (Asset Policy).') : _t('Write what happened. HR and your reporting person are told at once.', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते.'), hint: _t('When, where, how', 'कधी, कुठे, कसे'), must: true, yes: _t('Tell HR', 'HR ला कळवा'), files: hold);
+    final text = await _askText(context, title: kind == 'lost' ? _t('Report loss to HR', 'हरवली – HR ला कळवा') : _t('Report damage to HR', 'बिघडली – HR ला कळवा'), body: kind == 'lost' ? _t('Write what happened. HR and your reporting manager are informed immediately. If stolen, file a police complaint first and write its number here (Asset Policy).', 'काय झाले ते लिहा. HR आणि तुमच्या reporting manager ला लगेच कळते. चोरी झाली असेल तर आधी police complaint करा आणि तिचा नंबर इथे लिहा (Asset Policy).') : _t('Write what happened. HR and your reporting manager are informed immediately.', 'काय झाले ते लिहा. HR आणि तुमच्या reporting manager ला लगेच कळते.'), hint: _t('When, where, how', 'कधी, कुठे, कसे'), must: true, yes: _t('Tell HR', 'HR ला कळवा'), files: hold);
     if (text == null || !mounted) return;
     setState(() => busy = true);
     try {
@@ -402,7 +402,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
         now = r;
         a = (r['rows'] as List? ?? const []).whereType<Map>().where((x) => x['give'] == a['give']).firstOrNull ?? a;
       });
-      donePop(context, _t('HR was told', 'HR ला कळवले'), detail: '${a['name']}');
+      donePop(context, _t('HR informed', 'HR ला कळवले'), detail: '${a['name']}');
     } catch (e) {
       if (mounted) toast(context, errText(e), bad: true);
     }
@@ -428,7 +428,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
                   key: const Key('ma-tell'),
                   style: OutlinedButton.styleFrom(backgroundColor: sk.card, side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   onPressed: busy ? null : _tell,
-                  child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : FittedBox(fit: BoxFit.scaleDown, child: Text('Lost or damaged? Tell HR', mr: 'हरवली किंवा बिघडली? HR ला कळवा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _red)))),
+                  child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : FittedBox(fit: BoxFit.scaleDown, child: Text('Lost or damaged? Inform HR', mr: 'हरवली किंवा बिघडली? HR ला कळवा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _red)))),
             ),
           ),
         ),

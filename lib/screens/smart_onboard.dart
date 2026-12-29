@@ -150,7 +150,7 @@ class _OnboardGateHostState extends State<OnboardGateHost> {
   Future<void> _check() async {
     if (!mounted) return;
     final s = SessionScope.read(context);
-    if (hrModule(s)?.key != 'hrme') return; // the HR office's people, or no HR here: as before
+    if (hrModule(s)?.key != 'hrme') return; // HR's people, or no HR here: as before
     setState(() => _checking = true);
     try {
       final r = await hrAsk(s, {'action': 'onbMine'}), ob = r['onboarding'];
@@ -247,7 +247,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       title = 'Approved';
       mr = 'मंजूर';
     } else if (st == 'expired' || st == 'rejected' || st == 'cancelled') {
-      body = _note(st == 'expired' ? _t('Your invitation has expired – ask the person who invited you to send it again.', 'तुमचे आमंत्रण संपले – ज्यांनी बोलावले त्यांना परत पाठवायला सांगा.') : st == 'rejected' ? _t('Your joining was not approved.', 'तुमचे joining मंजूर झाले नाही.') : _t('This onboarding was cancelled.', 'हे onboarding रद्द झाले.'), fg: _bad, bg: _badSoft, key: const Key('so-end'));
+      body = _note(st == 'expired' ? _t('Your invitation has expired. Please ask the person who invited you to send it again.', 'तुमचे आमंत्रण संपले – ज्यांनी बोलावले त्यांना परत पाठवायला सांगा.') : st == 'rejected' ? _t('Your joining was not approved.', 'तुमचे joining मंजूर झाले नाही.') : _t('This onboarding was cancelled.', 'हे onboarding रद्द झाले.'), fg: _bad, bg: _badSoft, key: const Key('so-end'));
     } else if (st == 'with_hr' || screen == 'wait') {
       body = _wait();
       title = 'Waiting for approval';
@@ -317,7 +317,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
     final consent = ob['consent_at'] != null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_ret['reason'] != null && _ret['fixed_at'] == null)
-        _note('${_t('One thing to fix', 'एक गोष्ट दुरुस्त करा')} – ${_ret['paper_name']}: "${_ret['reason']}" – ${_ret['name']}. ${(_ret['fields'] as List? ?? const []).isNotEmpty ? '${_t('Give also', 'हे पण द्या')}: ${(_ret['fields'] as List).map((k) => _label['$k'] ?? '$k').join(', ')} (${_t('Review & submit', 'तपासा व पाठवा')}). ' : ''}${_t('Everything else is kept.', 'बाकी सगळे ठेवले आहे.')}', fg: _warn, bg: _warnSoft, key: const Key('so-back-note')),
+        _note('${_t('One thing to fix', 'एक गोष्ट दुरुस्त करा')} – ${_ret['paper_name']}: "${_ret['reason']}" – ${_ret['name']}. ${(_ret['fields'] as List? ?? const []).isNotEmpty ? '${_t('Give also', 'हे पण द्या')}: ${(_ret['fields'] as List).map((k) => _label['$k'] ?? '$k').join(', ')} (${_t('Review and submit', 'तपासा व पाठवा')}). ' : ''}${_t('All other details remain the same.', 'बाकी सगळे ठेवले आहे.')}', fg: _warn, bg: _warnSoft, key: const Key('so-back-note')),
       if (ob['work'] is Map)
         _card(key: const Key('so-joining-as'), [
           Text('You are joining as', mr: 'तुम्ही रुजू होत आहात', style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
@@ -358,7 +358,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
           ),
       ]),
       _card([
-        Text('Your papers', mr: 'तुमची कागदपत्रे', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
         const SizedBox(height: DS.s2),
         for (final p in papers) _paperRow(p, na, consent),
       ]),
@@ -366,7 +366,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
         key: const Key('so-details'),
         style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())),
         onPressed: () => setState(() => screen = 'details'),
-        child: ob['v'] == 2 ? const Text('Review & submit', mr: 'तपासा व पाठवा') : const Text('Check my details & send', mr: 'माझी माहिती तपासा व पाठवा'),
+        child: ob['v'] == 2 ? const Text('Review and submit', mr: 'तपासा व पाठवा') : const Text('Review my details and submit', mr: 'माझी माहिती तपासा व पाठवा'),
       ),
     ]);
   }
@@ -430,7 +430,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
     final mayNa = p['kind'] != 'aadhaar' && p['kind'] != 'photo';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _card([
-        m.Text(p['kind'] == 'photo' ? _t('A clear selfie – your face only, in good light.', 'स्पष्ट selfie – फक्त चेहरा, चांगल्या उजेडात.') : _t('A photo of the whole paper, flat, in good light. LION reads it and fills your form – check what it read.', 'संपूर्ण कागदाचा, सरळ, चांगल्या उजेडात photo. LION वाचून form भरेल – तपासा.'),
+        m.Text(p['kind'] == 'photo' ? _t('Take a clear selfie in good light. Only your face should be visible.', 'स्पष्ट selfie – फक्त चेहरा, चांगल्या उजेडात.') : _t('Keep the document flat in good light and take a photo of the whole page. LION reads it and fills your form. Please check the details.', 'संपूर्ण कागदाचा, सरळ, चांगल्या उजेडात photo. LION वाचून form भरेल – तपासा.'),
             style: TextStyle(fontSize: DS.fs, color: sk.muted, height: 1.35)),
         if (d != null) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('You attached it ${_when(d['at'])}.', '${_when(d['at'])} ला जोडले.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted))),
         const SizedBox(height: DS.s3),
@@ -448,7 +448,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
           child: TextButton(
             key: const Key('so-na'),
             onPressed: busy.isNotEmpty ? null : () => na != null ? _do('na', () async { await widget.ask({'action': 'onbDocNa', 'kind': p['kind'], 'na': false}); await _reload(); }) : _naAsk(p),
-            child: m.Text(na != null ? _t('I have it after all', 'माझ्याकडे आहे') : _t('I don\'t have it…', 'माझ्याकडे नाही…')),
+            child: m.Text(na != null ? _t('Upload this document now', 'माझ्याकडे आहे') : _t('I don\'t have it…', 'माझ्याकडे नाही…')),
           ),
         ),
     ]);
@@ -486,7 +486,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
               if (mounted) setState(() => err = soErr(e));
               return;
             }
-            if (mounted) setState(() => err = '${soErr(e)} ${_t('Fill it by hand.', 'हाताने भरा.')}');
+            if (mounted) setState(() => err = '${soErr(e)} ${_t('Please enter it manually.', 'हाताने भरा.')}');
           }
         }
         if (!mounted) return;
@@ -514,9 +514,9 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
         );
     return _card(key: const Key('so-check'), [
       if (read!['readable'] == false)
-        _note(_t('LION could not read it clearly – take it again in good light, or fill it by hand.', 'LION ला स्पष्ट वाचता आले नाही – चांगल्या उजेडात परत photo घ्या किंवा हाताने भरा.'), fg: _warn, bg: _warnSoft)
+        _note(_t('LION could not read it clearly. Take the photo again in good light, or enter the details manually.', 'LION ला स्पष्ट वाचता आले नाही – चांगल्या उजेडात परत photo घ्या किंवा हाताने भरा.'), fg: _warn, bg: _warnSoft)
       else if (read!['read'] != null)
-        _note(_t('LION read this paper – check every line and correct anything wrong.', 'LION ने हा कागद वाचला – प्रत्येक ओळ तपासा, चूक असेल तर दुरुस्त करा.'), fg: _ok, bg: _okSoft),
+        _note(_t('LION has read this document. Please check every detail and correct any mistake.', 'LION ने हा कागद वाचला – प्रत्येक ओळ तपासा, चूक असेल तर दुरुस्त करा.'), fg: _ok, bg: _okSoft),
       for (final k in keys)
         Padding(
           padding: const EdgeInsets.only(bottom: DS.s3),
@@ -554,7 +554,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
                     });
                   }
                 }),
-        child: const Text('Looks right – save', mr: 'बरोबर आहे – ठेवा'),
+        child: const Text('Details are correct. Save', mr: 'बरोबर आहे – ठेवा'),
       ),
     ]);
   }
@@ -657,13 +657,13 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      m.Text(ob['v'] == 2 ? _t('Add only what no paper shows: an emergency contact – and your current address if you do not live at the address on your Aadhaar. HR sets your project and joining date.', 'कोणत्याही कागदावर नसलेलेच द्या: emergency contact – आणि Aadhaar वरच्या पत्त्यावर राहत नसाल तरच सध्याचा पत्ता. Project आणि joining date HR ठरवेल.') : _t('Everything LION filled is marked. Choose where you will work and fill what is still empty.', 'LION ने भरलेले खूण केलेले आहे. कुठे काम कराल ते निवडा आणि रिकामे भरा.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+      m.Text(ob['v'] == 2 ? _t('Add only the details not shown on your documents: an emergency contact, and your current address if it is different from Aadhaar. HR sets your project and joining date.', 'कोणत्याही कागदावर नसलेलेच द्या: emergency contact – आणि Aadhaar वरच्या पत्त्यावर राहत नसाल तरच सध्याचा पत्ता. Project आणि joining date HR ठरवेल.') : _t('Details filled by LION are marked. Select your work location and fill the remaining details.', 'LION ने भरलेले खूण केलेले आहे. कुठे काम कराल ते निवडा आणि रिकामे भरा.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
       const SizedBox(height: DS.s3),
       ...kids,
       _card([
         Row(children: [
           Checkbox(key: const Key('so-true'), value: truth, onChanged: (v) => setState(() => truth = v == true)),
-          Expanded(child: Text('What I have given is true.', mr: 'मी दिलेली माहिती खरी आहे.', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink))),
+          Expanded(child: Text('The information given by me is true.', mr: 'मी दिलेली माहिती खरी आहे.', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink))),
         ]),
       ]),
       Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
@@ -686,7 +686,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
                       ob = (r['onboarding'] as Map?) ?? ob;
                       screen = 'wait';
                     });
-                    donePop(context, _t('Sent – HR checks it now', 'पाठवले – आता HR तपासतील'));
+                    donePop(context, _t('Submitted. HR will review it.', 'पाठवले – आता HR तपासतील'));
                   }),
           child: const Text('Send for verification', mr: 'तपासणीसाठी पाठवा'),
         ),
@@ -700,10 +700,10 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       _card(key: const Key('so-wait'), [
         Container(width: 64, height: 64, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: _warnSoft), child: const Icon(Icons.hourglass_top_rounded, color: _warn, size: 30)),
         const SizedBox(height: DS.s3),
-        m.Text('${ob['message'] ?? ''}'.isNotEmpty ? '${ob['message']}' : here != null ? _t('Your papers are with ${here['name']}', 'तुमची कागदपत्रे ${here['name']} कडे आहेत') : _t('Your papers are with HR', 'तुमची कागदपत्रे HR कडे आहेत'), key: const Key('so-wait-title'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        m.Text('${ob['message'] ?? ''}'.isNotEmpty ? '${ob['message']}' : here != null ? _t('Your documents are with ${here['name']}', 'तुमची कागदपत्रे ${here['name']} कडे आहेत') : _t('Your documents are with HR', 'तुमची कागदपत्रे HR कडे आहेत'), key: const Key('so-wait-title'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
         if ('${ob['message'] ?? ''}'.isNotEmpty && here != null) m.Text(_t('Now with ${here['name']}.', 'आता ${here['name']} यांच्याकडे.'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
         const SizedBox(height: DS.s1),
-        m.Text(_t('You get a message at each step. Attendance opens after approval.', 'प्रत्येक step ला message येईल. मंजुरीनंतर attendance सुरू होईल.'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+        m.Text(_t('You will get a message at each step. Attendance starts after approval.', 'प्रत्येक step ला message येईल. मंजुरीनंतर attendance सुरू होईल.'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
       ]),
       _card([_road(road)]),
     ]);
@@ -1079,7 +1079,7 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
         drop('cat', _t('Category of the new designation *', 'नवीन designation ची category *'), cat, HrCats.choice(), (x) => cat = x.isEmpty ? 'staff' : x),
       ],
       gap,
-      TextField(key: const Key('so-ctc'), controller: ctc, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: _t('Monthly CTC (₹) *', 'Monthly CTC (₹) *'), helperText: _t('Seen by HR only – never shown to the employee.', 'फक्त HR ला दिसेल – employee ला कधीच नाही.'), border: const OutlineInputBorder())),
+      TextField(key: const Key('so-ctc'), controller: ctc, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: _t('Monthly CTC (₹) *', 'Monthly CTC (₹) *'), helperText: _t('Visible to HR only. Not shown to the employee.', 'फक्त HR ला दिसेल – employee ला कधीच नाही.'), border: const OutlineInputBorder())),
       gap,
     ];
   }
@@ -1310,7 +1310,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         head,
         if (back['reason'] != null) _note('${back['paper_name']} – ${_t('sent back', 'परत पाठवले')}: "${back['reason']}" – ${back['name']}', fg: _warn, bg: _warnSoft),
         if (road.isNotEmpty) _card(width: w, [Text('Where it is', mr: 'कुठे आहे', style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink)), const SizedBox(height: DS.s2), _road(road)]),
-        m.Text(_t('You see the name and where it waits – never the papers or bank details.', 'तुम्हाला नाव आणि कुठे थांबले आहे एवढेच दिसते – कागदपत्रे किंवा bank details नाही.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+        m.Text(_t('You can see the name and the status, not the documents or bank details.', 'तुम्हाला नाव आणि कुठे थांबले आहे एवढेच दिसते – कागदपत्रे किंवा bank details नाही.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
         const SizedBox(height: DS.s3),
         if (mine) again,
       ];
@@ -1347,7 +1347,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
       }
       final p = papers.where((x) => _paperKey(x) == sel).firstOrNull ?? const {};
       final d = docs.where((x) => x['kind'] == p['kind'] && '${x['side'] ?? ''}' == '${p['side'] ?? ''}').firstOrNull;
-      if (d == null) return _note('${_t('He does not have it', 'त्याच्याकडे नाही')}: "${((o['na'] as Map?) ?? const {})[p['kind']] ?? ''}"', fg: _warn, bg: _warnSoft);
+      if (d == null) return _note('${_t('Employee does not have it', 'त्याच्याकडे नाही')}: "${((o['na'] as Map?) ?? const {})[p['kind']] ?? ''}"', fg: _warn, bg: _warnSoft);
       final saved = (d['saved'] as Map?) ?? const {};
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if ('${d['mime']}'.contains('pdf'))
@@ -1355,7 +1355,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         else if ('${d['url'] ?? ''}'.isNotEmpty)
           ClipRRect(borderRadius: BorderRadius.circular(DS.rCtl), child: Image.network('${d['url']}', key: Key('so-img-$sel'), height: 260, fit: BoxFit.contain, errorBuilder: (c, e, s) => _note(_t('The photo could not be opened.', 'Photo उघडला नाही.'), fg: _bad, bg: _badSoft))),
         const SizedBox(height: DS.s2),
-        m.Text(d['lion'] == true ? _t('Read by LION · checked by the employee', 'LION ने वाचले · employee ने तपासले') : _t('Filled by the employee', 'Employee ने भरले'), style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink)),
+        m.Text(d['lion'] == true ? _t('Read by LION, checked by the employee', 'LION ने वाचले · employee ने तपासले') : _t('Filled by the employee', 'Employee ने भरले'), style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink)),
         for (final k in saved.keys) _kv(_label['$k'] ?? '$k', _show('$k', data[k] ?? saved[k])),
         if ('${d['number'] ?? ''}'.isNotEmpty && saved.isEmpty) _kv(_t('Number', 'Number'), '${d['number']}'),
       ]);
@@ -1403,7 +1403,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         _road(road),
         for (final t in _maps(o['steps']).where((t) => '${t['note'] ?? ''}'.isNotEmpty)) m.Text('${_when(t['at'])} · ${t['name']}: ${t['note']}', style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
         if (o['can'] == true && '${o['next'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text('${_t('Next', 'पुढे')}: ${o['next']}', style: TextStyle(fontSize: DS.fsSm, color: sk.muted))),
-        if (o['can'] != true && st == 'with_hr') Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('It waits for ${o['waits_for']} – not for you.', 'हे ${o['waits_for']} यांच्याकडे थांबले आहे – तुमच्याकडे नाही.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted))),
+        if (o['can'] != true && st == 'with_hr') Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('Pending with ${o['waits_for']} – not for you.', 'हे ${o['waits_for']} यांच्याकडे थांबले आहे – तुमच्याकडे नाही.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted))),
       ]),
     ];
     if (o['can'] == true) {
@@ -1423,9 +1423,9 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
                       actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('No', mr: 'नाही')), FilledButton(key: const Key('so-yes'), onPressed: () => Navigator.pop(c, true), child: const Text('Yes', mr: 'हो'))],
                     ),
                   );
-                  if (yes == true) await _act({'ok': true}, _t('Done – it goes on', 'झाले – पुढे गेले'));
+                  if (yes == true) await _act({'ok': true}, _t('Done. Sent to the next step.', 'झाले – पुढे गेले'));
                 },
-          child: m.Text(last ? _t('Approve – make the employee', 'मंजूर – employee बनवा') : o['stage'] == 'verify' ? _t('Verified – send on', 'तपासले – पुढे पाठवा') : _t('Approved – send on', 'मंजूर – पुढे पाठवा')),
+          child: m.Text(last ? _t('Approve and add employee', 'मंजूर – employee बनवा') : o['stage'] == 'verify' ? _t('Verify and send to next step', 'तपासले – पुढे पाठवा') : _t('Approve and send to next step', 'मंजूर – पुढे पाठवा')),
         ),
         OutlinedButton(
           key: const Key('so-sendback'),
@@ -1444,16 +1444,16 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
             key: const Key('so-stepback'),
             style: OutlinedButton.styleFrom(minimumSize: Size(140, DS.ctl())),
             onPressed: busy ? null : () async {
-              final why = await _reason(_t('Send back one step', 'एक step मागे पाठवा'));
-              if (why != null) await _act({'ok': false, 'step': true, 'note': why}, _t('Sent back one step', 'एक step मागे पाठवले'));
+              final why = await _reason(_t('Send back to the previous step', 'एक step मागे पाठवा'));
+              if (why != null) await _act({'ok': false, 'step': true, 'note': why}, _t('Sent back to the previous step', 'एक step मागे पाठवले'));
             },
-            child: const Text('Send back one step…', mr: 'एक step मागे…'),
+            child: const Text('Send back to the previous step…', mr: 'एक step मागे…'),
           ),
         OutlinedButton(
           key: const Key('so-reject'),
           style: OutlinedButton.styleFrom(minimumSize: Size(110, DS.ctl()), foregroundColor: _bad),
           onPressed: busy ? null : () async {
-            final why = await _reason(_t('Reject – close it for good', 'नाकारा – कायमचे बंद'));
+            final why = await _reason(_t('Reject permanently', 'नाकारा – कायमचे बंद'));
             if (why != null) await _act({'ok': false, 'close': true, 'note': why}, _t('Closed', 'बंद केले'));
           },
           child: const Text('Reject…', mr: 'नाकारा…'),

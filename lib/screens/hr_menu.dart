@@ -648,7 +648,7 @@ mixin _Update<T extends StatefulWidget> on State<T> {
 
   Future<void> check() async {
     if (checking) return;
-    if (onIphone()) return toast(context, _t('The App Store brings the updates of this app by itself.', 'या app चे updates App Store मधून आपोआप येतात.'));
+    if (onIphone()) return toast(context, _t('The App Store updates this app automatically.', 'या app चे updates App Store मधून आपोआप येतात.'));
     final s = SessionScope.read(context);
     setState(() => checking = true);
     if (onPlay()) {

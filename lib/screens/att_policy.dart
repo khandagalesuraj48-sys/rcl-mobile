@@ -267,7 +267,7 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
           hrNote(
               _isDay
                   ? _t('Only for a technical failure or an unavoidable reason, with proof. HR gives a special approval.', 'फक्त तांत्रिक अडचण किंवा अपरिहार्य कारणासाठी, पुराव्यासह. HR विशेष मंजुरी देते.')
-                  : _t('For a medical or unavoidable emergency – today or a day gone too. HR gives a special approval. Medical papers are seen only by them.', 'वैद्यकीय किंवा अपरिहार्य कारणासाठी – आज किंवा गेलेल्या दिवसासाठीही. HR विशेष मंजुरी देते. वैद्यकीय कागद फक्त HR पाहते.'),
+                  : _t('For a medical or unavoidable emergency, for today or a past date. HR gives special approval. Medical documents are visible only to them.', 'वैद्यकीय किंवा अपरिहार्य कारणासाठी – आज किंवा गेलेल्या दिवसासाठीही. HR विशेष मंजुरी देते. वैद्यकीय कागद फक्त HR पाहते.'),
               key: const Key('sp-note')),
           gap,
           hrField('Cause', 'कारणाचा प्रकार', Row(children: [for (final (i, c) in causes.indexed) Expanded(child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : 8), child: chip('sp-c-${c.$1}', c.$2, cause == c.$1, () => cause = c.$1)))])),
@@ -289,7 +289,7 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
                 child: Row(children: [
                   Icon(next ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 22, color: next ? sk.accent : sk.faint),
                   const SizedBox(width: 8),
-                  Expanded(child: m.Text(_t('OUT was on the next day (night)', 'OUT दुसऱ्या दिवशी (रात्रपाळी)'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                  Expanded(child: m.Text(_t('OUT on the next day (night shift)', 'OUT दुसऱ्या दिवशी (रात्रपाळी)'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
                 ]),
               ),
             ),
@@ -329,8 +329,8 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
   final (word, tone) = switch (st) {
     'approved' => (_t('Approved', 'मंजूर'), 'a'),
     'refused' => (_t('Not approved', 'मंजूर नाही'), 'x'),
-    'cancelled' => (_t('Taken back', 'मागे घेतली'), 's'),
-    _ => (_t('Pending – not approved', 'प्रलंबित – मंजूर नाही'), 'w'),
+    'cancelled' => (_t('Withdrawn', 'मागे घेतली'), 's'),
+    _ => (_t('Pending approval', 'प्रलंबित – मंजूर नाही'), 'w'),
   };
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -345,7 +345,7 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: m.Text(
-              '${_t('Waits for', 'यांच्याकडे प्रलंबित')}: ${'${q['waits']}'.replaceFirst('the HO HR', 'HO HR')}${q['flow'] is Map && ((q['flow'] as Map)['of'] as num? ?? 1) > 1 ? ' · ${_t('step', 'step')} ${((q['flow'] as Map)['step'] as num? ?? 0).toInt() + 1} / ${(q['flow'] as Map)['of']}' : ''}',
+              '${_t('Pending with', 'यांच्याकडे प्रलंबित')}: ${'${q['waits']}'.replaceFirst('the HO HR', 'HO HR')}${q['flow'] is Map && ((q['flow'] as Map)['of'] as num? ?? 1) > 1 ? ' · ${_t('step', 'step')} ${((q['flow'] as Map)['step'] as num? ?? 0).toInt() + 1} / ${(q['flow'] as Map)['of']}' : ''}',
               key: Key('sp-waits-${q['id']}'),
               style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w700, color: sk.ink)),
         ),

@@ -778,7 +778,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: InfoLine(err, bad: true, help: false, key: const Key('msg-err'))),
           if (j == null && err.isEmpty) const SkeletonList(tiles: 0, rows: 5),
           if (j != null && wait.isEmpty && done.isEmpty)
-            rkEmpty(Icons.forum_rounded, w3('No work chat yet', 'अजून chat नाही', 'अभी कोई chat नहीं'), w3('Press New, choose a person and what it is about.', 'New दाबा, व्यक्ती आणि विषय निवडा.', 'New दबाएँ, व्यक्ति और विषय चुनें।'), key: const Key('msg-none')),
+            rkEmpty(Icons.forum_rounded, w3('No work chat yet', 'अजून chat नाही', 'अभी कोई chat नहीं'), w3('Press New, then select a person and the subject.', 'New दाबा, व्यक्ती आणि विषय निवडा.', 'New दबाएँ, व्यक्ति और विषय चुनें।'), key: const Key('msg-none')),
           if (wait.isNotEmpty || done.isNotEmpty) ...[
             rkDay(w3('Pending', 'बाकी', 'बाक़ी'), end: rkTag('${wait.length}', 'y', key: const Key('msg-wait-n'))),
             if (wait.isEmpty) Padding(padding: const EdgeInsets.all(DS.s2), child: m.Text(w3('Nothing is pending.', 'काही बाकी नाही.', 'कुछ बाक़ी नहीं।'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
@@ -906,7 +906,7 @@ class _PeopleScreenState extends State<_PeopleScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: sk.bg,
-        appBar: RoyalHead(title: w3('New work chat', 'नवीन chat', 'नया chat'), sub: w3('Choose a person', 'व्यक्ती निवडा', 'व्यक्ति चुनें')),
+        appBar: RoyalHead(title: w3('New work chat', 'नवीन chat', 'नया chat'), sub: w3('Select a person', 'व्यक्ती निवडा', 'व्यक्ति चुनें')),
         body: Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s2),
@@ -924,7 +924,7 @@ class _PeopleScreenState extends State<_PeopleScreen> {
                 ? const SkeletonList(tiles: 0, rows: 6)
                 : ListView(key: const Key('who-page'), padding: EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4 + MediaQuery.paddingOf(context).bottom), children: [
                     if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
-                    if (people != null && people!.isEmpty) InfoLine(w3('Nobody found. You write to your team, your reporting manager and the HR office.', 'कोणी सापडले नाही. तुम्ही तुमची टीम, reporting manager आणि HR office यांना लिहू शकता.', 'कोई नहीं मिला। आप अपनी टीम, reporting manager और HR office को लिख सकते हैं।'), help: false),
+                    if (people != null && people!.isEmpty) InfoLine(w3('No one found. You can write to your team, your reporting manager and HR.', 'कोणी सापडले नाही. तुम्ही तुमची टीम, reporting manager आणि HR office यांना लिहू शकता.', 'कोई नहीं मिला। आप अपनी टीम, reporting manager और HR office को लिख सकते हैं।'), help: false),
                     for (final p in people ?? const <Map>[])
                       ListTile(
                         key: Key('who-${p['code']}'),

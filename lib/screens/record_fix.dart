@@ -1,4 +1,4 @@
-/* (3.227.0 – his words of 16-12-2026 with a picture of HR Home's "Cannot be marked": "jya jya user la sign in sathi punch in out option nahiye jewa he
+/* (3.227.0 – his words of 16-12-2026 with a picture of HR Home's "Attendance not allowed": "jya jya user la sign in sathi punch in out option nahiye jewa he
  * press krtil tyanch ky pending aahe tyana te fill krun submit krta yaw jene krun swatach punch in out te chalu swata karu shaktil … urgent fix haway")
  * HIS RECORD IS NOT COMPLETE – HE COMPLETES IT HIMSELF. A record without a date of birth, or without both an e-mail and a mobile number, is
  * "incomplete" and the server takes no IN / OUT of his. rcl-hr's myAttend now says what is missing (`missing`: 'dob', 'contact'); this sheet asks it:
@@ -76,7 +76,7 @@ class _RecordFixState extends State<_RecordFix> {
 
   Future<void> _save() async {
     if (_dob && dob == null) {
-      setState(() => err = _t('Choose your date of birth.', 'तुमची जन्मतारीख निवडा.'));
+      setState(() => err = _t('Please select your date of birth.', 'तुमची जन्मतारीख निवडा.'));
       return;
     }
     setState(() {
@@ -89,7 +89,7 @@ class _RecordFixState extends State<_RecordFix> {
       if ('${r['status'] ?? ''}' == 'incomplete') {
         setState(() {
           busy = false;
-          err = _t('Saved – something is still missing. Ask the HR office.', 'Save झाले – अजून काहीतरी बाकी आहे. HR office ला सांगा.');
+          err = _t('Saved. Some details are still missing. Please contact HR.', 'Save झाले – अजून काहीतरी बाकी आहे. HR office ला सांगा.');
         });
         return;
       }
@@ -129,8 +129,8 @@ class _RecordFixState extends State<_RecordFix> {
             padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
             child: m.Text(
                 miss.isEmpty
-                    ? _t('Nothing is missing any more – press Submit and mark your attendance.', 'आता काही बाकी नाही – Submit दाबा आणि हजेरी लावा.')
-                    : _t('Attendance cannot be marked until this is filled. Fill it and press Submit – you can punch in at once.', 'हे भरल्याशिवाय हजेरी लागत नाही. भरा आणि Submit दाबा – लगेच Punch in करता येईल.'),
+                    ? _t('All details are complete. Press Submit and mark your attendance.', 'आता काही बाकी नाही – Submit दाबा आणि हजेरी लावा.')
+                    : _t('Attendance cannot be marked until these details are filled. Fill them and press Submit. You can then punch in immediately.', 'हे भरल्याशिवाय हजेरी लागत नाही. भरा आणि Submit दाबा – लगेच Punch in करता येईल.'),
                 key: const Key('rf-why'),
                 style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.muted)),
           ),
@@ -165,7 +165,7 @@ class _RecordFixState extends State<_RecordFix> {
                 child: Row(children: [
                   Icon(Icons.cake_outlined, size: 20, color: dob == null ? sk.faint : sk.link),
                   const SizedBox(width: 10),
-                  Expanded(child: m.Text(dob == null ? _t('Choose – DD-MM-YYYY', 'निवडा – DD-MM-YYYY') : _dmy(dob!), key: const Key('rf-dob-v'), style: TextStyle(fontSize: 16, fontWeight: dob == null ? FontWeight.w500 : FontWeight.w800, color: dob == null ? sk.faint : sk.ink))),
+                  Expanded(child: m.Text(dob == null ? _t('Select date (DD-MM-YYYY)', 'निवडा – DD-MM-YYYY') : _dmy(dob!), key: const Key('rf-dob-v'), style: TextStyle(fontSize: 16, fontWeight: dob == null ? FontWeight.w500 : FontWeight.w800, color: dob == null ? sk.faint : sk.ink))),
                   Icon(Icons.calendar_month_rounded, size: 20, color: sk.muted),
                 ]),
               ),
@@ -178,7 +178,7 @@ class _RecordFixState extends State<_RecordFix> {
           if (miss.contains('contact'))
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: InfoLine(_t('Mobile number / e-mail: the one you signed in with is added to your record – nothing to type.', 'Mobile नंबर / e-mail: तुम्ही ज्याने sign in केले तोच तुमच्या माहितीत जोडला जाईल – टाईप करायचे नाही.'),
+              child: InfoLine(_t('The mobile number or e-mail you signed in with is added to your record automatically.', 'Mobile नंबर / e-mail: तुम्ही ज्याने sign in केले तोच तुमच्या माहितीत जोडला जाईल – टाईप करायचे नाही.'),
                   help: false, key: const Key('rf-contact')),
             ),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: InfoLine(err, bad: true, help: false, key: const Key('rf-err'))),

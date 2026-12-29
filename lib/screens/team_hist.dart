@@ -471,7 +471,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
     ]);
   }
 
-  static const _st = {'approved': ('Approved', 'मंजूर', 'a'), 'pending': ('Waiting', 'प्रलंबित', 'w'), 'refused': ('Rejected', 'नाकारली', 'x'), 'rejected': ('Rejected', 'नाकारली', 'x'), 'cancelled': ('Taken back', 'मागे घेतली', 's')};
+  static const _st = {'approved': ('Approved', 'मंजूर', 'a'), 'pending': ('Waiting', 'प्रलंबित', 'w'), 'refused': ('Rejected', 'नाकारली', 'x'), 'rejected': ('Rejected', 'नाकारली', 'x'), 'cancelled': ('Withdrawn', 'मागे घेतली', 's')};
   Widget _chip(Object? s) {
     final x = _st['$s'] ?? ('$s', '$s', 's');
     return stateChip(_t(x.$1, x.$2), x.$3);

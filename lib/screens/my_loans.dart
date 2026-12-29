@@ -63,7 +63,7 @@ Widget _chip(Map q, {bool repaid = false, Key? key}) {
   final (String text, Color bg, Color ink) = switch ('${q['status']}') {
     'approved' => (_t('Approved', 'मंजूर'), const Color(0xFFDDE3F3), const Color(0xFF101D42)),
     'paid' => repaid ? (_t('Repaid', 'फेडले'), const Color(0xFFDDE3F3), const Color(0xFF101D42)) : (_t('Money paid', 'पैसे दिले'), const Color(0xFFDCE7FD), const Color(0xFF1B4DB3)),
-    'refused' => (_t('Refused', 'नाकारले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A)),
+    'refused' => (_t('Rejected', 'नाकारले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A)),
     'cancelled' => (_t('Closed', 'बंद'), const Color(0xFFEEF1F7), const Color(0xFF3A4356)),
     _ => askOf(q) != null ? (_t('Answer needed', 'उत्तर द्या'), const Color(0xFFFDE2E0), const Color(0xFFA3211A)) : (_t('Waiting', 'थांबले आहे'), const Color(0xFFFFF0CC), const Color(0xFF7A5200)),
   };
@@ -81,7 +81,7 @@ Widget loanHero(Map a, {Key? key, VoidCallback? onTap}) {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       // a narrow phone / big letters: the count goes under the name
       Wrap(spacing: 8, runSpacing: 6, alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        m.Text(on ? ('${a['kind']}' == 'loan' ? _t('Your loan, still to pay', 'तुमचे loan, अजून फेडायचे') : _t('Your advance, still to pay', 'तुमचा advance, अजून फेडायचा')) : _t('Paid back in full', 'पूर्ण फेडले'),
+        m.Text(on ? ('${a['kind']}' == 'loan' ? _t('Loan balance to repay', 'तुमचे loan, अजून फेडायचे') : _t('Advance balance to repay', 'तुमचा advance, अजून फेडायचा')) : _t('Fully repaid', 'पूर्ण फेडले'),
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EA))),
         Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
@@ -153,7 +153,7 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
     final r = await Navigator.of(context).push(hrRoute<Map<String, dynamic>>(LoanAskScreen(ask: widget.ask, kind: kind, may: may)));
     if (!mounted || r == null) return;
     setState(() => j = r);
-    donePop(context, _t('Sent', 'पाठवले'), detail: _t('You see here who has it.', 'ती कोणाकडे आहे ते इथे दिसेल.'));
+    donePop(context, _t('Sent', 'पाठवले'), detail: _t('You can see here with whom it is pending.', 'ती कोणाकडे आहे ते इथे दिसेल.'));
   }
 
   // Salary advance / Loan – open (›), or locked with why
@@ -285,13 +285,13 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
   Future<void> _send() async {
     final max = _n(widget.may['max']);
     final bad = _rs <= 0
-        ? _t('Write the amount.', 'रक्कम लिहा.')
+        ? _t('Please enter the amount.', 'रक्कम लिहा.')
         : _rs > max
             ? _t('Amount: at most ${rupees(max)}.', 'रक्कम: जास्तीत जास्त ${rupees(max)}.')
             : loan && _for.isNotEmpty && purpose.isEmpty
-                ? _t('Choose what it is for.', 'कशासाठी ते निवडा.')
+                ? _t('Please select the purpose.', 'कशासाठी ते निवडा.')
                 : !loan && why.text.trim().length < 3
-                    ? _t('Write why you need it.', 'कशासाठी हवे ते लिहा.')
+                    ? _t('Please enter why you need it.', 'कशासाठी हवे ते लिहा.')
                     : '';
     setState(() {
       err = bad;
@@ -406,7 +406,7 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
               child: m.Text(
                   [
                     if ('${widget.may['first'] ?? ''}'.isNotEmpty) _t('First from ${_en[_mi(widget.may['first'])]}\'s salary, if the money comes this month.', 'पैसे याच महिन्यात मिळाले तर पहिला हप्ता ${_mr[_mi(widget.may['first'])]}च्या पगारातून.'),
-                    if (widget.may['cheque'] == true) _t('A signed security cheque is needed before the money; it comes back after the last instalment.', 'पैशांआधी सही केलेला security cheque द्यावा लागतो; शेवटच्या हप्त्यानंतर तो परत मिळतो.'),
+                    if (widget.may['cheque'] == true) _t('A signed security cheque is required before payment. It is returned after the last instalment.', 'पैशांआधी सही केलेला security cheque द्यावा लागतो; शेवटच्या हप्त्यानंतर तो परत मिळतो.'),
                   ].join(' '),
                   key: const Key('ln-first'),
                   style: TextStyle(fontSize: 13, height: 1.4, color: sk.muted)),
@@ -479,7 +479,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
       builder: (_) => HrLook(child: Builder(
         builder: (c) => AlertDialog(
           title: Text('Take it back?', mr: 'परत घ्यायची?'),
-          content: Text('The request is closed. You can ask again later.', mr: 'ही request बंद होईल. नंतर पुन्हा मागता येईल.', style: const TextStyle(fontSize: 15, height: 1.4)),
+          content: Text('The request is closed. You can apply again later.', mr: 'ही request बंद होईल. नंतर पुन्हा मागता येईल.', style: const TextStyle(fontSize: 15, height: 1.4)),
           actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text('No', mr: 'नको')), FilledButton(key: const Key('ln-take-yes'), onPressed: () => Navigator.pop(c, true), child: Text('Take it back', mr: 'परत घ्या'))],
         ),
       )),
@@ -489,7 +489,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
     try {
       await widget.ask({'action': 'myLoanCancel', 'id': widget.id});
       await _load();
-      if (mounted) toast(context, _t('Taken back.', 'परत घेतली.'));
+      if (mounted) toast(context, _t('Withdrawn.', 'परत घेतली.'));
     } catch (e) {
       if (mounted) toast(context, errText(e), bad: true);
     }
@@ -498,9 +498,9 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
 
   void _view(List<Map> l) => Navigator.of(context).push(MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => FileViewer(title: _t('Papers', 'कागद'), files: [
+      builder: (_) => FileViewer(title: _t('Documents', 'कागद'), files: [
             for (final (i, f) in l.indexed)
-              ViewFile(name: '${f['name'] ?? ''}'.isEmpty ? _t('Paper ${i + 1}', 'कागद ${i + 1}') : '${f['name']}', mime: '${f['mime'] ?? ''}', sub: '', link: () async => '${(await widget.ask({'action': 'loanFileLink', 'id': widget.id, 'file': f['id']}))['url']}'),
+              ViewFile(name: '${f['name'] ?? ''}'.isEmpty ? _t('Attachment ${i + 1}', 'कागद ${i + 1}') : '${f['name']}', mime: '${f['mime'] ?? ''}', sub: '', link: () async => '${(await widget.ask({'action': 'loanFileLink', 'id': widget.id, 'file': f['id']}))['url']}'),
           ])));
 
   Widget _fact(String en, String mr, String v) => v.isEmpty
@@ -559,10 +559,10 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
       _step(_t('Sent', 'पाठवली'), '${own ? _t('You', 'तुम्ही') : '${(q['emp'] as Map?)?['name'] ?? ''}'} • ${_day(q['at'])}', 'done'),
       for (final (i, c) in chain.indexed)
         if (!(refused && c['done'] != true)) _step(stepLabel(c), sub(c), c['done'] == true ? 'done' : c['here'] == true && st == 'pending' ? 'now' : 'todo', key: Key('ln-step-$i')),
-      if (refused) _step(_t('Refused', 'नाकारले'), [if (no != null) ...['${no['name'] ?? ''} ${_day(no['at'])}', '${no['note'] ?? ''}']].where((x) => x.trim().isNotEmpty).join(' • '), 'no', last: true, key: const Key('ln-refused')),
-      if (gone) _step(_t('Closed – taken back or not given', 'बंद – परत घेतली किंवा दिले नाही'), '', 'no', last: true),
+      if (refused) _step(_t('Rejected', 'नाकारले'), [if (no != null) ...['${no['name'] ?? ''} ${_day(no['at'])}', '${no['note'] ?? ''}']].where((x) => x.trim().isNotEmpty).join(' • '), 'no', last: true, key: const Key('ln-refused')),
+      if (gone) _step(_t('Closed: withdrawn or rejected', 'बंद – परत घेतली किंवा दिले नाही'), '', 'no', last: true),
       if (!refused && !gone)
-        _step(_t('Money paid', 'पैसे दिले'), paid ? _dmy(q['paid_on']) : st == 'approved' ? _t('Head Office pays it now', 'आता Head Office पैसे देईल') : '', paid ? 'done' : st == 'approved' ? 'now' : 'todo', last: true, key: const Key('ln-paid')),
+        _step(_t('Money paid', 'पैसे दिले'), paid ? _dmy(q['paid_on']) : st == 'approved' ? _t('Payment by Head Office', 'आता Head Office पैसे देईल') : '', paid ? 'done' : st == 'approved' ? 'now' : 'todo', last: true, key: const Key('ln-paid')),
     ];
   }
 
@@ -668,7 +668,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
                             child: Ink(
                               decoration: sk.box(),
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                              child: Row(children: [Icon(Icons.attach_file_rounded, size: 20, color: sk.muted), const SizedBox(width: 10), Expanded(child: m.Text(_t('Papers (${files.length})', 'कागद (${files.length})'), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
+                              child: Row(children: [Icon(Icons.attach_file_rounded, size: 20, color: sk.muted), const SizedBox(width: 10), Expanded(child: m.Text(_t('Attachments (${files.length})', 'कागद (${files.length})'), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
                             ),
                           ),
                         ),

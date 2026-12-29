@@ -283,7 +283,7 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
           ? const SkeletonList(tiles: 0, rows: 4)
           : ListView(key: const Key('lg-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s6), children: [
               Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: m.Text([widget.name, widget.code].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
-              if (can) _page() else InfoLine(err.isNotEmpty ? err : _t('The days of this leave cannot be changed – approve or refuse it as it is.', 'या रजेचे दिवस बदलता येत नाहीत – आहे तशी मंजूर करा किंवा नाकारा.'), bad: err.isNotEmpty, help: false, key: const Key('lg-err')),
+              if (can) _page() else InfoLine(err.isNotEmpty ? err : _t('The days of this leave cannot be changed. Please approve or reject it as it is.', 'या रजेचे दिवस बदलता येत नाहीत – आहे तशी मंजूर करा किंवा नाकारा.'), bad: err.isNotEmpty, help: false, key: const Key('lg-err')),
             ]),
     );
   }

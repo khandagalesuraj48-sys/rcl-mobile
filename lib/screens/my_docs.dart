@@ -356,7 +356,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
       'not_verified' => (_t('Not verified', 'Verified नाही'), _amber, _amberSoft),
       _ => (_t('Not uploaded', 'Upload केलेले नाही'), sk.muted, sk.blank),
     };
-    final line = st == 'again' ? (reason.isEmpty ? '' : 'Lion: $reason') : st == 'not_verified' ? (reason.isNotEmpty ? reason : _t('Uploaded before – verify it once', 'आधी upload केलेले – एकदा verify करा')) : '';
+    final line = st == 'again' ? (reason.isEmpty ? '' : 'Lion: $reason') : st == 'not_verified' ? (reason.isNotEmpty ? reason : _t('Already uploaded. Please verify it once.', 'आधी upload केलेले – एकदा verify करा')) : '';
     return Container(
       key: Key('doc-${k['key']}'),
       padding: const EdgeInsets.symmetric(vertical: DS.s3 + 2),
@@ -564,7 +564,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
       setState(() {
         state = 'bad';
         why = 'file';
-        words = _t('This file could not be read – a photo or a PDF.', 'ही file वाचता आली नाही – photo किंवा PDF हवी.');
+        words = _t('This file could not be read. Please add a photo or a PDF.', 'ही file वाचता आली नाही – photo किंवा PDF हवी.');
       });
       return;
     }
@@ -641,7 +641,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
           Row(key: const Key('lion-checking'), children: [
             SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: sk.accent)),
             const SizedBox(width: DS.s3),
-            Expanded(child: Text('Lion is reading what this paper is. Nothing is saved until it is verified.', mr: 'हा कागद कोणता आहे ते Lion वाचत आहे. Verify होईपर्यंत काहीही save होत नाही.', style: TextStyle(fontSize: 13.5, height: 1.35, color: sk.muted))),
+            Expanded(child: Text('Lion is checking this document. It is saved only after verification.', mr: 'हा कागद कोणता आहे ते Lion वाचत आहे. Verify होईपर्यंत काहीही save होत नाही.', style: TextStyle(fontSize: 13.5, height: 1.35, color: sk.muted))),
           ]),
         ];
       case 'ok':
@@ -664,11 +664,11 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
               Expanded(
                 child: m.Text(
                     !ok
-                        ? _t('It stays in "To verify" until it is verified.', 'Verify होईपर्यंत ते "Verify करायचे" मध्ये राहील.')
+                        ? _t('It remains under "To verify" until it is verified.', 'Verify होईपर्यंत ते "Verify करायचे" मध्ये राहील.')
                         : left <= 0
-                            ? _t('Moved to Verified. All your documents are verified.', 'Verified मध्ये गेले. तुमची सर्व कागदपत्रे verified आहेत.')
+                            ? _t('Verified. All your documents are complete.', 'Verified मध्ये गेले. तुमची सर्व कागदपत्रे verified आहेत.')
                             : left == 1
-                                ? _t('Moved to Verified. 1 document is still to verify.', 'Verified मध्ये गेले. अजून 1 कागद verify करायचा आहे.')
+                                ? _t('Verified. 1 more document is pending.', 'Verified मध्ये गेले. अजून 1 कागद verify करायचा आहे.')
                                 : _t('Moved to Verified. $left documents are still to verify.', 'Verified मध्ये गेले. अजून $left कागद verify करायचे आहेत.'),
                     key: const Key('lion-left'),
                     style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.ink)),
@@ -693,11 +693,11 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 m.Text(name, style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
-                m.Text(_t('Not verified – not saved', 'Verified नाही – save झाले नाही'), key: const Key('lion-bad'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: red)),
+                m.Text(_t('Not verified. Not saved.', 'Verified नाही – save झाले नाही'), key: const Key('lion-bad'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: red)),
               ]),
             ),
           ]),
-          if (why != 'file' && why != 'other') preview(chip(Icons.error_outline_rounded, unreadable ? _t('Cannot be read', 'वाचता येत नाही') : _t('Not this paper', 'हा कागद नाही'), red, sk.tint(_red, _redSoft).$2)),
+          if (why != 'file' && why != 'other') preview(chip(Icons.error_outline_rounded, unreadable ? _t('Cannot be read', 'वाचता येत नाही') : _t('Wrong document', 'हा कागद नाही'), red, sk.tint(_red, _redSoft).$2)),
           Container(
             margin: const EdgeInsets.only(top: DS.s4),
             padding: const EdgeInsets.all(DS.s3 + 2),
@@ -711,7 +711,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
           if (unreadable) ...[
             const SizedBox(height: DS.s3),
             Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-              for (final (en, mr) in const [('Whole paper in the photo', 'पूर्ण कागद photo मध्ये'), ('Hold the phone still', 'Phone स्थिर धरा'), ('Good light, no glare', 'चांगला प्रकाश, चमक नको'), ('Front side first', 'आधी पुढची बाजू')])
+              for (final (en, mr) in const [('Whole page in the photo', 'पूर्ण कागद photo मध्ये'), ('Hold the phone still', 'Phone स्थिर धरा'), ('Good light, no glare', 'चांगला प्रकाश, चमक नको'), ('Front side first', 'आधी पुढची बाजू')])
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
@@ -811,7 +811,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(key: const Key('doc-m-open'), leading: const Icon(Icons.visibility_outlined), title: const Text('View', mr: 'पहा'), onTap: () => Navigator.pop(c, 'open')),
           ListTile(key: const Key('doc-m-change'), leading: const Icon(Icons.swap_horiz_rounded), title: const Text('Replace this file', mr: 'ही file बदला'), onTap: () => Navigator.pop(c, 'change')),
-          ListTile(key: const Key('doc-m-edit'), leading: const Icon(Icons.edit_outlined), title: const Text('Edit its number and dates', mr: 'नंबर आणि तारखा बदला'), onTap: () => Navigator.pop(c, 'edit')),
+          ListTile(key: const Key('doc-m-edit'), leading: const Icon(Icons.edit_outlined), title: const Text('Edit number and dates', mr: 'नंबर आणि तारखा बदला'), onTap: () => Navigator.pop(c, 'edit')),
           ListTile(key: const Key('doc-m-delete'), leading: const Icon(Icons.delete_outline_rounded, color: _red), title: const Text('Delete', mr: 'Delete करा'), onTap: () => Navigator.pop(c, 'delete')),
           const SizedBox(height: 8),
         ]),
@@ -826,7 +826,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Delete this file?', mr: 'ही file delete करायची?'),
-        content: const Text('It leaves your list (it stays in your record). You can add a new one any time.', mr: 'ती तुमच्या यादीतून जाईल (record मध्ये राहील). नवीन कधीही जोडता येईल.'),
+        content: const Text('It is removed from your list but kept in your record. You can upload a new one any time.', mr: 'ती तुमच्या यादीतून जाईल (record मध्ये राहील). नवीन कधीही जोडता येईल.'),
         actions: [
           TextButton(key: const Key('doc-del-no'), onPressed: () => Navigator.pop(c, false), child: const Text('No', mr: 'नाही')),
           TextButton(key: const Key('doc-del-yes'), onPressed: () => Navigator.pop(c, true), child: const Text('Yes, delete', mr: 'हो, delete करा')),
@@ -871,7 +871,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               m.Text(tr('${k['name']}'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
               const SizedBox(height: 12),
-              TextField(key: const Key('doc-ed-number'), controller: number, maxLength: 40, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _t('Its number (type it again to change it)', 'त्याचा नंबर (बदलायचा असेल तर पुन्हा टाइप करा)'), border: const OutlineInputBorder())),
+              TextField(key: const Key('doc-ed-number'), controller: number, maxLength: 40, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _t('Number (type again to change)', 'त्याचा नंबर (बदलायचा असेल तर पुन्हा टाइप करा)'), border: const OutlineInputBorder())),
               date('doc-ed-iss', 'Issued on', 'दिल्याची तारीख', iss, false),
               if (expires) date('doc-ed-exp', 'Valid up to', 'कधीपर्यंत वैध', exp, true),
               const SizedBox(height: 8),
@@ -916,10 +916,10 @@ class _DocKindScreenState extends State<DocKindScreen> {
                 m.Text(verified ? _t('Verified', 'Verified') : st == 'again' ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: verified ? green : const Color(0xFFA9741A))),
                 m.Text(
                     verified
-                        ? [k['by'] == 'hr' ? _t('By the HR office', 'HR office ने') : _t('By Lion', 'Lion ने'), if ('${k['at'] ?? ''}'.isNotEmpty) docWhen(k['at'], time: true)].join(' · ')
+                        ? [k['by'] == 'hr' ? _t('By HR', 'HR office ने') : _t('By Lion', 'Lion ने'), if ('${k['at'] ?? ''}'.isNotEmpty) docWhen(k['at'], time: true)].join(' · ')
                         : k['reason'] is Map
                             ? lionWord(k['reason'])
-                            : _t('Verify it: upload it again – Lion reads it first.', 'Verify करा: पुन्हा upload करा – Lion आधी वाचतो.'),
+                            : _t('Upload it again. Lion checks it first.', 'Verify करा: पुन्हा upload करा – Lion आधी वाचतो.'),
                     style: TextStyle(fontSize: 13, height: 1.3, color: sk.muted)),
               ]),
             ),
@@ -986,7 +986,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
             ),
           ),
         ]),
-        Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('Replace: the new file is verified by Lion first; the old one stays in your record.', mr: 'बदला: नवीन file आधी Lion verify करतो; जुनी तुमच्या record मध्ये राहते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.faint))),
+        Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('Replace: Lion checks the new file first. The old file remains in your record.', mr: 'बदला: नवीन file आधी Lion verify करतो; जुनी तुमच्या record मध्ये राहते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.faint))),
       ]),
     );
   }

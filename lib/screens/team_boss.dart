@@ -98,7 +98,7 @@ class _BossPickState extends State<_BossPick> {
   Future<void> _change() async {
     final c = chosen;
     if (c == null) {
-      setState(() => err = _t('Choose the new reporting person from the list.', 'यादीतून नवीन reporting person निवडा.'));
+      setState(() => err = _t('Please select the new reporting manager from the list.', 'यादीतून नवीन reporting manager निवडा.'));
       return;
     }
     final me = c['me'] == true, to = me ? _t('you', 'तुम्ही') : '${c['name'] ?? ''}', first = _name.split(' ').first;
@@ -108,7 +108,7 @@ class _BossPickState extends State<_BossPick> {
             key: const Key('tb-sure'),
             backgroundColor: sk.card,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-            title: m.Text(_t('Change $_name\'s reporting person?', '$_name चा reporting person बदलायचा?'), style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
+            title: m.Text(_t('Change $_name\'s reporting manager?', '$_name चा reporting manager बदलायचा?'), style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
             scrollable: true,
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               m.Text.rich(TextSpan(style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink), children: [
@@ -127,7 +127,7 @@ class _BossPickState extends State<_BossPick> {
               for (final (en, mr) in [
                 if (_mine) ('$first does not report to you any more.', '$first आता तुम्हाला report करणार नाही.') else ('$first leaves $_nowName\'s team at once.', '$first लगेच $_nowName च्या टीममधून जाईल.'),
                 if (me) ('$first reports to you directly at once.', '$first लगेच थेट तुम्हाला report करेल.') else ('He is in $to\'s My Team at once.', 'तो $to च्या My Team मध्ये लगेच दिसेल.'),
-                if (me) ('His new leave and "set a day right" requests come to you.', 'त्याच्या नवीन leave आणि "set a day right" विनंत्या तुमच्याकडे येतील.') else ('His new leave and "set a day right" requests go to $to.', 'त्याच्या नवीन leave आणि "set a day right" विनंत्या $to कडे जातील.'),
+                if (me) ('New leave and regularization requests will come to you.', 'त्याच्या नवीन leave आणि "set a day right" विनंत्या तुमच्याकडे येतील.') else ('New leave and regularization requests will go to $to.', 'त्याच्या नवीन leave आणि "set a day right" विनंत्या $to कडे जातील.'),
                 if (me) ('$first is told (app notification).', '$first ला कळवले जाईल (app notification).') else ('$to and $first are both told (app notification).', '$to आणि $first दोघांना कळवले जाईल (app notification).'),
                 ('No approval is needed.', 'Approval लागत नाही.'),
               ])
@@ -218,7 +218,7 @@ class _BossPickState extends State<_BossPick> {
         child: Column(key: const Key('tb-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0), // (the sheet's own handle is above it)
-            child: Text('Change reporting person', mr: 'Reporting person बदला', style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
+            child: Text('Change reporting manager', mr: 'Reporting person बदला', style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
           ),
           Container(
             key: const Key('tb-who'),
@@ -239,7 +239,7 @@ class _BossPickState extends State<_BossPick> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
-            child: Text('New reporting person – search every site of the company', mr: 'नवीन reporting person – कंपनीच्या सगळ्या site मधून शोधा',
+            child: Text('New reporting manager: search all sites', mr: 'नवीन reporting manager – कंपनीच्या सगळ्या site मधून शोधा',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
           ),
           Padding(

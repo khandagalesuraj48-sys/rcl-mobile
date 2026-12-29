@@ -770,7 +770,7 @@ class _PostsScreenState extends State<PostsScreen> {
                     ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(minHeight: 9, value: (p['of'] as num? ?? 0) > 0 ? ((p['seen'] as num) / (p['of'] as num)).clamp(0, 1).toDouble() : 0, backgroundColor: sk.blank, color: const Color(0xFFDDAD40))),
                     const SizedBox(height: 8),
                     Row(children: [
-                      Expanded(child: m.Text(p['waits'] == true ? w3('Waits for its time', 'वेळ झाल्यावर जाईल', 'समय पर जाएगा') : w3('${p['seen']} of ${p['of']} saw it', '${p['of']} पैकी ${p['seen']} जणांनी पाहिले', '${p['of']} में से ${p['seen']} ने देखा'), style: TextStyle(fontSize: 13, color: sk.muted))),
+                      Expanded(child: m.Text(p['waits'] == true ? w3('Scheduled', 'वेळ झाल्यावर जाईल', 'समय पर जाएगा') : w3('${p['seen']} of ${p['of']} saw it', '${p['of']} पैकी ${p['seen']} जणांनी पाहिले', '${p['of']} में से ${p['seen']} ने देखा'), style: TextStyle(fontSize: 13, color: sk.muted))),
                       if ((p['liked'] as num? ?? 0) > 0) ...[const Icon(Icons.thumb_up_rounded, size: 17, color: Color(0xFFC08E27)), const SizedBox(width: 5), m.Text('${p['liked']}', style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink))],
                       IconButton(
                         key: Key('post-del-${p['id']}'),

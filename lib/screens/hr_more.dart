@@ -541,7 +541,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           ]),
         );
     return [
-      for (final (i, x) in g.indexed) row('${i + 1}', '${x['name']}', x['stage'] == 'verify' ? _t('Verifies – checks the papers and the form', 'Verify करतो – कागद आणि form तपासतो') : _t('Approves', 'Approve करतो'), x['stage'] == 'verify' ? const Color(0xFFD98A00) : const Color(0xFF1B306B)),
+      for (final (i, x) in g.indexed) row('${i + 1}', '${x['name']}', x['stage'] == 'verify' ? _t('Verifies the documents and the form', 'Verify करतो – कागद आणि form तपासतो') : _t('Approves', 'Approve करतो'), x['stage'] == 'verify' ? const Color(0xFFD98A00) : const Color(0xFF1B306B)),
       row('${g.length + 1}', _t('Employee is made', 'Employee बनतो'), _t('After the last approval: his employee code, and his sign-in goes to his e-mail.', 'शेवटच्या approval नंतर: त्याचा employee code, आणि sign-in त्याच्या e-mail वर जातो.'), const Color(0xFF14213D)),
     ];
   }
@@ -567,10 +567,10 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
     switch (step) {
       case 1:
         return [
-          Text(widget.setup['ai'] == true ? 'Take the photos of his papers. Lion reads them and fills the form – check it on the next step.' : 'Attach his papers. (Lion is not switched on for you: fill the form by hand.)',
+          Text(widget.setup['ai'] == true ? 'Take photos of the documents. Lion reads them and fills the form. Please check it in the next step.' : 'Attach the documents. (Lion is not switched on for you. Please fill the form manually.)',
               mr: widget.setup['ai'] == true ? 'त्याच्या कागदांचे photo काढा. Lion ते वाचून form भरतो – पुढच्या पायरीवर तपासा.' : 'त्याचे कागद जोडा. (तुमच्यासाठी Lion चालू नाही: form हाताने भरा.)', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
           const SizedBox(height: 12),
-          Text('Papers to attach', mr: 'जोडायचे कागद', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
+          Text('Documents to attach', mr: 'जोडायचे कागद', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
           const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final k in kinds.entries)
@@ -585,9 +585,9 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
               ),
           ]),
           const SizedBox(height: 6),
-          Text('One photo for each paper – clear, the whole paper inside the picture. Up to 12. A paper you do not have now can be attached later from his page.', mr: 'प्रत्येक कागदाचा एक photo – स्पष्ट, पूर्ण कागद चित्रात. जास्तीत जास्त 12. आत्ता नसलेला कागद नंतर त्याच्या पानावरून जोडता येतो.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Text('One clear photo for each document, with the whole page visible. Up to 12. Remaining documents can be added later from the employee page.', mr: 'प्रत्येक कागदाचा एक photo – स्पष्ट, पूर्ण कागद चित्रात. जास्तीत जास्त 12. आत्ता नसलेला कागद नंतर त्याच्या पानावरून जोडता येतो.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
           const SizedBox(height: 10),
-          if (docs.isEmpty) Text('No paper attached yet.', mr: 'अजून कागद जोडलेला नाही.', style: TextStyle(fontSize: 13, color: sk.muted)),
+          if (docs.isEmpty) Text('No document attached yet.', mr: 'अजून कागद जोडलेला नाही.', style: TextStyle(fontSize: 13, color: sk.muted)),
           for (final (i, d) in docs.indexed)
             ListTile(
               key: Key('nef-doc-$i'),
@@ -620,8 +620,8 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           _pick('nef-department', 'Department', 'Department', department, [for (final x in (widget.setup['departments'] as List? ?? const []).whereType<Map>()) ('${x['id']}', '${x['name']}')], (v) => department = v),
           _txt('address', 'Address', 'पत्ता', max: 300),
           _txt('salary', 'Monthly salary (₹) – proposed', 'महिन्याचा पगार (₹) – प्रस्ताव', type: TextInputType.number, max: 9),
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('A proposal only: after he is approved it waits for the HO HR / Super Admin, as every salary does. Leave it empty when it is not decided.', mr: 'फक्त प्रस्ताव: तो approve झाल्यावर पगार HO HR / Super Admin च्या approval ला जातो. ठरला नसेल तर रिकामा ठेवा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-          if (ai.isNotEmpty) Text('Fields marked Lion were read from his papers – a suggestion only: look at the paper and check.', mr: 'Lion लिहिलेली माहिती कागदावरून वाचलेली आहे – फक्त सूचना: कागद बघून तपासा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('This is only a proposal. After the employee is approved, it goes to HO HR or Super Admin for approval. Leave it empty if not decided.', mr: 'फक्त प्रस्ताव: तो approve झाल्यावर पगार HO HR / Super Admin च्या approval ला जातो. ठरला नसेल तर रिकामा ठेवा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
+          if (ai.isNotEmpty) Text('Fields marked Lion are read from the documents. Please check them with the original.', mr: 'Lion लिहिलेली माहिती कागदावरून वाचलेली आहे – फक्त सूचना: कागद बघून तपासा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
         ];
       case 3:
         final all = (widget.setup['places'] as List? ?? const []).whereType<Map>().toList();
@@ -633,16 +633,16 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           ]),
           Padding(padding: const EdgeInsets.only(top: 2, left: 28), child: Text('He joins this site. For another site, open that site first.', mr: 'तो या site वर येतो. दुसऱ्या site साठी आधी ती site उघडा.', style: TextStyle(fontSize: 12.5, color: sk.muted))),
           const SizedBox(height: 14),
-          _sec('Where may he punch?', 'तो कुठे punch करू शकतो?', 'IN / OUT counts only inside a work place.', 'IN / OUT फक्त work place च्या आत धरला जातो.'),
+          _sec('Where can the employee punch?', 'तो कुठे punch करू शकतो?', 'IN and OUT count only at a work location.', 'IN / OUT फक्त work place च्या आत धरला जातो.'),
           _choice('nef-all', !selected, _t('All places of the site', 'Site ची सगळी ठिकाणं'), _t('${all.length} now – and every place added later', 'आत्ता ${all.length} – आणि नंतर जोडलेली प्रत्येक'), () => setState(() => selected = false)),
           const SizedBox(height: 8),
           _choice('nef-sel', selected, _t('Selected places only', 'फक्त निवडलेली ठिकाणं'), _t(selected ? '${places.length} ticked' : 'Tick the places below', selected ? '${places.length} निवडली' : 'खाली ठिकाणं निवडा'), () => setState(() => selected = true)),
-          if (selected && all.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('No work place is made on this site yet.', mr: 'या site वर अजून work place बनवलेली नाही.', style: TextStyle(fontSize: 12.5, color: sk.muted))),
+          if (selected && all.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('No work location is added for this site yet.', mr: 'या site वर अजून work place बनवलेली नाही.', style: TextStyle(fontSize: 12.5, color: sk.muted))),
           if (selected)
             for (final x in all)
               CheckboxListTile(key: Key('nef-place-${x['id']}'), dense: true, contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: places.contains('${x['id']}'), title: m.Text('${x['name']}'), onChanged: (v) => setState(() => v == true ? places.add('${x['id']}') : places.remove('${x['id']}'))),
           const SizedBox(height: 16),
-          _sec('Reporting persons', 'Reporting persons', 'The first one is his main reporting person. Up to 5 – or none now.', 'पहिला त्याचा मुख्य reporting person. जास्तीत जास्त 5 – किंवा आत्ता कोणी नाही.'),
+          _sec('Reporting managers', 'Reporting managers', 'The first one is the main reporting manager. You can add up to 5, or none for now.', 'पहिला त्याचा मुख्य reporting manager. जास्तीत जास्त 5 – किंवा आत्ता कोणी नाही.'),
           for (final (i, r) in rep.indexed)
             Container(
               key: Key('nef-rep-$i'),
@@ -661,7 +661,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
               ]),
             ),
           if (rep.length < 5)
-            SizedBox(width: double.infinity, child: OutlinedButton.icon(key: const Key('nef-rep-add'), onPressed: _addRep, icon: const Icon(Icons.person_add_alt_1_outlined, size: 18), label: Text(rep.isEmpty ? 'Add a reporting person' : 'Add another', mr: rep.isEmpty ? 'Reporting person जोडा' : 'आणखी एक जोडा'))),
+            SizedBox(width: double.infinity, child: OutlinedButton.icon(key: const Key('nef-rep-add'), onPressed: _addRep, icon: const Icon(Icons.person_add_alt_1_outlined, size: 18), label: Text(rep.isEmpty ? 'Add reporting manager' : 'Add another', mr: rep.isEmpty ? 'Reporting person जोडा' : 'आणखी एक जोडा'))),
         ];
       default:
         return [
@@ -687,7 +687,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
               TextField(
                 key: const Key('nef-rep-q'),
                 autofocus: true,
-                decoration: InputDecoration(hintText: _t('Search a person (any site)', 'व्यक्ती शोधा (कोणतीही site)'), prefixIcon: const Icon(Icons.search_rounded), border: const OutlineInputBorder()),
+                decoration: InputDecoration(hintText: _t('Search employee (any site)', 'व्यक्ती शोधा (कोणतीही site)'), prefixIcon: const Icon(Icons.search_rounded), border: const OutlineInputBorder()),
                 onChanged: (v) {
                   wait?.cancel();
                   wait = Timer(const Duration(milliseconds: 300), () async {
@@ -714,7 +714,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const names = [('Papers', 'कागद'), ('Details', 'माहिती'), ('Work', 'काम'), ('Send', 'पाठवा')];
+    const names = [('Documents', 'कागद'), ('Details', 'माहिती'), ('Work', 'काम'), ('Send', 'पाठवा')];
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'Add employee', mr: 'Employee जोडा', height: 64),
       body: ListView(key: const Key('nef-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [

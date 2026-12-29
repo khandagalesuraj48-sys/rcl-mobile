@@ -438,7 +438,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
 
   void _view(int at) => Navigator.of(context).push(MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => FileViewer(title: _t('Leave paper', 'रजेचा कागद'), start: at, download: true, files: [
+        builder: (_) => FileViewer(title: _t('Leave attachment', 'रजेचा कागद'), start: at, download: true, files: [
           for (final f in files)
             ViewFile(name: '${f['name'] ?? _t('Paper', 'कागद')}', mime: '${f['mime'] ?? ''}', sub: _t('added ${docWhen(f['added_at'])}', '${docWhen(f['added_at'])} ला जोडला'), link: () async => '${(await widget.ask({'action': 'myLeaveFileLink', 'file': f['id']}))['url']}'),
         ]),
@@ -486,7 +486,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
       _ => at > 0 ? '${_t('Pending', 'प्रलंबित')} · ${_t('Step $at of ${n - 1}', 'Step $at / ${n - 1}')}' : _t('Pending', 'प्रलंबित'),
     };
     final big = switch (st) {
-      'approved' => q.type == 'leave' ? _t('Your leave is approved', 'तुमची रजा मंजूर') : q.type == 'reg' ? _t('The day is set right', 'दिवस बरोबर केला') : _t('Your punch counts', 'तुमचा punch धरला'),
+      'approved' => q.type == 'leave' ? _t('Your leave is approved', 'तुमची रजा मंजूर') : q.type == 'reg' ? _t('Attendance regularized', 'दिवस बरोबर केला') : _t('Your punch counts', 'तुमचा punch धरला'),
       'rejected' => road.holder.isNotEmpty ? _t('Rejected by ${road.holder}', '${road.holder} यांनी नाकारले') : _t('Rejected', 'नाकारले'),
       'cancelled' => _t('This request was cancelled', 'ही विनंती रद्द झाली'),
       _ => road.holder.isNotEmpty ? _t('With ${road.holder}', '${road.holder} कडे') : road.sub.isNotEmpty ? road.sub : road.title,
