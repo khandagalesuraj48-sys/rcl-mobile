@@ -21,9 +21,12 @@ import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/rejoin.dart';
+import '../ui/royal.dart';
+import '../ui/royal_kit.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/widgets.dart' show errText;
+import '../ui/theme.dart' show royal;
+import '../ui/widgets.dart' show errText, showSheet;
 import 'attach_box.dart' show pickAttFiles;
 import 'hr_office.dart' show leaveIfRefused;
 import 'attend_reqs.dart' show HrAsk;
@@ -788,59 +791,95 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
   @override
   Widget build(BuildContext context) {
     final may = (setup['may'] as Map?) ?? const {};
-    final tabs = [('check', 'Waiting for you', 'तुमच्यासाठी'), if (may['check'] == true) ('site', 'This site', 'ही site'), ('mine', 'Started by me', 'मी सुरू केलेले')];
+    final site = _maps(setup['sites']).where((x) => '${x['code']}' == '${setup['site']}').map((x) => '${x['name']}').firstOrNull ?? '${setup['site'] ?? ''}';
+    final tabs = <(String, String)>[('check', _t('Waiting for you', 'तुमच्यासाठी')), if (may['check'] == true) ('site', _t('This site', 'ही site')), ('mine', _t('Invited by me', 'मी सुरू केलेले'))];
+    final list = [for (final r in rows) if (smartStageOk(r, stage)) r];
     return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'Smart Onboarding', mr: 'Smart Onboarding', height: 64),
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: 'Smart Onboarding', sub: site),
       body: LayoutBuilder(
         builder: (c, box) => RefreshIndicator(
           onRefresh: _load,
-          child: ListView(key: const Key('so-office'), padding: EdgeInsets.fromLTRB(DS.page(box.maxWidth), DS.s3, DS.page(box.maxWidth), 40), children: [
-            if (may['start'] == true)
-              FilledButton.icon(
-                key: const Key('so-new'),
-                style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())),
-                onPressed: () async {
-                  final made = await Navigator.of(context).push<bool>(hrRoute<bool>(SmartStartScreen(ask: widget.ask, site: '${setup['site'] ?? ''}', setup: setup)));
-                  if (made == true && mounted) {
-                    setState(() => tab = 'mine');
-                    _load();
-                  }
-                },
-                icon: const Icon(Icons.person_add_alt_1_outlined),
-                label: const Text('Onboard an employee', mr: 'Employee onboard करा'),
-              ),
+          child: ListView(key: const Key('so-office'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(DS.page(box.maxWidth), DS.s4, DS.page(box.maxWidth), 40), children: [
+            _hero(may['start'] == true),
             const SizedBox(height: DS.s3),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                for (final t in tabs)
-                  Padding(
-                    padding: const EdgeInsets.only(right: DS.s2),
-                    child: ChoiceChip(key: Key('so-tab-${t.$1}'), label: m.Text(_t(t.$2, t.$3)), selected: tab == t.$1, onSelected: (_) {
-                      setState(() {
-                        tab = t.$1;
-                        stage = '';
-                        loading = true;
-                      });
-                      _load();
-                    }),
-                  ),
-              ]),
-            ),
-            const SizedBox(height: DS.s3),
-            if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft),
-            if (loading && rows.isEmpty) const SkeletonList(tiles: 0, rows: 3),      // (3.203.0) the bones only while there is nothing yet
-            if (board.isNotEmpty) smartCounts(board, stage, (st, tb) {
+            rkChips(tabs, tab, (k) {
               setState(() {
-                stage = st;
-                tab = tb;
+                tab = k;
+                stage = '';
                 loading = true;
               });
               _load();
-            }),
-            if (stage.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: TextButton(key: const Key('so-all'), onPressed: () => setState(() => stage = ''), child: const Text('Show all', mr: 'सगळे दाखवा'))),
-            if (!loading && rows.isEmpty) _note(tab == 'check' ? _t('Nothing waits for you.', 'तुमच्यासाठी काही थांबलेले नाही.') : tab == 'mine' ? _t('You have not onboarded anybody yet.', 'तुम्ही अजून कोणाला onboard केले नाही.') : _t('No Smart Onboarding on this site yet.', 'या site वर अजून Smart Onboarding नाही.'), fg: sk.muted, bg: sk.hair),
-            for (final r in rows.where((r) => smartStageOk(r, stage))) _row(r),
+            }, prefix: 'so-tab-'),
+            const SizedBox(height: DS.s2 + 2),
+            if (stage.isNotEmpty) Align(alignment: Alignment.centerLeft, child: TextButton(key: const Key('so-all'), onPressed: () => setState(() => stage = ''), child: const Text('Show all', mr: 'सगळे दाखवा'))),
+            if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft),
+            if (loading && rows.isEmpty) const SkeletonList(tiles: 0, rows: 3),      // (3.203.0) the bones only while there is nothing yet
+            if (!loading && list.isEmpty) _note(tab == 'check' ? _t('Nothing is waiting for you.', 'तुमच्यासाठी काही थांबलेले नाही.') : tab == 'mine' ? _t('You have not invited anyone yet.', 'तुम्ही अजून कोणाला आमंत्रण दिले नाही.') : _t('No onboarding on this site.', 'या site वर onboarding नाही.'), fg: sk.muted, bg: sk.hair),
+            for (final r in list) _row(r),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// the site's counts – each shows its stage – and "Invite employee"
+  Widget _hero(bool start) {
+    Widget one(String k, String name) => Expanded(
+          child: GestureDetector(
+            key: Key('so-count-$k'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              setState(() {
+                stage = k;
+                tab = 'site';
+                loading = true;
+              });
+              _load();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: DS.s1),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                m.Text('${board[k] ?? 0}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Royal.gold, height: 1.2)),
+                FittedBox(fit: BoxFit.scaleDown, child: m.Text(name, maxLines: 1, style: const TextStyle(fontSize: 12.5, color: Colors.white))),
+              ]),
+            ),
+          ),
+        );
+    if (board.isEmpty && !start) return const SizedBox.shrink();
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFFD9A93F), width: 1.5), boxShadow: sk.shadow),
+      child: RoyalGround(
+        dark: sk.dark,
+        card: true,
+        child: Padding(
+          padding: const EdgeInsets.all(DS.s4),
+          child: Column(children: [
+            Row(children: [
+              Expanded(
+                child: board.isEmpty
+                    ? m.Text(_t('Add a new employee', 'नवीन employee'), style: royal(17, Royal.gold))
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text('${board['mine'] ?? 0}', key: const Key('so-count-mine'), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: Royal.gold, height: 1.1)), m.Text(_t('waiting for you', 'तुमच्यासाठी'), style: const TextStyle(fontSize: 13.5, color: Colors.white))]),
+              ),
+              if (start) ...[
+                const SizedBox(width: DS.s3),
+                Flexible(
+                  child: rkButton(_t('Invite employee', 'आमंत्रण द्या'), key: const Key('so-new'), icon: Icons.person_add_alt_1_rounded, height: 52, onTap: () async {
+                    final made = await Navigator.of(context).push<bool>(hrRoute<bool>(SmartStartScreen(ask: widget.ask, site: '${setup['site'] ?? ''}', setup: setup)));
+                    if (made == true && mounted) {
+                      setState(() => tab = 'mine');
+                      _load();
+                    }
+                  }),
+                ),
+              ],
+            ]),
+            if (board.isNotEmpty) ...[
+              const SizedBox(height: DS.s3),
+              Row(children: [one('employee', _t('With employee', 'Employee कडे')), one('verification', _t('Verification', 'तपासणी')), one('approval', _t('Approval', 'मंजुरी')), one('activated', _t('Joined', 'रुजू'))]),
+              if ((board['correction'] as num? ?? 0) > 0) Row(children: [one('correction', _t('Re-upload requested', 'दुरुस्ती हवी'))]),
+            ],
           ]),
         ),
       ),
@@ -848,25 +887,61 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
   }
 
   Widget _row(Map r) {
-    final st = '${r['state']}', back = (r['back'] as Map?) ?? const {};
-    final (Color fg, Color bg) = st == 'approved' ? (_ok, _okSoft) : st == 'with_hr' ? (_blue, _blueSoft) : st == 'sent_back' ? (_warn, _warnSoft) : (st == 'expired' || st == 'cancelled' || st == 'rejected') ? (_bad, _badSoft) : (sk.muted, sk.hair);
-    final sub = ('${r['designation'] ?? ''}'.isNotEmpty ? '${r['designation']}${'${r['department'] ?? ''}'.isNotEmpty ? ' · ${r['department']}' : ''} · ' : '') + (st == 'with_hr' ? '${r['waits']}' : st == 'approved' ? '${_t('Approved', 'मंजूर')} · ${r['code']}' : st == 'sent_back' ? '${back['paper_name']} ${_t('sent back', 'परत पाठवले')}' : st == 'not_started' ? '${_t('Invited', 'बोलावले')} ${_when(r['invited_at'])}${(r['signin'] as Map?)?['state'] == 'refused' ? ' · ${_t('sign-in NOT made', 'sign-in झाले नाही')}' : ''}' : st == 'in_progress' ? '${_t('Papers', 'कागदपत्रे')} ${r['papers']}' : '${r['state_text']}');
-    return Card(
-      key: Key('so-row-${r['id']}'),
-      color: sk.card,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: DS.s2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DS.rCard), side: BorderSide(color: sk.cardLine ?? sk.line)),
-      child: ListTile(
-        minVerticalPadding: DS.s3,
-        leading: CircleAvatar(backgroundColor: sk.hair, child: m.Text('${r['name']}'.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0]).join().toUpperCase(), style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink))),
-        title: m.Text('${r['name']}', style: TextStyle(fontWeight: FontWeight.w700, color: sk.ink)),
-        subtitle: m.Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: sk.muted, fontSize: DS.fsSm)),
-        trailing: Container(padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s1), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)), child: m.Text('${r['state_text']}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg))),
-        onTap: () async {
-          await Navigator.of(context).push(hrRoute<void>(SmartOpenScreen(ask: widget.ask, id: '${r['id']}', setup: setup)));
-          if (mounted) _load();
-        },
+    final st = '${r['state']}', stg = '${r['stage']}', back = (r['back'] as Map?) ?? const {}, turn = r['can'] == true, shut = st == 'expired' || st == 'cancelled' || st == 'rejected';
+    final far = st == 'approved' ? 5 : stg == 'approval' ? 4 : stg == 'verification' ? 3 : stg == 'documents' || stg == 'correction' ? 2 : 1;
+    final (String word, String tone) = turn
+        ? (_t('Your turn', 'तुमची पाळी'), 'y')
+        : st == 'approved'
+            ? (_t('Joined', 'रुजू'), 'g')
+            : shut
+                ? ('${r['state_text']}', 'r')
+                : stg == 'correction'
+                    ? (_t('Re-upload requested', 'दुरुस्ती हवी'), 'y')
+                    : stg == 'verification'
+                        ? (_t('Verification', 'तपासणी'), 'b')
+                        : stg == 'approval'
+                            ? (_t('Approval', 'मंजुरी'), 'b')
+                            : (_t('With employee', 'Employee कडे'), 'b');
+    final said = st == 'approved'
+        ? _t('Employee code ${r['code']}', 'Employee code ${r['code']}')
+        : shut
+            ? '${r['state_text']}'
+            : stg == 'correction'
+                ? '${back['paper_name'] ?? ''}${'${back['reason'] ?? ''}'.isEmpty ? '' : ' – “${back['reason']}”'}'
+                : stg == 'verification'
+                    ? (turn ? _t('Documents received. Please verify.', 'कागदपत्रे आली. कृपया तपासा.') : _t('Waiting for ${r['waits']}', '${r['waits']} कडे'))
+                    : stg == 'approval'
+                        ? (turn ? _t('Verified. Final approval pending.', 'तपासले. अंतिम मंजुरी बाकी.') : _t('Waiting for ${r['waits']}', '${r['waits']} कडे'))
+                        : _t('${r['papers'] ?? ''} documents uploaded', 'कागदपत्रे: ${'${r['papers'] ?? ''}'.replaceFirst(' of ', ' / ')}');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DS.s3),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: Key('so-row-${r['id']}'),
+          borderRadius: BorderRadius.circular(24),
+          onTap: () async {
+            await Navigator.of(context).push(hrRoute<void>(SmartOpenScreen(ask: widget.ask, id: '${r['id']}', setup: setup)));
+            if (mounted) _load();
+          },
+          child: Ink(
+            decoration: sk.box(radius: 24),
+            padding: const EdgeInsets.all(DS.s4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                rkFace('${r['name']}', ''),
+                const SizedBox(width: DS.s3),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), m.Text([r['designation'], r['department']].map((x) => '${x ?? ''}').where((x) => x.isNotEmpty).join(' • '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))])),
+                const SizedBox(width: DS.s2),
+                Flexible(flex: 0, child: rkTag(word, tone)),
+              ]),
+              const SizedBox(height: DS.s3),
+              Row(children: [for (var i = 0; i < 5; i++) Expanded(child: Container(height: 7, margin: EdgeInsets.only(right: i < 4 ? 5 : 0), decoration: BoxDecoration(color: i < far && !shut ? const Color(0xFFD9A93F) : (sk.dark ? const Color(0xFF34353D) : const Color(0xFFE4E8F1)), borderRadius: BorderRadius.circular(4))))]),
+              const SizedBox(height: DS.s2 + 2),
+              Row(children: [Expanded(child: m.Text(said, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.3))), Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint)]),
+            ]),
+          ),
+        ),
       ),
     );
   }
@@ -949,18 +1024,24 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
       if (!mounted) return;
       final p = await smartPortal(context, widget.ask, '${r['id']}', (r['portal'] as Map?) ?? const {});
       if (!mounted) return;
+      // (3.267.0 – his words: "smart on bording madeh email compulsery nahi thewaycha") no e-mail given: no letter – the SMS code is his way in
+      if (p.made && email.text.trim().isEmpty) {
+        donePop(context, _t('Invitation created for ${name.text.trim()}', '${name.text.trim()} यांचे आमंत्रण तयार'), detail: _t('Ask the employee to install the app and log in with the mobile number and OTP.', 'App install करून mobile number आणि OTP ने login करायला सांगा.'));
+        Navigator.of(context).pop(true);
+        return;
+      }
       if (p.made && p.mailed) {
-        donePop(context, _t('Welcome sent to ${r['email']}', '${r['email']} ला welcome पाठवले'), detail: _t('He signs in with his mobile number and the one-time code by SMS (or his e-mail and its code).', 'तो मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in करेल (किंवा e-mail आणि त्यावरचा code).'));      // (3.193.0)
+        donePop(context, _t('Welcome sent to ${r['email']}', '${r['email']} ला welcome पाठवले'), detail: _t('The employee can log in with the mobile number and OTP.', 'Employee mobile number आणि OTP ने login करू शकतो.'));      // (3.193.0)
         Navigator.of(context).pop(true);
         return;
       }
       if (!p.made) {
         // the Portal refused: nothing was sent – its words here, the form kept to correct (HR closed that onboarding)
-        setState(() => err = _t('Nothing was sent – ${p.why}${p.closed ? ' Correct it and press "Send welcome" again.' : ''}', 'काहीही पाठवले नाही – ${p.why}${p.closed ? ' दुरुस्त करून "Welcome पाठवा" परत दाबा.' : ''}'));
+        setState(() => err = _t('Not sent – ${p.why}${p.closed ? ' Correct it and press "Send invitation" again.' : ''}', 'काहीही पाठवले नाही – ${p.why}${p.closed ? ' दुरुस्त करून "आमंत्रण पाठवा" परत दाबा.' : ''}'));
         return;
       }
-      await smartSorry(context, _t('The welcome e-mail did NOT go', 'Welcome e-mail गेला नाही'),
-          _t('His sign-in was made, but the e-mail did not go${p.why.isNotEmpty ? ': ${p.why}' : '.'} Open him in the list and press "Send the welcome again".', 'त्याचे sign-in झाले, पण e-mail गेला नाही${p.why.isNotEmpty ? ': ${p.why}' : '.'} यादीत त्याला उघडा आणि "Welcome परत पाठवा" दाबा.'));
+      await smartSorry(context, _t('The welcome e-mail was not sent', 'Welcome e-mail गेला नाही'),
+          _t('The login was created, but the e-mail was not sent${p.why.isNotEmpty ? ': ${p.why}' : '.'} Open the employee in the list and press "Send the invitation again".', 'त्याचे sign-in झाले, पण e-mail गेला नाही${p.why.isNotEmpty ? ': ${p.why}' : '.'} यादीत त्याला उघडा आणि "Welcome परत पाठवा" दाबा.'));
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       // (05-12-2026) a relieved employee's mobile / e-mail: "Rejoin him?" – yes: started again as his rejoining
@@ -1005,22 +1086,22 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: hrHead(context, sky: kMeSky, title: 'Onboard an employee', mr: 'Employee onboard करा', height: 64),
+        appBar: hrHead(context, sky: kMeSky, title: 'Invite employee', mr: 'Employee ला आमंत्रण', height: 64),
         body: LayoutBuilder(
           builder: (c, box) => ListView(key: const Key('so-start'), padding: EdgeInsets.fromLTRB(DS.page(box.maxWidth), DS.s3, DS.page(box.maxWidth), 40), children: [
-            m.Text(v2 ? _t('Smart Onboarding. Give these details; he only uploads his papers from his phone.', 'Smart Onboarding. ही माहिती द्या; तो फक्त phone वरून कागदपत्रे टाकेल.') : _t('Smart Onboarding – on ${widget.site}. Give three things; he does the rest from his phone.', 'Smart Onboarding – ${widget.site}. तीन गोष्टी द्या; बाकी तो स्वतः phone वरून करेल.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+            m.Text(v2 ? _t('Fill in these details. The employee uploads the documents from the phone.', 'Smart Onboarding. ही माहिती द्या; तो फक्त phone वरून कागदपत्रे टाकेल.') : _t('Smart Onboarding – on ${widget.site}. Give three things; he does the rest from his phone.', 'Smart Onboarding – ${widget.site}. तीन गोष्टी द्या; बाकी तो स्वतः phone वरून करेल.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
             const SizedBox(height: DS.s3),
             TextField(key: const Key('so-name'), controller: name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: _t('Full name *', 'पूर्ण नाव *'), border: const OutlineInputBorder())),
             const SizedBox(height: DS.s3),
             TextField(key: const Key('so-mobile'), controller: mobile, keyboardType: TextInputType.phone, maxLength: 10, decoration: InputDecoration(labelText: _t('Mobile number *', 'Mobile number *'), prefixText: '+91 ', border: const OutlineInputBorder(), counterText: '')),
             const SizedBox(height: DS.s3),
-            TextField(key: const Key('so-email'), controller: email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: _t('E-mail *', 'E-mail *'), border: const OutlineInputBorder())),
+            TextField(key: const Key('so-email'), controller: email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: _t('E-mail (optional)', 'E-mail (असेल तर)'), border: const OutlineInputBorder())),
             const SizedBox(height: DS.s3),
             if (v2) ..._v2Fields(),
-            _note(v2 ? _t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with the one-time code, uploads his papers – LION checks what each paper is and reads it – and adds only what no paper shows. Site HR verifies each paper and sets his project and joining date; then it goes for approval.', 'पुढे काय: या e-mail वर app च्या link सह welcome जाईल. तो one-time code ने sign in करेल, कागदपत्रे टाकेल – LION प्रत्येक कागद कोणता आहे ते तपासून वाचेल – आणि कागदावर नसलेलेच देईल. Site HR प्रत्येक कागद तपासेल आणि project व joining date ठरवेल; मग मंजुरीसाठी जाईल.') : _t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with his mobile number and the one-time code by SMS, uploads his papers – LION reads them and fills his form – and sends it. Site HR checks it, Head Office HR approves it.',
+            _note(v2 ? _t('What happens next: the employee logs in to the app with the mobile number and OTP and uploads the documents. Lion reads each document. HR verifies the documents and work details, and then it goes for final approval. If an e-mail is given, a welcome letter with the app link is also sent.', 'पुढे काय: employee mobile number आणि OTP ने app मध्ये login करून कागदपत्रे upload करतो. Lion प्रत्येक कागद वाचतो. HR कागदपत्रे आणि काम तपासते, मग अंतिम मंजुरीसाठी जाते. E-mail दिला असेल तर app च्या link सह welcome पत्र पण जाते.') : _t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with his mobile number and the one-time code by SMS, uploads his papers – LION reads them and fills his form – and sends it. Site HR checks it, Head Office HR approves it.',
                 'पुढे काय: या e-mail वर app च्या link सह welcome message जाईल. तो मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in करेल, कागदपत्रे टाकेल – LION वाचून form भरेल – आणि पाठवेल. Site HR तपासेल, Head Office HR मंजूर करेल.'), fg: const Color(0xFF18306E), bg: _blueSoft),
             if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft, key: const Key('so-start-err')),
-            FilledButton(key: const Key('so-send-welcome'), style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())), onPressed: busy ? null : _go, child: m.Text(busy ? _t('Sending…', 'पाठवत आहे…') : _t('Send welcome', 'Welcome पाठवा'))),
+            FilledButton(key: const Key('so-send-welcome'), style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())), onPressed: busy ? null : _go, child: m.Text(busy ? _t('Sending…', 'पाठवत आहे…') : _t('Send invitation', 'आमंत्रण पाठवा'))),
           ]),
         ),
       );
@@ -1044,10 +1125,12 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
   bool full = false, loading = true, busy = false;
   String err = '', sel = '';
   final _foot = ValueNotifier<Widget?>(null);
+  final _head = ValueNotifier<String>('');
 
   @override
   void dispose() {
     _foot.dispose();
+    _head.dispose();
     super.dispose();
   }
 
@@ -1150,7 +1233,19 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: hrHead(context, sky: kMeSky, title: loading ? 'Smart Onboarding' : '${o['name'] ?? ''}', mr: loading ? 'Smart Onboarding' : '${o['name'] ?? ''}', height: 64),
+        backgroundColor: sk.bg,
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(_steps ? 132 : 74),
+          child: ValueListenableBuilder<String>(
+            valueListenable: _head,
+            builder: (c, v, _) => RoyalHead(
+              title: loading ? 'Smart Onboarding' : o['v'] == 2 && o['can'] == true && o['stage'] != 'verify' ? (o['last'] == true ? _t('Final approval', 'अंतिम मंजुरी') : _t('Approval', 'मंजुरी')) : '${o['name'] ?? ''}',
+              sub: loading ? '' : o['v'] == 2 && !(o['can'] == true && o['stage'] != 'verify') ? smartSub(o) : '',
+              height: _steps ? 132 : 74,
+              below: _steps && v.isNotEmpty ? Padding(padding: const EdgeInsets.only(top: DS.s2), child: smartSteps(v.split('!').first, (i) => _head.value = '${v.split('!').first}!$i')) : null,
+            ),
+          ),
+        ),
         bottomNavigationBar: ValueListenableBuilder<Widget?>(valueListenable: _foot, builder: (c, w, _) => w ?? const SizedBox.shrink()),
         body: loading
             ? ListView(padding: const EdgeInsets.all(DS.s4), children: [Skeleton.profile()])      // (3.203.0) the onboarding's shape while it opens
@@ -1164,6 +1259,9 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
                 ),
               ),
       );
+
+  /// who verifies: the four parts stand in the head
+  bool get _steps => full && o['v'] == 2 && o['ver'] is Map && o['can'] == true && o['stage'] == 'verify';
 
   List<Widget> _body(double w) {
     final back = (o['back'] as Map?) ?? const {}, road = _maps(o['road']), st = '${o['state']}';
@@ -1180,11 +1278,11 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
           final r = await widget.ask({'action': 'onbResend', 'id': widget.id});
           if (!mounted) return;
           final p = await smartPortal(context, widget.ask, widget.id, (r['portal'] as Map?) ?? const {});
-          if (mounted && p.made && p.mailed) {
-            donePop(context, _t('The welcome was sent again – 7 more days', 'Welcome परत पाठवले – 7 दिवस'));
+          if (mounted && p.made && (p.mailed || '${o['email'] ?? ''}'.isEmpty)) {
+            donePop(context, _t('Invitation renewed for 7 days', 'Welcome परत पाठवले – 7 दिवस'));
           } else if (mounted) {
-            await smartSorry(context, _t('The welcome was NOT sent', 'Welcome पाठवले नाही'),
-                p.made ? _t('His sign-in is there, but the e-mail did not go${p.why.isNotEmpty ? ': ${p.why}' : '.'}', 'त्याचे sign-in आहे, पण e-mail गेला नाही${p.why.isNotEmpty ? ': ${p.why}' : '.'}') : '${p.why}${p.closed ? _t(' (This onboarding was closed – start it again once it is corrected.)', ' (हे onboarding बंद झाले – दुरुस्त करून परत सुरू करा.)') : ''}');
+            await smartSorry(context, _t('The invitation was not sent', 'Welcome पाठवले नाही'),
+                p.made ? _t('The login is ready, but the e-mail was not sent${p.why.isNotEmpty ? ': ${p.why}' : '.'}', 'त्याचे sign-in आहे, पण e-mail गेला नाही${p.why.isNotEmpty ? ': ${p.why}' : '.'}') : '${p.why}${p.closed ? _t(' (This onboarding was closed – start it again once it is corrected.)', ' (हे onboarding बंद झाले – दुरुस्त करून परत सुरू करा.)') : ''}');
           }
           await _load();
         } catch (e) {
@@ -1192,7 +1290,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         } finally {
           if (mounted) setState(() => busy = false);
         }
-      }, child: const Text('Send the welcome again', mr: 'Welcome परत पाठवा')),
+      }, child: const Text('Send the invitation again', mr: 'Welcome परत पाठवा')),
       OutlinedButton(key: const Key('so-cancel'), style: OutlinedButton.styleFrom(minimumSize: Size(120, DS.ctl())), onPressed: busy ? null : () async {
         final why = await _reason(_t('Cancel this onboarding', 'हे onboarding रद्द करा'));
         if (why == null || !mounted) return;
@@ -1219,10 +1317,9 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
     }
     if (o['v'] == 2 && o['ver'] is Map) {
       return [
-        smartHeadV2(o, w),
         if (back['reason'] != null) _note('${back['paper_name']} – ${_t('sent back', 'परत पाठवले')}: "${back['reason']}" – ${back['name']}', fg: _warn, bg: _warnSoft),
         // (3.245.0) one screen – what he typed stays while a paper is saved; the bar at the foot is the screen's own
-        SmartVerifyV2(key: ValueKey('so-v2-${o['id']}'), o: o, ask: widget.ask, width: w, reload: _load, got: (n) => setState(() => o = n), foot: _foot, done: (made, words) async {
+        SmartVerifyV2(key: ValueKey('so-v2-${o['id']}'), o: o, ask: widget.ask, width: w, reload: _load, got: (n) => setState(() => o = n), foot: _foot, head: _head, done: (made, words) async {
           if (made != null && '${made['first_site'] ?? ''}'.isNotEmpty && made['first_site'] != made['site']) {
             try {
               await SessionScope.read(context).api.hrlogin({'site': made['site'], 'people': [{'email': made['signin_email'] ?? made['email'], 'mobile': made['mobile'] ?? '', 'name': made['name']}]});

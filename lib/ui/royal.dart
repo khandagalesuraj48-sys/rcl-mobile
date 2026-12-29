@@ -46,18 +46,21 @@ class RoyalScope extends InheritedWidget {
 
 /// The head's own ground: its shades, the gold lines, the gold edge – [child] on it.
 class RoyalGround extends StatelessWidget {
-  const RoyalGround({super.key, required this.dark, this.child});
+  const RoyalGround({super.key, required this.dark, this.child, this.card = false});
   final bool dark;
+
+  /// inside a card (its own corners and edge): no foot line, no round foot
+  final bool card;
   final Widget? child;
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Royal.round)),
+        borderRadius: card ? BorderRadius.zero : const BorderRadius.vertical(bottom: Radius.circular(Royal.round)),
         child: DecoratedBox(
           decoration: BoxDecoration(gradient: dark ? Royal.graphite : Royal.blue),
           child: LayoutBuilder(
             builder: (_, box) => CustomPaint(
               painter: CrestLines(eddy: Offset(box.maxWidth * .86, 40), ring: 96, color: dark ? const Color(0x24C8A664) : const Color(0x3DE6B94E), depth: 1),
-              foregroundPainter: _Foot(dark),
+              foregroundPainter: card ? null : _Foot(dark),
               child: RoyalScope(child: child ?? const SizedBox.expand()),
             ),
           ),

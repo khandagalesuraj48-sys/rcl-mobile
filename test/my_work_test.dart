@@ -55,7 +55,7 @@ class Work {
   bool isIn = true, busyOnce = false, teamWork = true;
   Map<String, dynamic> mine() {
     final all = items.length + tasks.where((t) => t['status'] == 'open').length, done = items.where((i) => i['rep'] != null).length;
-    return {'ok': true, 'ready': true, 'on': all > 0, 'day': '2026-10-14', 'today': '2026-10-14', 'off': '', 'in': isIn, 'over': false, 'n': {'all': all, 'done': done, 'left': all - done}, 'may': {'team': teamWork, 'work': teamWork, 'summary': teamWork}, 'items': items, 'tasks': tasks, 'back': back, 'by': '2026-10-14T12:30:00+00:00', 'start': '2026-10-14T02:30:00.000Z', 'me': {'id': 'e1', 'name': 'Babu Demo', 'code': 'E1'}};
+    return {'ok': true, 'ready': true, 'on': all > 0, 'day': '2026-10-14', 'today': '2026-10-14', 'off': '', 'in': isIn, 'over': false, 'n': {'all': all, 'done': done, 'left': all - done, if (isIn) 'pend': all - done}, 'may': {'team': teamWork, 'work': teamWork, 'summary': teamWork}, 'items': items, 'tasks': tasks, 'back': back, 'by': '2026-10-14T12:30:00+00:00', 'start': '2026-10-14T02:30:00.000Z', 'me': {'id': 'e1', 'name': 'Babu Demo', 'code': 'E1'}};
   }
 
   Map<String, dynamic> person(String id, String name, List<Map<String, dynamic>> i, {int before = 0, bool over = true}) => {'id': id, 'name': name, 'code': 'E000$id', 'designation': 'Site Engineer', 'site': 'S1', 'boss': 'Babu Demo', 'st': i.every((x) => x['rep'] != null) ? 'done' : 'left', 'over': over, 'by': '2026-10-14T12:30:00+00:00', 'n': i.length, 'sent': 0, 'before': before, 'told': '', 'left': [for (final x in i) if (x['rep'] == null) {'name': x['name'], 'mr': x['mr']}], 'items': i};
@@ -96,7 +96,7 @@ class Work {
         return {'ok': true, 'month': b['month'] ?? '2026-10', 'today': '2026-10-14', 'on': 23, 'late': 1, 'missed': 1, 'free': 3, 'n': 25, 'pct': 92, 'days': []};
       case 'workTeam':
         final m = [person('32', 'Vikas Kadam', [duty(3, 'Today\'s progress'), duty(4, 'Site photos')]), person('33', 'Ravi Patil', [duty(4, 'Site photos')], before: 2)], s = [person('31', 'Amit Pawar', [duty(3, 'Today\'s progress', unit: 'm', rep: rep(qty: 120, note: 'GSB complete, WMM tomorrow', photos: 2, voice: true))])];
-        return {'ok': true, 'today': '2026-10-14', 'day': b['day'] ?? '2026-10-14', 'all': b['all'] == true, 'more': true, 'team': 5, 'n': {'sent': 1, 'left': 2, 'over': 2, 'leave': 1, 'notin': 1}, 'missing': m, 'sent': s, 'away': [{'id': '34', 'name': 'Sunil Jadhav', 'code': 'E00034', 'why': 'leave'}, {'id': '35', 'name': 'Anil More', 'code': 'E00035', 'why': 'notin'}], 'accept': accept, 'tasks': [{'id': 13, 'what': 'Bar bending list', 'due': '2026-10-12', 'over': true, 'today': false, 'photo': false, 'status': 'open', 'by': 'Babu Demo', 'who': {'id': '32', 'name': 'Vikas Kadam', 'code': 'E00032'}}]};
+        return {'ok': true, 'today': '2026-10-14', 'day': b['day'] ?? '2026-10-14', 'all': b['all'] == true, 'more': true, 'team': 5, 'n': {'sent': 1, 'left': 2, 'over': 2, 'leave': 1, 'notin': 1}, 'missing': m, 'sent': s, 'away': [{'id': '34', 'name': 'Sunil Jadhav', 'code': 'E00034', 'why': 'leave'}, {'id': '35', 'name': 'Anil More', 'code': 'E00035', 'why': 'notin'}], 'accept': const [], 'tasks': [{'id': 13, 'what': 'Bar bending list', 'due': '2026-10-12', 'over': true, 'today': false, 'photo': false, 'status': 'open', 'by': 'Babu Demo', 'who': {'id': '32', 'name': 'Vikas Kadam', 'code': 'E00032'}}]};
       case 'workRemind':
         return {'ok': true, 'told': true, if (!reminded.add('${b['id']}')) 'again': true};
       case 'workPeople':
@@ -252,7 +252,7 @@ void main() {
     final (srv, w, _) = await start(t);
     await settle(t, 2000);
     await net(t);
-    expect(find.textContaining('of 5 done'), findsNothing, reason: 'not IN yet: nothing is asked of HR or of him');
+    expect(find.textContaining('3 pending'), findsNothing, reason: 'not IN yet: nothing is asked of HR or of him');
     expect(srv.hrSent.where((x) => x['action'] == 'myWork'), isEmpty);
     Future<void> mark(String yes) async {
       final want = srv.hrPunches.length + 1;
@@ -265,10 +265,10 @@ void main() {
     }
 
     await mark('');
-    for (var i = 0; i < 12 && find.text('2 of 5 done').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 12 && find.text('3 pending').evaluate().isEmpty; i++) {
       await net(t, 1500);
     }
-    expect(find.text('2 of 5 done'), findsOneWidget);
+    expect(find.text('3 pending'), findsOneWidget);
     await settle(t, 500);
     await shot(t, 'work_home');
     expect(w.sent.where((x) => x['action'] == 'myWork'), isEmpty, reason: 'only the counts are asked by Home');

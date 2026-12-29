@@ -254,6 +254,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
 
   Widget _card(Map t, String today) {
     final w = wm(t['who']), name = ws(w['name']).isEmpty ? ws(t['by']) : ws(w['name']), st = taskState(t, given), g = taskGroup(t), id = wn(t['id']).round();
+    final tight = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 270; // a narrow phone / big letters: the state under the name
     final Widget? act = !given
         ? _open(t)
             ? rkButton(wt('Mark as done', 'पूर्ण झाले', 'पूरा हुआ'), key: Key('mt-done-$id'), height: 44, size: 13.5, onTap: () => _report(t, task: true))
@@ -285,9 +286,9 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                     m.Text(given ? wt('Assigned to $name', '$name यांना दिले', '$name को दिया') : wt('Assigned by $name', '$name यांनी दिले', '$name ने दिया'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
                   ]),
                 ),
-                const SizedBox(width: DS.s2),
-                rkTag(st.$1, st.$2),
+                if (!tight) ...[const SizedBox(width: DS.s2), rkTag(st.$1, st.$2)],
               ]),
+              if (tight) Padding(padding: const EdgeInsets.only(top: DS.s2), child: Align(alignment: Alignment.centerLeft, child: rkTag(st.$1, st.$2))),
               if (_open(t) && t['back'] is Map) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text('“${wm(t['back'])['why']}”', maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: lateInk(), height: 1.35))),
               const SizedBox(height: DS.s3),
               Row(children: [
