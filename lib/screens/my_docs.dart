@@ -669,7 +669,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
                             ? _t('Verified. All your documents are complete.', 'Verified मध्ये गेले. तुमची सर्व कागदपत्रे verified आहेत.')
                             : left == 1
                                 ? _t('Verified. 1 more document is pending.', 'Verified मध्ये गेले. अजून 1 कागद verify करायचा आहे.')
-                                : _t('Moved to Verified. $left documents are still to verify.', 'Verified मध्ये गेले. अजून $left कागद verify करायचे आहेत.'),
+                                : _t('Verified. $left more documents are pending.', 'Verified मध्ये गेले. अजून $left कागद verify करायचे आहेत.'),
                     key: const Key('lion-left'),
                     style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.ink)),
               ),

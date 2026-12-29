@@ -541,7 +541,7 @@ LeaveRoad regRoad(Map q, {String? boss}) {
   final mgr = boss ?? '${((HrCache.now('myHr')?['employee'] as Map?)?['manager']) ?? ''}';
   final rp = mgr.isNotEmpty ? mgr : _t('Reporting manager', 'Reporting manager'), hr = _t('HR office', 'HR office');
   // (in a sentence: "with Amit Patil", "with the HR office")
-  String the(String who) => who == mgr && mgr.isNotEmpty ? who : _t('the ${who == hr ? 'HR office' : 'reporting manager'}', who);
+  String the(String who) => who == mgr && mgr.isNotEmpty ? who : _t(who == hr ? 'HR' : 'the reporting manager', who);
   Map? of(int level) => steps.where((x) => x['level'] == level).lastOrNull;
   final s1 = of(1), s2 = of(2);
   ({String name, String who, String state, String when}) step(bool verify, String who, String state, String when) => (name: verify ? 'Verification' : _t('Approval', 'मंजुरी'), who: who, state: state, when: when);

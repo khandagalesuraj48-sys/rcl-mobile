@@ -923,7 +923,7 @@ LeaveRoad leaveRoad(Map q) {
       final stage = w != null ? '${w['stage']}' : (q['level'] == 1 ? 'verify' : 'approve');
       final who = w != null ? names(w) : (q['level'] == 1 ? _t('Reporting manager', 'Reporting manager') : _t('HR office', 'HR office'));
       // (a server of before names no person: "with the HR office")
-      final sub = _t(w != null ? 'with $who' : 'with the ${q['level'] == 1 ? 'reporting manager' : 'HR office'}', '$who कडे');
+      final sub = _t(w != null ? 'with $who' : 'with ${q['level'] == 1 ? 'the reporting manager' : 'HR'}', '$who कडे');
       if (stage == 'verify') {
         return LeaveRoad([sent, step('v', who, 'now', _t('Waiting', 'प्रलंबित')), step('a', '', 'todo', _t('After verification', 'Verification नंतर'))], _t('Under verification', 'Verification मध्ये'), sub, 'w', who);
       }
