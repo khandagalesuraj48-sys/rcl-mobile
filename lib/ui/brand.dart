@@ -97,7 +97,7 @@ class ProductBlock extends StatelessWidget {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(line.toUpperCase(), key: const Key('brand-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, letterSpacing: 3, color: Color(0xFFA8821F))),
+                      child: Text(line.toUpperCase(), key: const Key('brand-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 11, letterSpacing: 3, color: Color(0xFFA8821F))),
                     ),
                   ),
                   const SizedBox(width: 7),

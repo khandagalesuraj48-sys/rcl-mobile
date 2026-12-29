@@ -180,7 +180,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
+        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
         content: Text('The phone closed the app while the camera was open. The photo you took for ${doc['name']} was kept – attach it?',
             mr: 'Camera उघडा असताना phone ने app बंद केले. ${doc['name']} साठी काढलेला photo ठेवला आहे – जोडायचा का?', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
         actions: [
@@ -283,7 +283,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
+        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${doc['name']} will be marked "Not available". HR will see this — you can add it later.', mr: '${doc['name']} "उपलब्ध नाही" असे लागेल. HR ला दिसेल — नंतर जोडता येईल.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
           const SizedBox(height: 12),
@@ -316,7 +316,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Remove this file?', mr: 'ही file काढायची?', style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
+        title: Text('Remove this file?', mr: 'ही file काढायची?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
         content: Text('You can add it again.', mr: 'पुन्हा जोडता येईल.', style: TextStyle(fontSize: 14, color: sk.muted)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Back', mr: 'मागे')),
@@ -380,7 +380,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
                         InkWell(key: const Key('dg-signout'), onTap: () => SessionScope.read(context).signOut(), borderRadius: BorderRadius.circular(8), child: Padding(padding: const EdgeInsets.all(6), child: Text('Sign out', mr: 'Sign out', style: TextStyle(fontSize: 12.5, color: sk.muted)))),
                       ]),
                       const SizedBox(height: 10),
-                      Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontFamily: 'Royal', fontSize: 25, fontWeight: FontWeight.w700, letterSpacing: -.3, color: sk.ink)),
+                      Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, letterSpacing: -.3, color: sk.ink)),
                       const SizedBox(height: 4),
                       Text('Upload these once to start. Aadhaar & Bank must be uploaded; for the others you may tap “I don’t have this”. You can add more than one file, and edit or delete any.',
                           mr: 'सुरू करण्यासाठी ही एकदा upload करा. Aadhaar व Bank upload करावीच; बाकीसाठी “माझ्याकडे नाही” दाबू शकता. अनेक files चालतात, बदलता/काढता येतात.',
@@ -408,7 +408,7 @@ class _DocGateScreenState extends State<DocGateScreen> {
                           key: const Key('dg-submit'),
                           style: FilledButton.styleFrom(backgroundColor: ready ? _acc : const Color(0xFFE8D9D6), foregroundColor: ready ? Colors.white : const Color(0xFFB98C85), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           onPressed: ready && busy.isEmpty ? widget.onDone : null,
-                          child: Text('Submit', mr: 'Submit', style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
+                          child: Text('Submit', mr: 'Submit', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800)),
                         ),
                       ),
                     ]),

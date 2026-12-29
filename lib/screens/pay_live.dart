@@ -55,7 +55,7 @@ bool payOn(Map pay) => pay['on'] == true && pay['now'] is Map;
 Widget _goldAmount(String v, {required Key key, double size = 30}) => ShaderMask(
       blendMode: BlendMode.srcIn,
       shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBEBB5), Color(0xFFE6B94E), Color(0xFFB8860B)], stops: <double>[0, .6, 1]).createShader(r),
-      child: m.Text(v, key: key, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontSize: size, fontWeight: FontWeight.w600, color: Colors.white, height: 1.1)),
+      child: m.Text(v, key: key, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
     );
 
 Widget _stateChip(bool saved, {Key? key}) => Container(
@@ -76,7 +76,7 @@ Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
   final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
   Widget fig(String en, String mr, String v, Key key, Color c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _soft)),
-        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, key: key, style: TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w600, color: c))),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, key: key, style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: c))),
       ]);
   return Semantics(
     button: true,
@@ -208,7 +208,7 @@ class _MySalaryState extends State<MySalaryScreen> {
               ]),
             ),
             const SizedBox(width: 10),
-            if (chip != null) chip else if (naOn) na() else m.Text(v, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: color ?? sk.ink)),
+            if (chip != null) chip else if (naOn) na() else m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: color ?? sk.ink)),
           ]),
         );
     Widget band(String key, String en, String mr, String v, (Color, Color) tone, {double size = 16}) => Container(
@@ -217,8 +217,8 @@ class _MySalaryState extends State<MySalaryScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           color: tone.$2,
           child: Row(children: [
-            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Poppins', fontSize: size, fontWeight: FontWeight.w600, color: tone.$1))),
-            m.Text(v, style: TextStyle(fontFamily: 'Poppins', fontSize: size + 1, fontWeight: FontWeight.w600, color: tone.$1)),
+            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, color: tone.$1))),
+            m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: size + 1, fontWeight: FontWeight.w800, color: tone.$1)),
           ]),
         );
     final body = <Widget>[
@@ -231,12 +231,12 @@ class _MySalaryState extends State<MySalaryScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text('CTC', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                m.Text('CTC', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
                 m.Text(pd >= md ? _t('${_rs(ctc)} a month', 'महिन्याला ${_rs(ctc)}') : _t('${_rs(ctc)} a month · for ${_days(pd)} days', 'महिन्याला ${_rs(ctc)} · ${_days(pd)} दिवसांचा'),
                     key: const Key('ms-ctc-month'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
               ]),
             ),
-            m.Text(_rs(earned + erPf + erEsic), style: TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w600, color: sk.ink)),
+            m.Text(_rs(earned + erPf + erEsic), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
           ]),
         ),
         row('er-pf', 'PF – employer', 'PF – कंपनी', v: minus(erPf), naOn: !pfOn, color: red),
@@ -310,7 +310,7 @@ class _MySalaryState extends State<MySalaryScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Net in hand', mr: 'हातात येणारा पगार', style: TextStyle(fontFamily: 'Poppins', fontSize: 16.5, fontWeight: FontWeight.w600, color: Colors.white)),
+                  const Text('Net in hand', mr: 'हातात येणारा पगार', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white)),
                   m.Text('${pdfAmount(_n(n['gross']).round())} − ${pdfAmount(_n(n['deductions']).round())}${saved ? '' : _t(' · so far', ' · आतापर्यंत')}',
                       key: const Key('ms-net-how'), style: const TextStyle(fontSize: 12.5, color: _soft)),
                 ]),

@@ -90,20 +90,22 @@ flutter:
     - assets/help/web_help.json
     - shorebird.yaml # (25-11-2026) Shorebird – the app's id for updates without the store (read by Shorebird's engine)
   fonts:
-    - family: Poppins # (3.267.0 – his pick "A" of 29-12-2026, "font sagel ap amdhe ek sarka") every word of the app; its Marathi / Hindi letters too – SIL OFL, assets/fonts/OFL-Poppins.txt
+    - family: Rubik
       fonts:
-        - asset: assets/fonts/Poppins_400Regular.ttf
+        - asset: assets/fonts/Rubik_400Regular.ttf
           weight: 400
-        - asset: assets/fonts/Poppins_500Medium.ttf
+        - asset: assets/fonts/Rubik_500Medium.ttf
           weight: 500
-        - asset: assets/fonts/Poppins_600SemiBold.ttf
+        - asset: assets/fonts/Rubik_600SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Poppins_700Bold.ttf
+        - asset: assets/fonts/Rubik_700Bold.ttf
           weight: 700
-    - family: Royal # (3.267.0) the headings: Playfair Display Bold cut to the Latin letters, its figures standing on the line – under a name of its own, as its licence asks (assets/fonts/OFL-SLRoyal.txt)
+    - family: Montserrat # (3.37.0) the start screen's title and its words (only the Latin letters – see assets/fonts/OFL-Montserrat.txt)
       fonts:
-        - asset: assets/fonts/SLRoyal_700Bold.ttf
-          weight: 700
+        - asset: assets/fonts/Montserrat_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Montserrat_800ExtraBold.ttf
+          weight: 800
     - family: CormorantGaramond # (3.219.0) the brand name – the approved wordmark (Latin letters only – see assets/fonts/OFL-CormorantGaramond.txt)
       fonts:
         - asset: assets/fonts/CormorantGaramond_500Medium.ttf

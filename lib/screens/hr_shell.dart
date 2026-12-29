@@ -99,7 +99,7 @@ Future<bool> askPunchOut(BuildContext context, {required List<Map> punches, Map 
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 60, height: 60, alignment: Alignment.center, decoration: BoxDecoration(color: redSoft, borderRadius: BorderRadius.circular(20)), child: Icon(Icons.logout_rounded, size: 28, color: red)),
           const SizedBox(height: 14),
-          Text('Do you want to punch out?', mr: 'खरंच punch out करायचं आहे का?', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
+          Text('Do you want to punch out?', mr: 'खरंच punch out करायचं आहे का?', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
           const SizedBox(height: 8),
           m.Text([if (lastIn.isNotEmpty) _t('You are on duty since $lastIn.', 'तुम्ही $lastIn पासून कामावर आहात.'), if (end.isNotEmpty) _t('Your shift ends at $end.', 'तुमची shift $end ला संपते.')].join(' '), key: const Key('so-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.45, color: sk.muted)),
           const SizedBox(height: 18),
@@ -436,7 +436,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       builder: (c) => AlertDialog(
         key: const Key('gps-ask'),
         icon: Icon(Icons.location_off_rounded, size: 34, color: sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$1),
-        title: Text('Location is off', mr: 'Location बंद आहे', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
+        title: Text('Location is off', mr: 'Location बंद आहे', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
         content: Text('Attendance can be marked only at your work location. Please keep the phone location on.', mr: 'हजेरी फक्त तुमच्या work place च्या आत लागते – phone चे location चालू हवे.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.muted)),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
@@ -996,7 +996,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, style: TextStyle(fontFamily: 'Royal', fontSize: 21, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
+            Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
             m.Text(longDay(t), key: const Key('hh-date'), maxLines: 1, style: const TextStyle(fontSize: 13.5, color: Color(0xFFC9D3EE), height: 1.35)),
           ]),
         ),
@@ -1065,7 +1065,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           if (!tight) ...[thin(56), const SizedBox(width: DS.s3)],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(name, key: const Key('hh-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Royal', fontSize: tight ? 14.5 : name.length > 20 ? 15 : 18, fontWeight: FontWeight.w700, color: Colors.white, height: 1.18)),
+              m.Text(name, key: const Key('hh-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: tight ? 14.5 : name.length > 20 ? 15 : 18, fontWeight: FontWeight.w800, color: Colors.white, height: 1.18)),
               if (des.isNotEmpty) m.Text(des, key: const Key('hh-desig'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.45)),
               Row(children: [
                 const Icon(Icons.location_on_rounded, size: 14, color: Royal.gold),
@@ -1224,7 +1224,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(DS.s1, 0, DS.s1, DS.s2),
           child: Row(children: [
-            Expanded(child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', style: TextStyle(fontFamily: 'Royal', fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink))),
+            Expanded(child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
             m.Text(places.length == 1 ? _t('1 place', '1 ठिकाण') : _t('${places.length} places', '${places.length} ठिकाणं'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link)),
           ]),
         ),
@@ -1309,14 +1309,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 5),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(9), border: Border.all(color: sk.card, width: 1.5)),
-          child: m.Text(v > 99 ? '99+' : '$v', key: Key('$key-n'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
+          child: m.Text(v > 99 ? '99+' : '$v', key: Key('$key-n'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
         );
     final body = LayoutBuilder(builder: (context, box) {
       final cell = (box.maxWidth - 8) / items.length, room = cell - 2, scale = MediaQuery.textScalerOf(context);
       // ONE size for every name: the biggest (11 down to 7) at which each name stands whole in two lines – no word cut (seven signs:
       // "Smart Onboarding" was cut at 7.5 on a 360 phone – the build's picture of 14-12-2026)
       bool fits(String t, double f) {
-        final st = TextStyle(fontFamily: 'Poppins', fontSize: f, fontWeight: FontWeight.w500, height: 1.15, letterSpacing: 0);
+        final st = TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, height: 1.15, letterSpacing: 0);
         final all = TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2, textAlign: TextAlign.center)..layout(maxWidth: room);
         return !all.didExceedMaxLines && t.split(RegExp(r'\s+')).every((w) => (TextPainter(text: TextSpan(text: w, style: st), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout()).width <= room);
       }
@@ -1351,7 +1351,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                       if (x.$6 > 0) Positioned(right: -8, top: -7, child: badge(x.$1, x.$6, x.$7)),
                     ]),
                     const SizedBox(height: 6),
-                    m.Text(x.$5, key: Key('${x.$1}-name'), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontFamily: 'Poppins', fontSize: f, fontWeight: FontWeight.w500, color: sk.ink, height: 1.15, letterSpacing: 0)),
+                    m.Text(x.$5, key: Key('${x.$1}-name'), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontFamily: 'Rubik', fontSize: f, fontWeight: FontWeight.w500, color: sk.ink, height: 1.15, letterSpacing: 0)),
                   ]),
                 ),
               ),
@@ -1362,7 +1362,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(DS.s1, 0, DS.s1, 6),
-        child: Text('Quick actions', mr: 'झटपट कामे', style: TextStyle(fontFamily: 'Royal', fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+        child: Text('Quick actions', mr: 'झटपट कामे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
       ),
       KeyedSubtree(key: const Key('hh-quick'), child: body),
     ]);
@@ -1395,7 +1395,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                     const SizedBox(width: DS.s2 + 2),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Poppins', fontSize: 15.5, fontWeight: FontWeight.w600, color: const Color(0xFF0E1C44)))),
+                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: const Color(0xFF0E1C44)))),
                         if (sub.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(sub, key: Key('$key-n'), maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF3F3413), height: 1.35))),
                         if (part != null) Padding(padding: const EdgeInsets.only(top: 5), child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: part, minHeight: 4, color: const Color(0xFF14275C), backgroundColor: const Color(0x66FFFFFF)))),
                       ]),

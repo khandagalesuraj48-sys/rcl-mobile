@@ -307,7 +307,7 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
 
   Widget _figure(String key, int n, String en, String mr, Color c) => Expanded(
         child: Column(children: [
-          m.Text('$n', key: Key(key), style: TextStyle(fontFamily: 'Poppins', fontSize: 23, fontWeight: FontWeight.w600, color: c)),
+          m.Text('$n', key: Key(key), style: TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: c)),
           FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13.5, color: sk.muted))),
         ]),
       );

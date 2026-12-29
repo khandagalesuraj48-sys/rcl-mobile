@@ -80,7 +80,7 @@ void main() {
 
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'Poppins'),
+      theme: ThemeData(fontFamily: 'Rubik'),
       home: Scaffold(body: ListView(padding: const EdgeInsets.all(16), children: [MyProfileSection(call: call, employee: const [{'label': 'Code', 'value': 'E00012'}, {'label': 'Department', 'value': 'Engineering'}, {'label': 'Designation', 'value': 'Site Engineer'}, {'label': 'Active from', 'value': '01-11-2026'}])])),
     ));
     await settle(t, 600);

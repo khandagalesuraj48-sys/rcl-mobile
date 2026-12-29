@@ -89,7 +89,7 @@ Widget loanHero(Map a, {Key? key, VoidCallback? onTap}) {
             child: m.Text(_t('${a['paid'] ?? 0} of ${a['of'] ?? 0} paid', '${a['of'] ?? 0} पैकी ${a['paid'] ?? 0} फेडले'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white))),
       ]),
       const SizedBox(height: 4),
-      Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(on ? left : amount), style: const TextStyle(fontFamily: 'Poppins', fontSize: 30, fontWeight: FontWeight.w600, color: Color(0xFFF2CC62))))),
+      Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(on ? left : amount), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFFF2CC62))))),
       const SizedBox(height: 12),
       ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: amount > 0 ? ((amount - left) / amount).clamp(0.0, 1.0).toDouble() : 0, minHeight: 8, backgroundColor: const Color(0x33FFFFFF), color: const Color(0xFFF2CC62))),
       if (on && next != null) ...[
@@ -398,7 +398,7 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
               child: Row(children: [
                 Expanded(child: Text('Cut from each month\'s salary', mr: 'दर महिन्याच्या पगारातून', style: TextStyle(fontSize: 14, color: gold))),
                 const SizedBox(width: 10),
-                m.Text(rupees(_each), style: TextStyle(fontFamily: 'Poppins', fontSize: 19, fontWeight: FontWeight.w600, color: sk.ink)),
+                m.Text(rupees(_each), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
               ]),
             ),
             Padding(

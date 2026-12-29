@@ -427,7 +427,7 @@ class _Bars extends CustomPainter {
     const left = 38.0, bottom = 18.0, topPad = 22.0;
     final h = size.height - bottom - topPad, w = size.width - left;
     TextPainter tp(String t, double fs, Color c, {FontWeight fw = FontWeight.w400}) =>
-        TextPainter(text: TextSpan(text: t, style: TextStyle(fontFamily: 'Poppins', fontSize: fs, color: c, fontWeight: fw)), textDirection: TextDirection.ltr)..layout();
+        TextPainter(text: TextSpan(text: t, style: TextStyle(fontFamily: 'Rubik', fontSize: fs, color: c, fontWeight: fw)), textDirection: TextDirection.ltr)..layout();
     final grid = Paint()
       ..color = C.line
       ..strokeWidth = 1;

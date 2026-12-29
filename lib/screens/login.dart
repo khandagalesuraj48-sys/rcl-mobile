@@ -836,7 +836,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                         SizedBox(height: small ? 8 : 14),
                         Arrive(anim: _open, at: .12, child: ProductName(upper: true, style: brandWord(TextStyle(fontSize: small ? 25 : 34, color: Colors.white, height: 1.05, shadows: const [Shadow(color: Color(0x66000000), blurRadius: 12)])))),
                         const SizedBox(height: 6),
-                        Arrive(anim: _open, at: .18, child: const FittedBox(fit: BoxFit.scaleDown, child: ProductName(line: true, upper: true, style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: kCrestGold, fontWeight: FontWeight.w600, letterSpacing: 3.6)))), // (a long line grows smaller – never cut)
+                        Arrive(anim: _open, at: .18, child: const FittedBox(fit: BoxFit.scaleDown, child: ProductName(line: true, upper: true, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, color: kCrestGold, fontWeight: FontWeight.w800, letterSpacing: 3.6)))), // (a long line grows smaller – never cut)
                       ]),
                     ),
                   ]),
@@ -872,7 +872,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
   /// The title of a card with its gold line.
   Widget _title(String en, {Key? key}) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(en, key: key, style: TextStyle(fontFamily: 'Royal', fontSize: 28, fontWeight: FontWeight.w700, color: _l.ink, height: 1.1)),
+        Text(en, key: key, style: TextStyle(fontFamily: 'Montserrat', fontSize: 28, fontWeight: FontWeight.w800, color: _l.ink, height: 1.1)),
         const SizedBox(height: 8),
         Container(width: 44, height: 4, decoration: BoxDecoration(gradient: kCrestGoldFill, borderRadius: BorderRadius.circular(2))),
       ]);
@@ -1434,7 +1434,7 @@ class _SignInButton extends StatelessWidget {
             child: busy
                 ? const SizedBox(key: ValueKey('busy'), width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3, color: _ink))
                 : Row(key: const ValueKey('go'), mainAxisSize: MainAxisSize.min, children: [
-                    Text(label, style: const TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
+                    Text(label, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: _ink)),
                     const SizedBox(width: 10),
                     const Icon(Icons.arrow_forward_rounded, color: _ink),
                   ]),

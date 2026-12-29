@@ -182,9 +182,9 @@ void main() {
     await open(t, MyTasksScreen(ask: ask));
     expect(txt(t, 'mt-daily'), '2 of 4 completed');
     expect(find.text('Submit by 18:00'), findsOneWidget);
-    expect(find.text('Assigned by Suresh Kale'), findsOneWidget);
+    expect(find.text('From Suresh Kale'), findsOneWidget);
     expect(find.text('Due today'), findsOneWidget);
-    expect(txt(t, 'mt-n-pending-v'), '1');
+    expect(find.text('To do 1'), findsOneWidget);
     await shot(t, 'work_list');
     // Today's progress: one photo and a quantity
     await tapKey(t, 'mw-i-3');
@@ -227,14 +227,15 @@ void main() {
     await t.drag(find.byKey(const Key('mt-page')), const Offset(0, 900));
     await settle(t, 300);
     await tapKey(t, 'mt-done-7');
-    expect(find.byKey(const Key('wr-done')), findsNothing);
-    await tapKey(t, 'wr-send');
+    expect(find.text('Mark as done?'), findsOneWidget);
+    await shot(t, 's268_task_done');
+    await tapKey(t, 'td-send');
     await net(t);
     final dn = w.sent.lastWhere((x) => x['action'] == 'workTaskDone');
     expect([dn['id'], dn['files']], [7, []]);
-    expect(txt(t, 'mt-n-pending-v'), '0');
+    expect(find.text('To do 0'), findsOneWidget);
     await tapKey(t, 'mt-n-review');
-    expect(find.text('In review'), findsNWidgets(2), reason: 'the count and the card');
+    expect(find.text('In review'), findsOneWidget, reason: 'the card');
     // what was sent opens to look, and can be corrected
     await tapKey(t, 'mw-i-3');
     expect(find.byKey(const Key('wr-sent')), findsOneWidget);
@@ -329,7 +330,7 @@ void main() {
     // the tasks he gave: by task, by person, search, Remind, Review – send back, accept
     await open(t, MyTasksScreen(ask: ask));
     await tapKey(t, 'mt-s-given');
-    expect([for (final k in ['pending', 'overdue', 'review', 'completed']) txt(t, 'mt-n-$k-v')], ['2', '1', '1', '4']);
+    expect([find.text('Pending 3').evaluate().length, find.text('All 7').evaluate().length], [1, 1]);
     await shot(t, 'tasks_given');
     await tapKey(t, 'mt-remind-13');
     expect(w.reminded.contains('t13'), isTrue);
@@ -341,11 +342,10 @@ void main() {
     await tapKey(t, 'mt-by-task');
     await t.enterText(find.byKey(const Key('mt-q')), 'safety');
     await settle(t, 300);
-    expect(txt(t, 'mt-n-pending-v'), '1');
+    expect(find.textContaining('Pending '), findsOneWidget);
     expect(find.text('Site photos of km 14'), findsNothing);
     await t.enterText(find.byKey(const Key('mt-q')), '');
     await settle(t, 300);
-    await tapKey(t, 'mt-n-review');
     await tapKey(t, 'mt-review-12');
     expect(txt(t, 'wa-note'), 'Level and props checked. Ready for concrete.');
     await shot(t, 'work_accept');

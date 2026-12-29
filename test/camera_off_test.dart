@@ -93,7 +93,7 @@ void main() {
   testWidgets('(3.245.0) the waiting of a one-press punch without a camera (his pictures 7 and 8)', (t) async {
     phone(t);
     for (final st in [2, 3]) {
-      await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Poppins'), home: PunchWait(stage: st, kind: 'in', place: 'Site office', camOff: '25-12-2026')));
+      await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Rubik'), home: PunchWait(stage: st, kind: 'in', place: 'Site office', camOff: '25-12-2026')));
       await t.pump(const Duration(milliseconds: 900));
       expect(find.text('No selfie – camera off'), findsOneWidget);
       expect(find.text(st == 2 ? 'Selfie is not required for you' : 'Attendance is marked by location only. No photo is needed.'), findsOneWidget);

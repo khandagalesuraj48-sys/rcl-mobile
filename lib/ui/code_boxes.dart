@@ -258,7 +258,7 @@ class _CodeBoxesState extends State<CodeBoxes> with TickerProviderStateMixin {
     ]);
   }
 
-  Widget _digit(String d, Color c) => Text(d, style: TextStyle(fontFamily: 'Poppins', fontSize: 24, fontWeight: FontWeight.w600, color: c, height: 1));
+  Widget _digit(String d, Color c) => Text(d, style: TextStyle(fontFamily: 'Montserrat', fontSize: 24, fontWeight: FontWeight.w800, color: c, height: 1));
 }
 
 /// The thin line under the boxes: it grows with the digits typed – green, red when the code was wrong.

@@ -32,6 +32,7 @@ import '../core/notes.dart' show Notes;
 import '../core/session.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/motion.dart' show Mo;
 import '../ui/royal.dart';
 import '../ui/royal_kit.dart';
 import '../ui/theme.dart' show royal;
@@ -661,7 +662,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Map? j;
   String err = '', q = '';
   String _known = '-';
-  bool finding = false, all = false;
 
   @override
   void initState() {
@@ -720,75 +720,93 @@ class _MessagesScreenState extends State<MessagesScreen> {
     if (p != null && mounted) await _open(TopicScreen(ask: widget.ask, who: p));
   }
 
+  /* (3.268.0, 29-12-2026 – his words: "chat madhe task wise nahi ale pahije user wise … mala task 10 lokani asign kel or mi 10 lokana kel tr tya user che aat gelo ki tyane kele task distil, adhi pending nantr khali
+   * completed, tya task war click kel ki chat open"; "drop down ch hawe aahet"; his approved picture 9) ONE CARD A PERSON; pressed, it opens right there: Pending (open) and Completed – each work of the two pressed: its chat. */
+  String _who = '', _part = 'wait';
+  final Set<String> _whole = {};
+
+  Future<void> _work(Map who, Map r) async {
+    if (r['req'] == true) {
+      final k = _s(r['kind']);
+      return _open(r['own'] == true ? MyRequestsScreen(ask: widget.ask, type: const {'leave': 'leave', 'regularize': 'reg', 'outside_punch': 'outside'}[k] ?? '', openId: _s(r['id'])) : _ReqTalk(r, _m(r['topic'])));
+    }
+    if (_i(r['id']) > 0) return _open(ChatScreen(ask: widget.ask, id: _i(r['id']), who: who));
+    final t = _m(r['topic']);
+    if (t['closed'] is Map) return toast(context, w3('There was no message in this work.', 'या कामात एकही message नव्हता.', 'इस काम में कोई message नहीं था।'));
+    return _open(ChatScreen(ask: widget.ask, withId: _s(who['id']), who: who, topic: t));
+  }
+
+  /// every person he has work or words with: his chats, the tasks between them without a chat, the questions of requests – the newest first
+  List<_Mate> _mates() {
+    final by = <String, _Mate>{};
+    void put(Map who, Map r) {
+      final id = _s(who['id']).isNotEmpty ? _s(who['id']) : _s(who['name']);
+      if (id.isEmpty) return;
+      final p = by[id] ??= _Mate(id, who), t = _m(r['topic']);
+      if (_s(p.who['photo']).isEmpty && _s(who['photo']).isNotEmpty) p.who = who;
+      (t.isEmpty || t['closed'] is Map ? p.done : p.wait).add(r);
+      p.n += _i(r['n']);
+      if (r['online'] == true) p.online = true;
+      if (_s(r['last']).isNotEmpty && _s(r['at']).compareTo(_s(p.last?['at'])) > 0) p.last = r;
+      if (_s(r['at']).compareTo(p.at) > 0) p.at = _s(r['at']);
+    }
+
+    for (final x in _l(j?['rows'])) {
+      put(_m(x['who']), x);
+    }
+    for (final x in _l(j?['works'])) {
+      put(_m(x['who']), x);
+    }
+    for (final x in _l(j?['reqs'])) {
+      final over = _s(x['status']) != 'pending';
+      put(_m(x['who']), {...x, 'req': true, 'n': x['waits'] == true ? 1 : 0, 'topic': {'kind': x['kind'], 'title': '', 'info': {'from': x['day'], 'to': x['to'], 'day': x['day']}, 'closed': over ? {'why': x['status'], 'at': x['at']} : null}});
+    }
+    int late(Map a, Map b) => _s(b['at']).compareTo(_s(a['at']));
+    for (final p in by.values) {
+      p.wait.sort(late);
+      p.done.sort((a, b) => _s(_m(_m(b['topic'])['closed'])['at']).compareTo(_s(_m(_m(a['topic'])['closed'])['at'])));
+    }
+    final find = q.toLowerCase();
+    return [
+      for (final p in by.values)
+        if (find.isEmpty || '${p.who['name']} ${p.who['code']} ${[for (final x in [...p.wait, ...p.done]) topicWhat(_m(x['topic']))].join(' ')}'.toLowerCase().contains(find)) p,
+    ]..sort((a, b) => b.at.compareTo(a.at));
+  }
+
   @override
   Widget build(BuildContext context) {
     LangScope.of(context);
-    bool hit(Map x) => q.isEmpty || '${_s(_m(x['who'])['name'])} ${_s(_m(x['who'])['code'])} ${_s(x['last'])} ${topicWhat(_m(x['topic']))}'.toLowerCase().contains(q.toLowerCase());
-    final wait = <(String, Widget)>[], done = <(String, Widget)>[];
-    for (final r in _l(j?['rows'])) {
-      if (!hit(r)) continue;
-      final t = _m(r['topic']), over = t.isEmpty || t['closed'] is Map;
-      (over ? done : wait).add((
-        over && t.isNotEmpty ? _s(_m(t['closed'])['at']) : _s(r['at']),
-        _row('msg-${r['id']}', _m(r['who']), t, '${r['mine'] == true ? '${w3('You', 'तुम्ही', 'आप')}: ' : ''}${_s(r['last'])}', _s(r['at']), _i(r['n']), () => _open(ChatScreen(ask: widget.ask, id: _i(r['id']), who: _m(r['who']))), online: r['online'] == true, over: over, mine: r['mine'] == true, seen: r['seen'] == true)
-      ));
-    }
-    // the questions and answers of requests (Approvals › Ask): a subject of their own – over when the request is decided
-    for (final r in _l(j?['reqs'])) {
-      final k = _s(r['kind']), over = _s(r['status']) != 'pending', t = {'kind': k, 'title': '', 'info': {'from': r['day'], 'to': r['to'], 'day': r['day']}, 'closed': over ? {'why': r['status'], 'at': r['at']} : null};
-      if (!hit({...r, 'topic': t})) continue;
-      (over ? done : wait).add((
-        _s(r['at']),
-        _row('msg-req-$k-${r['id']}', _m(r['who']), t, '${r['mine'] == true ? '${w3('You', 'तुम्ही', 'आप')}: ' : ''}${_s(r['last'])}', _s(r['at']), r['waits'] == true ? 1 : 0,
-            () => _open(r['own'] == true ? MyRequestsScreen(ask: widget.ask, type: const {'leave': 'leave', 'regularize': 'reg', 'outside_punch': 'outside'}[k] ?? '', openId: _s(r['id'])) : _ReqTalk(r, t)), over: over)
-      ));
-    }
-    wait.sort((a, b) => b.$1.compareTo(a.$1));
-    done.sort((a, b) => b.$1.compareTo(a.$1));
-    final shown = all || q.isNotEmpty ? done : done.take(4).toList(), foot = widget.embedded ? MediaQuery.paddingOf(context).bottom + DS.s4 : DS.s8 + MediaQuery.paddingOf(context).bottom;
+    final l = _mates(), n = l.fold(0, (a, p) => a + p.n), foot = widget.embedded ? MediaQuery.paddingOf(context).bottom + DS.s4 : DS.s8 + MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: sk.bg,
       appBar: RoyalHead(
-        title: w3('Work chat', 'कामाचा chat', 'काम का chat'),
+        title: 'Chat',
         titleSize: 23,
         back: !widget.embedded,
-        sub: j == null ? '' : w3('${wait.length} pending • ${done.length} completed', '${wait.length} बाकी • ${done.length} पूर्ण', '${wait.length} बाक़ी • ${done.length} पूरे'),
-        end: Row(mainAxisSize: MainAxisSize.min, children: [
-          Builder(builder: (_) => hrIconBox(finding ? Icons.close_rounded : Icons.search_rounded, key: const Key('msg-find'), size: 42, icon: 20, tooltip: w3('Search', 'शोधा', 'खोजें'), onTap: () => setState(() {
-                finding = !finding;
-                q = '';
-              }))),
-          const SizedBox(width: DS.s2),
-          SizedBox(width: 92, child: rkButton(w3('New', 'नवीन', 'नया'), key: const Key('msg-new'), onTap: _new, icon: Icons.add_rounded, height: 42, size: 14.5)),
-        ]),
+        sub: j == null ? '' : n == 0 ? w3('No unread message', 'न वाचलेला message नाही', 'कोई नया message नहीं') : n == 1 ? w3('1 unread message', '1 न वाचलेला message', '1 नया message') : w3('$n unread messages', '$n न वाचलेले messages', '$n नए messages'),
+        end: SizedBox(width: 100, child: rkButton(w3('New', 'नवीन', 'नया'), key: const Key('msg-new'), onTap: _new, icon: Icons.add_rounded, height: 42, size: 14.5)),
       ),
       body: RefreshIndicator(
         onRefresh: _load,
-        child: ListView(key: const Key('msg-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, foot), children: [
-          if (finding)
-            Padding(
-              padding: const EdgeInsets.only(top: DS.s2),
-              child: TextField(
-                key: const Key('msg-q'),
-                autofocus: true,
-                onChanged: (v) => setState(() => q = v.trim()),
-                decoration: hrInput(hint: w3('Name or subject', 'नाव किंवा विषय', 'नाम या विषय')).copyWith(prefixIcon: const Icon(Icons.search_rounded)),
-              ),
-            ),
-          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: InfoLine(err, bad: true, help: false, key: const Key('msg-err'))),
+        child: ListView(key: const Key('msg-page'), physics: const AlwaysScrollableScrollPhysics(), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, foot), children: [
+          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: InfoLine(err, bad: true, help: false, key: const Key('msg-err'))),
           if (j == null && err.isEmpty) const SkeletonList(tiles: 0, rows: 5),
-          if (j != null && wait.isEmpty && done.isEmpty)
+          if (j != null && l.isEmpty && q.isEmpty)
             rkEmpty(Icons.forum_rounded, w3('No work chat yet', 'अजून chat नाही', 'अभी कोई chat नहीं'), w3('Press New, then select a person and the subject.', 'New दाबा, व्यक्ती आणि विषय निवडा.', 'New दबाएँ, व्यक्ति और विषय चुनें।'), key: const Key('msg-none')),
-          if (wait.isNotEmpty || done.isNotEmpty) ...[
-            rkDay(w3('Pending', 'बाकी', 'बाक़ी'), end: rkTag('${wait.length}', 'y', key: const Key('msg-wait-n'))),
-            if (wait.isEmpty) Padding(padding: const EdgeInsets.all(DS.s2), child: m.Text(w3('Nothing is pending.', 'काही बाकी नाही.', 'कुछ बाक़ी नहीं।'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
-            for (final x in wait) Padding(padding: const EdgeInsets.only(bottom: DS.s2 + 2), child: x.$2),
-          ],
-          if (done.isNotEmpty) ...[
-            rkDay(w3('Completed', 'पूर्ण', 'पूरे'), end: rkTag('${done.length}', '', key: const Key('msg-done-n'))),
-            for (final x in shown) Padding(padding: const EdgeInsets.only(bottom: DS.s2 + 2), child: x.$2),
-            if (shown.length < done.length) Center(child: TextButton(key: const Key('msg-all'), onPressed: () => setState(() => all = true), child: m.Text(w3('Show all ${done.length}', 'सगळे ${done.length} दाखवा', 'सभी ${done.length} दिखाएँ'), style: TextStyle(fontWeight: FontWeight.w600, color: sk.link)))),
-          ],
+          if (j != null && (l.isNotEmpty || q.isNotEmpty))
+            Container(
+              constraints: const BoxConstraints(minHeight: 50),
+              margin: const EdgeInsets.only(bottom: DS.s3),
+              decoration: sk.box(radius: 25),
+              padding: const EdgeInsets.symmetric(horizontal: DS.s4),
+              child: Row(children: [
+                Icon(Icons.search_rounded, size: 21, color: sk.muted),
+                const SizedBox(width: DS.s2 + 2),
+                Expanded(child: TextField(key: const Key('msg-q'), onChanged: (v) => setState(() => q = v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14.5, color: sk.ink), decoration: InputDecoration(isCollapsed: true, contentPadding: const EdgeInsets.symmetric(vertical: 14), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: w3('Search a name', 'नाव शोधा', 'नाम खोजें'), hintStyle: TextStyle(fontSize: 14.5, color: sk.faint)))),
+              ]),
+            ),
+          if (j != null && l.isEmpty && q.isNotEmpty) Padding(padding: const EdgeInsets.all(DS.s4), child: m.Text(w3('No one found.', 'कोणी सापडले नाही.', 'कोई नहीं मिला।'), key: const Key('msg-nobody'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted))),
+          for (final p in l) Padding(key: ValueKey('mate-${p.id}'), padding: const EdgeInsets.only(bottom: DS.s2 + 3), child: _mate(p)),
           if (j != null)
             Center(
               child: TextButton.icon(key: const Key('msg-lock'), onPressed: () => _open(PinScreen(ask: widget.ask)), icon: Icon(Icons.lock_outline_rounded, size: 17, color: sk.muted), label: m.Text(w3('Messages lock', 'Messages चा lock', 'Messages का lock'), style: TextStyle(fontSize: 13, color: sk.muted))),
@@ -798,52 +816,162 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
-  Widget _row(String key, Map who, Map topic, String last, String at, int n, VoidCallback go, {bool online = false, bool over = false, bool mine = false, bool seen = false}) {
-    final st = topic.isEmpty ? (w3('Old chat', 'जुना chat', 'पुराना chat'), '') : topicState(topic), c = _m(topic['closed']);
-    return Semantics(
-      button: true,
+  Widget _mate(_Mate p) {
+    final open = _who == p.id, x = p.last, mine = x?['mine'] == true && x?['req'] != true, code = _s(p.who['code']).isEmpty ? p.id : _s(p.who['code']);
+    final last = x == null ? (p.wait.isNotEmpty ? topicWhat(_m(p.wait.first['topic'])) : '') : _s(x['last']).replaceAll('\n', ' ');
+    return AnimatedSize(
+      duration: Mo.still(context) ? Duration.zero : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
       child: Container(
-        decoration: over ? BoxDecoration(color: sk.dark ? const Color(0xFF19191C) : const Color(0xFFF8F9FC), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.line)) : sk.box(radius: 22),
+        decoration: open ? sk.box(radius: 24).copyWith(border: Border.all(color: const Color(0xFFD9A93F), width: 1.6)) : sk.box(radius: 24),
         clipBehavior: Clip.antiAlias,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
-            key: Key(key),
-            onTap: go,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2 + 3, DS.s3, DS.s2 + 3),
-              child: Row(children: [
-                Opacity(opacity: over ? .75 : 1, child: Stack(children: [rkFace(_s(who['name']), _s(who['photo'])), if (online && !over) Positioned(right: 1, bottom: 1, child: Container(width: 13, height: 13, decoration: BoxDecoration(color: const Color(0xFFDDAD40), shape: BoxShape.circle, border: Border.all(color: sk.card, width: 2))))])),
-                const SizedBox(width: DS.s3),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    m.Text(_s(who['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: over ? sk.muted : sk.ink)),
-                    if (topic.isNotEmpty)
-                      Row(children: [
-                        Icon(topicIcon(_s(topic['kind'])), size: 14, color: over ? sk.muted : waitInk()),
-                        const SizedBox(width: 4),
-                        Expanded(child: m.Text([topicKind(_s(topic['kind'])), topicWhat(topic)].where((x) => x.isNotEmpty).join(' • '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: over ? sk.muted : waitInk()))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            Semantics(
+              button: true,
+              expanded: open,
+              child: InkWell(
+                key: Key('mate-$code'),
+                onTap: () => setState(() {
+                  _who = open ? '' : p.id;
+                  _part = p.wait.isEmpty ? 'done' : 'wait';
+                }),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(DS.s3, DS.s3, DS.s2 + 2, DS.s3),
+                  child: Row(children: [
+                    Stack(children: [
+                      rkFace(_s(p.who['name']), _s(p.who['photo']), size: 52),
+                      if (p.online) Positioned(right: 1, bottom: 1, child: Container(width: 14, height: 14, decoration: BoxDecoration(color: const Color(0xFF1FA566), shape: BoxShape.circle, border: Border.all(color: sk.card, width: 2.4)))),
+                    ]),
+                    const SizedBox(width: DS.s3),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        m.Text(_s(p.who['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink, height: 1.25)),
+                        const SizedBox(height: 4),
+                        Row(children: [
+                          if (mine) ...[tickIcon(seen: x?['seen'] == true, got: x?['got'] == true, old: x?.containsKey('got') != true), const SizedBox(width: 4)],
+                          Expanded(child: m.Text(last, key: Key('mate-$code-last'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.4, fontWeight: p.n > 0 ? FontWeight.w600 : FontWeight.w400, color: p.n > 0 ? sk.ink : sk.muted))),
+                        ]),
                       ]),
-                    m.Text(over && c.isNotEmpty ? w3('Closed on ${chatWhen(c['at'], day: true)}', '${chatWhen(c['at'], day: true)} बंद झाला', '${chatWhen(c['at'], day: true)} बंद हुआ') : last.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, fontWeight: n > 0 ? FontWeight.w600 : FontWeight.w400, color: n > 0 ? sk.ink : sk.muted, height: 1.4)),
+                    ),
+                    const SizedBox(width: DS.s2),
+                    Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                      m.Text(chatWhen(p.at), style: TextStyle(fontSize: 11.5, color: sk.muted)),
+                      if (p.n > 0) Padding(padding: const EdgeInsets.only(top: 5), child: countBadge(p.n, key: Key('mate-$code-n'))),
+                    ]),
+                    const SizedBox(width: DS.s2 + 2),
+                    Container(width: 36, height: 36, decoration: BoxDecoration(shape: BoxShape.circle, gradient: open ? sk.fill : null, color: open ? null : sk.blank), child: Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 24, color: open ? Sk.goldInk : sk.ink)),
                   ]),
                 ),
-                const SizedBox(width: DS.s2),
-                if (over)
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [rkTag(st.$1, st.$2), if (n > 0) Padding(padding: const EdgeInsets.only(top: 5), child: countBadge(n, key: Key('$key-n')))])
-                else
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    m.Text(chatWhen(at), style: TextStyle(fontSize: 11.5, color: sk.muted)),
-                    const SizedBox(height: 5),
-                    if (n > 0) countBadge(n, key: Key('$key-n')) else if (mine) Icon(seen ? Icons.done_all_rounded : Icons.done_rounded, size: 17, color: seen ? sk.link : sk.faint),
-                  ]),
-              ]),
+              ),
             ),
-          ),
+            if (open) ...[..._drop(p, 'wait'), ..._drop(p, 'done')],
+          ]),
         ),
       ),
     );
   }
+
+  /// Pending / Completed under a person – one of them open
+  List<Widget> _drop(_Mate p, String k) {
+    final done = k == 'done', l = done ? p.done : p.wait, open = _part == k && l.isNotEmpty, all = done && !_whole.contains(p.id) && l.length > 4 ? l.take(4).toList() : l, line = BorderSide(color: sk.hair);
+    return [
+      Semantics(
+        button: true,
+        expanded: open,
+        child: InkWell(
+          key: Key('drop-$k'),
+          onTap: l.isEmpty ? null : () => setState(() => _part = open ? '' : k),
+          child: Ink(
+            decoration: BoxDecoration(color: open ? (sk.dark ? const Color(0x26C8A664) : const Color(0xFFFFF6DD)) : sk.blank, border: Border(top: line)),
+            padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s3 - 1),
+            child: Row(children: [
+              Icon(done ? Icons.check_circle_rounded : Icons.pending_actions_rounded, size: 20, color: done ? doneInk() : waitInk()),
+              const SizedBox(width: DS.s2 + 2),
+              Expanded(child: m.Text(done ? w3('Completed', 'पूर्ण', 'पूरे') : w3('Pending', 'बाकी', 'बाक़ी'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: l.isEmpty ? sk.faint : sk.ink))),
+              rkTag('${l.length}', done ? 'g' : 'y', key: Key('drop-$k-n')),
+              const SizedBox(width: DS.s2),
+              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 22, color: l.isEmpty ? sk.faint : sk.ink),
+            ]),
+          ),
+        ),
+      ),
+      if (open)
+        for (final r in all) _line(p, r, done, line),
+      if (open && all.length < l.length)
+        InkWell(
+          key: const Key('drop-all'),
+          onTap: () => setState(() => _whole.add(p.id)),
+          child: Ink(
+            decoration: BoxDecoration(border: Border(top: line)),
+            padding: const EdgeInsets.symmetric(vertical: DS.s3 + 2),
+            child: m.Text(w3('Show all ${l.length}', 'सगळे ${l.length} दाखवा', 'सभी ${l.length} दिखाएँ'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk())),
+          ),
+        ),
+    ];
+  }
+
+  Widget _line(_Mate p, Map r, bool done, BorderSide line) {
+    final t = _m(r['topic']), k = _s(t['kind']), what = topicWhat(t), mineIs = _s(_m(t['info'])['emp']) == _s(j?['me']), n = _i(r['n']);
+    final (String, String) st = t.isEmpty
+        ? (w3('Old chat', 'जुना chat', 'पुराना chat'), '')
+        : done
+            ? (_s(_m(t['closed'])['why']) == 'refused' || _s(_m(t['closed'])['why']) == 'cancelled' ? topicState(t) : (chatWhen(_m(t['closed'])['at'], day: true), 'g'))
+            : k == 'task' ? taskDue(_s(_m(t['info'])['due'])) : topicState(t);
+    final sub = k == 'task' ? (mineIs ? w3('Assigned to you', 'तुम्हाला दिले', 'आपको दिया') : w3('You assigned', 'तुम्ही दिले', 'आपने दिया')) : topicKind(k);
+    return InkWell(
+      key: Key(r['req'] == true ? 'work-req-${r['kind']}-${r['id']}' : _i(r['id']) > 0 ? 'work-${r['id']}' : 'work-t${t['ref']}'),
+      onTap: () => _work(p.who, r),
+      child: Ink(
+        decoration: BoxDecoration(border: Border(top: line)),
+        padding: const EdgeInsets.fromLTRB(DS.s4 + 2, DS.s3 - 1, DS.s3, DS.s3 - 1),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text(what.isEmpty ? (t.isEmpty ? _s(r['last']) : topicKind(k)) : what, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: done ? sk.muted : sk.ink, height: 1.3)),
+              if (t.isNotEmpty && (what.isNotEmpty || k == 'task')) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.3, color: sk.muted, height: 1.35)),
+            ]),
+          ),
+          const SizedBox(width: DS.s2),
+          rkTag(st.$1, st.$2),
+          const SizedBox(width: DS.s2),
+          if (n > 0) countBadge(n, key: Key('work-${r['id']}-n')) else Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint),
+        ]),
+      ),
+    );
+  }
 }
+
+class _Mate {
+  _Mate(this.id, this.who);
+  final String id;
+  Map who;
+  final List<Map> wait = [], done = [];
+  Map? last;
+  int n = 0;
+  String at = '';
+  bool online = false;
+}
+
+/// when a task is due, in one pill: "Due today" · "1 day late" · "2 Jan"
+(String, String) taskDue(String due, [String today = '']) {
+  final a = DateTime.tryParse('${due}T00:00:00Z'), b = DateTime.tryParse('${today.isEmpty ? indiaDay(DateTime.now().millisecondsSinceEpoch) : today}T00:00:00Z');
+  if (a == null || b == null) return (w3('Pending', 'बाकी', 'बाक़ी'), 'y');
+  final n = a.difference(b).inDays;
+  if (n < -1) return (w3('${-n} days late', '${-n} दिवस उशीर', '${-n} दिन देर'), 'r');
+  if (n == -1) return (w3('1 day late', '1 दिवस उशीर', '1 दिन देर'), 'r');
+  if (n == 0) return (w3('Due today', 'आजपर्यंत', 'आज तक'), 'y');
+  if (n == 1) return (w3('Tomorrow', 'उद्या', 'कल'), 'b');
+  return (dayName(due), 'b');
+}
+
+/// the ticks, as on WhatsApp: sent ✓ · delivered ✓✓ · read ✓✓ blue. [old]: an HR server of before says nothing of "delivered"
+Widget tickIcon({required bool seen, required bool got, bool old = false, bool onBlue = false, double size = 17}) => Icon(seen || got ? Icons.done_all_rounded : Icons.done_rounded,
+    size: size,
+    color: seen ? (onBlue ? const Color(0xFF6EC1FF) : const Color(0xFF1E63D6)) : onBlue ? const Color(0xFFC9D3EE) : sk.faint,
+    semanticLabel: seen ? w3('Read', 'वाचले', 'पढ़ लिया') : got ? w3('Delivered', 'पोहोचले', 'पहुँच गया') : w3('Sent', 'पाठवले', 'भेजा'));
 
 /// A question he asked about somebody's request: what was said; he decides it where it stands (Regularization › To approve, Approvals).
 class _ReqTalk extends StatelessWidget {
@@ -1162,7 +1290,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final List<Map> msgs = [];
   final List<_Out> out = [];
   bool more = false, write = true, got = false, older = false;
-  int seen = 0;
+  int seen = 0, reached = 0;
   String kid = '', myKid = '-', seenAt = '', find = '';
   bool safe = true, online = false, finding = false;
   Map? reply;
@@ -1249,6 +1377,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           who = _m(r['who']);
           write = r['write'] != false;
           seen = _i(r['seen']);
+          reached = _i(r['got']);
           if (first) more = r['more'] == true;
           _put(l);
           safe = ok;
@@ -1429,6 +1558,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 final t = text.isNotEmpty ? text : _kindWord(_s(x['kind']));
                 setState(() => reply = {'id': x['id'], 't': t.length > 140 ? t.substring(0, 140) : t, 'me': x['mine'] == true});
               }),
+          // (3.268.0) when it reached his phone, when he read it
+          if (x['mine'] == true && x.containsKey('got'))
+            ListTile(
+                key: const Key('chat-info'),
+                leading: Icon(Icons.info_outline_rounded, color: sk.link),
+                title: m.Text(w3('Info', 'माहिती', 'जानकारी')),
+                onTap: () {
+                  Navigator.of(b).pop();
+                  _info(x);
+                }),
           if (text.isNotEmpty)
             ListTile(
                 leading: Icon(Icons.copy_rounded, color: sk.link),
@@ -1440,6 +1579,40 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ]),
       ),
     );
+  }
+
+  /// "Message info": sent, delivered and read – each with its time (rcl-hr `got`, `read`)
+  void _info(Map x) {
+    final id = _i(x['id']), got = _s(x['got']), read = _s(x['read']), wasRead = read.isNotEmpty || seen >= id, wasGot = wasRead || got.isNotEmpty || reached >= id;
+    Widget line(Key k, Widget sign, String t, String v) => Container(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
+          child: Row(children: [sign, const SizedBox(width: DS.s3), m.Text(t, style: TextStyle(fontSize: 14.5, color: sk.muted)), const SizedBox(width: DS.s3), Expanded(child: m.Text(v, key: k, textAlign: TextAlign.end, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))]),
+        );
+    String at(String v, bool was) => v.isNotEmpty ? _full(v) : was ? w3('Yes', 'हो', 'हाँ') : w3('Not yet', 'अजून नाही', 'अभी नहीं');
+    unawaited(showSheet<void>(
+      context: context,
+      backgroundColor: sk.card,
+      showDragHandle: true,
+      builder: (b) => Padding(
+        padding: const EdgeInsets.fromLTRB(DS.s5, 0, DS.s5, DS.s5),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          m.Text(w3('Message info', 'Message ची माहिती', 'Message की जानकारी'), key: const Key('info-title'), style: royal(20, sk.ink)),
+          const SizedBox(height: DS.s2),
+          line(const Key('info-read'), tickIcon(seen: true, got: true, size: 22), w3('Read', 'वाचले', 'पढ़ा'), at(read, wasRead)),
+          line(const Key('info-got'), tickIcon(seen: false, got: true, size: 22), w3('Delivered', 'पोहोचले', 'पहुँचा'), at(got.isEmpty ? read : got, wasGot)),
+          line(const Key('info-sent'), tickIcon(seen: false, got: false, size: 22), w3('Sent', 'पाठवले', 'भेजा'), _full(_s(x['at']))),
+          const SizedBox(height: DS.s4),
+          rkButton(w3('Close', 'बंद करा', 'बंद करें'), key: const Key('info-close'), kind: RK.line, onTap: () => Navigator.of(b).pop()),
+        ]),
+      ),
+    ));
+  }
+
+  static String _full(String at) {
+    final d = _india(at), now = _india(DateTime.now().toUtc().toIso8601String());
+    if (d == null) return '';
+    return '${now != null && _ymd(d) == _ymd(now) ? w3('Today', 'आज', 'आज') : dayName(_ymd(d))}, ${ampm(_clock(d))}';
   }
 
   static String aboutWords(Map a) => [if (_s(a['in']).isNotEmpty) 'IN ${a['in']}' else dayName(_s(a['day'])), if (_i(a['late']) > 0) w3('${a['late']} min late', '${a['late']} मिनिटे उशीर', '${a['late']} मिनट देर')].join(' · ');
@@ -1454,7 +1627,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     for (var i = msgs.length - 1; i >= 0; i--) {
       if (find.isNotEmpty && !_s(msgs[i]['text']).toLowerCase().contains(find.toLowerCase())) continue;
       final x = msgs[i], shut = x['shut'] == true, day = _india(x['at']), before = i > 0 ? _india(msgs[i - 1]['at']) : null, a = x['about'];
-      list.add(_Bubble(key: Key('chat-${x['id']}'), mine: x['mine'] == true, text: shut ? lockedWords() : _s(x['text']), shut: shut, reply: x['reply'] is Map ? x['reply'] as Map : null, react: _m(x['react']), onLong: shut ? null : () => _press(x), onTap: shut ? () => Navigator.of(context).push(hrRoute<void>(PinScreen(ask: widget.ask))).then((_) => _load()) : null, at: _s(x['at']), files: _l(x['files']), seen: x['mine'] == true && _i(x['id']) <= seen));
+      list.add(_Bubble(key: Key('chat-${x['id']}'), mine: x['mine'] == true, text: shut ? lockedWords() : _s(x['text']), shut: shut, reply: x['reply'] is Map ? x['reply'] as Map : null, react: _m(x['react']), onLong: shut ? null : () => _press(x), onTap: shut ? () => Navigator.of(context).push(hrRoute<void>(PinScreen(ask: widget.ask))).then((_) => _load()) : null, at: _s(x['at']), files: _l(x['files']), seen: x['mine'] == true && (_s(x['read']).isNotEmpty || _i(x['id']) <= seen), got: x['mine'] == true && (_s(x['got']).isNotEmpty || _i(x['id']) <= reached)));
       if (a is Map) list.add(_tag(aboutWords(a), gold: true));
       if (day != null && (before == null || _ymd(before) != _ymd(day))) list.add(_tag(chatWhen(x['at'], day: true)));
     }
@@ -1581,8 +1754,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({super.key, required this.mine, required this.text, required this.at, required this.files, this.seen = false, this.waiting = false, this.fault = '', this.held = 0, this.onAgain, this.shut = false, this.reply, this.react = const {}, this.onLong, this.onTap});
-  final bool mine, seen, waiting, shut;
+  const _Bubble({super.key, required this.mine, required this.text, required this.at, required this.files, this.seen = false, this.got = false, this.waiting = false, this.fault = '', this.held = 0, this.onAgain, this.shut = false, this.reply, this.react = const {}, this.onLong, this.onTap});
+  final bool mine, seen, got, waiting, shut;
   final Map? reply;
   final Map react;
   final VoidCallback? onLong, onTap;
@@ -1625,8 +1798,8 @@ class _Bubble extends StatelessWidget {
             const SizedBox(height: 3),
             Row(mainAxisSize: MainAxisSize.min, children: [
               if (d != null) m.Text(_clock(d), style: TextStyle(fontSize: 11, color: soft)),
-              if (waiting) m.Text(w3('Sending…', 'पाठवत आहे…', 'भेज रहा है…'), style: TextStyle(fontSize: 11, color: soft)),
-              if (mine && d != null) ...[const SizedBox(width: 4), Icon(seen ? Icons.done_all_rounded : Icons.done_rounded, size: 14, color: seen ? const Color(0xFFF1D27A) : soft, semanticLabel: seen ? w3('Read', 'वाचले', 'पढ़ लिया') : w3('Sent', 'पाठवले', 'भेजा'))],
+              if (waiting) ...[m.Text(w3('Sending…', 'पाठवत आहे…', 'भेज रहा है…'), style: TextStyle(fontSize: 11, color: soft)), const SizedBox(width: 4), Icon(Icons.schedule_rounded, size: 14, color: soft)],
+              if (mine && d != null) ...[const SizedBox(width: 4), tickIcon(seen: seen, got: got, onBlue: true, size: 17)],
             ]),
           ]),
         )),

@@ -123,7 +123,7 @@ class _RecordFixState extends State<_RecordFix> {
         child: Column(key: const Key('rf-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0), // (the sheet's own handle is above it)
-            child: Text('Complete your record', mr: 'तुमची माहिती पूर्ण करा', style: TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: sk.ink)),
+            child: Text('Complete your record', mr: 'तुमची माहिती पूर्ण करा', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),

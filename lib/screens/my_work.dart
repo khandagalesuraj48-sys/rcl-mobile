@@ -269,7 +269,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
   /// what he sent – and "Send again" (the last one counts; the earlier one is kept by HR)
   List<Widget> _sent(Map r) => [
         hrCard(key: const Key('wr-sent'), [
-          Row(children: [workState(r), const SizedBox(width: DS.s3), Expanded(child: m.Text(r['done'] == true ? wt('Done', 'झाले') : wt('Not done', 'झाले नाही'), style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)))]),
+          Row(children: [workState(r), const SizedBox(width: DS.s3), Expanded(child: m.Text(r['done'] == true ? wt('Done', 'झाले') : wt('Not done', 'झाले नाही'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)))]),
           const SizedBox(height: DS.s2),
           m.Text(repLine(w, r), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4)),
           if (r['auto'] != true && [ws(r['why']), ws(r['note'])].any((x) => x.isNotEmpty)) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text([ws(r['why']), ws(r['note'])].where((x) => x.isNotEmpty).join('\n'), style: TextStyle(fontSize: 15, color: sk.ink, height: 1.4))),
@@ -396,7 +396,7 @@ Future<void> askWorkAfterOut(BuildContext context, HrAsk ask) async {
           Row(children: [
             Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF182A5E), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.check_rounded, color: Colors.white, size: 25)),
             const SizedBox(width: DS.s3),
-            Expanded(child: m.Text(wt('Your OUT is saved.', 'तुमचा OUT नोंदला आहे.'), style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: workGreen))),
+            Expanded(child: m.Text(wt('Your OUT is saved.', 'तुमचा OUT नोंदला आहे.'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: workGreen))),
           ]),
           const SizedBox(height: DS.s4),
           m.Text(left.length == 1 ? wt('1 item pending – one minute', '1 काम बाकी – एक मिनिट') : wt('${left.length} items pending – one minute', '${left.length} कामे बाकी – एक मिनिट'), key: const Key('wo-n'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
@@ -462,7 +462,7 @@ class _WorkScoreScreenState extends State<WorkScoreScreen> {
   Widget build(BuildContext context) {
     LangScope.of(context);
     final j = d ?? const {}, pad = DS.page(MediaQuery.sizeOf(context).width), mo = month.isEmpty ? ws(j['month']) : month, now = ws(j['today']).length >= 7 ? ws(j['today']).substring(0, 7) : '', pct = j['pct'];
-    Widget line(String en, String mr, String v, Color c, {bool last = false}) => Container(padding: const EdgeInsets.symmetric(vertical: 13), decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))), child: Row(children: [Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 14.5, color: sk.muted))), const SizedBox(width: DS.s2), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: c)))]));
+    Widget line(String en, String mr, String v, Color c, {bool last = false}) => Container(padding: const EdgeInsets.symmetric(vertical: 13), decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))), child: Row(children: [Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 14.5, color: sk.muted))), const SizedBox(width: DS.s2), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: c)))]));
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: widget.id.isEmpty ? 'My score' : widget.name, mr: widget.id.isEmpty ? 'माझा score' : widget.name, height: 64),
       body: ListView(key: const Key('ws-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
@@ -482,7 +482,7 @@ class _WorkScoreScreenState extends State<WorkScoreScreen> {
                 height: 168,
                 child: Stack(fit: StackFit.expand, children: [
                   CircularProgressIndicator(value: pct == null ? 0 : (wn(pct) / 100).clamp(0, 1).toDouble(), strokeWidth: 17, strokeCap: StrokeCap.round, backgroundColor: sk.dark ? const Color(0xFF2C2C33) : const Color(0xFFE7EBF4), color: const Color(0xFFC8962B)),
-                  Center(child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text(pct == null ? '–' : '${wn(pct).round()}%', key: const Key('ws-pct'), style: TextStyle(fontFamily: 'Poppins', fontSize: 34, fontWeight: FontWeight.w600, color: sk.ink)), Text('on time', mr: 'वेळेत', style: TextStyle(fontSize: 13.5, color: sk.muted))])),
+                  Center(child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text(pct == null ? '–' : '${wn(pct).round()}%', key: const Key('ws-pct'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 34, fontWeight: FontWeight.w800, color: sk.ink)), Text('on time', mr: 'वेळेत', style: TextStyle(fontSize: 13.5, color: sk.muted))])),
                 ]),
               ),
             ),

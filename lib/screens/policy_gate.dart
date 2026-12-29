@@ -613,7 +613,7 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
               Padding(
                 padding: const EdgeInsets.fromLTRB(DS.s5, DS.s3, DS.s2, DS.s3),
                 child: Row(children: [
-                  Expanded(child: Text('Company policies', mr: 'कंपनीच्या policies', style: TextStyle(fontFamily: 'Royal', fontSize: 21, fontWeight: FontWeight.w700, color: sk.ink))),
+                  Expanded(child: Text('Company policies', mr: 'कंपनीच्या policies', style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink))),
                   if (widget.closable && step != 3) IconButton(key: const Key('pol-close'), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.of(context).maybePop(), icon: Icon(Icons.close_rounded, color: sk.ink)),
                 ]),
               ),

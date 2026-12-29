@@ -317,7 +317,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                       decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(99), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))]),
-                      child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                      child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink)),
                     ),
                   ),
                 ]),
