@@ -48,6 +48,7 @@ import 'hr_me.dart' show docReady;
 import 'leave.dart' show leaveHero;
 import 'lion_check.dart' show LionCard, lionWord;
 import 'not_available.dart';
+import 'messages.dart' show askAttach;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const _green = Color(0xFF152655), _greenSoft = Color(0xFFE3E8F7), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE6E3), _amber = Color(0xFF8A5A00), _amberSoft = Color(0xFFFFF3D1);
@@ -173,7 +174,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
       ({String name, Uint8List bytes})? got = first;
       first = null;
       if (got == null) {
-        if (how != 'pdf') await LostPhoto.expect('hrdoc:${k['key']}:$replaces');
+        if (how != 'pdf' && how != 'files') await LostPhoto.expect('hrdoc:${k['key']}:$replaces');
         try {
           final list = await pickAttFiles(how, 1);
           if (list.isNotEmpty) got = list.first;
@@ -531,20 +532,7 @@ Widget quietButton(String key, IconData icon, String text, VoidCallback? onTap) 
     );
 
 /// Where the file comes from: 'camera', 'gallery' or 'pdf' (null = closed).
-Future<String?> askFileSource(BuildContext context, String title) => showSheet<String>(
-      context: context,
-      backgroundColor: sk.card,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 2), child: Align(alignment: Alignment.centerLeft, child: m.Text(title, style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)))),
-          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 6), child: Align(alignment: Alignment.centerLeft, child: Text('Lion verifies it before it is saved.', mr: 'Save होण्याआधी Lion ते verify करतो.', style: TextStyle(fontSize: 12.5, color: sk.muted)))),
-          ListTile(key: const Key('doc-camera'), leading: const Icon(Icons.photo_camera_rounded), title: const Text('Take a photo', mr: 'Photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-          ListTile(key: const Key('doc-gallery'), leading: const Icon(Icons.photo_library_rounded), title: const Text('Choose a photo', mr: 'Photo निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-          ListTile(key: const Key('doc-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded), title: const Text('Choose a PDF', mr: 'PDF निवडा'), onTap: () => Navigator.pop(c, 'pdf')),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
+Future<String?> askFileSource(BuildContext context, String title) => askAttach(context, title: title, sub: _t('Lion checks the document before it is saved.', 'Save होण्याआधी Lion कागदपत्र तपासतो.'));
 
 /// LION VERIFIES IT (pictures 08–10): "Lion is verifying…" while the file goes up and Lion reads it; then Verified – saved (Done /
 /// Verify next) or Not verified – not saved, with Lion's reason and what to do (Choose file / Take photo again). Pops 'done', 'next',
@@ -799,7 +787,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
   Future<void> _verify({String replaces = ''}) async {
     var how = await askFileSource(context, tr('${k['name']}'));
     while (how != null && mounted) {
-      if (how != 'pdf') await LostPhoto.expect('hrdoc:${k['key']}:$replaces');
+      if (how != 'pdf' && how != 'files') await LostPhoto.expect('hrdoc:${k['key']}:$replaces');
       List<({String name, Uint8List bytes})> got = const [];
       try {
         got = await pickAttFiles(how, 1);

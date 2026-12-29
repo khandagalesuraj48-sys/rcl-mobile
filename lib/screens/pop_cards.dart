@@ -330,7 +330,7 @@ class _PopBodyState extends State<_PopBody> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.x.chat != null) hold ??= FileHold(widget.ask, SessionScope.read(context).api.hrFile, locked: true);
+    if (widget.x.chat != null) hold ??= FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c), locked: true);
   }
 
   @override

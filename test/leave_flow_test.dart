@@ -74,7 +74,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('lp-add')));
     await t.tap(find.byKey(const Key('lp-add')));
     await settle(t, 600);
-    await t.tap(find.byKey(const Key('lp-pdf')));
+    await t.tap(find.byKey(const Key('att-pdf')));
     await settle(t, 600);
     await t.ensureVisible(find.byKey(const Key('leave-send')));
     await t.tap(find.byKey(const Key('leave-send')));
@@ -107,7 +107,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('lp-add')));
     await t.tap(find.byKey(const Key('lp-add')));
     await settle(t, 600);
-    await t.tap(find.byKey(const Key('lp-pdf')));
+    await t.tap(find.byKey(const Key('att-pdf')));
     await settle(t, 600);
     expect(find.text('note.pdf'), findsOneWidget);
     await t.ensureVisible(find.byKey(const Key('leave-send')));
@@ -218,7 +218,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('lp-add')));
     await t.tap(find.byKey(const Key('lp-add')));
     await settle(t, 600);
-    await t.tap(find.byKey(const Key('lp-pdf')));
+    await t.tap(find.byKey(const Key('att-pdf')));
     await settle(t, 600);
     await t.ensureVisible(find.byKey(const Key('lc-save')));
     await t.tap(find.byKey(const Key('lc-save')));

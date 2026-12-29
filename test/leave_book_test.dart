@@ -74,7 +74,7 @@ void main() {
     })));
     await settle(t, 1500);
     expect(t.widget<Text>(find.byKey(const Key('leave-bal'))).data, '3.5', reason: 'the one balance: paid 2 + comp-off 1.5');
-    expect(t.widget<Text>(find.byKey(const Key('leave-two'))).data, 'Paid leave 2 · Comp-off 1.5', reason: '(3.155.0) on the card, under the balance');
+    expect(t.widget<Text>(find.byKey(const Key('leave-two'))).data, 'Paid leave 2 • Comp-off 1.5', reason: '(3.155.0) on the card, under the balance');
     // (3.241.0) no Ledger and no Rules tab in the app any more
     expect(find.byKey(const Key('leave-t-led')), findsNothing);
     expect(find.byKey(const Key('leave-ledger')), findsNothing);

@@ -19,6 +19,7 @@ import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'leave.dart' show leaveHero;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import 'messages.dart' show FileHold, FilesRow;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? v) {
@@ -312,7 +313,7 @@ Widget _line(String name, String v, {bool red = false}) => Padding(
     );
 
 /// a question with a box; null – not sent
-Future<String?> _askText(BuildContext context, {required String title, required String body, required String hint, required bool must, required String yes}) async {
+Future<String?> _askText(BuildContext context, {required String title, required String body, required String hint, required bool must, required String yes, FileHold? files}) async {
   final t = TextEditingController();
   final ok = await popDialog<bool>(
     context: context,
@@ -324,10 +325,11 @@ Future<String?> _askText(BuildContext context, {required String title, required 
           m.Text(body, style: const TextStyle(fontSize: 15, height: 1.4)),
           const SizedBox(height: 14),
           TextField(key: const Key('ma-text'), controller: t, maxLength: 300, minLines: 2, maxLines: 5, onChanged: (_) => set(() {}), decoration: InputDecoration(hintText: hint, border: const OutlineInputBorder())),
+          if (files != null) FilesRow(files, button: true),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Cancel', mr: 'नको')),
-          FilledButton(key: const Key('ma-send'), onPressed: must && t.text.trim().length < 3 ? null : () => Navigator.pop(c, true), child: m.Text(yes)),
+          ListenableBuilder(listenable: files ?? t, builder: (_, __) => FilledButton(key: const Key('ma-send'), onPressed: must && t.text.trim().length < 3 || files?.busy == true ? null : () => Navigator.pop(c, true), child: m.Text(yes))),
         ],
       ),
     )),
@@ -389,11 +391,12 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
       ))),
     );
     if (kind == null || !mounted) return;
-    final text = await _askText(context, title: kind == 'lost' ? _t('Lost – tell HR', 'हरवली – HR ला कळवा') : _t('Damaged – tell HR', 'बिघडली – HR ला कळवा'), body: kind == 'lost' ? _t('Write what happened. HR and your reporting person are told at once. Stolen? File a police complaint first and write its number here (Asset Policy).', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते. चोरी झाली असेल तर आधी police complaint करा आणि तिचा नंबर इथे लिहा (Asset Policy).') : _t('Write what happened. HR and your reporting person are told at once.', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते.'), hint: _t('When, where, how', 'कधी, कुठे, कसे'), must: true, yes: _t('Tell HR', 'HR ला कळवा'));
+    final hold = FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c)); // (3.267.0) photos or a PDF of it
+    final text = await _askText(context, title: kind == 'lost' ? _t('Lost – tell HR', 'हरवली – HR ला कळवा') : _t('Damaged – tell HR', 'बिघडली – HR ला कळवा'), body: kind == 'lost' ? _t('Write what happened. HR and your reporting person are told at once. Stolen? File a police complaint first and write its number here (Asset Policy).', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते. चोरी झाली असेल तर आधी police complaint करा आणि तिचा नंबर इथे लिहा (Asset Policy).') : _t('Write what happened. HR and your reporting person are told at once.', 'काय झाले ते लिहा. HR आणि तुमच्या reporting person ला लगेच कळते.'), hint: _t('When, where, how', 'कधी, कुठे, कसे'), must: true, yes: _t('Tell HR', 'HR ला कळवा'), files: hold);
     if (text == null || !mounted) return;
     setState(() => busy = true);
     try {
-      final r = await widget.ask({'action': 'myAssetTellSave', 'give': a['give'], 'kind': kind, 'text': text});
+      final r = await widget.ask({'action': 'myAssetTellSave', 'give': a['give'], 'kind': kind, 'text': text, if (hold.files.isNotEmpty) 'files': hold.body});
       if (!mounted) return;
       setState(() {
         now = r;

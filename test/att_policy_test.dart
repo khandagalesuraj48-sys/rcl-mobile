@@ -51,7 +51,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('lp-add')));
     await t.tap(find.byKey(const Key('lp-add')));
     await settle(t, 600);
-    await t.tap(find.byKey(const Key('lp-pdf')));
+    await t.tap(find.byKey(const Key('att-pdf')));
     await settle(t, 600);
   }
 

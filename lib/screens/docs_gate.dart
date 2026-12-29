@@ -21,7 +21,7 @@ import '../ui/done_pop.dart' show donePop;
 import '../ui/hr_skin.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/widgets.dart' show errText, showSheet;
+import '../ui/widgets.dart' show errText;
 import 'attach_box.dart' show pickAttFiles;
 import 'attendance.dart' show hrModule;
 import 'consent_gate.dart' show lionMay, lionNoWords;
@@ -33,6 +33,7 @@ import 'not_available.dart' show showPanMonth;
 import 'papers_time.dart' show showPapersTime;
 import 'policy_gate.dart' show PolicyGateScreen;
 import '../ui/skeleton.dart';
+import 'messages.dart' show askAttach;
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -228,28 +229,14 @@ class _DocGateScreenState extends State<DocGateScreen> {
   Future<void> _add(Map doc) async {
     if (busy.isNotEmpty) return;
     final key = '${doc['key']}';
-    final how = await showSheet<String>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 2), child: Align(alignment: Alignment.centerLeft, child: Text('Add ${doc['name']}', mr: '${doc['name']} जोडा', style: TextStyle(fontFamily: 'Royal', fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)))),
-          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text('Pick one or more — photos or a PDF.', mr: 'एक किंवा अनेक निवडा — photos किंवा PDF.', style: TextStyle(fontSize: 12.5, color: sk.muted)))),
-          ListTile(key: const Key('dg-camera'), leading: const Icon(Icons.photo_camera_rounded, color: _acc), title: const Text('Camera', mr: 'Camera'), subtitle: const Text('Take a photo now', mr: 'आता photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-          ListTile(key: const Key('dg-gallery'), leading: const Icon(Icons.photo_library_rounded, color: Color(0xFF3F5BD6)), title: const Text('Photos', mr: 'Photos'), subtitle: const Text('Pick several at once', mr: 'एकत्र अनेक निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-          ListTile(key: const Key('dg-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFC85A3C)), title: const Text('PDF file', mr: 'PDF file'), subtitle: const Text('A scan or document', mr: 'scan किंवा document'), onTap: () => Navigator.pop(c, 'pdf')),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
+    final how = await askAttach(context, title: _t('Add ${doc['name']}', '${doc['name']} जोडा'), sub: _t('One or more photos, or a PDF.', 'एक किंवा अनेक photo, किंवा PDF.'));
     if (how == null || !mounted) return;
     setState(() {
       busy = key;
       err = '';
     });
     try {
-      if (how != 'pdf') await LostPhoto.expect('hrdoc:$key:');
+      if (how != 'pdf' && how != 'files') await LostPhoto.expect('hrdoc:$key:');
       final got = await pickAttFiles(how, 10);
       await LostPhoto.done();
       if (got.isEmpty) {

@@ -230,7 +230,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    hold ??= FileHold(widget.ask, SessionScope.read(context).api.hrFile);
+    hold ??= FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c));
   }
 
   Map one = const {}; // (3.251.0) the day itself as the server said it: `reg_until`, `reg_open` – the 24 hours of rcl-hr lib/attpolicy.js

@@ -47,7 +47,7 @@ import 'team_boss.dart' show changeReportingPerson;
 import 'team_tv.dart' show TeamTv, TeamTvHome;
 import 'wa_connect.dart';
 import 'hr_office.dart';
-import 'messages.dart' show openChat;
+import 'messages.dart' show openChat, askAttach;
 import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
 import 'my_docs.dart' show FileViewer, ViewFile, verifyOrAdd;
@@ -1229,17 +1229,7 @@ class _AccountScreenState extends State<AccountScreen> {
 /// (3.109.0, asked 12-11-2026: "user swatacha photo pn set karu shakel profile picture") MY PHOTO: he takes or chooses a picture
 /// of himself – it is kept as his paper "Photo" (the HR office sees it on his page and in its list). true = set.
 Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
-  final how = await showSheet<String>(
-    context: context,
-    builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(padding: EdgeInsets.fromLTRB(20, 16, 20, 6), child: Align(alignment: Alignment.centerLeft, child: Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)))),
-        ListTile(key: const Key('photo-camera'), leading: const Icon(Icons.photo_camera_rounded), title: const Text('Take a photo', mr: 'Photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-        ListTile(key: const Key('photo-gallery'), leading: const Icon(Icons.photo_library_rounded), title: const Text('Choose a photo', mr: 'Photo निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-        const SizedBox(height: 8),
-      ]),
-    ),
-  );
+  final how = await askAttach(context, title: _t('My photo', 'माझा photo'), pdf: false);
   if (how == null || !context.mounted) return false;
   try {
     final got = await pickAttFiles(how, 1);

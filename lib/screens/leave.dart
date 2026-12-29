@@ -54,6 +54,7 @@ import 'leave_give.dart' show GivenCard;      // (3.262.0) the days asked and th
 import 'leave_rule.dart' show LeaveRuleBox;
 import 'paper_strip.dart';
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;
+import 'messages.dart' show AttachTiles, askAttach;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(String ymd) => ymd.length >= 10 ? '${ymd.substring(8, 10)}-${ymd.substring(5, 7)}-${ymd.substring(0, 4)}' : ymd;
@@ -625,17 +626,7 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
 
   Future<void> _add() async {
     if (busy) return;
-    final how = await showSheet<String>(
-      context: context,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(key: const Key('lf-camera'), leading: const Icon(Icons.photo_camera_rounded), title: const Text('Take a photo', mr: 'Photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-          ListTile(key: const Key('lf-gallery'), leading: const Icon(Icons.photo_library_rounded), title: const Text('Choose a photo', mr: 'Photo निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-          ListTile(key: const Key('lf-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded), title: const Text('Choose a PDF', mr: 'PDF निवडा'), onTap: () => Navigator.pop(c, 'pdf')),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
+    final how = await askAttach(context);
     if (how == null || !mounted) return;
     setState(() {
       busy = true;
@@ -735,17 +726,7 @@ class LeavePaper {
 
 /// The camera, the gallery or a PDF – one paper; null when he went back. Throws ApiError when it is not a photo or a PDF.
 Future<LeavePaper?> pickLeavePaper(BuildContext context) async {
-  final how = await showSheet<String>(
-    context: context,
-    builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(key: const Key('lp-camera'), leading: const Icon(Icons.photo_camera_rounded), title: const Text('Take a photo', mr: 'Photo काढा'), onTap: () => Navigator.pop(c, 'camera')),
-        ListTile(key: const Key('lp-gallery'), leading: const Icon(Icons.photo_library_rounded), title: const Text('Choose a photo', mr: 'Photo निवडा'), onTap: () => Navigator.pop(c, 'gallery')),
-        ListTile(key: const Key('lp-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded), title: const Text('Choose a PDF', mr: 'PDF निवडा'), onTap: () => Navigator.pop(c, 'pdf')),
-        const SizedBox(height: 8),
-      ]),
-    ),
-  );
+  final how = await askAttach(context);
   if (how == null) return null;
   final files = await pickAttFiles(how, 1);
   if (files.isEmpty) return null;
@@ -771,28 +752,16 @@ Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, requ
     needed ? (special ? 'Proof (needed)' : 'Paper (needed)') : 'Paper (if you have it)',
     needed ? (special ? 'पुरावा (आवश्यक)' : 'कागद (आवश्यक)') : 'कागद (असल्यास)',
     Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      for (final (i, p) in papers.indexed)
-        Container(
-          key: Key('lp-$i'),
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-          decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
-          child: Row(children: [
-            Icon(p.type == 'application/pdf' ? Icons.picture_as_pdf_rounded : Icons.image_rounded, size: 20, color: sk.muted),
-            const SizedBox(width: 8),
-            Expanded(child: m.Text(p.name.isEmpty ? (p.type == 'application/pdf' ? 'PDF' : 'Photo') : p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: sk.ink))),
-            m.Text(p.bytes.length >= 1048576 ? '${(p.bytes.length / 1048576).toStringAsFixed(1)} MB' : '${(p.bytes.length / 1024).ceil()} KB', style: TextStyle(fontSize: 12, color: sk.faint)),
-            IconButton(key: Key('lp-rm-$i'), tooltip: _t('Remove', 'काढा'), onPressed: busy ? null : () => onRemove(i), icon: Icon(Icons.close_rounded, size: 20, color: sk.muted)),
-          ]),
-        ),
-      if (papers.length < 5)
-        OutlinedButton.icon(
-          key: const Key('lp-add'),
-          onPressed: busy ? null : onAdd,
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), side: BorderSide(color: papers.isEmpty && needed ? C.red : sk.line)),
-          icon: Icon(Icons.attach_file_rounded, size: 19, color: sk.ink),
-          label: Text('+ Attach a paper', mr: '+ कागद जोडा', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-        ),
+      AttachTiles(
+        files: [for (final p in papers) (name: p.name.isEmpty ? (p.type == 'application/pdf' ? 'PDF' : 'Photo') : p.name, pdf: p.type == 'application/pdf', bytes: p.type == 'application/pdf' ? null : p.bytes, ready: true)],
+        room: papers.length < 5,
+        enabled: !busy,
+        need: papers.isEmpty && needed,
+        removeKey: 'lp-rm',
+        addKey: 'lp-add',
+        onAdd: onAdd,
+        onRemove: onRemove,
+      ),
       if (papers.isEmpty && !special) Padding(padding: const EdgeInsets.only(top: 6), child: Text('A photo or a PDF – a doctor\'s note, a card, a ticket. A leave is not sent without it.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
     ]));
 

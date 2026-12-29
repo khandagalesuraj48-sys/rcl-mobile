@@ -49,6 +49,11 @@ Future<List<({String name, Uint8List bytes})>> _pickFiles(String how, int room) 
     if (r == null) return [];
     return [for (final f in r.files.take(room)) if (f.bytes != null) (name: f.name, bytes: f.bytes!)];
   }
+  if (how == 'files') {
+    // (3.267.0 – his approved picture "Attachments": Files = PDF or image) HR's own places
+    final r = await AppLock.whileOutside(() => FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'], allowMultiple: room > 1, withData: true));
+    return [for (final f in r?.files.take(room) ?? const <PlatformFile>[]) if (f.bytes != null) (name: f.name, bytes: f.bytes!)];
+  }
   var camera = how == 'camera';
   if (onComputer) camera = false;
   if (camera && Platform.isAndroid) {

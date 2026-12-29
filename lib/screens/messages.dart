@@ -34,6 +34,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/royal.dart';
 import '../ui/royal_kit.dart';
+import '../ui/theme.dart' show royal;
 import '../ui/scope.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/t.dart';
@@ -92,7 +93,7 @@ class FileHold extends ChangeNotifier {
     try {
       for (final x in await pickAttFiles(how, max - files.length)) {
         if (files.length >= max) break;
-        final f = HeldFile(x.name.length > 100 ? x.name.substring(0, 100) : x.name, how == 'pdf' || x.name.toLowerCase().endsWith('.pdf'), x.bytes);
+        final f = HeldFile(x.name.length > 100 ? x.name.substring(0, 100) : x.name, how == 'pdf' || x.name.toLowerCase().endsWith('.pdf') || (x.bytes.length > 4 && x.bytes[0] == 0x25 && x.bytes[1] == 0x50 && x.bytes[2] == 0x44 && x.bytes[3] == 0x46), x.bytes);
         if (f.pdf && x.bytes.length > 10 << 20) {
           err = w3('The PDF is over 10 MB.', 'PDF 10 MB पेक्षा मोठी आहे.', 'PDF 10 MB से बड़ी है।');
           continue;
@@ -166,34 +167,47 @@ class HeldFile {
 }
 
 /// (3.267.0 – his approved picture "Attachments") the ONE sheet of every attachment: Camera · Gallery · Files
-Future<String?> askAttach(BuildContext context) => showSheet<String>(
+/// [title]: for what (a document's name); [pdf] false: photos only (his own photo). Gives 'camera' / 'gallery' / 'files' / null.
+Future<String?> askAttach(BuildContext context, {String title = '', String sub = '', bool pdf = true}) => showSheet<String>(
       context: context,
       backgroundColor: sk.card,
       showDragHandle: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: Color(0xFFD9A93F), width: 1.5)),
       builder: (c) {
-        Widget one(String k, IconData icon, String t) => Expanded(
-              child: GestureDetector(
-                key: Key('att-$k'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => Navigator.of(c).pop(k),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 58, height: 58, alignment: Alignment.center, decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(20)), child: Icon(icon, size: 27, color: sk.ink)),
-                  const SizedBox(height: DS.s2),
-                  m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: sk.ink)),
-                ]),
+        Widget one(String k, String back, IconData icon, String t, String s, bool gold) => Expanded(
+              child: Semantics(
+                button: true,
+                child: GestureDetector(
+                  key: Key('att-$k'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Navigator.of(c).pop(back),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Container(width: 66, height: 66, alignment: Alignment.center, decoration: BoxDecoration(gradient: gold ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(22)), child: Icon(icon, size: 29, color: gold ? Sk.goldInk : Royal.gold)),
+                    const SizedBox(height: DS.s2 + 2),
+                    m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                    m.Text(s, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: sk.muted)),
+                  ]),
+                ),
               ),
             );
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s6),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Attach', mr: 'जोडा', style: TextStyle(fontFamily: 'Royal', fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
-            const SizedBox(height: DS.s4),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              one('camera', Icons.photo_camera_rounded, w3('Camera', 'Camera', 'Camera')),
-              one('gallery', Icons.photo_library_rounded, w3('Gallery', 'Gallery', 'Gallery')),
-              one('pdf', Icons.description_rounded, w3('Files', 'Files', 'Files')),
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(DS.s5, 0, DS.s5, DS.s5),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              m.Text(title.isEmpty ? w3('Add attachment', 'Photo / PDF जोडा', 'Photo / PDF जोड़ें') : title, style: royal(20, sk.ink)),
+              const SizedBox(height: 2),
+              m.Text(sub.isNotEmpty ? sub : pdf ? w3('Photo or PDF', 'Photo किंवा PDF', 'Photo या PDF') : w3('Photo', 'Photo', 'Photo'), style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.35)),
+              const SizedBox(height: DS.s5),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                one('camera', 'camera', Icons.photo_camera_rounded, w3('Camera', 'Camera', 'Camera'), w3('Take a photo', 'Photo काढा', 'Photo लें'), false),
+                one('gallery', 'gallery', Icons.photo_library_rounded, w3('Gallery', 'Gallery', 'Gallery'), w3('Choose photos', 'Photo निवडा', 'Photo चुनें'), true),
+                if (pdf) one('pdf', 'files', Icons.picture_as_pdf_rounded, w3('Files', 'Files', 'Files'), w3('PDF or image', 'PDF किंवा photo', 'PDF या photo'), false),
+              ]),
+              const SizedBox(height: DS.s5),
+              rkButton(w3('Cancel', 'नको', 'रद्द करें'), key: const Key('att-no'), kind: RK.line, onTap: () => Navigator.of(c).pop()),
             ]),
-          ]),
+          ),
         );
       },
     );
@@ -209,7 +223,8 @@ class FilesRow extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: hold,
         builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          if (hold.files.isNotEmpty)
+          if (button) _tiles(context),
+          if (!button && hold.files.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: DS.s2),
               child: Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
@@ -228,19 +243,121 @@ class FilesRow extends StatelessWidget {
               ]),
             ),
           if (hold.err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s1), child: m.Text(hold.err, key: const Key('held-err'), style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.error))),
-          if (button && hold.files.length < FileHold.max)
-            TextButton.icon(
-              key: const Key('att-add'),
-              style: TextButton.styleFrom(minimumSize: Size(0, DS.ctl()), padding: const EdgeInsets.symmetric(horizontal: DS.s2), foregroundColor: sk.link),
-              onPressed: () async {
-                final h = await askAttach(context);
-                if (h != null) await hold.pick(h);
-              },
-              icon: const Icon(Icons.attach_file_rounded, size: 19),
-              label: m.Text(w3('Attach a photo or PDF', 'Photo किंवा PDF जोडा', 'Photo या PDF जोड़ें'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+        ]),
+      );
+
+  Widget _tiles(BuildContext context) => AttachTiles(
+        key: const Key('held-tiles'),
+        files: [for (final f in hold.files) (name: f.name, pdf: f.pdf, bytes: f.bytes, ready: f.path.isNotEmpty)],
+        room: hold.files.length < FileHold.max,
+        removeKey: 'held-x',
+        addKey: 'att-add',
+        onRemove: (i) => hold.remove(hold.files[i]),
+        onAdd: () async {
+          final h = await askAttach(context);
+          if (h != null) await hold.pick(h);
+        },
+      );
+}
+
+/// (3.267.0 – his approved picture "Attachments") each file a tile with its ✕ and its name, a dashed gold "Add" after them.
+/// A NEW form with files takes this (or [FilesRow]) – never a row of its own.
+class AttachTiles extends StatelessWidget {
+  const AttachTiles({super.key, required this.files, required this.onAdd, required this.onRemove, this.room = true, this.enabled = true, this.removeKey = 'at-x', this.addKey = 'at-add', this.need = false});
+  final List<({String name, bool pdf, Uint8List? bytes, bool ready})> files;
+  final VoidCallback onAdd;
+  final void Function(int) onRemove;
+  final bool room, enabled, need;
+  final String removeKey, addKey;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: DS.s1),
+        child: Wrap(spacing: DS.s3, runSpacing: DS.s3, children: [
+          for (final (i, f) in files.indexed)
+            SizedBox(
+              width: 92,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(
+                  width: 92,
+                  height: 92,
+                  child: Stack(clipBehavior: Clip.none, children: [
+                    Positioned.fill(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          color: f.pdf ? const Color(0xFFB9473B) : sk.blank,
+                          alignment: Alignment.center,
+                          child: !f.ready
+                              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
+                              : f.pdf
+                                  ? const Icon(Icons.picture_as_pdf_rounded, size: 36, color: Colors.white)
+                                  : f.bytes == null
+                                      ? Icon(Icons.image_rounded, size: 34, color: sk.muted)
+                                      : Image.memory(f.bytes!, width: 92, height: 92, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => Icon(Icons.image_rounded, size: 34, color: sk.muted)),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: -8,
+                      top: -8,
+                      child: Semantics(
+                        button: true,
+                        label: w3('Remove', 'काढा', 'हटाएँ'),
+                        child: GestureDetector(
+                          key: Key('$removeKey-$i'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: enabled ? () => onRemove(i) : null,
+                          child: Padding(padding: const EdgeInsets.all(4), child: Container(width: 27, height: 27, decoration: BoxDecoration(shape: BoxShape.circle, color: sk.card, border: Border.all(color: sk.line), boxShadow: sk.shadow), child: Icon(Icons.close_rounded, size: 16, color: lateInk()))),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: DS.s1),
+                m.Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: sk.muted)),
+              ]),
+            ),
+          if (room)
+            Semantics(
+              button: true,
+              label: w3('Add attachment', 'Photo / PDF जोडा', 'Photo / PDF जोड़ें'),
+              child: GestureDetector(
+                key: Key(addKey),
+                behavior: HitTestBehavior.opaque,
+                onTap: enabled ? onAdd : null,
+                child: CustomPaint(
+                  painter: _Dashes(need ? const Color(0xFFB3261E) : const Color(0xFFD9A93F)),
+                  child: SizedBox(
+                    width: 92,
+                    height: 92,
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_rounded, size: 26, color: waitInk()), FittedBox(child: m.Text(w3('Add', 'जोडा', 'जोड़ें'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk())))]),
+                  ),
+                ),
+              ),
             ),
         ]),
       );
+}
+
+/// a dashed gold edge
+class _Dashes extends CustomPainter {
+  const _Dashes(this.c);
+  final Color c;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = c
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8;
+    for (final x in (Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(1), const Radius.circular(20)))).computeMetrics()) {
+      for (var d = 0.0; d < x.length; d += 11) {
+        canvas.drawPath(x.extractPath(d, d + 6.5), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashes old) => old.c != c;
 }
 
 /// The files of a message that was sent – pressed: opened inside the app.
@@ -1074,7 +1191,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    hold ??= FileHold(widget.ask, SessionScope.read(context).api.hrFile, locked: true);
+    hold ??= FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c), locked: true);
   }
 
   bool _front = true;
