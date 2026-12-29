@@ -11721,6 +11721,48 @@ void main() {
 
   String hoBox(WidgetTester t, String key) => (t.widget(find.byKey(Key(key))) as TextField).controller!.text;
 
+  testWidgets('(Mechanical update-379) HO: the separate cards Inactive – paid by the account itself or in Cash, no vehicle number to pick', (t) async {
+    phone(t);
+    final srv = hoServer();
+    for (final c in srv.cards) {
+      c['active'] = false;
+    }
+    srv.cards.insert(0, {'name': 'BPCL SMARTFLEET', 'last4': '', 'type': 'Fuel card', 'cars': <String>[], 'opening': 0, 'openDate': '2026-10-01', 'active': true, 'paid': 0, 'spent': 0, 'balance': 50045, 'fills': 0, 'payments': 0, 'lastFill': '', 'used': true, 'account': 'BPCL SMARTFLEET', 'cardNo': '', 'issuer': 'Bharat Petroleum', 'acct': true});
+    hoCamera();
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    expect((t.widget(find.byKey(const Key('home-cards-total'))) as dynamic).data, '₹ 50,045', reason: 'the one account, once');
+    await hoNewFill(t);
+    await t.tap(find.byKey(const Key('d-machine')));
+    await settle(t, 800);
+    await t.tap(find.text('MH-12-HO-1163').last);
+    await net(t);
+    await t.enterText(find.byKey(const Key('ho-km')), '45900');
+    await settle(t, 300);
+    await tapK(t, 'ho-next');
+    await net(t);
+    expect(find.byKey(const Key('ho-card-HDFC FUEL')), findsNothing);
+    expect(find.byKey(const Key('ho-card-SBI CREDIT')), findsNothing);
+    expect(find.byKey(const Key('ho-card-q')), findsNothing, reason: 'two ways only – no list');
+    expect(find.descendant(of: find.byKey(const Key('ho-pay-card')), matching: find.text('BPCL SMARTFLEET')), findsOneWidget);
+    await tapK(t, 'ho-next');
+    await settle(t, 300);
+    expect(find.textContaining('Pick how it was paid'), findsOneWidget, reason: 'nothing picked by itself');
+    await tapK(t, 'ho-pay-card');
+    await net(t);
+    for (final k in ['pump', 'bill', 'slip']) {
+      await tapK(t, 'ho-photo-$k');
+      await net(t);
+    }
+    await tapK(t, 'ho-next');
+    await net(t);
+    await tapK(t, 'ho-save');
+    await net(t);
+    expect([srv.saved.last['source'], srv.saved.last['amount']], ['BPCL SMARTFLEET', 4000]);
+    expect(s.accounts.first.balance, 46045);
+  });
+
   testWidgets('(3.129.0 – Mechanical update-259) HO: a new fill in four steps – the vehicle and its dashboard (Lion reads the KM), Card or Cash (the cards he used last on top, then all with their vehicles; the account\'s ONE balance), the pump dispenser, bill and payment slip needed and read by Lion together (its checks shown), Other photos; Back keeps everything; the save as before with its photos; Home: the account\'s balance, never its cards added up', (t) async {
     phone(t);
     final srv = hoServer();
