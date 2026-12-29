@@ -15,6 +15,7 @@ import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/attach_box.dart' show pickAttFiles;
+import 'package:rcl_mobile/screens/hr_places.dart' show StillMap, StillMapState;
 import 'package:rcl_mobile/ui/one_screen.dart';
 
 import 'fake_attend.dart';
@@ -211,6 +212,30 @@ void main() {
     }
     expect(find.textContaining(RegExp(r'\d+ ?(ms|hr)\b')), findsNothing);
     expect(k('hh-for'), findsNothing, reason: '(3.266.0)');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('(3.267.0) the map of Home stands still: the clock, his place read again, Home read again, a line above it – the SAME map, one size; he moves far: made once more', (t) async {
+    phone(t);
+    await home(t);
+    await t.pump(const Duration(seconds: 3));
+    await net(t);
+    final kit = AttendKit.kit as FakeAttendKit, map = t.state<StillMapState>(find.byType(StillMap)), el = t.element(k('hh-map')), size = t.renderObject<RenderBox>(k('hh-map')).size, made = map.made;
+    for (var i = 0; i < 8; i++) {
+      kit.lat += i.isEven ? .00009 : -.00009; // some 10 m, as a phone lying on a table says
+      await t.pump(const Duration(seconds: 15));
+      await net(t);
+    }
+    await t.pump(const Duration(minutes: 2));
+    await t.drag(k('hr-home'), const Offset(0, 400)); // pulled down: everything read again
+    await t.pump(const Duration(seconds: 1));
+    await net(t);
+    await t.pump(const Duration(seconds: 2));
+    expect([map.mounted, map.made, identical(el, t.element(k('hh-map'))), t.renderObject<RenderBox>(k('hh-map')).size == size], [true, made, true, true], reason: 'the same map');
+    kit.lat += .02;
+    await t.pump(const Duration(seconds: 15));
+    await net(t);
+    expect([map.mounted, map.made, identical(el, t.element(k('hh-map')))], [true, made + 1, true], reason: 'he is somewhere else: its pins once more, never a new map');
     expect(t.takeException(), isNull);
   });
 

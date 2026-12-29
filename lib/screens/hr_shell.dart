@@ -353,6 +353,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (mounted && k.isNotEmpty) setState(() {});
   }
 
+  final _mapKey = GlobalKey<StillMapState>(); // (3.267.0) the map stays the same one wherever its card stands on the page
   final _locs = ScrollController(); // (his places slide inside their card)
   @override
   void dispose() {
@@ -872,11 +873,11 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         InfoLine(_t('${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} is not marked yet – it is safe on this phone and is sent by itself.', '${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} अजून लागलेले नाही – ते या phone मध्ये सुरक्षित आहे आणि आपोआप पाठवले जाईल.'), help: false, key: Key('hh-kept-${k.kind}')),
     ];
     // one part under another, clear of the sides; the head over the whole width
-    Widget in_(Widget x) => Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s4), child: x);
+    Widget in_(Widget x, [String? k]) => Padding(key: k == null ? null : ValueKey('p-$k'), padding: const EdgeInsets.symmetric(horizontal: DS.s4), child: x);
     Widget one(List<Widget> l) => OneScreen(
           spare: wide ? 24 : 90,
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < l.length; i++) Padding(padding: EdgeInsets.only(bottom: i == l.length - 1 ? DS.s2 : DS.s3 + 1), child: l[i]),
+            for (var i = 0; i < l.length; i++) Padding(key: l[i].key is ValueKey<String> ? ValueKey('o-${(l[i].key! as ValueKey<String>).value}') : null, padding: EdgeInsets.only(bottom: i == l.length - 1 ? DS.s2 : DS.s3 + 1), child: l[i]),
           ]),
         );
     Widget side(List<Widget?> l) => Expanded(
@@ -913,10 +914,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       _head(s),
       if (_src.isNotEmpty) live,
       for (final x in say) in_(x),
-      in_(Rise(order: 1, child: _hero(s))),
-      if (team != null) in_(Rise(order: 2, child: team)),
-      in_(Rise(order: 3, child: _quick())),
-      if (locs != null) in_(Rise(order: 4, child: locs)),
+      in_(Rise(order: 1, child: _hero(s)), 'hero'),
+      if (team != null) in_(Rise(order: 2, child: team), 'team'),
+      in_(Rise(order: 3, child: _quick()), 'quick'),
+      if (locs != null) in_(Rise(order: 4, child: locs), 'locs'),
       if (mess != null) in_(mess),
     ]);
   }
@@ -1193,7 +1194,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).push(hrRoute<void>(PlacesMapScreen(places: places))),
               child: Stack(children: [
-                Positioned.fill(child: IgnorePointer(child: PlacesMap(places: places, fix: fix, live: false, tall: true))),
+                Positioned.fill(child: IgnorePointer(child: StillMap(key: _mapKey, places: places, fix: fix))),
                 Positioned(
                   right: DS.s2,
                   bottom: DS.s2,

@@ -111,6 +111,55 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
 /// Where he stands for each of [places] (by the place's id); empty while the phone's place is not known.
 Map<String, PlaceHit> placeHits(List<WorkPlace> places, AttendFix? fix) => fix == null ? const {} : {for (final p in places) p.id: placeCheck(p, fix.lat, fix.lng)};
 
+/// HOME'S MAP, STEADY (3.267.0 – his words of 29-12-2026: "ha map flicker je hotey te fix kr"). The phone draws a map as a picture of its own; every time its size, its pins or its place on the page
+/// changed it was drawn again – a blink. Home is built again at every reading (the clock, his place every 15 s, a count that came), so here the SAME map is given back until something of it really
+/// changed: another place, inside / outside, or he moved far enough to be seen on it. It has one size for a phone ([_size]) and is only cut to its box – never laid out again.
+class StillMap extends StatefulWidget {
+  const StillMap({super.key, required this.places, required this.fix});
+  final List<WorkPlace> places;
+  final AttendFix? fix;
+  @override
+  State<StillMap> createState() => StillMapState();
+}
+
+class StillMapState extends State<StillMap> {
+  Widget? _map;
+  String _was = '';
+  AttendFix? _me;
+  double _w = 0;
+
+  /// how many times the map was made (a test asks)
+  int made = 0;
+
+  /// what is seen of it: the places and inside / outside, the look
+  String _sign(Map<String, PlaceHit> hits) => [
+        for (final p in widget.places) '${p.id}|${p.name}|${p.shape}|${p.lat}|${p.lng}|${p.radius}|${p.points}|${hits[p.id]?.inside}',
+        '${sk.dark}',
+      ].join('~');
+
+  /// far enough to be seen on so small a map: 60 m, or a tenth of the way to the nearest place
+  bool _moved(AttendFix? a, AttendFix? b, Map<String, PlaceHit> hits) {
+    if (a == null || b == null) return (a == null) != (b == null);
+    final m = const Distance().as(LengthUnit.Meter, LatLng(a.lat, a.lng), LatLng(b.lat, b.lng));
+    final near = hits.values.fold<int>(1 << 30, (n, h) => math.min(n, h.inside ? 0 : h.distance));
+    return m > math.max(60, near == 1 << 30 ? 0 : near / 10);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fix = widget.fix ?? _me, hits = placeHits(widget.places, fix), sign = _sign(hits);
+    final w = (MediaQuery.sizeOf(context).shortestSide * .45).clamp(150.0, 340.0).roundToDouble();
+    if (_map == null || sign != _was || w != _w || _moved(_me, fix, hits)) {
+      _was = sign;
+      _me = fix;
+      _w = w;
+      made++;
+      _map = RepaintBoundary(child: PlacesMap(places: widget.places, fix: fix, live: false, tall: true));
+    }
+    return ClipRect(child: FittedBox(fit: BoxFit.cover, alignment: Alignment.bottomLeft, clipBehavior: Clip.hardEdge, child: SizedBox(width: w, height: 148, child: _map)));
+  }
+}
+
 /// The places on a map. [live]: it moves and zooms (the big map); else a picture that stays still (Home).
 class PlacesMap extends StatelessWidget {
   const PlacesMap({super.key, required this.places, required this.fix, required this.live, this.tall = false});
