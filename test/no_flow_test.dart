@@ -44,7 +44,7 @@ void main() {
     expect(isNoFlow({'ok': true}), false);
     expect(isNoFlow(null), false, reason: 'an HR server of before says nothing: as before');
     expect(noFlowText(words), contains('Contact the HR office'));
-    expect(noFlowText(null), contains('HR office'));
+    expect(noFlowText(null), contains('contact HR'));
     expect(isNoFlowError(ApiError('x', code: 'noflow')), true);
   });
 

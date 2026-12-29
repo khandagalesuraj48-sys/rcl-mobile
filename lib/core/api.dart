@@ -909,6 +909,8 @@ class Api {
     'myCost', 'leaveGiveTry', // (3.262.0) his indirect salary; what other days of a leave count
     'myMonth', 'myHr', 'mySlips', 'myPayLive', 'myTeam', 'teamHistory', 'myPlaces', 'myProfile', 'myDocs', 'myDocCheck', 'myNotices', 'flowList', 'flowOpen', 'flowCount', 'myLeaveFiles', 'myLeaveFileLink', 'teamBossPick', //
     'onbMine', 'falconCard', 'onbList', 'onbOpen', 'onbSetup', 'neList', 'neOpen', 'neSetup', 'transferList', 'transferOpen', 'transferSetup', 'teamAll', 'apprPick', 'devList', 'faceState', 'faceConsentText', 'myDocLink',
+    'chatPop', 'chatTopics', 'chatSeen', 'chatClose', 'myWork', 'myWorkScore', 'workTasks', 'workFiles', 'workFileUrl', 'workPeople', 'workTeam', 'workSummary', 'workRemind', 'workTaskRemind', // (3.267.0) chats and tasks: nothing of HR's Home is read again for them
+    'myAssets', 'myAssetFile', 'myLoans', 'loanOpen', 'loanFileLink', 'smallDay', 'smallPeople', 'spPaper',
     'tvHome', 'tvPeople', 'tvLive', 'tvPerson', 'tvDay', 'tvCal', 'tvLeave', 'tvCompare', 'tvSites', 'tvDepts', 'tvTree', 'tvPay', 'tvPayOne', // (27-12-2026) My team – the whole chain
   };
   static const _hrPowers = {'teamLeaves', 'teamRegs', 'wfMine', 'myDecided', 'flowList', 'flowOpen', 'flowCount', 'onbList', 'onbOpen', 'onbSetup', 'myTeam', 'neList', 'transferList'};

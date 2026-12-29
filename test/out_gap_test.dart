@@ -102,8 +102,8 @@ void main() {
           ],
         })));
     await settle(t, 1500);
-    expect(find.text('Waits for: Demo Manager · step 1 / 2'), findsOneWidget);
-    expect(find.text('Waits for: HO HR: Demo HR'), findsOneWidget);
+    expect(find.text('Pending with: Demo Manager · step 1 / 2'), findsOneWidget);
+    expect(find.text('Pending with: HO HR: Demo HR'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     final asked = <Map>[];
     await t.pumpWidget(MaterialApp(

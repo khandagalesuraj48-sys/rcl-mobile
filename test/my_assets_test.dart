@@ -117,7 +117,7 @@ void main() {
     await settle(t, 800);
     await press(t, 'ma-row-3');
     expect(find.byKey(const Key('ma-one')), findsOneWidget);
-    expect(find.text('Bill · Insurance paper'), findsOneWidget);
+    expect(find.text('Bill · Insurance document'), findsOneWidget);
     expect(find.text('Vehicle number'), findsOneWidget);
     await press(t, 'ma-tell');
     await press(t, 'ma-lost');

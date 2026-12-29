@@ -84,7 +84,7 @@ void main() {
       ..hrCamEnded = true);
     await punchIn(t);
     expect(srv.hrPunches, isEmpty);
-    expect(find.textContaining('camera is ON again'), findsOneWidget);
+    expect(find.textContaining('Selfie is required again'), findsOneWidget);
     await punchIn(t);
     expect(selfies, 1);
     expect(srv.hrPunches.length, 1);

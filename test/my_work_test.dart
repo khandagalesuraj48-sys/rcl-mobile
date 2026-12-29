@@ -361,7 +361,7 @@ void main() {
     // a task
     await tapKey(t, 'mt-give');
     await tapKey(t, 'wg-send');
-    expect(find.textContaining('Choose the person'), findsOneWidget);
+    expect(find.textContaining('select the person'), findsOneWidget);
     await tapKey(t, 'wg-to');
     await t.enterText(find.byKey(const Key('ww-q')), 'vikas');
     await settle(t, 500);

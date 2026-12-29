@@ -27,7 +27,7 @@ void main() {
   final waiting = <String, dynamic>{
     'id': 7, 'from': '2026-10-20', 'to': '2026-10-22', 'part': 'full', 'days': 3, 'reason': 'Family function', 'status': 'pending', 'level': 1, 'steps': [], 'files': 1, 'note': '',
     'can': {'delete': true, 'change': true},
-    'waits': {'stage': 'verify', 'who': [{'role': 'reporting', 'name': 'Ravi Patil'}], 'text': 'Waits for verify: Ravi Patil (Reporting person)'},
+    'waits': {'stage': 'verify', 'who': [{'role': 'reporting', 'name': 'Ravi Patil'}], 'text': 'Waits for verify: Ravi Patil (Reporting manager)'},
     'history': [
       {'kind': 'asked', 'by': 'Sujit Mule', 'at': '2026-10-14T04:30:00.000Z', 'from': '2026-10-20', 'to': '2026-10-23', 'days': 4, 'note': 'Family function'},
       {'kind': 'shortened', 'by': 'Sujit Mule', 'self': true, 'at': '2026-10-14T05:00:00.000Z', 'from': '2026-10-20', 'to': '2026-10-22', 'days': 3, 'was': {'from': '2026-10-20', 'to': '2026-10-23', 'days': 4}},
@@ -102,7 +102,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('leave-send')));
     await t.tap(find.byKey(const Key('leave-send')));
     await settle(t, 600);
-    expect(find.descendant(of: find.byKey(const Key('leave-err')), matching: find.textContaining('Attach a paper')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('leave-err')), matching: find.textContaining('add an attachment')), findsOneWidget);
     expect(sent.where((b) => b['action'] == 'leaveAsk'), isEmpty, reason: 'nothing is sent without the paper');
     await t.ensureVisible(find.byKey(const Key('lp-add')));
     await t.tap(find.byKey(const Key('lp-add')));
@@ -131,7 +131,7 @@ void main() {
     await settle(t, 1500);
     // (3.155.0) the road of each request, and in words who it is with
     expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('Under verification')), findsOneWidget, reason: 'on the list too');
-    expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('with Ravi Patil (Reporting person)')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('with Ravi Patil (Reporting manager)')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('Verification')), findsOneWidget);
     // (3.241.0) three tabs: the approved one is under "Approved"
     expect(find.byKey(const Key('lv-8')), findsNothing, reason: 'Waiting shows only what waits');
@@ -142,8 +142,8 @@ void main() {
     await t.tap(find.byKey(const Key('leave-t-wait')));
     await settle(t, 600);
     final r7 = leaveRoad(waiting), r8 = leaveRoad(approved);
-    expect([for (final x in r7.steps) '${x.name}:${x.state}:${x.who}'], ['Sent:done:You', 'Verification:now:Ravi Patil (Reporting person)', 'Approval:todo:']);
-    expect([r7.title, r7.sub, r7.tone, r7.holder], ['In verification', 'with Ravi Patil (Reporting person)', 'w', 'Ravi Patil (Reporting person)']);
+    expect([for (final x in r7.steps) '${x.name}:${x.state}:${x.who}'], ['Sent:done:You', 'Verification:now:Ravi Patil (Reporting manager)', 'Approval:todo:']);
+    expect([r7.title, r7.sub, r7.tone, r7.holder], ['In verification', 'with Ravi Patil (Reporting manager)', 'w', 'Ravi Patil (Reporting manager)']);
     expect([for (final x in r8.steps) '${x.name}:${x.state}:${x.who}'], ['Sent:done:You', 'Approval:done:Priya Shinde']);
     expect([r8.title, r8.sub, r8.far], ['Approved', 'by Priya Shinde', 1]);
     // verified, now with the approver; refused at the approval with the reason
@@ -156,7 +156,7 @@ void main() {
     await t.tap(find.byKey(const Key('lv-open-7')));
     await settle(t, 900);
     expect(find.byKey(const Key('lvd-page')), findsOneWidget);
-    expect([for (final k in ['lvd-state', 'lvd-waits']) t.widget<Text>(find.byKey(Key(k))).data], ['IN VERIFICATION', 'With Ravi Patil (Reporting person)']);
+    expect([for (final k in ['lvd-state', 'lvd-waits']) t.widget<Text>(find.byKey(Key(k))).data], ['IN VERIFICATION', 'With Ravi Patil (Reporting manager)']);
     expect(find.byKey(const Key('lvd-road')), findsOneWidget);
     await t.scrollUntilVisible(find.text('Made shorter'), 150, scrollable: find.descendant(of: find.byKey(const Key('lvd-page')), matching: find.byType(Scrollable)).first); // (the full history is further down the page)
     expect(find.text('Asked'), findsOneWidget);
@@ -208,13 +208,13 @@ void main() {
     await t.tap(find.text('28'));
     await t.tap(find.text('OK'));
     await settle(t, 900);
-    expect(find.textContaining('Longer – the extra days 27-10-2026 – 28-10-2026 are a new request'), findsOneWidget);
+    expect(find.textContaining('The extra days 27-10-2026 – 28-10-2026 are a new request'), findsOneWidget);
     expect(find.byKey(const Key('lc-why')), findsOneWidget);
     await t.enterText(find.byKey(const Key('lc-why')), 'The function goes on');
     await t.ensureVisible(find.byKey(const Key('lc-save')));
     await t.tap(find.byKey(const Key('lc-save')));
     await settle(t, 600);
-    expect(find.descendant(of: find.byKey(const Key('lc-err')), matching: find.textContaining('Attach a paper')), findsOneWidget, reason: 'the extra days need their paper');
+    expect(find.descendant(of: find.byKey(const Key('lc-err')), matching: find.textContaining('add an attachment')), findsOneWidget, reason: 'the extra days need their paper');
     await t.ensureVisible(find.byKey(const Key('lp-add')));
     await t.tap(find.byKey(const Key('lp-add')));
     await settle(t, 600);

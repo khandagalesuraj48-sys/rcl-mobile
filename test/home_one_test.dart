@@ -355,7 +355,7 @@ void main() {
     await t.pump();
     await t.tap(b.first);
     await net(t);
-    expect(k('chat-page'), findsOneWidget);
+    expect(k('topic-page'), findsOneWidget, reason: '(3.267.0) a new chat begins with its subject');
     expect(t.takeException(), isNull);
   });
 
@@ -424,7 +424,6 @@ void main() {
       await shot('messages_$name');
       await tapKey(t, 'msg-5');
       await shot('chat_$name');
-      await tapKey(t, 'hr-back');
       await tapKey(t, 'hr-back');
       await tapKey(t, 'nav-att');
       await shot('attendance_$name');

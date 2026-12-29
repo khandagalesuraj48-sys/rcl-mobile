@@ -448,7 +448,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.calendar_month_rounded, size: 14, color: sk.link),
                 const SizedBox(width: 4),
-                Text(isToday ? 'Today · choose a day' : 'Choose a day', mr: isToday ? 'आज · दिवस निवडा' : 'दिवस निवडा', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.link)),
+                Flexible(child: Text(isToday ? 'Today · choose a day' : 'Choose a day', mr: isToday ? 'आज · दिवस निवडा' : 'दिवस निवडा', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.link))),
               ]),
             ]),
           ),
