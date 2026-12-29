@@ -119,6 +119,8 @@ void main() {
     })));
     await settle(t, 1200);
     expect(find.textContaining('Medical – Fever'), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('wf-sp-special:5-0')));
+    await settle(t, 300);
     await t.tap(find.byKey(const Key('wf-sp-special:5-0')));
     await settle(t, 900);
     expect(find.byType(FileViewer), findsOneWidget);

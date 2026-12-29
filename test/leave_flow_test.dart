@@ -143,7 +143,7 @@ void main() {
     await settle(t, 600);
     final r7 = leaveRoad(waiting), r8 = leaveRoad(approved);
     expect([for (final x in r7.steps) '${x.name}:${x.state}:${x.who}'], ['Sent:done:You', 'Verification:now:Ravi Patil (Reporting manager)', 'Approval:todo:']);
-    expect([r7.title, r7.sub, r7.tone, r7.holder], ['In verification', 'with Ravi Patil (Reporting manager)', 'w', 'Ravi Patil (Reporting manager)']);
+    expect([r7.title, r7.sub, r7.tone, r7.holder], ['Under verification', 'with Ravi Patil (Reporting manager)', 'w', 'Ravi Patil (Reporting manager)']);
     expect([for (final x in r8.steps) '${x.name}:${x.state}:${x.who}'], ['Sent:done:You', 'Approval:done:Priya Shinde']);
     expect([r8.title, r8.sub, r8.far], ['Approved', 'by Priya Shinde', 1]);
     // verified, now with the approver; refused at the approval with the reason
@@ -156,7 +156,7 @@ void main() {
     await t.tap(find.byKey(const Key('lv-open-7')));
     await settle(t, 900);
     expect(find.byKey(const Key('lvd-page')), findsOneWidget);
-    expect([for (final k in ['lvd-state', 'lvd-waits']) t.widget<Text>(find.byKey(Key(k))).data], ['IN VERIFICATION', 'With Ravi Patil (Reporting manager)']);
+    expect([for (final k in ['lvd-state', 'lvd-waits']) t.widget<Text>(find.byKey(Key(k))).data], ['UNDER VERIFICATION', 'With Ravi Patil (Reporting manager)']);
     expect(find.byKey(const Key('lvd-road')), findsOneWidget);
     await t.scrollUntilVisible(find.text('Made shorter'), 150, scrollable: find.descendant(of: find.byKey(const Key('lvd-page')), matching: find.byType(Scrollable)).first); // (the full history is further down the page)
     expect(find.text('Asked'), findsOneWidget);
@@ -208,7 +208,7 @@ void main() {
     await t.tap(find.text('28'));
     await t.tap(find.text('OK'));
     await settle(t, 900);
-    expect(find.textContaining('The extra days 27-10-2026 – 28-10-2026 are a new request'), findsOneWidget);
+    expect(find.textContaining('The extra days 27-10-2026 – 28-10-2026 are sent as a new request'), findsOneWidget);
     expect(find.byKey(const Key('lc-why')), findsOneWidget);
     await t.enterText(find.byKey(const Key('lc-why')), 'The function goes on');
     await t.ensureVisible(find.byKey(const Key('lc-save')));

@@ -103,7 +103,7 @@ void main() {
     await tapKey(t, 'tab-rejected');
     expect(find.byKey(const Key('done-leave:42')), findsOneWidget, reason: 'the leave he refused');
     expect(find.byKey(const Key('done-leave:41')), findsNothing);
-    expect(textOf(t, 'done-mine-leave:42'), contains('You refused'));
+    expect(textOf(t, 'done-mine-leave:42'), contains('You rejected'));
     expect(find.text('“The site is short of people that week”'), findsOneWidget, reason: 'his note');
     expect(find.descendant(of: find.byKey(const Key('done-now-leave:42')), matching: find.text('Rejected')), findsOneWidget);
     expect(find.byKey(const Key('appr-none')), findsNothing);
