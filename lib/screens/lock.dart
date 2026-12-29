@@ -273,7 +273,7 @@ class _LockBodyState extends State<_LockBody> {
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(line.toUpperCase(), key: const Key('lock-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Poppins', fontSize: 11.5, letterSpacing: 3.2, color: _L.goldText)),
+                child: Text(line.toUpperCase(), key: const Key('lock-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 11.5, letterSpacing: 3.2, color: _L.goldText)),
               ),
             ),
             const SizedBox(width: 8),

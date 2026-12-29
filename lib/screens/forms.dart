@@ -2236,14 +2236,20 @@ class _EntryFormState extends State<EntryForm> {
         if (can.where((c) => c.name.toUpperCase() == r.$1.toUpperCase()).firstOrNull case final c? when hit(c)) (c, r.$2),
     ];
     final all = can.where(hit).toList()..sort((a, b) => own(a) != own(b) ? (own(a) ? -1 : 1) : _cardWord(a).compareTo(_cardWord(b)));
+    final one = can.length == 1 && can.first.m['acct'] == true ? can.first : null;
     final picked = payMode == 'card' ? s.card(source) : null;
     final accts = {for (final c in can) s.accountOf(c)?.name ?? ''};
     final acct = picked != null ? s.accountOf(picked) : (accts.length == 1 && accts.first.isNotEmpty ? s.accountOf(can.first) : null);
     return [
       _hoTitle('Paid by', 'कशाने भरले'),
       const SizedBox(height: 8),
+      // (Mechanical update-379, 29-12-2026: "paid by madhe 2 nch option asel ek account te ani cash") the account itself: one press – no list of vehicle numbers
+      if (one != null) ...[
+        Row(children: [Expanded(child: _payOpt('card', acct: one)), const SizedBox(width: 10), Expanded(child: _payOpt('cash'))]),
+        _strip('${one.name} – account balance', '', (s.accountOf(one)?.balance ?? one.balance), key: const Key('ho-acct')),
+      ] else
       Row(children: [Expanded(child: _payOpt('card')), const SizedBox(width: 10), Expanded(child: _payOpt('cash'))]),
-      if (payMode != 'cash') ...[
+      if (one == null && payMode != 'cash') ...[
         if (acct != null) _strip('${acct.name} – account balance', bi('one balance for all its cards', 'सगळ्या कार्डसाठी एकच शिल्लक'), acct.balance, key: const Key('ho-acct'))
         else if (picked != null) _strip('Card ${picked.name} – balance', '', picked.balance, key: const Key('ho-acct')),
         const SizedBox(height: 10),
@@ -2255,13 +2261,17 @@ class _EntryFormState extends State<EntryForm> {
     ];
   }
 
-  Widget _payOpt(String kind) {
-    final cash = kind == 'cash', on = cash ? payMode == 'cash' : payMode != 'cash';
+  Widget _payOpt(String kind, {FuelCard? acct}) {
+    final cash = kind == 'cash', on = cash ? payMode == 'cash' : acct != null ? payMode == 'card' : payMode != 'cash';
     return Press(
       key: Key('ho-pay-$kind'),
       onTap: () {
         if (cash) {
           _pickPay(kCash);
+          return;
+        }
+        if (acct != null) {
+          _pickPay(acct.name);
           return;
         }
         setState(() {
@@ -2277,7 +2287,7 @@ class _EntryFormState extends State<EntryForm> {
       child: Column(children: [
         Icon(cash ? Icons.payments_rounded : Icons.credit_card_rounded, size: 30, color: on ? C.green : C.ink),
         const SizedBox(height: 6),
-        Text(cash ? 'Cash' : 'Card', mr: cash ? 'रोख' : 'कार्ड', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: on ? C.greenDark : C.ink)),
+        Text(acct != null ? acct.name : cash ? 'Cash' : 'Card', mr: acct != null ? acct.name : cash ? 'रोख' : 'कार्ड', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: on ? C.greenDark : C.ink)),
       ]),
     );
   }

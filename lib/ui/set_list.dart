@@ -44,7 +44,7 @@ class SetPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(DS.s1, DS.s1, 0, DS.s3),
             child: Row(children: [
-              Expanded(child: Text(title, mr: mr, style: TextStyle(fontFamily: 'Royal', fontSize: 27, fontWeight: FontWeight.w700, color: sk.ink, height: 1.2))),
+              Expanded(child: Text(title, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 27, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
             ]),
           ),
         ...children,
@@ -192,7 +192,10 @@ class SetButton extends StatelessWidget {
 
 /// Two parts of one page ("My team | Our team"): the one shown is raised.
 class SetSwitch extends StatelessWidget {
-  const SetSwitch({super.key, required this.parts, required this.at, required this.onPick});
+  const SetSwitch({super.key, required this.parts, required this.at, required this.onPick, this.counts = const {}});
+
+  /// (3.269.0) a small red number beside a part's name (by its key; 0 = none)
+  final Map<String, int> counts;
 
   /// key, English, मराठी
   final List<(String, String, String)> parts;
@@ -223,7 +226,13 @@ class SetSwitch extends StatelessWidget {
                       borderRadius: BorderRadius.circular(DS.rCtl),
                       boxShadow: i == at && !sk.dark ? const [BoxShadow(color: Color(0x1F0F1F3D), blurRadius: 6, offset: Offset(0, 2))] : null,
                     ),
-                    child: Text(p.$2, mr: p.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: i == at ? FontWeight.w600 : FontWeight.w500, color: i == at ? (sk.dark ? Royal.goldDark : Royal.gold) : SetC.quiet)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(p.$2, mr: p.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: i == at ? FontWeight.w600 : FontWeight.w500, color: i == at ? (sk.dark ? Royal.goldDark : Royal.gold) : SetC.quiet)),
+                        if ((counts[p.$1] ?? 0) > 0) Padding(padding: const EdgeInsets.only(left: 5), child: Container(key: Key('${p.$1}-n'), constraints: const BoxConstraints(minWidth: 18), height: 18, padding: const EdgeInsets.symmetric(horizontal: 5), alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFD93025), borderRadius: BorderRadius.circular(9)), child: m.Text('${counts[p.$1]}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white, height: 1)))),
+                      ]),
+                    ),
                   ),
                 ),
               ),

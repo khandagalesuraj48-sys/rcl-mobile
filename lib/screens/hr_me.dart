@@ -52,6 +52,8 @@ import 'hr_shell.dart' show initials;
 import 'lion_check.dart';
 import 'my_docs.dart' show FileViewer, ViewFile, verifyOrAdd;
 import 'my_details.dart' show MyProfileSection;
+import '../core/cheer.dart';
+import 'cheer_screens.dart' show BdaysScreen;
 import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'my_loans.dart' show MyLoansScreen;
@@ -75,7 +77,7 @@ Widget _li({required Key key, required String sign, IconData? icon, required Col
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
       child: Row(children: [
-        Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)), child: icon != null ? Icon(icon, size: 19, color: fg) : m.Text(sign, style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: fg))),
+        Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)), child: icon != null ? Icon(icon, size: 19, color: fg) : m.Text(sign, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, fontWeight: FontWeight.w800, color: fg))),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -126,7 +128,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
+                  Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Rubik', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
                   m.Text(has ? _t('Shown on your profile', 'तुमच्या profile वर दिसतो') : _t('Take or choose a photo for your profile', 'काढा किंवा निवडा – profile वर दिसेल'), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
                 ]),
               ),
@@ -157,7 +159,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
         if (!fill && missing.isNotEmpty) ...[hrNote('${_t('Still needed', 'अजून हवे')}: ${missing.join(', ')}', key: const Key('det-missing')), const SizedBox(height: 12)],
         if (!fill) for (final g in groups) ...[
           hrCard(key: Key('det-${g['name']}'), [
-            m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
+            m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
             const SizedBox(height: 6),
             for (final r in (g['rows'] as List? ?? const []).whereType<Map>())
               Padding(
@@ -301,9 +303,12 @@ class _MyTeamDoorState extends State<MyTeamScreen> {
       if (!alone) ('team-part-mine', 'My team', 'माझी टीम'),
       if (sites > 0 && !old) office['all'] == true ? ('team-part-office', 'All sites', 'सगळ्या साइट') : ('team-part-office', sites == 1 ? 'My site' : 'My sites', sites == 1 ? 'माझी साइट' : 'माझ्या साइट'),
       ('team-part-all', 'Our team', 'आपली टीम'),
+      // (3.269.0 – his words of 29-12-2026: "birthday menu tab madhun kadhun my team madhe yeyla hawa, all site konacha pn bday aso")
+      if (Cheer.i.on) ('team-part-bday', 'Birthdays', 'वाढदिवस'),
     ];
     final now = parts.indexWhere((p) => p.$1 == part), at = now < 0 ? 0 : now;
-    final lead = SetSwitch(key: const Key('team-parts'), at: at, onPick: (i) => setState(() => part = parts[i].$1), parts: parts);
+    final lead = SetSwitch(key: const Key('team-parts'), counts: {'team-part-bday': Cheer.i.today.length}, at: at, onPick: (i) => setState(() => part = parts[i].$1), parts: parts);
+    if (parts[at].$1 == 'team-part-bday') return BdaysScreen(ask: widget.ask, lead: lead);
     if (parts[at].$1 == 'team-part-all') return OurTeamScreen(ask: widget.ask, lead: lead);
     if (old) return MyTeamListScreen(ask: widget.ask, lead: lead);
     final off = parts[at].$1 == 'team-part-office' && !alone; // (alone: the server opens the office by itself)
@@ -411,7 +416,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(color: c.withValues(alpha: on ? .18 : .08), borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? c.withValues(alpha: .7) : Colors.transparent, width: 1.4)),
           child: Column(children: [
-            m.Text('${n ?? 0}', style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w600, color: c)),
+            m.Text('${n ?? 0}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: c)),
             FittedBox(fit: BoxFit.scaleDown, child: m.Text(_t(en, mr), maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted))),
           ]),
         ),
@@ -444,7 +449,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
             onTap: _pick,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               m.Text(d == null ? day : '${_t(wd[d.weekday - 1], wdMr[d.weekday - 1])}, ${d.day} ${mon[d.month - 1]} ${d.year}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.calendar_month_rounded, size: 14, color: sk.link),
                 const SizedBox(width: 4),
@@ -857,7 +862,10 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
 
 /// SALARY SLIPS – they come from payroll, which the HR office has not started yet: nothing is shown before.
 class SalarySlipsScreen extends StatefulWidget {
-  const SalarySlipsScreen({super.key, required this.ask});
+  const SalarySlipsScreen({super.key, required this.ask, this.tabs});
+
+  /// (3.269.0) it stands in My attendance › Salary: that page's parts, under the head – the page itself is as it was
+  final Widget? tabs;
   final HrAsk ask;
   @override
   State<SalarySlipsScreen> createState() => _SalarySlipsScreenState();
@@ -954,9 +962,11 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
     setState(() => making = i);
     try {
       final ses = SessionScope.read(context), name = '${who['name'] ?? ''}'.trim().isEmpty ? ses.name : '${who['name']}'.trim(), code = '${who['code'] ?? ''}'.trim();
-      final hs = hrSite(ses) ?? ses.site, company = (hs?.company ?? '').isNotEmpty ? hs!.company : (ses.company.isNotEmpty ? ses.company : 'Salary slip');
+      // (3.268.0) his OWN site and company, whichever site is open
+      final own = who['site'] is Map ? who['site'] as Map : const {}, ownName = '${own['name'] ?? ''}'.trim(), ownCo = '${own['company'] ?? ''}'.trim();
+      final hs = hrSite(ses) ?? ses.site, company = ownCo.isNotEmpty ? ownCo : (hs?.company ?? '').isNotEmpty ? hs!.company : (ses.company.isNotEmpty ? ses.company : 'Salary slip');
       final now = DateTime.now().toUtc().add(const Duration(minutes: 330)).toIso8601String();
-      final bytes = await payslipPdf(company: company, site: hs?.name ?? ses.siteName, name: name, code: code, slip: s, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
+      final bytes = await payslipPdf(company: company, site: ownName.isNotEmpty ? ownName : hs?.name ?? ses.siteName, name: name, code: code, slip: s, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Salary_slip_${code.isEmpty ? name : code}_${s['month']}.pdf');
     } catch (_) {
       if (mounted) toast(context, _t('The PDF could not be created. Please try again.', 'PDF बनली नाही – पुन्हा करा.'));
@@ -1001,8 +1011,8 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: hrCard(key: Key('slip-$i'), [
         Row(children: [
-          Expanded(child: m.Text(monthName('${s['month']}'), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
-          m.Text(_rs(s['net']), key: Key('slip-net-$i'), style: TextStyle(fontFamily: 'Poppins', fontSize: 19, fontWeight: FontWeight.w600, color: good)),
+          Expanded(child: m.Text(monthName('${s['month']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink))),
+          m.Text(_rs(s['net']), key: Key('slip-net-$i'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: good)),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 8),
@@ -1046,10 +1056,11 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: hrHead(context, sky: kMeSky, title: 'Salary', mr: 'पगार', height: 64),
+        appBar: hrHead(context, sky: kMeSky, title: widget.tabs != null ? 'My attendance' : 'Salary', mr: widget.tabs != null ? 'माझी हजेरी' : 'पगार', height: widget.tabs != null ? 74 : 64),
         body: loading
-            ? const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
+            ? widget.tabs != null ? ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [widget.tabs!, const SkeletonList(tiles: 0, rows: 4)]) : const SkeletonList(tiles: 0, rows: 4)      // (3.203.0) the shape of the slips while they come
             : ListView(key: const Key('slips-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
+                if (widget.tabs != null) widget.tabs!,
                 if (pay.isEmpty && payOn) ...[Skeleton.box(key: const Key('slips-pay-wait'), height: 150), const SizedBox(height: 16)],
                 if (payTop(context, pay, onOpen: () => openMySalary(context, pay, ask: widget.ask)) case final top?) ...[
                   leaveHero(key: const Key('slips-pay'), child: top),
@@ -1260,7 +1271,7 @@ Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
 
 /// His face: his photo when he has set one (a link of the HR server), else the first letters of his name.
 Widget hrFace(String name, String url, {required double size, required double radius, Color bg = const Color(0xFF0F1F3D), Color? border, Color ink = Colors.white, double letters = 15}) {
-  final abc = m.Text(initials(name), style: TextStyle(fontFamily: 'Poppins', fontSize: letters, fontWeight: FontWeight.w600, color: ink));
+  final abc = m.Text(initials(name), style: TextStyle(fontFamily: 'Montserrat', fontSize: letters, fontWeight: FontWeight.w800, color: ink));
   // (3.153.0, asked 20-11-2026: "user cha jo image aahe to sarkha blink krt asto … stable nahi rahat, proper circle madhe disat
   // nahi") The HR server gives a NEW link to the same picture at every reading (good for ten minutes): the picture was fetched
   // again each time and the letters showed meanwhile – the blink. The first link of a picture is kept while the app runs, so the

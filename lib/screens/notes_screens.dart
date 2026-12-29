@@ -14,6 +14,7 @@
  *   the app any more (Me, HR Me, the Notification Centre's menu): the app asks what it needs itself
  * Only the notification permission is asked; every other setting is the person's own, opened in Android's own pages. */
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
@@ -38,6 +39,11 @@ import '../ui/t.dart';
 import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
+import '../core/net.dart' show w3;
+import 'attend_reqs.dart' show HrAsk;
+import 'hr_office.dart' show askRejectReason;
+import 'pop_cards.dart' show decideBody, stepOf;
+import 'req_talk.dart' show askSendBack;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const _pri = {
@@ -62,6 +68,29 @@ void noteOpen(NoteItem n) {
 }
 
 const _goldLine = Color(0xFFEDE3CB);
+
+/// (3.269.0) What a notification is about, in one word – the tag on its card and what the choices on top go by (req · task · leave · pay).
+({String group, String en, String mr, String hi}) noteKind(NoteItem n) {
+  final e = n.event, p = '${n.route['p'] ?? ''}';
+  if (n.module != 'hr') return (group: n.pending ? 'req' : '', en: noteModule(n.module), mr: noteModule(n.module), hi: noteModule(n.module));
+  if (p == 'chat') return (group: 'task', en: 'Chat', mr: 'Chat', hi: 'Chat');
+  if (e.startsWith('work') || p == 'work') return (group: 'task', en: 'Task', mr: 'काम', hi: 'काम');
+  if (e.contains('regularize') || e.contains('late_correction')) return (group: 'req', en: 'Regularization', mr: 'Regularization', hi: 'Regularization');
+  if (e.contains('outside')) return (group: 'req', en: 'Punch from outside', mr: 'बाहेरून हजेरी', hi: 'बाहर से हाज़िरी');
+  if (e.contains('leave') || p == 'leave') return (group: 'leave', en: 'Leave', mr: 'रजा', hi: 'छुट्टी');
+  return switch (p) {
+    'slip' => (group: 'pay', en: 'Salary', mr: 'पगार', hi: 'वेतन'),
+    'loan' => (group: 'pay', en: 'Loan', mr: 'Loan', hi: 'Loan'),
+    'documents' => (group: '', en: 'Document', mr: 'कागदपत्र', hi: 'कागज़ात'),
+    'policies' => (group: '', en: 'Policy', mr: 'Policy', hi: 'Policy'),
+    'assets' => (group: '', en: 'Asset', mr: 'Asset', hi: 'Asset'),
+    'bday' => (group: '', en: 'Birthday', mr: 'वाढदिवस', hi: 'जन्मदिन'),
+    'team' => (group: '', en: 'My team', mr: 'माझी टीम', hi: 'मेरी टीम'),
+    'attendance' || 'alerts' || 'mark' => (group: '', en: 'Attendance', mr: 'हजेरी', hi: 'हाज़िरी'),
+    'approvals' => (group: 'req', en: 'Request', mr: 'विनंती', hi: 'अनुरोध'),
+    _ => (group: n.pending ? 'req' : '', en: 'Notice', mr: 'सूचना', hi: 'सूचना'),
+  };
+}
 
 /// the sign of a notification: what it is about (HR's), else its module's own
 IconData noteSign(NoteItem n) {
@@ -101,12 +130,18 @@ Widget _tag(String text, Color fg, Color bg, {Key? key}) => Container(
 
 /* ---------------- the Notification Centre ---------------- */
 class NotesScreen extends StatefulWidget {
-  const NotesScreen({super.key, this.filter = 'all'});
+  const NotesScreen({super.key, this.filter = 'all', this.ask});
   final String filter;
+
+  /// (3.269.0) HR's questions – a request that waits is decided right on its card; null = "Review" opens its page
+  final HrAsk? ask;
   @override
   State<NotesScreen> createState() => _NotesScreenState();
 }
 
+/* (3.269.0, 29-12-2026 – his words: "notification madhe … konti read konti unread konti action asle te samjat nahi"; his approved picture 17) three parts, always in this order: YOUR ACTION NEEDED (a request is decided on its card:
+ * Approve · Ask · Reject – the same actions and checks as on the Approvals page) · NEW, ONLY TO READ (Mark all read) · ALREADY READ (grey, small, two ticks; Clear all → History). New = a white card, a gold edge, a red dot. On top:
+ * All · Requests · Tasks · Leave · Salary. "Older notifications" = what he cleared (History). This replaces the two tabs and the chips of 3.267.0. */
 /* (3.267.0, 29-12-2026 – his words: "notification bell ico war click kel ki te design khup simple aahe tyaal pn royal feel de"; his approved picture Final_11) the page behind the bell: the royal head with its gold bell, two parts,
  * All · To act · Unread, the days in the royal letters, a round sign on every card (gold – its work waits for him; a gold edge – new), Review / Open task and Later on the card, a swipe to clear, History in weeks and months.
  * Held down: read / unread / archive / clear. What each does is as before. */
@@ -116,7 +151,9 @@ class _NotesScreenState extends State<NotesScreen> {
   List<NoteItem> rows = [];
   String? next;
   bool more = false, loading = true, saved = false, finding = false;
-  String _all = ''; // how many are in the list (known only when it is whole)
+  String kind = 'all'; // all · req · task · leave · pay
+  List<Map> steps = const []; // the requests that wait for him (rcl-hr `wfMine`) – for their buttons
+  final Map<String, String> busy = {}; // a card that is being decided
   Timer? _typing;
 
   @override
@@ -138,23 +175,59 @@ class _NotesScreenState extends State<NotesScreen> {
   Future<void> _load({bool older = false}) async {
     if (!older) setState(() => loading = rows.isEmpty);
     try {
-      final r = await Notes.i.list(filter: filter, module: module, q: q, before: older ? next : null);
+      final first = !older && filter == 'all' && q.isEmpty && module.isEmpty;
+      // the work that waits is on top however old it is
+      final (r, w) = await (Notes.i.list(filter: filter, module: module, q: q, before: older ? next : null), first && Notes.i.pending > 0 ? Notes.i.list(filter: 'action').then<List<NoteItem>>((x) => x.rows).catchError((Object _) => const <NoteItem>[]) : Future.value(const <NoteItem>[])).wait;
       if (!mounted) return;
+      final have = {for (final n in r.rows) n.id};
       setState(() {
-        rows = older ? [...rows, ...r.rows] : r.rows;
+        rows = older ? [...rows, ...r.rows.where((n) => rows.every((o) => o.id != n.id))] : [...r.rows, ...w.where((n) => !have.contains(n.id))];
         next = r.next;
         more = r.more;
         saved = r.saved;
         loading = false;
         err = '';
-        if (filter == 'all' && module.isEmpty && q.isEmpty) _all = more ? '' : ' ${rows.length}';
       });
+      unawaited(_steps());
     } catch (e) {
       if (!mounted) return;
       setState(() {
         loading = false;
         err = e is ApiError && e.code == 'step24' ? _t('Notifications start after the Portal\'s update.', 'Portal चे update झाल्यावर सूचना सुरू होतील.') : errText(e);
       });
+    }
+  }
+
+  // the requests themselves – only when a card is about one; a fault: its card says "Review" as before
+  Future<void> _steps() async {
+    final ask = widget.ask;
+    if (ask == null || !rows.any((n) => n.pending && n.module == 'hr' && '${n.route['p'] ?? ''}' == 'approvals')) return;
+    try {
+      final r = await ask({'action': 'wfMine'});
+      if (mounted) setState(() => steps = [for (final x in (r['rows'] as List? ?? const []).whereType<Map>()) x]);
+    } catch (_) {/* (Review) */}
+  }
+
+  Future<void> _decide(NoteItem n, Map q, String src, String how) async {
+    if (busy.isNotEmpty) return;
+    var note = '';
+    if (how != 'yes') {
+      final r = how == 'ask' ? await askSendBack(context, '${q['name'] ?? ''}') : await askRejectReason(context);
+      if (r == null || !mounted) return;
+      note = r;
+    }
+    setState(() => busy[n.id] = how);
+    try {
+      await widget.ask!(decideBody(q, src, how, note));
+      unawaited(Notes.i.opened(n.id).catchError((Object _) {}));
+      if (!mounted) return;
+      toast(context, how == 'ask' ? _t('Your question is sent.', 'तुमचा प्रश्न पाठवला.') : how == 'yes' ? _t('Approved.', 'मंजूर.') : _t('Rejected.', 'नाकारले.'));
+      setState(() => rows = [for (final r in rows) if (r.id != n.id) r]);
+      await _load();
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    } finally {
+      if (mounted) setState(busy.clear);
     }
   }
 
@@ -172,46 +245,10 @@ class _NotesScreenState extends State<NotesScreen> {
   // Notifications · History (what he cleared, kept by the Portal); a Clear on every row but the work that still waits for him; Clear all
   bool get _history => filter == 'history';
 
-  /* (3.235.0 – his words: "clear all notifivctaion yet nahi may be actio mule asu shakte"; his answer "Clear all ने सगळे जावे"; and "action required
-   * asle tri te remove hotana confirmation ghyawe ani ek ek notification remove krta yaw right side or left side la slide kel ki nighun jail")
-   * Clear all takes EVERY one to History (rcl-portal `clearAll`, its PR #167) – asked first, saying how many ask for his action; one notification
-   * leaves by its ✕, its menu or a swipe left / right; one that asks for his action is asked first. The work itself is never touched: it stays in
-   * Approvals / For my approval and is decided there. */
-  Future<void> _clearAll() async {
-    final act = Notes.i.pending > 0 ? Notes.i.pending : rows.where((n) => n.pending).length;
-    final yes = await showSheet<bool>(
-      context: context,
-      backgroundColor: const Color(0xFFD9A93F),
-      showDragHandle: false,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-      builder: (c) => Container(
-        margin: const EdgeInsets.only(top: 4),
-        decoration: BoxDecoration(color: sk.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
-        padding: EdgeInsets.fromLTRB(DS.s5, DS.s6, DS.s5, DS.s5 + MediaQuery.paddingOf(c).bottom),
-        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          rkMedal(Icons.done_all_rounded, size: 76, gold: true),
-          const SizedBox(height: DS.s4),
-          m.Text(_t('Clear all notifications?', 'सगळ्या सूचना काढायच्या?'), textAlign: TextAlign.center, style: royal(21, sk.ink)),
-          const SizedBox(height: DS.s2),
-          m.Text(
-              act > 0
-                  ? _t('They move to History. $act ${act == 1 ? 'needs' : 'need'} your action; that work stays in Approvals and My tasks.', 'त्या History मध्ये जातील. $act वर तुमची कृती हवी आहे; ते काम Approvals आणि माझी कामे मध्ये राहील.')
-                  : _t('They move to History.', 'त्या History मध्ये जातील.'),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, height: 1.45, color: sk.muted)),
-          const SizedBox(height: DS.s5),
-          Row(children: [
-            Expanded(child: rkButton(_t('Keep', 'राहू द्या'), key: const Key('ask-no'), kind: RK.line, onTap: () => Navigator.of(c).pop(false))),
-            const SizedBox(width: DS.s3),
-            Expanded(child: rkButton(_t('Clear all', 'सगळ्या काढा'), key: const Key('ask-yes'), onTap: () => Navigator.of(c).pop(true))),
-          ]),
-        ])),
-      ),
-    );
-    if (yes != true || !mounted) return;
-    await _act('clearAll');
-    if (mounted) toast(context, _t('Cleared. They are in History.', 'काढल्या. त्या History मध्ये आहेत.'));
+  /// "Clear all" beside Already read (3.269.0): what is read goes to History – never the work that waits for him.
+  Future<void> _clearRead() async {
+    await _act('clearRead');
+    if (mounted) toast(context, _t('Cleared. They are in Older notifications.', 'काढल्या. त्या जुन्या सूचनांमध्ये आहेत.'));
   }
 
   /// One that asks for his action: asked first (true = clear it).
@@ -241,6 +278,7 @@ class _NotesScreenState extends State<NotesScreen> {
       filter = k == 'history' ? 'history' : 'all';
       q = module = '';
       finding = false;
+      kind = 'all';
       rows = [];
     });
     _load();
@@ -270,15 +308,15 @@ class _NotesScreenState extends State<NotesScreen> {
     a == 'clear' ? await _clear(n) : await _act(a, [n.id]);
   }
 
-  Widget _row(NoteItem n) {
-    final card = _card(n);
-    if (_history) return card;
+  Widget _row(NoteItem n, {bool first = false}) {
+    if (_history) return _card(n);
+    final small = !n.pending && !n.unread, card = small ? _read(n, first) : _new(n);
     Widget under(Alignment a) => Container(
           alignment: a,
-          margin: const EdgeInsets.only(bottom: DS.s2 + 2),
+          margin: EdgeInsets.only(bottom: small ? 0 : DS.s3),
           padding: const EdgeInsets.symmetric(horizontal: DS.s5),
-          decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(22)),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.archive_rounded, size: 22, color: Royal.gold), m.Text(_t('Clear', 'काढा'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Royal.gold))]),
+          decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(small ? 0 : 20)),
+          child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.archive_rounded, size: 22, color: Royal.gold), m.Text(_t('Clear', 'काढा'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Royal.gold))]),
         );
     return Dismissible(
       key: Key('note-swipe-${n.id}'),
@@ -291,7 +329,7 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Widget _card(NoteItem n) {
-    final hist = _history, cleared = n.cleared, fresh = n.unread && !hist, act = n.pending && !hist, task = '${n.route['p'] ?? ''}' == 'work';
+    final hist = _history, cleared = n.cleared;
     final body = [n.body, if (hist && cleared != null) _t('Cleared ${_whenDay(cleared)}', 'काढली ${_whenDay(cleared)}')].where((x) => x.isNotEmpty).join(hist && n.body.isNotEmpty && !n.body.trimRight().endsWith('.') ? '. ' : ' ');
     return Semantics(
       button: true,
@@ -306,31 +344,20 @@ class _NotesScreenState extends State<NotesScreen> {
             onTap: () => _open(n),
             onLongPress: hist ? null : () => _more(n),
             child: DecoratedBox(
-              // new: a gold edge
-              decoration: BoxDecoration(border: Border(left: BorderSide(color: fresh ? const Color(0xFFD9A93F) : Colors.transparent, width: 5))),
+              decoration: const BoxDecoration(border: Border(left: BorderSide(color: Colors.transparent, width: 5))),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(DS.s2 + 1, DS.s3, DS.s3 + 2, DS.s3),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  rkMedal(noteSign(n), size: 48, gold: act),
+                  rkMedal(noteSign(n), size: 48),
                   const SizedBox(width: DS.s3),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: m.Text(n.title, style: TextStyle(fontSize: 14.5, fontWeight: fresh ? FontWeight.w600 : FontWeight.w500, color: hist ? sk.muted : sk.ink, height: 1.3))),
+                        Expanded(child: m.Text(n.title, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: hist ? sk.muted : sk.ink, height: 1.3))),
                         const SizedBox(width: DS.s2),
                         Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(hist ? _short(n.at) : _hm(n.at), style: TextStyle(fontSize: 11.8, color: sk.muted))),
                       ]),
                       if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(body, key: hist ? Key('note-cleared-${n.id}') : null, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4))),
-                      if (n.module != 'hr' && !hist) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text([noteModule(n.module), n.site].where((x) => x.isNotEmpty).join(' • '), style: TextStyle(fontSize: 12, color: sk.muted))),
-                      if (act)
-                        Padding(
-                          key: Key('note-act-${n.id}'),
-                          padding: const EdgeInsets.only(top: DS.s2 + 1),
-                          child: Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-                            SizedBox(width: task ? 116 : 96, child: rkButton(task ? _t('Open task', 'काम उघडा') : _t('Review', 'तपासा'), key: Key('note-go-${n.id}'), height: 38, size: 13.5, onTap: () => _open(n))),
-                            if (n.unread) SizedBox(width: 82, child: rkButton(_t('Later', 'नंतर'), key: Key('note-later-${n.id}'), kind: RK.line, height: 38, size: 13.5, onTap: () => _act('read', [n.id]))),
-                          ]),
-                        ),
                     ]),
                   ),
                 ]),
@@ -340,6 +367,136 @@ class _NotesScreenState extends State<NotesScreen> {
         ),
       ),
     );
+  }
+
+  // ---- (3.269.0) a new one: white, a gold edge, its kind, a red dot; its buttons when it needs him
+  Widget _new(NoteItem n) {
+    final k = noteKind(n), act = n.pending, task = k.group == 'task', step = act && widget.ask != null ? stepOf(steps, '${n.route['id'] ?? ''}') : null, b = busy[n.id] ?? '', free = busy.isEmpty;
+    return Semantics(
+      button: true,
+      child: Container(
+        key: Key('note-${n.id}'),
+        margin: const EdgeInsets.only(bottom: DS.s3),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.dark ? const Color(0x8CC8A664) : const Color(0xFFDDB65A), width: 1.3), boxShadow: sk.shadow),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: () => _open(n),
+            onLongPress: () => _more(n),
+            child: Padding(
+              padding: const EdgeInsets.all(DS.s3 + 1),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(13)), child: Icon(noteSign(n), size: 23, color: Sk.goldInk)),
+                const SizedBox(width: DS.s3),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Row(children: [
+                      Expanded(child: Align(alignment: Alignment.centerLeft, child: _tag(w3(k.en, k.mr, k.hi), sk.dark ? sk.link : const Color(0xFF1B2F7A), sk.dark ? const Color(0x1FFFFFFF) : const Color(0xFFDDE4F6)))),
+                      m.Text(_time(n.at), style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                      if (n.unread) Container(key: Key('note-dot-${n.id}'), width: 9, height: 9, margin: const EdgeInsets.only(left: 7), decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFD93025))),
+                    ]),
+                    const SizedBox(height: 5),
+                    m.Text(n.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
+                    if (n.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(n.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4))),
+                    if (act)
+                      Padding(
+                        key: Key('note-act-${n.id}'),
+                        padding: const EdgeInsets.only(top: DS.s3),
+                        child: Row(children: [
+                          if (step != null) ...[
+                            Expanded(child: rkButton(_t('Approve', 'मंजूर'), key: Key('note-yes-${n.id}'), height: 42, size: 13.5, busy: b == 'yes', onTap: free ? () => _decide(n, step.$1, step.$2, 'yes') : null)),
+                            const SizedBox(width: DS.s2),
+                            Expanded(child: rkButton(_t('Ask', 'विचारा'), key: Key('note-ask-${n.id}'), kind: RK.line, height: 42, size: 13.5, busy: b == 'ask', onTap: free ? () => _decide(n, step.$1, step.$2, 'ask') : null)),
+                            const SizedBox(width: DS.s2),
+                            Expanded(child: rkButton(_t('Reject', 'नाकारा'), key: Key('note-no-${n.id}'), kind: RK.red, height: 42, size: 13.5, busy: b == 'no', onTap: free ? () => _decide(n, step.$1, step.$2, 'no') : null)),
+                          ] else ...[
+                            Expanded(child: rkButton(task ? _t('Open task', 'काम उघडा') : _t('Review', 'तपासा'), key: Key('note-go-${n.id}'), height: 42, size: 13.5, onTap: () => _open(n))),
+                            const SizedBox(width: DS.s2),
+                            Expanded(child: n.unread ? rkButton(_t('Later', 'नंतर'), key: Key('note-later-${n.id}'), kind: RK.line, height: 42, size: 13.5, onTap: () => _act('read', [n.id])) : const SizedBox.shrink()),
+                          ],
+                        ]),
+                      ),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---- (3.269.0) already read: grey, small, two ticks
+  Widget _read(NoteItem n, bool first) {
+    final k = noteKind(n);
+    return Material(
+      key: Key('note-${n.id}'),
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () => _open(n),
+        onLongPress: () => _more(n),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: sk.hair))),
+          padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 1, vertical: DS.s3 - 1),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: sk.dark ? const Color(0x14FFFFFF) : const Color(0xFFE2E6F0), borderRadius: BorderRadius.circular(10)), child: Icon(noteSign(n), size: 18, color: sk.muted)),
+            const SizedBox(width: DS.s3),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                m.Text(n.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: sk.muted, height: 1.3)),
+                const SizedBox(height: 1),
+                m.Text('${w3(k.en, k.mr, k.hi)}, ${_time(n.at)}', style: TextStyle(fontSize: 12, color: sk.faint)),
+              ]),
+            ),
+            const SizedBox(width: DS.s2),
+            Icon(Icons.done_all_rounded, size: 18, color: sk.faint, semanticLabel: _t('Read', 'वाचले')),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  String _time(DateTime d) => switch (_ago(d)) { <= 0 => _hm(d), 1 => _t('Yesterday', 'काल'), _ => _short(d) };
+
+  Widget _part3(String key, String t, int n, Color c, {String? act, VoidCallback? go}) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, DS.s3, 2, DS.s2 + 1),
+        child: Row(children: [
+          Expanded(child: Row(children: [Flexible(child: m.Text(t, key: Key(key), style: royal(16.5, sk.ink))), const SizedBox(width: DS.s2 + 1), countBadge(n, key: Key('$key-n'), color: c)])),
+          if (act != null) TextButton(key: Key('$key-do'), onPressed: go, child: m.Text(act, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk()))),
+        ]),
+      );
+
+  List<Widget> _parts() {
+    final l = [for (final n in rows) if (kind == 'all' || noteKind(n).group == kind || kind == 'req' && n.pending && noteKind(n).group != 'task') n];
+    final act = [for (final n in l) if (n.pending) n]..sort((a, b) => a.rank != b.rank ? a.rank - b.rank : b.at.compareTo(a.at)), fresh = [for (final n in l) if (!n.pending && n.unread) n], read = [for (final n in l) if (!n.pending && !n.unread) n];
+    final whole = kind == 'all' && q.isEmpty && module.isEmpty, un = whole && more ? math.max(fresh.length, Notes.i.unread - act.where((n) => n.unread).length) : fresh.length;
+    return [
+      if (act.isEmpty && fresh.isEmpty && whole && rows.isNotEmpty)
+        Container(
+          key: const Key('notes-done'),
+          margin: const EdgeInsets.only(top: DS.s3),
+          padding: const EdgeInsets.all(DS.s4),
+          decoration: BoxDecoration(color: sk.dark ? sk.card : const Color(0xFFEEF2FB), borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.cardLine ?? const Color(0xFFD5DDF0))),
+          child: Row(children: [
+            Icon(Icons.verified_rounded, size: 34, color: sk.dark ? Royal.goldDark : const Color(0xFF1B2F7A)),
+            const SizedBox(width: DS.s3),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_t('You have read everything', 'तुम्ही सगळे वाचले'), style: royal(16, sk.ink)), m.Text(_t('Nothing needs your action now.', 'आता कशावरही तुमची कृती नको.'), style: TextStyle(fontSize: 13.5, color: sk.muted))])),
+          ]),
+        ),
+      if (act.isNotEmpty) ...[_part3('notes-act', _t('Your action needed', 'तुमची कृती हवी'), act.length, const Color(0xFFC62B1F)), for (final n in act) _row(n)],
+      if (fresh.isNotEmpty) ...[_part3('notes-new', _t('New, only to read', 'नवीन, फक्त वाचण्यासाठी'), un, const Color(0xFF1B2F7A), act: _t('Mark all read', 'सगळे वाचले'), go: () => _act('readAll')), for (final n in fresh) _row(n)],
+      if (read.isNotEmpty) ...[
+        _part3('notes-read', _t('Already read', 'आधीच वाचलेले'), read.length, const Color(0xFF7D87A0), act: kind == 'all' && q.isEmpty ? _t('Clear all', 'सगळ्या काढा') : null, go: _clearRead),
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF19191C) : const Color(0xFFEBEEF6), borderRadius: BorderRadius.circular(20)),
+          child: Column(children: [for (final (i, n) in read.indexed) _row(n, first: i == 0)]),
+        ),
+      ],
+      if (rows.isNotEmpty && l.isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s4), child: InfoLine(_t('Nothing of this kind.', 'या प्रकारचे काही नाही.'), key: const Key('notes-nokind'))),
+    ];
   }
 
   static const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -394,48 +551,50 @@ class _NotesScreenState extends State<NotesScreen> {
     final pad = DS.page(MediaQuery.sizeOf(context).width), un = Notes.i.unread, act = Notes.i.pending;
     final list = <Widget>[];
     var last = '';
-    for (final n in rows) {
-      final d = _head(n);
-      if (d != last) {
-        list.add(rkDay(d, end: last.isEmpty && !_history ? TextButton(key: const Key('notes-clearall'), onPressed: _clearAll, child: m.Text(_t('Clear all', 'सगळ्या काढा'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk()))) : null));
-        last = d;
+    if (_history) {
+      for (final n in rows) {
+        final d = _head(n);
+        if (d != last) list.add(rkDay(last = d));
+        list.add(_row(n));
       }
-      list.add(_row(n));
+    } else {
+      list.addAll(_parts());
     }
     final sub = _history
         ? _t('What you cleared is kept here', 'काढलेल्या सूचना इथे राहतात')
         : un == 0 && act == 0
             ? _t('Nothing new', 'नवीन काही नाही')
-            : [if (un > 0) _t('$un new', '$un नवीन'), if (act > 0) _t('$act ${act == 1 ? 'needs' : 'need'} your action', '$act वर कृती हवी')].join(', ');
-    return Scaffold(
+            : [if (act > 0) _t('$act ${act == 1 ? 'needs' : 'need'} your action', '$act वर कृती हवी'), if (un > 0) _t('$un new', '$un नवीन')].join(', ');
+    return PopScope(
+      canPop: !_history || widget.filter == 'history',
+      onPopInvokedWithResult: (did, _) {
+        if (!did) _part('list'); // (Back: one step)
+      },
+      child: Scaffold(
       backgroundColor: sk.bg,
       appBar: RoyalHead(
-        height: 134,
-        title: _t('Notifications', 'सूचना'),
+        title: _history ? _t('Older notifications', 'जुन्या सूचना') : _t('Notifications', 'सूचना'),
         sub: sub,
-        end: Stack(clipBehavior: Clip.none, children: [
-          Container(width: 54, height: 54, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill, border: Border.all(color: const Color(0x3DFFFFFF), width: 3)), child: const Icon(Icons.notifications_active_rounded, size: 27, color: Sk.goldInk)),
-          if (un > 0 && !_history) Positioned(right: -3, top: -3, child: countBadge(un, key: const Key('notes-n'))),
-        ]),
-        below: rkSeg([('list', Icons.notifications_rounded, _t('Notifications', 'सूचना')), ('history', Icons.history_rounded, 'History')], _history ? 'history' : 'list', _part, onHead: true, prefix: 'notes-tab-'),
+        end: _history
+            ? null
+            : IconButton(
+                key: const Key('notes-find'),
+                tooltip: _t('Search', 'शोधा'),
+                style: IconButton.styleFrom(backgroundColor: const Color(0x1FFFFFFF), side: const BorderSide(color: Color(0x33FFFFFF)), fixedSize: const Size(44, 44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                onPressed: () => setState(() {
+                      finding = !finding;
+                      if (!finding && (q.isNotEmpty || module.isNotEmpty)) {
+                        q = module = '';
+                        _load();
+                      }
+                    }),
+                icon: Icon(finding ? Icons.close_rounded : Icons.search_rounded, size: 21, color: Royal.gold)),
       ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('notes-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
           if (!_history)
-            rkChips([('all', '${_t('All', 'सर्व')}$_all'), ('action', '${_t('To act', 'कृती हवी')}${act > 0 ? ' $act' : ''}'), ('unread', '${_t('Unread', 'न वाचलेल्या')}${un > 0 ? ' $un' : ''}')], filter, (k) {
-              setState(() {
-                filter = k;
-                rows = [];
-              });
-              _load();
-            }, prefix: 'notes-f-', end: IconButton(key: const Key('notes-find'), tooltip: _t('Search', 'शोधा'), style: IconButton.styleFrom(backgroundColor: sk.card, side: BorderSide(color: sk.line), fixedSize: const Size(42, 42)), onPressed: () => setState(() {
-                  finding = !finding;
-                  if (!finding && (q.isNotEmpty || module.isNotEmpty)) {
-                    q = module = '';
-                    _load();
-                  }
-                }), icon: Icon(finding ? Icons.close_rounded : Icons.search_rounded, size: 21, color: sk.ink))),
+            rkChips([('all', _t('All', 'सर्व')), ('req', _t('Requests', 'विनंत्या')), ('task', _t('Tasks', 'कामे')), ('leave', _t('Leave', 'रजा')), ('pay', _t('Salary', 'पगार'))], kind, (k) => setState(() => kind = k), prefix: 'notes-k-'),
           if (_history || finding) Padding(padding: const EdgeInsets.only(top: DS.s2), child: _find()),
           if (saved) InfoLine(_t('No network – this is the copy kept on the phone; it is read again when the network is back.', 'Network नाही – ही phone वर ठेवलेली प्रत आहे; network आल्यावर पुन्हा वाचली जाईल.'), key: const Key('notes-saved')),
           if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('notes-err')),
@@ -444,12 +603,13 @@ class _NotesScreenState extends State<NotesScreen> {
             _history
                 ? rkEmpty(Icons.history_rounded, q.isEmpty ? _t('History is empty', 'History रिकामी आहे') : _t('Nothing found', 'काही सापडले नाही'), _t('What you clear is kept here.', 'जे काढाल ते इथे राहील.'), key: const Key('notes-none'))
                 : rkEmpty(Icons.notifications_none_rounded, _t('You are all caught up', 'सगळे पाहून झाले'), _t('New requests, approvals and tasks will show here.', 'नवीन विनंत्या, मंजुऱ्या आणि कामे इथे दिसतील.'),
-                    key: const Key('notes-none'), action: SizedBox(width: 170, child: rkButton(_t('See history', 'History पहा'), key: const Key('notes-see'), kind: RK.line, icon: Icons.history_rounded, height: 44, size: 14, onTap: () => _part('history')))),
+                    key: const Key('notes-none')),
           ...list,
           if (more) Center(child: TextButton(key: const Key('notes-older'), onPressed: () => _load(older: true), child: Text('Show older', mr: 'जुन्या दाखवा'))),
+          if (!_history && !loading && err.isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s4), child: rkButton(_t('Older notifications', 'जुन्या सूचना'), key: const Key('notes-history'), kind: RK.line, icon: Icons.history_rounded, onTap: () => _part('history'))),
         ]),
       ),
-    );
+    ));
   }
 }
 

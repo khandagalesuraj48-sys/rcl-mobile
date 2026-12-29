@@ -18,6 +18,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
+import '../core/pop_hold.dart';
 import '../core/api.dart' show ApiError;
 import '../core/app_consent.dart';
 import '../core/attend.dart';
@@ -52,11 +53,12 @@ import '../web/files.dart' show handOver;
 import 'att_policy.dart' show uaNote;
 import 'cheer_screens.dart' show GreetPage;
 import 'attend_reqs.dart';
+import 'my_requests.dart' show MyRequestsScreen;
 import 'consent_gate.dart' show showConsent;
 import 'face_screens.dart';
 import 'hr_office.dart' show OutsideProof, OutsideReasonScreen, sendOutsideProof;
 import 'hr_places.dart' show PlacesMap;
-import 'hr_me.dart' show MyDocsScreen;
+import 'hr_me.dart' show MyDocsScreen, SalarySlipsScreen;
 import 'hr_shell.dart';
 import 'leave.dart';
 import 'lion_check.dart';
@@ -71,6 +73,8 @@ Future<void> openAttendance(BuildContext context) => openAttendanceOver(Navigato
 
 /// (3.257.0) HR's pages over whatever is open; the route is named – the reminder's "Mark Attendance" does not open them twice
 const kHrHome = 'hr-home';
+/// (3.269.0) My attendance as Home's card opens it – only looked at: "Mark Attendance" closes it and shows the Home under it
+const kMyAttendance = 'hr-my-attendance';
 Future<void> openAttendanceOver(NavigatorState nav) => nav.push(hrRoute<void>(const HrShell(inErp: true), name: kHrHome));
 
 /// (a test) the selfie without a camera; null = the real camera screen.
@@ -144,7 +148,7 @@ class AttendanceScreen extends StatefulWidget {
   State<AttendanceScreen> createState() => _AttendanceScreenState();
 }
 
-class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBindingObserver {
+class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBindingObserver, PopHold {
   bool _inHere = false; // (3.263.0) IN was marked on this very page: HR's answer to it does not say from when OUT can be marked – asked before OUT
   Map<String, dynamic>? me; // the server's answer (myAttend) – or the one kept on the phone when there is no network
   List<KeptPunch> kept = [];
@@ -928,7 +932,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                   // ---- today's punches, in one card
                   const SizedBox(height: 14),
                   _card([
-                    Text('Today', mr: 'आज', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.classic ? null : sk.ink)),
+                    Text('Today', mr: 'आज', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.classic ? null : sk.ink)),
                     if (punches.isEmpty) Padding(padding: const EdgeInsets.only(top: 8, bottom: 6), child: Text(_t('No punch yet.', 'अजून नोंद नाही.'), style: TextStyle(fontSize: 14, color: sk.faint))),
                     for (final p in punches)
                       _row('${p['kind']}', '${p['time'] ?? ''}', _placeName('${p['place_id'] ?? ''}'), p['status'] == 'review' ? _t('To be checked', 'तपासणी') : p['offline'] == true ? _t('Sent later', 'नंतर पाठवले') : '',
@@ -1018,7 +1022,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Stack(clipBehavior: Clip.none, children: [
-            Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(13)), child: m.Text(sign, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: c))),
+            Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(13)), child: m.Text(sign, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: c))),
             if (badge > 0) Positioned(right: -10, top: -6, child: Pill('$badge', color: Colors.white, bg: C.red)),
           ]),
           const SizedBox(height: 7),
@@ -1075,7 +1079,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                                     : '${lastP!['kind'] == 'in' ? 'IN' : 'OUT'} ${lastP['time'] ?? ''}',
                                 key: const Key('att-state'),
                                 maxLines: 1,
-                                style: const TextStyle(fontFamily: 'Poppins', fontSize: 27, fontWeight: FontWeight.w600, color: Colors.white)),
+                                style: const TextStyle(fontFamily: 'Montserrat', fontSize: 27, fontWeight: FontWeight.w800, color: Colors.white)),
                           if (since.isNotEmpty) Text('On duty since $since', mr: '$since पासून कामावर', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
                           if (sky == Sky.dusk) Text('Today\'s attendance is done', mr: 'आजची हजेरी पूर्ण', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
                         ]),
@@ -1117,7 +1121,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   if (widget.embedded) const SizedBox(width: 18, height: 48) else Padding(padding: const EdgeInsets.fromLTRB(16, 4, 12, 4), child: hrIconBox(Icons.arrow_back_ios_new_rounded, size: 40, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
-                  Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Royal', fontSize: 21, fontWeight: FontWeight.w700, color: sk.ink))),
+                  Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink))),
                   Padding(padding: const EdgeInsets.only(right: 16), child: hrIconBox(Icons.refresh_rounded, size: 40, icon: 20, tooltip: tr('Refresh'), onTap: busy ? null : () => _load())),
                 ]),
                 Padding(
@@ -1129,7 +1133,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                           if (who.isNotEmpty && under != who) m.Text(who, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(state, key: const Key('att-state'), maxLines: 1, style: TextStyle(fontFamily: 'Royal', fontSize: 25, fontWeight: FontWeight.w700, color: sk.ink, height: 1.2))),
+                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(state, key: const Key('att-state'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
                           if (under.isNotEmpty) m.Text(under, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
                         ]),
                       ),
@@ -1254,7 +1258,7 @@ class SelfieScreen extends StatefulWidget {
   State<SelfieScreen> createState() => _SelfieScreenState();
 }
 
-class _SelfieScreenState extends State<SelfieScreen> {
+class _SelfieScreenState extends State<SelfieScreen> with PopHold {
   CameraController? cam;
   CameraDescription? lens;
   FaceDetector? det;
@@ -1428,7 +1432,10 @@ Future<void> Function(Uint8List bytes, String name) attendPdfOut = (bytes, name)
 Future<PdfLogo?> Function(String company) attendPdfLogo = pdfLogo;
 
 class AttendMonthScreen extends StatefulWidget {
-  const AttendMonthScreen({super.key, required this.ask, this.who = '', this.embedded = false});
+  const AttendMonthScreen({super.key, required this.ask, this.who = '', this.embedded = false, this.part = 'cal'});
+
+  /// (3.269.0) which of the four parts opens first: 'cal' · 'leave' · 'reg' · 'pay'
+  final String part;
 
   /// (3.116.0, "ek feture ekach thikani asaw") the Attendance page of the attendance app's bar: the month and nothing else –
   /// no way back in its head, and the way to his requests (to set a day right) under the calendar.
@@ -1447,6 +1454,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   List<Map> days = [], every = []; // (every: each day of the month as the server said it – the PDF's rows)
   Map total = const {};
   int regDays = 0;
+  Map own = const {}; // (3.268.0) his own site { code, name, company }
   Map reg = const {}; // (3.204.0, rcl-hr of 09-12-2026) this month closed for a request – his salary of it paid / the HO HR approved it
   bool loading = true, making = false;
 
@@ -1467,6 +1475,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     days = all.isNotEmpty ? [for (final d in all) if ('${d['code'] ?? ''}'.isNotEmpty || (d['punches'] is num && (d['punches'] as num) > 0)) d] : [for (final x in (j['days'] as List? ?? const []).whereType<Map>()) x];
     total = (j['total'] as Map?) ?? const {};
     regDays = j['reg_days'] is num ? (j['reg_days'] as num).toInt() : 0;
+    own = j['site'] is Map ? j['site'] as Map : const {};
     reg = j['reg'] is Map ? j['reg'] as Map : const {};
     loading = false;
     if (sel.isEmpty && today.startsWith(month)) sel = today; // today's IN and OUT stand under the calendar at once
@@ -1551,9 +1560,11 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     try {
       final s = SessionScope.read(context), who = widget.who.split(' · ');
       final name = who.first.trim().isEmpty ? s.name : who.first.trim(), code = who.length > 1 ? who.last.trim() : '';
-      final hs = hrSite(s) ?? s.site, company = (hs?.company ?? '').isNotEmpty ? hs!.company : (s.company.isNotEmpty ? s.company : 'Attendance');
+      // (3.268.0 – his words: "konti pn site open asudet, PDF war tyachi swatachi site") his OWN site and company as HR says them, whichever site is open; an HR server of before: the site open, as before
+      final hs = hrSite(s) ?? s.site, ownName = '${own['name'] ?? ''}'.trim(), ownCo = '${own['company'] ?? ''}'.trim();
+      final company = ownCo.isNotEmpty ? ownCo : (hs?.company ?? '').isNotEmpty ? hs!.company : (s.company.isNotEmpty ? s.company : 'Attendance');
       final now = DateTime.fromMillisecondsSinceEpoch(AttendKit.kit.now() + 19800000, isUtc: true).toIso8601String();
-      final bytes = await attendancePdf(company: company, site: hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
+      final bytes = await attendancePdf(company: company, site: ownName.isNotEmpty ? ownName : hs?.name ?? s.siteName, name: name, code: code, month: month, days: every, total: total, rules: rules, logo: await attendPdfLogo(company), made: '${now.substring(8, 10)}/${now.substring(5, 7)}/${now.substring(0, 4)} ${now.substring(11, 16)}');
       await attendPdfOut(bytes, 'Attendance_${code.isEmpty ? name : code}_$month.pdf');
     } catch (_) {
       if (mounted) toast(context, _t('The PDF could not be created. Please try again.', 'PDF बनली नाही – पुन्हा करा.'));
@@ -1579,8 +1590,9 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   /// gone. A day to come (and a day with nothing) is an empty box that cannot be touched.
   /// (3.108.0, his screens) the head is the sky with his days for pay "9.5 days · of 11 working days so far" and the month in
   /// its pill (‹ ›); Present · Half day · Absent · Leave; the colours' names under the calendar.
-  /// 0 the calendar, 1 Apply leave (3.267.0 – his words: "attendance tab madhe calendar ani apply leave")
-  int view = 0;
+  /// MY ATTENDANCE – ONE PLACE (3.269.0, 29-12-2026 – his words: "regularization pn attendace madhe jail ani salary pn attendance madhe jail mhanje my attendace maddeh jail"; "attendace tab bar madhe option nko he karan
+  /// apan home war my attendace madhech sagle kahi asel"): Calendar · Leave · Regularize · Salary, each page as it was – only its place changed. Opened from Home's card.
+  late String view = widget.part;
 
 
 
@@ -1713,9 +1725,19 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     String n(Object? v) => '${v is num ? (v == v.roundToDouble() ? v.round() : v) : 0}';
     final tabs = Padding(
       padding: const EdgeInsets.only(bottom: DS.s3),
-      child: rkSeg([('cal', Icons.calendar_month_rounded, 'Calendar'), ('leave', Icons.event_note_rounded, _t('Apply leave', 'रजेचा अर्ज'))], view == 0 ? 'cal' : 'leave', (k) => setState(() => view = k == 'cal' ? 0 : 1), prefix: 'att-v-'),
+      child: rkParts([
+        ('cal', Icons.calendar_month_rounded, _t('Calendar', 'Calendar')),
+        ('leave', Icons.event_note_rounded, _t('Leave', 'रजा')),
+        ('reg', Icons.edit_calendar_rounded, 'Regularize'),
+        ('pay', Icons.payments_rounded, _t('Salary', 'पगार')),
+      ], view, (k) {
+        setState(() => view = k);
+        if (k == 'cal') _load(); // (a request sent in another part shows on its day)
+      }, prefix: 'att-v-'),
     );
-    if (view == 1) return LeaveScreen(key: const Key('att-leave'), ask: widget.ask, embedded: true, tabs: tabs);
+    if (view == 'leave') return LeaveScreen(key: const Key('att-leave'), ask: widget.ask, tabs: tabs);
+    if (view == 'reg') return AttendRegsScreen(key: const Key('att-regs'), ask: widget.ask, tabs: tabs);
+    if (view == 'pay') return SalarySlipsScreen(key: const Key('att-pay'), ask: widget.ask, tabs: tabs);
     final pill = Builder(
         builder: (context) => Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -1730,8 +1752,8 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
       backgroundColor: sk.bg,
       body: RoyalScroll(
         listKey: const Key('att-month-page'),
-        title: widget.embedded ? _t('Attendance', 'हजेरी') : _t('This month', 'हा महिना'),
-        back: !widget.embedded,
+        title: _t('My attendance', 'माझी हजेरी'),
+        back: true,
         end: pill,
         onRefresh: _load,
         note: SavedLine(kind: _src, at: HrCache.savedAt('myMonth:$month')), // (3.171.0 patch 4 – SNI picture 5)
@@ -1800,23 +1822,24 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
             ]),
             if (days.isEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Center(child: Text(_t('No punch in this month.', 'या महिन्यात हजेरी नाही.'), style: TextStyle(color: sk.faint)))),
             if (open != null) ...[const SizedBox(height: 12), dayCard(open)] else if (days.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), child: Text(_t('Tap a date to see its IN and OUT.', 'तारखेवर दाबा – त्या दिवसाचे IN आणि OUT दिसतील.'), style: TextStyle(fontSize: 12.8, color: sk.muted))),
+            // (3.269.0) every request of his in one list – it was Home's "My requests"
             if (widget.embedded) ...[
               const SizedBox(height: 12),
               GestureDetector(
-                key: const Key('att-m-reqs'),
+                key: const Key('att-m-mine'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
-                  await Navigator.of(context).push(hrRoute<void>(AttendRegsScreen(ask: widget.ask)));
+                  await Navigator.of(context).push(hrRoute<void>(MyRequestsScreen(ask: widget.ask)));
                   if (mounted) _load();
                 },
                 child: hrCard(padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), [
                   Row(children: [
-                    rkMedal(Icons.edit_calendar_rounded, size: 42),
+                    rkMedal(Icons.assignment_outlined, size: 42),
                     const SizedBox(width: DS.s3),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text('My regularization', mr: 'माझे Regularization', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                        Text('Missed IN or OUT: your requests', mr: 'राहिलेले IN किंवा OUT: तुमच्या विनंत्या', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+                        Text('My requests', mr: 'माझ्या विनंत्या', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                        Text('Where each one stands', mr: 'प्रत्येक विनंती कुठे आहे', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
                       ]),
                     ),
                     Icon(Icons.chevron_right_rounded, size: 22, color: sk.blankInk),
@@ -1886,7 +1909,7 @@ class _AttendDoneState extends State<AttendDone> {
               const SizedBox(height: 30),
               Text(inn ? bi('IN marked', 'हजेरी लागली') : bi('OUT marked', 'OUT लागले'), textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: on)),
               const SizedBox(height: 4),
-              Text(widget.time, key: const Key('att-ok-time'), style: TextStyle(fontFamily: 'Poppins', fontSize: 54, fontWeight: FontWeight.w600, color: on, height: 1.1)),
+              Text(widget.time, key: const Key('att-ok-time'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 54, fontWeight: FontWeight.w800, color: on, height: 1.1)),
               if (widget.place.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(widget.place, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, color: old ? Colors.white.withValues(alpha: .92) : sk.muted))),
               const SizedBox(height: 34),
               FilledButton(

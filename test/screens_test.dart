@@ -8,7 +8,6 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show ComputeCallback;
 import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/screens/falcon_inside.dart';
@@ -9501,23 +9500,14 @@ void main() {
     expect(find.byKey(const Key('hh-places')), findsOneWidget);
     expect(find.byKey(const Key('hh-map-open')), findsOneWidget, reason: '(3.266.0) the map on the left …');
     expect(find.descendant(of: find.byKey(const Key('hh-locs-list')), matching: find.text('You are here')), findsOneWidget, reason: '… his places on the right');
-    // (3.214.0 – his words: "quick action … ek line madhe … card names small kr ek size thew") Leave · Regularize · Documents · Salary slip in
-    // the ONE line of Quick actions – one size each, one size of name; what waits as a red count (four papers missing)
-    for (final k in ['hh-reqs', 'hh-slip']) {
-      expect(find.descendant(of: find.byKey(const Key('hh-quick')), matching: find.byKey(Key(k))), findsOneWidget, reason: k);
+    // (3.269.0 – his words of 29-12-2026: "home screen war jas my team may task aahe tas ajun 2 astil my approvals my my attendace … quick action … nkoo") no Quick actions; who has no team and nothing to approve: My tasks · My attendance
+    for (final k in ['hh-quick', 'hh-leave', 'hh-docs', 'hh-reqs', 'hh-slip', 'hq-appr', 'hh-team']) {
+      expect(find.byKey(Key(k)), findsNothing, reason: k);
     }
-    // (3.216.0 – his words of 15-12-2026: "quick action madhun leave and document he 2 option remove kr") not in the line any more
-    for (final k in ['hh-leave', 'hh-docs']) {
-      expect(find.byKey(Key(k)), findsNothing, reason: '$k – not in Quick actions');
-    }
-    final dock = [for (final k in ['hh-reqs', 'hh-slip']) t.getRect(find.byKey(Key(k)))];
-    expect(dock.map((r) => r.top).toSet().length, 1, reason: 'one line');
-    expect(dock.map((r) => r.width.round()).toSet().length, 1, reason: 'one size');
-    expect({for (final k in ['hh-reqs', 'hh-slip']) t.widget<Text>(find.byKey(Key('$k-name'))).style?.fontSize}.length, 1, reason: 'one size of name');
+    expect(find.byKey(const Key('hh-att')), findsOneWidget);
     // (3.232.0 – his words of 17-12-2026: "HOME WARUN THIS WEEK HE TAB REMOVE KR KARAN ATTENDACE AMDHUN SAGLE DISTEY") no "This week" on Home
     expect(find.byKey(const Key('hh-week'), skipOffstage: false), findsNothing);
     expect(find.byKey(const Key('hh-month'), skipOffstage: false), findsNothing);
-    expect(t.widget<Text>(find.byKey(const Key('hh-slip-name'))).data, 'Salary', reason: '(3.232.0) "Salary slip" is "Salary"');
     // (3.265.0) Home never scrolls: "For you" opens its whole list
     expect(find.byKey(const Key('hh-name')).hitTestable(), findsOneWidget);
     expect(find.byKey(const Key('hh-bell')).hitTestable(), findsOneWidget);
@@ -9555,13 +9545,15 @@ void main() {
     // ---- (3.114.0) the bar floats on all four pages: Attendance and Leave are pages of the bar (no way back, no second
     // marking bar – the bar's middle button marks); Me is the fourth
     // (3.116.0) one thing in one place: Attendance is the month – and the way to his requests
-    await tapKey('nav-att');
+    await tapKey('hh-att');
     expect(find.byKey(const Key('att-month-page')), findsOneWidget);
     expect(find.byKey(const Key('att-page')), findsNothing);
     // (3.156.0) the way to Regularization is at the end of the longer page
-    await t.scrollUntilVisible(find.byKey(const Key('att-m-reqs')), 250, scrollable: find.descendant(of: find.byKey(const Key('att-month-page')), matching: find.byType(Scrollable)).first);
-    expect(find.byKey(const Key('att-m-reqs')), findsOneWidget);
-    expect(find.byKey(const Key('hr-nav')), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('att-m-mine')), 250, scrollable: find.descendant(of: find.byKey(const Key('att-month-page')), matching: find.byType(Scrollable)).first);
+    expect(find.byKey(const Key('att-m-mine')), findsOneWidget);
+    for (final k in ['att-v-cal', 'att-v-leave', 'att-v-reg', 'att-v-pay']) {
+      expect(find.byKey(Key(k), skipOffstage: false), findsOneWidget, reason: '(3.269.0) four parts – $k');
+    }
     expect(find.byKey(const Key('att-punch')), findsNothing);
     // (3.117.0) the month as a PDF: his code and the month in its name; a real PDF
     await tapKey('att-m-pdf');
@@ -9569,17 +9561,18 @@ void main() {
     expect(pdfName, 'Attendance_E00012_2026-10.pdf');
     expect(String.fromCharCodes(pdf!.sublist(0, 5)), '%PDF-');
     expect(pdf!.length, greaterThan(1500));
-    expect(find.byTooltip('Back'), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget, reason: '(3.269.0) opened from Home');
     await t.drag(find.byKey(const Key('att-month-page')), const Offset(0, 3000)); // (back at the top for the picture)
     await settle(t, 600);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9y_hr_attendance.png'));
-    await tapKey('nav-att');
     await tapKey('att-v-leave');
     expect(find.byKey(const Key('leave-page')), findsOneWidget);
-    expect(find.byKey(const Key('hr-nav')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9y_hr_leave.png'));
+    await tapKey('att-v-reg');
+    expect(find.byKey(const Key('regs-page')), findsOneWidget);
+    await tapKey('hr-back');
     await tapKey('nav-me');
     expect(find.byKey(const Key('me-page')), findsOneWidget);
     // (3.261.0) THE MENU as the iPhone's Settings (his words: "iphone setting page kas aahe tas"; "ekach gost 2 thikani nasu nko"): his name; what is on
@@ -9590,19 +9583,22 @@ void main() {
       expect(find.byKey(Key(k)), findsNothing, reason: k);
     }
     expect(t.widget<Text>(find.byKey(const Key('me-docs-st'))).data, '4 missing');
-    expect(find.descendant(of: find.byKey(const Key('nav-me')), matching: find.byIcon(Icons.close_rounded)), findsOneWidget, reason: '☰ became ✕');
-    expect(find.byKey(const Key('nav-att')).hitTestable(), findsOneWidget, reason: 'the bar stays under the menu');
+    expect(find.descendant(of: find.byKey(const Key('nav-me')), matching: find.text('Menu')), findsOneWidget, reason: '(3.269.0 – "te menuch rahude") never "Close"');
+    expect(find.descendant(of: find.byKey(const Key('nav-me')), matching: find.byIcon(Icons.close_rounded)), findsNothing);
+    expect(find.byKey(const Key('nav-home')).hitTestable(), findsOneWidget, reason: 'the bar stays under the menu');
+    expect(find.byKey(const Key('nav-lion')), findsOneWidget);
+    expect(find.byKey(const Key('nav-att')), findsNothing);
     // ✕ closes it – back to the page he was on (Leave); the phone's Back closes it too
     await t.tap(find.byKey(const Key('nav-me')));
     await net(t);
     expect(find.byKey(const Key('me-page')), findsNothing);
-    expect(find.byKey(const Key('att-hero')), findsOneWidget, reason: 'back on Attendance, where he was');
+    expect(find.byKey(const Key('hh-hero')), findsOneWidget, reason: 'back on Home, where he was');
     await tapKey('nav-me');
     expect(find.byKey(const Key('me-page')), findsOneWidget);
     await t.binding.handlePopRoute();
     await net(t);
     expect(find.byKey(const Key('me-page')), findsNothing, reason: "the phone's Back closes the menu first");
-    expect(find.byKey(const Key('att-hero')), findsOneWidget);
+    expect(find.byKey(const Key('hh-hero')), findsOneWidget);
     await tapKey('nav-me');
     expect(find.byKey(const Key('me-page')), findsOneWidget);
     // (3.153.0) My photo, My phone, Notifications, My work locations, Salary slips and Look are not rows of Me any more
@@ -9711,7 +9707,8 @@ void main() {
     expect(t.widget<Text>(find.byKey(const Key('me-docs-st'))).data, startsWith('3'), reason: 'Me is read again');
     // ---- salary slips (Home's tile – not a row of Me any more): nothing made up before payroll
     await tapKey('nav-home');
-    await tapKey('hh-slip');
+    await tapKey('hh-att');
+    await tapKey('att-v-pay');
     expect(find.textContaining('No salary slip yet'), findsOneWidget);
     await t.pageBack();
     await net(t);
@@ -9724,7 +9721,8 @@ void main() {
         'components': [{'label': 'Basic', 'amount': 61274.2}, {'label': 'HRA', 'amount': 24509.68}, {'label': 'Special', 'amount': 36764.51}], 'employer': [{'label': 'PF (EPF)', 'amount': 550}, {'label': 'Pension (EPS)', 'amount': 1250}], 'ctc': 133300},
       {'month': '2026-09', 'net': 496, 'pay_type': 'daily', 'rate': 500, 'month_days': 30, 'pay_days': 1, 'extra_days': 0, 'gross': 500, 'total_deductions': 4, 'earnings': [{'label': 'Earned pay', 'amount': 500}], 'deductions': [{'label': 'ESIC', 'amount': 4}]},
     ];
-    await tapKey('hh-slip');
+    await tapKey('hh-att');
+    await tapKey('att-v-pay');
     expect(find.textContaining('No salary slip yet'), findsNothing);
     expect(find.text('Oct 2026'), findsOneWidget);
     expect(t.widget<Text>(find.byKey(const Key('slip-net-0'))).data, '₹ 1,27,400');
@@ -9839,15 +9837,14 @@ void main() {
     await tapKey('nav-home');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_gold_home.png'));
-    await tapKey('nav-att'); // (3.232.0 – no "This week" / "My month" on Home: the Attendance page of the bar)
+    await tapKey('hh-att'); // (3.269.0) My attendance, from Home's card
     expect(find.byKey(const Key('att-month-page')), findsOneWidget);
-    expect(find.byKey(const Key('hr-nav')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_gold_attendance.png'));
-    await tapKey('nav-att');
     await tapKey('att-v-leave');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_gold_leave.png'));
+    await tapKey('hr-back');
     await tapKey('nav-home');
     // (3.265.0) no small map on Home (one screen): "My work locations" opens its page (its own picture: 9z_my_places)
     t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
@@ -10105,7 +10102,7 @@ void main() {
     expect(srv.hrTrackPoints.first.keys.toSet().containsAll({'seq', 't', 'lat', 'lng', 'acc', 'speed', 'mock'}), true);
     expect(HrTrack.i.waiting, 0);
     // ---- the four pages while on duty: still nothing shown of it
-    for (final nav in ['nav-att', 'nav-me', 'nav-home']) {
+    for (final nav in ['nav-me', 'nav-home', 'hh-att', 'hr-back']) {
       await tapKey(nav);
       saysNothing();
     }
@@ -10190,44 +10187,44 @@ void main() {
     }
 
     // ---- an employee: ONE card – My Requests, with what waits and what was decided this month; nothing he may not do
-    await t.scrollUntilVisible(find.byKey(const Key('hq-req')), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.byKey(const Key('hq-appr')), findsNothing, reason: 'nothing can wait for his decision: no Approvals – not even greyed out');
-    expect(find.byKey(const Key('hq-onb')), findsNothing);
-    expect(t.widget<Text>(find.byKey(const Key('hq-req-n'))).data, '1', reason: '(3.214.0) what waits: the red count on its sign');
-    // (his pick "2") above the tiles – (3.232.0) "This week" is not on Home: under the dial and his work locations
-    final hero = t.getRect(find.byKey(const Key('hh-hero'))), q = t.getRect(find.byKey(const Key('hh-quick')));
-    expect(hero.bottom < q.top, true, reason: 'under the dial');
+    // (3.269.0) his own requests: My attendance; Approvals only for who may decide something, Smart Onboarding in the menu
+    expect(find.byKey(const Key('hq-appr')), findsNothing, reason: 'nothing can wait for his decision: no My approvals – not even greyed out');
+    expect(find.byKey(const Key('hh-quick')), findsNothing);
+    expect(t.getRect(find.byKey(const Key('hh-hero'))).bottom < t.getRect(find.byKey(const Key('hh-att'))).top, true, reason: 'under the dial');
     expect(find.byKey(const Key('hh-week'), skipOffstage: false), findsNothing);
-    expect(find.descendant(of: find.byKey(const Key('hh-quick')), matching: find.byKey(const Key('hh-reqs'))), findsOneWidget, reason: '(3.216.0) My Requests · Regularize · Salary slip in the same line');
-    expect(t.getRect(find.byKey(const Key('hq-req'))).top, t.getRect(find.byKey(const Key('hh-reqs'))).top, reason: 'one line');
     expect(srv.hrSent.where((x) => x['action'] == 'myQuick').isNotEmpty, true);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_hr_home_requests.png'));
     // ---- he is made an approver and given Smart Onboarding in the Portal: the app shows them at its next reading – no sign-out
     srv.hrQuick = {'approvals': {'ok': true, 'may': true, 'count': 5}, 'onboarding': {'ok': true, 'may': true, 'count': 2}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}};
     await resume();
-    await t.scrollUntilVisible(find.byKey(const Key('hq-appr')), 200, scrollable: find.byType(Scrollable).first);
-    expect([for (final k in ['hq-appr-n', 'hq-onb-n', 'hq-req-n']) t.widget<Text>(find.byKey(Key(k))).data], ['5', '2', '1']);
-    expect(t.getRect(find.byKey(const Key('hq-appr'))).top, t.getRect(find.byKey(const Key('hq-req'))).top, reason: 'three side by side');
-    // (3.216.0) five signs in the one line: every name stands whole – none cut
-    for (final k in ['hq-appr', 'hq-onb', 'hq-req', 'hh-reqs', 'hh-slip']) {
-      final para = t.renderObject<RenderParagraph>(find.descendant(of: find.byKey(Key('$k-name')), matching: find.byType(RichText)));
-      expect(para.didExceedMaxLines, isFalse, reason: '$k – its name whole');
+    Future<int> inMenu() async {
+      await tapKey('nav-me');
+      final n = find.byKey(const Key('me-onb'), skipOffstage: false).evaluate().length;
+      if (n > 0) expect(t.widget<Text>(find.byKey(const Key('me-onb-n'), skipOffstage: false)).data, '2');
+      await tapKey('nav-home');
+      return n;
     }
+
+    expect(find.byKey(const Key('hq-appr')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('hq-appr-n'))).data, '5 waiting');
+    expect(t.widget<Text>(find.byKey(const Key('hq-appr-badge'))).data, '5');
+    expect(await inMenu(), 1);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_hr_home_quick_all.png'));
     // ---- taken away again: gone at the next reading, the cards close up; a part the server could not say keeps what was shown
     srv.hrQuick = {'approvals': {'ok': true, 'may': false, 'count': 0}, 'onboarding': {'ok': false, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}};
     await resume();
     expect(find.byKey(const Key('hq-appr')), findsNothing, reason: 'Approvals taken away: hidden');
-    expect(find.byKey(const Key('hq-onb')), findsOneWidget, reason: '"ok": false – the last word of the server stands');
+    expect(await inMenu(), 1, reason: '"ok": false – the last word of the server stands');
     srv.hrQuick = {'approvals': {'ok': true, 'may': false, 'count': 0}, 'onboarding': {'ok': true, 'may': false, 'count': 0}, 'requests': {'ok': true, 'may': true, 'pending': 1, 'decided_month': 2}};
     await resume();
-    expect(find.byKey(const Key('hq-onb')), findsNothing);
-    expect(find.byKey(const Key('hq-req')), findsOneWidget);
+    expect(await inMenu(), 0);
 
     // ---- MY REQUESTS: counted on top; by month; "Step 2 of 3 · with Kavita More" while it waits
-    await tapKey('hq-req');
+    await tapKey('hh-att');
+    await t.scrollUntilVisible(find.byKey(const Key('att-m-mine')), 250, scrollable: find.descendant(of: find.byKey(const Key('att-month-page')), matching: find.byType(Scrollable)).first);
+    await tapKey('att-m-mine');
     expect(find.byKey(const Key('myreq-page')), findsOneWidget);
     expect([for (final k in ['pending', 'approved', 'rejected', 'cancelled']) t.widget<Text>(find.byKey(Key('myreq-n-$k'))).data], ['1', '1', '1', '0']);
     expect(find.text('Step 2 of 3 · with Kavita More'), findsOneWidget);
@@ -10276,6 +10273,7 @@ void main() {
     await net(t);
     await t.pageBack();
     await net(t);
+    await tapKey('hr-back');
 
     // ---- MY DOCUMENTS: Lion not switched on – the paper is saved as before and stays "Not verified" (never a false "Verified")
     srv.hrLionOff = true;
@@ -10440,8 +10438,7 @@ void main() {
     expect(find.byKey(const Key('hh-team')), findsNothing, reason: '(3.139.0) nobody reports to him: no "My team"');
     await tapKey('hh-bell');
     expect(find.byKey(const Key('notes-page')), findsOneWidget, reason: 'the one Notification Centre');
-    expect(find.byKey(const Key('notes-tab-list')), findsOneWidget);
-    expect(find.byKey(const Key('notes-tab-history')), findsOneWidget);
+    expect(find.byKey(const Key('notes-history'), skipOffstage: false), findsOneWidget);
     expect(find.text('Sign in: your shift General starts at 08:30'), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_notices.png'));
@@ -10609,8 +10606,7 @@ void main() {
     kit.clock += const Duration(minutes: 6).inMilliseconds; // (3.256.0) given in the Portal meanwhile: at the next reading – 5 minutes, a notification or his own pull
     await tapKey('nav-home');
     await net(t);
-    await t.scrollUntilVisible(find.byKey(const Key('hq-appr')), 200, scrollable: find.byType(Scrollable).first);
-    expect(t.widget<Text>(find.byKey(const Key('hq-appr-n'))).data, '1');
+    expect(t.widget<Text>(find.byKey(const Key('hq-appr-badge'))).data, '1');
     await tapKey('hq-appr');
     expect(find.byKey(const Key('appr-page')), findsOneWidget);
     expect(find.text('Rahul Jadhav'), findsOneWidget);
@@ -11720,6 +11716,48 @@ void main() {
   }
 
   String hoBox(WidgetTester t, String key) => (t.widget(find.byKey(Key(key))) as TextField).controller!.text;
+
+  testWidgets('(Mechanical update-379) HO: the separate cards Inactive – paid by the account itself or in Cash, no vehicle number to pick', (t) async {
+    phone(t);
+    final srv = hoServer();
+    for (final c in srv.cards) {
+      c['active'] = false;
+    }
+    srv.cards.insert(0, {'name': 'BPCL SMARTFLEET', 'last4': '', 'type': 'Fuel card', 'cars': <String>[], 'opening': 0, 'openDate': '2026-10-01', 'active': true, 'paid': 0, 'spent': 0, 'balance': 50045, 'fills': 0, 'payments': 0, 'lastFill': '', 'used': true, 'account': 'BPCL SMARTFLEET', 'cardNo': '', 'issuer': 'Bharat Petroleum', 'acct': true});
+    hoCamera();
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    expect((t.widget(find.byKey(const Key('home-cards-total'))) as dynamic).data, '₹ 50,045', reason: 'the one account, once');
+    await hoNewFill(t);
+    await t.tap(find.byKey(const Key('d-machine')));
+    await settle(t, 800);
+    await t.tap(find.text('MH-12-HO-1163').last);
+    await net(t);
+    await t.enterText(find.byKey(const Key('ho-km')), '45900');
+    await settle(t, 300);
+    await tapK(t, 'ho-next');
+    await net(t);
+    expect(find.byKey(const Key('ho-card-HDFC FUEL')), findsNothing);
+    expect(find.byKey(const Key('ho-card-SBI CREDIT')), findsNothing);
+    expect(find.byKey(const Key('ho-card-q')), findsNothing, reason: 'two ways only – no list');
+    expect(find.descendant(of: find.byKey(const Key('ho-pay-card')), matching: find.text('BPCL SMARTFLEET')), findsOneWidget);
+    await tapK(t, 'ho-next');
+    await settle(t, 300);
+    expect(find.textContaining('Pick how it was paid'), findsOneWidget, reason: 'nothing picked by itself');
+    await tapK(t, 'ho-pay-card');
+    await net(t);
+    for (final k in ['pump', 'bill', 'slip']) {
+      await tapK(t, 'ho-photo-$k');
+      await net(t);
+    }
+    await tapK(t, 'ho-next');
+    await net(t);
+    await tapK(t, 'ho-save');
+    await net(t);
+    expect([srv.saved.last['source'], srv.saved.last['amount']], ['BPCL SMARTFLEET', 4000]);
+    expect(s.accounts.first.balance, 46045);
+  });
 
   testWidgets('(3.129.0 – Mechanical update-259) HO: a new fill in four steps – the vehicle and its dashboard (Lion reads the KM), Card or Cash (the cards he used last on top, then all with their vehicles; the account\'s ONE balance), the pump dispenser, bill and payment slip needed and read by Lion together (its checks shown), Other photos; Back keeps everything; the save as before with its photos; Home: the account\'s balance, never its cards added up', (t) async {
     phone(t);
@@ -13401,10 +13439,12 @@ void main() {
     Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
     await net(t);
     expect(find.byKey(const Key('note-n4'), skipOffstage: false), findsOneWidget, reason: 'all four in the list (the last below the fold)');
-    await tapK(t, 'notes-f-action');
+    // (3.269.0) the work that waits first; the choices on top go by what it is about
+    expect(t.getTopLeft(find.byKey(const Key('notes-act'))).dy < t.getTopLeft(find.byKey(const Key('note-n2'))).dy, isTrue);
+    await tapK(t, 'notes-k-pay');
     await net(t);
-    expect([find.byKey(const Key('note-n2')).evaluate().length, find.byKey(const Key('note-n3')).evaluate().length], [1, 0], reason: 'Action required: only the work that waits');
-    await tapK(t, 'notes-f-all');
+    expect(find.byKey(const Key('note-n2')), findsNothing);
+    await tapK(t, 'notes-k-all');
     await net(t);
     await t.tap(find.byKey(const Key('notes-find')));
     await settle(t, 400);
@@ -13466,30 +13506,35 @@ void main() {
     expect(find.byKey(const Key('note-n2')), findsNothing, reason: 'swiped away');
     expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'ids': ['n2']});
     expect(srv.notes!.firstWhere((n) => n['id'] == 'n2')['action'], 'pending', reason: 'the work itself is not touched');
-    // Clear all – asked first; every one goes
-    await tapK(t, 'notes-clearall');
-    await settle(t, 600);
-    await t.tap(find.byKey(const Key('ask-yes')));
+    // (3.269.0) Clear all stands beside "Already read": what is read goes – never the work that waits
+    expect(find.byKey(const Key('notes-read-do')), findsNothing, reason: 'nothing read stands there yet');
+    await t.ensureVisible(find.byKey(const Key('notes-new-do')));
+    await tapK(t, 'notes-new-do');
     await net(t);
-    expect(srv.notes!.where((n) => n['cleared_at'] == null), isEmpty, reason: 'Clear all: every one – the action ones too');
-    expect(find.byKey(const Key('notes-clearall')), findsNothing, reason: 'nothing left to clear');
+    await settle(t, 3000);
+    await t.ensureVisible(find.byKey(const Key('notes-read-do')));
+    await tapK(t, 'notes-read-do');
+    await net(t);
+    expect(srv.notes!.where((n) => n['cleared_at'] == null).every((n) => n['read_at'] == null || n['action'] == 'pending'), isTrue);
+    expect(find.byKey(const Key('notes-read-do')), findsNothing, reason: 'nothing read is left');
     await settle(t, 3000); // (the toast's time)
     // History: what he cleared, when; no Clear, no filters
-    await t.tap(find.byKey(const Key('notes-tab-history')));
+    await t.ensureVisible(find.byKey(const Key('notes-history')));
+    await t.tap(find.byKey(const Key('notes-history')));
     await net(t);
     expect(srv.noteSent.where((x) => x['action'] == 'list').last['filter'], 'history');
     expect(find.byKey(const Key('note-n3')), findsOneWidget);
-    expect(find.byKey(const Key('note-n1'), skipOffstage: false), findsOneWidget, reason: 'the action one cleared is in History too');
+    expect(find.byKey(const Key('note-n2'), skipOffstage: false), findsOneWidget, reason: 'the action one cleared is in History too');
     expect(find.byKey(const Key('note-cleared-n3')), findsOneWidget);
     expect(find.byKey(const Key('note-clear-n3')), findsNothing);
     expect(find.byKey(const Key('note-swipe-n3')), findsNothing, reason: 'no swipe in History');
-    expect(find.byKey(const Key('notes-f-all')), findsNothing, reason: 'the filters are the list\'s');
+    expect(find.byKey(const Key('notes-k-all')), findsNothing, reason: 'the choices are the list\'s');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s232_notes_history.png'));
     // back to Notifications
-    await t.tap(find.byKey(const Key('notes-tab-list')));
+    await t.tap(find.byKey(const Key('hr-back')).last);
     await net(t);
-    expect(srv.noteSent.where((x) => x['action'] == 'list').last['filter'], 'all');
+    expect(srv.noteSent.where((x) => x['action'] == 'list').map((x) => x['filter']).toList().reversed.take(2), contains('all'), reason: 'beside it the work that waits is asked');
   }, tags: ['golden']);
 
   /* (3.197.0 – his brief "SKETCHLINE LION – URGENT PRODUCTION IMPROVEMENTS" §1) the set-up: one step at a time, only what this phone

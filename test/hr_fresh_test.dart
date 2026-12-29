@@ -69,7 +69,7 @@ void main() {
     final s = SessionOf.of(t);
     final first = asked(srv);
     Future<void> slip() async {
-      final f = find.byKey(const Key('hh-slip'));
+      final f = find.byKey(const Key('hh-att'));
       await t.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
       await settle(t, 300);
       await clearOfBar(t, f);

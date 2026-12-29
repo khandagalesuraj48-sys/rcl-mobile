@@ -128,7 +128,7 @@ void main() {
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
   }
 
-  Widget app(Widget x, {double text = 1}) => MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Poppins', fontFamilyFallback: const ['NotoDeva']), builder: (c, ch) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(text)), child: ch!), home: HrLook(key: UniqueKey(), child: x));
+  Widget app(Widget x, {double text = 1}) => MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Rubik', fontFamilyFallback: const ['NotoDeva']), builder: (c, ch) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(text)), child: ch!), home: HrLook(key: UniqueKey(), child: x));
   Future<void> show(WidgetTester t, Widget x, {double text = 1}) async {
     await t.pumpWidget(const SizedBox());
     await t.pumpWidget(app(x, text: text));

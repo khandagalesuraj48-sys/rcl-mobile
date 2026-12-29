@@ -8,6 +8,8 @@
  * by where they stand. Every request is a card with its road (Sent → Verification by the reporting person → Approval by the HR office) and in words who
  * it is with; a touch opens it. The form is "Regularize a day". Nothing new is asked of the server (rcl-hr, lib/act_muster.js,
  * lib/act_leave.js) – it checks everything again. */
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/cupertino.dart' show CupertinoPicker;
@@ -234,6 +236,14 @@ class _RegAskScreenState extends State<RegAskScreen> {
   }
 
   Map one = const {}; // (3.251.0) the day itself as the server said it: `reg_until`, `reg_open` – the 24 hours of rcl-hr lib/attpolicy.js
+  /* (3.268.0, 29-12-2026 – his words: "regularization madhe type haway jas ki personal and official … office sathi gelel … 3 use nahi zal pahije"; his approved picture 4) what it was for: Personal counts in the month's limit, Official –
+     office work: where, for what – never does (rcl-hr step 54 – `reg.types`; an HR server of before: no choice, as before) */
+  bool official = false;
+  final place = TextEditingController(), work = TextEditingController();
+  bool get types => reg['types'] == true;
+  bool get off => official && types;
+  Map get flow => (off ? reg['flow_official'] : reg['flow']) is Map ? (off ? reg['flow_official'] : reg['flow']) as Map : const {};
+
   Map reg = const {}; // (3.204.0) the day's month: closed, or past the month's limit – asked when the form opens and when a day is chosen
 
   @override
@@ -260,6 +270,8 @@ class _RegAskScreenState extends State<RegAskScreen> {
     tin.dispose();
     tout.dispose();
     why.dispose();
+    place.dispose();
+    work.dispose();
     super.dispose();
   }
 
@@ -309,22 +321,58 @@ class _RegAskScreenState extends State<RegAskScreen> {
       setState(() => err = _t('Please select the date first.', 'आधी दिवस निवडा.'));
       return;
     }
+    if (off && (place.text.trim().length < 2 || work.text.trim().length < 3)) {
+      setState(() => err = place.text.trim().length < 2 ? _t('Write where you went.', 'कुठे गेला होता ते लिहा.') : _t('Write for what work.', 'कोणत्या कामासाठी ते लिहा.'));
+      return;
+    }
     setState(() {
       busy = true;
       err = '';
     });
     try {
-      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': tin.text.trim(), 'out_time': tout.text.trim(), 'out_next_day': next, 'reason': why.text.trim(), if (hold!.files.isNotEmpty) 'files': hold!.body});
+      await widget.ask({'action': 'regAsk', 'day': day, 'in_time': tin.text.trim(), 'out_time': tout.text.trim(), 'out_next_day': next, 'reason': off ? '' : why.text.trim(), if (types) 'type': off ? 'official' : 'personal', if (off) ...{'place': place.text.trim(), 'work': work.text.trim()}, if (hold!.files.isNotEmpty) 'files': hold!.body});
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
         setState(() {
           busy = false;
-          if (isNoFlowError(e)) reg = {...reg, 'flow': {'ok': false, 'words': (e as ApiError).data['words'] ?? const {}}};      // (3.236.0) refused: nobody set
+          if (isNoFlowError(e)) reg = {...reg, off ? 'flow_official' : 'flow': {'ok': false, 'words': (e as ApiError).data['words'] ?? const {}}};      // (3.236.0) refused: nobody set
           err = isNoFlowError(e) ? '' : e is ApiError ? e.message : 'Something went wrong – please try again.';
         });
       }
     }
+  }
+
+  int get limit => reg['limit'] is num ? (reg['limit'] as num).toInt() : 0;
+  int get used => reg['count'] is num ? (reg['count'] as num).toInt() : 0;
+
+  Widget _kind(bool v, IconData i, String t, String s) {
+    final on = official == v;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: InkWell(
+        key: Key(v ? 'reg-official' : 'reg-personal'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: busy
+            ? null
+            : () => setState(() {
+                  official = v;
+                  err = '';
+                }),
+        child: Ink(
+          padding: const EdgeInsets.fromLTRB(10, 13, 10, 13),
+          decoration: BoxDecoration(gradient: on ? (sk.dark ? Royal.graphite : Royal.blue) : null, color: on ? null : sk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? const Color(0xFFD9A93F) : sk.line, width: on ? 2 : 1.2)),
+          child: Column(children: [
+            Icon(i, size: 29, color: on ? Royal.gold : sk.link),
+            const SizedBox(height: 5),
+            m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: on ? Colors.white : sk.ink)),
+            const SizedBox(height: 3),
+            m.Text(s, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.2, color: on ? const Color(0xFFDCE4F8) : sk.muted, height: 1.35)),
+          ]),
+        ),
+      ),
+    );
   }
 
   String get _now {
@@ -335,7 +383,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final d = DateTime.tryParse('${day}T00:00:00Z'), goes = [for (final x in (reg['flow'] is Map && (reg['flow'] as Map)['to'] is List ? (reg['flow'] as Map)['to'] as List : const [])) '$x'];
+    final d = DateTime.tryParse('${day}T00:00:00Z'), goes = [for (final x in (flow['to'] is List ? flow['to'] as List : const [])) '$x'];
     Widget time(String key, TextEditingController c, String title, String start) => GestureDetector(
           key: Key(key),
           behavior: HitTestBehavior.opaque,
@@ -375,6 +423,18 @@ class _RegAskScreenState extends State<RegAskScreen> {
             ),
           ),
           if (known && day.isNotEmpty) ...[const SizedBox(height: 12), hrNote(_t('What counts now: $_now', 'आता धरलेले: $_now'), warm: false, key: const Key('reg-now'))],
+          if (types) ...[
+            const SizedBox(height: DS.s4),
+            m.Text(_t('What was it for?', 'कशासाठी होते?'), style: royal(16, sk.ink)),
+            const SizedBox(height: DS.s2 + 2),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: _kind(false, Icons.person_rounded, _t('Personal', 'वैयक्तिक'), limit > 0 ? _t('Counted in your $limit for the month', 'महिन्याच्या $limit मध्ये धरले जाते') : _t('Your own reason', 'तुमचे स्वतःचे कारण'))),
+                const SizedBox(width: DS.s3),
+                Expanded(child: _kind(true, Icons.business_center_rounded, _t('Official', 'ऑफिस काम'), limit > 0 ? _t('Office work. Not counted in the $limit', 'ऑफिसचे काम. $limit मध्ये धरले जात नाही') : _t('Office work', 'ऑफिसचे काम'))),
+              ]),
+            ),
+          ],
           const SizedBox(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: hrField('IN', '', time('reg-in', tin, _t('IN time', 'IN ची वेळ'), '09:00'))),
@@ -394,7 +454,11 @@ class _RegAskScreenState extends State<RegAskScreen> {
               ]),
             ),
           ),
-          hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened?', 'काय झाले?')).copyWith(counterText: ''))),
+          if (off) ...[
+            hrField('Where did you go?', 'कुठे गेला होता?', TextField(key: const Key('reg-place'), controller: place, maxLength: 120, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('For example: PWD office, Nagpur', 'उदा. PWD office, नागपूर')).copyWith(counterText: ''))),
+            const SizedBox(height: 12),
+            hrField('For what work?', 'कोणत्या कामासाठी?', TextField(key: const Key('reg-work'), controller: work, maxLength: 160, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('For example: bill submission', 'उदा. bill submission')).copyWith(counterText: ''))),
+          ] else hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened?', 'काय झाले?')).copyWith(counterText: ''))),
           FilesRow(hold!, button: true),
           const SizedBox(height: 12),
           // (3.251.0) till when this day can be asked for; after it: no Send – a late correction with proof
@@ -404,14 +468,27 @@ class _RegAskScreenState extends State<RegAskScreen> {
           if (reg['closed'] == true)
             regRedNote(regClosedWords(reg), key: const Key('reg-closed'))
           // (3.236.0, rcl-hr lib/wfroute.js) nobody is set to decide it on his site: the words, no Send
-          else if (isNoFlow(reg['flow']))
-            NoFlowCard((reg['flow'] as Map)['words'], key: const Key('reg-noflow'), margin: EdgeInsets.zero)
-          else if (regOverWords(reg).isNotEmpty)
+          else if (isNoFlow(flow))
+            NoFlowCard(flow['words'], key: const Key('reg-noflow'), margin: EdgeInsets.zero)
+          else if (!off && regOverWords(reg).isNotEmpty)
             regRedNote(regOverWords(reg), key: const Key('reg-over'))
           else
             goes.isNotEmpty ? goesTo(goes, key: const Key('reg-goes')) : hrNote(_t('Sent to your reporting manager and HR for approval.', 'मंजुरीसाठी reporting manager आणि HR office कडे जाते.')),
+          // (3.268.0) what it does to his number of the month
+          if (types && limit > 0 && reg['closed'] != true && !isNoFlow(flow) && day.isNotEmpty && (off || used < limit))
+            Container(
+              key: const Key('reg-count'),
+              margin: const EdgeInsets.only(top: DS.s3),
+              padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 1, vertical: DS.s3 - 1),
+              decoration: BoxDecoration(color: off ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .12) : const Color(0xFFEAF7EF)) : (sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAF0)), borderRadius: BorderRadius.circular(18), border: Border.all(color: off ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .33) : const Color(0xFFDDF3E4)) : (sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6)))),
+              child: Row(children: [
+                Icon(off ? Icons.verified_rounded : Icons.info_rounded, size: 22, color: off ? doneInk() : waitInk()),
+                const SizedBox(width: DS.s2 + 2),
+                Expanded(child: m.Text(off ? _t('Not counted. You still have ${limit - used < 0 ? 0 : limit - used} of $limit left.', 'धरले जाणार नाही. तुमचे $limit पैकी ${limit - used < 0 ? 0 : limit - used} बाकी आहेत.') : _t('This will be ${used + 1} of $limit for this month.', 'हे या महिन्याचे $limit पैकी ${used + 1} वे असेल.'), style: TextStyle(fontSize: 13.5, color: sk.ink, height: 1.4))),
+              ]),
+            ),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
-          if (reg['closed'] != true && !isNoFlow(reg['flow']) && one['reg_open'] != false) ...[
+          if (reg['closed'] != true && !isNoFlow(flow) && one['reg_open'] != false) ...[
             const SizedBox(height: 14),
             ListenableBuilder(listenable: hold!, builder: (_, __) => rkButton(_t('Submit request', 'विनंती पाठवा'), key: const Key('reg-send'), height: 52, size: 16, onTap: hold!.busy ? null : _send, busy: busy)),
           ],
@@ -423,7 +500,10 @@ class _RegAskScreenState extends State<RegAskScreen> {
 
 /// MY REGULARIZATION: his OWN requests, the newest first. (3.267.0 – his words: "approvals fkt approvals madhech … regularize madhe fkt swatachech") what waits for his decision is in Approvals only.
 class AttendRegsScreen extends StatefulWidget {
-  const AttendRegsScreen({super.key, required this.ask});
+  const AttendRegsScreen({super.key, required this.ask, this.tabs});
+
+  /// (3.269.0) it stands in My attendance › Regularize: that page's parts, under the head
+  final Widget? tabs;
   final HrAsk ask;
   @override
   State<AttendRegsScreen> createState() => _AttendRegsScreenState();
@@ -442,7 +522,16 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
 
   List<Map> _rows(Map<String, dynamic> j) => [for (final x in (j['rows'] as List? ?? const []).whereType<Map>()) x];
 
+  Map month = const {}; // this month's numbers: personal of the limit, official
+  Future<void> _month() async {
+    try {
+      final j = await widget.ask({'action': 'myMonth', 'month': indiaDay(AttendKit.kit.now()).substring(0, 7)});
+      if (mounted && j['reg'] is Map) setState(() => month = j['reg'] as Map);
+    } catch (_) {/* the list stands without them */}
+  }
+
   Future<void> _load() async {
+    unawaited(_month());
     try {
       final j = await widget.ask({'action': 'myRegs'});
       if (!mounted) return;
@@ -468,6 +557,12 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     _load();
   }
 
+  Widget _num(String v, String t) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s3),
+        decoration: sk.box(radius: 20),
+        child: Column(children: [m.Text(v, style: royal(21, sk.ink)), FittedBox(fit: BoxFit.scaleDown, child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 12.6, color: sk.muted)))]),
+      );
+
   /// the part of the page that is open: (3.241.0) 0 pending, 1 approved, 2 rejected
   int part = 0;
 
@@ -478,12 +573,13 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
     final shown = [for (final q in rows) if (inTab(q, part)) q], n = rows.where((q) => inTab(q, 0)).length;
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: RoyalHead(title: _t('My regularization', 'माझे Regularization'), sub: _t('Only your own requests', 'फक्त तुमच्या विनंत्या')),
+      appBar: RoyalHead(title: widget.tabs != null ? _t('My attendance', 'माझी हजेरी') : _t('My regularization', 'माझे Regularization'), sub: widget.tabs != null ? '' : _t('Only your own requests', 'फक्त तुमच्या विनंत्या')),
       body: loading
-          ? const SkeletonList(tiles: 0, rows: 4)
+          ? (widget.tabs == null ? const SkeletonList(tiles: 0, rows: 4) : ListView(padding: const EdgeInsets.all(DS.s4), children: [widget.tabs!, const SkeletonList(tiles: 0, rows: 4)]))
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(key: const Key('regs-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
+                if (widget.tabs != null) widget.tabs!,
                 leaveHero(
                   key: const Key('regs-hero'),
                   child: Row(children: [
@@ -498,6 +594,15 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                     SizedBox(width: 104, child: rkButton(_t('New', 'नवीन'), key: const Key('regs-new'), icon: Icons.add_rounded, height: 46, onTap: _new)),
                   ]),
                 ),
+                if (month['types'] == true)
+                  Padding(
+                    padding: const EdgeInsets.only(top: DS.s3),
+                    child: Row(key: const Key('regs-count'), children: [
+                      Expanded(child: _num(month['limit'] is num && (month['limit'] as num) > 0 ? _t('${month['count'] ?? 0} of ${month['limit']}', '${month['limit']} पैकी ${month['count'] ?? 0}') : '${month['count'] ?? 0}', _t('Personal this month', 'या महिन्यात वैयक्तिक'))),
+                      const SizedBox(width: DS.s3),
+                      Expanded(child: _num('${month['official'] ?? 0}', _t('Official, no limit', 'ऑफिस काम, मर्यादा नाही'))),
+                    ]),
+                  ),
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(err, bad: true, help: false)),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: DS.s3),
@@ -571,6 +676,54 @@ LeaveRoad regRoad(Map q, {String? boss}) {
   }
 }
 
+/// Personal / Official on a request (rcl-hr step 54 says `type`; a server of before: nothing)
+Widget? regTag(Map q, {Key? key}) => switch ('${q['type'] ?? ''}') { 'official' => rkTag(_t('Official', 'ऑफिस काम'), 'b', key: key, icon: Icons.business_center_rounded), 'personal' => rkTag(_t('Personal', 'वैयक्तिक'), 'y', key: key), _ => null };
+
+/// WHO DECIDES sees what it was for – and sets it right: "Is this office work?" (rcl-hr `regType`; Personal then counts in his month)
+class RegKind extends StatefulWidget {
+  const RegKind({super.key, required this.ask, required this.q, required this.id});
+  final HrAsk ask;
+  final Map q;
+  final Object id;
+  @override
+  State<RegKind> createState() => _RegKindState();
+}
+
+class _RegKindState extends State<RegKind> {
+  bool busy = false;
+  Future<void> _set(String v) async {
+    if (busy || v == '${widget.q['type']}') return;
+    setState(() => busy = true);
+    try {
+      await widget.ask({'action': 'regType', 'id': widget.id, 'type': v});
+      widget.q['type'] = v;
+      if (mounted) toast(context, v == 'official' ? _t('Official – not counted in his month.', 'ऑफिस काम – त्याच्या महिन्यात धरले जाणार नाही.') : _t('Personal – it counts in his month.', 'वैयक्तिक – त्याच्या महिन्यात धरले जाईल.'));
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = '${widget.q['type'] ?? ''}', o = widget.q['official'] is Map ? widget.q['official'] as Map : const {};
+    if (t.isEmpty) return const SizedBox.shrink();
+    Widget fact(IconData i, String k, String v) => Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Icon(i, size: 18, color: waitInk()), const SizedBox(width: DS.s2), m.Text(k, style: TextStyle(fontSize: 13, color: sk.muted)), const SizedBox(width: DS.s2), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink)))]));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if ('${o['place'] ?? ''}'.isNotEmpty) fact(Icons.location_on_rounded, _t('Went to', 'कुठे गेले'), '${o['place']}'),
+      if ('${o['work'] ?? ''}'.isNotEmpty) fact(Icons.work_rounded, _t('Work', 'काम'), '${o['work']}'),
+      Padding(
+        padding: const EdgeInsets.only(top: DS.s2 + 2),
+        child: Row(children: [
+          Expanded(child: m.Text(_t('Is this office work?', 'हे ऑफिसचे काम आहे का?'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink))),
+          const SizedBox(width: DS.s2),
+          SizedBox(width: 188, child: IgnorePointer(ignoring: busy, child: rkSeg([('official', null, _t('Official', 'ऑफिस')), ('personal', null, _t('Personal', 'वैयक्तिक'))], t, _set, prefix: 'rt-${widget.id}-'))),
+        ]),
+      ),
+    ]);
+  }
+}
+
 /// One request on the page: the day, the times asked, the reason, its road, and in words who it is with.
 Widget regCard(Map q, {Key? key}) {
   final road = regRoad(q), tone = roadTone(road.tone);
@@ -585,10 +738,11 @@ Widget regCard(Map q, {Key? key}) {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(dayName('${q['day']}', week: true), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+            m.Text(dayName('${q['day']}', week: true), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
             m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
           ]),
         ),
+        if (regTag(q) != null) regTag(q)!,
         Icon(Icons.chevron_right_rounded, size: 20, color: sk.blankInk),
       ]),
       if ('${q['reason'] ?? ''}'.isNotEmpty)
@@ -697,7 +851,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   m.Text(road.title.toUpperCase(), key: const Key('regd-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: bad ? const Color(0xFFFF9A92) : const Color(0xFFF3D889))),
                   const SizedBox(height: 2),
-                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('regd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Poppins', fontSize: 16.5, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
+                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('regd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
                   Padding(padding: const EdgeInsets.only(top: 3), child: m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFC9D3EE)))),
                 ]),
               ),
@@ -735,7 +889,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
                   child: Padding(
                     padding: EdgeInsets.only(top: 3, bottom: i < road.steps.length - 1 ? 16 : 2),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(x.name, style: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
+                      m.Text(x.name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
                       if (i > 0 && x.who.isNotEmpty)
                         Container(
                           margin: const EdgeInsets.only(top: 7, bottom: 5),
@@ -810,7 +964,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         m.Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
         const SizedBox(height: 2),
-        m.Text(value, style: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
+        m.Text(value, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3)),
       ]),
     );
   }

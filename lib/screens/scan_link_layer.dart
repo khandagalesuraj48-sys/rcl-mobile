@@ -22,7 +22,7 @@ import 'attach_box.dart' show CaptureScreen;
 import 'attend_reqs.dart' show HrAsk;
 import '../core/attend_remind.dart' show AttendRemind;
 import 'attend_alerts.dart' show AttendAlertsScreen;
-import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite, kHrHome, openAttendanceOver;
+import 'attendance.dart' show AttendMonthScreen, hrModule, hrSite, kHrHome, kMyAttendance, openAttendanceOver;
 import 'hr_me.dart' show MyDocsScreen, CompanyPoliciesScreen, SalarySlipsScreen, MyTeamScreen;
 import 'cheer_screens.dart' show BdayScreen, BdaysScreen;
 import 'messages.dart' show ChatScreen;
@@ -190,6 +190,7 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
         AttendRemind.came = DateTime.now();
       }
       var there = false;
+      nav.popUntil((r) => r.settings.name != kMyAttendance);
       nav.popUntil((r) {
         there = r.settings.name == kHrHome || (r.isFirst && s.showHr);
         return true; // (only looked at – nothing is closed)

@@ -31,7 +31,7 @@ import '../ui/royal_kit.dart';
 import '../ui/scope.dart';
 import '../ui/theme.dart' show royal;
 import '../ui/widgets.dart';
-import 'attend_reqs.dart' show HrAsk;
+import 'attend_reqs.dart' show HrAsk, RegKind;
 import 'hr_office.dart' show ApprovalsScreen, apKind, askRejectReason, papersOf;
 import 'leave.dart' show leavePapersChip;
 import 'messages.dart';
@@ -62,6 +62,19 @@ class PopItem {
 /// the kinds decided on a card – anything else has its own page
 const _direct = {'leave', 'regularize', 'outside_punch', 'overtime', 'compoff', 'extra_leave', 'special'};
 const _notHere = {'chat', 'post', 'home', 'mark', 'bday'};
+
+/// What decides the request [q] (its row and where it came from) – [how]: yes · no · ask (sent back with a question). The same actions as on the Approvals page.
+Map<String, dynamic> decideBody(Map q, String src, String how, String note) => switch (src) {
+      'wf' => {'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], if (how == 'ask') 'back': true else 'ok': how == 'yes', 'note': note},
+      'fl' => {'action': 'flowDecide', 'id': q['ref'], if (how == 'ask') 'back': true else 'ok': how == 'yes', 'note': note},
+      _ => {'action': 'teamLeaveDecide', 'id': q['id'], 'decision': how == 'ask' ? 'back' : how == 'yes' ? 'approved' : 'refused', 'note': note},
+    };
+
+/// The request a notification [id] is about, among the steps that wait for him ([steps] – rcl-hr `wfMine`): its row and where it is decided; null = it has its own page.
+(Map, String)? stepOf(List<Map> steps, String id) {
+  final r = steps.where((r) => _direct.contains(r['kind']) && id.isNotEmpty && (r['flow'] == true ? _s(r['ref']) == id : _s(r['run']) == id)).firstOrNull;
+  return r == null ? null : (r, r['flow'] == true ? 'fl' : 'wf');
+}
 
 class PopCards {
   PopCards._();
@@ -98,12 +111,11 @@ class PopCards {
       final steps = _l(w?['rows']), team = [for (final x in _l(tl?['rows'])) if (x['flow'] == null) x];
       for (final x in list) {
         if (x.kind == 'review') {
-          final id = _s(x.note!.route['id']);
-          final r = steps.where((r) => _direct.contains(r['kind']) && id.isNotEmpty && (r['flow'] == true ? _s(r['ref']) == id : _s(r['run']) == id)).firstOrNull;
+          final r = stepOf(steps, _s(x.note!.route['id']));
           if (r != null) {
             x
-              ..row = r
-              ..src = r['flow'] == true ? 'fl' : 'wf';
+              ..row = r.$1
+              ..src = r.$2;
           }
         } else if (x.chat != null) {
           final t = _m(x.chat!['topic']), ref = _s(t['ref']);
@@ -132,12 +144,13 @@ class PopCards {
   }
 
   /// asked and shown – [free]: may a card stand over the screen this moment
-  static Future<void> show(BuildContext context, HrAsk ask, {required bool Function() free}) async {
-    if (_busy || !free()) return;
+  /// true: something was shown
+  static Future<bool> show(BuildContext context, HrAsk ask, {required bool Function() free}) async {
+    if (_busy || !free()) return false;
     _busy = true;
     try {
       final l = await load(SessionScope.read(context), ask);
-      if (l.isEmpty || !free() || !context.mounted) return;
+      if (l.isEmpty || !free() || !context.mounted) return false;
       await showGeneralDialog<void>(
         context: context,
         barrierColor: const Color(0xD9060C22),
@@ -146,8 +159,9 @@ class PopCards {
         transitionBuilder: (c, a, _, child) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .08), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: child)),
         pageBuilder: (c, _, __) => PopCardsView(items: l, ask: ask),
       );
+      return true;
     } catch (_) {
-      /* never in the way of the app */
+      return false; /* never in the way of the app */
     } finally {
       _busy = false;
     }
@@ -167,12 +181,15 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
   late final int all = widget.items.length;
   late final AnimationController fly = AnimationController(vsync: this, duration: const Duration(milliseconds: 240));
   int at = 0;
+  bool ready = false; // (3.268.0) it may come under his finger: for the first moment a touch does nothing
+  Timer? _ready;
   double dx = 0, _from = 0, _to = 0;
   VoidCallback? _after;
 
   @override
   void initState() {
     super.initState();
+    _ready = Timer(const Duration(milliseconds: 700), () => mounted ? setState(() => ready = true) : null);
     fly.addListener(() => setState(() => dx = _from + (_to - _from) * Curves.easeOutCubic.transform(fly.value)));
     fly.addStatusListener((s) {
       if (s != AnimationStatus.completed) return;
@@ -189,6 +206,7 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _ready?.cancel();
     fly.dispose();
     super.dispose();
   }
@@ -239,7 +257,7 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final z = MediaQuery.sizeOf(context), keys = MediaQuery.viewInsetsOf(context).bottom, n = l.length, few = n > 1, w = math.min(z.width - 24, 480.0);
     if (n == 0) return const SizedBox.shrink();
-    return Material(
+    return AbsorbPointer(absorbing: !ready, child: Material(
       type: MaterialType.transparency,
       child: SafeArea(
         child: Padding(
@@ -304,7 +322,7 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -367,12 +385,7 @@ class _PopBodyState extends State<_PopBody> {
       if (r == null || !mounted) return;
       note = r;
     }
-    final back = how == 'ask';
-    final body = switch (src) {
-      'wf' => {'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], if (back) 'back': true else 'ok': how == 'yes', 'note': note},
-      'fl' => {'action': 'flowDecide', 'id': q['ref'], if (back) 'back': true else 'ok': how == 'yes', 'note': note},
-      _ => {'action': 'teamLeaveDecide', 'id': q['id'], 'decision': back ? 'back' : how == 'yes' ? 'approved' : 'refused', 'note': note},
-    };
+    final back = how == 'ask', body = decideBody(q, src, how, note);
     await _run(how, () async {
       await widget.ask(body);
       final n = widget.x.note;
@@ -471,6 +484,7 @@ class _PopBodyState extends State<_PopBody> {
         _line(Icons.event_rounded, w3('Date', 'तारीख', 'तारीख़'), dayName(_s(q['day']), week: true)),
         if (_s(q['in_time']).isNotEmpty) _line(Icons.login_rounded, w3('IN (requested)', 'IN (मागितले)', 'IN (माँगा)'), ampm(_s(q['in_time']))),
         if (_s(q['out_time']).isNotEmpty) _line(Icons.logout_rounded, w3('OUT (requested)', 'OUT (मागितले)', 'OUT (माँगा)'), ampm(_s(q['out_time']))),
+        if (q['ref'] ?? q['id'] case final Object id) RegKind(ask: widget.ask, q: q, id: id), // (3.268.0) Personal / Official
       ] else if (k == 'leave') ...[
         _line(Icons.event_rounded, w3('Leave', 'रजा', 'छुट्टी'), topicDays(_s(q['from']), _s(q['to']))),
         if (n > 0) _line(Icons.timelapse_rounded, w3('Days', 'दिवस', 'दिन'), n == n.roundToDouble() ? '${n.round()}' : '$n'),

@@ -142,7 +142,7 @@ void main() {
     final srv = await home(t);
     expect(find.byKey(const Key('hh-team')), findsOneWidget);
     expect(asked(srv), isEmpty, reason: 'Home asks nothing of the team');
-    expect(t.getTopLeft(find.byKey(const Key('hh-team'))).dy < t.getTopLeft(find.byKey(const Key('hh-quick'))).dy, isTrue, reason: 'above the Quick actions');
+    expect(find.byKey(const Key('hh-quick')), findsNothing, reason: '(3.269.0) no Quick actions');
     await t.tap(find.byKey(const Key('hh-team')));
     await net(t);
     await net(t);
@@ -167,7 +167,7 @@ void main() {
     final s2 = await home(t, down: true);
     expect(find.byKey(const Key('hh-team')), findsOneWidget);
     expect(asked(s2), isEmpty);
-    expect(find.byKey(const Key('hh-quick')), findsOneWidget);
+    expect(find.byKey(const Key('hh-att')), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 

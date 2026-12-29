@@ -66,7 +66,7 @@ void main() {
       phone(t);
       final face = selfieFromPhoto(photo(), const [Rect.fromLTWH(140, 170, 200, 240)]).$2!;
       for (final st in [0, 1, 2, 3]) {
-        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Poppins'), home: PunchWait(stage: st, kind: 'in', place: 'Site office', face: st == 3 ? face : null)));
+        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Rubik'), home: PunchWait(stage: st, kind: 'in', place: 'Site office', face: st == 3 ? face : null)));
         await t.pump(const Duration(milliseconds: 900));
         await pics(t);
         expect(find.byKey(const Key('att-auto-radar')), st < 2 ? findsOneWidget : findsNothing);
@@ -81,7 +81,7 @@ void main() {
       phone(t);
       for (final (name, fit, hold, free) in const [('none', SelfieFit.none, 0.0, false), ('small', SelfieFit.small, 0.0, false), ('ok', SelfieFit.ok, .65, false), ('free', SelfieFit.waiting, 0.0, true)]) {
         var taken = 0;
-        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Poppins'), home: SelfieView(preview: room(), fit: fit, hold: hold, free: free, stamp: 'IN · 14-10-2026 · Site office', onTake: () => taken++)));
+        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Rubik'), home: SelfieView(preview: room(), fit: fit, hold: hold, free: free, stamp: 'IN · 14-10-2026 · Site office', onTake: () => taken++)));
         await t.pump();
         await t.tap(find.byKey(const Key('selfie-take')), warnIfMissed: false);
         expect(taken, fit == SelfieFit.ok || free ? 1 : 0, reason: '$name: the button is on only for a face that fills the oval (or with no face finder)');

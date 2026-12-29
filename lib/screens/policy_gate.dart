@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/pop_hold.dart';
 import '../core/api.dart' show Api, ApiError;
 import '../core/attend.dart' show AttendKit;
 import '../core/ds.dart';
@@ -247,7 +248,7 @@ class PolicyGateScreen extends StatefulWidget {
   State<PolicyGateScreen> createState() => _PolicyGateScreenState();
 }
 
-class _PolicyGateScreenState extends State<PolicyGateScreen> with SingleTickerProviderStateMixin {
+class _PolicyGateScreenState extends State<PolicyGateScreen> with SingleTickerProviderStateMixin, PopHold {
   final _shown = DateTime.now().toUtc().toIso8601String();
   final _code = TextEditingController(), _focus = FocusNode();
   late final AnimationController _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
@@ -613,7 +614,7 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
               Padding(
                 padding: const EdgeInsets.fromLTRB(DS.s5, DS.s3, DS.s2, DS.s3),
                 child: Row(children: [
-                  Expanded(child: Text('Company policies', mr: 'कंपनीच्या policies', style: TextStyle(fontFamily: 'Royal', fontSize: 21, fontWeight: FontWeight.w700, color: sk.ink))),
+                  Expanded(child: Text('Company policies', mr: 'कंपनीच्या policies', style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink))),
                   if (widget.closable && step != 3) IconButton(key: const Key('pol-close'), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.of(context).maybePop(), icon: Icon(Icons.close_rounded, color: sk.ink)),
                 ]),
               ),

@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
+import '../core/pop_hold.dart';
 import '../core/attend.dart' show smallJpg;
 import '../core/cam_image.dart';
 import '../core/face.dart';
@@ -59,7 +60,7 @@ class FaceCamScreen extends StatefulWidget {
   State<FaceCamScreen> createState() => _FaceCamScreenState();
 }
 
-class _FaceCamScreenState extends State<FaceCamScreen> {
+class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
   CameraController? cam;
   FaceDetector? det;
   final en = FaceEnrolSteps(), bl = FaceBlinkSteps();
@@ -285,7 +286,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text(ask.$1, mr: ask.$2, key: const Key('face-ask'), style: const TextStyle(fontFamily: 'Royal', fontSize: 23, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
+                        Text(ask.$1, mr: ask.$2, key: const Key('face-ask'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
                         m.Text(cam != null && err.isNotEmpty ? err : hint, key: const Key('face-hint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFD98A), fontSize: 13.5, height: 1.3)),
                       ]),
                     ),
@@ -360,7 +361,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> {
   Widget _agree() => _serverWords() ?? ListView(key: const Key('face-agree'), padding: const EdgeInsets.fromLTRB(22, 10, 22, 30), children: [
         const Icon(Icons.face_retouching_natural_rounded, size: 72, color: Colors.white70),
         const SizedBox(height: 14),
-        Text('Your face is registered once, for your attendance.', mr: 'तुमचा चेहरा हजेरीसाठी एकदाच नोंदवला जातो.', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Royal', fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white, height: 1.3)),
+        Text('Your face is registered once, for your attendance.', mr: 'तुमचा चेहरा हजेरीसाठी एकदाच नोंदवला जातो.', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white, height: 1.3)),
         const SizedBox(height: 14),
         for (final l in const [
           ('Five pictures are taken: from the front, to each side, up and down.', 'पाच photo काढले जातात: समोरून, दोन्ही बाजूंनी, वर आणि खाली.'),

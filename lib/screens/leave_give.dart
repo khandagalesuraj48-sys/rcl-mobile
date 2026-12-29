@@ -213,7 +213,7 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Padding(padding: const EdgeInsets.only(top: DS.s2, bottom: DS.s1), child: m.Text('${_mon[mo.month - 1]} ${mo.year}', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
+      Padding(padding: const EdgeInsets.only(top: DS.s2, bottom: DS.s1), child: m.Text('${_mon[mo.month - 1]} ${mo.year}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
       Row(children: [for (final w in const ['S', 'M', 'T', 'W', 'T', 'F', 'S']) Expanded(child: m.Text(w, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)))]),
       // only the weeks he asked days in – what is counted below stays on the screen
       for (var k = 0; k * 7 < lead + days; k++)
@@ -282,7 +282,7 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
       body: loading
           ? const SkeletonList(tiles: 0, rows: 4)
           : ListView(key: const Key('lg-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s6), children: [
-              Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: m.Text([widget.name, widget.code].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+              Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: m.Text([widget.name, widget.code].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontFamily: 'Rubik', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
               if (can) _page() else InfoLine(err.isNotEmpty ? err : _t('The days of this leave cannot be changed. Please approve or reject it as it is.', 'या रजेचे दिवस बदलता येत नाहीत – आहे तशी मंजूर करा किंवा नाकारा.'), bad: err.isNotEmpty, help: false, key: const Key('lg-err')),
             ]),
     );
@@ -324,7 +324,7 @@ class GivenCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(DS.s3 + 2, DS.s3 - 2, DS.s3 + 2, DS.s3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        m.Text(givenLine(given, waiting: waiting), key: const Key('lg-n'), style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: ink)),
+        m.Text(givenLine(given, waiting: waiting), key: const Key('lg-n'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: ink)),
         row('lg-c-asked', 'Asked', 'मागितले', _span(a['from'], a['to'])),
         row('lg-c-not', 'Not given', 'दिले नाही', _spans(g['not']), color: dark ? const Color(0xFFFF8A80) : const Color(0xFFA3132B)),
         if ('${g['back'] ?? ''}'.isNotEmpty) row('lg-c-back', 'Back to work', 'कामावर परत', '${_wd(g['back'])} ${_dmy(g['back'])}'),

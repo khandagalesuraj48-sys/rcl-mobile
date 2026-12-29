@@ -189,7 +189,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
       backgroundColor: sk.bg,
       body: RoyalScroll(
         listKey: const Key('leave-page'),
-        title: widget.tabs != null ? _t('Attendance', 'हजेरी') : _t('Leave', 'रजा'),
+        title: widget.tabs != null ? _t('My attendance', 'माझी हजेरी') : _t('Leave', 'रजा'),
         back: !widget.embedded,
         onRefresh: _load,
         end: Builder(builder: (_) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0x47FFFFFF))), child: m.Text(monthName(today), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)))),
@@ -993,7 +993,7 @@ Widget roadFace(String who, {double size = 34}) => Container(
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF24408A), Color(0xFF0B1733)]), border: Border.all(color: _roadGold, width: 1.5)),
-      child: who.isEmpty ? Icon(Icons.person_outline_rounded, size: size * .5, color: const Color(0xFFF3D889)) : m.Text(who.startsWith('HR ') ? 'HR' : initials(who.split('(').first.split('/').first), style: TextStyle(fontFamily: 'Poppins', fontSize: size * .35, fontWeight: FontWeight.w600, color: const Color(0xFFF3D889))),
+      child: who.isEmpty ? Icon(Icons.person_outline_rounded, size: size * .5, color: const Color(0xFFF3D889)) : m.Text(who.startsWith('HR ') ? 'HR' : initials(who.split('(').first.split('/').first), style: TextStyle(fontFamily: 'Montserrat', fontSize: size * .35, fontWeight: FontWeight.w800, color: const Color(0xFFF3D889))),
     );
 
 (Color, Color, Color) roadTone(String tone) => switch (tone) {
@@ -1017,7 +1017,7 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+            m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
             if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${q['reason']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
           ]),
         ),
@@ -1189,7 +1189,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   m.Text(road.title.toUpperCase(), key: const Key('lvd-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: bad ? const Color(0xFFFF9A92) : const Color(0xFFF3D889))),
                   const SizedBox(height: 2),
-                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('lvd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Poppins', fontSize: 16.5, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
+                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('lvd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
                   if ('${q['reason'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFC9D3EE), height: 1.3))),
                 ]),
               ),
@@ -1230,7 +1230,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
                   child: Padding(
                     padding: EdgeInsets.only(top: 3, bottom: i < road.steps.length - 1 ? 16 : 2),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(x.name, style: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
+                      m.Text(x.name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
                       if (i > 0 && x.who.isNotEmpty)
                         Container(
                           key: Key('lvd-who-$i'),

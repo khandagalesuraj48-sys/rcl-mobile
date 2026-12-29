@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 
+import '../core/pop_hold.dart';
 import '../core/meet.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
@@ -175,7 +176,7 @@ class MeetIncomingScreen extends StatefulWidget {
   State<MeetIncomingScreen> createState() => _MeetIncomingScreenState();
 }
 
-class _MeetIncomingScreenState extends State<MeetIncomingScreen> {
+class _MeetIncomingScreenState extends State<MeetIncomingScreen> with PopHold {
   @override
   void initState() {
     super.initState();
@@ -245,7 +246,7 @@ class MeetCallScreen extends StatefulWidget {
   State<MeetCallScreen> createState() => _MeetCallScreenState();
 }
 
-class _MeetCallScreenState extends State<MeetCallScreen> {
+class _MeetCallScreenState extends State<MeetCallScreen> with PopHold {
   Timer? _t, _noteT;
 
   @override

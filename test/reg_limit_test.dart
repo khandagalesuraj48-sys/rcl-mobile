@@ -86,6 +86,34 @@ void main() {
     expect(find.textContaining('Sent to your reporting manager'), findsOneWidget);
   });
 
+  testWidgets('(3.268.0) Personal or Official: office work asks where and for what, is not counted, also past the limit; My regularization shows both numbers', (t) async {
+    Map<String, dynamic> reg(int n) => {'closed': false, 'why': '', 'types': true, 'count': n, 'official': 2, 'limit': 3, 'to_name': 'Demo HO HR', 'next_to': n >= 3 ? 'Demo HO HR' : '', 'flow': {'ok': true}, 'flow_official': {'ok': true}};
+    final srv = await month(t, reg(2));
+    await tap(t, 'att-ask');
+    expect(find.byKey(const Key('reg-why')), findsOneWidget);
+    expect(find.text('This will be 3 of 3 for this month.'), findsOneWidget);
+    if (autoUpdateGoldenFiles) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s268_reg_personal.png'));
+    await tap(t, 'reg-official');
+    expect(find.byKey(const Key('reg-why')), findsNothing);
+    expect(find.text('Not counted. You still have 1 of 3 left.'), findsOneWidget);
+    await t.tap(find.byKey(const Key('reg-in')));
+    await settle(t, 600);
+    await t.tap(find.byKey(const Key('tm-done')));
+    await settle(t, 600);
+    await tap(t, 'reg-send');
+    expect(srv.hrSent.where((x) => x['action'] == 'regAsk'), isEmpty, reason: 'where and what must be written');
+    expect(find.text('Write where you went.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('reg-place')), 'PWD office');
+    await t.enterText(find.byKey(const Key('reg-work')), 'Bill submission');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t, 400);
+    if (autoUpdateGoldenFiles) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s268_reg_official.png'));
+    await tap(t, 'reg-send');
+    final rq = srv.hrSent.lastWhere((x) => x['action'] == 'regAsk');
+    expect([rq['type'], rq['place'], rq['work']], ['official', 'PWD office', 'Bill submission']);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('an HR server of before (no "reg"): exactly as before', (t) async {
     await month(t, null);
     expect(find.byKey(const Key('att-closed')), findsNothing);

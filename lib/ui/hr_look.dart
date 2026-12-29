@@ -61,7 +61,7 @@ PreferredSizeWidget hrHead(BuildContext context, {required Gradient sky, require
                   )
                 else
                   const SizedBox(width: 18, height: 48),
-                Expanded(child: Text(title, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Royal', fontSize: 21, fontWeight: FontWeight.w700, color: back ? Colors.white : s.ink))),
+                Expanded(child: Text(title, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: back ? Colors.white : s.ink))),
                 // (3.171.0 patch 4 – SNI picture 2) the network's chip hangs on the header's lower edge (it takes nothing from the title)
                 if (pill != null) Padding(padding: const EdgeInsets.only(right: 16), child: IconTheme.merge(data: IconThemeData(color: back ? Colors.white : s.ink), child: pill)),
               ]),
@@ -152,7 +152,7 @@ Widget hrCard(List<Widget> children, {Key? key, EdgeInsetsGeometry padding = con
 Widget hrTitle(String en, String mr, {String side = ''}) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(children: [
-        Expanded(child: Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
+        Expanded(child: Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
         if (side.isNotEmpty) m.Text(side, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.link)),
       ]),
     );

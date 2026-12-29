@@ -102,7 +102,7 @@ class _HrSignInState extends State<HrSignIn> {
   Widget build(BuildContext context) {
     final api = SessionScope.read(context).api;
     return ListView(key: const Key('hr-signin'), padding: const EdgeInsets.fromLTRB(20, 24, 20, 40), children: [
-      Text('Sign in to HR', mr: 'HR मध्ये sign in करा', style: TextStyle(fontFamily: 'Royal', fontSize: 22, fontWeight: FontWeight.w700, color: sk.ink)),
+      Text('Sign in to HR', mr: 'HR मध्ये sign in करा', style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: sk.ink)),
       const SizedBox(height: 6),
       Text('You signed out of HR. The ERP is still open. Give your password to open HR again.', mr: 'तुम्ही HR मधून sign out केले आहे. ERP चालू आहे. HR परत उघडायला तुमचा password द्या.', style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4)),
       const SizedBox(height: 16),

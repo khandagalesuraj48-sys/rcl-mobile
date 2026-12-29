@@ -111,7 +111,7 @@ Widget costCard(BuildContext context, Map cost, {required Key key, required Stri
             Icon(Icons.chevron_right_rounded, size: 20, color: sk.link),
           ]),
           const SizedBox(height: 2),
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_rs(cost['total']), key: const Key('cost-total'), style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w600, color: sk.ink))),
+          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_rs(cost['total']), key: const Key('cost-total'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: sk.ink))),
           const SizedBox(height: DS.s2),
           _bar(_n(d['total']), _n(i['total'])),
           const SizedBox(height: DS.s2),
@@ -137,7 +137,7 @@ class CostScreen extends StatelessWidget {
           Icon(i, size: 21, color: c),
           const SizedBox(width: DS.s2 + 2),
           Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-          if (end.isNotEmpty) m.Text(end, style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+          if (end.isNotEmpty) m.Text(end, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink)),
         ]),
       );
 
@@ -154,7 +154,7 @@ class CostScreen extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: DS.s3),
-          m.Text(v, style: TextStyle(fontFamily: 'Poppins', fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+          m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink)),
         ]),
       );
 
@@ -179,7 +179,7 @@ class CostScreen extends StatelessWidget {
               m.Text(_month(cost['month']), style: const TextStyle(fontSize: 12.5, color: _soft)),
             ]),
             const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_rs(cost['total']), key: const Key('cost-all'), style: const TextStyle(fontFamily: 'Poppins', fontSize: 27, fontWeight: FontWeight.w600, color: _goldInk))),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_rs(cost['total']), key: const Key('cost-all'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 27, fontWeight: FontWeight.w800, color: _goldInk))),
             const SizedBox(height: DS.s3),
             _bar(_n(d['total']), _n(i['total'])),
             const SizedBox(height: DS.s2 + 2),

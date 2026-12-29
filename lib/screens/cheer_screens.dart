@@ -30,6 +30,7 @@ import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart' show HrAsk;
+import 'attendance.dart' show hrSite;
 import 'hr_me.dart' show hrFace;
 
 String _s(Object? v) => '${v ?? ''}';
@@ -123,7 +124,7 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Royal', fontSize: 22, height: 1.25, fontWeight: FontWeight.w700, color: sk.ink)),
+            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, height: 1.25, fontWeight: FontWeight.w800, color: sk.ink)),
             const SizedBox(height: 8),
             m.Text(g.text, key: const Key('greet-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, height: 1.45, color: sk.muted)),
             if (has) ...[
@@ -402,7 +403,10 @@ Future<String?> _write(BuildContext context, String title, List<String> ready) {
 
 /* ───────── whose birthday it is ───────── */
 class BdaysScreen extends StatefulWidget {
-  const BdaysScreen({super.key, required this.ask});
+  const BdaysScreen({super.key, required this.ask, this.lead});
+
+  /// (3.269.0) it stands in My team › Birthdays: that page's parts, over the list; then every site's, his own or a chosen one's
+  final Widget? lead;
   final HrAsk ask;
   @override
   State<BdaysScreen> createState() => _BdaysScreenState();
@@ -410,6 +414,7 @@ class BdaysScreen extends StatefulWidget {
 
 class _BdaysScreenState extends State<BdaysScreen> {
   bool got = false;
+  String site = ''; // '' = every site
   @override
   void initState() {
     super.initState();
@@ -423,13 +428,35 @@ class _BdaysScreenState extends State<BdaysScreen> {
         listenable: Cheer.i,
         builder: (context, _) {
           LangScope.of(context);
-          final near = Cheer.i.near, today = Cheer.i.today, next = [for (final x in near) if (x['in'] != 0) x];
+          final all = Cheer.i.near, near = [for (final x in all) if (site.isEmpty || _s(x['site']) == site) x], today = [for (final x in Cheer.i.today) if (site.isEmpty || _s(x['site']) == site) x], next = [for (final x in near) if (x['in'] != 0) x];
+          final here = hrSite(SessionScope.read(context))?.code ?? '', codes = {for (final x in all) if (_s(x['site']).isNotEmpty) _s(x['site']): _s(x['site_name']).isEmpty ? _s(x['site']) : _s(x['site_name'])};
+          Widget chip(String key, String text, bool on, VoidCallback go) => Padding(
+                padding: const EdgeInsets.only(right: DS.s2),
+                child: GestureDetector(
+                  key: Key(key),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: go,
+                  child: Container(constraints: const BoxConstraints(minHeight: 40), alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: DS.s4), decoration: BoxDecoration(gradient: on ? _navy : null, color: on ? null : sk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? Colors.transparent : (sk.cardLine ?? sk.line))), child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: on ? const Color(0xFFF1D27A) : sk.ink))),
+                ),
+              );
           return Scaffold(
             backgroundColor: sk.bg,
-            appBar: hrHead(context, sky: Sk.goldFill, title: 'Birthdays', mr: 'वाढदिवस', height: 64),
+            appBar: hrHead(context, sky: Sk.goldFill, title: widget.lead != null ? 'My team' : 'Birthdays', mr: widget.lead != null ? 'माझी टीम' : 'वाढदिवस', height: 64),
             body: RefreshIndicator(
               onRefresh: () => Cheer.i.load(widget.ask, now: true),
               child: ListView(key: const Key('bdays-page'), padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s8), children: [
+                if (widget.lead != null) ...[
+                  Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: widget.lead!),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.only(bottom: DS.s3),
+                    child: Row(children: [
+                      chip('bdays-all', w3('All sites', 'सगळ्या sites', 'सभी sites'), site.isEmpty, () => setState(() => site = '')),
+                      if (here.isNotEmpty) chip('bdays-my', w3('My site', 'माझी site', 'मेरी site'), site == here, () => setState(() => site = here)),
+                      for (final e in codes.entries) if (e.key != here) chip('bdays-s-${e.key}', e.value, site == e.key, () => setState(() => site = e.key)),
+                    ]),
+                  ),
+                ],
                 if (Cheer.i.bday != null) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: _btn('bdays-mine', w3('Your birthday wishes', 'तुमच्या शुभेच्छा', 'आपकी शुभकामनाएँ'), () => Navigator.of(context).push(hrRoute<void>(BdayScreen(ask: widget.ask))), gold: true, icon: Icons.cake_rounded)),
                 if (!got && near.isEmpty) const SkeletonList(tiles: 0, rows: 4),
                 for (final p in today)
@@ -441,7 +468,7 @@ class _BdaysScreenState extends State<BdaysScreen> {
                       Row(children: [
                         hrFace(_s(p['name']), _s(p['photo']), size: 58, radius: 29),
                         const SizedBox(width: 14),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('Today', 'आज', 'आज'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A))), m.Text(_s(p['name']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)), m.Text([_s(p['designation']), _s(p['site'])].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: Color(0xFFC6D3F5)))])),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('Today', 'आज', 'आज'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A))), m.Text(_s(p['name']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)), m.Text([_s(p['designation']), _s(p['site_name']).isEmpty ? _s(p['site']) : _s(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: Color(0xFFC6D3F5)))])),
                       ]),
                       const SizedBox(height: 14),
                       p['wished'] == true
@@ -457,7 +484,7 @@ class _BdaysScreenState extends State<BdaysScreen> {
                     child: Column(children: [
                       for (final (i, p) in next.indexed) ...[
                         if (i > 0) Divider(height: 1, indent: 70, color: sk.hair),
-                        Padding(padding: const EdgeInsets.all(12), child: Row(children: [hrFace(_s(p['name']), _s(p['photo']), size: 44, radius: 22), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(p['name']), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)), m.Text([_s(p['designation']), _s(p['site'])].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted))])), m.Text(p['in'] == 1 ? w3('Tomorrow', 'उद्या', 'कल') : dayName(_s(p['day'])), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.link))])),
+                        Padding(padding: const EdgeInsets.all(12), child: Row(children: [hrFace(_s(p['name']), _s(p['photo']), size: 44, radius: 22), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(p['name']), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)), m.Text([_s(p['designation']), _s(p['site_name']).isEmpty ? _s(p['site']) : _s(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted))])), m.Text(p['in'] == 1 ? w3('Tomorrow', 'उद्या', 'कल') : dayName(_s(p['day'])), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.link))])),
                       ],
                     ]),
                   ),

@@ -137,7 +137,7 @@ void main() {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(navigatorKey: nav, debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Poppins'), home: const Scaffold(body: Center(child: TextField(key: Key('typed'))))));
+    await t.pumpWidget(MaterialApp(navigatorKey: nav, debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Rubik'), home: const Scaffold(body: Center(child: TextField(key: Key('typed'))))));
     await t.enterText(find.byKey(const Key('typed')), '120 litres');
     got = null;
     why = null;

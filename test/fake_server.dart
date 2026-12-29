@@ -427,6 +427,9 @@ class FakeServer {
   final hrRegs = <Map<String, dynamic>>[];
   /// (3.204.0, rcl-hr of 09-12-2026) myMonth's `reg` – the month closed for a request / past the month's limit; null = an HR server of before
   Map<String, dynamic>? hrReg;
+
+  /// (3.268.0) his OWN site as rcl-hr's myHr says it
+  Map<String, dynamic>? hrOwnSite;
   int hrTeam = 0;
   /// (rcl-hr step 7) leave: his balance, his requests ('mine') and his team's
   num hrLeaveBal = 3;
@@ -618,11 +621,16 @@ class FakeServer {
         ];
         return _j({'ok': true, 'month': '${b['month']}', 'today': '2026-10-14', 'all': all, 'days': all.where((d) => (d['punches'] as int) > 0).toList(), 'total': {'P': oct ? 1 : 0, 'HD': 0, 'A': oct ? 1 : 0, 'WO': 0, 'H': 0, 'MIS': 0, 'late': oct ? 1 : 0, 'paid': oct ? 1 : 0}, 'rules': ['Full day: 9 working hours or more.', 'Weekly off: Sunday.'], 'reg_days': 60, if (hrReg != null) 'reg': hrReg});
       case 'regAsk':
-        if ('${b['reason']}'.length < 5) return _j({'error': 'Reason: write what happened (at least 5 letters).', 'code': 'reason'}, 400);
+        if (b['type'] != 'official' && '${b['reason']}'.length < 5) return _j({'error': 'Reason: write what happened (at least 5 letters).', 'code': 'reason'}, 400);
         if ('${b['in_time']}'.isEmpty && '${b['out_time']}'.isEmpty) return _j({'error': 'Give the IN time, the OUT time, or both.', 'code': 'time'}, 400);
         if (hrRegs.any((q) => q['day'] == b['day'] && q['status'] == 'pending' && q['mine'] == true)) return _j({'error': 'A request for this day is already waiting.', 'code': 'duplicate'}, 409);
-        hrRegs.insert(0, {'id': hrRegs.length + 1, 'mine': true, 'code': 'E00012', 'name': 'Sujit Mule', 'day': b['day'], 'in_time': b['in_time'], 'out_time': b['out_time'], 'out_next_day': b['out_next_day'] == true, 'reason': b['reason'], 'status': 'pending', 'level': 2, 'steps': []});
+        hrRegs.insert(0, {'id': hrRegs.length + 1, 'mine': true, 'code': 'E00012', 'name': 'Sujit Mule', 'day': b['day'], 'in_time': b['in_time'], 'out_time': b['out_time'], 'out_next_day': b['out_next_day'] == true, 'reason': b['type'] == 'official' ? '${b['place']} – ${b['work']}' : b['reason'], if (b['type'] != null) 'type': b['type'], if (b['type'] == 'official') 'official': {'place': b['place'], 'work': b['work']}, 'status': 'pending', 'level': 2, 'steps': []});
         return _j({'ok': true, 'rows': hrRegs.where((q) => q['mine'] == true).toList()});
+      case 'regType':
+        for (final x in [...?hrWfRows]) {
+          if (x['ref'] == b['id']) x['type'] = b['type'];
+        }
+        return _j({'ok': true, 'type': b['type']});
       case 'myRegs':
         return _j({'ok': true, 'rows': hrRegs.where((q) => q['mine'] == true).toList()});
       case 'teamRegs':
@@ -653,7 +661,7 @@ class FakeServer {
     List<String> docsMissing() => [for (final k in kinds) if (!hrDocs.any((d) => d['kind'] == k['key'])) '${k['name']}'];
     switch ('${b['action']}') {
       case 'myHr':
-        return _j({'ok': true, if (hrComing != null) 'coming': hrComing, 'employee': {'code': 'E00012', 'name': 'Sujit Mule', 'category': 'staff', 'department': 'Projects', 'designation': 'Site Engineer', 'manager': 'Amit Patil'}, 'complete': {'pct': 64, 'missing': ['Blood group']},
+        return _j({'ok': true, if (hrComing != null) 'coming': hrComing, 'employee': {'code': 'E00012', 'name': 'Sujit Mule', 'category': 'staff', 'department': 'Projects', 'designation': 'Site Engineer', 'manager': 'Amit Patil', if (hrOwnSite != null) 'site': hrOwnSite}, 'complete': {'pct': 64, 'missing': ['Blood group']},
           'details': [
             {'name': 'Employee', 'rows': [{'label': 'Code', 'value': 'E00012'}, {'label': 'Designation', 'value': 'Site Engineer'}, {'label': 'Date of birth', 'value': '01-01-1991'}]},
             {'name': 'Statutory & bank', 'rows': [{'label': 'Bank IFSC code', 'value': 'SBIN0001234'}, {'label': 'Bank account number', 'value': 'XXXX9012'}]},
@@ -1761,6 +1769,11 @@ class FakeServer {
 
   /// (3.100.0) the Advertise Corner: what the Portal gives ('live'), and what was asked
   List<Map<String, dynamic>> ads = [];
+
+  /// (3.269.0, the Portal's step 29) the Lion page: its posts and its own words
+  List<Map<String, dynamic>> lionPosts = [];
+  Map<String, dynamic> lionPage = {'on': true, 'title': 'What’s', 'gold': 'new.', 'sub': 'Turn the fan. Tap to open.', 'first': 'fan', 'turn': false};
+  bool lionDown = false;
   final List<Map<String, dynamic>> adsAsked = [];
   http.Response _j(Object o, [int code = 200, Map<String, String> h = const {}]) => http.Response(jsonEncode(o), code, headers: {'content-type': 'application/json', ...h});
 
@@ -2413,6 +2426,7 @@ class FakeServer {
       final x = (jsonDecode(r.body) as Map).cast<String, dynamic>();
       adsAsked.add(x);
       if (r.headers['X-RCL'] != '1') return _j({'error': 'Refused'}, 403);
+      if (x['platform'] == 'lion') return lionDown ? _j({'error': 'busy'}, 503) : _j({'posts': lionPosts, 'page': lionPage});
       return _j({'posts': ads});
     }
     // (3.17.0) the Portal's Super Admin console: only the Super Admin, signed in (his own password set)

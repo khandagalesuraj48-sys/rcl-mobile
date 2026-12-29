@@ -9,9 +9,12 @@ import 'hr_skin.dart';
 import 'motion.dart';
 
 class HillItem {
-  const HillItem(this.key, this.icon, this.name, {this.dot = false, this.dotKey, this.count = 0});
+  const HillItem(this.key, this.icon, this.name, {this.pic, this.dot = false, this.dotKey, this.count = 0});
   final String key, name;
   final IconData icon;
+
+  /// (3.269.0) a round picture in place of the sign (the Lion)
+  final String? pic;
   final bool dot;
 
   /// how many are unread (shown on its sign)
@@ -27,6 +30,13 @@ class HillBar extends StatelessWidget {
 
   /// the hill's height over the bar, and the bar's own
   static const up = 14.0, bar = 54.0; // (3.267.0 – his words: "tab bar chi size normal kami kar")
+
+  static Widget _face(String pic, double size, double line) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B0D14), border: line == 0 ? null : Border.all(color: const Color(0xFFD9A93F), width: line)),
+        child: ClipOval(child: Transform.scale(scale: 1.22, child: Image.asset(pic, fit: BoxFit.cover, alignment: const Alignment(-.12, -.06)))),
+      );
 
   static Widget _count(HillItem x, bool dark) => Container(
         constraints: const BoxConstraints(minWidth: 19),
@@ -76,7 +86,7 @@ class HillBar extends StatelessWidget {
                             Opacity(
                               opacity: 1 - on,
                               child: Stack(clipBehavior: Clip.none, children: [
-                                Icon(items[i].icon, size: 23, color: mute),
+                                if (items[i].pic != null) _face(items[i].pic!, 27, 1.4) else Icon(items[i].icon, size: 23, color: mute),
                                 if (items[i].dot) Positioned(right: -3, top: -2, child: Container(key: items[i].dotKey == null ? null : Key(items[i].dotKey!), width: 10, height: 10, decoration: BoxDecoration(color: const Color(0xFFE5484D), shape: BoxShape.circle, border: Border.all(color: face, width: 2)))),
                                 if (items[i].count > 0) Positioned(left: 13, top: -7, child: _count(items[i], dark)),
                               ]),
@@ -107,7 +117,7 @@ class HillBar extends StatelessWidget {
                           border: dark ? Border.all(color: const Color(0x8CC8A664)) : null,
                           boxShadow: [BoxShadow(color: dark ? const Color(0x99000000) : const Color(0x5914275C), blurRadius: 12, offset: const Offset(0, 5))],
                         ),
-                        child: Icon(items[near].icon, size: 21, color: const Color(0xFFF1D27A)),
+                        child: items[near].pic != null ? _face(items[near].pic!, 38, 0) : Icon(items[near].icon, size: 21, color: const Color(0xFFF1D27A)),
                       ),
                     ),
                   ),

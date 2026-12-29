@@ -163,7 +163,7 @@ class _AdCornerState extends State<AdCorner> with WidgetsBindingObserver {
         color: Colors.black,
         child: SafeArea(
           child: Stack(fit: StackFit.expand, children: [
-            _AdMedia(key: ValueKey('full-${p.id}'), post: p, playing: true, muted: true, fit: BoxFit.contain, soundButton: true, onDone: () {}),
+            AdMedia(key: ValueKey('full-${p.id}'), post: p, playing: true, muted: true, fit: BoxFit.contain, soundButton: true, onDone: () {}),
             Positioned(right: 8, top: 8, child: IconButton(key: const Key('ad-full-close'), tooltip: 'Close', onPressed: () => Navigator.of(c).pop(), icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28))),
           ]),
         ),
@@ -201,7 +201,7 @@ class _AdCornerState extends State<AdCorner> with WidgetsBindingObserver {
           child: Stack(fit: StackFit.expand, children: [
             AnimatedSwitcher(
               duration: Duration(milliseconds: still ? 0 : 450),
-              child: _AdMedia(key: ValueKey('ad-${p.id}'), post: p, playing: playing, muted: muted, fit: BoxFit.cover, soundButton: false, onDone: () { if (posts.length > 1) _next(); }),
+              child: AdMedia(key: ValueKey('ad-${p.id}'), post: p, playing: playing, muted: muted, fit: BoxFit.cover, soundButton: false, onDone: () { if (posts.length > 1) _next(); }),
             ),
             if (p.video)
               Positioned(
@@ -237,17 +237,17 @@ class _AdCornerState extends State<AdCorner> with WidgetsBindingObserver {
 
 /// One post's image or video. A video: by itself, muted unless he turned the sound on, only while [playing]; where the phone
 /// cannot play it (or its file does not come) its still picture stays.
-class _AdMedia extends StatefulWidget {
-  const _AdMedia({super.key, required this.post, required this.playing, required this.muted, required this.fit, required this.soundButton, required this.onDone});
+class AdMedia extends StatefulWidget {
+  const AdMedia({super.key, required this.post, required this.playing, required this.muted, required this.fit, required this.soundButton, required this.onDone});
   final AdPost post;
   final bool playing, muted, soundButton;
   final BoxFit fit;
   final VoidCallback onDone;
   @override
-  State<_AdMedia> createState() => _AdMediaState();
+  State<AdMedia> createState() => AdMediaState();
 }
 
-class _AdMediaState extends State<_AdMedia> {
+class AdMediaState extends State<AdMedia> {
   VideoPlayerController? v;
   bool ready = false, done = false;
   late bool muted = widget.muted;
@@ -289,7 +289,7 @@ class _AdMediaState extends State<_AdMedia> {
   }
 
   @override
-  void didUpdateWidget(_AdMedia old) {
+  void didUpdateWidget(AdMedia old) {
     super.didUpdateWidget(old);
     final c = v;
     if (c == null || !ready) return;

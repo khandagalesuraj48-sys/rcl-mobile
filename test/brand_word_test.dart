@@ -52,7 +52,7 @@ void main() {
     expect(brand, contains("Text(brandText(Product.name), key: const Key('brand-name')"));
     expect(lock, contains("Text(brandText(Product.name), key: const Key('lock-name'), style: brandWord("));
     expect(login, contains('ProductName(upper: true, style: brandWord('));
-    expect(login, contains("ProductName(line: true, upper: true, style: TextStyle(fontFamily: 'Poppins'"), reason: 'the line ("Version Lion") is not the brand name – as before');
+    expect(login, contains("ProductName(line: true, upper: true, style: TextStyle(fontFamily: 'Montserrat'"), reason: 'the line ("Version Lion") is not the brand name – as before');
     expect(splash, contains('static TextStyle _title(double size, Color c) => brandWord('));
     for (final src in [brand, lock, login, splash]) {
       expect(RegExp(r"Product\.(name|first)[^\n]*fontFamily: 'Montserrat'").hasMatch(src), false, reason: 'no name spot keeps the old font');

@@ -104,14 +104,14 @@ class RemindActivity : Activity() {
 
     private fun text(t: String, sp: Float, color: Int, f: Typeface, center: Boolean = true) = TextView(this).apply { text = t; textSize = sp; setTextColor(color); typeface = f; if (center) gravity = Gravity.CENTER; includeFontPadding = true }
     private fun shape(r: Int, vararg c: Int, line: Int = 0) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, if (c.size > 1) c else intArrayOf(c[0], c[0])).apply { cornerRadius = px(r).toFloat(); if (line != 0) setStroke(px(1), line) }
-    private fun button(t: String, back: GradientDrawable, color: Int, key: String, go: () -> Unit) = text(t, 18f, color, font("Poppins_600SemiBold", true)).apply {
+    private fun button(t: String, back: GradientDrawable, color: Int, key: String, go: () -> Unit) = text(t, 18f, color, font("Rubik_600SemiBold", true)).apply {
         background = RippleDrawable(ColorStateList.valueOf(0x33000000), back, null); isClickable = true; isFocusable = true; minHeight = px(56); setPadding(px(12), px(12), px(12), px(12)); tag = key; contentDescription = t
         setOnClickListener { go() }
         ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() { override fun onInitializeAccessibilityNodeInfo(h: View, i: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) { super.onInitializeAccessibilityNodeInfo(h, i); i.className = "android.widget.Button" } })
     }
     private fun lp(top: Int = 0, w: Int = ViewGroup.LayoutParams.MATCH_PARENT, h: Int = ViewGroup.LayoutParams.WRAP_CONTENT, g: Int = Gravity.CENTER_HORIZONTAL) = LinearLayout.LayoutParams(w, h).apply { topMargin = px(top); gravity = g }
     private fun gap(w: Float) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, 0, w) }
-    private fun pill(t: String, back: Int, color: Int) = text(t, 13.5f, color, font("Poppins_600SemiBold", true)).apply { background = shape(20, back); setPadding(px(14), px(6), px(14), px(6)) }
+    private fun pill(t: String, back: Int, color: Int) = text(t, 13.5f, color, font("Rubik_600SemiBold", true)).apply { background = shape(20, back); setPadding(px(14), px(6), px(14), px(6)) }
     private val testWord get() = b.getString("testw") ?: "TEST · no attendance is marked"
     private val gold = intArrayOf(0xFFF0C862.toInt(), 0xFFDCAD3F.toInt())
 
@@ -122,28 +122,28 @@ class RemindActivity : Activity() {
         val side = Math.max(140, Math.min(260, (resources.configuration.screenHeightDp * 0.32f).toInt()))
         col.addView(gap(0.7f))
         if (b.getBoolean("test")) col.addView(pill(testWord, 0x33FFFFFF, Color.WHITE), lp(0, ViewGroup.LayoutParams.WRAP_CONTENT))
-        col.addView(text(b.getString("head") ?: "Attendance reminder", 16f, head, font("Poppins_600SemiBold", true)), lp(12))
-        col.addView(text(b.getString("title") ?: "", 33f, Color.WHITE, font("SLRoyal_700Bold", true)), lp(2))
-        col.addView(text(b.getString("sub") ?: "", 17f, soft, font("Poppins_400Regular", false)), lp(4))
+        col.addView(text(b.getString("head") ?: "Attendance reminder", 16f, head, font("Rubik_600SemiBold", true)), lp(12))
+        col.addView(text(b.getString("title") ?: "", 33f, Color.WHITE, font("Montserrat_800ExtraBold", true)), lp(2))
+        col.addView(text(b.getString("sub") ?: "", 17f, soft, font("Rubik_400Regular", false)), lp(4))
         col.addView(gap(1f))
         val f = FrameLayout(this); ring = Ring(this, out, false)
         f.addView(ring, FrameLayout.LayoutParams(px(side), px(side)))
         val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        big = text("", 1f, Color.WHITE, font("SLRoyal_700Bold", true)).apply { includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, side / 4.1f) }
-        small = text("", 1f, soft, font("Poppins_500Medium", false)).apply { setTextSize(TypedValue.COMPLEX_UNIT_DIP, side / 15.5f); maxWidth = px(side * 0.56f) }
+        big = text("", 1f, Color.WHITE, font("Montserrat_800ExtraBold", true)).apply { includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, side / 4.1f) }
+        small = text("", 1f, soft, font("Rubik_500Medium", false)).apply { setTextSize(TypedValue.COMPLEX_UNIT_DIP, side / 15.5f); maxWidth = px(side * 0.56f) }
         mid.addView(big); mid.addView(small, lp(4)); f.addView(mid, FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER))
         col.addView(f, lp(16, px(side), px(side)))
         col.addView(gap(1f))
         if (!b.getString("box").isNullOrEmpty()) {
             val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = shape(16, 0x1FFFFFFF); setPadding(px(18), px(12), px(18), px(12)) }
-            if (!b.getString("boxt").isNullOrEmpty()) box.addView(text(b.getString("boxt")!!, 15.5f, soft, font("Poppins_500Medium", false), false))
-            box.addView(text(b.getString("box")!!, 17f, Color.WHITE, font("Poppins_600SemiBold", true), false), lp(2)); col.addView(box, lp(16))
+            if (!b.getString("boxt").isNullOrEmpty()) box.addView(text(b.getString("boxt")!!, 15.5f, soft, font("Rubik_500Medium", false), false))
+            box.addView(text(b.getString("box")!!, 17f, Color.WHITE, font("Rubik_600SemiBold", true), false), lp(2)); col.addView(box, lp(16))
         }
         col.addView(gap(0.8f))
         val foot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(24), px(8), px(24), px(20)) }      // always in sight: on a small phone, with big letters, what is above them scrolls
         foot.addView(button(b.getString("mark") ?: "Mark Attendance", shape(18, *gold), 0xFF1B1608.toInt(), "mark") { mark() }, lp())
         foot.addView(button(b.getString("ignore") ?: "Ignore", shape(18, Color.TRANSPARENT, line = 0x73FFFFFF), Color.WHITE, "ignore") { ignore() }, lp(12))
-        val nx = b.getLong("next"); foot.addView(text(if (nx > 0) (b.getString("nextt") ?: "Next reminder at") + " " + RemindKit.hm(nx) else " ", 14.5f, soft, font("Poppins_400Regular", false)), lp(12))
+        val nx = b.getLong("next"); foot.addView(text(if (nx > 0) (b.getString("nextt") ?: "Next reminder at") + " " + RemindKit.hm(nx) else " ", 14.5f, soft, font("Rubik_400Regular", false)), lp(12))
         val sc = ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
         val all = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(sc, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)); addView(foot, lp()) }
         val root = Night(this, out).apply { addView(all, FrameLayout.LayoutParams(Math.min(resources.displayMetrics.widthPixels, px(520)), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL)) }
@@ -157,13 +157,13 @@ class RemindActivity : Activity() {
         val cardBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = shape(26, Color.WHITE); clipToOutline = true; elevation = px(12).toFloat() }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(px(18), px(16), px(18), px(16)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c1, c2)).apply { val r = px(26).toFloat(); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) } }
         val f = FrameLayout(this); ring = Ring(this, out, true); f.addView(ring, FrameLayout.LayoutParams(px(64), px(64)))
-        big = text("", 1f, Color.WHITE, font("SLRoyal_700Bold", true)).apply { setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21f) }; f.addView(big, FrameLayout.LayoutParams(px(64), px(64), Gravity.CENTER)); top.addView(f)
+        big = text("", 1f, Color.WHITE, font("Montserrat_800ExtraBold", true)).apply { setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21f) }; f.addView(big, FrameLayout.LayoutParams(px(64), px(64), Gravity.CENTER)); top.addView(f)
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(16), 0, 0, 0) }
-        words.addView(text(b.getString("title") ?: "", 23f, Color.WHITE, font("SLRoyal_700Bold", true), false)); small = text("", 15.5f, soft, font("Poppins_400Regular", false), false); words.addView(small, lp(2))
+        words.addView(text(b.getString("title") ?: "", 23f, Color.WHITE, font("Montserrat_800ExtraBold", true), false)); small = text("", 15.5f, soft, font("Rubik_400Regular", false), false); words.addView(small, lp(2))
         top.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); cardBox.addView(top, lp())
         val low = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(18), px(14), px(18), px(18)) }
         if (b.getBoolean("test")) low.addView(pill(testWord, 0xFFFFF1D6.toInt(), 0xFF7A4B00.toInt()), lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, g = Gravity.START))
-        if (!b.getString("box").isNullOrEmpty()) low.addView(text((b.getString("boxt") ?: "").let { if (it.isEmpty()) "" else "$it: " } + b.getString("box"), 16f, 0xFF3A4356.toInt(), font("Poppins_500Medium", false), false), lp(if (b.getBoolean("test")) 8 else 0))
+        if (!b.getString("box").isNullOrEmpty()) low.addView(text((b.getString("boxt") ?: "").let { if (it.isEmpty()) "" else "$it: " } + b.getString("box"), 16f, 0xFF3A4356.toInt(), font("Rubik_500Medium", false), false), lp(if (b.getBoolean("test")) 8 else 0))
         low.addView(button(b.getString("mark") ?: "Mark Attendance", shape(18, *gold), 0xFF1B1608.toInt(), "mark") { mark() }, lp(14))
         low.addView(button(b.getString("ignore") ?: "Ignore", shape(18, 0xFFEDF0F5.toInt()), 0xFF3A4356.toInt(), "ignore") { ignore() }, lp(10)); cardBox.addView(low, lp())
         val root = FrameLayout(this).apply { setBackgroundColor(0x8C0A0E18.toInt()) }

@@ -10,13 +10,14 @@ import 'package:rcl_mobile/core/chat_seal.dart';
 import 'package:rcl_mobile/core/hr_vault.dart';
 import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/notes.dart';
+import 'package:rcl_mobile/core/pop_hold.dart';
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
 
 import 'fake_attend.dart';
 import 'fake_chat.dart';
 import 'fake_server.dart';
-import 'home_one_test.dart' show tapKey;
+import 'home_one_test.dart' show openChat5, openPeople, tapKey;
 import 'my_team_home_test.dart' show person;
 import 'screens_test.dart' show loadFonts, net, pics;
 
@@ -53,14 +54,15 @@ void main() {
         {'run': 92, 'kind': 'leave', 'what': 'Leave', 'ref': 7, 'code': 'E00031', 'name': 'Ganesh Pawar', 'site': 'S1', 'text': '20 – 21 Oct, 2 days', 'reason': 'Family function', 'from': '2026-10-20', 'to': '2026-10-21', 'days': 2, 'part': 'full', 'employee_id': 'g', 'back': true, 'step': 0, 'of': 2, 'files': 0, 'chain': [{'name': 'Amit Patil', 'here': true}, {'name': 'Rohan Shah'}]},
       ];
 
-  Future<(Session, FakeServer)> home(WidgetTester t, {List<Map<String, dynamic>>? notes, bool settle = true}) async {
+  Future<(Session, FakeServer)> home(WidgetTester t, {List<Map<String, dynamic>>? notes, bool settle = true, Map<String, dynamic>? own, bool official = false}) async {
     AttendKit.kit = FakeAttendKit();
     addTearDown(() => AttendKit.kit = AttendKit());
     final srv = FakeServer()
       ..hrSite = true
       ..hrV198 = true
       ..hrTeamToday = '2026-10-14'
-      ..hrWfRows = steps()
+      ..hrOwnSite = own
+      ..hrWfRows = [for (final x in steps()) {...x, if (official && x['kind'] == 'regularize') ...{'type': 'official', 'official': {'place': 'PWD office, Nagpur', 'work': 'Bill submission'}}}]
       ..notes = notes
       ..hrChat = box.call
       ..hrQuick = {
@@ -157,10 +159,11 @@ void main() {
     phone(t);
     final (_, srv) = await home(t, notes: []);
     expect(k('pop-card'), findsNothing);
-    await tapKey(t, 'nav-chat');
-    await tapKey(t, 'msg-5');
-    await tapKey(t, 'hr-back');
-    await tapKey(t, 'nav-home');
+    await openPeople(t);
+    await openChat5(t);
+    for (var i = 0; i < 3; i++) {
+      await tapKey(t, 'hr-back');
+    }
     await t.runAsync(() => peerSays('Yes sir, I will join on 22nd.'));
     Notes.i.changed.value++;
     for (var i = 0; i < 4; i++) {
@@ -203,14 +206,79 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('(3.268.0) the card comes over ANY page, not over what he types; another site opened is said, his own site stands; the approver sets Official / Personal', (t) async {
+    phone(t);
+    final (_, srv) = await home(t, notes: []);
+    await openPeople(t);
+    await t.showKeyboard(find.descendant(of: k('msg-q'), matching: find.byType(EditableText)).evaluate().isEmpty ? k('msg-q') : find.descendant(of: k('msg-q'), matching: find.byType(EditableText)));
+    await t.enterText(k('msg-q'), 'Gan');
+    srv.notes = [note('2', 'req_leave', 'Leave approved', 'Your leave is approved.', p: 'requests', rid: '4')];
+    Notes.i.changed.value++;
+    await t.pump(const Duration(milliseconds: 1600));
+    await net(t);
+    await t.enterText(k('msg-q'), 'Gane');
+    await t.pump(const Duration(milliseconds: 1400));
+    await net(t);
+    expect(k('pop-card'), findsNothing, reason: 'he is typing');
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(seconds: 1));
+      await net(t);
+    }
+    expect(k('pop-card'), findsOneWidget, reason: 'over the chat page');
+    expect(find.text('Leave approved'), findsWidgets);
+    expect(find.text('Gane', skipOffstage: false), findsWidgets, reason: 'his words stay');
+    await tapKey(t, 'pop-later');
+    expect(k('pop-card'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('(3.268.0) nothing opens while IN / OUT is being marked', (t) async {
+    phone(t);
+    final (_, srv) = await home(t, notes: []);
+    PopHold.held++;
+    addTearDown(() => PopHold.held = 0);
+    srv.notes = [note('2', 'req_leave', 'Leave approved', 'Your leave is approved.', p: 'requests', rid: '4')];
+    Notes.i.changed.value++;
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(seconds: 1));
+      await net(t);
+    }
+    expect(k('pop-card'), findsNothing);
+    PopHold.held = 0;
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(seconds: 1));
+      await net(t);
+    }
+    expect(k('pop-card'), findsOneWidget);
+    await tapKey(t, 'pop-later');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('(3.268.0) Home: his own site; another one opened is said; the approver sees and sets the type', (t) async {
+    phone(t);
+    final (_, srv) = await home(t, notes: [], own: {'code': 'HO', 'name': 'Head Office'}, official: true);
+    expect(t.widget<Text>(k('hh-site-name')).data, 'Head Office');
+    expect(k('hh-away'), findsOneWidget);
+    if (autoUpdateGoldenFiles) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s268_home_away.png'));
+    await tapKey(t, 'hq-appr');
+    expect(find.text('PWD office, Nagpur'), findsOneWidget);
+    if (autoUpdateGoldenFiles) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s268_approve_type.png'));
+    await tapKey(t, 'rt-31-personal');
+    expect(srv.hrSent.last['action'] == 'regType' || srv.hrSent.any((x) => x['action'] == 'regType' && x['type'] == 'personal' && x['id'] == 31), isTrue);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('the work chat: Pending on top, Completed under it; a new chat needs its subject; marked as completed = it can only be read', (t) async {
     phone(t);
     await home(t, notes: []);
-    expect(t.widget<Text>(k('nav-chat-n')).data, '3');
-    await tapKey(t, 'nav-chat');
-    expect(t.getTopLeft(k('msg-5')).dy, lessThan(t.getTopLeft(k('msg-6')).dy));
-    expect(find.textContaining('Leave • 20 – 21 October'), findsOneWidget);
-    await tapKey(t, 'msg-new');
+    expect(t.widget<Text>(k('hh-work-badge')).data, '3');
+    await openPeople(t);
+    expect(t.getTopLeft(k('mate-E00031')).dy, lessThan(t.getTopLeft(k('mate-E00003')).dy));
+    await tapKey(t, 'mate-E00003');
+    expect(k('mate-done-n'), findsOneWidget);
+    await tapKey(t, 'hr-back');
+    await tapKey(t, 'mt-new');
+    await tapKey(t, 'new-chat');
     await tapKey(t, 'who-E00031');
     expect(k('topic-page'), findsOneWidget);
     await t.tap(k('topic-start'));
@@ -220,8 +288,9 @@ void main() {
     await tapKey(t, 'topic-which');
     await tapKey(t, 'topic-ref-4');
     await tapKey(t, 'topic-start');
-    expect(box.asked.last['topic'], {'kind': 'task', 'ref': '4'});
-    expect(box.asked.last['v'], 2);
+    final opened = box.asked.lastWhere((b) => b['action'] == 'chatOpen' && b['topic'] != null);
+    expect(opened['topic'], {'kind': 'task', 'ref': '4'});
+    expect(opened['v'], 2);
     expect(k('chat-box'), findsOneWidget);
     await tapKey(t, 'chat-close');
     await tapKey(t, 'ask-yes');
@@ -235,7 +304,7 @@ void main() {
     phone(t);
     await home(t, notes: []);
     expect(k('nav-leave'), findsNothing);
-    await tapKey(t, 'nav-att');
+    await tapKey(t, 'hh-att');
     expect(k('att-hero'), findsOneWidget);
     await tapKey(t, 'att-d-2026-10-12');
     expect(find.text('Monday, 12 October'), findsOneWidget);
@@ -254,19 +323,31 @@ void main() {
     expect(k('pop-card'), findsNothing, reason: 'older than three days: not a card');
     expect(t.widget<Text>(k('hh-bell-n')).data, '3');
     await tapKey(t, 'hh-bell');
-    expect(find.text('3 new, 1 needs your action'), findsOneWidget);
-    expect(k('note-go-1'), findsOneWidget);
-    await tapKey(t, 'note-later-1');
-    expect(srv.notes!.first['read_at'], isNotNull);
-    expect(k('note-go-1'), findsOneWidget, reason: 'the work still waits');
-    await tapKey(t, 'notes-clearall');
-    await tapKey(t, 'ask-no');
-    expect(srv.notes!.where((n) => n['cleared_at'] != null), isEmpty);
-    await tapKey(t, 'notes-clearall');
-    await tapKey(t, 'ask-yes');
-    expect(k('notes-none'), findsOneWidget);
-    await tapKey(t, 'notes-see');
-    expect(k('note-1'), findsOneWidget);
+    // (3.269.0 – his approved picture 17) three parts: the work that waits with its own buttons, the new ones, the read ones
+    expect(find.text('1 needs your action, 3 new'), findsOneWidget);
+    double y(String x) => t.getTopLeft(k(x)).dy;
+    expect(y('notes-act') < y('note-1') && y('note-1') < y('notes-new') && y('notes-new') < y('note-2'), isTrue);
+    expect(k('notes-read'), findsNothing);
+    expect(k('note-yes-1'), findsOneWidget);
+    expect(k('note-ask-1'), findsOneWidget);
+    expect(k('note-no-1'), findsOneWidget);
+    await tapKey(t, 'notes-k-leave');
+    expect(k('note-2'), findsOneWidget);
+    expect(k('note-1'), findsNothing);
+    await tapKey(t, 'notes-k-all');
+    await tapKey(t, 'notes-new-do');
+    expect(srv.notes!.where((n) => n['read_at'] == null), isEmpty);
+    expect(k('notes-new'), findsNothing);
+    expect(k('notes-read'), findsOneWidget);
+    expect(k('note-yes-1'), findsOneWidget, reason: 'the work still waits');
+    await tapKey(t, 'notes-read-do');
+    expect(srv.notes!.where((n) => n['cleared_at'] != null).map((n) => n['id']), ['2', '3'], reason: 'never the work that waits');
+    await tapKey(t, 'note-yes-1');
+    expect(srv.hrSent.lastWhere((x) => x['action'] == 'wfDecide'), containsPair('ok', true));
+    await tapKey(t, 'notes-history');
+    expect(k('note-2'), findsOneWidget);
+    await tapKey(t, 'hr-back');
+    expect(k('notes-k-all'), findsWidgets, reason: 'Back: one step – the list again');
     expect(t.takeException(), isNull);
   });
 
@@ -295,15 +376,15 @@ void main() {
       await shot('home_$name');
       await tapKey(t, 'hh-bell');
       await shot('notes_$name');
-      await tapKey(t, 'notes-clearall');
-      await shot('clear_$name');
-      await tapKey(t, 'ask-yes');
+      await tapKey(t, 'notes-new-do');
+      await shot('notes_read_$name');
+      await tapKey(t, 'notes-read-do');
       await t.pump(const Duration(seconds: 5));
-      await shot('caught_$name');
-      await tapKey(t, 'notes-tab-history');
+      await tapKey(t, 'notes-history');
       await shot('history_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'nav-att');
+      await tapKey(t, 'hr-back');
+      await tapKey(t, 'hh-att');
       await tapKey(t, 'att-d-2026-10-12');
       await shot('att_$name');
       await tapKey(t, 'att-v-leave');
@@ -311,17 +392,23 @@ void main() {
       await tapKey(t, 'leave-new');
       await shot('apply_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'nav-chat');
+      await tapKey(t, 'hr-back');
+      await openPeople(t);
       await shot('chats_$name');
-      await tapKey(t, 'msg-5');
+      await tapKey(t, 'mate-E00031');
+      await shot('mate_$name');
+      await tapKey(t, 'work-5');
       await shot('chat_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'msg-new');
+      await tapKey(t, 'hr-back');
+      await tapKey(t, 'mt-new');
+      await shot('new_$name');
+      await tapKey(t, 'new-chat');
       await tapKey(t, 'who-E00031');
       await tapKey(t, 'topic-task');
       await shot('topic_$name');
       await tapKey(t, 'hr-back');
-      await tapKey(t, 'nav-home');
+      await tapKey(t, 'hr-back');
       await t.runAsync(() => peerSays('Yes sir, I will join on 22nd.'));
       Notes.i.changed.value++;
       for (var i = 0; i < 4; i++) {
