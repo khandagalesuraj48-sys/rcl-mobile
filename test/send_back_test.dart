@@ -13,7 +13,7 @@ import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendKit;
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
-import 'package:rcl_mobile/screens/attend_reqs.dart' show AttendRegsScreen, HrAsk;
+import 'package:rcl_mobile/screens/attend_reqs.dart' show HrAsk;
 import 'package:rcl_mobile/screens/hr_office.dart' show ApprovalsScreen;
 import 'package:rcl_mobile/screens/hr_shell.dart' show hrAsk;
 import 'package:rcl_mobile/screens/my_requests.dart' show MyRequestsScreen;

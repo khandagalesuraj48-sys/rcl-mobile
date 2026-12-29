@@ -9,7 +9,6 @@ import 'package:rcl_mobile/core/api.dart';
 import 'package:rcl_mobile/core/attend.dart' show AttendKit;
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
-import 'package:rcl_mobile/screens/attend_reqs.dart' show AttendRegsScreen;
 import 'package:rcl_mobile/screens/hr_me.dart' show MyTeamScreen;
 import 'package:rcl_mobile/screens/hr_office.dart' show ApprovalsScreen;
 import 'package:rcl_mobile/screens/team_hist.dart' show teamRangeForTest;
