@@ -13507,6 +13507,11 @@ void main() {
     expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'ids': ['n2']});
     expect(srv.notes!.firstWhere((n) => n['id'] == 'n2')['action'], 'pending', reason: 'the work itself is not touched');
     // (3.269.0) Clear all stands beside "Already read": what is read goes – never the work that waits
+    expect(find.byKey(const Key('notes-read-do')), findsNothing, reason: 'nothing read stands there yet');
+    await t.ensureVisible(find.byKey(const Key('notes-new-do')));
+    await tapK(t, 'notes-new-do');
+    await net(t);
+    await settle(t, 3000);
     await t.ensureVisible(find.byKey(const Key('notes-read-do')));
     await tapK(t, 'notes-read-do');
     await net(t);
@@ -13529,7 +13534,7 @@ void main() {
     // back to Notifications
     await t.tap(find.byKey(const Key('hr-back')).last);
     await net(t);
-    expect(srv.noteSent.where((x) => x['action'] == 'list').last['filter'], 'all');
+    expect(srv.noteSent.where((x) => x['action'] == 'list').map((x) => x['filter']).toList().reversed.take(2), contains('all'), reason: 'beside it the work that waits is asked');
   }, tags: ['golden']);
 
   /* (3.197.0 – his brief "SKETCHLINE LION – URGENT PRODUCTION IMPROVEMENTS" §1) the set-up: one step at a time, only what this phone
