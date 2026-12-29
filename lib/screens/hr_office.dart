@@ -35,7 +35,7 @@ import '../ui/scope.dart';
 import '../ui/set_list.dart' show under;
 import '../ui/t.dart';
 import '../ui/widgets.dart';
-import 'attend_reqs.dart' show HrAsk, leaveDays;
+import 'attend_reqs.dart' show HrAsk, RegKind, leaveDays;
 import 'leave.dart' show leavePapersChip, stepLabel;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
@@ -423,7 +423,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             m.Text('${q['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
             m.Text(line, style: TextStyle(fontSize: 13, color: sk.ink, height: 1.4)),
-            if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.4)),
+            if (q['official'] is! Map && '${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.4)),
             if ('${q['code'] ?? ''}'.isNotEmpty || sub.isNotEmpty) m.Text([if ('${q['code'] ?? ''}'.isNotEmpty) '${q['code']}', if (sub.isNotEmpty) sub].join('  •  '), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.45)),
           ]),
         ),
@@ -443,6 +443,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
         teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']), give: (f, t, w) => _give(q, f, t, w, step: false))),
         if (leave && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
+        if (!leave) RegKind(key: Key('team-kind-$id'), ask: widget.ask, q: q, id: q['id'] as Object), // (3.268.0) Personal / Official
         if (!leave && papersOf(q).isNotEmpty) ChatFiles(papersOf(q)),
         _three(id, pre: 'team', no: () => _teamDecide(q, false, leave: leave), back: () => _back(q, leave: leave), yes: () => _teamDecide(q, true, leave: leave)),
         if (leave && mayGive(q)) giveButton(context, key: Key('team-give-$id'), ask: widget.ask, id: q['id'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, quiet: true, send: (f, t, w) => _give(q, f, t, w, step: false)),
@@ -528,6 +529,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if (q['kind'] == 'leave' && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
+        if (q['kind'] == 'regularize' && q['ref'] != null) RegKind(key: Key('wf-kind-$id'), ask: widget.ask, q: q, id: q['ref'] as Object), // (3.268.0) Personal / Official
         if (papersOf(q).isNotEmpty) ChatFiles(papersOf(q)),
         _three(id, pre: 'wf', no: () => _stepDecide(q, false), back: q['back'] == true ? () => _back(q) : null, yes: () => _stepDecide(q, true)),
         if (q['kind'] == 'leave' && mayGive(q)) giveButton(context, key: Key('wf-give-$id'), ask: widget.ask, id: q['ref'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, quiet: true, send: (f, t, w) => _give(q, f, t, w, step: true)),

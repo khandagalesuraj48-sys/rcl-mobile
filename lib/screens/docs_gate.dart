@@ -12,6 +12,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/pop_hold.dart';
 import '../core/api.dart' show ApiError;
 import '../core/lost_photo.dart';
 import '../core/session.dart' show Session;
@@ -149,7 +150,7 @@ class DocGateScreen extends StatefulWidget {
   State<DocGateScreen> createState() => _DocGateScreenState();
 }
 
-class _DocGateScreenState extends State<DocGateScreen> {
+class _DocGateScreenState extends State<DocGateScreen> with PopHold {
   Map<String, dynamic>? data;
   bool loading = true;
   String busy = '', err = '';

@@ -24,6 +24,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
+import '../core/pop_hold.dart';
 import '../core/live_chan.dart' show LiveChan;
 import '../core/api.dart' show ApiError;
 import '../core/cheer.dart';
@@ -293,8 +294,13 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     });
   }
 
+  bool get _typing {
+    final f = FocusManager.instance.primaryFocus?.context;
+    return f != null && f.mounted && (f.widget is EditableText || f.findAncestorWidgetOfExactType<EditableText>() != null);
+  }
+
   /// may something open by itself over this page: HR's pages in front, no punch being made or sent, nothing being typed
-  bool _free() => mounted && !opening && AttendSender.going.isEmpty && ModalRoute.of(context)?.isCurrent == true && WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused && FocusManager.instance.primaryFocus?.context?.widget is! EditableText;
+  bool _free() => mounted && !opening && AttendSender.going.isEmpty && ModalRoute.of(context)?.isCurrent == true && WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused && PopHold.held == 0 && !_typing;
 
   /// (3.267.0 – his words: "notification kahi pn asel tr app open kel ki pop up yeil") what came in, as big cards (screens/pop_cards.dart): after Home is read, and when something comes while the app is open
   Timer? _popLater;
@@ -735,7 +741,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// (3.198.0) only the Quick actions, asked again (a notification came; back from one of their pages)
   bool _qAsking = false;
   Future<void> _quickAgain() async {
-    _popSoon(now: true); // (3.267.0)
+    // (3.268.0) the card itself comes over whatever page he is on – screens/note_layer.dart; here only the counts
     if (mounted) _chatSoon(now: _chat['on'] == true && AttendKit.kit.now() - _chatAt > 5000);
     if (_qAsking || !mounted || day == null) return;
     _qAsking = true;

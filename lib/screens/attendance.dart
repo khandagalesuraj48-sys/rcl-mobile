@@ -18,6 +18,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
+import '../core/pop_hold.dart';
 import '../core/api.dart' show ApiError;
 import '../core/app_consent.dart';
 import '../core/attend.dart';
@@ -144,7 +145,7 @@ class AttendanceScreen extends StatefulWidget {
   State<AttendanceScreen> createState() => _AttendanceScreenState();
 }
 
-class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBindingObserver {
+class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBindingObserver, PopHold {
   bool _inHere = false; // (3.263.0) IN was marked on this very page: HR's answer to it does not say from when OUT can be marked – asked before OUT
   Map<String, dynamic>? me; // the server's answer (myAttend) – or the one kept on the phone when there is no network
   List<KeptPunch> kept = [];
@@ -1254,7 +1255,7 @@ class SelfieScreen extends StatefulWidget {
   State<SelfieScreen> createState() => _SelfieScreenState();
 }
 
-class _SelfieScreenState extends State<SelfieScreen> {
+class _SelfieScreenState extends State<SelfieScreen> with PopHold {
   CameraController? cam;
   CameraDescription? lens;
   FaceDetector? det;

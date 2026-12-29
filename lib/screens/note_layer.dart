@@ -21,9 +21,11 @@ import '../core/attend_send.dart' show AttendSender;
 import '../core/iphone.dart';
 import '../core/lang.dart' show Lang;
 import '../core/live_chan.dart';
+import '../core/meet.dart' show LionMeet;
 import '../core/note_kit.dart';
 import '../core/notes.dart';
 import '../core/play_update.dart';
+import '../core/pop_hold.dart';
 import '../core/remind_kit.dart' show RemindKit;
 import '../core/session.dart';
 import '../ui/scope.dart';
@@ -32,8 +34,10 @@ import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'app_link_prompt.dart';
 import 'attend_alerts.dart' show RemindGuide;
-import 'attendance.dart' show kHrHome;
+import 'attendance.dart' show hrSite, kHrHome;
+import 'hr_shell.dart' show hrAsk;
 import 'notes_screens.dart';
+import 'pop_cards.dart' show PopCards;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const _kRemindTimes = 'remind_guide_times', _kRemindNever = 'remind_guide_never'; // (3.257.0) new keys: 3.256.0 had not asked for the popup
@@ -61,6 +65,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Notes.i.addListener(_rule);
+    Notes.i.changed.addListener(_popSoon);
     AttendRemind.on.addListener(_reminderSoon); // (3.256.0) HR switched the attendance reminder ON for him
   }
 
@@ -68,6 +73,8 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   void dispose() {
     AttendRemind.on.removeListener(_reminderSoon);
     _remindWait?.cancel();
+    _popWait?.cancel();
+    Notes.i.changed.removeListener(_popSoon);
     WidgetsBinding.instance.removeObserver(this);
     Notes.i.removeListener(_rule);
     AppLinkPrompt.i.stop();
@@ -93,6 +100,49 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     unawaited(() async {
       if (!await _permission() && !await _reminder()) await _links();
     }());
+  }
+
+  /* (3.268.0, 29-12-2026 – his words: "new notification nehmi pop up haway") WHAT COMES WHILE THE APP IS OPEN IS THE BIG CARD (screens/pop_cards.dart) OVER WHATEVER PAGE HE IS ON – not on HR's Home alone. It waits: while IN / OUT is marked or sent,
+   * a photo is taken, a policy accepted or a call is on ([PopHold]), while a sheet or a question stands open, and while he is typing (3 – 4 seconds without a letter: then it comes; his words stay). */
+  Timer? _popWait;
+  String _typed = '';
+  void _popSoon() {
+    _popWait?.cancel();
+    _typed = '';
+    _popWait = Timer(const Duration(milliseconds: 1500), _pop);
+  }
+
+  bool _popFree() {
+    final s = _s, nav = widget.nav.currentState;
+    if (!mounted || s == null || nav == null || s.stage != Stage.ready || s.email.isEmpty || hrSite(s) == null) return false;
+    if (AttendSender.going.isNotEmpty || PopHold.held > 0 || LionMeet.i?.call != null || WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused) return false;
+    Route<dynamic>? top;
+    nav.popUntil((r) {
+      top = r;
+      return true;
+    });
+    if (top is PopupRoute) return false;
+    final f = FocusManager.instance.primaryFocus?.context, box = f == null || !f.mounted ? null : f.widget is EditableText ? f.widget as EditableText : f.findAncestorWidgetOfExactType<EditableText>();
+    if (box != null) {
+      final now = box.controller.text, same = now == _typed;
+      _typed = now;
+      return same;
+    }
+    return true;
+  }
+
+  Future<void> _pop() async {
+    if (!mounted) return;
+    final c = widget.nav.currentContext, s = _s;
+    if (!_popFree()) {
+      if (s != null && s.email.isNotEmpty) _popWait = Timer(const Duration(seconds: 3), _pop);
+      return;
+    }
+    if (c == null || !c.mounted) return;
+    if (await PopCards.show(c, (b) => hrAsk(s!, b), free: _popFree)) {
+      unawaited(Notes.i.refresh());
+      Notes.i.changed.value++; // the pages under it read their counts again (what was shown does not come twice)
+    }
   }
 
   /// (3.223.0, his brief "AUTOMATIC APP LINK PERMISSION DETECTION") do the ERP's links open in the app – screens/app_link_prompt.dart

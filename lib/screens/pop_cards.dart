@@ -31,7 +31,7 @@ import '../ui/royal_kit.dart';
 import '../ui/scope.dart';
 import '../ui/theme.dart' show royal;
 import '../ui/widgets.dart';
-import 'attend_reqs.dart' show HrAsk;
+import 'attend_reqs.dart' show HrAsk, RegKind;
 import 'hr_office.dart' show ApprovalsScreen, apKind, askRejectReason, papersOf;
 import 'leave.dart' show leavePapersChip;
 import 'messages.dart';
@@ -132,12 +132,13 @@ class PopCards {
   }
 
   /// asked and shown – [free]: may a card stand over the screen this moment
-  static Future<void> show(BuildContext context, HrAsk ask, {required bool Function() free}) async {
-    if (_busy || !free()) return;
+  /// true: something was shown
+  static Future<bool> show(BuildContext context, HrAsk ask, {required bool Function() free}) async {
+    if (_busy || !free()) return false;
     _busy = true;
     try {
       final l = await load(SessionScope.read(context), ask);
-      if (l.isEmpty || !free() || !context.mounted) return;
+      if (l.isEmpty || !free() || !context.mounted) return false;
       await showGeneralDialog<void>(
         context: context,
         barrierColor: const Color(0xD9060C22),
@@ -146,8 +147,9 @@ class PopCards {
         transitionBuilder: (c, a, _, child) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .08), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: child)),
         pageBuilder: (c, _, __) => PopCardsView(items: l, ask: ask),
       );
+      return true;
     } catch (_) {
-      /* never in the way of the app */
+      return false; /* never in the way of the app */
     } finally {
       _busy = false;
     }
@@ -167,12 +169,15 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
   late final int all = widget.items.length;
   late final AnimationController fly = AnimationController(vsync: this, duration: const Duration(milliseconds: 240));
   int at = 0;
+  bool ready = false; // (3.268.0) it may come under his finger: for the first moment a touch does nothing
+  Timer? _ready;
   double dx = 0, _from = 0, _to = 0;
   VoidCallback? _after;
 
   @override
   void initState() {
     super.initState();
+    _ready = Timer(const Duration(milliseconds: 700), () => mounted ? setState(() => ready = true) : null);
     fly.addListener(() => setState(() => dx = _from + (_to - _from) * Curves.easeOutCubic.transform(fly.value)));
     fly.addStatusListener((s) {
       if (s != AnimationStatus.completed) return;
@@ -189,6 +194,7 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _ready?.cancel();
     fly.dispose();
     super.dispose();
   }
@@ -239,7 +245,7 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final z = MediaQuery.sizeOf(context), keys = MediaQuery.viewInsetsOf(context).bottom, n = l.length, few = n > 1, w = math.min(z.width - 24, 480.0);
     if (n == 0) return const SizedBox.shrink();
-    return Material(
+    return AbsorbPointer(absorbing: !ready, child: Material(
       type: MaterialType.transparency,
       child: SafeArea(
         child: Padding(
@@ -304,7 +310,7 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -471,6 +477,7 @@ class _PopBodyState extends State<_PopBody> {
         _line(Icons.event_rounded, w3('Date', 'तारीख', 'तारीख़'), dayName(_s(q['day']), week: true)),
         if (_s(q['in_time']).isNotEmpty) _line(Icons.login_rounded, w3('IN (requested)', 'IN (मागितले)', 'IN (माँगा)'), ampm(_s(q['in_time']))),
         if (_s(q['out_time']).isNotEmpty) _line(Icons.logout_rounded, w3('OUT (requested)', 'OUT (मागितले)', 'OUT (माँगा)'), ampm(_s(q['out_time']))),
+        if (q['ref'] ?? q['id'] case final Object id) RegKind(ask: widget.ask, q: q, id: id), // (3.268.0) Personal / Official
       ] else if (k == 'leave') ...[
         _line(Icons.event_rounded, w3('Leave', 'रजा', 'छुट्टी'), topicDays(_s(q['from']), _s(q['to']))),
         if (n > 0) _line(Icons.timelapse_rounded, w3('Days', 'दिवस', 'दिन'), n == n.roundToDouble() ? '${n.round()}' : '$n'),

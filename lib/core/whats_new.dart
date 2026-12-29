@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(88, '29-12-2026', [
+    'My tasks: tasks and chat in one place. Press a name to see that person\'s work, then the task to chat. Search finds everything.',
+    'Give a task to anybody. New, opened and completed are easy to see. Quick chat disappears by itself.',
+    'Chat shows sent, delivered and read with the time.',
+    'Regularization: Personal or Official. Office work is not counted in your monthly limit.',
+    'New notifications open as a big card on any page. The font of before is back.',
+  ], [
+    'My tasks: काम आणि chat एकाच ठिकाणी. नावावर दाबा, त्याची कामं दिसतात; कामावर दाबा, chat उघडते. Search मध्ये सगळे सापडते.',
+    'कोणालाही काम द्या. नवीन, उघडलेले, पूर्ण लगेच दिसते. Quick chat आपोआप जाते.',
+    'Chat मध्ये पोहोचले आणि वाचले, वेळेसह.',
+    'Regularization: Personal किंवा Official. ऑफिसचे काम महिन्याच्या मर्यादेत धरत नाही.',
+    'नवीन notification कोणत्याही page वर मोठ्या card मध्ये. आधीचा font परत.',
+  ]),
   News(87, '29-12-2026', [
     'Home: Chat in the bottom bar, My tasks, a steady map, and new messages and approvals as pop-up cards.',
     'Attendance and leave together: Calendar and Apply leave on one page. All approvals are only in Approvals.',

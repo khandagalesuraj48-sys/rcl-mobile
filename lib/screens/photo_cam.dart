@@ -15,6 +15,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../core/pop_hold.dart';
 import '../core/lang.dart' show Lang;
 import '../core/scan_rules.dart' show turnOf;
 import '../ui/t.dart';
@@ -44,7 +45,7 @@ class PhotoCam extends StatefulWidget {
   State<PhotoCam> createState() => _PhotoCamState();
 }
 
-class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver {
+class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver, PopHold {
   CameraController? cam;
   bool opening = false, taking = false, torch = false, away = false, gone = false;
   String shot = '';

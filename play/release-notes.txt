@@ -1,22 +1,22 @@
-# 3.267.0
+# 3.268.0
 <en-US>
-• Home: Chat in the bottom bar, My tasks, a steady map, and new messages and approvals as pop-up cards.
-• Attendance and leave together: Calendar and Apply leave on one page. All approvals are only in Approvals.
-• My tasks: tasks given to me and by me, with search and reminder. Photo or PDF is optional.
-• Chat for work: every chat has a subject and closes when the work is completed.
-• Add a photo or PDF from Camera, Gallery or Files in every form. New look, new fonts and simple English.
+• My tasks: tasks and chat in one place. Press a name to see that person's work, then the task to chat. Search finds everything.
+• Give a task to anybody. New, opened and completed are easy to see. Quick chat disappears by itself.
+• Chat shows sent, delivered and read with the time.
+• Regularization: Personal or Official. Office work is not counted in your monthly limit.
+• New notifications open as a big card on any page. The font of before is back.
 </en-US>
 <mr-IN>
-• Home: खाली Chat, My tasks, स्थिर map, आणि नवीन messages व approvals मोठ्या pop-up card मध्ये.
-• Attendance आणि Leave एकत्र: Calendar आणि Apply leave एकाच page वर. सगळे approvals फक्त Approvals मध्ये.
-• My tasks: मला दिलेली आणि मी दिलेली कामं, search आणि reminder सह. Photo किंवा PDF सक्तीचा नाही.
-• कामासाठी Chat: प्रत्येक chat ला विषय, काम पूर्ण झाले की chat बंद.
-• प्रत्येक form मध्ये Camera, Gallery किंवा Files मधून photo / PDF जोडा. नवीन रूप, नवीन fonts, सोपे English.
+• My tasks: काम आणि chat एकाच ठिकाणी. नावावर दाबा, त्याची कामं दिसतात; कामावर दाबा, chat उघडते. Search मध्ये सगळे सापडते.
+• कोणालाही काम द्या. नवीन, उघडलेले, पूर्ण लगेच दिसते. Quick chat आपोआप जाते.
+• Chat मध्ये पोहोचले आणि वाचले, वेळेसह.
+• Regularization: Personal किंवा Official. ऑफिसचे काम महिन्याच्या मर्यादेत धरत नाही.
+• नवीन notification कोणत्याही page वर मोठ्या card मध्ये. आधीचा font परत.
 </mr-IN>
 <hi-IN>
-• Home: नीचे Chat, My tasks, स्थिर map, और नए messages व approvals बड़े pop-up card में.
-• Attendance और Leave साथ: Calendar और Apply leave एक ही page पर. सारे approvals सिर्फ़ Approvals में.
-• My tasks: मुझे दिए और मेरे दिए काम, search और reminder के साथ. Photo या PDF ज़रूरी नहीं.
-• काम के लिए Chat: हर chat का विषय, काम पूरा होने पर chat बंद.
-• हर form में Camera, Gallery या Files से photo / PDF जोड़ें. नया रूप, नए fonts, आसान English.
+• My tasks: काम और chat एक ही जगह. नाम दबाएँ, उसके काम दिखते हैं; काम दबाएँ, chat खुलती है. Search में सब मिलता है.
+• किसी को भी काम दें. नया, खोला हुआ, पूरा तुरंत दिखता है. Quick chat अपने आप चली जाती है.
+• Chat में पहुँचा और पढ़ा, समय के साथ.
+• Regularization: Personal या Official. ऑफिस का काम महीने की सीमा में नहीं गिनते.
+• नई notification किसी भी page पर बड़े card में. पहले वाला font वापस.
 </hi-IN>

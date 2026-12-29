@@ -10,6 +10,7 @@ import 'package:rcl_mobile/core/chat_seal.dart';
 import 'package:rcl_mobile/core/hr_vault.dart';
 import 'package:rcl_mobile/core/lang.dart';
 import 'package:rcl_mobile/core/notes.dart';
+import 'package:rcl_mobile/core/pop_hold.dart';
 import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
 
@@ -53,14 +54,15 @@ void main() {
         {'run': 92, 'kind': 'leave', 'what': 'Leave', 'ref': 7, 'code': 'E00031', 'name': 'Ganesh Pawar', 'site': 'S1', 'text': '20 – 21 Oct, 2 days', 'reason': 'Family function', 'from': '2026-10-20', 'to': '2026-10-21', 'days': 2, 'part': 'full', 'employee_id': 'g', 'back': true, 'step': 0, 'of': 2, 'files': 0, 'chain': [{'name': 'Amit Patil', 'here': true}, {'name': 'Rohan Shah'}]},
       ];
 
-  Future<(Session, FakeServer)> home(WidgetTester t, {List<Map<String, dynamic>>? notes, bool settle = true}) async {
+  Future<(Session, FakeServer)> home(WidgetTester t, {List<Map<String, dynamic>>? notes, bool settle = true, Map<String, dynamic>? own, bool official = false}) async {
     AttendKit.kit = FakeAttendKit();
     addTearDown(() => AttendKit.kit = AttendKit());
     final srv = FakeServer()
       ..hrSite = true
       ..hrV198 = true
       ..hrTeamToday = '2026-10-14'
-      ..hrWfRows = steps()
+      ..hrOwnSite = own
+      ..hrWfRows = [for (final x in steps()) {...x, if (official && x['kind'] == 'regularize') ...{'type': 'official', 'official': {'place': 'PWD office, Nagpur', 'work': 'Bill submission'}}}]
       ..notes = notes
       ..hrChat = box.call
       ..hrQuick = {
@@ -204,6 +206,68 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('(3.268.0) the card comes over ANY page, not over what he types; another site opened is said, his own site stands; the approver sets Official / Personal', (t) async {
+    phone(t);
+    final (_, srv) = await home(t, notes: []);
+    await openPeople(t);
+    await t.showKeyboard(find.descendant(of: k('msg-q'), matching: find.byType(EditableText)).evaluate().isEmpty ? k('msg-q') : find.descendant(of: k('msg-q'), matching: find.byType(EditableText)));
+    await t.enterText(k('msg-q'), 'Gan');
+    srv.notes = [note('2', 'req_leave', 'Leave approved', 'Your leave is approved.', p: 'requests', rid: '4')];
+    Notes.i.changed.value++;
+    await t.pump(const Duration(milliseconds: 1600));
+    await net(t);
+    await t.enterText(k('msg-q'), 'Gane');
+    await t.pump(const Duration(milliseconds: 1400));
+    await net(t);
+    expect(k('pop-card'), findsNothing, reason: 'he is typing');
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(seconds: 1));
+      await net(t);
+    }
+    expect(k('pop-card'), findsOneWidget, reason: 'over the chat page');
+    expect(find.text('Leave approved'), findsWidgets);
+    expect(find.text('Gane', skipOffstage: false), findsWidgets, reason: 'his words stay');
+    await tapKey(t, 'pop-later');
+    expect(k('pop-card'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('(3.268.0) nothing opens while IN / OUT is being marked', (t) async {
+    phone(t);
+    final (_, srv) = await home(t, notes: []);
+    PopHold.held++;
+    addTearDown(() => PopHold.held = 0);
+    srv.notes = [note('2', 'req_leave', 'Leave approved', 'Your leave is approved.', p: 'requests', rid: '4')];
+    Notes.i.changed.value++;
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(seconds: 1));
+      await net(t);
+    }
+    expect(k('pop-card'), findsNothing);
+    PopHold.held = 0;
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(seconds: 1));
+      await net(t);
+    }
+    expect(k('pop-card'), findsOneWidget);
+    await tapKey(t, 'pop-later');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('(3.268.0) Home: his own site; another one opened is said; the approver sees and sets the type', (t) async {
+    phone(t);
+    final (_, srv) = await home(t, notes: [], own: {'code': 'HO', 'name': 'Head Office'}, official: true);
+    expect(t.widget<Text>(k('hh-site-name')).data, 'Head Office');
+    expect(k('hh-away'), findsOneWidget);
+    if (autoUpdateGoldenFiles) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s268_home_away.png'));
+    await tapKey(t, 'hq-appr');
+    expect(find.text('PWD office, Nagpur'), findsOneWidget);
+    if (autoUpdateGoldenFiles) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s268_approve_type.png'));
+    await tapKey(t, 'rt-31-personal');
+    expect(srv.hrSent.last['action'] == 'regType' || srv.hrSent.any((x) => x['action'] == 'regType' && x['type'] == 'personal' && x['id'] == 31), isTrue);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('the work chat: Pending on top, Completed under it; a new chat needs its subject; marked as completed = it can only be read', (t) async {
     phone(t);
     await home(t, notes: []);
@@ -224,8 +288,9 @@ void main() {
     await tapKey(t, 'topic-which');
     await tapKey(t, 'topic-ref-4');
     await tapKey(t, 'topic-start');
-    expect(box.asked.last['topic'], {'kind': 'task', 'ref': '4'});
-    expect(box.asked.last['v'], 2);
+    final opened = box.asked.lastWhere((b) => b['action'] == 'chatOpen' && b['topic'] != null);
+    expect(opened['topic'], {'kind': 'task', 'ref': '4'});
+    expect(opened['v'], 2);
     expect(k('chat-box'), findsOneWidget);
     await tapKey(t, 'chat-close');
     await tapKey(t, 'ask-yes');

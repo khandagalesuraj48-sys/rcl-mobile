@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
+import '../core/pop_hold.dart';
 import '../core/attend.dart' show smallJpg;
 import '../core/cam_image.dart';
 import '../core/face.dart';
@@ -59,7 +60,7 @@ class FaceCamScreen extends StatefulWidget {
   State<FaceCamScreen> createState() => _FaceCamScreenState();
 }
 
-class _FaceCamScreenState extends State<FaceCamScreen> {
+class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
   CameraController? cam;
   FaceDetector? det;
   final en = FaceEnrolSteps(), bl = FaceBlinkSteps();
