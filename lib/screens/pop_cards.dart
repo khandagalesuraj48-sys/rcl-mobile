@@ -92,7 +92,7 @@ class PopCards {
     final (chats, got) = await (q(chatPops(s, ask)), q(Notes.i.list(filter: 'unread'))).wait;
     final out = <PopItem>[];
     for (final c in chats ?? const <Map>[]) {
-      if (_s(seen['c${c['id']}']) == _s(c['at']) || c['id'] == ChatScreen.open) continue;
+      if (_s(seen['c${c['id']}']) == _s(c['at']) || c['id'] == ChatScreen.open || ChatScreen.opens.contains(c['id'])) continue;
       out.add(PopItem.chat(c));
     }
     final notes = <PopItem>[];

@@ -6,6 +6,7 @@
  *   PostsScreen   – who may send one: what he sent, how many saw it; a new one with a preview
  * [cheerPops]: after Home was read, only while Home is on top – never over an IN / OUT. */
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart' hide Text;
@@ -24,6 +25,7 @@ import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
+import '../ui/royal_kit.dart' show rkFace;
 import '../ui/scenes.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
@@ -32,6 +34,7 @@ import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show hrSite;
 import 'hr_me.dart' show hrFace;
+import 'lion_bday.dart' show bdayFace, bdayFirst, bdayHead;
 
 String _s(Object? v) => '${v ?? ''}';
 List<Map> _l(Object? v) => [for (final x in (v as List? ?? const []).whereType<Map>()) x];
@@ -280,10 +283,16 @@ class BdayScreen extends StatefulWidget {
 }
 
 class _BdayScreenState extends State<BdayScreen> {
+  bool see = false; // "See The Wishes" pressed
+  Map me = const {};
   @override
   void initState() {
     super.initState();
     unawaited(Cheer.i.load(widget.ask, now: true));
+    unawaited(widget.ask({'action': 'cheerBdays'}).then((r) {
+      final x = _l(r['rows']).where((x) => x['me'] == true).firstOrNull;
+      if (mounted && x != null) setState(() => me = x);
+    }, onError: (_) {})); // (an HR server of before: his first letters)
   }
 
   Future<void> _thank(Map w) async {
@@ -303,7 +312,7 @@ class _BdayScreenState extends State<BdayScreen> {
         listenable: Cheer.i,
         builder: (context, _) {
           LangScope.of(context);
-          final b = Cheer.i.bday, wishes = _l(b?['wishes']), g = Cheer.i.pick('bday'), first = _s(Cheer.i.j['first']), all = b?['all_thanked'] == true;
+          final b = Cheer.i.bday, wishes = _l(b?['wishes']), site = '${SessionScope.read(context).site?.company ?? ''}'.trim(), co = site.isEmpty ? '' : bdayFirst(site), first = _s(Cheer.i.j['first']), all = b?['all_thanked'] == true;
           return Scaffold(
             backgroundColor: const Color(0xFF0A1330),
             body: Stack(fit: StackFit.expand, children: [
@@ -315,13 +324,29 @@ class _BdayScreenState extends State<BdayScreen> {
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: ListView(key: const Key('bday-page'), padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
                       Align(alignment: Alignment.centerRight, child: _x(() => Navigator.of(context).pop(), key: const Key('bday-x'))),
-                      const SizedBox(height: 120, child: WishCardArt()),
-                      m.Text(g?.title ?? w3('Happy birthday, $first!', 'वाढदिवसाच्या हार्दिक शुभेच्छा, $first!', 'जन्मदिन की शुभकामनाएँ, $first!'), key: const Key('bday-title'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, height: 1.25, fontWeight: FontWeight.w700, color: Color(0xFFF1D27A))),
-                      const SizedBox(height: 8),
-                      m.Text(g?.text ?? '', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, height: 1.5, color: Color(0xFFD4DEF8))),
+                      // (3.270.0 – his approved picture 31) his photo, the words, who wished him
+                      Center(child: bdayFace(me.isEmpty ? {'name': first} : me, math.min(MediaQuery.sizeOf(context).height * .26, 230))),
+                      const SizedBox(height: 26),
+                      bdayHead(w3('Happy Birthday,', 'वाढदिवसाच्या शुभेच्छा,', 'जन्मदिन मुबारक,'), '$first.', Colors.white, 31, key: const Key('bday-title')),
+                      const SizedBox(height: 14),
+                      m.Text(w3('Good health, happiness and success to you and your family.', 'तुम्हाला आणि तुमच्या कुटुंबाला आरोग्य, आनंद आणि यश लाभो.', 'आपको और आपके परिवार को स्वास्थ्य, खुशी और सफलता मिले।'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, height: 1.5, color: Color(0xFFD4DEF8))),
+                      const SizedBox(height: 10),
+                      m.Text(co.isEmpty ? w3('From all of us', 'आपल्या सगळ्यांकडून', 'हम सबकी ओर से') : w3('From all of $co', 'संपूर्ण $co परिवाराकडून', 'पूरे $co परिवार की ओर से'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A))),
                       const SizedBox(height: 22),
-                      if (b != null && wishes.isEmpty) m.Text(w3('The wishes of your team come here.', 'तुमच्या टीमच्या शुभेच्छा इथे येतील.', 'आपकी टीम की शुभकामनाएँ यहाँ आएँगी।'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFFB9C8F0))),
-                      if (wishes.isNotEmpty) ...[
+                      if (b != null && wishes.isEmpty) m.Text(w3('The wishes of your team come here.', 'तुमच्या टीमच्या शुभेच्छा इथे येतील.', 'आपकी टीम की शुभकामनाएँ यहाँ आएँगी।'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFFAEBBDD))),
+                      if (wishes.isNotEmpty && !see) ...[
+                        Center(
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            SizedBox(width: 40.0 + 24 * (math.min(wishes.length, 4) - 1), height: 40, child: Stack(children: [for (final (i, w) in wishes.take(4).indexed) Positioned(left: i * 24, child: rkFace(_s(w['by']), _s(w['photo']), size: 40))])),
+                            const SizedBox(width: 12),
+                            m.Text(wishes.length == 1 ? w3('1 wish for you', 'तुमच्यासाठी 1 शुभेच्छा', 'आपके लिए 1 शुभकामना') : w3('${wishes.length} wishes for you', 'तुमच्यासाठी ${wishes.length} शुभेच्छा', 'आपके लिए ${wishes.length} शुभकामनाएँ'), key: const Key('bday-n'), style: const TextStyle(fontSize: 15, color: Colors.white)),
+                          ]),
+                        ),
+                        const SizedBox(height: 26),
+                        _btn('bday-see', w3('See The Wishes', 'शुभेच्छा पहा', 'शुभकामनाएँ देखें'), () => setState(() => see = true), gold: true),
+                      ],
+                      if (!see) Center(child: TextButton(key: const Key('bday-close'), onPressed: () => Navigator.of(context).pop(), child: m.Text(w3('Close', 'बंद करा', 'बंद करें'), style: const TextStyle(fontSize: 14.5, color: Color(0xFFAEBBDD))))),
+                      if (wishes.isNotEmpty && see) ...[
                         m.Text(w3('${wishes.length} wished you', '${wishes.length} जणांनी शुभेच्छा दिल्या', '${wishes.length} लोगों ने शुभकामनाएँ दीं'), key: const Key('bday-n'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                         const SizedBox(height: 4),
                         for (final w in wishes) _wish(w),

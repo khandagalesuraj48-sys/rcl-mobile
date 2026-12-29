@@ -526,13 +526,13 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           Padding(padding: const EdgeInsets.only(top: 6), child: stateChip((q['files'] is num ? (q['files'] as num).toInt() : 0) > 0 ? _t('Checks · documents ${q['files']}', 'तपासणी · कागद ${q['files']}') : _t('Checks', 'तपासणी'), 'w', key: Key('wf-loan-$id'), onTap: () => Navigator.of(context).push<void>(hrRoute(LoanOneScreen(ask: widget.ask, id: q['ref']))))),
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
           teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id), give: (f, t, w) => _give(q, f, t, w, step: true))),
-        if (q['kind'] == 'leave' && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
+        if ((q['kind'] == 'leave' || q['kind'] == 'special') && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
         if (q['kind'] == 'regularize' && q['ref'] != null) RegKind(key: Key('wf-kind-$id'), ask: widget.ask, q: q, id: q['ref'] as Object), // (3.268.0) Personal / Official
         if (papersOf(q).isNotEmpty) ChatFiles(papersOf(q)),
         _three(id, pre: 'wf', no: () => _stepDecide(q, false), back: q['back'] == true ? () => _back(q) : null, yes: () => _stepDecide(q, true)),
-        if (q['kind'] == 'leave' && mayGive(q)) giveButton(context, key: Key('wf-give-$id'), ask: widget.ask, id: q['ref'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, quiet: true, send: (f, t, w) => _give(q, f, t, w, step: true)),
+        if ((q['kind'] == 'leave' || q['kind'] == 'special') && mayGive(q)) giveButton(context, special: q['kind'] == 'special', key: Key('wf-give-$id'), ask: widget.ask, id: q['ref'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, quiet: true, send: (f, t, w) => _give(q, f, t, w, step: true)),
       ]),
     );
   }

@@ -14,6 +14,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'caps.dart';
+
 final _deva = RegExp(r'[ऀ-ॿ]');
 bool hasDeva(String s) => _deva.hasMatch(s);
 
@@ -159,7 +161,7 @@ class Lang extends ChangeNotifier {
 
   /// One text in the chosen language (English when there is no translation). Each line on its own.
   String tr(String s) {
-    if (!turning || s.isEmpty) return s;
+    if (!turning || s.isEmpty) return Caps.known(s);
     if (s.contains('\n')) return s.split('\n').map(tr).join('\n');
     final t = s.trim();
     if (t.isEmpty || t.length > 3000 || !RegExp(r'[A-Za-z]{2}').hasMatch(t)) return s;
@@ -172,13 +174,13 @@ class Lang extends ChangeNotifier {
   /// A title with the app's own Marathi words: the chosen language's line (Marathi = the app's own words).
   String pair(String en, String mr) {
     if (code == 'mr' && mr.isNotEmpty) return mr;
-    return tr(en);
+    return turning ? tr(en) : Caps.of(en);
   }
 
   /// A message in the app's language. (20-11-2026, his decision: the default is English, no Marathi mix – so when nothing is
   /// chosen it is English only; मराठी / हिंदी chosen in My settings gives that language.)
   String bi(String en, String mr, [String sep = ' · ']) {
-    if (!chosen) return en;
+    if (!chosen) return Caps.of(en);
     return pair(en, mr);
   }
 }

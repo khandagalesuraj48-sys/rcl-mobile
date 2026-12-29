@@ -213,7 +213,8 @@ Widget hrField(String en, String mr, Widget box) => Column(crossAxisAlignment: C
       box,
     ]);
 
-InputDecoration hrInput({String hint = '', Widget? suffix}) => InputDecoration(
+InputDecoration hrInput({String hint = '', String label = '', Widget? suffix}) => InputDecoration(
+      labelText: label.isEmpty ? null : label,
       hintText: hint,
       suffixIcon: suffix,
       filled: true,

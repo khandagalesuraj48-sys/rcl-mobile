@@ -20,6 +20,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
+import '../ui/royal_kit.dart' show RoyalHead;
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays, regRoad;
@@ -135,8 +136,11 @@ List<MyReq> myReqsOf(Map? r, Map? flows) {
 
 class MyRequestsScreen extends StatefulWidget {
   /// [type] the list opened on one kind ('leave' / 'reg' / 'outside'); [openId] – a notification's request: its page opens at once
-  const MyRequestsScreen({super.key, required this.ask, this.type = '', this.openId = ''});
+  const MyRequestsScreen({super.key, required this.ask, this.type = '', this.openId = '', this.tabs});
   final HrAsk ask;
+
+  /// (3.270.0) a part of My attendance: its parts stand on top
+  final Widget? tabs;
   final String type, openId;
   @override
   State<MyRequestsScreen> createState() => _MyRequestsScreenState();
@@ -222,15 +226,16 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
     }
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: hrHead(context, sky: _sky, title: 'My requests', mr: 'माझ्या विनंत्या', height: 64),
+      appBar: widget.tabs != null ? RoyalHead(title: _t('My attendance', 'माझी हजेरी')) : hrHead(context, sky: _sky, title: 'My requests', mr: 'माझ्या विनंत्या', height: 64),
       body: Column(children: [
         SavedLine(kind: _src, at: HrCache.savedAt('myRequests')),
         Expanded(
           child: loading
-              ? const SkeletonList(tiles: 0, rows: 5)
+              ? (widget.tabs == null ? const SkeletonList(tiles: 0, rows: 5) : ListView(padding: const EdgeInsets.all(DS.s4), children: [widget.tabs!, const SkeletonList(tiles: 0, rows: 5)]))
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView(key: const Key('myreq-page'), padding: EdgeInsets.fromLTRB(pad, DS.s2, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
+                    if (widget.tabs != null) ...[const SizedBox(height: DS.s2), widget.tabs!],
                     if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('myreq-err')),
                     _hero(n('pending'), n('approved'), n('rejected'), n('cancelled')),
                     const SizedBox(height: DS.s4),

@@ -1046,7 +1046,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
           child: TextButton.icon(
             key: Key('slip-pdf-$i'),
             onPressed: making >= 0 ? null : () => _pdf(s, i),
-            icon: making == i ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            icon: making == i ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_rounded, size: 19),
             label: m.Text(_t('Download PDF', 'PDF घ्या')),
           ),
         ),

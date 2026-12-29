@@ -19,9 +19,10 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
-import '../core/attend.dart' show indiaDay;
+import '../core/attend.dart' show AttendKit, indiaDay;
 import '../core/api.dart' show ApiError;
 import '../core/chat_seal.dart';
 import '../core/chat_voice.dart';
@@ -45,8 +46,8 @@ import 'hr_me.dart' show hrFace;
 import 'hr_shell.dart' show hrAsk;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import 'my_requests.dart' show MyRequestsScreen;
-import 'my_tasks.dart' show TaskScreen, askTaskDone, taskPill;
-import 'work_team.dart' show GiveTaskScreen;
+import 'my_tasks.dart' show HandOverScreen, TaskScreen, askTaskDone, remindTask, taskPill;
+import 'work_team.dart' show GiveTaskScreen, PickPeopleScreen, WorkFiles;
 
 String _s(Object? v) => '${v ?? ''}';
 Map _m(Object? v) => v is Map ? v : const {};
@@ -85,19 +86,19 @@ class FileHold extends ChangeNotifier {
   String err = '';
   bool get busy => files.any((f) => f.path.isEmpty);
   String get lines => files.map((f) => '\n[[file:${f.path}|${f.name.replaceAll(RegExp(r'[\[\]|\r\n]'), ' ')}]]').join();
-  List<Map> get body => [for (final f in files) {'path': f.path, 'name': f.name, 'size': f.bytes?.length ?? 0, if (via == 'workFileUrl') 'kind': f.pdf ? 'pdf' : 'photo'}];
+  List<Map> get body => [for (final f in files) {'path': f.path, 'name': f.name, 'size': f.bytes?.length ?? 0, if (via == 'workFileUrl') 'kind': f.taskKind, if (via == 'workFileUrl' && f.voice > 0) 'seconds': f.voice}];
 
   /// what stands of them INSIDE the sealed message, in the same order
-  List<Map> get inner => [for (final f in files) {'k': f.key, 'n': f.name, 't': f.voice > 0 ? 'voice' : f.pdf ? 'pdf' : 'photo', if (f.voice > 0) 'd': f.voice}];
+  List<Map> get inner => [for (final f in files) {'k': f.key, 'n': f.name, 't': f.kind, if (f.voice > 0) 'd': f.voice, if (f.kind != 'photo' && f.kind != 'voice') 's': f.bytes?.length ?? 0}];
 
   Future<void> pick(String how) async {
     err = '';
     try {
       for (final x in await pickAttFiles(how, max - files.length)) {
         if (files.length >= max) break;
-        final f = HeldFile(x.name.length > 100 ? x.name.substring(0, 100) : x.name, how == 'pdf' || x.name.toLowerCase().endsWith('.pdf') || (x.bytes.length > 4 && x.bytes[0] == 0x25 && x.bytes[1] == 0x50 && x.bytes[2] == 0x44 && x.bytes[3] == 0x46), x.bytes);
-        if (f.pdf && x.bytes.length > 10 << 20) {
-          err = w3('The PDF is over 10 MB.', 'PDF 10 MB पेक्षा मोठी आहे.', 'PDF 10 MB से बड़ी है।');
+        final f = HeldFile(x.name.length > 100 ? x.name.substring(x.name.length - 100) : x.name, how == 'pdf' || x.name.toLowerCase().endsWith('.pdf') || (x.bytes.length > 4 && x.bytes[0] == 0x25 && x.bytes[1] == 0x50 && x.bytes[2] == 0x44 && x.bytes[3] == 0x46), x.bytes);
+        if (f.kind != 'photo' && x.bytes.length > kFileMax) {
+          err = tooBig(f.name);
           continue;
         }
         files.add(f);
@@ -119,7 +120,7 @@ class FileHold extends ChangeNotifier {
 
   Future<void> _send(HeldFile f) async {
     try {
-      final b = f.pdf || f.voice > 0 ? f.bytes! : await workJpg(f.bytes!);
+      final b = f.kind == 'photo' ? await workJpg(f.bytes!) : f.bytes!;
       if (locked) {
         final x = await ChatSeal.sealFile(b), u = await ask({'action': 'chatFileUrl', 'kind': 'bin'});
         await put(_s(u['url']), x.bytes, 'application/octet-stream');
@@ -130,8 +131,8 @@ class FileHold extends ChangeNotifier {
         notifyListeners();
         return;
       }
-      final u = await ask({'action': via, 'kind': f.pdf ? 'pdf' : 'photo'});
-      await put(_s(u['url']), b, f.pdf ? 'application/pdf' : 'image/jpeg');
+      final k = via == 'workFileUrl' ? f.taskKind : f.pdf ? 'pdf' : 'photo', u = await ask({'action': via, 'kind': k, if (k == 'file') 'ext': f.ext, if (k == 'voice') 'ext': 'm4a'});
+      await put(_s(u['url']), b, switch (k) { 'pdf' => 'application/pdf', 'file' => 'application/octet-stream', 'voice' => 'audio/mp4', _ => 'image/jpeg' });
       f
         ..bytes = b
         ..path = _s(u['path']);
@@ -160,6 +161,13 @@ class HeldFile {
   final bool pdf;
   Uint8List? bytes;
 
+  /// (3.270.0 – his words: "attachment every type ni add krta yeil") photo · pdf · voice · video · audio · file – by its name
+  String get kind => voice > 0 ? 'voice' : pdf ? 'pdf' : fileKind(name);
+  String get ext => RegExp(r'\.([A-Za-z0-9]{2,5})$').firstMatch(name)?.group(1)?.toLowerCase() ?? 'bin';
+
+  /// HR's store of a task knows photo, PDF, voice – and any other file
+  String get taskKind => const {'photo', 'pdf', 'voice'}.contains(kind) ? kind : 'file';
+
   /// its own key (a conversation) · how many seconds (a voice)
   String key = '';
   int voice = 0;
@@ -167,6 +175,96 @@ class HeldFile {
   /// where it lies in HR's store ('' – still on its way)
   String path = '';
 }
+
+/// the most one file may be (HR's store takes 10 MB; a sealed one is a little bigger than the file)
+const kFileMax = 10 * 1024 * 1024 - 4096;
+String tooBig(String n) => w3('$n is over 10 MB. Please send a smaller one.', '$n 10 MB पेक्षा मोठी आहे. लहान file पाठवा.', '$n 10 MB से बड़ी है। छोटी file भेजें।');
+
+String fileKind(String name) => switch (RegExp(r'\.([A-Za-z0-9]{2,5})$').firstMatch(name)?.group(1)?.toLowerCase()) {
+      null || 'jpg' || 'jpeg' || 'png' || 'webp' || 'heic' || 'heif' || 'gif' || 'bmp' => 'photo',
+      'pdf' => 'pdf',
+      'mp4' || 'mov' || '3gp' || 'mkv' || 'webm' || 'avi' || 'm4v' => 'video',
+      'm4a' || 'mp3' || 'aac' || 'wav' || 'ogg' || 'opus' || 'amr' => 'audio',
+      _ => 'file',
+    };
+IconData fileSign(String kind, [String name = '']) => switch (kind) {
+      'pdf' => Icons.picture_as_pdf_rounded,
+      'photo' => Icons.image_rounded,
+      'video' => Icons.movie_rounded,
+      'audio' || 'voice' => Icons.audio_file_rounded,
+      _ => RegExp(r'\.(xls|xlsx|csv)$', caseSensitive: false).hasMatch(name) ? Icons.table_chart_rounded : Icons.description_rounded,
+    };
+String fileSize(num b) => b <= 0 ? '' : b < 1 << 20 ? '${math.max(1, (b / 1024).round())} KB' : '${(b / (1 << 20)).toStringAsFixed(1)} MB';
+
+/// A file put in the phone's Downloads (its notification opens it).
+Future<void> saveFile(BuildContext context, String name, Future<Uint8List> Function() get) async {
+  try {
+    final n = name.isEmpty ? 'File' : name, ext = RegExp(r'\.([A-Za-z0-9]{2,5})$').firstMatch(n)?.group(1)?.toLowerCase() ?? '';
+    final mime = const {'pdf': 'application/pdf', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png', 'mp4': 'video/mp4', 'mov': 'video/quicktime', '3gp': 'video/3gpp', 'mp3': 'audio/mpeg', 'm4a': 'audio/mp4', 'wav': 'audio/x-wav', 'csv': 'text/csv', 'txt': 'text/plain', 'doc': 'application/msword', 'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xls': 'application/vnd.ms-excel', 'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ppt': 'application/vnd.ms-powerpoint', 'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'zip': 'application/zip'}[ext] ?? 'application/octet-stream';
+    final ok = await AttendKit.kit.saveDownload(await get(), n, mime, w3('Downloaded – touch to open', 'Download झाले – उघडण्यासाठी दाबा', 'Download हुआ – खोलने के लिए दबाएँ'));
+    if (context.mounted) toast(context, ok ? w3('Saved in Downloads: $n', 'Downloads मध्ये ठेवले: $n', 'Downloads में रखा: $n') : w3('This phone could not save the file.', 'या फोनवर file ठेवता आली नाही.', 'इस फ़ोन पर file नहीं रखी जा सकी।'), bad: !ok);
+  } catch (e) {
+    if (context.mounted) toast(context, errText(e), bad: true);
+  }
+}
+
+/// (3.270.0, his approved picture 25) ATTACH ANYTHING – a task and a chat: Camera · Photos · Video · PDF, Word, Excel · Audio · Voice note · Location · Any file. Gives the way, or null.
+Future<String?> askAttachAny(BuildContext context, {bool place = true, bool voice = true}) => showSheet<String>(
+      context: context,
+      backgroundColor: sk.card,
+      showDragHandle: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: Color(0xFFD9A93F), width: 1.5)),
+      builder: (c) {
+        final l = [
+          ('camera', Icons.photo_camera_rounded, w3('Camera', 'Camera', 'Camera')),
+          ('gallery', Icons.image_rounded, w3('Photos', 'Photos', 'Photos')),
+          ('video', Icons.videocam_rounded, w3('Video', 'Video', 'Video')),
+          ('docs', Icons.description_rounded, w3('PDF, Word, Excel', 'PDF, Word, Excel', 'PDF, Word, Excel')),
+          ('audio', Icons.audio_file_rounded, w3('Audio', 'Audio', 'Audio')),
+          if (voice) ('voice', Icons.mic_rounded, w3('Voice Note', 'आवाज', 'आवाज़')),
+          if (place) ('place', Icons.place_rounded, w3('Location', 'जागा', 'जगह')),
+          ('any', Icons.folder_rounded, w3('Any File', 'कोणतीही file', 'कोई भी file')),
+        ];
+        Widget one(int i, double w) {
+          final (k, icon, t) = l[i];
+          final gold = i.isEven;
+          return SizedBox(
+            width: w,
+            child: Semantics(
+              button: true,
+              child: GestureDetector(
+                key: Key('att-$k'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(c).pop(k),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 62, height: 62, alignment: Alignment.center, decoration: BoxDecoration(gradient: gold ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(20)), child: Icon(icon, size: 27, color: gold ? Sk.goldInk : Royal.gold)),
+                  const SizedBox(height: DS.s2),
+                  m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.ink, height: 1.25)),
+                ]),
+              ),
+            ),
+          );
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s5),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, DS.s4), child: m.Text(w3('Attach', 'जोडा', 'जोड़ें'), style: royal(20, sk.ink))),
+            LayoutBuilder(builder: (_, b) {
+              final n = b.maxWidth < 270 ? 3 : 4, w = (b.maxWidth - (n - 1) * 6) / n;
+              return Wrap(spacing: 6, runSpacing: DS.s4, children: [for (var i = 0; i < l.length; i++) one(i, w)]);
+            }),
+          ]),
+        );
+      },
+    );
+
+/// where he stands now, for a message: { lat, lng, acc }
+Future<Map<String, Object>> Function() herePlace = () async {
+  final f = await AttendKit.kit.where();
+  return {'lat': double.parse(f.lat.toStringAsFixed(6)), 'lng': double.parse(f.lng.toStringAsFixed(6)), 'acc': f.acc.round()};
+};
 
 /// (3.267.0 – his approved picture "Attachments") the ONE sheet of every attachment: Camera · Gallery · Files
 /// [title]: for what (a document's name); [pdf] false: photos only (his own photo). Gives 'camera' / 'gallery' / 'files' / null.
@@ -216,8 +314,11 @@ Future<String?> askAttach(BuildContext context, {String title = '', String sub =
 
 /// What is attached and not sent yet, each with ✕; its fault under it.
 class FilesRow extends StatelessWidget {
-  const FilesRow(this.hold, {super.key, this.button = false});
+  const FilesRow(this.hold, {super.key, this.button = false, this.any});
   final FileHold hold;
+
+  /// (a task) its own sheet: any kind of file
+  final Future<void> Function()? any;
 
   /// with its own "Attach a photo or PDF" (a request's question / answer; a conversation has the clip beside the box)
   final bool button;
@@ -236,7 +337,7 @@ class FilesRow extends StatelessWidget {
                     padding: const EdgeInsets.only(left: DS.s2),
                     decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      f.path.isEmpty ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(f.pdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded, size: 19, color: sk.link),
+                      f.path.isEmpty ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(fileSign(f.kind, f.name), size: 19, color: sk.link),
                       const SizedBox(width: 7),
                       Flexible(child: m.Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.ink))),
                       IconButton(key: Key('held-x-$i'), tooltip: w3('Remove', 'काढा', 'हटाएँ'), iconSize: 18, onPressed: () => hold.remove(f), icon: Icon(Icons.close_rounded, color: sk.muted)),
@@ -250,12 +351,13 @@ class FilesRow extends StatelessWidget {
 
   Widget _tiles(BuildContext context) => AttachTiles(
         key: const Key('held-tiles'),
-        files: [for (final f in hold.files) (name: f.name, pdf: f.pdf, bytes: f.bytes, ready: f.path.isNotEmpty)],
+        files: [for (final f in hold.files) (name: f.voice > 0 ? '${w3('Voice Note', 'आवाज', 'आवाज़')} ${_mmss(f.voice)}' : f.name, pdf: f.pdf, bytes: f.kind == 'photo' || f.pdf ? f.bytes : null, ready: f.path.isNotEmpty)],
         room: hold.files.length < FileHold.max,
         removeKey: 'held-x',
         addKey: 'att-add',
         onRemove: (i) => hold.remove(hold.files[i]),
         onAdd: () async {
+          if (any != null) return any!();
           final h = await askAttach(context);
           if (h != null) await hold.pick(h);
         },
@@ -294,7 +396,7 @@ class AttachTiles extends StatelessWidget {
                               : f.pdf
                                   ? const Icon(Icons.picture_as_pdf_rounded, size: 36, color: Colors.white)
                                   : f.bytes == null
-                                      ? Icon(Icons.image_rounded, size: 34, color: sk.muted)
+                                      ? Icon(fileSign(fileKind(f.name), f.name), size: 34, color: waitInk())
                                       : Image.memory(f.bytes!, width: 92, height: 92, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => Icon(Icons.image_rounded, size: 34, color: sk.muted)),
                         ),
                       ),
@@ -372,15 +474,16 @@ class ChatFiles extends StatelessWidget {
       ? const SizedBox.shrink()
       : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           for (final (i, f) in files.indexed)
-            if (f['k'] == 'voice') _VoicePlay(f, light: light) else GestureDetector(
+            if (f['k'] == 'voice' || f['k'] == 'audio') _VoicePlay(f, light: light) else if (f['k'] == 'video' || f['k'] == 'file') _FileTile(f, light: light) else GestureDetector(
               key: Key('chat-file-$i'),
               behavior: HitTestBehavior.opaque,
               onTap: () {
                 final s = SessionScope.read(context);
+                final seen = [for (final x in files) if (x['k'] != 'voice' && x['k'] != 'audio' && x['k'] != 'video' && x['k'] != 'file') x];
                 Navigator.of(context).push(MaterialPageRoute<void>(
                     fullscreenDialog: true,
-                    builder: (_) => FileViewer(title: w3('Attached', 'जोडलेले', 'जुड़ा हुआ'), start: i, files: [
-                          for (final x in files) ViewFile(name: _s(x['n']).isEmpty ? 'Photo' : _s(x['n']), mime: x['k'] == 'pdf' ? 'application/pdf' : 'image/jpeg', sub: '', link: () async => _s((await hrAsk(s, {'action': 'chatFile', 't': x['t']}))['url']), data: x['key'] == null ? null : () => _bytes(s, x)),
+                    builder: (_) => FileViewer(title: w3('Attached', 'जोडलेले', 'जुड़ा हुआ'), start: math.max(0, seen.indexOf(f)), files: [
+                          for (final x in seen) ViewFile(name: _s(x['n']).isEmpty ? 'Photo' : _s(x['n']), mime: x['k'] == 'pdf' ? 'application/pdf' : 'image/jpeg', sub: '', link: () async => _s((await hrAsk(s, {'action': 'chatFile', 't': x['t']}))['url']), data: x['key'] == null ? null : () => _bytes(s, x)),
                         ])));
               },
               child: f['key'] != null && f['k'] == 'photo' ? _SealedPic(f) : Container(
@@ -392,6 +495,7 @@ class ChatFiles extends StatelessWidget {
                   Icon(f['k'] == 'pdf' ? Icons.picture_as_pdf_rounded : Icons.image_rounded, size: 21, color: light ? const Color(0xFFF1D27A) : sk.link),
                   const SizedBox(width: DS.s2),
                   Flexible(child: m.Text(_s(f['n']).isEmpty ? 'Photo' : _s(f['n']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: light ? Colors.white : sk.ink))),
+                  if (f['key'] != null) IconButton(key: Key('chat-save-$i'), tooltip: w3('Download', 'Download', 'Download'), onPressed: () => saveFile(context, _s(f['n']), () => _bytes(SessionScope.read(context), f)), icon: Icon(Icons.download_rounded, size: 20, color: light ? Colors.white : sk.muted)),
                 ]),
               ),
             ),
@@ -407,6 +511,76 @@ Future<Uint8List> _bytes(Session s, Map f) async {
   final u = await hrAsk(s, {'action': 'chatFile', 't': f['t']}), b = await ChatSeal.openFile(await s.api.fileBytes(_s(u['url'])), k);
   if (_opened.length > 24) _opened.remove(_opened.keys.first);
   return _opened[k] = b;
+}
+
+/// a video, a Word / Excel … of a conversation: its name and size; pressed – into the phone's Downloads
+class _FileTile extends StatefulWidget {
+  const _FileTile(this.f, {required this.light});
+  final Map f;
+  final bool light;
+  @override
+  State<_FileTile> createState() => _FileTileState();
+}
+
+class _FileTileState extends State<_FileTile> {
+  bool busy = false;
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.f, n = _s(f['n']), ink = widget.light ? Colors.white : sk.ink, soft = widget.light ? const Color(0xB3FFFFFF) : sk.muted;
+    return GestureDetector(
+      key: const Key('chat-doc'),
+      behavior: HitTestBehavior.opaque,
+      onTap: busy
+          ? null
+          : () async {
+              setState(() => busy = true);
+              final s = SessionScope.read(context);
+              await saveFile(context, n, () => _bytes(s, f));
+              if (mounted) setState(() => busy = false);
+            },
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        margin: const EdgeInsets.only(top: DS.s1 + 2),
+        padding: const EdgeInsets.symmetric(horizontal: DS.s2 + 2, vertical: DS.s2),
+        decoration: BoxDecoration(color: widget.light ? const Color(0x24FFFFFF) : sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(fileSign(_s(f['k']), n), size: 26, color: widget.light ? const Color(0xFFF1D27A) : sk.link),
+          const SizedBox(width: DS.s2 + 2),
+          Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(n.isEmpty ? 'File' : n, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink, height: 1.25)), if (_i(f['s']) > 0) m.Text(fileSize(_i(f['s'])), style: TextStyle(fontSize: 11.8, color: soft))])),
+          const SizedBox(width: DS.s2 + 2),
+          busy ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: soft)) : Icon(Icons.download_rounded, size: 21, color: soft),
+        ]),
+      ),
+    );
+  }
+}
+
+/// a place sent in a chat: pressed – the phone's map
+class _PlaceTile extends StatelessWidget {
+  const _PlaceTile(this.p, {required this.light});
+  final Map p;
+  final bool light;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        key: const Key('chat-place'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () async {
+          try {
+            await launchUrl(Uri.parse('https://www.google.com/maps/search/?api=1&query=${p['lat']},${p['lng']}'), mode: LaunchMode.externalApplication);
+          } catch (_) {/* no map on this phone */}
+        },
+        child: Container(
+          width: 224,
+          margin: const EdgeInsets.only(top: DS.s1),
+          padding: const EdgeInsets.all(DS.s2 + 2),
+          decoration: BoxDecoration(color: light ? const Color(0x24FFFFFF) : sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+          child: Row(children: [
+            Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.place_rounded, size: 24, color: Sk.goldInk)),
+            const SizedBox(width: DS.s2 + 2),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('Location', 'जागा', 'जगह'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: light ? Colors.white : sk.ink)), m.Text(w3('Open On The Map', 'Map वर उघडा', 'Map पर खोलें'), style: TextStyle(fontSize: 12, color: light ? const Color(0xB3FFFFFF) : sk.muted))])),
+          ]),
+        ),
+      );
 }
 
 class _SealedPic extends StatefulWidget {
@@ -535,7 +709,9 @@ Future<List<Map>> _readMsgs(Object? l) async {
         if (o != null) ...{
           'text': _s(o['t']),
           'reply': o['r'],
-          'files': [for (var i = 0; i < f.length && i < inner.length; i++) {'k': inner[i]['t'], 'n': inner[i]['n'], 'd': inner[i]['d'], 'key': inner[i]['k'], 't': f[i]['t']}],
+          if (o['loc'] is Map) 'loc': o['loc'],
+          if (o['fw'] is Map) 'fw': o['fw'],
+          'files': [for (var i = 0; i < f.length && i < inner.length; i++) {'k': inner[i]['t'], 'n': inner[i]['n'], 'd': inner[i]['d'], 's': inner[i]['s'] ?? f[i]['s'], 'key': inner[i]['k'], 't': f[i]['t']}],
         } else if (x['enc'] is Map) 'files': const [],
       });
     }
@@ -559,7 +735,7 @@ Future<void> chatAnswer(HrAsk ask, Map chat, String text, {FileHold? hold, requi
 
 String chatNewId() => _Out('', const [], const [], null, null).cid;
 
-String _kindWord(String k) => switch (k) { 'photo' => 'Photo', 'pdf' => 'PDF', 'voice' => w3('Voice message', 'आवाजाचा message', 'आवाज़ का message'), _ => '' };
+String _kindWord(String k) => switch (k) { 'photo' => 'Photo', 'pdf' => 'PDF', 'voice' => w3('Voice message', 'आवाजाचा message', 'आवाज़ का message'), 'video' => 'Video', 'audio' => 'Audio', 'file' => 'File', 'place' => w3('Location', 'जागा', 'जगह'), _ => '' };
 String lockedWords() => w3('Locked – it was sent to your other phone', 'Lock आहे – तुमच्या दुसऱ्या फोनवर आला होता', 'Lock है – आपके दूसरे फ़ोन पर आया था');
 
 /* ───────── what a chat is about ───────── */
@@ -657,140 +833,6 @@ Future<Map> openLast(Map r) async {
   return r;
 }
 
-/* ───────── the one place ───────── */
-class MessagesScreen extends StatefulWidget {
-  const MessagesScreen({super.key, required this.ask, this.onRead, this.top});
-  final HrAsk ask;
-
-  /// what stands over the list (the tabs of My tasks)
-  final Widget? top;
-
-  /// how many are unread now (the bar's count)
-  final void Function(int unread)? onRead;
-  @override
-  State<MessagesScreen> createState() => _MessagesScreenState();
-}
-
-class _MessagesScreenState extends State<MessagesScreen> {
-  Map? j;
-  String err = '', q = '';
-  String _known = '-';
-
-  @override
-  void initState() {
-    super.initState();
-    Notes.i.changed.addListener(_load);
-    _load();
-  }
-
-  @override
-  void dispose() {
-    Notes.i.changed.removeListener(_load);
-    super.dispose();
-  }
-
-  bool _on = false, _more = false;
-  Future<void> _load() async {
-    if (_on) {
-      _more = true;
-      return;
-    }
-    _on = true;
-    try {
-      final r = await widget.ask({'action': 'chatList', 'v': 2});
-      ChatSeal.i.learn(r['keys']);
-      if (mounted) await _keysReady(SessionScope.read(context), widget.ask, _known);
-      _known = ChatSeal.i.kid;
-      await openLast(r);
-      if (mounted) {
-        setState(() {
-          j = r;
-          err = '';
-        });
-        widget.onRead?.call(_i(r['unread']));
-      }
-    } catch (e) {
-      if (mounted) setState(() => err = errText(e));
-    }
-    _on = false;
-    if (_more && mounted) {
-      _more = false;
-      unawaited(_load());
-    }
-  }
-
-  Future<void> _open(Widget page) async {
-    await Navigator.of(context).push(hrRoute<void>(page));
-    if (mounted) await _load();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    LangScope.of(context);
-    final l = matesOf(j ?? const {}, q);
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(key: const Key('msg-page'), physics: const AlwaysScrollableScrollPhysics(), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
-        if (widget.top != null) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: widget.top),
-        if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: InfoLine(err, bad: true, help: false, key: const Key('msg-err'))),
-        if (j == null && err.isEmpty) const SkeletonList(tiles: 0, rows: 5),
-        if (j != null && l.isEmpty && q.isEmpty)
-          rkEmpty(Icons.forum_rounded, w3('No chat yet', 'अजून chat नाही', 'अभी कोई chat नहीं'), w3('Press New to assign a task or to start a chat.', 'New दाबा: काम द्या किंवा chat सुरू करा.', 'New दबाएँ: काम दें या chat शुरू करें।'), key: const Key('msg-none')),
-        if (j != null && (l.isNotEmpty || q.isNotEmpty)) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: _searchBox(const Key('msg-q'), w3('Search a name, task or message', 'नाव, काम किंवा message शोधा', 'नाम, काम या message खोजें'), (v) => setState(() => q = v))),
-        if (l.isNotEmpty)
-          Container(
-            decoration: sk.box(radius: 24),
-            clipBehavior: Clip.antiAlias,
-            child: Material(type: MaterialType.transparency, child: Column(children: [for (final (i, p) in l.indexed) _row(p, last: i == l.length - 1)])),
-          ),
-        // what was written: the words are opened and searched on this phone
-        if (q.length >= 2 && j != null) FoundWords(key: const Key('msg-found'), ask: widget.ask, q: q, j: j!, titles: false, onOpen: (who, r) => _open(workPage(widget.ask, who, r))),
-        if (j != null && l.isEmpty && q.isNotEmpty && q.length < 2) Padding(padding: const EdgeInsets.all(DS.s4), child: m.Text(w3('No one found.', 'कोणी सापडले नाही.', 'कोई नहीं मिला।'), key: const Key('msg-nobody'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted))),
-        if (j != null)
-          Center(
-            child: TextButton.icon(key: const Key('msg-lock'), onPressed: () => _open(PinScreen(ask: widget.ask)), icon: Icon(Icons.lock_outline_rounded, size: 17, color: sk.muted), label: m.Text(w3('Messages lock', 'Messages चा lock', 'Messages का lock'), style: TextStyle(fontSize: 13, color: sk.muted))),
-          ),
-      ]),
-    );
-  }
-
-  /// one person, as on WhatsApp: his face, his last word with its tick, the time, what is unread
-  Widget _row(Mate p, {bool last = false}) {
-    final x = p.last, mine = x?['mine'] == true && x?['req'] != true, code = _s(p.who['code']).isEmpty ? p.id : _s(p.who['code']);
-    final words = x == null ? (p.wait.isNotEmpty ? topicWhat(_m(p.wait.first['topic'])) : p.done.isNotEmpty ? topicWhat(_m(p.done.first['topic'])) : '') : _s(x['last']).replaceAll('\n', ' ');
-    return InkWell(
-      key: Key('mate-$code'),
-      onTap: () => _open(MateScreen(ask: widget.ask, id: p.id, who: p.who, j: j ?? const {})),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(DS.s3 + 1, DS.s3 - 1, DS.s4 - 2, DS.s3 - 1),
-        decoration: last ? null : BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
-        child: Row(children: [
-          Stack(children: [
-            rkFace(_s(p.who['name']), _s(p.who['photo']), size: 52),
-            if (p.online) Positioned(right: 1, bottom: 1, child: Container(width: 14, height: 14, decoration: BoxDecoration(color: const Color(0xFF1FA566), shape: BoxShape.circle, border: Border.all(color: sk.card, width: 2.4)))),
-          ]),
-          const SizedBox(width: DS.s3),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                Expanded(child: m.Text(_s(p.who['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink, height: 1.25))),
-                const SizedBox(width: DS.s2),
-                m.Text(chatWhen(p.at), style: TextStyle(fontSize: 11.8, fontWeight: p.n > 0 ? FontWeight.w600 : FontWeight.w400, color: p.n > 0 ? waitInk() : sk.muted)),
-              ]),
-              const SizedBox(height: 4),
-              Row(children: [
-                if (mine) ...[tickIcon(seen: x?['seen'] == true, got: x?['got'] == true, old: x?.containsKey('got') != true), const SizedBox(width: 4)],
-                Expanded(child: m.Text(words, key: Key('mate-$code-last'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.6, fontWeight: p.n > 0 ? FontWeight.w600 : FontWeight.w400, color: p.n > 0 ? sk.ink : sk.muted))),
-                if (p.n > 0) Padding(padding: const EdgeInsets.only(left: DS.s2), child: countBadge(p.n, key: Key('mate-$code-n'))),
-              ]),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
 /* (3.268.0, 29-12-2026 – his words: "whats app sarke thew, employee war click kel ki tyach task distil, task war click kel ki chat, pratek task chi wegli chat"; "pending warti completed khali"; "screen open full, half nahi"; his approved pictures 11 – 13)
  * A PERSON and everything with him: his chats, the tasks between the two without a chat, the questions of requests, the Quick chat. */
 class Mate {
@@ -854,180 +896,16 @@ Widget workPage(HrAsk ask, Map who, Map r) {
   return _i(r['id']) > 0 ? ChatScreen(ask: ask, id: _i(r['id']), who: who) : ChatScreen(ask: ask, withId: _s(who['id']), who: who, topic: _m(r['topic']));
 }
 
-Widget _searchBox(Key key, String hint, void Function(String) on) => Container(
+Widget searchBox(Key key, String hint, void Function(String) on, {TextEditingController? controller}) => Container(
       constraints: const BoxConstraints(minHeight: 50),
       decoration: sk.box(radius: 25),
       padding: const EdgeInsets.symmetric(horizontal: DS.s4),
       child: Row(children: [
         Icon(Icons.search_rounded, size: 21, color: sk.muted),
         const SizedBox(width: DS.s2 + 2),
-        Expanded(child: TextField(key: key, onChanged: (v) => on(v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14.5, color: sk.ink), decoration: InputDecoration(isCollapsed: true, contentPadding: const EdgeInsets.symmetric(vertical: 14), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: hint, hintStyle: TextStyle(fontSize: 14.5, color: sk.faint)))),
+        Expanded(child: TextField(key: key, controller: controller, onChanged: (v) => on(v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14.5, color: sk.ink), decoration: InputDecoration(isCollapsed: true, contentPadding: const EdgeInsets.symmetric(vertical: 14), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: hint, hintStyle: TextStyle(fontSize: 14.5, color: sk.faint)))),
       ]),
     );
-
-/// A PERSON, on the whole screen: search everything with him · Quick chat · Pending · Completed
-class MateScreen extends StatefulWidget {
-  const MateScreen({super.key, required this.ask, required this.id, required this.who, this.j = const {}});
-  final HrAsk ask;
-  final String id;
-  final Map who, j;
-  @override
-  State<MateScreen> createState() => _MateScreenState();
-}
-
-class _MateScreenState extends State<MateScreen> {
-  late Map j = widget.j;
-  String q = '';
-  bool whole = false, _on = false;
-
-  @override
-  void initState() {
-    super.initState();
-    Notes.i.changed.addListener(_load);
-  }
-
-  @override
-  void dispose() {
-    Notes.i.changed.removeListener(_load);
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    if (_on || !mounted) return;
-    _on = true;
-    try {
-      final r = await widget.ask({'action': 'chatList', 'v': 2});
-      ChatSeal.i.learn(r['keys']);
-      final l = await openLast(r);
-      if (mounted) setState(() => j = l);
-    } catch (_) {/* what is shown stays; pulled down: again */} finally {
-      _on = false;
-    }
-  }
-
-  Future<void> _go(Widget page) async {
-    await Navigator.of(context).push(hrRoute<void>(page));
-    await _load();
-  }
-
-  Future<void> _new() async {
-    final v = await askNewWork(context);
-    if (v == null || !mounted) return;
-    await _go(v == 'task' ? GiveTaskScreen(ask: widget.ask, to: widget.who) : v == 'quick' ? _quick(null) : TopicScreen(ask: widget.ask, who: widget.who));
-  }
-
-  Widget _quick(Mate? p) => ChatScreen(ask: widget.ask, withId: widget.id, who: widget.who, topic: const {'kind': 'quick'});
-
-  @override
-  Widget build(BuildContext context) {
-    LangScope.of(context);
-    final p = matesOf(j).where((x) => x.id == widget.id).firstOrNull ?? Mate(widget.id, widget.who), name = _s(p.who['name']), first = name.split(' ').first, qn = _i(p.quick?['n']), done = whole ? p.done : p.done.take(8).toList(), left = p.who['left'] == true, real = _s(p.who['id']).isNotEmpty;
-    return Scaffold(
-      backgroundColor: sk.bg,
-      appBar: RoyalHead(
-        title: name,
-        titleSize: 18.5,
-        sub: p.online ? w3('Online', 'Online', 'Online') : [_s(p.who['designation']), _s(p.who['code'])].where((x) => x.isNotEmpty).join(' • '),
-        lead: rkFace(name, _s(p.who['photo']), size: 44),
-        end: left || !real ? null : Builder(builder: (_) => hrIconBox(Icons.add_rounded, key: const Key('mate-new'), size: 42, icon: 24, tooltip: w3('New', 'नवीन', 'नया'), onTap: _new)),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(key: const Key('mate-page'), physics: const AlwaysScrollableScrollPhysics(), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
-          _searchBox(const Key('mate-q'), w3('Search everything with $first', '$first सोबतचे सगळे शोधा', '$first के साथ का सब खोजें'), (v) => setState(() => q = v)),
-          const SizedBox(height: DS.s3),
-          if (q.length >= 2)
-            FoundWords(key: const Key('mate-found'), ask: widget.ask, q: q, j: j, withId: widget.id, onOpen: (who, r) => _go(workPage(widget.ask, who, r)))
-          else ...[
-            if (real && !left)
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  key: const Key('mate-quick'),
-                  borderRadius: BorderRadius.circular(22),
-                  onTap: () => _go(_quick(p)),
-                  child: Ink(
-                    decoration: sk.box(radius: 22),
-                    padding: const EdgeInsets.all(DS.s3),
-                    child: Row(children: [
-                      Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.timer_rounded, size: 23, color: Sk.goldInk)),
-                      const SizedBox(width: DS.s3),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          m.Text(w3('Quick chat', 'Quick chat', 'Quick chat'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.6, fontWeight: FontWeight.w800, color: sk.ink)),
-                          m.Text(w3('Any talk. Disappears after ${ttlWord(_m(p.quick?['topic']))}', 'कोणतेही बोलणे. ${ttlWord(_m(p.quick?['topic']))} नंतर आपोआप जाते', 'कोई भी बात। ${ttlWord(_m(p.quick?['topic']))} बाद अपने आप हटती है'), style: TextStyle(fontSize: 12.6, color: sk.muted, height: 1.35)),
-                        ]),
-                      ),
-                      const SizedBox(width: DS.s2),
-                      if (qn > 0) countBadge(qn, key: const Key('mate-quick-n')) else Icon(Icons.chevron_right_rounded, size: 22, color: sk.faint),
-                    ]),
-                  ),
-                ),
-              ),
-            const SizedBox(height: DS.s3),
-            Container(
-              decoration: sk.box(radius: 24),
-              clipBehavior: Clip.antiAlias,
-              child: Material(
-                type: MaterialType.transparency,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _part(w3('Pending', 'बाकी', 'बाक़ी'), p.wait.length, false),
-                  if (p.wait.isEmpty) _nothing(w3('Nothing is pending.', 'काही बाकी नाही.', 'कुछ बाक़ी नहीं।')),
-                  for (final r in p.wait) _line(p, r, false),
-                  if (p.done.isNotEmpty) _part(w3('Completed', 'पूर्ण', 'पूरे'), p.done.length, true),
-                  for (final r in done) _line(p, r, true),
-                  if (done.length < p.done.length)
-                    InkWell(key: const Key('mate-all'), onTap: () => setState(() => whole = true), child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3 + 2), child: m.Text(w3('Show all ${p.done.length}', 'सगळे ${p.done.length} दाखवा', 'सभी ${p.done.length} दिखाएँ'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk())))),
-                ]),
-              ),
-            ),
-          ],
-        ]),
-      ),
-    );
-  }
-
-  Widget _nothing(String t) => Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s4), child: m.Text(t, style: TextStyle(fontSize: 13.5, color: sk.muted)));
-
-  Widget _part(String t, int n, bool done) => Container(
-        color: done ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .12) : const Color(0xFFE9F6EE)) : (sk.dark ? const Color(0x26C8A664) : const Color(0xFFFFF6DD)),
-        padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s2 + 2),
-        child: Row(children: [
-          Icon(done ? Icons.check_circle_rounded : Icons.pending_actions_rounded, size: 20, color: done ? doneInk() : waitInk()),
-          const SizedBox(width: DS.s2 + 2),
-          Expanded(child: m.Text(t, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink))),
-          rkTag('$n', done ? 'g' : 'y', key: Key(done ? 'mate-done-n' : 'mate-wait-n')),
-        ]),
-      );
-
-  Widget _line(Mate p, Map r, bool done) {
-    final t = _m(r['topic']), what = topicWhat(t), k = _s(t['kind']), n = _i(r['n']), last = _s(r['last']).replaceAll('\n', ' '), mine = r['mine'] == true && r['req'] != true && last.isNotEmpty, st = workState2(t, done);
-    return InkWell(
-      key: Key(r['req'] == true ? 'work-req-${r['kind']}-${r['id']}' : _i(r['id']) > 0 ? 'work-${r['id']}' : 'work-t${t['ref']}'),
-      onTap: () => _go(workPage(widget.ask, p.who, r)),
-      child: Container(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.hair))),
-        padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3 - 1, DS.s3, DS.s3 - 1),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: m.Text(k == 'task' || what.isEmpty ? (what.isEmpty ? (t.isEmpty ? w3('Old chat', 'जुना chat', 'पुराना chat') : topicKind(k)) : what) : k == 'work' || k == 'document' ? what : '${topicKind(k)}, $what', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.3, fontWeight: FontWeight.w600, color: done ? sk.muted : sk.ink, height: 1.3))),
-            const SizedBox(width: DS.s2),
-            rkTag(st.$1, st.$2),
-          ]),
-          const SizedBox(height: 3),
-          Row(children: [
-            if (mine) ...[tickIcon(seen: r['seen'] == true, got: r['got'] == true, old: !r.containsKey('got'), size: 16), const SizedBox(width: 4)],
-            Expanded(child: m.Text(last.isEmpty ? w3('No message yet', 'अजून message नाही', 'अभी कोई message नहीं') : last, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: n > 0 ? FontWeight.w600 : FontWeight.w400, color: n > 0 ? sk.ink : sk.muted))),
-            const SizedBox(width: DS.s2),
-            if (last.isNotEmpty) m.Text(chatWhen(r['at']), style: TextStyle(fontSize: 11.5, color: sk.muted)),
-            const SizedBox(width: 6),
-            if (n > 0) countBadge(n, key: Key('work-${r['id']}-n')) else Icon(Icons.chevron_right_rounded, size: 20, color: sk.faint),
-          ]),
-        ]),
-      ),
-    );
-  }
-}
 
 /// the pill of a work in a list: when a task is due, where a request stands, the day it was completed
 (String, String) workState2(Map t, bool done) {
@@ -1253,7 +1131,7 @@ class _FoundWordsState extends State<FoundWords> {
   if (n == -1) return (w3('1 day late', '1 दिवस उशीर', '1 दिन देर'), 'r');
   if (n == 0) return (w3('Due today', 'आजपर्यंत', 'आज तक'), 'y');
   if (n == 1) return (w3('Tomorrow', 'उद्या', 'कल'), 'b');
-  return (dayName(due), 'b');
+  return (w3('Due ${dayName(due)}', '${dayName(due)} पर्यंत', '${dayName(due)} तक'), 'b');
 }
 
 /// the ticks, as on WhatsApp: sent ✓ · delivered ✓✓ · read ✓✓ blue. [old]: an HR server of before says nothing of "delivered"
@@ -1555,12 +1433,16 @@ class ChatScreen extends StatefulWidget {
 
   /// the conversation on the screen now (a message of it makes no pop-up)
   static int open = 0;
+
+  /// (3.270.0) a task of several people: the conversations under its one chat
+  static final Set<int> opens = {};
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _Out {
-  _Out(this.text, this.files, this.inner, this.about, this.reply);
+  _Out(this.text, this.files, this.inner, this.about, this.reply, {this.loc});
+  final Map? loc;
   final String text;
   final List<Map> files, inner;
   final Map? reply;
@@ -1597,15 +1479,106 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /* (3.268.0 – his words: "my task ani chat 2 thikani zale … solution") A TASK IS ONE SCREEN: the task on top – Details, Mark as done / Review – and its chat under it, from wherever it is opened */
   Map? task;
   bool _given = false;
+
+  /* (3.270.0 – his words: "jya task war click krel te task chat screen madhe open … pratek task chi chat screen"; "ekach task multiple loka madhe") ONE CHAT A TASK: with the other one, or with everybody who has the same task.
+   * Under it stand the locked chats of two, one with each (rcl-hr chatTask): a message is sealed for each phone and shown here once ([_putTask]). */
+  bool _tm = false;
+  int _tid = 0;
+  List<Map> people = [];
+  final Map<int, Map> _raw = {};
+  bool get _many => people.length > 1;
+  void _putTask(List<Map> l) {
+    for (final x in l) {
+      _raw[_i(x['id'])] = x;
+    }
+    final out = <String, Map>{};
+    for (final k in _raw.keys.toList()..sort()) {
+      final x = _raw[k]!, g = x['mine'] == true && _s(x['g']).isNotEmpty ? 'g${x['g']}' : '$k', had = out[g];
+      if (had == null) {
+        out[g] = {...x, 'ids': [k]};
+        continue;
+      }
+      (had['ids'] as List).add(k);
+      for (final f in const ['got', 'read']) {
+        had[f] = _s(had[f]).isEmpty || _s(x[f]).isEmpty ? '' : (_s(had[f]).compareTo(_s(x[f])) > 0 ? had[f] : x[f]); // reached / read by ALL of them
+      }
+      if (had['shut'] == true && x['shut'] != true) out[g] = {...x, 'ids': had['ids'], 'got': had['got'], 'read': had['read']};
+      if (_s(_m(had['react'])['other']).isEmpty && _s(_m(x['react'])['other']).isNotEmpty) had['react'] = x['react'];
+    }
+    msgs
+      ..clear()
+      ..addAll(out.values);
+  }
+
+  Future<void> _loadTask({int before = 0}) async {
+    final r = await widget.ask({'action': 'chatTask', 'task': _tid, if (before > 0) 'before': before});
+    ChatSeal.i.learn(r['keys']);
+    if (!mounted) return;
+    final ok = await _keysReady(SessionScope.read(context), widget.ask, _s(r['my_kid'])), l = await _readMsgs(r['msgs']), first = !got;
+    if (!mounted) return;
+    setState(() {
+      got = true;
+      err = '';
+      people = _l(r['people']);
+      if (people.isNotEmpty) who = people.first;
+      ChatScreen.opens
+        ..clear()
+        ..addAll([for (final p in people) if (_i(p['chat']) > 0) _i(p['chat'])]);
+      write = people.any((p) => p['write'] == true);
+      kid = _s(people.where((p) => p['write'] == true && _s(p['kid']).isNotEmpty).firstOrNull?['kid']);
+      online = people.any((p) => p['online'] == true);
+      if (first || before > 0) more = r['more'] == true;
+      _putTask(l);
+      safe = ok;
+    });
+    if (first) unawaited(_taskNow());
+  }
+
+  /// one message to everybody who can read it; who did not get it is said by name
+  Future<void> _sendTask(_Out now) async {
+    Future<Map<String, dynamic>> go(List<Map> to) async => widget.ask({
+          'action': 'chatTaskSend',
+          'client_id': now.cid,
+          'kind': now.loc != null ? 'place' : now.inner.isEmpty ? 'text' : _s(now.inner.first['t']),
+          'files': now.files,
+          'to': [for (final p in to) {'with': p['id'], 'topic': p['topic'], 'enc': await ChatSeal.i.seal({'t': now.text, if (now.inner.isNotEmpty) 'f': now.inner, if (now.reply != null) 'r': now.reply, if (now.loc != null) 'loc': now.loc}, _s(p['kid']))}],
+        });
+    List<Map> can() => [for (final p in people) if (p['write'] == true && _s(p['kid']).isNotEmpty) p];
+    Map<String, dynamic> r;
+    try {
+      r = await go(can());
+    } on ApiError catch (e) {
+      if (e.code != 'key') rethrow;
+      await _loadTask();
+      r = await go(can());
+    }
+    var sent = _l(r['sent']);
+    final moved = {for (final x in sent) if (x['ok'] != true && x['code'] == 'key') _s(x['with'])};
+    if (moved.isNotEmpty) {
+      await _loadTask();
+      sent = [for (final x in sent) if (!moved.contains(_s(x['with']))) x, ..._l((await go([for (final p in can()) if (moved.contains(_s(p['id']))) p]))['sent'])];
+    }
+    final l = await _readMsgs([for (final x in sent) if (x['ok'] == true) {..._m(x['msg']), 'g': now.cid, 'chat': x['chat']}]);
+    if (!mounted) return;
+    setState(() {
+      out.remove(now);
+      _putTask(l);
+    });
+    final not = [for (final x in sent) if (x['ok'] != true) _s(people.where((p) => p['id'] == x['with']).firstOrNull?['name'])].where((x) => x.isNotEmpty).join(', ');
+    if (not.isNotEmpty) toast(context, w3('Not sent to $not.', '$not यांना गेले नाही.', '$not को नहीं गया।'), bad: true);
+  }
+
+  List<Map> _same = []; // every row of this task (several people): who gave it sees where each stands
   Future<void> _taskNow() async {
     final t = topic, ref = _s(t?['ref']);
     if (_s(t?['kind']) != 'task' || ref.isEmpty) return;
-    final his = _s(_m(t!['info'])['emp']) == _s(who['id']);
+    final his = !people.any((p) => p['giver'] == true);
     try {
-      final r = await widget.ask({'action': 'workTasks', 'side': his ? 'given' : 'mine'}), x = _l(r['rows']).where((x) => _s(x['id']) == ref).firstOrNull;
+      final r = await widget.ask({'action': 'workTasks', 'side': his ? 'given' : 'mine'}), rows = _l(r['rows']), x = rows.where((x) => _s(x['id']) == ref).firstOrNull ?? rows.where((x) => _s(x['id']) == '$_tid').firstOrNull;
       if (!mounted || x == null) return;
       setState(() {
         task = x;
+        _same = _s(x['grp']).isEmpty ? [x] : [for (final y in rows) if (y['grp'] == x['grp'] && _s(y['status']) != 'cancelled') y];
         _given = his;
         _today = _s(r['today']);
       });
@@ -1624,38 +1597,187 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (await askTaskDone(context, widget.ask, task!)) unawaited(_taskNow());
   }
 
+  /// who gave it: the first of those who are done – to check
+  Map? get _toCheck => _given ? _same.where((x) => _s(x['status']) == 'done').firstOrNull : null;
+  bool _telling = false;
+  Future<void> _remind() async {
+    setState(() => _telling = true);
+    var ok = false;
+    for (final x in _same.where((x) => _s(x['status']) == 'open')) {
+      if (!mounted) return;
+      ok = await remindTask(context, widget.ask, x) || ok;
+    }
+    if (mounted) setState(() => _telling = false);
+  }
+
+  Future<void> _check() async {
+    await Navigator.of(context).push<bool>(hrRoute<bool>(TaskScreen(ask: widget.ask, task: _toCheck!, given: true, today: _today, chat: false)));
+    if (mounted) unawaited(_load());
+    unawaited(_taskNow());
+  }
+
+  /// ⋮ – his own task: Edit · Add people · Hand over · Remind · Delete; for everybody: Details, Search
+  Future<void> _menu() async {
+    final x = task, mine = _given && x != null && _same.any((y) => const {'open', 'done'}.contains(_s(y['status'])));
+    final v = await showSheet<String>(
+      context: context,
+      backgroundColor: sk.card,
+      showDragHandle: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: Color(0xFFD9A93F), width: 1.5)),
+      builder: (c) {
+        Widget way(String k, IconData i, String t, String sub, {bool red = false}) => InkWell(
+              key: Key('tm-$k'),
+              onTap: () => Navigator.of(c).pop(k),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: DS.s3 + 1),
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
+                child: Row(children: [
+                  SizedBox(width: 40, child: Icon(i, size: 24, color: red ? lateInk() : waitInk())),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(t, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: red ? lateInk() : sk.ink)), if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))])),
+                  Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint),
+                ]),
+              ),
+            );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(DS.s5, 0, DS.s5, DS.s4),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            m.Text(topicWhat(topic ?? const {}), maxLines: 2, overflow: TextOverflow.ellipsis, style: royal(18.5, sk.ink)),
+            const SizedBox(height: DS.s2),
+            if (mine) ...[
+              way('edit', Icons.edit_rounded, w3('Edit Task', 'काम बदला', 'काम बदलें'), w3('Name, details, date, files', 'नाव, माहिती, तारीख, files', 'नाम, जानकारी, तारीख, files')),
+              way('add', Icons.group_add_rounded, w3('Add People', 'आणखी लोक जोडा', 'और लोग जोड़ें'), w3('The same task for more people', 'हेच काम आणखी लोकांना', 'यही काम और लोगों को')),
+              way('move', Icons.swap_horiz_rounded, w3('Hand Over', 'दुसऱ्याला द्या', 'दूसरे को सौंपें'), w3('Shift it to another person', 'हे काम दुसऱ्या व्यक्तीकडे', 'यह काम दूसरे व्यक्ति को')),
+              if (_same.any((y) => _s(y['status']) == 'open')) way('remind', Icons.notifications_active_rounded, w3('Remind', 'आठवण द्या', 'याद दिलाएँ'), ''),
+            ],
+            if (x != null) way('details', Icons.info_outline_rounded, w3('Details', 'माहिती', 'जानकारी'), ''),
+            way('find', Icons.search_rounded, w3('Search In This Chat', 'या chat मध्ये शोधा', 'इस chat में खोजें'), ''),
+            if (mine) way('off', Icons.delete_rounded, w3('Delete Task', 'काम काढा', 'काम हटाएँ'), _same.length > 1 ? w3('It goes for everyone', 'सगळ्यांसाठी जाते', 'सबके लिए हटता है') : '', red: true),
+          ]),
+        );
+      },
+    );
+    if (v == null || !mounted) return;
+    final nav = Navigator.of(context);
+    switch (v) {
+      case 'edit':
+        if (await nav.push<bool>(hrRoute<bool>(GiveTaskScreen(ask: widget.ask, edit: x))) == true) await _again();
+      case 'add':
+        final l = await nav.push<List<Map>>(hrRoute<List<Map>>(PickPeopleScreen(ask: widget.ask, not: {for (final p in people) _s(p['id'])})));
+        if (l != null && l.isNotEmpty && mounted) await _do({'action': 'workTaskAdd', 'id': x!['id'], 'tos': [for (final p in l) p['id']]}, l.length == 1 ? w3('${_s(l.first['name'])} was added.', '${_s(l.first['name'])} यांना जोडले.', '${_s(l.first['name'])} को जोड़ा।') : w3('${l.length} people were added.', '${l.length} जणांना जोडले.', '${l.length} लोगों को जोड़ा।'));
+      case 'move':
+        final open = [for (final y in _same) if (const {'open', 'done'}.contains(_s(y['status']))) y];
+        final y = open.length == 1 ? open.first : await showSheet<Map>(
+            context: context,
+            backgroundColor: sk.card,
+            showDragHandle: true,
+            isScrollControlled: true,
+            builder: (c) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4),
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Padding(padding: const EdgeInsets.only(left: 4, bottom: DS.s2), child: m.Text(w3('Whose Task?', 'कोणाचे काम?', 'किसका काम?'), style: royal(19, sk.ink))),
+                    for (final z in open) ListTile(key: Key('mv-${_m(z['who'])['code']}'), leading: rkFace(_s(_m(z['who'])['name']), _s(_m(z['who'])['photo'])), title: m.Text(_s(_m(z['who'])['name']), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)), onTap: () => Navigator.of(c).pop(z)),
+                  ]),
+                ));
+        if (y == null || !mounted) return;
+        final done = await nav.push<bool>(hrRoute<bool>(HandOverScreen(ask: widget.ask, task: y, old: [for (final z in _raw.keys.toList()..sort()) if (!_many || _i(_raw[z]!['chat']) == _i(people.where((p) => _s(p['id']) == _s(_m(y['who'])['id'])).firstOrNull?['chat'])) _raw[z]!], me: _myName())));
+        if (done == true && mounted) await _again();
+      case 'remind':
+        await _remind();
+      case 'details':
+        await _details();
+      case 'find':
+        setState(() {
+          finding = !finding;
+          find = '';
+        });
+      case 'off':
+        if (!await ask(context, w3('Delete this task?', 'हे काम काढायचे?', 'यह काम हटाएँ?'), _same.length > 1 ? w3('It goes for all ${_same.length} people. They will be informed.', 'सगळ्या ${_same.length} जणांसाठी जाईल. त्यांना कळवले जाईल.', 'सभी ${_same.length} लोगों के लिए हटेगा। उन्हें बताया जाएगा।') : w3('${_s(who['name'])} will be informed.', '${_s(who['name'])} यांना कळवले जाईल.', '${_s(who['name'])} को बताया जाएगा।'), yes: w3('Delete', 'काढा', 'हटाएँ'), danger: true) || !mounted) return;
+        if (await _do({'action': 'workTaskCancel', 'id': x!['id'], 'all': true}, w3('Task deleted.', 'काम काढले.', 'काम हटाया।'), stay: false) && mounted) nav.pop();
+    }
+  }
+
+  String _myName() => _s(_m(_l(task?['road']).firstOrNull ?? const {})['name']);
+  Future<bool> _do(Map<String, dynamic> body, String said, {bool stay = true}) async {
+    try {
+      await widget.ask(body);
+      if (!mounted) return true;
+      toast(context, said);
+      if (stay) await _again();
+      return true;
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+      return false;
+    }
+  }
+
+  /// the task was changed: the people, the messages and the card are read again
+  Future<void> _again() async {
+    _raw.clear();
+    await _load();
+    await _taskNow();
+    final x = task;
+    if (mounted && x != null) setState(() => topic = {...?topic, 'title': _s(x['what'])});
+  }
+
+  static String _dueWords(Map x, String today) {
+    final t = taskPill(x, false, today).$1, at = _s(x['time']);
+    return const {'open'}.contains(_s(x['status'])) && at.isNotEmpty ? '$t, ${ampm(at)}' : t;
+  }
+
   Widget _taskCard() {
-    final t = topic!, x = task, st = x == null ? workState2(t, t['closed'] is Map) : taskPill(x, _given, _today), open = x != null && _s(x['status']) == 'open', review = x != null && _given && _s(x['status']) == 'done';
-    final day = x == null ? '' : _s(_m(_l(x['road']).firstOrNull ?? const {})['at']);
-    return Container(
+    final x = task, giver = people.where((p) => p['giver'] == true).firstOrNull, mine = giver != null, open = x != null && _s(x['status']) == 'open', check = _toCheck, done = _same.where((y) => _s(y['status']) != 'open').length;
+    final face = mine ? giver : who, name = _s(face['name']);
+    final head = mine ? w3('Assigned by $name', '$name यांनी दिले', '$name ने दिया') : _many ? w3('${people.length} people', '${people.length} जण', '${people.length} लोग') : w3('$name has it', '$name यांच्याकडे', '$name के पास');
+    final sub = x == null ? '' : !mine && _many ? w3('$done of ${_same.length} done, ${_dueWords(x, _today)}', '${_same.length} पैकी $done झाले, ${_dueWords(x, _today)}', '${_same.length} में से $done हुए, ${_dueWords(x, _today)}') : check != null ? w3('Says it is done', 'पूर्ण झाले म्हणतात', 'पूरा बताया') : _dueWords(x, _today), late = x?['over'] == true;
+    final end = x == null
+        ? null
+        : mine
+            ? (open ? rkButton(w3('Done', 'झाले', 'हो गया'), key: const Key('chat-done'), icon: Icons.check_rounded, height: 42, size: 14, onTap: _markDone) : null)
+            : check != null
+                ? rkButton(w3('Check', 'तपासा', 'जाँचें'), key: const Key('chat-review'), height: 42, size: 14, onTap: _check)
+                : _same.any((y) => _s(y['status']) == 'open')
+                    ? rkButton(w3('Remind', 'आठवण', 'याद'), key: const Key('chat-remind'), height: 42, size: 14, busy: _telling, onTap: _remind)
+                    : null;
+    return GestureDetector(
       key: const Key('topic-card'),
-      padding: const EdgeInsets.fromLTRB(13, 11, 11, 11),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          Icon(t['closed'] is Map ? Icons.check_circle_rounded : Icons.task_alt_rounded, size: 24, color: t['closed'] is Map ? doneInk() : waitInk()),
+      behavior: HitTestBehavior.opaque,
+      onTap: x == null ? null : _details,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
+        decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6))),
+        child: Row(children: [
+          rkFace(name, _s(face['photo']), size: 40),
           const SizedBox(width: DS.s2 + 2),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(topicWhat(t), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
-              m.Text([x == null ? topicKind('task') : _given ? w3('You assigned', 'तुम्ही दिले', 'आपने दिया') : w3('From ${_s(who['name'])}', '${_s(who['name'])} यांच्याकडून', '${_s(who['name'])} की ओर से'), if (_india(day) != null) dayName(_ymd(_india(day)!))].join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+              m.Text(head, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
+              if (sub.isNotEmpty) m.Text(sub, key: const Key('topic-state'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: late ? lateInk() : sk.muted, height: 1.35)),
             ]),
           ),
-          const SizedBox(width: DS.s2),
-          rkTag(st.$1, st.$2, key: const Key('topic-state')),
+          if (end != null) ...[const SizedBox(width: DS.s2), ConstrainedBox(constraints: const BoxConstraints(maxWidth: 118), child: end)],
         ]),
-        if (x != null)
-          Padding(
-            padding: const EdgeInsets.only(top: DS.s2 + 2),
-            child: Row(children: [
-              Expanded(child: rkButton(w3('Details', 'माहिती', 'जानकारी'), key: const Key('chat-task'), kind: RK.line, height: 42, size: 13.5, onTap: _details)),
-              if (open && !_given || review) ...[
-                const SizedBox(width: DS.s2),
-                Expanded(child: rkButton(review ? w3('Review', 'तपासा', 'जाँचें') : w3('Mark as done', 'पूर्ण झाले', 'पूरा हुआ'), key: Key(review ? 'chat-review' : 'chat-done'), icon: review ? null : Icons.check_rounded, height: 42, size: 13.5, onTap: review ? _details : _markDone)),
-              ],
-            ]),
-          ),
-      ]),
+      ),
+    );
+  }
+
+  /// what was asked: the details and the files given with it – the first thing of the chat
+  Widget? _asked() {
+    final x = task;
+    if (x == null || (_s(x['details']).isEmpty && _i(x['papers']) == 0)) return null;
+    return Align(
+      alignment: _given ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        key: const Key('chat-asked'),
+        constraints: BoxConstraints(maxWidth: math.min(520, MediaQuery.sizeOf(context).width * .82)),
+        margin: const EdgeInsets.only(top: DS.s2),
+        padding: const EdgeInsets.fromLTRB(13, 10, 13, 10),
+        decoration: BoxDecoration(color: sk.card, border: Border.all(color: sk.line), borderRadius: BorderRadius.circular(18)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          if (_s(x['details']).isNotEmpty) m.Text(_s(x['details']), style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.ink)),
+          if (_i(x['papers']) > 0) Padding(padding: EdgeInsets.only(top: _s(x['details']).isEmpty ? 0 : DS.s2), child: WorkFiles(key: ValueKey('wf-${x['id']}-${x['papers']}'), ask: widget.ask, of: {'task': x['id'], 'part': 'given'}, title: _s(x['what']))),
+        ]),
+      ),
     );
   }
 
@@ -1723,11 +1845,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _box.addListener(() => mounted ? setState(() {}) : null);
     WidgetsBinding.instance.addObserver(this);
     ChatScreen.open = widget.id;
+    if (_s(widget.topic?['kind']) == 'task') _asTask(widget.topic!);
     Notes.i.changed.addListener(_load);
     _tick = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted && _front && ModalRoute.of(context)?.isCurrent != false) _load();
     });
     _load();
+  }
+
+  void _asTask(Map t) {
+    _tm = true;
+    _tid = int.tryParse(_s(t['ref'])) ?? 0;
+    topic = t;
   }
 
   @override
@@ -1746,6 +1875,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     if (ChatScreen.open == id) ChatScreen.open = 0;
+    if (_tm) ChatScreen.opens.clear();
     WidgetsBinding.instance.removeObserver(this);
     Notes.i.changed.removeListener(_load);
     _box.dispose();
@@ -1776,7 +1906,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (_on || !mounted) return;
     _on = true;
     try {
+      if (_tm) {
+        await _loadTask();
+        return;
+      }
       final r = await widget.ask({'action': 'chatOpen', ..._to});
+      // (3.270.0) a message's notification of a task: the task's one chat (not his any more: the old chat, to read)
+      final tp = _m(r['topic']);
+      if (!got && _s(tp['kind']) == 'task' && tp['closed'] is! Map) {
+        _asTask(tp);
+        try {
+          await _loadTask();
+          return;
+        } on ApiError catch (e) {
+          if (e.status != 403 && e.status != 404) rethrow;
+          _tm = false;
+        }
+      }
       ChatSeal.i.learn(r['keys']);
       if (!mounted) return;
       final ok = await _keysReady(SessionScope.read(context), widget.ask, _s(r['my_kid'])), l = await _readMsgs(r['msgs']), before = got;
@@ -1813,6 +1959,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (older || msgs.isEmpty) return;
     setState(() => older = true);
     try {
+      if (_tm) {
+        await _loadTask(before: (_raw.keys.toList()..sort()).first);
+        if (mounted) setState(() => older = false);
+        return;
+      }
       final r = await widget.ask({'action': 'chatOpen', ..._to, 'before': msgs.first['id']});
       ChatSeal.i.learn(r['keys']);
       final l = await _readMsgs(r['msgs']);
@@ -1826,23 +1977,26 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (mounted) setState(() => older = false);
   }
 
-  Future<void> _send([_Out? again]) async {
+  Future<void> _send([_Out? again, Map? loc]) async {
     final h = hold!;
     var o = again;
     if (o == null) {
       final t = c.text.trim();
-      if (h.busy || (t.isEmpty && h.files.isEmpty)) return;
-      o = _Out(t, h.body, h.inner, about, reply);
-      reply = null;
-      c.clear();
-      h.clear();
+      if (loc == null && (h.busy || (t.isEmpty && h.files.isEmpty))) return;
+      o = loc != null ? _Out('', const [], const [], null, null, loc: loc) : _Out(t, h.body, h.inner, about, reply);
+      if (loc == null) {
+        reply = null;
+        c.clear();
+        h.clear();
+      }
       out.add(o);
     }
     final now = o;
     setState(() => now.err = '');
     if (_sc.hasClients) _sc.jumpTo(0);
     try {
-      Future<Map<String, dynamic>> go() async => widget.ask({'action': 'chatSend', ..._to, 'enc': await ChatSeal.i.seal({'t': now.text, if (now.inner.isNotEmpty) 'f': now.inner, if (now.reply != null) 'r': now.reply}, kid), 'kind': now.inner.isEmpty ? 'text' : _s(now.inner.first['t']), 'files': now.files, if (now.about != null) 'about': now.about, 'client_id': now.cid});
+      if (_tm) return await _sendTask(now);
+      Future<Map<String, dynamic>> go() async => widget.ask({'action': 'chatSend', ..._to, 'enc': await ChatSeal.i.seal({'t': now.text, if (now.inner.isNotEmpty) 'f': now.inner, if (now.reply != null) 'r': now.reply, if (now.loc != null) 'loc': now.loc}, kid), 'kind': now.loc != null ? 'place' : now.inner.isEmpty ? 'text' : _s(now.inner.first['t']), 'files': now.files, if (now.about != null) 'about': now.about, 'client_id': now.cid});
       Map<String, dynamic> r;
       try {
         r = await go();
@@ -1928,12 +2082,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Future<void> _react(Map x, String k) async {
     final had = _m(x['react']), now = had['me'] == k ? '' : k;
-    setState(() => _put([{...x, 'react': {...had, 'me': now}}]));
+    final ids = x['ids'] is List ? x['ids'] as List : [x['id']];
+    void show(String k) => setState(() => _tm ? _putTask([for (final i in ids) {..._raw[_i(i)]!, 'react': {..._m(_raw[_i(i)]!['react']), 'me': k}}]) : _put([{...x, 'react': {...had, 'me': k}}]));
+    show(now);
     try {
-      await widget.ask({'action': 'chatReact', 'id': x['id'], 'r': now});
+      for (final i in ids) {
+        await widget.ask({'action': 'chatReact', 'id': i, 'r': now});
+      }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _put([x]));
+      show(_s(had['me']));
       toast(context, errText(e), bad: true);
     }
   }
@@ -2038,19 +2196,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     LangScope.of(context);
     final list = <Widget>[]; // the newest at the foot (reversed)
     for (final o in out.reversed) {
-      list.add(_Bubble(mine: true, text: o.text, at: '', files: const [], waiting: o.err.isEmpty, fault: o.err, held: o.files.length, reply: o.reply, onAgain: () => _send(o)));
+      list.add(_Bubble(mine: true, text: o.text, at: '', files: const [], waiting: o.err.isEmpty, fault: o.err, held: o.files.length, reply: o.reply, loc: o.loc, onAgain: () => _send(o)));
     }
     for (var i = msgs.length - 1; i >= 0; i--) {
       if (find.isNotEmpty && !_s(msgs[i]['text']).toLowerCase().contains(find.toLowerCase())) continue;
       if (_s(msgs[i]['gone']).isNotEmpty && DateTime.tryParse(_s(msgs[i]['gone']))?.isAfter(DateTime.now()) == false) continue; // (a Quick chat) its time is over
       final x = msgs[i], shut = x['shut'] == true, day = _india(x['at']), before = i > 0 ? _india(msgs[i - 1]['at']) : null, a = x['about'];
-      list.add(_Bubble(key: Key('chat-${x['id']}'), mine: x['mine'] == true, text: shut ? lockedWords() : _s(x['text']), shut: shut, reply: x['reply'] is Map ? x['reply'] as Map : null, react: _m(x['react']), onLong: shut ? null : () => _press(x), onTap: shut ? () => Navigator.of(context).push(hrRoute<void>(PinScreen(ask: widget.ask))).then((_) => _load()) : null, at: _s(x['at']), files: _l(x['files']), seen: x['mine'] == true && (_s(x['read']).isNotEmpty || _i(x['id']) <= seen), got: x['mine'] == true && (_s(x['got']).isNotEmpty || _i(x['id']) <= reached), left: _s(x['gone']).isEmpty ? '' : leftWord(_s(x['gone']))));
+      list.add(_Bubble(key: Key('chat-${x['id']}'), from: fromWords(x), loc: x['loc'] is Map ? x['loc'] as Map : null, mine: x['mine'] == true, text: shut ? lockedWords() : _s(x['text']), shut: shut, reply: x['reply'] is Map ? x['reply'] as Map : null, react: _m(x['react']), onLong: shut ? null : () => _press(x), onTap: shut ? () => Navigator.of(context).push(hrRoute<void>(PinScreen(ask: widget.ask))).then((_) => _load()) : null, at: _s(x['at']), files: _l(x['files']), seen: x['mine'] == true && (_s(x['read']).isNotEmpty || _i(x['id']) <= seen), got: x['mine'] == true && (_s(x['got']).isNotEmpty || _i(x['id']) <= reached), left: _s(x['gone']).isEmpty ? '' : leftWord(_s(x['gone']))));
       if (a is Map) list.add(_tag(aboutWords(a), gold: true));
       if (day != null && (before == null || _ymd(before) != _ymd(day))) list.add(_tag(chatWhen(x['at'], day: true)));
     }
-    if (got && safe && msgs.isEmpty) list.add(Padding(padding: const EdgeInsets.only(top: DS.s4), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 15, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(w3('Only the two of you can read this conversation.', 'हे संभाषण फक्त तुम्ही दोघेच वाचू शकता.', 'यह बातचीत केवल आप दोनों पढ़ सकते हैं।'), style: TextStyle(fontSize: 12.5, color: sk.muted)))])));
+    final asked = more ? null : _asked();
+    if (asked != null) list.add(asked);
+    if (got && safe && msgs.isEmpty && (!_tm || write)) list.add(Padding(padding: const EdgeInsets.only(top: DS.s4), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 15, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(_many ? w3('Only the people of this task can read this chat.', 'हा chat फक्त या कामातले लोकच वाचू शकतात.', 'यह chat केवल इस काम के लोग पढ़ सकते हैं।') : w3('Only the two of you can read this conversation.', 'हे संभाषण फक्त तुम्ही दोघेच वाचू शकता.', 'यह बातचीत केवल आप दोनों पढ़ सकते हैं।'), style: TextStyle(fontSize: 12.5, color: sk.muted)))])));
     if (more) list.add(Center(child: TextButton(key: const Key('chat-older'), onPressed: older ? null : _older, child: m.Text(older ? w3('Loading…', 'उघडत आहे…', 'खुल रहा है…') : w3('Older messages', 'जुने messages', 'पुराने messages')))));
     final sub = _quick ? 'Quick chat' : online ? w3('Online', 'Online', 'Online') : seenAt.isNotEmpty ? '${w3('Last seen', 'शेवटचे दिसले', 'आख़िरी बार')} ${chatWhen(seenAt)}' : [_s(who['code']), _s(who['designation'])].where((x) => x.isNotEmpty).join(' · '), nokey = got && write && kid.isEmpty;
+    final names = [for (final p in people) _s(p['name']).split(' ').first];
     if (topic?['closed'] is Map) list.insert(0, Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: rkTag(_closedLine(), _s(_m(topic?['closed'])['why']) == 'refused' ? 'r' : 'g', key: const Key('chat-closed')))));
     else if (mayClose && got && id > 0 && !_quick && _s(topic?['kind']) != 'task') {
       list.insert(0, Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: SizedBox(width: 230, child: rkButton(w3('Mark as completed', 'पूर्ण झाले', 'पूरा हुआ'), key: const Key('chat-close'), kind: RK.line, icon: Icons.check_circle_rounded, height: 44, size: 14, busy: closing, onTap: _close)))));
@@ -2058,11 +2219,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: sk.bg,
       appBar: RoyalHead(
-        title: _s(who['name']),
-        titleSize: 18.5,
-        sub: sub,
-        lead: rkFace(_s(who['name']), _s(who['photo']), size: 44),
-        end: Builder(builder: (_) => hrIconBox(finding ? Icons.close_rounded : Icons.search_rounded, key: const Key('chat-find'), size: 42, icon: 20, tooltip: w3('Search', 'शोधा', 'खोजें'), onTap: () => setState(() {
+        title: _tm ? topicWhat(topic ?? const {}) : _s(who['name']),
+        titleSize: _tm ? 17 : 18.5,
+        sub: !_tm ? sub : people.isEmpty ? '' : _many ? '${names.take(3).join(', ')}${names.length > 3 ? ' +${names.length - 3}' : ''}' : online ? '${_s(who['name'])}, online' : _s(who['name']),
+        lead: _tm ? null : rkFace(_s(who['name']), _s(who['photo']), size: 44),
+        end: _tm ? Builder(builder: (_) => hrIconBox(Icons.more_vert_rounded, key: const Key('chat-menu'), size: 42, icon: 22, tooltip: w3('More', 'आणखी', 'और'), onTap: _menu)) : Builder(builder: (_) => hrIconBox(finding ? Icons.close_rounded : Icons.search_rounded, key: const Key('chat-find'), size: 42, icon: 20, tooltip: w3('Search', 'शोधा', 'खोजें'), onTap: () => setState(() {
               finding = !finding;
               find = '';
             }))),
@@ -2084,7 +2245,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             padding: EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3 + MediaQuery.paddingOf(context).bottom),
             decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 18, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(topic?['closed'] is Map ? w3('This chat is completed', 'हा chat पूर्ण झाला', 'यह chat पूरा हुआ') : topic == null ? w3('An old chat without a subject', 'विषय नसलेला जुना chat', 'बिना विषय का पुराना chat') : w3('No message can be sent to this person any more', 'या व्यक्तीला आता message पाठवता येत नाही', 'इस व्यक्ति को अब message नहीं भेज सकते'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))]),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 18, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(topic?['closed'] is Map || _tm ? w3('This chat is completed', 'हा chat पूर्ण झाला', 'यह chat पूरा हुआ') : topic == null ? w3('An old chat without a subject', 'विषय नसलेला जुना chat', 'बिना विषय का पुराना chat') : w3('No message can be sent to this person any more', 'या व्यक्तीला आता message पाठवता येत नाही', 'इस व्यक्ति को अब message नहीं भेज सकते'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))]),
               m.Text(topic == null ? w3('You can read it. For new work start a new chat.', 'तो वाचता येतो. नवीन कामासाठी नवीन chat सुरू करा.', 'इसे पढ़ सकते हैं। नए काम के लिए नया chat शुरू करें।') : w3('You can read it. New messages are closed.', 'तो वाचता येतो. नवीन message बंद आहेत.', 'इसे पढ़ सकते हैं। नए message बंद हैं।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.4)),
             ]),
           ),
@@ -2103,6 +2264,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           child: m.Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: gold ? (sk.dark ? const Color(0xFFE6CF9A) : const Color(0xFF7A5205)) : sk.muted)),
         ),
       );
+
+  Future<void> _attach() async {
+    final h = await askAttachAny(context);
+    if (h == null || !mounted) return;
+    if (h == 'voice') return _mic();
+    if (h != 'place') return hold!.pick(h);
+    toast(context, w3('Finding your location…', 'तुमची जागा शोधत आहे…', 'आपकी जगह खोज रहा है…'));
+    try {
+      final at = await herePlace();
+      if (mounted) await _send(null, at);
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
+  }
+
+  /// over a message: who wrote it (several people); an old one that was shared when the task was handed over
+  String fromWords(Map x) {
+    final fw = _m(x['fw']), d = _india(fw['at']);
+    if (fw.isNotEmpty) return [_s(fw['by']), if (d != null) '${dayName(_ymd(d))} ${_clock(d)}'].where((v) => v.isNotEmpty).join(', ');
+    return _many && x['mine'] != true ? _s(people.where((p) => p['id'] == x['by']).firstOrNull?['name']) : '';
+  }
 
   Widget _foot() => Container(
         decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.line))),
@@ -2136,10 +2318,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   key: const Key('chat-clip'),
                   tooltip: w3('Attach', 'जोडा', 'जोड़ें'),
                   style: IconButton.styleFrom(backgroundColor: sk.blank, fixedSize: const Size(46, 46)),
-                  onPressed: () async {
-                    final h = await askAttach(context);
-                    if (h != null) await hold!.pick(h);
-                  },
+                  onPressed: _attach,
                   icon: Icon(Icons.attach_file_rounded, size: 21, color: sk.ink),
                 ),
                 const SizedBox(width: DS.s2),
@@ -2172,7 +2351,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({super.key, required this.mine, required this.text, required this.at, required this.files, this.seen = false, this.got = false, this.waiting = false, this.fault = '', this.held = 0, this.onAgain, this.shut = false, this.reply, this.react = const {}, this.onLong, this.onTap, this.left = ''});
+  const _Bubble({super.key, required this.mine, required this.text, required this.at, required this.files, this.seen = false, this.got = false, this.waiting = false, this.fault = '', this.held = 0, this.onAgain, this.shut = false, this.reply, this.react = const {}, this.onLong, this.onTap, this.left = '', this.from = '', this.loc});
+
+  /// a task of several people: who wrote it
+  final String from;
+  final Map? loc;
 
   /// a Quick chat: how long it stays
   final String left;
@@ -2203,6 +2386,7 @@ class _Bubble extends StatelessWidget {
             borderRadius: BorderRadius.circular(18).copyWith(bottomRight: mine ? const Radius.circular(5) : null, bottomLeft: mine ? null : const Radius.circular(5)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            if (from.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 3), child: m.Text(from, key: const Key('msg-from'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.4, fontWeight: FontWeight.w600, color: mine ? const Color(0xFFF1D27A) : waitInk()))),
             if (reply != null)
               Container(
                 margin: const EdgeInsets.only(bottom: 6),
@@ -2214,6 +2398,7 @@ class _Bubble extends StatelessWidget {
               Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_rounded, size: 16, color: soft), const SizedBox(width: 6), Flexible(child: m.Text(text, style: TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: soft)))])
             else if (text.isNotEmpty)
               onLong == null ? SelectableText(text, style: TextStyle(fontSize: 14.5, height: 1.4, color: ink)) : m.Text(text, style: TextStyle(fontSize: 14.5, height: 1.4, color: ink)),
+            if (loc != null) _PlaceTile(loc!, light: mine),
             ChatFiles(files, light: mine),
             if (held > 0) Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.attach_file_rounded, size: 16, color: soft), m.Text('$held', style: TextStyle(fontSize: 13, color: soft))]),
             const SizedBox(height: 3),

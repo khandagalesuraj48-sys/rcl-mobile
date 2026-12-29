@@ -802,7 +802,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// THE LION of the bar (3.269.0 – his words: "lion icon warti click kel ki te fan circle and advertising astil tyat")
   void _lion() {
     HapticFeedback.selectionClick();
-    openLion(context, go: (g) => switch (g) { 'team' => _team(), 'tasks' => _workOpen(), 'approvals' => _quickOpen(ApprovalsScreen(ask: _hr)), 'attendance' => _att(), 'leave' => _att('leave'), 'salary' => _att('pay'), 'policies' => _push(CompanyPoliciesScreen(ask: _hr)), _ => null });
+    openLion(context, ask: _hr, go: (g) => switch (g) { 'team' => _team(), 'tasks' => _workOpen(), 'approvals' => _quickOpen(ApprovalsScreen(ask: _hr)), 'attendance' => _att(), 'leave' => _att('leave'), 'salary' => _att('pay'), 'policies' => _push(CompanyPoliciesScreen(ask: _hr)), _ => null });
   }
   // (3.232.0 – his words of 17-12-2026: "NOTIFICATION MADHE … CLEAR CHA OPTON DE ANI HA NOTIFICATIION HISTRY HE EK TAB BANW BELL ICON APP MADHUN …
   // NOTIFICATION WAR CLICK KEL KI TE KAY KASHYA RELATED AAHE TE OEPN HOYLA HAW") the bell: the ONE Notifications page (the Portal's engine –

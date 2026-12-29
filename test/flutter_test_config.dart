@@ -3,16 +3,19 @@
 // three_test.dart switches the three on again for itself.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:crypto/crypto.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/core/applock.dart';
+import 'package:rcl_mobile/core/caps.dart';
 import 'package:rcl_mobile/core/dictate.dart';
 import 'package:rcl_mobile/screens/home.dart' show homeThree, vehicleSection;
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   setUp(() {
+    Caps.on = Platform.environment['CAPS'] == '1'; // (3.270.0) every word's first letter capital: caps_test.dart switches it on for itself
     homeThree = false;
     // (3.178.0) speak to type by a recording is the server's switch: off for the tests of before (the phone's own listening – theirs);
     // its own test switches it on

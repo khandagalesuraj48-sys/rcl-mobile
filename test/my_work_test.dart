@@ -172,21 +172,6 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s262_$name.png'));
   }
 
-  testWidgets('(3.269.0) nothing for him, but he gave 3: said so, with the way to them – never a bare "nothing"', (t) async {
-    phone(t);
-    final (srv, w, ask) = await start(t);
-    w.tasks.clear();
-    Future<Map<String, dynamic>> ask2(Map<String, dynamic> b) async => {...await ask(b), if (b['action'] == 'workTasks' && b['side'] == 'mine') 'given': 3};
-    await open(t, MyTasksScreen(ask: ask2));
-    expect(find.text('0 for you, 3 given by you'), findsOneWidget);
-    expect(find.text('No task for you now'), findsOneWidget);
-    expect(txt(t, 'mt-s-given-n'), '3');
-    await shot(t, 'tasks_gave');
-    await tapKey(t, 'mt-gave-see');
-    expect(find.byKey(const Key('mt-gave')), findsNothing);
-    expect(srv.hrSent.where((x) => x['action'] == 'workTasks').last['side'], 'given');
-  }, tags: 'golden');
-
   testWidgets('(3.262.0) the list; a report: what is missing is said, sent once after a fault; not done by voice; a task done', (t) async {
     phone(t);
     hoCamera();
@@ -195,11 +180,10 @@ void main() {
     addTearDown(() => voice.listenOnce = l0);
     final (_, w, ask) = await start(t);
     await open(t, MyTasksScreen(ask: ask));
-    expect(txt(t, 'mt-daily'), '2 of 4 completed');
-    expect(find.text('Submit by 18:00'), findsOneWidget);
-    expect(find.text('From Suresh Kale'), findsOneWidget);
-    expect(find.text('Due today'), findsOneWidget);
-    expect(find.text('To do 1'), findsOneWidget);
+    expect(txt(t, 'mt-daily'), '2 of 4 done, send by 06:00 PM');
+    expect(find.text('Suresh Kale'), findsOneWidget);
+    expect(find.text('1 task'), findsOneWidget);
+    await tapKey(t, 'mt-daily-open');
     await shot(t, 'work_list');
     // Today's progress: one photo and a quantity
     await tapKey(t, 'mw-i-3');
@@ -227,7 +211,7 @@ void main() {
     await net(t);
     final s = w.sent.where((x) => x['action'] == 'workSubmit').toList();
     expect([s.length, s[0]['client_id'] == s[1]['client_id'], s[1]['duty'], s[1]['done'], s[1]['qty'], (s[1]['files'] as List).length, s[1]['note'], w.files.length], [2, true, 3, true, 120, 1, 'पाऊस झाला', 1], reason: 'the same number; the photo that arrived is not sent twice');
-    expect(txt(t, 'mt-daily'), '3 of 4 completed');
+    expect(find.text('3 of 4 done'), findsWidgets);
     // Site photos: not done, why by voice
     await tapKey(t, 'mw-i-4');
     await tapKey(t, 'wr-not');
@@ -239,18 +223,25 @@ void main() {
     final no = w.sent.lastWhere((x) => x['action'] == 'workSubmit');
     expect([no['duty'], no['done'], no['why'], no['files']], [4, false, 'पाऊस झाला', []]);
     // the task: a photo or a PDF is never compulsory (3.267.0)
-    await t.drag(find.byKey(const Key('mt-page')), const Offset(0, 900));
-    await settle(t, 300);
-    await tapKey(t, 'mt-done-7');
+    await tapKey(t, 'hr-back');
+    expect(txt(t, 'mt-daily'), 'All 4 done');
+    await tapKey(t, 'mate-E00009');
+    expect(find.text('Due today'), findsOneWidget);
+    expect(find.byKey(const Key('mt-t-7')), findsOneWidget);
+    final seven = {...w.tasks.first, 'who': {'id': '9', 'name': 'Suresh Kale'}};
+    await open(t, TaskScreen(ask: ask, task: seven, given: false, today: '2026-10-14')); // (its chat: my_tasks_test.dart)
+    await tapKey(t, 'mt-mark');
     expect(find.text('Mark as done?'), findsOneWidget);
     await shot(t, 's268_task_done');
     await tapKey(t, 'td-send');
     await net(t);
     final dn = w.sent.lastWhere((x) => x['action'] == 'workTaskDone');
     expect([dn['id'], dn['files']], [7, []]);
-    expect(find.text('To do 0'), findsOneWidget);
-    await tapKey(t, 'mt-n-review');
-    expect(find.text('In review'), findsOneWidget, reason: 'the card');
+    await open(t, MyTasksScreen(ask: ask));
+    await tapKey(t, 'mate-E00009');
+    expect(find.text('In review'), findsOneWidget, reason: 'the line');
+    await tapKey(t, 'hr-back');
+    await tapKey(t, 'mt-daily-open');
     // what was sent opens to look, and can be corrected
     await tapKey(t, 'mw-i-3');
     expect(find.byKey(const Key('wr-sent')), findsOneWidget);
@@ -345,23 +336,17 @@ void main() {
     // the tasks he gave: by task, by person, search, Remind, Review – send back, accept
     await open(t, MyTasksScreen(ask: ask));
     await tapKey(t, 'mt-s-given');
-    expect([find.text('Pending 3').evaluate().length, find.text('All 7').evaluate().length], [1, 1]);
+    expect(find.text('2 people are working'), findsOneWidget);
     await shot(t, 'tasks_given');
-    await tapKey(t, 'mt-remind-13');
-    expect(w.reminded.contains('t13'), isTrue);
-    expect(find.text('Reminded'), findsOneWidget);
-    await settle(t, 3500);
-    await tapKey(t, 'mt-by-person');
-    expect(find.text('3 completed'), findsOneWidget);
-    await shot(t, 'tasks_people');
-    await tapKey(t, 'mt-by-task');
-    await t.enterText(find.byKey(const Key('mt-q')), 'safety');
+    await t.enterText(find.byKey(const Key('mt-q')), 's');
     await settle(t, 300);
-    expect(find.textContaining('Pending '), findsOneWidget);
-    expect(find.text('Site photos of km 14'), findsNothing);
+    expect(find.byKey(const Key('mate-E00033')), findsOneWidget);
     await t.enterText(find.byKey(const Key('mt-q')), '');
     await settle(t, 300);
-    await tapKey(t, 'mt-review-12');
+    await tapKey(t, 'mate-E00032');
+    expect(find.text('Shuttering check at pier P3'), findsOneWidget);
+    await tapKey(t, 'hr-back');
+    await open(t, MyTasksScreen(ask: ask, given: true, task: 12));
     expect(txt(t, 'wa-note'), 'Level and props checked. Ready for concrete.');
     await shot(t, 'work_accept');
     await tapKey(t, 'wa-no');
@@ -377,14 +362,17 @@ void main() {
     await tapKey(t, 'mt-new');
     await tapKey(t, 'new-task');
     await tapKey(t, 'wg-send');
+    expect(find.textContaining('Write the task'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('wg-what')), 'Culvert');
+    await tapKey(t, 'wg-send');
     expect(find.textContaining('select the person'), findsOneWidget);
     await tapKey(t, 'wg-to');
     await t.enterText(find.byKey(const Key('ww-q')), 'vikas');
     await settle(t, 500);
     await net(t);
     await tapKey(t, 'ww-E00032');
+    await tapKey(t, 'ww-ok');
     await t.enterText(find.byKey(const Key('wg-what')), 'Culvert 12/400 marking पूर्ण करा');
-    await tapKey(t, 'wg-d1');
     await shot(t, 'work_give');
     await tapKey(t, 'wg-send');
     await net(t);

@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
@@ -15,9 +16,11 @@ import '../core/hr_cache.dart';
 import '../core/team_tv.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_skin.dart';
+import '../ui/royal_kit.dart' show RK, rkButton;
 import '../ui/set_list.dart' show under;
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
+import 'messages.dart' show openChat;
 import 'team_insight.dart';
 import 'team_tv_kit.dart';
 import 'team_tv_more.dart';
@@ -178,15 +181,16 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
         tvCard(child: tvEmpty(tv(_office ? 'Nobody is on this site in HR yet.' : 'Nobody reports to you in HR yet.'))),
       ];
     }
-    final counting = math.max(tvI(month['waiting']), tvI(prev['waiting'])), loose = tvI(j['loose']), of = tvM(j['of']);
+    final counting = math.max(tvI(month['waiting']), tvI(prev['waiting'])), loose = tvI(j['loose']);
     return [
       if (sites.length > 1 && scope.boss.isEmpty) _siteChips(sites),
+      if (scope.boss.isNotEmpty) ...[_BossHead(key: ValueKey('boss-${scope.boss}'), ask: ask, id: scope.boss), tvSection(w3('His Team', 'त्याची टीम', 'उसकी टीम'))],
       TvDayBar(day: day, today: today, onDay: (d) => _set(d: d)),
       _hero(live, team),
       tvSection(now ? tv('Today') : tvDay(day), more: tv('Press a number')),
       _tiles(live, w),
       if (tvL(j['people']).isNotEmpty) ...[
-        tvSection(scope.boss.isEmpty ? tv(_office ? 'Managers and their teams' : 'Reports to me') : tv('Reports to {0}', [scope.bossName]), more: tv('All {0}', [tvL(j['people']).length + tvI(j['more'])]), key: 'tv-all', onTap: () => tvGo<void>(context, TeamTvList(ask: ask, scope: scope, group: 'all', day: day))),
+        tvSection(scope.boss.isEmpty ? tv(_office ? 'Managers and their teams' : 'Reports to me') : w3('Reports To Him', 'त्यांना report करणारे', 'उन्हें report करने वाले'), more: tv('All {0}', [tvL(j['people']).length + tvI(j['more'])]), key: 'tv-all', onTap: () => tvGo<void>(context, TeamTvList(ask: ask, scope: scope, group: 'all', day: day))),
         tvCard(
           pad: EdgeInsets.zero,
           child: Column(children: [for (final (i, p) in tvL(j['people']).indexed) p['team'] != null ? tvBoss(p, first: i == 0, onTap: () => _team(p)) : tvPerson(p, first: i == 0, onTap: () => _person(p), chat: ask, day: day.isEmpty ? today : day)]),
@@ -199,8 +203,6 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
       if (loose > 0) tvNote(tv(loose == 1 ? '{0} person has no reporting manager in HR.' : '{0} people have no reporting manager in HR.', [loose]), key: 'tv-loose', icon: Icons.person_search_rounded, link: tv('Show'), linkKey: 'tv-loose-show', onTap: () => tvGo<void>(context, TeamTvSites(ask: ask, loose: true))),
       if (counting > 0) tvNote(tvCounting(counting), key: 'tv-counting', icon: Icons.schedule_rounded),
       _month(month, prev, w),
-      if (scope.boss.isNotEmpty && tvS(of['id']).isNotEmpty)
-        _meRow(of, tv('His details'), () => _person(of)),
       if (tvL(_sites['rows']).isNotEmpty) ...[
         tvSection(tv('Sites'), more: tv('All {0}', [tvL(_sites['rows']).length]), key: 'tv-sites', onTap: () => tvGo<void>(context, TeamTvSites(ask: ask))),
         for (final z in tvL(_sites['rows']).take(3)) tvSiteCard(context, ask, z, today),
@@ -405,19 +407,6 @@ class _TeamTvHomeState extends TvRead<TeamTvHome> {
     );
   }
 
-  Widget _meRow(Map p, String line, VoidCallback onTap, {String mark = ''}) => tvCard(
-        key: const Key('tv-me'),
-        pad: const EdgeInsets.symmetric(horizontal: DS.s3 + 1, vertical: DS.s2 + 2),
-        color: sk.dark ? null : const Color(0xFFF7F9FD),
-        onTap: onTap,
-        child: Row(children: [
-          tvFace(p, size: 42),
-          const SizedBox(width: DS.s3 - 1),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [Text(tvS(p['name']), style: tvName()), if (mark.isNotEmpty) tvMark(mark, 'n')]), Text(line, style: tvSub())])),
-          Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint),
-        ]),
-      );
-
   List<Widget> _deptCard(List<Map> rows) {
     final l = [...rows]..sort((a, b) => tvI(b['team']) - tvI(a['team']));
     return [
@@ -516,6 +505,85 @@ class TeamTvList extends StatelessWidget {
 }
 
 /// the list itself – a page of its own on a phone, the right half of the first screen on a tablet
+/// (3.270.0 – his words: "my team madhe all site warun manager war click kel ki tyachi details adhi"; his approved picture 30) THE MANAGER HIMSELF on top of his team: today's IN / OUT, who he is, Message · Call · All details.
+class _BossHead extends StatefulWidget {
+  const _BossHead({super.key, required this.ask, required this.id});
+  final HrAsk ask;
+  final String id;
+  @override
+  State<_BossHead> createState() => _BossHeadState();
+}
+
+class _BossHeadState extends State<_BossHead> {
+  Map j = const {};
+  bool gone = false;
+  @override
+  void initState() {
+    super.initState();
+    widget.ask({'action': 'tvPerson', 'id': widget.id}).then((r) => mounted ? setState(() => j = r) : null, onError: (_) => mounted ? setState(() => gone = true) : null); // (not his to see: his team alone)
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = tvM(j['emp']);
+    if (gone) return const SizedBox.shrink();
+    if (e.isEmpty) return Container(height: 118, margin: const EdgeInsets.only(bottom: DS.s3), decoration: sk.box(radius: 24));
+    final shift = e['shift'] is Map ? e['shift'] as Map : null, mobile = tvS(e['mobile']), st = tvState(tvS(e['k']));
+    String t(Object? v) => tvS(v).isEmpty ? '– –' : tvS(v);
+    void all() => tvGo<void>(context, TeamTvPerson(ask: widget.ask, id: widget.id, name: tvS(e['name'])));
+    final facts = [
+      (w3('Department', 'विभाग', 'विभाग'), tvS(e['department'])),
+      (w3('Site', 'साइट', 'साइट'), tvS(e['site_name'])),
+      (w3('Reports To', 'रिपोर्टिंग', 'रिपोर्टिंग'), tvS(e['boss'])),
+      (w3('Category', 'प्रकार', 'श्रेणी'), tvS(e['category'])),
+      (w3('Shift', 'शिफ्ट', 'शिफ्ट'), shift == null ? '' : '${shift['from']} – ${shift['to']}'),
+      (w3('Joined On', 'रुजू', 'शामिल'), tvS(e['joined_on']).isEmpty ? '' : tvDmy(tvS(e['joined_on']))),
+    ].where((x) => x.$2.isNotEmpty).toList();
+    return Column(key: const Key('tv-boss'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      tvNavy(
+        pad: const EdgeInsets.all(DS.s3 + 2),
+        child: Row(children: [
+          tvFace(e, size: 70, square: true),
+          const SizedBox(width: DS.s3 + 1),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tvS(e['name']), style: tvBig(17.5, c: tvWhite)),
+              const SizedBox(height: 3),
+              Text(tvId(e), style: tvSub(tvGold)),
+              const SizedBox(height: DS.s2),
+              Wrap(spacing: DS.s3, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text('IN ${t(e['in'])}   OUT ${t(e['out'])}', key: const Key('tv-boss-day'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: tvWhite)),
+                tvMark(st.$1, st.$2),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+      const SizedBox(height: DS.s3),
+      tvCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          LayoutBuilder(
+            builder: (_, b) => Wrap(runSpacing: DS.s3, children: [
+              for (final (k, v) in facts)
+                SizedBox(
+                  width: b.maxWidth < 230 ? b.maxWidth : b.maxWidth / 2 - .5,
+                  child: Padding(padding: const EdgeInsets.only(right: DS.s2), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(k, style: tvSub()), Text(v, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))])),
+                ),
+            ]),
+          ),
+          const SizedBox(height: DS.s4),
+          Row(children: [
+            Expanded(child: rkButton(tv('Message'), key: const Key('tv-boss-msg'), height: 46, size: 14, onTap: () => openChat(context, widget.ask, e))),
+            if (mobile.isNotEmpty) ...[const SizedBox(width: DS.s2), Expanded(child: rkButton(tv('Call'), key: const Key('tv-boss-call'), kind: RK.line, height: 46, size: 14, onTap: () => launchUrl(Uri.parse('tel:$mobile'))))],
+            const SizedBox(width: DS.s2),
+            Expanded(child: rkButton(w3('All Details', 'सर्व माहिती', 'पूरी जानकारी'), key: const Key('tv-boss-all'), kind: RK.line, height: 46, size: 14, onTap: all)),
+          ]),
+        ]),
+      ),
+    ]);
+  }
+}
+
 class TeamTvListPane extends StatefulWidget {
   const TeamTvListPane({super.key, required this.ask, required this.scope, required this.group, this.day = '', this.q = '', this.whole = false});
   final HrAsk ask;

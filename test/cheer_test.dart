@@ -124,7 +124,8 @@ void main() {
     await home(t);
     expect(k('bday-page'), findsOneWidget);
     expect(played, contains('bday'));
-    expect(find.text('Happy birthday, Rahul!'), findsOneWidget);
+    expect(k('bday-title'), findsOneWidget);
+    await tapKey(t, 'bday-see');
     await tapKey(t, 'wish-thank-7');
     await t.enterText(k('thank-box'), 'Thank you sir');
     await tapKey(t, 'thank-send');

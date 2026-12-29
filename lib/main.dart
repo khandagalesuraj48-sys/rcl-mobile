@@ -1,4 +1,4 @@
-import 'dart:async' show Timer;
+import 'dart:async' show Timer, unawaited;
 import 'dart:io' show Platform;
 import 'dart:ui' show PlatformDispatcher, PointerDeviceKind;
 
@@ -12,6 +12,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart' sh
 import 'package:path_provider/path_provider.dart';
 
 import 'config.dart';
+import 'core/caps.dart';
 import 'core/alerts.dart';
 import 'core/api.dart';
 import 'core/live_chan.dart' show liveNav;
@@ -216,6 +217,7 @@ void main() {
     session.api.freshConnections();
   });
   runApp(RclApp(session: session, lock: lock));
+  unawaited(Caps.learn()); // (3.270.0) every word's first letter capital
   Alerts.launchedWith().then((r) {
     if (r != null) Fcm.tapped(session, PushTap.of(r.payload, r.actionId));
   });

@@ -2,6 +2,7 @@
  * the words in three languages (tv_words.dart – the web's own), the days, the amounts, the groups, what the list is narrowed to. Nothing is counted here: every number is rcl-hr's (lib/act_tv.js). */
 import 'package:flutter/material.dart' show Color, IconData, Icons;
 
+import 'caps.dart';
 import 'lang.dart';
 import 'tv_words.dart';
 
@@ -18,7 +19,7 @@ String tv(String en, [List<Object?> v = const []]) {
   for (var i = 0; i < v.length; i++) {
     s = s.replaceAll('{$i}', '${v[i] ?? ''}');
   }
-  return s;
+  return Lang.i.turning ? s : Caps.of(s);
 }
 
 num tvN(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
