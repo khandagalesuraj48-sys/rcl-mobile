@@ -63,7 +63,6 @@ import 'cheer_screens.dart' show cheerPops;
 import 'hr_me.dart';
 import 'hr_more.dart' show HrSignIn, kHrOut;
 import 'hr_places.dart';
-import 'leave.dart';
 import 'hr_office.dart' show ApprovalsScreen;
 import 'my_docs.dart' show docsToVerify;
 import 'my_work.dart' show MyWorkScreen, askWorkAfterOut, workOn; // (3.262.0)
@@ -71,6 +70,7 @@ import '../core/my_work.dart' show WorkOut;
 import 'messages.dart' show MessagesScreen;
 import 'my_requests.dart';
 import 'notes_screens.dart' show NotesScreen;
+import 'pop_cards.dart' show PopCards;
 import 'record_fix.dart' show completeRecord, recordMissing;
 import 'smart_onboard.dart' show SmartOfficeScreen;
 import 'why_stop.dart' show stopReasons, whyStop;
@@ -160,7 +160,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// (3.161.0) he signed out of HR on this phone – [HrSignIn] is shown instead of the pages
   bool _hrOut = false;
 
-  int tab = 0; // 0 Home · 1 Attendance · 2 Leave · 3 Me
+  int tab = 0; // 0 Home · 1 Attendance (with Apply leave) · 2 Chat · 3 Me
   int gen = 0; // (the Attendance and Leave pages of the bar are read again after a punch)
   Map<String, dynamic>? day, month, leave, mine; // myAttend, myMonth, myLeave, myHr
   List<Map> regs = [];
@@ -290,12 +290,34 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       await Cheer.i.load(_hr);
       if (!mounted) return;
       setState(() {});
-      await cheerPops(context, _hr, free: () => mounted && tab == 0 && !opening && ModalRoute.of(context)?.isCurrent == true && WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused);
+      await cheerPops(context, _hr, free: () => tab == 0 && _free());
+    });
+  }
+
+  /// may something open by itself over this page: HR's pages in front, no punch being made or sent, nothing being typed
+  bool _free() => mounted && !opening && AttendSender.going.isEmpty && ModalRoute.of(context)?.isCurrent == true && WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused && FocusManager.instance.primaryFocus?.context?.widget is! EditableText;
+
+  /// (3.267.0 – his words: "notification kahi pn asel tr app open kel ki pop up yeil") what came in, as big cards (screens/pop_cards.dart): after Home is read, and when something comes while the app is open
+  Timer? _popLater;
+  int _popAt = 0;
+  void _popSoon({bool now = false}) {
+    final t = AttendKit.kit.now();
+    if (!now && _popAt > 0 && t - _popAt < 60000) return;
+    _popLater?.cancel();
+    _popLater = Timer(Duration(milliseconds: now ? 1200 : 2600), () async {
+      if (!_free()) return;
+      _popAt = AttendKit.kit.now();
+      await PopCards.show(context, _hr, free: _free);
+      if (!mounted) return;
+      _chatSoon(now: true);
+      unawaited(Notes.i.refresh());
+      unawaited(_fresh()); // (something decided on a card counts as a change)
     });
   }
 
   /// (3.265.0) MESSAGES (rcl-hr `chatHome`): how many he has not read – asked quietly after Home, never with a punch; at most once in a minute; an HR server of before / its table not there: no sign, asked again after 30 minutes
   Map _chat = const {};
+  int get _unread => _chat['unread'] is num ? (_chat['unread'] as num).toInt() : 0;
   int _chatAt = 0;
   Timer? _chatLater;
   void _chatSoon({bool now = false}) {
@@ -310,11 +332,6 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         if (mounted) setState(() => _chat = j);
       } catch (_) {/* what was shown stays */}
     });
-  }
-
-  Future<void> _messages() async {
-    await Navigator.of(context).push(hrRoute<void>(MessagesScreen(ask: _hr)));
-    if (mounted) _chatSoon(now: true);
   }
 
   Future<void> _workOpen() async {
@@ -366,6 +383,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     _workLater?.cancel();
     _chatLater?.cancel();
     _cheerLater?.cancel();
+    _popLater?.cancel();
     Cheer.wake.removeListener(_cheerSoon);
     _sync.removeListener(_synced);
     AttendRemind.marked.removeListener(_synced);
@@ -687,6 +705,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     });
     if (!only) _workSoon(); // (3.262.0) after everything of Home – and only then
     _chatSoon();
+    _popSoon();
     _cheerSoon();
   }
 
@@ -716,6 +735,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   /// (3.198.0) only the Quick actions, asked again (a notification came; back from one of their pages)
   bool _qAsking = false;
   Future<void> _quickAgain() async {
+    _popSoon(now: true); // (3.267.0)
     if (mounted) _chatSoon(now: _chat['on'] == true && AttendKit.kit.now() - _chatAt > 5000);
     if (_qAsking || !mounted || day == null) return;
     _qAsking = true;
@@ -826,7 +846,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         child: switch (tab) {
         // (3.116.0, "ek feture ekach thikani asaw") Attendance = the month; today and marking are Home's
         1 => AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true),
-        2 => LeaveScreen(key: ValueKey('tab-leave-$gen'), ask: _hr, embedded: true),
+        2 => MessagesScreen(key: const Key('tab-chat'), ask: _hr, embedded: true, onRead: (n) { // (3.267.0) the work chat has its own place in the bar
+            if (mounted && n != _unread) setState(() => _chat = {..._chat, 'on': true, 'unread': n});
+          }),
         3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onClose: _closeMenu),
         _ => AnnotatedRegion<SystemUiOverlayStyle>(
             value: SysBars.on(darkTop: true, darkBottom: sk.dark), // (3.266.0) the phone's clock and signs white on the royal head
@@ -935,10 +957,40 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Widget _top(Session s) {
     final t = DateTime.fromMillisecondsSinceEpoch(_nowMs() + 19800000, isUtc: true), h = t.hour;
     final un = (mine?['notices'] as Map?)?['unread'], old = un is num ? un.toInt() : 0;
-    Widget sign(String key, IconData icon, int n, String tip, VoidCallback go) => Stack(clipBehavior: Clip.none, children: [
-          hrIconBox(icon, key: Key(key), size: 44, icon: 21, tooltip: tip, onTap: go),
-          if (n > 0) Positioned(right: -5, top: -5, child: IgnorePointer(child: countBadge(n, key: Key('$key-n')))),
-        ]);
+    // (3.267.0 – his words: "notification bell cha size motha pill shape") the bell with what waits, one gold-edged pill
+    Widget bell(int n) => Semantics(
+          button: true,
+          label: n > 0 ? '${_t('Notifications', 'Notifications')}, $n' : _t('Notifications', 'Notifications'),
+          child: GestureDetector(
+            key: const Key('hh-bell'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _notices,
+            child: Bounce(
+              to: .92,
+              child: Container(
+                height: 46,
+                constraints: const BoxConstraints(minWidth: 60),
+                padding: EdgeInsets.symmetric(horizontal: n > 0 ? 9 : 16),
+                decoration: BoxDecoration(color: sk.dark ? const Color(0xFF26262B) : Colors.white, borderRadius: BorderRadius.circular(23), border: Border.all(color: const Color(0xFFD9A93F), width: 1.8), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4))]),
+                child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  if (n > 0) const SizedBox(width: 7),
+                  Icon(Icons.notifications_rounded, size: 24, color: sk.dark ? Royal.goldDark : const Color(0xFF0E1C44)),
+                  if (n > 0) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 28),
+                      height: 28,
+                      padding: const EdgeInsets.symmetric(horizontal: 7),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: const Color(0xFFD93025), borderRadius: BorderRadius.circular(14)),
+                      child: m.Text(n > 99 ? '99+' : '$n', key: const Key('hh-bell-n'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                    ),
+                  ],
+                ]),
+              ),
+            ),
+          ),
+        );
     return Row(children: [
       if (widget.inErp) Padding(padding: const EdgeInsets.only(right: 10), child: hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hh-back'), size: 44, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
       Expanded(
@@ -952,9 +1004,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         ),
       ),
       const SizedBox(width: DS.s2),
-      if (_chat['on'] == true) ...[sign('hh-chat', Icons.chat_bubble_outline_rounded, _chat['unread'] is num ? (_chat['unread'] as num).toInt() : 0, _t('Messages', 'Messages'), _messages), const SizedBox(width: DS.s2 + 2)],
       // (3.232.0) the bell opens the ONE Notification Centre: its count is that list's unread (the Portal's); a Portal of before: HR's own
-      ListenableBuilder(listenable: Notes.i, builder: (_, __) => sign('hh-bell', Icons.notifications_none_rounded, Notes.i.there ? Notes.i.unread : old, _t('Notifications', 'Notifications'), _notices)),
+      ListenableBuilder(listenable: Notes.i, builder: (_, __) => bell(Notes.i.there ? Notes.i.unread : old)),
     ]);
   }
 
@@ -1080,7 +1131,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final (String state, String big, String under) = switch (sky) {
       Sky.day => (_t('On duty since $lastIn', '$lastIn पासून कामावर'), 'PUNCH OUT', _t('Tap to mark', 'दाबा')), // (3.159.0, asked 21-11-2026: "sign in and sign out diste – tyache jagi punch in and punch out as banaw")
       Sky.dusk => closed
-          ? (_t('Closed by itself – absent', 'आपोआप बंद – गैरहजर'), _t('ABSENT', 'गैरहजर'), _t('Regularize the day', 'Regularize करा'))
+          ? (_t('Closed automatically – absent', 'आपोआप बंद – गैरहजर'), _t('ABSENT', 'गैरहजर'), _t('Regularize the day', 'Regularize करा'))
           : (_t('Today is done', 'आजची हजेरी पूर्ण'), _t('DONE', 'पूर्ण'), _t('See your month', 'महिना पहा')),
       // (3.232.0 – his words of 17-12-2026: "KAY PROBLEM AAHE KONTE DETAIL MISSING AAHE TE EMPLOYEE SWATAA FILL KREL") pressed: why, with what to do
       Sky.grey => (
@@ -1249,7 +1300,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final items = <(String, IconData, Color, Color, String, int, Color, VoidCallback)>[
       if (ap != null) ('hq-appr', Icons.fact_check_outlined, const Color(0xFF1F55C4), const Color(0xFFE3EBFB), _t('Approvals', 'Approvals'), n(ap, 'count'), red, () => _quickOpen(ApprovalsScreen(ask: _hr))),
       if (on != null) ('hq-onb', Icons.how_to_reg_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), short ? 'Onboarding' : 'Smart Onboarding', n(on, 'count'), red, () => _quickOpen(SmartOfficeScreen(ask: _hr))),
-      if (rq != null) ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), short ? _t('Requests', 'विनंत्या') : _t('My Requests', 'माझ्या विनंत्या'), n(rq, 'pending'), sk.dark ? const Color(0xFF5A5A62) : const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
+      if (rq != null) ('hq-req', Icons.assignment_outlined, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB), short ? _t('Requests', 'विनंत्या') : _t('My requests', 'माझ्या विनंत्या'), n(rq, 'pending'), sk.dark ? const Color(0xFF5A5A62) : const Color(0xFF13203F), () => _quickOpen(MyRequestsScreen(ask: _hr))),
       ('hh-reqs', Icons.edit_calendar_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularize', waiting, red, _requests),
       // (3.232.0 – his words of 17-12-2026: "SALARY SLIP CH NAME FKT SALARY DE") – this month so far on top, then the slips
       ('hh-slip', Icons.payments_outlined, const Color(0xFF0B5FA5), const Color(0xFFE3EEFB), _t('Salary', 'पगार'), 0, red, _slips),
@@ -1319,12 +1370,12 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     ]);
   }
 
-  // ---- MY TEAM | MY TASK, side by side (3.265.0 – his words: "My team je aahe te 2 yat split, my team and my task as asel"). My team: who has a team (or the HR office's sites); My task: his work of today (rcl-hr `myWork`: how many of it are done – asked only once he is IN) –
+  // ---- MY TEAM | MY TASKS, side by side (3.265.0 – his words: "My team je aahe te 2 yat split, my team and my task as asel"). My team: who has a team (or the HR office's sites); My task: his work of today (rcl-hr `myWork`: how many of it are done – asked only once he is IN) –
   //      without a team it takes the whole width.
   Widget? _teamTask() {
-    final may = work?['may'] is Map ? work!['may'] as Map : const {}, has = work?['ready'] != false; // (an HR server of before: no My Work)
+    final has = work?['ready'] != false; // (an HR server of before: no My Work)
     final n = work?['n'] is Map ? work!['n'] as Map : const {}, all = n['all'] is num ? (n['all'] as num).toInt() : 0, done = n['done'] is num ? (n['done'] as num).toInt() : 0;
-    final team = _teamN > 0 || _teamOffice > 0;
+    final team = _teamN > 0 || _teamOffice > 0, pend = n['pend'] is num ? (n['pend'] as num).toInt() : (workOn(work) ? all - done : 0);
     if (!team && !has) return null;
     final said = workOn(work) && all > 0;
     Widget card(String key, IconData sign, String title, String sub, VoidCallback go, {double? part}) => Expanded(
@@ -1364,21 +1415,21 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
         if (team && has) const SizedBox(width: DS.s3),
         if (has)
-          card('hh-work', Icons.assignment_rounded, _t('My task', 'माझे काम'), said ? _t('$done of $all done', '$all पैकी $done झाले') : work == null ? _t('Today', 'आज') : may['work'] == true || may['summary'] == true ? _t('My team\'s work', 'टीमचे काम') : _t('Nothing for today', 'आज काही नाही'), _workOpen, part: said ? done / all : null),
+          card('hh-work', Icons.task_alt_rounded, _t('My tasks', 'माझी कामे'), work == null ? _t('Today', 'आज') : pend > 0 ? _t('$pend pending', '$pend बाकी') : said ? _t('All done', 'सगळे झाले') : _t('Nothing pending', 'काही बाकी नाही'), _workOpen, part: said ? done / all : null),
       ]),
     );
   }
 
   // (3.266.0 – his words of 29-12-2026: "remove for you section from home screen") no "For you" on Home: a day without a punch is in Attendance, his papers in the menu, what waits in the bell
 
-  // ---- THE BAR – "the hill" (ui/hill_bar.dart; 3.265.0, his pick "4"): Home · Attendance · Leave · ☰ (✕ while the menu is open, a red dot when something in it waits)
+  // ---- THE BAR – "the hill" (ui/hill_bar.dart; 3.265.0, his pick "4"): Home · Attendance · Chat · ☰ (✕ while the menu is open, a red dot when something in it waits)
   Widget _nav() => HillBar(
         key: const Key('hr-nav'),
         at: tab,
         items: [
           const HillItem('nav-home', Icons.home_rounded, 'Home'),
           HillItem('nav-att', Icons.event_available_rounded, _t('Attendance', 'हजेरी')),
-          HillItem('nav-leave', Icons.description_rounded, _t('Leave', 'रजा')),
+          HillItem('nav-chat', Icons.forum_rounded, 'Chat', count: _unread),
           tab == 3 ? HillItem('nav-me', Icons.close_rounded, _t('Close', 'बंद')) : HillItem('nav-me', Icons.menu_rounded, 'Menu', dot: _menuWaits, dotKey: 'nav-me-dot'),
         ],
         onTap: (i) => i == 3 ? (tab == 3 ? _closeMenu() : _openMenu()) : _go(i),

@@ -4,6 +4,9 @@
  *   ChatScreen     – one conversation: older messages on "Older messages", what a message is about ("IN 09:22 · 22 min late"), photos and PDFs opened inside the app; a message that did not go stays with "Send again" (the same number: never twice)
  *   openChat       – from My team: straight to that person
  *   FileHold, FilesRow, ChatFiles – attachments, the same in EVERY chat (also req_talk.dart: the question of "Send back" and its answer – [FileHold.lines] carries them in the text, lib/chatfile.js takes them off)
+ *   WORK CHAT (3.267.0, 29-12-2026 – his words: "he chat whats app sarke nasel … kam related te chats astil, kam zal ki prt tya vihaywar charcha nahi, nehmi pending warti completed khali jatil"; his approved pictures Final_8, Final_9; rcl-hr step 53):
+ *   a chat begins with what it is about ([_TopicScreen]: leave · attendance · task · document · advance or loan · site work); Pending on top, Completed under it; the leave decided / the task accepted / "Mark as completed" closes it –
+ *   it can then only be read. Every question to the server says `v: 2`; the chats of before have no subject and are read only.
  *   LOCKED END TO END (core/chat_seal.dart): the words and the files of a conversation are sealed on this phone and opened on the two phones only. The questions of a request are the approval's own and are not of this.
  *   PinScreen      – his 6-digit PIN (his choice): the old messages on a new phone
  * Nothing of a conversation is kept on the phone. */
@@ -29,6 +32,8 @@ import '../core/notes.dart' show Notes;
 import '../core/session.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal.dart';
+import '../ui/royal_kit.dart';
 import '../ui/scope.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/t.dart';
@@ -397,13 +402,137 @@ Future<bool> _keysReady(Session s, HrAsk ask, String serverKid) async {
   }
 }
 
+/// messages opened on this phone (a sealed one that this phone cannot open: shut)
+Future<List<Map>> _readMsgs(Object? l) async {
+    final out = <Map>[];
+    for (final x in _l(l)) {
+      final o = x['enc'] is Map ? await ChatSeal.i.read(x['enc']) : null, inner = _l(o?['f']), f = _l(x['files']);
+      out.add({
+        ...x,
+        if (x['enc'] is Map) 'shut': o == null,
+        if (o != null) ...{
+          'text': _s(o['t']),
+          'reply': o['r'],
+          'files': [for (var i = 0; i < f.length && i < inner.length; i++) {'k': inner[i]['t'], 'n': inner[i]['n'], 'd': inner[i]['d'], 'key': inner[i]['k'], 't': f[i]['t']}],
+        } else if (x['enc'] is Map) 'files': const [],
+      });
+    }
+    return out;
+  }
+
+/// (3.267.0) THE POP-UP (screens/pop_cards.dart): the chats with something he has not read, opened on this phone – nothing is marked as read by it
+Future<List<Map>> chatPops(Session s, HrAsk ask) async {
+  final r = await ask({'action': 'chatPop'}), l = _l(r['rows']);
+  if (l.isEmpty) return const [];
+  ChatSeal.i.learn(r['keys']);
+  if (!await _keysReady(s, ask, _s(r['my_kid']))) return const [];
+  return [for (final x in l) if (x['topic'] is Map) {...x, 'msgs': await _readMsgs(x['msgs']), 'quote': x['quote'] is Map ? (await _readMsgs([x['quote']])).first : null}];
+}
+
+/// his answer given on the pop-up: sealed for the other phone, as from the conversation itself
+Future<void> chatAnswer(HrAsk ask, Map chat, String text, {FileHold? hold, required String cid}) async {
+  final inner = hold?.inner ?? const <Map>[];
+  await ask({'action': 'chatSend', 'v': 2, 'id': chat['id'], 'enc': await ChatSeal.i.seal({'t': text, if (inner.isNotEmpty) 'f': inner}, _s(chat['kid'])), 'kind': inner.isEmpty ? 'text' : _s(inner.first['t']), 'files': hold?.body ?? const <Map>[], 'client_id': cid});
+}
+
+String chatNewId() => _Out('', const [], const [], null, null).cid;
+
 String _kindWord(String k) => switch (k) { 'photo' => 'Photo', 'pdf' => 'PDF', 'voice' => w3('Voice message', 'आवाजाचा message', 'आवाज़ का message'), _ => '' };
 String lockedWords() => w3('Locked – it was sent to your other phone', 'Lock आहे – तुमच्या दुसऱ्या फोनवर आला होता', 'Lock है – आपके दूसरे फ़ोन पर आया था');
 
+/* ───────── what a chat is about ───────── */
+IconData topicIcon(String k) => switch (k) {
+      'leave' => Icons.event_note_rounded,
+      'attendance' || 'regularize' || 'outside_punch' => Icons.edit_calendar_rounded,
+      'task' => Icons.task_alt_rounded,
+      'document' => Icons.folder_rounded,
+      'loan' => Icons.account_balance_wallet_rounded,
+      _ => Icons.engineering_rounded
+    };
+String topicKind(String k) => switch (k) {
+      'leave' => w3('Leave', 'रजा', 'छुट्टी'),
+      'attendance' => w3('Attendance', 'हजेरी', 'हाज़िरी'),
+      'regularize' => w3('Regularization', 'Regularization', 'Regularization'),
+      'outside_punch' => w3('Outside punch', 'बाहेरून punch', 'बाहर से punch'),
+      'task' => w3('Task', 'काम', 'काम'),
+      'document' => w3('Document', 'कागदपत्र', 'दस्तावेज़'),
+      'loan' => w3('Advance or loan', 'Advance किंवा loan', 'Advance या loan'),
+      _ => w3('Site work', 'साइटचे काम', 'साइट का काम')
+    };
+
+/// "4 – 5 January" / "28 December"
+String topicDays(String a, [String b = '']) {
+  final x = DateTime.tryParse('${a}T00:00:00Z'), y = DateTime.tryParse('${b}T00:00:00Z');
+  if (x == null) return '';
+  String full(DateTime d) => longDay(d).split(', ').last;
+  if (y == null || b == a) return full(x);
+  return x.month == y.month ? '${x.day} – ${full(y)}' : '${full(x)} – ${full(y)}';
+}
+
+/// what of it: the days, the task's words, the document …
+String topicWhat(Map t) {
+  final i = _m(t['info']);
+  return switch (_s(t['kind'])) {
+    'leave' => topicDays(_s(i['from']), _s(i['to'])),
+    'attendance' => topicDays(_s(i['day'])),
+    'loan' => i['k'] == 'advance' ? w3('Salary advance', 'पगार advance', 'वेतन advance') : 'Loan',
+    _ => _s(t['title'])
+  };
+}
+
+/// Pending · Approved · Rejected · Completed …
+(String, String) topicState(Map t) {
+  final c = _m(t['closed']);
+  if (c.isEmpty) return (w3('Pending', 'बाकी', 'बाक़ी'), 'y');
+  return switch (_s(c['why'])) {
+    'approved' => (w3('Approved', 'मंजूर', 'मंज़ूर'), 'g'),
+    'refused' => (w3('Rejected', 'नाकारले', 'नामंज़ूर'), 'r'),
+    'cancelled' => (w3('Cancelled', 'रद्द', 'रद्द'), ''),
+    _ => (w3('Completed', 'पूर्ण', 'पूरा'), 'g')
+  };
+}
+
+/// The subject over a conversation and on a pop-up.
+class TopicCard extends StatelessWidget {
+  const TopicCard(this.t, {super.key});
+  final Map t;
+  @override
+  Widget build(BuildContext context) {
+    final k = _s(t['kind']), i = _m(t['info']), n = i['days'] is num ? i['days'] as num : 0, st = topicState(t), titled = _s(t['title']).isNotEmpty, days = n == n.roundToDouble() ? '${n.round()}' : '$n';
+    final today = indiaDay(DateTime.now().millisecondsSinceEpoch), due = _s(i['due']);
+    final sub = titled
+        ? [topicKind(k), if (due.isNotEmpty) due == today ? w3('Due today', 'आजपर्यंत', 'आज तक') : w3('Due ${dayName(due)}', '${dayName(due)} पर्यंत', '${dayName(due)} तक')].join(' • ')
+        : [topicWhat(t), if (k == 'leave' && n > 0) n == 1 ? w3('1 day', '1 दिवस', '1 दिन') : w3('$days days', '$days दिवस', '$days दिन')].where((x) => x.isNotEmpty).join(' • ');
+    return Container(
+      key: const Key('topic-card'),
+      padding: const EdgeInsets.fromLTRB(13, 10, 11, 10),
+      decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6))),
+      child: Row(children: [
+        Icon(topicIcon(k), size: 23, color: waitInk()),
+        const SizedBox(width: DS.s2 + 2),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            m.Text(titled ? _s(t['title']) : k == 'leave' ? w3('Leave request', 'रजेचा अर्ज', 'छुट्टी की अर्ज़ी') : topicKind(k), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
+            if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          ]),
+        ),
+        const SizedBox(width: DS.s2),
+        rkTag(st.$1, st.$2, key: const Key('topic-state')),
+      ]),
+    );
+  }
+}
+
 /* ───────── the one place ───────── */
 class MessagesScreen extends StatefulWidget {
-  const MessagesScreen({super.key, required this.ask});
+  const MessagesScreen({super.key, required this.ask, this.embedded = false, this.onRead});
   final HrAsk ask;
+
+  /// a tab of the bar (no way back in its head; its list ends clear of the bar)
+  final bool embedded;
+
+  /// how many are unread now (the bar's count)
+  final void Function(int unread)? onRead;
   @override
   State<MessagesScreen> createState() => _MessagesScreenState();
 }
@@ -412,7 +541,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Map? j;
   String err = '', q = '';
   String _known = '-';
-  int part = 0; // 0 all · 1 unread · 2 requests
+  bool finding = false, all = false;
 
   @override
   void initState() {
@@ -435,7 +564,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     }
     _on = true;
     try {
-      final r = await widget.ask({'action': 'chatList'});
+      final r = await widget.ask({'action': 'chatList', 'v': 2});
       ChatSeal.i.learn(r['keys']);
       if (mounted) await _keysReady(SessionScope.read(context), widget.ask, _known);
       _known = ChatSeal.i.kid;
@@ -444,10 +573,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
         final o = await ChatSeal.i.read(x['enc']), t = _s(o?['t']);
         x['last'] = o == null ? lockedWords() : t.isNotEmpty ? t : _kindWord(_s(x['kind']));
       }
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
           j = r;
           err = '';
         });
+        widget.onRead?.call(_i(r['unread']));
+      }
     } catch (e) {
       if (mounted) setState(() => err = errText(e));
     }
@@ -465,130 +597,146 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   Future<void> _new() async {
     final p = await Navigator.of(context).push(hrRoute<Map>(_PeopleScreen(ask: widget.ask)));
-    if (p != null && mounted) await _open(ChatScreen(ask: widget.ask, withId: _s(p['id']), who: p));
+    if (p != null && mounted) await _open(TopicScreen(ask: widget.ask, who: p));
   }
-
-  static String kind(String k) => switch (k) { 'leave' => w3('Leave', 'रजा', 'छुट्टी'), 'regularize' => 'Regularize', _ => w3('Outside punch', 'बाहेरून punch', 'बाहर से punch') };
 
   @override
   Widget build(BuildContext context) {
     LangScope.of(context);
-    final rows = _l(j?['rows']), reqs = _l(j?['reqs']), un = _i(j?['unread']);
-    bool hit(Map x) => q.isEmpty || '${_s(_m(x['who'])['name'])} ${_s(_m(x['who'])['code'])} ${_s(x['last'])}'.toLowerCase().contains(q.toLowerCase());
-    final all = <(String, Widget)>[
-      if (part != 2)
-        for (final r in rows)
-          if (hit(r) && (part == 0 || _i(r['n']) > 0))
-            (
-              _s(r['at']),
-              _row('msg-${r['id']}', _m(r['who']), '${r['mine'] == true ? '${w3('You', 'तुम्ही', 'आप')}: ' : ''}${_s(r['last'])}', _s(r['at']), _i(r['n']), '', () => _open(ChatScreen(ask: widget.ask, id: _i(r['id']), who: _m(r['who']))), online: r['online'] == true)
-            ),
-      if (part != 1)
-        for (final r in reqs)
-          if (hit(r))
-            (
-              _s(r['at']),
-              _row('msg-req-${r['kind']}-${r['id']}', _m(r['who']), _s(r['last']), _s(r['at']), r['waits'] == true ? 1 : 0, kind(_s(r['kind'])),
-                  () => _open(r['own'] == true ? MyRequestsScreen(ask: widget.ask, type: const {'leave': 'leave', 'regularize': 'reg', 'outside_punch': 'outside'}[_s(r['kind'])] ?? '', openId: _s(r['id'])) : _ReqTalk(r)))
-            ),
-    ]..sort((a, b) => b.$1.compareTo(a.$1));
-    Widget tab(int i, String t) => Padding(
-          padding: const EdgeInsets.only(right: DS.s2),
-          child: ChoiceChip(
-            key: Key('msg-part-$i'),
-            label: m.Text(t, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: part == i ? sk.onAccent : sk.muted)),
-            selected: part == i,
-            showCheckmark: false,
-            selectedColor: sk.accent,
-            backgroundColor: sk.card,
-            side: BorderSide(color: part == i ? sk.accent : sk.line),
-            shape: const StadiumBorder(),
-            onSelected: (_) => setState(() => part = i),
-          ),
-        );
+    bool hit(Map x) => q.isEmpty || '${_s(_m(x['who'])['name'])} ${_s(_m(x['who'])['code'])} ${_s(x['last'])} ${topicWhat(_m(x['topic']))}'.toLowerCase().contains(q.toLowerCase());
+    final wait = <(String, Widget)>[], done = <(String, Widget)>[];
+    for (final r in _l(j?['rows'])) {
+      if (!hit(r)) continue;
+      final t = _m(r['topic']), over = t.isEmpty || t['closed'] is Map;
+      (over ? done : wait).add((
+        over && t.isNotEmpty ? _s(_m(t['closed'])['at']) : _s(r['at']),
+        _row('msg-${r['id']}', _m(r['who']), t, '${r['mine'] == true ? '${w3('You', 'तुम्ही', 'आप')}: ' : ''}${_s(r['last'])}', _s(r['at']), _i(r['n']), () => _open(ChatScreen(ask: widget.ask, id: _i(r['id']), who: _m(r['who']))), online: r['online'] == true, over: over, mine: r['mine'] == true, seen: r['seen'] == true)
+      ));
+    }
+    // the questions and answers of requests (Approvals › Ask): a subject of their own – over when the request is decided
+    for (final r in _l(j?['reqs'])) {
+      final k = _s(r['kind']), over = _s(r['status']) != 'pending', t = {'kind': k, 'title': '', 'info': {'from': r['day'], 'to': r['to'], 'day': r['day']}, 'closed': over ? {'why': r['status'], 'at': r['at']} : null};
+      if (!hit({...r, 'topic': t})) continue;
+      (over ? done : wait).add((
+        _s(r['at']),
+        _row('msg-req-$k-${r['id']}', _m(r['who']), t, '${r['mine'] == true ? '${w3('You', 'तुम्ही', 'आप')}: ' : ''}${_s(r['last'])}', _s(r['at']), r['waits'] == true ? 1 : 0,
+            () => _open(r['own'] == true ? MyRequestsScreen(ask: widget.ask, type: const {'leave': 'leave', 'regularize': 'reg', 'outside_punch': 'outside'}[k] ?? '', openId: _s(r['id'])) : _ReqTalk(r, t)), over: over)
+      ));
+    }
+    wait.sort((a, b) => b.$1.compareTo(a.$1));
+    done.sort((a, b) => b.$1.compareTo(a.$1));
+    final shown = all || q.isNotEmpty ? done : done.take(4).toList(), foot = widget.embedded ? MediaQuery.paddingOf(context).bottom + DS.s4 : DS.s8 + MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: hrHead(context, sky: Sk.goldFill, title: 'Messages', mr: 'Messages', height: 64, pill: IconButton(key: const Key('msg-lock'), tooltip: w3('Messages lock', 'Messages चा lock', 'Messages का lock'), onPressed: () => _open(PinScreen(ask: widget.ask)), icon: const Icon(Icons.lock_outline_rounded, color: Color(0xFFF1D27A)))),
-      floatingActionButton: FloatingActionButton(key: const Key('msg-new'), tooltip: w3('New message', 'नवीन message', 'नया message'), backgroundColor: const Color(0xFFDDAD40), foregroundColor: Sk.goldInk, onPressed: _new, child: const Icon(Icons.add_comment_rounded)),
+      appBar: RoyalHead(
+        title: w3('Work chat', 'कामाचा chat', 'काम का chat'),
+        titleSize: 23,
+        back: !widget.embedded,
+        sub: j == null ? '' : w3('${wait.length} pending • ${done.length} completed', '${wait.length} बाकी • ${done.length} पूर्ण', '${wait.length} बाक़ी • ${done.length} पूरे'),
+        end: Row(mainAxisSize: MainAxisSize.min, children: [
+          Builder(builder: (_) => hrIconBox(finding ? Icons.close_rounded : Icons.search_rounded, key: const Key('msg-find'), size: 42, icon: 20, tooltip: w3('Search', 'शोधा', 'खोजें'), onTap: () => setState(() {
+                finding = !finding;
+                q = '';
+              }))),
+          const SizedBox(width: DS.s2),
+          SizedBox(width: 92, child: rkButton(w3('New', 'नवीन', 'नया'), key: const Key('msg-new'), onTap: _new, icon: Icons.add_rounded, height: 42, size: 14.5)),
+        ]),
+      ),
       body: RefreshIndicator(
         onRefresh: _load,
-        child: ListView(key: const Key('msg-page'), padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, 96), children: [
-          TextField(
-            key: const Key('msg-q'),
-            onChanged: (v) => setState(() => q = v.trim()),
-            decoration: InputDecoration(hintText: w3('Search a person', 'नाव शोधा', 'नाम खोजें'), prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: sk.line)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: sk.line))),
-          ),
-          const SizedBox(height: DS.s2),
-          SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [tab(0, w3('All', 'सगळे', 'सभी')), tab(1, '${w3('Unread', 'न वाचलेले', 'नहीं पढ़े')}${un > 0 ? ' $un' : ''}'), tab(2, w3('Requests', 'विनंत्या', 'अनुरोध'))])),
-          const SizedBox(height: DS.s2),
-          if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('msg-err')),
-          if (j == null && err.isEmpty) const SkeletonList(tiles: 0, rows: 5),
-          if (j != null && all.isEmpty)
+        child: ListView(key: const Key('msg-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, foot), children: [
+          if (finding)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: DS.s8),
-              child: Column(children: [
-                Icon(Icons.forum_outlined, size: 44, color: sk.faint),
-                const SizedBox(height: DS.s2),
-                m.Text(part == 1 ? w3('Everything is read.', 'सगळे वाचले आहे.', 'सब पढ़ लिया है।') : w3('No messages yet. Press + to write.', 'अजून message नाही. लिहायला + दाबा.', 'अभी कोई message नहीं। लिखने के लिए + दबाएँ।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted)),
-              ]),
+              padding: const EdgeInsets.only(top: DS.s2),
+              child: TextField(
+                key: const Key('msg-q'),
+                autofocus: true,
+                onChanged: (v) => setState(() => q = v.trim()),
+                decoration: hrInput(hint: w3('Name or subject', 'नाव किंवा विषय', 'नाम या विषय')).copyWith(prefixIcon: const Icon(Icons.search_rounded)),
+              ),
             ),
-          if (all.isNotEmpty)
-            Container(
-              decoration: sk.box(radius: 20),
-              clipBehavior: Clip.antiAlias,
-              child: Column(children: [for (final (i, x) in all.indexed) ...[if (i > 0) Divider(height: 1, indent: 76, color: sk.hair), x.$2]]),
+          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: InfoLine(err, bad: true, help: false, key: const Key('msg-err'))),
+          if (j == null && err.isEmpty) const SkeletonList(tiles: 0, rows: 5),
+          if (j != null && wait.isEmpty && done.isEmpty)
+            rkEmpty(Icons.forum_rounded, w3('No work chat yet', 'अजून chat नाही', 'अभी कोई chat नहीं'), w3('Press New, choose a person and what it is about.', 'New दाबा, व्यक्ती आणि विषय निवडा.', 'New दबाएँ, व्यक्ति और विषय चुनें।'), key: const Key('msg-none')),
+          if (wait.isNotEmpty || done.isNotEmpty) ...[
+            rkDay(w3('Pending', 'बाकी', 'बाक़ी'), end: rkTag('${wait.length}', 'y', key: const Key('msg-wait-n'))),
+            if (wait.isEmpty) Padding(padding: const EdgeInsets.all(DS.s2), child: m.Text(w3('Nothing is pending.', 'काही बाकी नाही.', 'कुछ बाक़ी नहीं।'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
+            for (final x in wait) Padding(padding: const EdgeInsets.only(bottom: DS.s2 + 2), child: x.$2),
+          ],
+          if (done.isNotEmpty) ...[
+            rkDay(w3('Completed', 'पूर्ण', 'पूरे'), end: rkTag('${done.length}', '', key: const Key('msg-done-n'))),
+            for (final x in shown) Padding(padding: const EdgeInsets.only(bottom: DS.s2 + 2), child: x.$2),
+            if (shown.length < done.length) Center(child: TextButton(key: const Key('msg-all'), onPressed: () => setState(() => all = true), child: m.Text(w3('Show all ${done.length}', 'सगळे ${done.length} दाखवा', 'सभी ${done.length} दिखाएँ'), style: TextStyle(fontWeight: FontWeight.w600, color: sk.link)))),
+          ],
+          if (j != null)
+            Center(
+              child: TextButton.icon(key: const Key('msg-lock'), onPressed: () => _open(PinScreen(ask: widget.ask)), icon: Icon(Icons.lock_outline_rounded, size: 17, color: sk.muted), label: m.Text(w3('Messages lock', 'Messages चा lock', 'Messages का lock'), style: TextStyle(fontSize: 13, color: sk.muted))),
             ),
         ]),
       ),
     );
   }
 
-  Widget _row(String key, Map who, String last, String at, int n, String tag, VoidCallback go, {bool online = false}) => Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: Key(key),
-          onTap: go,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s3),
-            child: Row(children: [
-              Stack(children: [hrFace(_s(who['name']), _s(who['photo']), size: 50, radius: 25, letters: 16), if (online) Positioned(right: 1, bottom: 1, child: Container(width: 14, height: 14, decoration: BoxDecoration(color: const Color(0xFFDDAD40), shape: BoxShape.circle, border: Border.all(color: sk.card, width: 2.5))))]),
-              const SizedBox(width: DS.s3),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Row(children: [
-                    Expanded(child: m.Text(_s(who['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink))),
-                    const SizedBox(width: DS.s2),
-                    m.Text(chatWhen(at), style: TextStyle(fontSize: 12, color: n > 0 ? sk.link : sk.muted)),
+  Widget _row(String key, Map who, Map topic, String last, String at, int n, VoidCallback go, {bool online = false, bool over = false, bool mine = false, bool seen = false}) {
+    final st = topic.isEmpty ? (w3('Old chat', 'जुना chat', 'पुराना chat'), '') : topicState(topic), c = _m(topic['closed']);
+    return Semantics(
+      button: true,
+      child: Container(
+        decoration: over ? BoxDecoration(color: sk.dark ? const Color(0xFF19191C) : const Color(0xFFF8F9FC), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.line)) : sk.box(radius: 22),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: Key(key),
+            onTap: go,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2 + 3, DS.s3, DS.s2 + 3),
+              child: Row(children: [
+                Opacity(opacity: over ? .75 : 1, child: Stack(children: [rkFace(_s(who['name']), _s(who['photo'])), if (online && !over) Positioned(right: 1, bottom: 1, child: Container(width: 13, height: 13, decoration: BoxDecoration(color: const Color(0xFFDDAD40), shape: BoxShape.circle, border: Border.all(color: sk.card, width: 2))))])),
+                const SizedBox(width: DS.s3),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    m.Text(_s(who['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: over ? sk.muted : sk.ink)),
+                    if (topic.isNotEmpty)
+                      Row(children: [
+                        Icon(topicIcon(_s(topic['kind'])), size: 14, color: over ? sk.muted : waitInk()),
+                        const SizedBox(width: 4),
+                        Expanded(child: m.Text([topicKind(_s(topic['kind'])), topicWhat(topic)].where((x) => x.isNotEmpty).join(' • '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: over ? sk.muted : waitInk()))),
+                      ]),
+                    m.Text(over && c.isNotEmpty ? w3('Closed on ${chatWhen(c['at'], day: true)}', '${chatWhen(c['at'], day: true)} बंद झाला', '${chatWhen(c['at'], day: true)} बंद हुआ') : last.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, fontWeight: n > 0 ? FontWeight.w600 : FontWeight.w400, color: n > 0 ? sk.ink : sk.muted, height: 1.4)),
                   ]),
-                  const SizedBox(height: 4),
-                  Row(children: [
-                    if (tag.isNotEmpty) ...[
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: sk.dark ? const Color(0x33C8A664) : const Color(0xFFFFF1CF), borderRadius: BorderRadius.circular(9)), child: m.Text(tag, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFFE6CF9A) : const Color(0xFF7A5205)))),
-                      const SizedBox(width: 6),
-                    ],
-                    Expanded(child: m.Text(last.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: n > 0 ? FontWeight.w600 : FontWeight.w400, color: n > 0 ? sk.ink : sk.muted))),
-                    if (n > 0) ...[const SizedBox(width: DS.s2), countBadge(n, key: Key('$key-n'))],
+                ),
+                const SizedBox(width: DS.s2),
+                if (over)
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [rkTag(st.$1, st.$2), if (n > 0) Padding(padding: const EdgeInsets.only(top: 5), child: countBadge(n, key: Key('$key-n')))])
+                else
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    m.Text(chatWhen(at), style: TextStyle(fontSize: 11.5, color: sk.muted)),
+                    const SizedBox(height: 5),
+                    if (n > 0) countBadge(n, key: Key('$key-n')) else if (mine) Icon(seen ? Icons.done_all_rounded : Icons.done_rounded, size: 17, color: seen ? sk.link : sk.faint),
                   ]),
-                ]),
-              ),
-            ]),
+              ]),
+            ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// A question he asked about somebody's request: what was said; he decides it where it stands (Regularization › To approve, Approvals).
 class _ReqTalk extends StatelessWidget {
-  const _ReqTalk(this.r);
-  final Map r;
+  const _ReqTalk(this.r, this.t);
+  final Map r, t;
   @override
   Widget build(BuildContext context) {
     final talk = _l(r['talk']);
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: hrHead(context, sky: Sk.goldFill, title: _s(_m(r['who'])['name']), height: 64),
+      appBar: RoyalHead(title: _s(_m(r['who'])['name']), lead: rkFace(_s(_m(r['who'])['name']), _s(_m(r['who'])['photo']), size: 42), titleSize: 18),
       body: ListView(key: const Key('msg-talk'), padding: const EdgeInsets.all(DS.s4), children: [
-        m.Text('${_MessagesScreenState.kind(_s(r['kind']))} · ${dayName(_s(r['day']))}${_s(r['to']).isNotEmpty && _s(r['to']) != _s(r['day']) ? ' – ${dayName(_s(r['to']))}' : ''}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.muted)),
+        TopicCard(t),
         const SizedBox(height: DS.s3),
         for (final t in talk) _Bubble(mine: t['who'] == 'asked', text: _s(t['note']), at: _s(t['at']), files: _l(t['files'])),
       ]),
@@ -638,7 +786,7 @@ class _PeopleScreenState extends State<_PeopleScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: sk.bg,
-        appBar: hrHead(context, sky: Sk.goldFill, title: 'New message', mr: 'नवीन message', height: 64),
+        appBar: RoyalHead(title: w3('New work chat', 'नवीन chat', 'नया chat'), sub: w3('Choose a person', 'व्यक्ती निवडा', 'व्यक्ति चुनें')),
         body: Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s2),
@@ -673,17 +821,203 @@ class _PeopleScreenState extends State<_PeopleScreen> {
       );
 }
 
-/// From My team: straight to him; [about] { day, in, late } – what it is about (the server keeps it only from who stands above him).
-Future<void> openChat(BuildContext context, HrAsk ask, Map who, {Map? about}) => Navigator.of(context).push(hrRoute<void>(ChatScreen(ask: ask, withId: _s(who['id']), who: who, about: about)));
+/// From My team: straight to him. [about] { day, in, late } – his IN of that day: the chat is about that day's attendance (the server keeps "late" only from who stands above him); nothing: the subject is asked first.
+Future<void> openChat(BuildContext context, HrAsk ask, Map who, {Map? about}) => Navigator.of(context).push(hrRoute<void>(about != null && _s(about['day']).isNotEmpty
+    ? ChatScreen(ask: ask, withId: _s(who['id']), who: who, about: about, topic: {'kind': 'attendance', 'day': about['day']})
+    : TopicScreen(ask: ask, who: who)));
+
+/* ───────── a new chat: to whom, about what ───────── */
+class TopicScreen extends StatefulWidget {
+  const TopicScreen({super.key, required this.ask, required this.who});
+  final HrAsk ask;
+  final Map who;
+  @override
+  State<TopicScreen> createState() => _TopicScreenState();
+}
+
+class _TopicScreenState extends State<TopicScreen> {
+  late Map who = widget.who;
+  Map? got; // chatTopics
+  String err = '', kind = '', ref = '', day = '';
+  final title = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    title.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await widget.ask({'action': 'chatTopics', 'with': who['id']});
+      if (mounted) {
+        setState(() {
+          got = r;
+          err = '';
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => err = errText(e));
+    }
+  }
+
+  List<Map> _of(String k) => _l(_m(got?['items'])[k]);
+  String _name(String k, Map x) => switch (k) {
+        'leave' => '${x['mine'] == true ? w3('My leave', 'माझी रजा', 'मेरी छुट्टी') : w3('Leave of ${_first(_s(who['name']))}', '${_first(_s(who['name']))} यांची रजा', '${_first(_s(who['name']))} की छुट्टी')} • ${topicDays(_s(_m(x['info'])['from']), _s(_m(x['info'])['to']))}',
+        'loan' => _m(x['info'])['k'] == 'advance' ? w3('Salary advance', 'पगार advance', 'वेतन advance') : 'Loan',
+        _ => _s(x['title'])
+      };
+  static String _first(String n) => n.trim().split(RegExp(r'\s+')).first;
+
+  void _pick(String k) => setState(() {
+        kind = k;
+        final l = _of(k);
+        ref = l.length == 1 && k != 'document' ? _s(l.first['ref']) : '';
+        day = k == 'attendance' ? _s(got?['today']) : '';
+      });
+
+  Future<void> _choose() async {
+    if (kind == 'attendance') {
+      final to = DateTime.parse('${_s(got?['today'])}T00:00:00'), d = await showDatePicker(context: context, initialDate: DateTime.tryParse('${day}T00:00:00') ?? to, firstDate: to.subtract(const Duration(days: 60)), lastDate: to);
+      if (d != null && mounted) setState(() => day = _ymd(d));
+      return;
+    }
+    final l = _of(kind), v = await showSheet<String>(
+      context: context,
+      backgroundColor: sk.card,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (c) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .7),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4), children: [
+          for (final x in l)
+            ListTile(key: Key('topic-ref-${x['ref']}'), leading: Icon(topicIcon(kind), color: waitInk()), title: m.Text(_name(kind, x), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)), trailing: ref == _s(x['ref']) ? Icon(Icons.check_circle_rounded, color: waitInk()) : null, onTap: () => Navigator.of(c).pop(_s(x['ref']))),
+        ]),
+      ),
+    );
+    if (v != null && mounted) setState(() => ref = v);
+  }
+
+  bool get _ready => switch (kind) { '' => false, 'attendance' => day.isNotEmpty, 'work' => title.text.trim().length >= 3, _ => ref.isNotEmpty };
+  void _start() => Navigator.of(context).pushReplacement(hrRoute<void>(ChatScreen(ask: widget.ask, withId: _s(who['id']), who: who, topic: {'kind': kind, if (kind == 'attendance') 'day': day else if (kind == 'work') 'title': title.text.trim() else 'ref': ref})));
+
+  @override
+  Widget build(BuildContext context) {
+    LangScope.of(context);
+    Widget tile(String k, String sub) {
+      final on = kind == k, none = got != null && const ['leave', 'task', 'loan'].contains(k) && _of(k).isEmpty;
+      return Semantics(
+        button: true,
+        selected: on,
+        child: GestureDetector(
+          key: Key('topic-$k'),
+          behavior: HitTestBehavior.opaque,
+          onTap: got == null || none ? null : () => _pick(k),
+          child: Opacity(
+            opacity: none ? .45 : 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s3),
+              decoration: on ? BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFD9A93F), width: 2.2)) : sk.box(radius: 22),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(gradient: on ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(15)), child: Icon(topicIcon(k), size: 23, color: on ? Sk.goldInk : Royal.gold)),
+                const SizedBox(height: DS.s2),
+                FittedBox(child: m.Text(topicKind(k), maxLines: 1, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))),
+                FittedBox(child: m.Text(none ? w3('Nothing pending', 'काही बाकी नाही', 'कुछ बाक़ी नहीं') : sub, maxLines: 1, style: TextStyle(fontSize: 11.8, color: sk.muted))),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final tiles = [
+      tile('leave', w3('Pending requests', 'बाकी अर्ज', 'बाक़ी अर्ज़ियाँ')),
+      tile('attendance', w3('A date', 'एक तारीख', 'एक तारीख़')),
+      tile('task', w3('Given or received', 'दिलेले किंवा मिळालेले', 'दिया या मिला')),
+      tile('document', w3('Missing or wrong', 'नाही किंवा चुकीचे', 'नहीं या ग़लत')),
+      tile('loan', w3('A request', 'एक अर्ज', 'एक अर्ज़ी')),
+      tile('work', w3('Write the subject', 'विषय लिहा', 'विषय लिखें')),
+    ];
+    final one = kind.isEmpty || kind == 'work' ? null : kind == 'attendance' ? topicDays(day) : (_of(kind).where((x) => _s(x['ref']) == ref).map((x) => _name(kind, x)).firstOrNull ?? '');
+    return Scaffold(
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: w3('New work chat', 'नवीन chat', 'नया chat'), sub: w3('Choose what it is about', 'कशाबद्दल आहे ते निवडा', 'किस बारे में है, चुनें')),
+      body: Column(children: [
+        Expanded(
+          child: ListView(key: const Key('topic-page'), padding: const EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s4), children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2 + 2, DS.s1, DS.s2 + 2),
+              decoration: sk.box(radius: 22),
+              child: Row(children: [
+                rkFace(_s(who['name']), _s(who['photo'])),
+                const SizedBox(width: DS.s3),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(w3('To', 'यांना', 'इन्हें'), style: TextStyle(fontSize: 12, color: sk.muted)), m.Text(_s(who['name']), key: const Key('topic-to'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink))])),
+                TextButton(
+                  key: const Key('topic-change'),
+                  onPressed: () async {
+                    final p = await Navigator.of(context).push(hrRoute<Map>(_PeopleScreen(ask: widget.ask)));
+                    if (p == null || !mounted) return;
+                    setState(() {
+                      who = p;
+                      got = null;
+                      kind = ref = day = '';
+                    });
+                    await _load();
+                  },
+                  child: m.Text(w3('Change', 'बदला', 'बदलें'), style: TextStyle(fontWeight: FontWeight.w600, color: waitInk())),
+                ),
+              ]),
+            ),
+            rkDay(w3('What is it about?', 'कशाबद्दल आहे?', 'किस बारे में है?')),
+            if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('topic-err')),
+            for (var i = 0; i < tiles.length; i += 2) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: tiles[i]), const SizedBox(width: DS.s3), Expanded(child: tiles[i + 1])]))),
+            if (one != null)
+              GestureDetector(
+                key: const Key('topic-which'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _choose,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s2),
+                  decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: one.isEmpty ? const Color(0xFFD9A93F) : sk.line, width: one.isEmpty ? 1.8 : 1.2)),
+                  child: Row(children: [
+                    Icon(topicIcon(kind), size: 22, color: waitInk()),
+                    const SizedBox(width: DS.s3),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(topicKind(kind), style: TextStyle(fontSize: 11.5, color: sk.muted)), m.Text(one.isEmpty ? w3('Choose', 'निवडा', 'चुनें') : one, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))])),
+                    Icon(Icons.expand_more_rounded, color: sk.muted),
+                  ]),
+                ),
+              ),
+            if (kind == 'work') TextField(key: const Key('topic-title'), controller: title, maxLength: 120, onChanged: (_) => setState(() {}), textCapitalization: TextCapitalization.sentences, decoration: hrInput(hint: w3('Subject, for example: Shuttering at pier P3', 'विषय, उदा. पिअर P3 चे shuttering', 'विषय, जैसे: पिअर P3 का shuttering'))),
+          ]),
+        ),
+        Container(
+          padding: EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3 + MediaQuery.paddingOf(context).bottom),
+          decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
+          child: rkButton(w3('Start chat', 'Chat सुरू करा', 'Chat शुरू करें'), key: const Key('topic-start'), onTap: _ready ? _start : null, height: 50),
+        ),
+      ]),
+    );
+  }
+}
 
 /* ───────── one conversation ───────── */
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.ask, this.id = 0, this.withId = '', this.who = const {}, this.about});
+  const ChatScreen({super.key, required this.ask, this.id = 0, this.withId = '', this.who = const {}, this.about, this.topic});
   final HrAsk ask;
   final int id;
   final String withId;
   final Map who;
-  final Map? about;
+  final Map? about, topic;
+
+  /// the conversation on the screen now (a message of it makes no pop-up)
+  static int open = 0;
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
@@ -718,12 +1052,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String err = '';
   Timer? _tick;
 
-  Map<String, dynamic> get _to => id > 0 ? {'id': id} : {'with': widget.withId};
+  Map? topic;
+  bool mayClose = false, closing = false;
+  Map<String, dynamic> get _to => id > 0 ? {'v': 2, 'id': id} : {'v': 2, 'with': widget.withId, if (widget.topic != null) 'topic': widget.topic};
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ChatScreen.open = widget.id;
     Notes.i.changed.addListener(_load);
     _tick = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted && _front && ModalRoute.of(context)?.isCurrent != false) _load();
@@ -746,6 +1083,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    if (ChatScreen.open == id) ChatScreen.open = 0;
     WidgetsBinding.instance.removeObserver(this);
     Notes.i.changed.removeListener(_load);
     _tick?.cancel();
@@ -758,23 +1096,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// what is sealed is opened here, before it is drawn
-  Future<List<Map>> _read(Object? l) async {
-    final out = <Map>[];
-    for (final x in _l(l)) {
-      final o = x['enc'] is Map ? await ChatSeal.i.read(x['enc']) : null, inner = _l(o?['f']), f = _l(x['files']);
-      out.add({
-        ...x,
-        if (x['enc'] is Map) 'shut': o == null,
-        if (o != null) ...{
-          'text': _s(o['t']),
-          'reply': o['r'],
-          'files': [for (var i = 0; i < f.length && i < inner.length; i++) {'k': inner[i]['t'], 'n': inner[i]['n'], 'd': inner[i]['d'], 'key': inner[i]['k'], 't': f[i]['t']}],
-        } else if (x['enc'] is Map) 'files': const [],
-      });
-    }
-    return out;
-  }
-
   void _put(List<Map> l) {
     for (final x in l) {
       final i = msgs.indexWhere((m) => m['id'] == x['id']);
@@ -795,13 +1116,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final r = await widget.ask({'action': 'chatOpen', ..._to});
       ChatSeal.i.learn(r['keys']);
       if (!mounted) return;
-      final ok = await _keysReady(SessionScope.read(context), widget.ask, _s(r['my_kid'])), l = await _read(r['msgs']);
+      final ok = await _keysReady(SessionScope.read(context), widget.ask, _s(r['my_kid'])), l = await _readMsgs(r['msgs']);
       if (mounted) {
         setState(() {
           final first = !got;
           got = true;
           err = '';
           id = _i(r['id']) > 0 ? _i(r['id']) : id;
+          ChatScreen.open = id;
+          topic = r['topic'] is Map ? r['topic'] as Map : null;
+          mayClose = r['may_close'] == true;
           who = _m(r['who']);
           write = r['write'] != false;
           seen = _i(r['seen']);
@@ -826,7 +1150,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       final r = await widget.ask({'action': 'chatOpen', ..._to, 'before': msgs.first['id']});
       ChatSeal.i.learn(r['keys']);
-      final l = await _read(r['msgs']);
+      final l = await _readMsgs(r['msgs']);
       if (mounted) setState(() {
           more = r['more'] == true;
           _put(l);
@@ -862,17 +1186,50 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         await _load(); // his phone (or mine) changed: sealed again for the key of now
         r = await go();
       }
-      final l = await _read([r['msg']]);
+      final l = await _readMsgs([r['msg']]);
       if (!mounted) return;
       setState(() {
         out.remove(now);
+        if (id == 0) mayClose = true;
         id = _i(r['id']) > 0 ? _i(r['id']) : id;
+        ChatScreen.open = id;
+        if (r['topic'] is Map) topic = r['topic'] as Map;
         about = null;
         _put(l);
       });
     } catch (e) {
       if (mounted) setState(() => now.err = errText(e));
+      if (e is ApiError && e.code == 'closed') await _load();
     }
+  }
+
+  /// "Mark as completed" – who began the chat; asked first
+  Future<void> _close() async {
+    if (closing || !await ask(context, w3('Mark this chat as completed?', 'हा chat पूर्ण झाला?', 'यह chat पूरा हुआ?'), w3('It can still be read. New messages are closed for both of you.', 'तो वाचता येईल. दोघांनाही नवीन message पाठवता येणार नाही.', 'इसे पढ़ सकेंगे। दोनों नया message नहीं भेज सकेंगे।')) || !mounted) return;
+    setState(() => closing = true);
+    try {
+      final r = await widget.ask({'action': 'chatClose', 'id': id});
+      if (mounted) {
+        setState(() {
+          topic = _m(r['topic']);
+          write = mayClose = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
+    if (mounted) setState(() => closing = false);
+  }
+
+  String _closedLine() {
+    final c = _m(topic?['closed']), k = _s(topic?['kind']), at = _india(c['at']), what = switch (_s(c['why'])) {
+      'approved' => k == 'leave' ? w3('Leave approved', 'रजा मंजूर', 'छुट्टी मंज़ूर') : w3('Approved', 'मंजूर', 'मंज़ूर'),
+      'refused' => k == 'leave' ? w3('Leave rejected', 'रजा नाकारली', 'छुट्टी नामंज़ूर') : w3('Rejected', 'नाकारले', 'नामंज़ूर'),
+      'cancelled' => w3('Cancelled', 'रद्द', 'रद्द'),
+      'accepted' => w3('Task accepted', 'काम स्वीकारले', 'काम स्वीकार'),
+      _ => w3('Marked as completed', 'पूर्ण केले', 'पूरा किया')
+    };
+    return [what, if (at != null) '${chatWhen(c['at'], day: true)} ${_clock(at)}', w3('Chat closed', 'Chat बंद', 'Chat बंद')].join(' • ');
   }
 
   Future<void> _mic() async {
@@ -984,34 +1341,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (got && safe && msgs.isEmpty) list.add(Padding(padding: const EdgeInsets.only(top: DS.s4), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 15, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(w3('Only the two of you can read this conversation.', 'हे संभाषण फक्त तुम्ही दोघेच वाचू शकता.', 'यह बातचीत केवल आप दोनों पढ़ सकते हैं।'), style: TextStyle(fontSize: 12.5, color: sk.muted)))])));
     if (more) list.add(Center(child: TextButton(key: const Key('chat-older'), onPressed: older ? null : _older, child: m.Text(older ? w3('Loading…', 'उघडत आहे…', 'खुल रहा है…') : w3('Older messages', 'जुने messages', 'पुराने messages')))));
     final sub = online ? w3('Online', 'Online', 'Online') : seenAt.isNotEmpty ? '${w3('Last seen', 'शेवटचे दिसले', 'आख़िरी बार')} ${chatWhen(seenAt)}' : [_s(who['code']), _s(who['designation'])].where((x) => x.isNotEmpty).join(' · '), nokey = got && write && kid.isEmpty;
+    if (topic?['closed'] is Map) list.insert(0, Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: rkTag(_closedLine(), _s(_m(topic?['closed'])['why']) == 'refused' ? 'r' : 'g', key: const Key('chat-closed')))));
+    else if (mayClose && got && id > 0) {
+      list.insert(0, Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: SizedBox(width: 230, child: rkButton(w3('Mark as completed', 'पूर्ण झाले', 'पूरा हुआ'), key: const Key('chat-close'), kind: RK.line, icon: Icons.check_circle_rounded, height: 44, size: 14, busy: closing, onTap: _close)))));
+    }
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(66),
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s2),
-            child: Row(children: [
-              hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hr-back'), size: 44, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop()),
-              const SizedBox(width: DS.s3),
-              hrFace(_s(who['name']), _s(who['photo']), size: 42, radius: 21),
-              const SizedBox(width: DS.s2 + 2),
-              Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  m.Text(_s(who['name']), key: const Key('chat-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                  if (sub.isNotEmpty) m.Text(sub, key: const Key('chat-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: online ? FontWeight.w600 : FontWeight.w400, color: online ? const Color(0xFFB98A20) : sk.muted)),
-                ]),
-              ),
-              IconButton(key: const Key('chat-find'), tooltip: w3('Search', 'शोधा', 'खोजें'), onPressed: () => setState(() {
-                    finding = !finding;
-                    find = '';
-                  }), icon: Icon(finding ? Icons.close_rounded : Icons.search_rounded, color: sk.ink)),
-            ]),
-          ),
-        ),
+      appBar: RoyalHead(
+        title: _s(who['name']),
+        titleSize: 18.5,
+        sub: sub,
+        lead: rkFace(_s(who['name']), _s(who['photo']), size: 44),
+        end: Builder(builder: (_) => hrIconBox(finding ? Icons.close_rounded : Icons.search_rounded, key: const Key('chat-find'), size: 42, icon: 20, tooltip: w3('Search', 'शोधा', 'खोजें'), onTap: () => setState(() {
+              finding = !finding;
+              find = '';
+            }))),
       ),
       body: Column(children: [
+        if (topic != null) Padding(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s1), child: TopicCard(topic!)),
         if (finding) Padding(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s1, DS.s4, DS.s1), child: TextField(key: const Key('chat-find-box'), autofocus: true, onChanged: (v) => setState(() => find = v.trim()), decoration: InputDecoration(hintText: w3('Search in this conversation', 'या संभाषणात शोधा', 'इस बातचीत में खोजें'), isDense: true, prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: sk.card))),
         Expanded(
           child: err.isNotEmpty
@@ -1020,7 +1367,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   ? const SkeletonList(tiles: 0, rows: 4)
                   : ListView(key: const Key('chat-page'), controller: _sc, reverse: true, padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s3), children: list),
         ),
-        if (got && !write) Padding(padding: const EdgeInsets.all(DS.s3), child: InfoLine(w3('No message can be sent to this person any more.', 'या व्यक्तीला आता message पाठवता येत नाही.', 'इस व्यक्ति को अब message नहीं भेजा जा सकता।'), help: false)),
+        if (got && !write)
+          Container(
+            key: const Key('chat-over'),
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3 + MediaQuery.paddingOf(context).bottom),
+            decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 18, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(topic?['closed'] is Map ? w3('This chat is completed', 'हा chat पूर्ण झाला', 'यह chat पूरा हुआ') : topic == null ? w3('An old chat without a subject', 'विषय नसलेला जुना chat', 'बिना विषय का पुराना chat') : w3('No message can be sent to this person any more', 'या व्यक्तीला आता message पाठवता येत नाही', 'इस व्यक्ति को अब message नहीं भेज सकते'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))]),
+              m.Text(topic == null ? w3('You can read it. For new work start a new chat.', 'तो वाचता येतो. नवीन कामासाठी नवीन chat सुरू करा.', 'इसे पढ़ सकते हैं। नए काम के लिए नया chat शुरू करें।') : w3('You can read it. New messages are closed.', 'तो वाचता येतो. नवीन message बंद आहेत.', 'इसे पढ़ सकते हैं। नए message बंद हैं।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.4)),
+            ]),
+          ),
         if (got && !safe) Padding(padding: const EdgeInsets.all(DS.s3), child: InfoLine(w3('This phone did not give its safe – close the app and open it again to write.', 'फोनने key दिली नाही – app बंद करून पुन्हा उघडा, मग लिहा.', 'फ़ोन ने key नहीं दी – app बंद करके फिर खोलें, फिर लिखें।'), bad: true, help: false)),
         if (nokey && safe) Padding(padding: const EdgeInsets.all(DS.s3), child: InfoLine(w3('${_s(who['name'])} has not opened the new app yet. You can write once the app is updated on that phone.', '${_s(who['name'])} यांनी अजून नवीन app उघडले नाही. त्यांच्या फोनवर app update झाले की लिहिता येईल.', '${_s(who['name'])} ने अभी नया app नहीं खोला। उनके फ़ोन पर app update होने पर लिख सकेंगे।'), help: false, key: const Key('chat-nokey'))),
         if (got && write && safe && !nokey) _foot(),
@@ -1084,7 +1441,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     maxLines: 5,
                     keyboardType: TextInputType.multiline,
                     textInputAction: TextInputAction.newline,
-                    decoration: InputDecoration(hintText: w3('Write a message', 'Message लिहा', 'Message लिखें'), isDense: true, filled: true, fillColor: sk.blank, contentPadding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: 13), border: OutlineInputBorder(borderRadius: BorderRadius.circular(23), borderSide: BorderSide.none), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(23), borderSide: BorderSide.none)),
+                    decoration: InputDecoration(hintText: topic?['kind'] == 'task' ? w3('Write about this task', 'या कामाबद्दल लिहा', 'इस काम के बारे में लिखें') : w3('Type a message', 'Message लिहा', 'Message लिखें'), isDense: true, filled: true, fillColor: sk.blank, contentPadding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: 13), border: OutlineInputBorder(borderRadius: BorderRadius.circular(23), borderSide: BorderSide.none), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(23), borderSide: BorderSide.none)),
                   ),
                 ),
                 const SizedBox(width: DS.s2),
@@ -1248,7 +1605,7 @@ class _PinScreenState extends State<PinScreen> {
     final easy = RegExp(r'^(\d)\1{5}$').hasMatch(a.text) || a.text == '123456' || a.text == '654321';
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: hrHead(context, sky: Sk.goldFill, title: w3('Messages lock', 'Messages चा lock', 'Messages का lock'), height: 64),
+      appBar: RoyalHead(title: w3('Messages lock', 'Messages चा lock', 'Messages का lock')),
       body: ListView(key: const Key('pin-page'), padding: EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s6 + MediaQuery.paddingOf(context).bottom), children: [
         card(w3('Only the two of you can read a message', 'Message फक्त तुम्ही दोघेच वाचू शकता', 'Message केवल आप दोनों पढ़ सकते हैं'), w3('Every message, photo and voice is locked on your phone and opens only on the other phone. The company and the server cannot read it.', 'प्रत्येक message, photo आणि आवाज तुमच्या फोनवर lock होतो आणि फक्त समोरच्या फोनवर उघडतो. Company किंवा server तो वाचू शकत नाही.', 'हर message, photo और आवाज़ आपके फ़ोन पर lock होती है और केवल सामने वाले फ़ोन पर खुलती है। Company या server उसे नहीं पढ़ सकता।'), const []),
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('pin-err')),

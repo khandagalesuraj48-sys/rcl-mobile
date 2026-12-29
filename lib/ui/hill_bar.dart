@@ -9,10 +9,13 @@ import 'hr_skin.dart';
 import 'motion.dart';
 
 class HillItem {
-  const HillItem(this.key, this.icon, this.name, {this.dot = false, this.dotKey});
+  const HillItem(this.key, this.icon, this.name, {this.dot = false, this.dotKey, this.count = 0});
   final String key, name;
   final IconData icon;
   final bool dot;
+
+  /// how many are unread (shown on its sign)
+  final int count;
   final String? dotKey;
 }
 
@@ -23,7 +26,16 @@ class HillBar extends StatelessWidget {
   final void Function(int) onTap;
 
   /// the hill's height over the bar, and the bar's own
-  static const up = 22.0, bar = 62.0;
+  static const up = 14.0, bar = 54.0; // (3.267.0 – his words: "tab bar chi size normal kami kar")
+
+  static Widget _count(HillItem x, bool dark) => Container(
+        constraints: const BoxConstraints(minWidth: 19),
+        height: 19,
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: const Color(0xFFD93025), borderRadius: BorderRadius.circular(10), border: Border.all(color: dark ? const Color(0xFF1E1E21) : Colors.white, width: 1.5)),
+        child: Text(x.count > 99 ? '99+' : '${x.count}', key: Key('${x.key}-n'), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +64,7 @@ class HillBar extends StatelessWidget {
                     child: Semantics(
                       button: true,
                       selected: i == at,
-                      label: items[i].name,
+                      label: items[i].count > 0 ? '${items[i].name}, ${items[i].count}' : items[i].name,
                       excludeSemantics: true,
                       child: GestureDetector(
                         key: Key(items[i].key),
@@ -64,14 +76,15 @@ class HillBar extends StatelessWidget {
                             Opacity(
                               opacity: 1 - on,
                               child: Stack(clipBehavior: Clip.none, children: [
-                                Icon(items[i].icon, size: 25, color: mute),
+                                Icon(items[i].icon, size: 23, color: mute),
                                 if (items[i].dot) Positioned(right: -3, top: -2, child: Container(key: items[i].dotKey == null ? null : Key(items[i].dotKey!), width: 10, height: 10, decoration: BoxDecoration(color: const Color(0xFFE5484D), shape: BoxShape.circle, border: Border.all(color: face, width: 2)))),
+                                if (items[i].count > 0) Positioned(left: 13, top: -7, child: _count(items[i], dark)),
                               ]),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(3, 0, 3, 8),
-                              child: FittedBox(fit: BoxFit.scaleDown, child: Text(items[i].name, maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: i == at ? FontWeight.w700 : FontWeight.w500, height: 1.2, color: i == at ? sk.ink : mute))),
+                              padding: const EdgeInsets.fromLTRB(3, 0, 3, 6),
+                              child: FittedBox(fit: BoxFit.scaleDown, child: Text(items[i].name, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: i == at ? FontWeight.w700 : FontWeight.w500, height: 1.2, color: i == at ? sk.ink : mute))),
                             ),
                           ]);
                         }(),
@@ -79,14 +92,14 @@ class HillBar extends StatelessWidget {
                     ),
                   ),
                 Positioned(
-                  left: c - 25,
-                  top: 8,
+                  left: c - 20,
+                  top: 5,
                   child: IgnorePointer(
                     child: Transform.scale(
                       scale: 1 - off * .5,
                       child: Container(
-                        width: 50,
-                        height: 50,
+                        width: 40,
+                        height: 40,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
@@ -94,7 +107,7 @@ class HillBar extends StatelessWidget {
                           border: dark ? Border.all(color: const Color(0x8CC8A664)) : null,
                           boxShadow: [BoxShadow(color: dark ? const Color(0x99000000) : const Color(0x5914275C), blurRadius: 12, offset: const Offset(0, 5))],
                         ),
-                        child: Icon(items[near].icon, size: 26, color: const Color(0xFFF1D27A)),
+                        child: Icon(items[near].icon, size: 21, color: const Color(0xFFF1D27A)),
                       ),
                     ),
                   ),
@@ -118,9 +131,9 @@ class _Hill extends CustomPainter {
     const up = HillBar.up;
     final edge = Path()
       ..moveTo(-4, up)
-      ..lineTo(c - 74, up)
-      ..cubicTo(c - 42, up, c - 40, 1.5, c, 1.5)
-      ..cubicTo(c + 40, 1.5, c + 42, up, c + 74, up)
+      ..lineTo(c - 62, up)
+      ..cubicTo(c - 35, up, c - 33, 1.5, c, 1.5)
+      ..cubicTo(c + 33, 1.5, c + 35, up, c + 62, up)
       ..lineTo(z.width + 4, up);
     final all = Path.from(edge)
       ..lineTo(z.width + 4, z.height + 4)

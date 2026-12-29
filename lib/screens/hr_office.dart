@@ -30,6 +30,7 @@ import '../ui/design.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/royal.dart';
+import '../ui/royal_kit.dart';
 import '../core/ds.dart';
 import '../ui/scope.dart';
 import '../ui/set_list.dart' show under;
@@ -40,6 +41,7 @@ import 'leave.dart' show leavePapersChip, stepLabel;
 import 'team_hist.dart' show TeamHistoryScreen, teamStrip;
 import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
+import 'messages.dart' show ChatFiles;
 import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
 import 'my_docs.dart' show FileViewer, ViewFile;      // (3.263.0) a paper of an emergency leave
 import 'my_loans.dart' show LoanOneScreen;
@@ -104,6 +106,9 @@ Widget _tabs(List<(String, String, String)> tabs, String on, void Function(Strin
           ),
       ]),
     );
+
+/// why it is rejected (also on the pop-up cards)
+Future<String?> askRejectReason(BuildContext context) => _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'नाकारा');
 
 /// A reason asked in a small window; null = he went back. [must]: it cannot be empty.
 Future<String?> _askReason(BuildContext context, String en, String mr, {bool must = true, String yesEn = 'OK', String yesMr = 'ठीक'}) async {
@@ -297,6 +302,25 @@ bool leaveIfRefused(BuildContext context, Object e) {
 }
 
 /* ───────────────────────── APPROVALS ───────────────────────── */
+/// The kind of a request, as people say it.
+String apKind(String k, [String what = '']) => switch (k) {
+      'leave' => _t('Leave', 'रजा'),
+      'regularize' => _t('Regularization', 'Regularization'),
+      'outside_punch' => _t('Outside punch', 'बाहेरून punch'),
+      'new_employee' => _t('New employee', 'नवीन employee'),
+      'special' => _t('Emergency leave', 'तातडीची रजा'),
+      'loan' => 'Loan',
+      'advance' => _t('Salary advance', 'पगार advance'),
+      'overtime' => 'Overtime',
+      'compoff' => 'Comp-off',
+      'salary' => _t('Salary', 'पगार'),
+      'transfer' => _t('Transfer', 'बदली'),
+      _ => what.isEmpty ? _t('Request', 'विनंती') : what
+    };
+
+/// the photos and PDFs sent with a request to regularize (rcl-hr `papers`)
+List<Map> papersOf(Map q) => [for (final x in (q['papers'] as List? ?? const []).whereType<Map>()) if (x['t'] != null) x];
+
 class ApprovalsScreen extends StatefulWidget {
   const ApprovalsScreen({super.key, required this.ask});
   final HrAsk ask;
@@ -326,7 +350,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _teamDecide(Map q, bool ok, {required bool leave}) async {
     var note = '';
     if (!ok) {
-      final r = await _askReason(context, 'Why is it refused?', 'नकार का?', yesEn: 'Refuse', yesMr: 'नकार');
+      final r = await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'नाकारा');
       if (r == null) return;
       note = r;
     }
@@ -335,7 +359,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     try {
       await widget.ask({'action': leave ? 'teamLeaveDecide' : 'teamRegDecide', 'id': q['id'], 'decision': ok ? 'approved' : 'refused', 'note': note});
       if (!mounted) return;
-      toast(context, ok ? _t('Passed on.', 'पुढे पाठवले.') : _t('Refused.', 'नाकारले.'));
+      toast(context, ok ? _t('Approved.', 'मंजूर.') : _t('Rejected.', 'नाकारले.'));
       busy = '';
       await _load();
     } catch (e) {
@@ -360,7 +384,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           ? await widget.ask({'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], 'back': true, 'note': n})
           : await widget.ask({'action': leave ? 'teamLeaveDecide' : 'teamRegDecide', 'id': q['id'], 'decision': 'back', 'note': n});
       if (!mounted) return true;
-      toast(context, _t('Sent back with your question.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
+      toast(context, _t('Your question is sent.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
       if (leave == null) {
         setState(() {
           busy = '';
@@ -388,7 +412,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<bool> _give(Map q, String from, String to, String why, {required bool step}) async {
     final r = await widget.ask(step ? {'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], 'ok': true, 'from': from, 'to': to, 'note': why} : {'action': 'teamLeaveDecide', 'id': q['id'], 'decision': 'approved', 'from': from, 'to': to, 'note': why});
     if (!mounted) return true;
-    toast(context, !step ? _t('Approved with the days you gave.', 'तुम्ही दिलेल्या दिवसांसह मंजूर.') : r['final'] == true ? _t('Approved – final.', 'मंजूर – final.') : _t('Approved – it went on to the next step.', 'मंजूर – पुढच्या step कडे गेले.'));
+    toast(context, !step ? _t('Approved with the days you gave.', 'तुम्ही दिलेल्या दिवसांसह मंजूर.') : r['final'] == true ? _t('Approved.', 'मंजूर.') : _t('Approved. It has moved to the next step.', 'मंजूर. पुढच्या step कडे गेले.'));
     if (step) {
       setState(() {
         err = '';
@@ -400,42 +424,48 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     return true;
   }
 
-  Widget _backButton(Key key, VoidCallback go) => Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: OutlinedButton.icon(key: key, onPressed: busy.isNotEmpty ? null : go, style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), padding: const EdgeInsets.symmetric(vertical: 10)), icon: const Icon(Icons.reply_rounded, size: 17), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा')),
+  /// Reject · Ask · Approve in one row (3.267.0 – his approved picture Final_3)
+  Widget _three(String id, {required String pre, required VoidCallback no, VoidCallback? back, required VoidCallback yes, String yesText = ''}) => Padding(
+        padding: const EdgeInsets.only(top: DS.s3),
+        child: Row(children: [
+          Expanded(child: rkButton(_t('Reject', 'नाकारा'), key: Key('$pre-no-$id'), kind: RK.red, height: 44, size: 14, onTap: busy.isNotEmpty ? null : no)),
+          const SizedBox(width: DS.s2),
+          if (back != null) ...[Expanded(child: rkButton(_t('Ask', 'विचारा'), key: Key('$pre-back-$id'), kind: RK.line, height: 44, size: 14, onTap: busy.isNotEmpty ? null : back)), const SizedBox(width: DS.s2)],
+          Expanded(child: rkButton(yesText.isEmpty ? _t('Approve', 'मंजूर') : yesText, key: Key('$pre-yes-$id'), height: 44, size: 14, busy: busy == id, onTap: busy.isNotEmpty ? null : yes)),
+        ]),
       );
+
+  /// whose, what, why – with the kind on the right
+  Widget _who(Map q, String line, {String photo = '', String tag = '', String sub = ''}) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        rkFace('${q['name'] ?? ''}', photo),
+        const SizedBox(width: DS.s3),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' • '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
+            m.Text(line, style: TextStyle(fontSize: 13, color: sk.ink, height: 1.4)),
+            if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.4)),
+            if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 12, color: sk.muted, height: 1.45)),
+          ]),
+        ),
+        if (tag.isNotEmpty) ...[const SizedBox(width: DS.s2), rkTag(tag, 'b')],
+      ]);
 
   Widget _teamCard(Map q, {required bool leave}) {
     final id = '${leave ? 'tl' : 'tr'}:${q['id']}';
-    final what = leave ? '${_t('Leave', 'रजा')} · ${leaveDays(q)}' : '${_t('Set a day right', 'दिवस बरोबर करणे')} · ${dayName('${q['day']}', week: true)}${'${q['in_time'] ?? ''}'.isEmpty ? '' : ' · IN ${q['in_time']}'}${'${q['out_time'] ?? ''}'.isEmpty ? '' : ' · OUT ${q['out_time']}'}';
+    final what = leave ? leaveDays(q) : '${dayName('${q['day']}', week: true)}${'${q['in_time'] ?? ''}'.isEmpty ? '' : ' • IN ${q['in_time']}'}${'${q['out_time'] ?? ''}'.isEmpty ? '' : ' • OUT ${q['out_time']}'}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: hrCard(key: Key('team-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-              m.Text(what, style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
-              if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          stateChip(_t('Your team', 'तुमची टीम'), 'w'),
-        ]),
+        _who(q, what, tag: apKind(leave ? 'leave' : 'regularize')),
         if (leave) leavePapersChip(context, widget.ask, q, key: Key('team-papers-$id')),      // (3.235.0) his leave's papers – to look
         // (3.216.0 – his words of 15-12-2026: "approval detana ek tya employee chi histry bghta yeil") his last 3 months, and all of it
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('team-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
         teamStrip(q['h3'] as Map?, key: Key('team-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: leave, decide: (yes) => _teamDecide(q, yes, leave: leave), back: (note) => _back(q, leave: leave, note: note), gone: () => !(leave ? teamLeave : teamReg).any((x) => x['id'] == q['id']), give: (f, t, w) => _give(q, f, t, w, step: false))),
         if (leave && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: OutlinedButton(key: Key('team-no-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, false, leave: leave), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
-          const SizedBox(width: 10),
-          Expanded(child: FilledButton(key: Key('team-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _teamDecide(q, true, leave: leave), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : _t('Approve', 'मंजूर')))),
-        ]),
-        if (leave && mayGive(q)) giveButton(context, key: Key('team-give-$id'), ask: widget.ask, id: q['id'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, send: (f, t, w) => _give(q, f, t, w, step: false)),
-        _backButton(Key('team-back-$id'), () => _back(q, leave: leave)),
+        if (!leave && papersOf(q).isNotEmpty) ChatFiles(papersOf(q)),
+        _three(id, pre: 'team', no: () => _teamDecide(q, false, leave: leave), back: () => _back(q, leave: leave), yes: () => _teamDecide(q, true, leave: leave)),
+        if (leave && mayGive(q)) giveButton(context, key: Key('team-give-$id'), ask: widget.ask, id: q['id'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, quiet: true, send: (f, t, w) => _give(q, f, t, w, step: false)),
       ]),
     );
   }
@@ -459,7 +489,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _stepDecide(Map q, bool ok) async {
     var note = '';
     if (!ok) {
-      final r = await _askReason(context, 'Why is it refused?', 'नकार का?', yesEn: 'Refuse', yesMr: 'नकार');
+      final r = await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'नाकारा');
       if (r == null) return;
       note = r;
     }
@@ -468,7 +498,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     try {
       final r = await widget.ask({'action': 'wfDecide', 'kind': q['kind'], 'ref': q['ref'], 'ok': ok, 'note': note});
       if (!mounted) return;
-      toast(context, r['rejected'] == true ? _t('Refused.', 'नाकारले.') : r['final'] == true ? _t('Approved – final.', 'मंजूर – final.') : _t('Approved – it went on to the next step.', 'मंजूर – पुढच्या step कडे गेले.'));
+      toast(context, r['rejected'] == true ? _t('Rejected.', 'नाकारले.') : r['final'] == true ? _t('Approved.', 'मंजूर.') : _t('Approved. It has moved to the next step.', 'मंजूर. पुढच्या step कडे गेले.'));
       setState(() {
         busy = '';
         err = '';
@@ -492,18 +522,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: hrCard(key: Key('wf-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-              m.Text('${q['what'] ?? ''}: ${q['text'] ?? ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
-              if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-              if (chain.isNotEmpty) m.Text(chain, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.4)),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          stateChip(_t('Step $n of $of', 'Step $n / $of'), 'w'),
-        ]),
+        _who(q, '${q['text'] ?? ''}', tag: apKind('${q['kind']}', '${q['what'] ?? ''}'), sub: of == 1 ? '' : '${_t('Step $n of $of', 'Step $n / $of')}  •  $chain'),
         if (q['kind'] == 'leave') leavePapersChip(context, widget.ask, q, id: q['ref'], key: Key('wf-papers-$id')),      // (3.235.0) the leave's papers – to look
         // (3.263.0, rcl-hr step 47) an emergency leave / a late correction: its papers – only for the person whose step it is (spPaper), opened in the app
         if (q['kind'] == 'special')
@@ -528,14 +547,9 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if (q['kind'] == 'leave' && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: OutlinedButton(key: Key('wf-no-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, false), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(_t('Refuse', 'नकार')))),
-          const SizedBox(width: 10),
-          Expanded(child: FilledButton(key: Key('wf-yes-$id'), onPressed: busy.isNotEmpty ? null : () => _stepDecide(q, true), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)), child: Text(busy == id ? _t('Saving…', 'Save होत आहे…') : n == of ? _t('Approve (final)', 'मंजूर (final)') : _t('Approve', 'मंजूर')))),
-        ]),
-        if (q['kind'] == 'leave' && mayGive(q)) giveButton(context, key: Key('wf-give-$id'), ask: widget.ask, id: q['ref'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, send: (f, t, w) => _give(q, f, t, w, step: true)),
-        if (q['back'] == true) _backButton(Key('wf-back-$id'), () => _back(q)),
+        if (papersOf(q).isNotEmpty) ChatFiles(papersOf(q)),
+        _three(id, pre: 'wf', no: () => _stepDecide(q, false), back: q['back'] == true ? () => _back(q) : null, yes: () => _stepDecide(q, true)),
+        if (q['kind'] == 'leave' && mayGive(q)) giveButton(context, key: Key('wf-give-$id'), ask: widget.ask, id: q['ref'], name: '${q['name'] ?? ''}', code: '${q['code'] ?? ''}', busy: busy.isNotEmpty, quiet: true, send: (f, t, w) => _give(q, f, t, w, step: true)),
       ]),
     );
   }
@@ -546,27 +560,29 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     final at = DateTime.tryParse('${mine['at'] ?? ''}')?.toUtc().add(const Duration(hours: 5, minutes: 30));
     final when = at == null ? '' : '${two(at.day)}-${two(at.month)}-${at.year} ${two(at.hour)}:${two(at.minute)}';
     final as = '${mine['as'] ?? ''}', note = '${mine['note'] ?? ''}';
-    final you = ok ? _t('You approved', 'तुम्ही मंजूर केले') : _t('You refused', 'तुम्ही नाकारले');
+    final you = ok ? _t('You approved', 'तुम्ही मंजूर केले') : _t('You rejected', 'तुम्ही नाकारले');
     final (String chip, String tone) = now == 'approved'
         ? (_t('Approved', 'मंजूर'), 'a')
         : now == 'refused'
             ? (_t('Rejected', 'नाकारले'), 'x')
             : now == 'cancelled'
                 ? (_t('Deleted', 'Delete केले'), '')
-                : (_t('Waiting', 'थांबलेले'), 'w');
+                : (_t('Pending', 'बाकी'), 'w');
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: hrCard(key: Key('done-$id'), padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          rkFace('${q['name'] ?? ''}', '', size: 42),
+          const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' • '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
               m.Text('${q['what'] ?? ''}: ${q['text'] ?? ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
               if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-              m.Text([you + (when.isEmpty ? '' : ' · $when'), if (as.isNotEmpty) _t('as $as', '$as म्हणून')].join(' · '),
+              m.Text([you + (when.isEmpty ? '' : ' • $when'), if (as.isNotEmpty) _t('as $as', '$as म्हणून')].join(' • '),
                   key: Key('done-mine-$id'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ok ? const Color(0xFF12214A) : const Color(0xFFC22A1B), height: 1.4)),
               if (note.isNotEmpty) m.Text('“$note”', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35, fontStyle: FontStyle.italic)),
-              if (now == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty) m.Text(_t('Now waits for: ${q['waits']}', 'आता थांबले: ${q['waits']}'), key: Key('done-waits-$id'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+              if (now == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty) m.Text(_t('Now pending with ${q['waits']}', 'आता थांबले: ${q['waits']}'), key: Key('done-waits-$id'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
             ]),
           ),
           const SizedBox(width: 8),
@@ -645,66 +661,126 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     _load();
   }
 
+  /// (3.267.0) a punch from outside decided on its card (its proof opens with a touch) – flowDecide, the server's checks as on its own page
+  Future<void> _flow(Map f, String how) async {
+    var note = '';
+    if (how != 'yes') {
+      final r = how == 'back' ? await askSendBack(context, '${f['name'] ?? ''}') : await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'नाकारा');
+      if (r == null || !mounted) return;
+      note = r;
+    }
+    setState(() => busy = 'fl:${f['id']}');
+    try {
+      await widget.ask({'action': 'flowDecide', 'id': f['id'], if (how == 'back') 'back': true else 'ok': how == 'yes', 'note': note});
+      if (!mounted) return;
+      toast(context, how == 'back' ? _t('Your question is sent.', 'तुमचा प्रश्न पाठवला.') : how == 'yes' ? _t('Approved.', 'मंजूर.') : _t('Rejected.', 'नाकारले.'));
+      busy = '';
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = '';
+          err = errText(e);
+        });
+      }
+    }
+  }
+
+  /// the kinds that are pending, each with how many (the chips)
+  String kind = '';
+  Map<String, int> get _kinds {
+    final n = <String, int>{};
+    void one(String k) => n[k] = (n[k] ?? 0) + 1;
+    for (final q in steps) {
+      one('${q['kind']}');
+    }
+    for (final _ in teamLeave) {
+      one('leave');
+    }
+    for (final _ in teamReg) {
+      one('regularize');
+    }
+    for (final q in rows) {
+      one('${q['kind']}');
+    }
+    return n;
+  }
+
   String _what(Map f) => f['kind'] == 'outside_punch'
       ? _t('${f['punch'] == 'out' ? 'PUNCH OUT' : 'PUNCH IN'} from outside · ${_dmy(f['day'])} ${_hm(f['at'])}${'${f['distance'] ?? ''}'.isEmpty ? '' : ' · ${f['distance']} from ${f['place']}'}',
           'बाहेरून ${f['punch'] == 'out' ? 'PUNCH OUT' : 'PUNCH IN'} · ${_dmy(f['day'])} ${_hm(f['at'])}${'${f['distance'] ?? ''}'.isEmpty ? '' : ' · ${f['place']} पासून ${f['distance']}'}')
       : _t('New employee · added by ${f['asked_by']}', 'नवीन employee · ${f['asked_by']} ने जोडला');
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: hrHead(context, sky: kMeSky, title: 'Approvals', mr: 'Approvals', height: 64),
-        body: RefreshIndicator(
-          onRefresh: _load,
-          child: ListView(key: const Key('appr-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
-            _tabs(const [('waiting', 'Waiting', 'थांबलेले'), ('approved', 'Approved', 'Approved'), ('rejected', 'Rejected', 'Rejected')], tab, _pick),
-            const SizedBox(height: 12),
-            if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('appr-err')),
-            if (loading) const SkeletonList(tiles: 0, rows: 3),      // (3.203.0) a tab's first look – a pull to refresh keeps what is shown
-            if (!loading && tab == 'waiting')
-              for (final q in steps) _stepCard(q),
-            if (!loading && tab == 'waiting') ...[for (final q in teamLeave) _teamCard(q, leave: true), for (final q in teamReg) _teamCard(q, leave: false)],
-            if (!loading && tab != 'waiting') for (final q in decided) _doneCard(q),      // (3.239.0) what he decided – newest first
-            if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' ? decided.isEmpty : steps.isEmpty && teamLeave.isEmpty && teamReg.isEmpty))
-              InfoLine(tab == 'waiting' ? _t('Nothing waits for you.', 'तुमच्याकडे काही थांबलेले नाही.') : _t('Nothing here yet.', 'इथे अजून काही नाही.'), help: false, key: const Key('appr-none')),
-            if (!loading)
-              for (final f in rows)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: GestureDetector(
-                    key: Key('appr-${f['id']}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () async {
-                      // (3.201.0 – his step-by-step pictures) a Smart Onboarding opens its steps (Papers · Work · Salary · Approve) – the server
-                      // refuses an approval past a step not done; a person who may not open the steps gets this screen as before
-                      final smart = '${f['smart'] ?? ''}';
-                      if (smart.isNotEmpty) {
-                        await Navigator.of(context).push<void>(hrRoute(SmartOpenScreen(ask: widget.ask, id: smart, refused: () => ApprovalOpenScreen(ask: widget.ask, id: '${f['id']}'))));
-                        _load();
-                        return;
-                      }
-                      final changed = await Navigator.of(context).push<bool>(hrRoute(ApprovalOpenScreen(ask: widget.ask, id: '${f['id']}')));
-                      if (changed == true) _load();
-                    },
-                    child: hrCard(padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
-                      Row(children: [
-                        _face(f, size: 44),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            m.Text('${f['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-                            m.Text(_what(f), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            if ('${f['waits'] ?? ''}'.isNotEmpty) m.Text('${f['waits']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            if ('${f['note'] ?? ''}'.isNotEmpty) m.Text('${f['note']}', style: const TextStyle(fontSize: 12.5, color: Color(0xFFC22A1B), height: 1.35)),
-                          ]),
-                        ),
-                        stateChip(f['status'] == 'pending' ? _t('Step ${(f['step'] as num? ?? 0) + 1} of ${f['of'] ?? 1}', 'Step ${(f['step'] as num? ?? 0) + 1} / ${f['of'] ?? 1}') : f['status'] == 'approved' ? 'Approved' : 'Rejected', f['status'] == 'pending' ? 'w' : f['status'] == 'approved' ? 'a' : 'x'),
-                      ]),
-                    ]),
-                  ),
-                ),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final kinds = tab == 'waiting' && !loading ? _kinds : const <String, int>{}, total = kinds.values.fold(0, (a, b) => a + b);
+    if (!kinds.containsKey(kind)) kind = '';
+    bool on(String k) => kind.isEmpty || kind == k;
+    return Scaffold(
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: _t('Approvals', 'Approvals'), sub: _t('Everything waiting for you, in one place', 'तुमच्याकडे थांबलेले सगळे एका ठिकाणी')),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(key: const Key('appr-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
+          _tabs([('waiting', total > 0 ? 'Pending $total' : 'Pending', total > 0 ? 'बाकी $total' : 'बाकी'), ('approved', 'Approved', 'मंजूर'), ('rejected', 'Rejected', 'नाकारलेले')], tab, _pick),
+          if (kinds.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: DS.s2),
+              child: rkChips([('', '${_t('All', 'सगळे')} $total'), for (final e in kinds.entries) (e.key, '${apKind(e.key, _whatOf(e.key))} ${e.value}')], kind, (k) => setState(() => kind = k), prefix: 'apk-'),
+            ),
+          const SizedBox(height: DS.s3),
+          if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('appr-err')),
+          if (loading) const SkeletonList(tiles: 0, rows: 3), // (3.203.0) a tab's first look – a pull to refresh keeps what is shown
+          if (!loading && tab == 'waiting') ...[
+            for (final q in steps) if (on('${q['kind']}')) _stepCard(q),
+            if (on('leave')) for (final q in teamLeave) _teamCard(q, leave: true),
+            if (on('regularize')) for (final q in teamReg) _teamCard(q, leave: false),
+          ],
+          if (!loading && tab != 'waiting') for (final q in decided) _doneCard(q), // (3.239.0) what he decided – newest first
+          if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' ? decided.isEmpty : steps.isEmpty && teamLeave.isEmpty && teamReg.isEmpty))
+            rkEmpty(Icons.fact_check_rounded, tab == 'waiting' ? _t('Nothing is pending', 'काही बाकी नाही') : _t('Nothing here yet', 'इथे अजून काही नाही'),
+                tab == 'waiting' ? _t('Requests of your team that need your approval come here.', 'तुमच्या मंजुरीसाठी आलेल्या विनंत्या इथे दिसतात.') : _t('What you decide is listed here.', 'तुम्ही घेतलेले निर्णय इथे दिसतात.'), key: const Key('appr-none')),
+          if (!loading) for (final f in rows) if (on('${f['kind']}') || tab != 'waiting') _flowCard(f),
+        ]),
+      ),
+    );
+  }
+
+  String _whatOf(String k) => '${steps.where((q) => q['kind'] == k).firstOrNull?['what'] ?? ''}';
+
+  Widget _flowCard(Map f) {
+    final out = f['kind'] == 'outside_punch', id = 'fl:${f['id']}', st = '${f['status']}', n = (f['step'] as num? ?? 0).toInt() + 1;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        key: Key('appr-${f['id']}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () async {
+          // (3.201.0 – his step-by-step pictures) a Smart Onboarding opens its steps (Papers · Work · Salary · Approve) – the server
+          // refuses an approval past a step not done; a person who may not open the steps gets this screen as before
+          final smart = '${f['smart'] ?? ''}';
+          if (smart.isNotEmpty) {
+            await Navigator.of(context).push<void>(hrRoute(SmartOpenScreen(ask: widget.ask, id: smart, refused: () => ApprovalOpenScreen(ask: widget.ask, id: '${f['id']}'))));
+            _load();
+            return;
+          }
+          final changed = await Navigator.of(context).push<bool>(hrRoute(ApprovalOpenScreen(ask: widget.ask, id: '${f['id']}')));
+          if (changed == true) _load();
+        },
+        child: hrCard(padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
+          _who({'name': f['name'], 'code': f['code'], 'reason': f['reason']}, _what(f), photo: '${f['photo'] ?? ''}', tag: apKind('${f['kind']}'), sub: st == 'pending' ? [if ((f['of'] ?? 1) != 1) _t('Step $n of ${f['of']}', 'Step $n / ${f['of']}'), if ('${f['waits'] ?? ''}'.isNotEmpty) '${f['waits']}'].join('  •  ') : ''),
+          if ('${f['note'] ?? ''}'.isNotEmpty) m.Text('${f['note']}', style: TextStyle(fontSize: 12.5, color: lateInk(), height: 1.35)),
+          if (st != 'pending') Padding(padding: const EdgeInsets.only(top: DS.s2), child: st == 'approved' ? rkTag(_t('Approved', 'मंजूर'), 'g') : rkTag(_t('Rejected', 'नाकारले'), 'r')),
+          if (talkOf(f).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(talk: talkOf(f), ask: askOf(f), fold: true)),
+          if (st == 'pending' && f['can'] == true && out) ...[
+            Padding(padding: const EdgeInsets.only(top: DS.s2), child: Row(children: [Icon(Icons.photo_camera_rounded, size: 17, color: waitInk()), const SizedBox(width: 6), m.Text(_t('Photo and place • View', 'Photo आणि जागा • पहा'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: waitInk()))])),
+            _three(id, pre: 'appr', no: () => _flow(f, 'no'), back: f['back'] == true ? () => _flow(f, 'back') : null, yes: () => _flow(f, 'yes')),
+          ] else if (st == 'pending' && f['can'] == true)
+            Padding(padding: const EdgeInsets.only(top: DS.s2), child: Align(alignment: Alignment.centerRight, child: m.Text(_t('Open and review ›', 'उघडून तपासा ›'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: waitInk())))),
+        ]),
+      ),
+    );
+  }
 }
 
 /// One thing with its proof and the decision of the person it waits for. Pops true when something was decided.
@@ -749,7 +825,7 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
   Future<void> _decide(bool ok) async {
     var note = '';
     if (!ok) {
-      final r = await _askReason(context, 'Why is it rejected?', 'Reject का?', yesEn: 'Reject', yesMr: 'Reject');
+      final r = await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'Reject');
       if (r == null) return;
       note = r;
     }
@@ -780,7 +856,7 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
     try {
       final r = await widget.ask({'action': 'flowDecide', 'id': widget.id, 'back': true, 'note': n});
       if (!mounted) return;
-      toast(context, _t('Sent back with your question.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
+      toast(context, _t('Your question is sent.', 'तुमचा प्रश्न विचारून परत पाठवले.'));
       setState(() {
         busy = false;
         err = '';
@@ -875,15 +951,11 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
               if (can) ...[
                 const SizedBox(height: 14),
                 Row(children: [
-                  Expanded(child: OutlinedButton(key: const Key('appr-no'), onPressed: busy ? null : () => _decide(false), style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 14)), child: const Text('Reject', mr: 'Reject'))),
-                  const SizedBox(width: 10),
-                  Expanded(child: FilledButton(key: const Key('appr-yes'), onPressed: busy ? null : () => _decide(true), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(f['stage'] == 'verify' ? 'Verify' : 'Approve', mr: f['stage'] == 'verify' ? 'Verify' : 'Approve'))),
+                  Expanded(child: rkButton(_t('Reject', 'नाकारा'), key: const Key('appr-no'), kind: RK.red, onTap: busy ? null : () => _decide(false))),
+                  const SizedBox(width: DS.s2),
+                  if (outside && f['back'] == true) ...[Expanded(child: rkButton(_t('Ask', 'विचारा'), key: const Key('appr-back'), kind: RK.line, onTap: busy ? null : _sendBack)), const SizedBox(width: DS.s2)],
+                  Expanded(child: rkButton(f['stage'] == 'verify' ? 'Verify' : _t('Approve', 'मंजूर'), key: const Key('appr-yes'), busy: busy, onTap: () => _decide(true))),
                 ]),
-                if (outside && f['back'] == true)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: OutlinedButton.icon(key: const Key('appr-back'), onPressed: busy ? null : _sendBack, style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), padding: const EdgeInsets.symmetric(vertical: 10)), icon: const Icon(Icons.reply_rounded, size: 17), label: const Text('Send back with a question', mr: 'प्रश्न विचारून परत पाठवा')),
-                  ),
               ],
             ]),
     );
@@ -1610,7 +1682,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                       onPressed: busy
                           ? null
                           : () async {
-                              final why = await _askReason(context, 'Why is it rejected?', 'Reject का?', yesEn: 'Reject', yesMr: 'Reject');
+                              final why = await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'Reject');
                               if (why != null && mounted) await _run({'action': 'transferReject', 'id': widget.id, 'reason': why}, 'Rejected – he stays where he was.', 'Reject झाले – तो होता तिथेच राहतो.');
                             },
                       style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 14)),
