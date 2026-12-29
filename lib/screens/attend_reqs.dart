@@ -480,7 +480,7 @@ class _RegAskScreenState extends State<RegAskScreen> {
               key: const Key('reg-count'),
               margin: const EdgeInsets.only(top: DS.s3),
               padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 1, vertical: DS.s3 - 1),
-              decoration: BoxDecoration(color: off ? (sk.dark ? const Color(0x1F3FBF86) : const Color(0xFFEAF7EF)) : (sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAF0)), borderRadius: BorderRadius.circular(18), border: Border.all(color: off ? (sk.dark ? const Color(0x553FBF86) : const Color(0xFFBFE5CD)) : (sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6)))),
+              decoration: BoxDecoration(color: off ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .12) : const Color(0xFFEAF7EF)) : (sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAF0)), borderRadius: BorderRadius.circular(18), border: Border.all(color: off ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .33) : const Color(0xFFDDF3E4)) : (sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6)))),
               child: Row(children: [
                 Icon(off ? Icons.verified_rounded : Icons.info_rounded, size: 22, color: off ? doneInk() : waitInk()),
                 const SizedBox(width: DS.s2 + 2),

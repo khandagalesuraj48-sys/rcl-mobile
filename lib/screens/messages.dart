@@ -990,7 +990,7 @@ class _MateScreenState extends State<MateScreen> {
   Widget _nothing(String t) => Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s4), child: m.Text(t, style: TextStyle(fontSize: 13.5, color: sk.muted)));
 
   Widget _part(String t, int n, bool done) => Container(
-        color: done ? (sk.dark ? const Color(0x1F3FBF86) : const Color(0xFFE9F6EE)) : (sk.dark ? const Color(0x26C8A664) : const Color(0xFFFFF6DD)),
+        color: done ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .12) : const Color(0xFFE9F6EE)) : (sk.dark ? const Color(0x26C8A664) : const Color(0xFFFFF6DD)),
         padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s2 + 2),
         child: Row(children: [
           Icon(done ? Icons.check_circle_rounded : Icons.pending_actions_rounded, size: 20, color: done ? doneInk() : waitInk()),
