@@ -239,7 +239,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s262_given_mine.png'));
     await open(t, LeaveDetailScreen(ask: ask, request: mine, today: '2026-10-14'));
     expect(find.byKey(const Key('lvd-given')), findsOneWidget);
-    await t.scrollUntilVisible(find.text('Days changed at the approval'), 250, scrollable: find.byType(Scrollable).last);
+    await t.scrollUntilVisible(find.text('Days changed during approval'), 250, scrollable: find.byType(Scrollable).last);
     await settle(t, 400);
   }, tags: ['golden']);
 }

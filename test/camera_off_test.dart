@@ -96,7 +96,7 @@ void main() {
       await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Poppins'), home: PunchWait(stage: st, kind: 'in', place: 'Site office', camOff: '25-12-2026')));
       await t.pump(const Duration(milliseconds: 900));
       expect(find.text('No selfie – camera off'), findsOneWidget);
-      expect(find.text(st == 2 ? 'Camera is off for you – no selfie' : 'Marked by your location only – no photo.'), findsOneWidget);
+      expect(find.text(st == 2 ? 'Selfie is not required for you' : 'Attendance is marked by location only. No photo is needed.'), findsOneWidget);
       expect(find.text(st == 2 ? 'Camera off by HR until 25-12-2026' : 'Location only · until 25-12-2026'), findsOneWidget);
       expect(t.takeException(), isNull);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s245_camoff_$st.png'));

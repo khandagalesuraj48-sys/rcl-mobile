@@ -1080,3 +1080,14 @@ Store; the short version:
 * **Home** (`lib/ui/home_head.dart`): the greeting, Messages and the bell ON the blue card, from the phone's clock down; My team | My task gold; "My work locations" the last card – map left, places right (`hh-locs`, `hh-map-open`, `hh-locs-list`); no "For you". Still one screen, no scroll.
 * `MyPlacesScreen`: the map on top (`places-map` → the big one). The greetings after IN / OUT: motivation, team building, behaviour (rcl-hr `lib/greet_seed.js`; scenes 'team', 'summit'). `team_boss.dart`: who he reports to now by name, "(you)" first.
 * What's new 86. NOT checked on a real phone.
+
+## 3.267.0 – work chat, My tasks, attendance with leave, attachments everywhere, one pair of fonts, standard English (29-12-2026, rcl-hr steps 53 / 53b live first)
+* His words: "he chat whats app sarke nasel … kam zal ki prt tya vihaywar charcha nahi"; "pratek thikana hun image camera file galary madhun photo pdf attch krta yawet"; "font sagel ap amdhe ek sarka asawa"; "photo and punch … aahe tas rahude"; his pictures Final_1 – 11. The photo and the PUNCH of Home are NOT changed.
+* **Chat** is in the bar beside Menu. Every chat has a subject (leave, attendance, task, document, loan, work) and is closed when that work is over. What waits comes as big cards over Home (`lib/screens/pop_cards.dart` – never during a punch).
+* **Attendance** (bar): Calendar | Apply leave. **"My regularization"** (`attend_reqs.dart`): only his own requests. **Decisions are made in Approvals only** – no approve button in My team or in his own lists.
+* **`lib/screens/my_tasks.dart`**: given to me / given by me. `MyWorkScreen` and `AcceptTaskScreen` are gone. A photo or PDF is never needed for a task.
+* **ONE ATTACHMENT SHEET:** `askAttach` (Camera · Gallery · Files) and `AttachTiles` / `FilesRow` (`lib/screens/messages.dart`) – **a NEW form of HR with a file takes these**, never a sheet or list of its own. A punch from outside: the camera only.
+* **Smart Onboarding:** cards – Documents · Work · Salary · Send; the e-mail is optional.
+* **Fonts:** headings `royal(size, colour)` (the family "Royal" – Playfair Display), every other word Poppins – the whole app. The colours of Vehicle, Store, Purchase and Engineering are not changed.
+* **Words: standard Indian English** – "Regularize attendance", "reporting manager", "work location", "Pending with HR", "Please contact HR". **A NEW text** is a full, simple sentence in that style, with its Marathi (and Hindi) beside it.
+* What's new 87. NOT checked on a real phone.

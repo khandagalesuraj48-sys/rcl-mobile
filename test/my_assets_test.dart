@@ -104,7 +104,7 @@ void main() {
     await press(t, 'ma-send');
     expect(sent.last, {'action': 'myAssetAnswer', 'give': 1, 'ok': false, 'note': 'Not given to me'});
     await settle(t, 2600);
-    expect(find.text('Not received – HR was told'), findsOneWidget);
+    expect(find.text('Not received. HR has been informed.'), findsOneWidget);
   });
 
   testWidgets('one thing: its papers, Lost – what happened must be written; Back brings the list as it is now', (t) async {
@@ -127,13 +127,13 @@ void main() {
     await press(t, 'ma-send');
     expect(sent.last, {'action': 'myAssetTellSave', 'give': 3, 'kind': 'lost', 'text': 'Taken at the bus stand'});
     await settle(t, 2600);
-    expect(find.text('Lost – HR was told'), findsOneWidget);
+    expect(find.text('Lost. HR has been informed.'), findsOneWidget);
     expect(find.text('Taken at the bus stand'), findsOneWidget);
     final n = sent.length;
     await t.binding.handlePopRoute();
     await settle(t, 800);
     expect(find.byKey(const Key('ma-page')), findsOneWidget);
-    expect(find.text('Lost – HR was told'), findsOneWidget);
+    expect(find.text('Lost. HR has been informed.'), findsOneWidget);
     expect(sent.length, n, reason: 'the answer of the save is the list – not asked again');
   });
 

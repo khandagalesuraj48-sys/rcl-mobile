@@ -1,22 +1,22 @@
-# 3.266.0
+# 3.267.0
 <en-US>
-• HR has a new royal look in dark blue and gold – Home, Attendance, Leave, My team, documents and notifications.
-• Home: the greeting and the bell stand on your blue card; your work locations on a map at the end.
-• Attendance: PUNCH IN is green, PUNCH OUT is red, a present day is green again.
-• After IN and OUT: new words of motivation, team work and good habits.
-• My team: change the reporting manager of anybody under you – also to yourself.
+• Home: Chat in the bottom bar, My tasks, a steady map, and new messages and approvals as pop-up cards.
+• Attendance and leave together: Calendar and Apply leave on one page. All approvals are only in Approvals.
+• My tasks: tasks given to me and by me, with search and reminder. Photo or PDF is optional.
+• Chat for work: every chat has a subject and closes when the work is completed.
+• Add a photo or PDF from Camera, Gallery or Files in every form. New look, new fonts and simple English.
 </en-US>
 <mr-IN>
-• HR ला नवीन royal रूप – गडद निळा आणि gold: Home, Attendance, Leave, My team, documents, notifications.
-• Home: greeting आणि bell तुमच्या निळ्या card वर; कामाची ठिकाणं शेवटी map वर.
-• Attendance: PUNCH IN हिरवा, PUNCH OUT लाल, हजर दिवस पुन्हा हिरवा.
-• IN आणि OUT नंतर: प्रेरणा, टीमवर्क आणि चांगल्या सवयींचे नवीन संदेश.
-• My team: तुमच्या खालच्या कोणाचाही reporting manager बदला – स्वतःकडेही.
+• Home: खाली Chat, My tasks, स्थिर map, आणि नवीन messages व approvals मोठ्या pop-up card मध्ये.
+• Attendance आणि Leave एकत्र: Calendar आणि Apply leave एकाच page वर. सगळे approvals फक्त Approvals मध्ये.
+• My tasks: मला दिलेली आणि मी दिलेली कामं, search आणि reminder सह. Photo किंवा PDF सक्तीचा नाही.
+• कामासाठी Chat: प्रत्येक chat ला विषय, काम पूर्ण झाले की chat बंद.
+• प्रत्येक form मध्ये Camera, Gallery किंवा Files मधून photo / PDF जोडा. नवीन रूप, नवीन fonts, सोपे English.
 </mr-IN>
 <hi-IN>
-• HR का नया royal रूप – गहरा नीला और gold: Home, Attendance, Leave, My team, documents, notifications.
-• Home: greeting और bell आपके नीले card पर; काम की जगहें आख़िर में map पर.
-• Attendance: PUNCH IN हरा, PUNCH OUT लाल, हाज़िर दिन फिर हरा.
-• IN और OUT के बाद: प्रेरणा, टीमवर्क और अच्छी आदतों के नए संदेश.
-• My team: अपने नीचे किसी का भी reporting manager बदलें – अपने पास भी.
+• Home: नीचे Chat, My tasks, स्थिर map, और नए messages व approvals बड़े pop-up card में.
+• Attendance और Leave साथ: Calendar और Apply leave एक ही page पर. सारे approvals सिर्फ़ Approvals में.
+• My tasks: मुझे दिए और मेरे दिए काम, search और reminder के साथ. Photo या PDF ज़रूरी नहीं.
+• काम के लिए Chat: हर chat का विषय, काम पूरा होने पर chat बंद.
+• हर form में Camera, Gallery या Files से photo / PDF जोड़ें. नया रूप, नए fonts, आसान English.
 </hi-IN>

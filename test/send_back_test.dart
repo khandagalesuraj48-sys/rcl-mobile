@@ -145,7 +145,7 @@ void main() {
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s218_myreq_answer.png'));
     expect(find.text('Who covers your site those days?'), findsOneWidget);
-    expect(find.text('This waits for your answer.'), findsOneWidget);
+    expect(find.text('Your reply is needed.'), findsOneWidget);
     await tapKey(t, 'answer-send');
     expect(srv.hrAnswers, isEmpty, reason: 'nothing written: not sent');
     expect(find.text('Write your answer first.'), findsOneWidget);

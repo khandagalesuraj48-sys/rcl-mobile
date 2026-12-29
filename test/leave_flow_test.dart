@@ -130,7 +130,7 @@ void main() {
     })));
     await settle(t, 1500);
     // (3.155.0) the road of each request, and in words who it is with
-    expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('In verification')), findsOneWidget, reason: 'on the list too');
+    expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('Under verification')), findsOneWidget, reason: 'on the list too');
     expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('with Ravi Patil (Reporting person)')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('lv-7')), matching: find.text('Verification')), findsOneWidget);
     // (3.241.0) three tabs: the approved one is under "Approved"
@@ -193,9 +193,9 @@ void main() {
     await settle(t, 300);
     await t.tap(find.byKey(const Key('lv-open-8')));
     await settle(t, 900);
-    await t.scrollUntilVisible(find.text('The month is closed – ask the HR office.'), 150, scrollable: find.descendant(of: find.byKey(const Key('lvd-page')), matching: find.byType(Scrollable)).first);
+    await t.scrollUntilVisible(find.text('The month is closed. Please contact HR.'), 150, scrollable: find.descendant(of: find.byKey(const Key('lvd-page')), matching: find.byType(Scrollable)).first);
     expect(find.byKey(const Key('lvd-delete')), findsNothing);
-    expect(find.text('The month is closed – ask the HR office.'), findsOneWidget);
+    expect(find.text('The month is closed. Please contact HR.'), findsOneWidget);
     await t.ensureVisible(find.byKey(const Key('lvd-change')));
     await settle(t, 300);
     await t.tap(find.byKey(const Key('lvd-change')));

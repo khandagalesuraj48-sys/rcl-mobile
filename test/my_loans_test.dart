@@ -127,7 +127,7 @@ void main() {
     expect(find.text('Amount: at most ₹ 1,05,000.'), findsOneWidget);
     await t.enterText(find.byKey(const Key('ln-amount')), '60000');
     await press(t, 'ln-send');
-    expect(find.text('Choose what it is for.'), findsOneWidget);
+    expect(find.text('Please select the purpose.'), findsOneWidget);
     expect(sent.where((b) => b['action'] == 'loanAsk'), isEmpty);
     expect(find.descendant(of: find.byKey(const Key('ln-each')), matching: find.text('₹ 5,000')), findsOneWidget);
     await press(t, 'ln-for-education');
@@ -151,7 +151,7 @@ void main() {
     await t.enterText(find.byKey(const Key('ln-amount')), '9000');
     await press(t, 'ln-m-2');
     await press(t, 'ln-send');
-    expect(find.text('Write why you need it.'), findsOneWidget);
+    expect(find.text('Please enter why you need it.'), findsOneWidget);
     await t.ensureVisible(find.byKey(const Key('ln-why')));
     await t.enterText(find.byKey(const Key('ln-why')), 'House rent');
     await press(t, 'ln-send');

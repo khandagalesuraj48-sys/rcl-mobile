@@ -56,7 +56,7 @@ void main() {
   testWidgets('(3.232.0) Home: the grey circle pressed – every reason with what to do; Tell HR once a day; Fill now opens his record', (t) async {
     phone(t);
     final srv = await start(t, missing: ['dob'], other: true, noPlace: true);
-    expect(find.text('Cannot be marked'), findsOneWidget);
+    expect(find.text('Attendance not allowed'), findsOneWidget);
     expect(find.text('Tap – see why'), findsOneWidget, reason: 'more than his record: the circle says why');
     await tapKey(t, 'hh-slide');
     expect(find.byKey(const Key('ws-sheet')), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
     await net(t);
     expect(srv.hrAskHr.single, {'action': 'myAskHr', 'kind': 'phone', 'device_id': 'and-test-phone-1'});
     expect(find.byKey(const Key('tell-hr-done-phone')), findsOneWidget);
-    expect(find.text('HR has been told – they will put it right.'), findsOneWidget);
+    expect(find.text('HR has been informed and will correct it.'), findsOneWidget);
     // the work place: told too
     await t.ensureVisible(find.byKey(const Key('tell-hr-place')));
     await t.tap(find.byKey(const Key('tell-hr-place')));
@@ -93,7 +93,7 @@ void main() {
     await tapKey(t, 'hh-slide');
     await t.tap(find.byKey(const Key('tell-hr-phone')));
     await net(t);
-    expect(find.text('HR was told today at 10:42 AM – they will put it right.'), findsOneWidget);
+    expect(find.text('HR was informed today at 10:42 AM – they will put it right.'), findsOneWidget);
     // Open Attendance
     await t.tap(find.byKey(const Key('ws-att')));
     await net(t);
@@ -103,7 +103,7 @@ void main() {
   testWidgets('(3.232.0) only his record missing: the circle opens his record at once (3.227.0); nothing stops: no sheet', (t) async {
     phone(t);
     await start(t, missing: ['dob']);
-    expect(find.text('Tap – fill details'), findsOneWidget);
+    expect(find.text('Tap to fill details'), findsOneWidget);
     await tapKey(t, 'hh-slide');
     expect(find.byKey(const Key('ws-sheet')), findsNothing);
     expect(find.byKey(const Key('rf-sheet')), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
     final srv = await start(t, other: true);
     expect(find.text('Tap – see why'), findsOneWidget);
     await tapKey(t, 'hh-slide');
-    expect(find.text('One thing stops it – here is what to do.'), findsOneWidget);
+    expect(find.text('One item needs your attention.'), findsOneWidget);
     expect(find.byKey(const Key('ws-record')), findsNothing);
     expect(find.byKey(const Key('ws-place')), findsNothing);
     srv.hrBound = ''; // (released meanwhile by the HR office)

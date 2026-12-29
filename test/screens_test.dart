@@ -9185,7 +9185,7 @@ void main() {
     // (3.156.0) "Regularization": the request is a card with its road, and in words who it is with
     expect(find.descendant(of: find.byKey(const Key('reg-1')), matching: find.text('IN 09:05 · OUT 18:10')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('reg-1')), matching: find.text('Pending approval')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('reg-1')), matching: find.text('with the HR office')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('reg-1')), matching: find.text('with HR')), findsOneWidget);
     expect([for (final k in ['wait', 'ok', 'no']) t.widget<Text>(find.byKey(Key('regs-n-$k'))).data], ['1', '0', '0']);
     expect(find.text('Regularization'), findsWidgets);
     expect(find.byKey(const Key('regs-t-team')), findsNothing, reason: 'nobody reports to him: no "To approve"');
@@ -9269,14 +9269,14 @@ void main() {
     await tapKey('lc-save');
     await net(t);
     // (saved → back on the attendance page → it is read again: the phone's store and the server, one after another)
-    for (var i = 0; i < 10 && (find.text('Your leave is changed – mark IN now.').evaluate().isEmpty || find.byKey(const Key('lc-page')).evaluate().isNotEmpty); i++) {
+    for (var i = 0; i < 10 && (find.text('Your leave is changed. Please mark IN now.').evaluate().isEmpty || find.byKey(const Key('lc-page')).evaluate().isNotEmpty); i++) {
       await net(t);
     }
     expect(find.byKey(const Key('lc-page')), findsNothing);
     final ch = srv.hrSent.lastWhere((x) => x['action'] == 'leaveChange');
     expect([ch['id'], ch['from'], ch['to'], ch.containsKey('files')], [9, '2026-10-12', '2026-10-13', false], reason: 'shorter: no reason, no paper');
     expect(find.byKey(const Key('att-onleave')), findsNothing, reason: 'read again: today is no leave day');
-    expect(find.text('Your leave is changed – mark IN now.'), findsOneWidget);
+    expect(find.text('Your leave is changed. Please mark IN now.'), findsOneWidget);
     srv.hrPaper = false;
     // ---- (3.191.0, rcl-hr step 31) LION: his PAN card is not there and he had his one warning – the card says why in English,
     // मराठी and हिंदी with "Upload documents" → My documents; back with every paper right: the card is gone
@@ -10680,7 +10680,7 @@ void main() {
     await tapKey('me-transfers');
     expect(find.byKey(const Key('tr-page')), findsOneWidget);
     expect(find.text('Prakash Kale'), findsOneWidget);
-    expect(find.text('On his way – may punch at any site'), findsOneWidget);
+    expect(find.text('In transit. Can punch at any site.'), findsOneWidget);
     expect(find.byKey(const Key('tr-new')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9y_hr_transfers.png'));
