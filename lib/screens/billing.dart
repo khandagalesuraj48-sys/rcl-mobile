@@ -1339,10 +1339,12 @@ class _VendorSheetState extends State<_VendorSheet> {
                       p['${v['name']}'] = {for (final m in _ms(v)) '${m['id']}'};
                     }
                   }),
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
                   child: Text('Select all'),
                 ),
                 TextButton(
                   key: const Key('mbv-none'),
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
                   onPressed: () => setState(() {
                     for (final v in shown) {
                       p.remove('${v['name']}');
@@ -1350,8 +1352,7 @@ class _VendorSheetState extends State<_VendorSheet> {
                   }),
                   child: Text('Clear'),
                 ),
-                const Spacer(),
-                Text('$nV of ${widget.vendors.length} vendors · $nM machinery', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Expanded(child: Text('$nV of ${widget.vendors.length} vendors · $nM machinery', textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted))),
               ]),
             ),
             Expanded(
