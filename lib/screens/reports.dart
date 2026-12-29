@@ -277,7 +277,7 @@ class _ReportsTabState extends State<ReportsTab> {
       final pct = (f != null && b != null && b > 0) ? (f.now - b) / b * 100 : null;
       final up = (pct ?? 0) >= 0;
       final good = lessIsGood ? !up : up;
-      final tone = pct == null ? C.muted : (good ? const Color(0xFF1D3473) : C.red);
+      final tone = pct == null ? C.muted : (good ? const Color(0xFF249556) : C.red);
       return Container(
         key: Key(key),
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
@@ -442,7 +442,7 @@ class _Bars extends CustomPainter {
       final v = m[i].$2.toDouble(), bh = maxV <= 0 ? 0.0 : h * v / maxV;
       final x = left + slot * i + (slot - bw) / 2, y = topPad + h - bh;
       final r = RRect.fromRectAndCorners(Rect.fromLTWH(x, y, bw, bh), topLeft: const Radius.circular(6), topRight: const Radius.circular(6));
-      canvas.drawRRect(r, Paint()..color = i == hi ? C.green : const Color(0xFF455A95));
+      canvas.drawRRect(r, Paint()..color = i == hi ? C.green : const Color(0xFF61B689));
       final l = tp(m[i].$1, 9.5, C.muted);
       l.paint(canvas, Offset(left + slot * i + (slot - l.width) / 2, size.height - bottom + 4));
       if (i == hi && v > 0) {

@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(86, '29-12-2026', [
+    'HR has a new royal look in dark blue and gold – Home, Attendance, Leave, My team, documents and notifications.',
+    'Home: the greeting and the bell stand on your blue card; your work locations on a map at the end.',
+    'Attendance: PUNCH IN is green, PUNCH OUT is red, a present day is green again.',
+    'After IN and OUT: new words of motivation, team work and good habits.',
+    'My team: change the reporting manager of anybody under you – also to yourself.',
+  ], [
+    'HR ला नवीन royal रूप – गडद निळा आणि gold: Home, Attendance, Leave, My team, documents, notifications.',
+    'Home: greeting आणि bell तुमच्या निळ्या card वर; कामाची ठिकाणं शेवटी map वर.',
+    'Attendance: PUNCH IN हिरवा, PUNCH OUT लाल, हजर दिवस पुन्हा हिरवा.',
+    'IN आणि OUT नंतर: प्रेरणा, टीमवर्क आणि चांगल्या सवयींचे नवीन संदेश.',
+    'My team: तुमच्या खालच्या कोणाचाही reporting manager बदला – स्वतःकडेही.',
+  ]),
   News(85, '28-12-2026', [
     'Home fits on one screen on every phone. The ☰ menu is back; change module from every module.',
     'After IN and OUT: a new greeting every day, with the santoor sound, in the app’s language.',

@@ -148,7 +148,7 @@ void main() {
     await settle(t, 600);
     expect(find.byKey(const Key('tb-sure')), findsOneWidget, reason: 'asked once – what happens');
     expect(find.text('Change Suraj Patil\'s reporting person?'), findsOneWidget);
-    expect(find.text('Suraj leaves your My Team at once.'), findsOneWidget);
+    expect(find.text('Suraj does not report to you any more.'), findsOneWidget);
     expect(find.text('No approval is needed.'), findsOneWidget);
     await t.tap(find.byKey(const Key('tb-sure-no')));
     await settle(t, 600);
@@ -164,6 +164,28 @@ void main() {
     await settle(t, 3000);
     expect(find.text('Suraj Patil'), findsNothing, reason: 'he has left My Team at once');
     expect(find.text('Amit Pawar'), findsOneWidget);
+  });
+
+  testWidgets('(3.266.0 – the MD: "Mahak is reporting to Puja … Mahak should report to me directly") a junior of a manager under me: whom he reports to now is said, I stand first, chosen – he reports to me', (t) async {
+    phone(t);
+    final srv = await start(t);
+    srv.hrBossNow = {'id': 60, 'code': 'E-0060', 'name': 'Puja Shah', 'me': false};
+    await myTeam(t);
+    await tapKey(t, 'team-more-E00042');
+    await t.tap(find.byKey(const Key('team-boss-E00042')));
+    await net(t);
+    expect(find.text('Reports to now: Puja Shah'), findsOneWidget);
+    expect(find.text('Sujit Boss (you)'), findsOneWidget);
+    await t.tap(find.byKey(const Key('tb-p-E-0001')));
+    await settle(t, 300);
+    await t.tap(find.byKey(const Key('tb-change')));
+    await settle(t, 600);
+    expect(find.text('Suraj leaves Puja Shah\'s team at once.'), findsOneWidget);
+    expect(find.text('Suraj reports to you directly at once.'), findsOneWidget);
+    await t.tap(find.byKey(const Key('tb-sure-yes')));
+    await net(t);
+    expect(srv.hrBossSet.single['manager'], 50);
+    await settle(t, 3000);
   });
 
   testWidgets('(3.226.0) Change reporting person: a refusal of the server is said in the sheet; nothing found is said', (t) async {

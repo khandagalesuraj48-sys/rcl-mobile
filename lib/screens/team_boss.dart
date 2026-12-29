@@ -15,7 +15,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart' show popDialog;
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'leave.dart' show roadFace;
@@ -45,6 +45,7 @@ class _BossPick extends StatefulWidget {
 class _BossPickState extends State<_BossPick> {
   final q = TextEditingController();
   List<Map> rows = const [];
+  Map now = const {}; // (3.266.0) whom he reports to now – you, or a manager under you (rcl-hr teamBossPick `now`; a server of before: you)
   Map? chosen;
   bool loading = true, busy = false;
   String err = '';
@@ -71,6 +72,7 @@ class _BossPickState extends State<_BossPick> {
       if (!mounted || my != seq) return;
       setState(() {
         rows = (r['rows'] as List? ?? const []).whereType<Map>().toList();
+        if (r['now'] is Map) now = r['now'] as Map;
         loading = false;
         err = '';
         if (chosen != null && !rows.any((x) => x['id'] == chosen!['id'])) chosen = null;
@@ -85,6 +87,8 @@ class _BossPickState extends State<_BossPick> {
     }
   }
 
+  bool get _mine => now.isEmpty || now['me'] == true;
+  String get _nowName => _mine ? _t('You', 'तुम्ही') : '${now['name'] ?? ''}';
   String get _name => '${widget.person['name'] ?? ''}';
   String get _today {
     final n = DateTime.now();
@@ -97,7 +101,7 @@ class _BossPickState extends State<_BossPick> {
       setState(() => err = _t('Choose the new reporting person from the list.', 'यादीतून नवीन reporting person निवडा.'));
       return;
     }
-    final to = '${c['name'] ?? ''}', first = _name.split(' ').first;
+    final me = c['me'] == true, to = me ? _t('you', 'तुम्ही') : '${c['name'] ?? ''}', first = _name.split(' ').first;
     final yes = await popDialog<bool>(
           context: context,
           builder: (d) => AlertDialog(
@@ -109,7 +113,7 @@ class _BossPickState extends State<_BossPick> {
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               m.Text.rich(TextSpan(style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink), children: [
                 TextSpan(text: _t('Now: ', 'आता: '), style: const TextStyle(fontWeight: FontWeight.w800)),
-                TextSpan(text: _t('You', 'तुम्ही')),
+                TextSpan(text: _nowName),
                 WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward_rounded, size: 16, color: sk.ink))),
                 TextSpan(text: _t('New: ', 'नवीन: '), style: const TextStyle(fontWeight: FontWeight.w800)),
                 TextSpan(text: to),
@@ -121,10 +125,10 @@ class _BossPickState extends State<_BossPick> {
               ])),
               const SizedBox(height: 10),
               for (final (en, mr) in [
-                ('$first leaves your My Team at once.', '$first तुमच्या My Team मधून लगेच जाईल.'),
-                ('He is in $to\'s My Team at once.', 'तो $to च्या My Team मध्ये लगेच दिसेल.'),
-                ('His new leave and "set a day right" requests go to $to.', 'त्याच्या नवीन leave आणि "set a day right" विनंत्या $to कडे जातील.'),
-                ('$to and $first are both told (app notification).', '$to आणि $first दोघांना कळवले जाईल (app notification).'),
+                if (_mine) ('$first does not report to you any more.', '$first आता तुम्हाला report करणार नाही.') else ('$first leaves $_nowName\'s team at once.', '$first लगेच $_nowName च्या टीममधून जाईल.'),
+                if (me) ('$first reports to you directly at once.', '$first लगेच थेट तुम्हाला report करेल.') else ('He is in $to\'s My Team at once.', 'तो $to च्या My Team मध्ये लगेच दिसेल.'),
+                if (me) ('His new leave and "set a day right" requests come to you.', 'त्याच्या नवीन leave आणि "set a day right" विनंत्या तुमच्याकडे येतील.') else ('His new leave and "set a day right" requests go to $to.', 'त्याच्या नवीन leave आणि "set a day right" विनंत्या $to कडे जातील.'),
+                if (me) ('$first is told (app notification).', '$first ला कळवले जाईल (app notification).') else ('$to and $first are both told (app notification).', '$to आणि $first दोघांना कळवले जाईल (app notification).'),
                 ('No approval is needed.', 'Approval लागत नाही.'),
               ])
                 Padding(
@@ -192,7 +196,7 @@ class _BossPickState extends State<_BossPick> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+                m.Text('${p['name'] ?? ''}${p['me'] == true ? _t(' (you)', ' (तुम्ही)') : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
                 m.Text(no.isNotEmpty ? no : line, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: no.isNotEmpty ? C.red : sk.muted)),
               ]),
             ),
@@ -228,7 +232,7 @@ class _BossPickState extends State<_BossPick> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   m.Text(_name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
                   if (line.isNotEmpty) m.Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                  m.Text(_t('Reports to now: You', 'आता reporting: तुम्ही'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                  m.Text(_t('Reports to now: $_nowName', 'आता reporting: $_nowName'), key: const Key('tb-now'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink)),
                 ]),
               ),
             ]),

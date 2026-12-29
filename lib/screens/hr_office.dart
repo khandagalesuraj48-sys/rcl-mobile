@@ -29,6 +29,7 @@ import '../core/site_show.dart';      // (3.189.0) a site's short name (VTR) whe
 import '../ui/design.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal.dart';
 import '../core/ds.dart';
 import '../ui/scope.dart';
 import '../ui/set_list.dart' show under;
@@ -85,7 +86,7 @@ Widget _title(String en, String mr) => Padding(
 /// The three parts of a page: Waiting · Approved · Rejected (or any others).
 Widget _tabs(List<(String, String, String)> tabs, String on, void Function(String) pick) => Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFE6E9F2), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.cardLine ?? sk.line)),
       child: Row(children: [
         for (final t in tabs)
           Expanded(
@@ -96,8 +97,8 @@ Widget _tabs(List<(String, String, String)> tabs, String on, void Function(Strin
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: on == t.$1 ? (sk.dark ? const Color(0xFF2F2F35) : Colors.white) : Colors.transparent, borderRadius: BorderRadius.circular(11)),
-                child: Text(t.$2, mr: t.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: on == t.$1 ? sk.ink : sk.muted)),
+                decoration: BoxDecoration(gradient: on == t.$1 ? (sk.dark ? Royal.graphite : Royal.blue) : null, borderRadius: BorderRadius.circular(11)),
+                child: Text(t.$2, mr: t.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: on == t.$1 ? Royal.gold : sk.muted)),
               ),
             ),
           ),

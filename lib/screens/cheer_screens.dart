@@ -18,6 +18,7 @@ import '../core/cheer.dart';
 import '../core/ds.dart';
 import '../core/my_work.dart' show workJpg;
 import '../core/net.dart' show w3;
+import '../ui/crest.dart' show CrestLines;
 import '../ui/design.dart' show SkeletonList;
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
@@ -102,6 +103,7 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
       constraints: const BoxConstraints(maxWidth: 420),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 40, offset: Offset(0, 18))]),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0xFFDDAD40), width: 1.6)),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Flexible(child: SizedBox(height: 230, child: Stack(fit: StackFit.expand, children: [
           g.pic.isEmpty ? Scene(g.scene) : Stack(fit: StackFit.expand, children: [Scene(g.scene), _net(g.pic)]),
@@ -121,7 +123,7 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontSize: 23, height: 1.25, fontWeight: FontWeight.w700, color: sk.ink)),
+            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, height: 1.25, fontWeight: FontWeight.w800, color: sk.ink)),
             const SizedBox(height: 8),
             m.Text(g.text, key: const Key('greet-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, height: 1.45, color: sk.muted)),
             if (has) ...[
@@ -146,7 +148,9 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
       key: const Key('att-ok-page'),
       body: Container(
         decoration: const BoxDecoration(gradient: _navy),
-        child: SafeArea(
+        child: CustomPaint(
+          painter: CrestLines(eddy: const Offset(300, 90), ring: 220, color: const Color(0x2EE6B94E), depth: 1),
+          child: SafeArea(
           child: LayoutBuilder(
             builder: (_, box) => SingleChildScrollView(
               child: ConstrainedBox(
@@ -160,7 +164,7 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

@@ -1,22 +1,22 @@
-# 3.265.0
+# 3.266.0
 <en-US>
-• Home fits on one screen on every phone. The ☰ menu is back; change module from every module.
-• After IN and OUT: a new greeting every day, with the santoor sound, in the app’s language.
-• Birthdays: fireworks, wishes with a card, GIF or photo, and thanks to each one.
-• Messages: one place for chat, with photos, PDF and voice. Only the two of you can read them.
-• My team: Lion’s look – who is on time, often late or often away.
+• HR has a new royal look in dark blue and gold – Home, Attendance, Leave, My team, documents and notifications.
+• Home: the greeting and the bell stand on your blue card; your work locations on a map at the end.
+• Attendance: PUNCH IN is green, PUNCH OUT is red, a present day is green again.
+• After IN and OUT: new words of motivation, team work and good habits.
+• My team: change the reporting manager of anybody under you – also to yourself.
 </en-US>
 <mr-IN>
-• Home प्रत्येक फोनवर एका screen मध्ये. ☰ menu आधीसारखा; प्रत्येक module मधून module बदला.
-• IN आणि OUT नंतर रोज नवीन greeting, संतूरच्या आवाजासह, app च्या भाषेत.
-• वाढदिवस: फटाके, card, GIF किंवा photo सह शुभेच्छा, आणि प्रत्येकाला धन्यवाद.
-• Messages: chat एका ठिकाणी – photo, PDF, आवाज. फक्त तुम्ही दोघेच वाचू शकता.
-• My team: Lion चा आढावा – कोण वेळेवर, कोण वारंवार उशिरा.
+• HR ला नवीन royal रूप – गडद निळा आणि gold: Home, Attendance, Leave, My team, documents, notifications.
+• Home: greeting आणि bell तुमच्या निळ्या card वर; कामाची ठिकाणं शेवटी map वर.
+• Attendance: PUNCH IN हिरवा, PUNCH OUT लाल, हजर दिवस पुन्हा हिरवा.
+• IN आणि OUT नंतर: प्रेरणा, टीमवर्क आणि चांगल्या सवयींचे नवीन संदेश.
+• My team: तुमच्या खालच्या कोणाचाही reporting manager बदला – स्वतःकडेही.
 </mr-IN>
 <hi-IN>
-• Home हर फ़ोन पर एक screen में. ☰ menu पहले जैसा; हर module से module बदलें.
-• IN और OUT के बाद रोज़ नया greeting, संतूर की आवाज़ के साथ, app की भाषा में.
-• जन्मदिन: आतिशबाज़ी, card, GIF या photo के साथ शुभकामनाएँ, और हर एक को धन्यवाद.
-• Messages: chat एक जगह – photo, PDF, आवाज़. केवल आप दोनों पढ़ सकते हैं.
-• My team: Lion की नज़र – कौन समय पर, कौन अक्सर देर से.
+• HR का नया royal रूप – गहरा नीला और gold: Home, Attendance, Leave, My team, documents, notifications.
+• Home: greeting और bell आपके नीले card पर; काम की जगहें आख़िर में map पर.
+• Attendance: PUNCH IN हरा, PUNCH OUT लाल, हाज़िर दिन फिर हरा.
+• IN और OUT के बाद: प्रेरणा, टीमवर्क और अच्छी आदतों के नए संदेश.
+• My team: अपने नीचे किसी का भी reporting manager बदलें – अपने पास भी.
 </hi-IN>

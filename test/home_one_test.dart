@@ -167,7 +167,7 @@ void main() {
 
   Finder k(String x) => find.byKey(Key(x));
   List<String> rows(WidgetTester t, List<String> keys) => [for (final x in keys) if (k(x).evaluate().isNotEmpty) x];
-  const parts = ['hh-id', 'hh-hero', 'hh-team', 'hh-work', 'hh-quick', 'hh-places', 'hh-for'];
+  const parts = ['hh-id', 'hh-hero', 'hh-team', 'hh-work', 'hh-quick', 'hh-places'];
   const sizes = [('412', 412.0, 868.0, 1.0), ('360', 360.0, 640.0, 1.0), ('360big', 360.0, 640.0, 1.6), ('280', 280.0, 653.0, 1.0), ('717', 717.0, 800.0, 1.0), ('land', 800.0, 360.0, 1.0), ('tablet', 820.0, 1180.0, 1.0)];
 
   testWidgets('HR Home stands on ONE screen at every size – nothing scrolls, nothing is under the bar, every part is there', (t) async {
@@ -195,7 +195,7 @@ void main() {
     }
   });
 
-  testWidgets('Home: the blue card, no hours, My team | My task, For you opens its whole list', (t) async {
+  testWidgets('Home: the blue card, no hours, My team | My task, no "For you"', (t) async {
     phone(t);
     await home(t);
     await t.pump(const Duration(seconds: 3));
@@ -210,8 +210,7 @@ void main() {
       expect(k(x), findsNothing, reason: x);
     }
     expect(find.textContaining(RegExp(r'\d+ ?(ms|hr)\b')), findsNothing);
-    await tapKey(t, 'hh-for');
-    expect(k('hh-for-list'), findsOneWidget);
+    expect(k('hh-for'), findsNothing, reason: '(3.266.0)');
     expect(t.takeException(), isNull);
   });
 
@@ -410,6 +409,24 @@ void main() {
     expect(k('hh-bell'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('pictures: another module opens – the gold on navy (3.266.0)', (t) async {
+    phone(t);
+    await home(t);
+    await tapKey(t, 'hh-switch');
+    await t.tap(k('mod-mechanical'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    if (k('mod-site-S1').evaluate().isNotEmpty) await t.tap(k('mod-site-S1'));
+    for (var i = 0; i < 9; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(k('mod-veil'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s266_open.png'));
+    for (var i = 0; i < 8; i++) {
+      await net(t);
+    }
+  }, tags: 'golden');
 
   testWidgets('pictures', (t) async {
     Future<void> shot(String n) async {

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart' hide Text;
 
 import '../core/applock.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 
 class AppLockScreen extends StatefulWidget {
@@ -104,7 +104,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
           ]),
         );
 
-    return Scaffold(
+    return RoyalPage(child: Scaffold(
       appBar: AppBar(title: const TwoLang('App lock', 'ॲप लॉक', size: 20, weight: FontWeight.w700)),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 30), children: [
         card([
@@ -148,7 +148,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
           ),
         ],
       ]),
-    );
+    ));
   }
 }
 
@@ -205,10 +205,10 @@ class _SetCodeScreenState extends State<SetCodeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => RoyalPage(child: Scaffold(
         appBar: AppBar(title: widget.pin ? const TwoLang('Set app PIN', 'ॲप PIN ठेवा', size: 20, weight: FontWeight.w700) : const TwoLang('Set app password', 'ॲप पासवर्ड ठेवा', size: 20, weight: FontWeight.w700)),
         body: widget.pin ? _pinBody() : _passBody(),
-      );
+      ));
 
   Widget _pinBody() {
     Widget key(String d) => SizedBox(

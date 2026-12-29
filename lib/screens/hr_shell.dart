@@ -22,6 +22,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../core/live_chan.dart' show LiveChan;
 import '../core/api.dart' show ApiError;
@@ -44,18 +45,21 @@ import '../ui/hr_look.dart';
 import '../ui/mod_switch.dart' show canSwitch, showModuleSwitch;
 import '../ui/one_screen.dart';
 import '../ui/punch_dial.dart';
+import '../ui/home_head.dart';
 import '../ui/hr_skin.dart';
 import '../ui/mess_card.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../core/ds.dart';
 import '../ui/scope.dart';
+import '../ui/royal.dart';
+import '../ui/sys_bars.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart';
 import 'attendance.dart';
 
-import 'cheer_screens.dart' show BdaysScreen, cheerPops;
+import 'cheer_screens.dart' show cheerPops;
 import 'hr_me.dart';
 import 'hr_more.dart' show HrSignIn, kHrOut;
 import 'hr_places.dart';
@@ -141,14 +145,6 @@ class HrShell extends StatefulWidget {
   State<HrShell> createState() => _HrShellState();
 }
 
-/// One line of "For you".
-class _Note {
-  const _Note(this.key, this.icon, this.c, this.soft, this.title, this.sub, this.go, this.onTap);
-  final String key, title, sub, go;
-  final IconData icon;
-  final Color c, soft;
-  final VoidCallback? onTap;
-}
 
 int? _hm(Object? v) {
   final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch('${v ?? ''}');
@@ -357,8 +353,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (mounted && k.isNotEmpty) setState(() {});
   }
 
+  final _locs = ScrollController(); // (his places slide inside their card)
   @override
   void dispose() {
+    _locs.dispose();
     WidgetsBinding.instance.removeObserver(this);
     HrSkin.i.removeListener(_skin);
     if (!widget.inErp) HrSkin.i.leave();
@@ -829,37 +827,34 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         1 => AttendMonthScreen(key: ValueKey('tab-att-$gen'), ask: _hr, who: _who, embedded: true),
         2 => LeaveScreen(key: ValueKey('tab-leave-$gen'), ask: _hr, embedded: true),
         3 => HrMeTab(key: const Key('hr-me'), mine: mine, day: day, ask: _hr, onDocs: _docs, onPhoto: _photo, reload: _load, inErp: widget.inErp, docsLine: _docsLine, docsGood: _docsGood, small: quick['small'] is Map ? quick['small'] as Map : const {}, work: work ?? const {}, onClose: _closeMenu),
-        _ => Container(
+        _ => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SysBars.on(darkTop: true, darkBottom: sk.dark), // (3.266.0) the phone's clock and signs white on the royal head
+            child: Container(
             decoration: BoxDecoration(gradient: sk.pageFill),
-            child: SafeArea(
-              bottom: false,
-              // (3.154.0, asked 21-11-2026: "home screen khali scroll krtana warche te name notification bell as nigun jatey te jau
-              // naye") his name and the bell STAY at the top; the page moves under them
-              // (3.265.0) one screen: nothing scrolls – ui/one_screen.dart makes it fit; the letters of the phone at most a little bigger here
-              child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
-                Padding(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s2), child: _top(s)),
-                SavedLine(kind: _src, at: HrCache.savedAt('myAttend')), // (3.171.0 patch 4 – SNI picture 5)
-                Expanded(
-                  child: LayoutBuilder(builder: (context, box) {
-                    return RefreshIndicator(
-                      // (pulled down by hand: what the network says is told)
-                      onRefresh: () {
-                        if (LiveChan.i.telling) return _heard(); // (3.256.0) a word of the site – not his hand
-                        _byHand = true;
-                        return _load();
-                      },
-                      child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false, overscroll: false),
-                        child: ListView(key: const Key('hr-home'), physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()), padding: EdgeInsets.zero, children: [
-                          SizedBox(height: box.maxHeight, child: Padding(padding: EdgeInsets.fromLTRB(DS.s4, DS.s1, DS.s4, under + DS.s1), child: _page(s, box.maxWidth, box.maxHeight - under))),
-                        ]),
-                      ),
-                    );
-                  }),
-                ),
-              ])),
+            // (3.265.0) one screen: nothing scrolls – ui/one_screen.dart makes it fit; the letters of the phone at most a little bigger here
+            // (3.266.0 – his own picture of 29-12-2026) the greeting, Messages and the bell stand on his blue card: one royal head from the phone's clock down
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.15,
+              child: LayoutBuilder(builder: (context, box) {
+                final top = MediaQuery.paddingOf(context).top;
+                return RefreshIndicator(
+                  edgeOffset: top,
+                  // (pulled down by hand: what the network says is told)
+                  onRefresh: () {
+                    if (LiveChan.i.telling) return _heard(); // (3.256.0) a word of the site – not his hand
+                    _byHand = true;
+                    return _load();
+                  },
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false, overscroll: false),
+                    child: ListView(key: const Key('hr-home'), physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()), padding: EdgeInsets.zero, children: [
+                      SizedBox(height: box.maxHeight, child: Padding(padding: EdgeInsets.only(top: top, bottom: under + DS.s1), child: _page(s, box.maxWidth, box.maxHeight - under - top))),
+                    ]),
+                  ),
+                );
+              }),
             ),
-          ),
+          )),
       },
       );
       }),
@@ -876,34 +871,64 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       for (final k in _sync.waiting)
         InfoLine(_t('${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} is not marked yet – it is safe on this phone and is sent by itself.', '${k.kind == 'in' ? 'IN' : 'OUT'} ${indiaTime(k.atDevice)} अजून लागलेले नाही – ते या phone मध्ये सुरक्षित आहे आणि आपोआप पाठवले जाईल.'), help: false, key: Key('hh-kept-${k.kind}')),
     ];
-    Widget col(List<Widget> l) => OneScreen(
+    // one part under another, clear of the sides; the head over the whole width
+    Widget in_(Widget x) => Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s4), child: x);
+    Widget one(List<Widget> l) => OneScreen(
+          spare: wide ? 24 : 90,
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < l.length; i++) Padding(padding: EdgeInsets.only(bottom: i == l.length - 1 ? DS.s2 : DS.s3), child: l[i]),
+            for (var i = 0; i < l.length; i++) Padding(padding: EdgeInsets.only(bottom: i == l.length - 1 ? DS.s2 : DS.s3 + 1), child: l[i]),
           ]),
         );
+    Widget side(List<Widget?> l) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            for (final x in l) if (x != null) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: x),
+          ]),
+        );
+    final live = SavedLine(kind: _src, at: HrCache.savedAt('myAttend')); // (3.171.0 patch 4 – SNI picture 5)
     if (day == null) {
-      return col([
-        ...say,
-        if (loading && quick.isNotEmpty) _quick(), // (3.246.0) the first opening of a day: his signs do not wait for his day
-        if (loading) Skeleton.dashboard(tiles: 2), // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
+      return one([
+        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_head(s, card: false, wide: wide), live]),
+        for (final x in say) in_(x),
+        if (loading && quick.isNotEmpty) in_(_quick()), // (3.246.0) the first opening of a day: his signs do not wait for his day
+        if (loading) in_(Skeleton.dashboard(tiles: 2)), // (3.203.0) HR Home's shape until his day comes – a kept copy shows at once instead
         // (3.170.0) the Super Admin (no day of his own here) sees the Mess card – or why there is none – on HR Home too
-        if (!loading && s.superAdmin && !s.siteHome) const MessCard(key: Key('hh-mess-super')),
+        if (!loading && s.superAdmin && !s.siteHome) in_(const MessCard(key: Key('hh-mess-super'))),
         if (!loading && canSwitch(s)) Align(child: _switchButton(s)),
       ]);
     }
-    final team = _teamTask(), locs = _placesLine(), you = _forYouLine();
-    // a phone held sideways: very wide and very low – three columns
-    if (wide && h < 330) {
-      Widget three(List<Widget?> l) => Expanded(child: col([for (final x in l) if (x != null) x]));
-      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [three([...say, _idCard(s), team]), const SizedBox(width: DS.s3), three([_hero(s), locs]), const SizedBox(width: DS.s3), three([_quick(), you])]);
-    }
-    final a = [Rise(order: 0, child: _idCard(s)), Rise(order: 1, child: _hero(s)), if (team != null) Rise(order: 2, child: team)];
+    final team = _teamTask(), locs = _placesCard();
     // (23-11-2026, picture N6) FALCON's Mess – nothing when FALCON is not connected or has no mess for his site; (3.174.0) with a site home it is there
-    final b = [Rise(order: 3, child: _quick()), if (locs != null) Rise(order: 4, child: locs), if (!s.siteHome) const MessCard(), if (you != null) Rise(order: 5, child: you)];
-    return wide
-        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: col([...say, ...a])), const SizedBox(width: DS.s4), Expanded(child: col(b))])
-        : col([...say, ...a, ...b]);
+    final mess = s.siteHome ? null : const MessCard();
+    if (wide) {
+      final hero = _hero(s);
+      const gap = SizedBox(width: DS.s4);
+      return one([
+        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_head(s, wide: true), live]),
+        for (final x in say) in_(x),
+        // a phone held sideways: very wide and very low – three columns
+        in_(Row(crossAxisAlignment: CrossAxisAlignment.start, children: h < 330 ? [side([hero, team]), gap, side([_quick()]), gap, side([locs, mess])] : [side([hero, team]), gap, side([_quick(), locs, mess])])),
+      ]);
+    }
+    return one([
+      _head(s),
+      if (_src.isNotEmpty) live,
+      for (final x in say) in_(x),
+      in_(Rise(order: 1, child: _hero(s))),
+      if (team != null) in_(Rise(order: 2, child: team)),
+      in_(Rise(order: 3, child: _quick())),
+      if (locs != null) in_(Rise(order: 4, child: locs)),
+      if (mess != null) in_(mess),
+    ]);
   }
+
+  // ---- THE ROYAL HEAD: the greeting, then who he is – on one ground (ui/home_head.dart)
+  Widget _head(Session s, {bool card = true, bool wide = false}) => CustomPaint(
+        painter: HomeHead(dark: sk.dark),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(DS.s4, wide ? DS.s2 + 2 : DS.s4, DS.s4, wide ? DS.s4 : DS.s6 + DS.s1), // (his words: "ajun thoda khali yeu de, corner rounded thew")
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_top(s), if (card) ...[SizedBox(height: wide ? DS.s3 : DS.s5), _idCard(s, wide: wide)]]),
+        ),
+      );
 
   // ---- the greeting and the date; Messages and the bell with what waits
   Widget _top(Session s) {
@@ -920,8 +945,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2)),
-            m.Text(longDay(t), key: const Key('hh-date'), maxLines: 1, style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.3)),
+            Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+            m.Text(longDay(t), key: const Key('hh-date'), maxLines: 1, style: const TextStyle(fontSize: 13.5, color: Color(0xFFC9D3EE), height: 1.35)),
           ]),
         ),
       ),
@@ -957,7 +982,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         ),
       );
 
-  Widget _idCard(Session s) {
+  Widget _idCard(Session s, {bool wide = false}) {
     final e = (mine?['employee'] as Map?) ?? (day?['employee'] as Map?) ?? const {}, name = '${(day?['employee'] as Map?)?['name'] ?? s.name}';
     final des = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : HrCats.name('${e['category'] ?? ''}');
     Widget cell(String key, String en, String mr, String v, int flex) => Expanded(
@@ -969,45 +994,56 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, key: Key(key), maxLines: 1, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white))),
           ]),
         );
-    return leaveHero(
+    Widget thin(double h) => Container(width: 1, height: h, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00FFFFFF), Color(0x8CFFFFFF), Color(0x00FFFFFF)])));
+    return ColoredBox(
       key: const Key('hh-id'),
-      padding: const EdgeInsets.all(DS.s3 + 2),
+      color: Colors.transparent, // (touched anywhere: his card)
       child: LayoutBuilder(builder: (_, box) {
         final tight = box.maxWidth < 270;
-        return Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill),
-              child: hrFace(name, '${mine?['photo'] ?? ''}', size: tight ? 46 : 58, radius: 30, bg: const Color(0xFF14224A), ink: const Color(0xFFF3D889), letters: tight ? 17 : 21),
-            ),
-            const SizedBox(width: DS.s3),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(name, key: const Key('hh-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: tight ? 14.5 : name.length > 20 ? 15 : 17, fontWeight: FontWeight.w800, color: Colors.white, height: 1.18)),
-                if (des.isNotEmpty) m.Text(des, key: const Key('hh-desig'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFFF1D27A), height: 1.4)),
-                Row(children: [
-                  const Icon(Icons.location_on_rounded, size: 13, color: Color(0xFFF1D27A)),
-                  const SizedBox(width: 3),
-                  Flexible(child: m.Text(hrSite(s)?.name ?? s.siteName, key: const Key('hh-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFFC9D3EE), height: 1.4))),
-                ]),
-              ]),
-            ),
-            if (canSwitch(s)) ...[const SizedBox(width: DS.s2), _switchButton(s, small: tight)],
-          ]),
-          const SizedBox(height: DS.s3),
+        final who = Row(children: [
+          // his face in a ring of gold, a fine dark one inside it
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
-            decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0x29FFFFFF))),
-            child: Row(children: [
-              cell('hh-code', 'Emp. code', 'Emp. code', '${e['code'] ?? ''}', 9),
-              const SizedBox(width: DS.s2),
-              cell('hh-dept', 'Department', 'Department', '${e['department'] ?? ''}', 11),
-              const SizedBox(width: DS.s2),
-              cell('hh-boss', 'Reporting manager', 'Reporting manager', '${e['manager'] ?? ''}', 13),
+            padding: const EdgeInsets.all(2.4),
+            decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill, boxShadow: const [BoxShadow(color: Color(0x4DF1D27A), blurRadius: 14)]),
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: sk.dark ? const Color(0xFF1B1B1E) : const Color(0xFF071452)),
+              child: hrFace(name, '${mine?['photo'] ?? ''}', size: tight ? 44 : 58, radius: 30, bg: const Color(0xFF14224A), ink: Royal.gold, letters: tight ? 17 : 21),
+            ),
+          ),
+          SizedBox(width: tight ? DS.s2 : DS.s3),
+          if (!tight) ...[thin(56), const SizedBox(width: DS.s3)],
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              m.Text(name, key: const Key('hh-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: tight ? 14.5 : name.length > 20 ? 15 : 18, fontWeight: FontWeight.w800, color: Colors.white, height: 1.18)),
+              if (des.isNotEmpty) m.Text(des, key: const Key('hh-desig'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.45)),
+              Row(children: [
+                const Icon(Icons.location_on_rounded, size: 14, color: Royal.gold),
+                const SizedBox(width: 3),
+                Flexible(child: m.Text(hrSite(s)?.name ?? s.siteName, key: const Key('hh-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFDCE4F8), height: 1.4))),
+              ]),
             ]),
           ),
+          if (canSwitch(s)) ...[const SizedBox(width: DS.s2), _switchButton(s, small: tight)],
         ]);
+        final facts = Container(
+          padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 1),
+          decoration: BoxDecoration(
+            color: const Color(0x17FFFFFF),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0x47FFFFFF)),
+          ),
+          child: Row(children: [
+            cell('hh-code', 'Emp. code', 'Emp. code', '${e['code'] ?? ''}', 9),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s2), child: thin(30)),
+            cell('hh-dept', 'Department', 'Department', '${e['department'] ?? ''}', 11),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s2), child: thin(30)),
+            cell('hh-boss', 'Reporting Manager', 'Reporting Manager', '${e['manager'] ?? ''}', 13),
+          ]),
+        );
+        return wide && box.maxWidth >= 820 - DS.s4 * 2 + 1
+            ? Row(children: [Expanded(child: who), const SizedBox(width: DS.s5), Expanded(child: facts)])
+            : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [who, const SizedBox(height: DS.s3 + 2), facts]);
       }),
     );
   }
@@ -1124,53 +1160,72 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     if (r == 'open') _go(1);
   }
 
-  // ---- MY WORK LOCATIONS: one line – where he stands of the nearest; pressed: his places and the map
-  Widget? _placesLine() {
+  // ---- MY WORK LOCATIONS (3.266.0 – his words of 29-12-2026: "my work location tab nko, adhi jas hote ek side map ek side location tas thew") one card: the map on the left (a touch opens the big one), his places on the
+  //      right – they slide inside the card, Home itself never does
+  Widget? _placesCard() {
     final places = shownPlaces([for (final x in (day?['places'] as List? ?? const [])) WorkPlace.fromJson(x)].whereType<WorkPlace>());
     if (places.isEmpty) return null;
-    final f = AttendWhere.i.fix, hit = f == null ? null : nearestPlace(places, f.lat, f.lng), ok = hit?.inside == true;
-    final (Color c, Color soft) = sk.tint(const Color(0xFF152655), const Color(0xFFDFE5F4));
-    return _wideRow(
-      key: 'hh-places',
-      sign: Icons.location_on_rounded,
-      c: c,
-      soft: soft,
-      title: _t('My work locations', 'माझी कामाची ठिकाणं'),
-      sub: hit == null ? places.first.name : ok ? _t('${hit.place.name} – you are here', '${hit.place.name} – तुम्ही इथे आहात') : _t('${hit.place.name} – ${hit.distance} m away', '${hit.place.name} – ${hit.distance} m दूर'),
-      tail: places.length > 1 ? m.Text('${places.length}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.muted)) : null,
-      onTap: _places,
-    );
-  }
-
-  /// One line of Home over its whole width.
-  Widget _wideRow({required String key, required IconData sign, required Color c, required Color soft, required String title, required String sub, Widget? tail, required VoidCallback onTap}) => Semantics(
-        button: true,
-        child: GestureDetector(
-          key: Key(key),
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Bounce(
-            to: .98,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 58),
-              padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
-              decoration: sk.box(radius: 18),
-              child: Row(children: [
-                Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(13)), child: Icon(sign, size: 21, color: c)),
-                const SizedBox(width: DS.s3),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    m.Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                    m.Text(sub, key: Key('$key-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                  ]),
+    final fix = AttendWhere.i.fix, hits = placeHits(places, fix);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      GestureDetector(
+        key: const Key('hh-places'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _places,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(DS.s1, 0, DS.s1, DS.s2),
+          child: Row(children: [
+            Expanded(child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+            m.Text(places.length == 1 ? _t('1 place', '1 ठिकाण') : _t('${places.length} places', '${places.length} ठिकाणं'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link)),
+          ]),
+        ),
+      ),
+      Container(
+        key: const Key('hh-locs'),
+        height: 148,
+        clipBehavior: Clip.antiAlias,
+        decoration: sk.box(radius: 22),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // the map of Home never moves: every touch on it opens the big one
+          Expanded(
+            flex: 45,
+            child: GestureDetector(
+              key: const Key('hh-map-open'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(context).push(hrRoute<void>(PlacesMapScreen(places: places))),
+              child: Stack(children: [
+                Positioned.fill(child: IgnorePointer(child: PlacesMap(places: places, fix: fix, live: false, tall: true))),
+                Positioned(
+                  right: DS.s2,
+                  bottom: DS.s2,
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(gradient: sk.fill, shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4))]),
+                    child: Icon(Icons.open_in_full_rounded, size: 14, color: Sk.goldInk, semanticLabel: _t('Open map', 'Map उघडा')),
+                  ),
                 ),
-                if (tail != null) ...[const SizedBox(width: DS.s2), tail],
-                Icon(Icons.chevron_right_rounded, size: 21, color: sk.muted),
               ]),
             ),
           ),
-        ),
-      );
+          Container(width: 1, color: sk.cardLine ?? sk.line),
+          Expanded(
+            flex: 55,
+            child: Scrollbar(
+              controller: _locs,
+              child: ListView(
+                key: const Key('hh-locs-list'),
+                controller: _locs,
+                primary: false,
+                padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2 + 2, DS.s2 + 2, DS.s2),
+                children: [for (var i = 0; i < places.length; i++) placeRow(places[i], hits[places[i].id], first: i == 0, compact: true)],
+              ),
+            ),
+          ),
+        ]),
+      ),
+    ]);
+  }
 
   // ---- (3.198.0 – his brief "… HR HOME, DYNAMIC ACCESS CONTROL AND MY REQUESTS"; pictures 01–03 and his pick "2") QUICK ACTIONS: only
   //      what he may do NOW (the server's word – rcl-hr myQuick): Approvals (something can wait for his decision), Smart Onboarding (he
@@ -1234,8 +1289,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Stack(clipBehavior: Clip.none, children: [
                       () {
-                        final (Color c, Color soft) = sk.tint(x.$3, x.$4);
-                        return Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(12)), child: Icon(x.$2, size: 19, color: c));
+                        // (3.266.0) royal blue with a gold sign and gold with a dark sign, one after the other – as My team | My task above
+                        final gold = items.indexOf(x).isOdd;
+                        return Container(
+                            width: 38,
+                            height: 38,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(gradient: gold ? sk.fill : Royal.blue, borderRadius: BorderRadius.circular(13), boxShadow: [BoxShadow(color: (gold ? const Color(0xFFDDAD40) : const Color(0xFF16286A)).withValues(alpha: .28), blurRadius: 8, offset: const Offset(0, 3))]),
+                            child: Icon(x.$2, size: 20, color: gold ? Sk.goldInk : Royal.gold));
                       }(),
                       if (x.$6 > 0) Positioned(right: -8, top: -7, child: badge(x.$1, x.$6, x.$7)),
                     ]),
@@ -1265,7 +1326,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     final team = _teamN > 0 || _teamOffice > 0;
     if (!team && !has) return null;
     final said = workOn(work) && all > 0;
-    Widget card(String key, IconData sign, Gradient g, Color ink, String title, String sub, VoidCallback go, {double? part}) => Expanded(
+    Widget card(String key, IconData sign, String title, String sub, VoidCallback go, {double? part}) => Expanded(
           child: Semantics(
             button: true,
             child: GestureDetector(
@@ -1277,15 +1338,16 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 64),
                   padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
-                  decoration: sk.box(radius: 20),
+                  // (3.266.0 – his words: "my task and my team yancha colour golden mix de") gold, with the royal blue on it
+                  decoration: BoxDecoration(gradient: sk.dark ? Sk.goldQuiet : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFBEBB8), Color(0xFFEFCB6B), Color(0xFFD9A63C)], stops: <double>[0, .55, 1]), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFFFF3CF)), boxShadow: sk.shadow),
                   child: Row(children: [
-                    Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: g, borderRadius: BorderRadius.circular(14)), child: Icon(sign, size: 23, color: ink)),
+                    Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(14)), child: Icon(sign, size: 23, color: Royal.gold)),
                     const SizedBox(width: DS.s2 + 2),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
-                        if (sub.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(sub, key: Key('$key-n'), maxLines: 1, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-                        if (part != null) Padding(padding: const EdgeInsets.only(top: 5), child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: part, minHeight: 4, color: const Color(0xFFDDAD40), backgroundColor: sk.blank))),
+                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: const Color(0xFF0E1C44)))),
+                        if (sub.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(sub, key: Key('$key-n'), maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF3F3413), height: 1.35))),
+                        if (part != null) Padding(padding: const EdgeInsets.only(top: 5), child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: part, minHeight: 4, color: const Color(0xFF14275C), backgroundColor: const Color(0x66FFFFFF)))),
                       ]),
                     ),
                   ]),
@@ -1297,202 +1359,16 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (team)
-          card('hh-team', Icons.groups_rounded, const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A4DB5), Color(0xFF14275C)]), Colors.white, _t('My team', 'माझी टीम'),
+          card('hh-team', Icons.groups_rounded, _t('My team', 'माझी टीम'),
               _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
         if (team && has) const SizedBox(width: DS.s3),
         if (has)
-          card('hh-work', Icons.assignment_rounded, sk.fill, Sk.goldInk, _t('My task', 'माझे काम'), said ? _t('$done of $all done', '$all पैकी $done झाले') : work == null ? _t('Today', 'आज') : may['work'] == true || may['summary'] == true ? _t('My team\'s work', 'टीमचे काम') : _t('Nothing for today', 'आज काही नाही'), _workOpen, part: said ? done / all : null),
+          card('hh-work', Icons.assignment_rounded, _t('My task', 'माझे काम'), said ? _t('$done of $all done', '$all पैकी $done झाले') : work == null ? _t('Today', 'आज') : may['work'] == true || may['summary'] == true ? _t('My team\'s work', 'टीमचे काम') : _t('Nothing for today', 'आज काही नाही'), _workOpen, part: said ? done / all : null),
       ]),
     );
   }
 
-  /// What waits: his leave not decided yet, a day gone that counts as absent and can still be asked for, his team's requests –
-  /// and (3.114.0, rcl-hr "coming") a paper of his that runs out within 30 days, his birthday, his years at work today.
-  List<_Note> _notes() {
-    const blue = Color(0xFF0B5FA5), blueSoft = Color(0xFFE3EEFB), red = Color(0xFFC22A1B), redSoft = Color(0xFFFFE6E3), amber = Color(0xFF8A5A00), amberSoft = Color(0xFFFFF3D1);
-    final out = <_Note>[];
-    // (3.136.0, rcl-hr step 16) the seven-day rule: his papers due – held until they are there (first, in red)
-    final dr = mine?['doc_rule'];
-    if (dr is Map && (dr['missing'] as List? ?? const []).isNotEmpty) {
-      final miss = (dr['missing'] as List).map((x) => tr('$x')).join(', '), due = dayName('${dr['due'] ?? ''}');
-      out.add(_Note('hh-n-seven', Icons.assignment_late_outlined, red, redSoft,
-          dr['blocked'] == true ? _t('Attach your papers – the app is held', 'तुमची कागदपत्रे जोडा – app थांबवलं आहे') : dr['late'] == true ? _t('Your papers were due by $due', 'तुमची कागदपत्रे $due पर्यंत हवी होती') : _t('Your papers are due by $due', 'तुमची कागदपत्रे $due पर्यंत द्यायची आहेत'),
-          miss, _t('Attach', 'जोडा'), _docs));
-    }
-    for (final q in (leave?['requests'] as List? ?? const []).whereType<Map>()) {
-      if (q['status'] == 'pending') out.add(_Note('hh-n-leave-${q['id']}', Icons.event_available_rounded, blue, blueSoft, _t('Leave on ${dayName('${q['from']}')}', '${dayName('${q['from']}')} ची रजा'), q['waits'] is Map ? leaveWaits(q) : _t('Waiting for approval', 'मंजुरीची वाट'),      // (3.147.0) who it waits for
-           _t('See', 'पहा'), () => _go(2)));
-    }
-    final today = '${month?['today'] ?? ''}', back = month?['reg_days'] is num ? (month!['reg_days'] as num).toInt() : 0, t = DateTime.tryParse('${today}T00:00:00Z');
-    final asked = {for (final q in regs) if (q['status'] == 'pending') '${q['day']}'};
-    if (t != null && back > 0 && (month?['reg'] is! Map || (month!['reg'] as Map)['closed'] != true)) { // (3.204.0) not a month closed for a request
-      for (final d in (month?['all'] as List? ?? const []).whereType<Map>().toList().reversed) {
-        final dd = DateTime.tryParse('${d['day']}T00:00:00Z');
-        if (d['code'] != 'A' || dd == null || !dd.isBefore(t) || t.difference(dd).inDays > back || d['reg_open'] == false || asked.contains('${d['day']}')) continue;
-        out.add(_Note('hh-n-day-${d['day']}', Icons.error_outline_rounded, red, redSoft, _t('${dayName('${d['day']}')} has no punch', '${dayName('${d['day']}')} ला हजेरी नाही'), _t('Regularize it', 'Regularize करा'), _t('Regularize', 'Regularize'), () async {
-          final ok = await askRegularize(context, _hr, '${d['day']}', code: 'A');
-          if (!mounted) return;
-          if (ok) donePop(context, _t('Request sent', 'विनंती पाठवली'), detail: _t('It counts when it is approved.', 'मंजूर झाल्यावर धरले जाईल.'));
-          _load();
-        }));
-        break; // the newest such day; the others are in "This month"
-      }
-    }
-    // (3.198.0) a paper of his still to verify: the first one, with "Verify"
-    final tv = docState == null ? const <Map>[] : docsToVerify(docState);
-    if (tv.isNotEmpty) {
-      final k = tv.first, st = '${k['state']}';
-      out.add(_Note('hh-n-verify', Icons.description_outlined, amber, amberSoft, tr('${k['name']}'),
-          st == 'again' ? _t('Upload again – Lion could not verify it', 'पुन्हा upload करा – Lion ला verify करता आले नाही') : st == 'not_verified' ? _t('Not verified – upload it again', 'Verified नाही – पुन्हा upload करा') : _t('Not uploaded', 'Upload केलेले नाही'),
-          _t('Verify', 'Verify'), _docs));
-    }
-    if (Cheer.i.today.isNotEmpty) {
-      final l = [for (final x in Cheer.i.today) if (x['wished'] != true) x];
-      if (l.isNotEmpty) out.add(_Note('hh-n-bday', Icons.cake_outlined, amber, amberSoft, l.length == 1 ? _t('${l.first['name']} – birthday today', '${l.first['name']} – आज वाढदिवस') : _t('${l.length} birthdays today', 'आज ${l.length} वाढदिवस'), _t('Send a wish', 'शुभेच्छा द्या'), _t('Wish', 'शुभेच्छा'), () => Navigator.of(context).push(hrRoute<void>(BdaysScreen(ask: _hr))).then((_) {
-            if (mounted) setState(() {});
-          })));
-    }
-    if (teamWait > 0) out.add(_Note('hh-n-team', Icons.groups_2_outlined, amber, amberSoft, _t('$teamWait of your team wait for you', 'तुमच्या टीमच्या $teamWait विनंत्या'), _t('Approve or refuse', 'मंजूर करा किंवा नाकारा'), _t('Open', 'उघडा'), _requests));
-    final coming = (mine?['coming'] as Map?) ?? const {};
-    for (final p in (coming['papers'] as List? ?? const []).whereType<Map>()) {
-      final l = p['left'] is num ? (p['left'] as num).toInt() : 0;
-      out.add(_Note('hh-n-paper-${out.length}', Icons.description_outlined, red, redSoft, tr('${p['paper'] ?? ''}'),
-          l < 0 ? _t('ran out on ${dayName('${p['expires_on']}')}', '${dayName('${p['expires_on']}')} ला मुदत संपली') : l == 0 ? _t('runs out today', 'आज मुदत संपते') : _t('runs out in $l days', '$l दिवसांत मुदत संपते'), _t('Renew', 'नवीन जोडा'), _docs));
-    }
-    if (coming['birthday'] == true) out.add(_Note('hh-n-bday', Icons.cake_outlined, kPurple, const Color(0xFFE8F0F6), _t('Happy birthday!', 'वाढदिवसाच्या शुभेच्छा!'), _t('From all of us at work', 'आम्हा सर्वांकडून'), '', null));
-    final yrs = coming['work_years'] is num ? (coming['work_years'] as num).toInt() : 0;
-    if (yrs > 0) out.add(_Note('hh-n-years', Icons.workspace_premium_outlined, amber, amberSoft, _t('$yrs ${yrs == 1 ? 'year' : 'years'} with us today', 'आज आमच्यासोबत $yrs वर्षे'), _t('Thank you for your work', 'तुमच्या कामाबद्दल धन्यवाद'), '', null));
-    return out;
-  }
-
-  // (3.214.0 – his words: "khali for you section premium"; his picture approved) a thin gold line on top, the star, "n to do", and each thing
-  // that waits in its own tinted strip with its colour on the left, its sign, two lines of title, its sub and its button
-  /// (3.265.0) one line on Home: the first thing and how many; pressed: the whole list
-  Widget? _forYouLine() {
-    final notes = _notes();
-    if (notes.isEmpty) return null;
-    final n = notes.first, todo = notes.where((x) => x.onTap != null).length;
-    final (Color c, Color soft) = sk.tint(n.c, n.soft);
-    return _wideRow(
-      key: 'hh-for',
-      sign: n.icon,
-      c: c,
-      soft: soft,
-      title: _t('For you', 'तुमच्यासाठी'),
-      sub: n.title,
-      tail: todo < 1
-          ? null
-          : Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: sk.dark ? const Color(0x29E5484D) : const Color(0xFFFFE6E3), borderRadius: BorderRadius.circular(99)),
-              child: m.Text(_t('$todo to do', '$todo बाकी'), key: const Key('hh-for-n'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B)))),
-      onTap: _openForYou,
-    );
-  }
-
-  Future<void> _openForYou() async {
-    final go = await showSheet<VoidCallback>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: sk.bg,
-      showDragHandle: true,
-      builder: (c) => ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .8),
-        child: SingleChildScrollView(key: const Key('hh-for-list'), padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4), child: _forYou((f) => Navigator.of(c).pop(f))),
-      ),
-    );
-    if (mounted) go?.call();
-  }
-
-  Widget _forYou(void Function(VoidCallback) go) {
-    final notes = _notes();
-    final todo = notes.where((n) => n.onTap != null).length, dark = sk.dark;
-    final gold = dark ? const Color(0xFFC8A664) : const Color(0xFFC9960A);
-    return Container(
-        key: const Key('hh-for-card'),
-        clipBehavior: Clip.antiAlias,
-        decoration: sk.box(radius: 24),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(height: dark ? 2 : 3, decoration: BoxDecoration(gradient: LinearGradient(colors: [gold.withValues(alpha: dark ? .15 : 1), Color.lerp(gold, Colors.white, .6)!.withValues(alpha: dark ? .55 : 1), gold.withValues(alpha: dark ? .15 : 1)]))),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 13, 14, 2),
-            child: Row(children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: dark ? null : Sk.goldFill, color: dark ? sk.blank : null, borderRadius: BorderRadius.circular(12), border: dark ? Border.all(color: const Color(0x66C8A664)) : null),
-                child: Icon(Icons.star_rounded, size: 19, color: dark ? gold : Sk.goldInk),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text('For you', mr: 'तुमच्यासाठी', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
-                  Text('What waits for you today', mr: 'आज तुमच्यासाठी काय बाकी आहे', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: sk.muted)),
-                ]),
-              ),
-              if (todo > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: dark ? const Color(0x29E5484D) : const Color(0xFFFFE6E3), borderRadius: BorderRadius.circular(99)),
-                  child: m.Text(_t('$todo to do', '$todo बाकी'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B))),
-                ),
-            ]),
-          ),
-          for (final n in notes)
-            () {
-              final (Color c, Color soft) = sk.tint(n.c, n.soft);
-              return GestureDetector(
-                key: Key(n.key),
-                behavior: HitTestBehavior.opaque,
-                onTap: n.onTap == null ? null : () => go(n.onTap!),
-                child: Container(
-                  margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [c.withValues(alpha: dark ? .12 : .07), c.withValues(alpha: dark ? .04 : .02)]),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: c.withValues(alpha: dark ? .3 : .22)),
-                  ),
-                  child: IntrinsicHeight(
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Container(width: 4, color: c),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 11, 10, 11),
-                          child: Row(children: [
-                            Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: sk.card, shape: BoxShape.circle, border: Border.all(color: c.withValues(alpha: .45), width: 1.5)), child: Icon(n.icon, size: 19, color: c)),
-                            const SizedBox(width: 11),
-                            Expanded(
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                                m.Text(n.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
-                                const SizedBox(height: 2),
-                                m.Text(n.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: sk.muted, height: 1.25)),
-                              ]),
-                            ),
-                            if (n.go.isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.fromLTRB(11, 8, 8, 8),
-                                decoration: BoxDecoration(color: dark ? const Color(0xFF2E2E33) : const Color(0xFF0F1F3D), borderRadius: BorderRadius.circular(12), border: dark ? Border.all(color: const Color(0x73C8A664)) : null),
-                                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                  m.Text(n.go, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: dark ? const Color(0xFFE9D7A8) : Colors.white)),
-                                  Icon(Icons.chevron_right_rounded, size: 16, color: dark ? const Color(0xFFE9D7A8) : Colors.white),
-                                ]),
-                              ),
-                            ],
-                          ]),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-              );
-            }(),
-          const SizedBox(height: 12),
-        ]),
-      );
-  }
+  // (3.266.0 – his words of 29-12-2026: "remove for you section from home screen") no "For you" on Home: a day without a punch is in Attendance, his papers in the menu, what waits in the bell
 
   // ---- THE BAR – "the hill" (ui/hill_bar.dart; 3.265.0, his pick "4"): Home · Attendance · Leave · ☰ (✕ while the menu is open, a red dot when something in it waits)
   Widget _nav() => HillBar(

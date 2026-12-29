@@ -150,10 +150,10 @@ class _WaConnectScreenState extends State<WaConnectScreen> {
             Container(
               key: Key(linked ? 'wa-linked' : 'wa-not'),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(color: linked ? const Color(0xFFE1E7F7) : const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: linked ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(14)),
               child: Text(
                 linked ? '✓ Verified on WhatsApp until ${st['until_dmy'] ?? ''} · from ${st['mobile'] ?? ''}' : 'Not verified yet. Verify once in ${days == 1 ? 'a day' : '$days days'}.',
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: linked ? const Color(0xFF101D40) : const Color(0xFF334155)),
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: linked ? const Color(0xFF14532D) : const Color(0xFF334155)),
               ),
             ),
             const SizedBox(height: 14),
@@ -185,13 +185,13 @@ class _WaConnectScreenState extends State<WaConnectScreen> {
                 key: const Key('wa-code'),
                 margin: const EdgeInsets.symmetric(vertical: 12),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF1D3473), width: 2)),
+                decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF16A34A), width: 2)),
                 child: SelectableText('${c['code'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: 8, color: Color(0xFF0F172A))),
               ),
               if ('${c['link'] ?? ''}'.isNotEmpty)
                 FilledButton.icon(
                   key: const Key('wa-open'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: const Color(0xFF1D3473)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: const Color(0xFF16A34A)),
                   onPressed: () => waOpen(Uri.parse('${c['link']}')),
                   icon: const Icon(Icons.chat_rounded),
                   label: const Text('Open WhatsApp'),

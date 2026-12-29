@@ -19,7 +19,7 @@ import '../screens/hr_shell.dart' show hrAsk;
 import 'hr_skin.dart';
 import 'scope.dart';
 import 't.dart';
-import 'theme.dart';
+import 'blue.dart';
 import 'widgets.dart';
 
 const _saffron = Color(0xFFC2890E), _saffronSoft = Color(0xFFFFF7E6), _saffronLine = Color(0xFFE8CA8A);

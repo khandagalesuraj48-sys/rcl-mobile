@@ -342,7 +342,7 @@ class _TeamTvDeptState extends TvRead<TeamTvDept> {
               ),
             ]),
             if (bosses.isNotEmpty) ...[
-              tvSection(tv('Reporting managers'), more: '${bosses.length}'),
+              tvSection(tv('Reporting Managers'), more: '${bosses.length}'),
               tvCard(pad: EdgeInsets.zero, child: Column(children: [for (final (i, p) in bosses.indexed) tvBoss(p, first: i == 0, onTap: () => tvGo<void>(context, TeamTvHome(ask: ask, scope: TvScope(boss: tvS(p['id']), bossName: tvS(p['name'])))))])),
             ],
             tvSection(tv('Employees'), more: tv('All {0}', [tvI(j['total'])]), key: 'tv-dall', onTap: () => tvGo<void>(context, TeamTvList(ask: ask, scope: widget.scope.copy(depts: [widget.id]), group: 'all'))),

@@ -28,7 +28,7 @@ import '../core/remind_kit.dart' show RemindKit;
 import '../core/session.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'app_link_prompt.dart';
 import 'attend_alerts.dart' show RemindGuide;
@@ -351,7 +351,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
   @override
   Widget build(BuildContext context) => PopScope(
         canPop: false,
-        child: Scaffold(
+        child: RoyalPage(child: Scaffold(
           key: const Key('update-required'),
           backgroundColor: C.bg,
           body: SafeArea(
@@ -378,6 +378,6 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
               ),
             ),
           ),
-        ),
+        )),
       );
 }

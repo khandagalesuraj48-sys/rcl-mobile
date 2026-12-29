@@ -77,8 +77,8 @@ Future<void> seen(WidgetTester t, Finder f) async {
 void main() {
   setUpAll(loadFonts);
 
-  test('design 9: a state and its colour – waiting yellow, done blue, refused red, anything else grey', () {
-    const wait = Color(0xFFE9A23B), ok = Color(0xFF24376C), bad = Color(0xFFD9443A), grey = Color(0xFFB9BFCC);
+  test('design 9: a state and its colour – waiting yellow, done green, refused red, anything else grey', () {
+    const wait = Color(0xFFE9A23B), ok = Color(0xFF2E8B5E), bad = Color(0xFFD9443A), grey = Color(0xFFB9C0BB);
     for (final s in ['Pending', 'Waiting', 'Open', 'Still on', 'Draft']) {
       expect(stateLook(s).strip, wait, reason: s);
     }

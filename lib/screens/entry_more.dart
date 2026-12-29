@@ -1532,7 +1532,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
           Container(
             key: Key('$key-tc'),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: const Color(0xFFFFF9ED), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFFDD274))),
+            decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFFDBA74))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('Tank check due – ${'${r.tcDue!['last'] ?? ''}'.isNotEmpty ? 'the last one on ${showDate('${r.tcDue!['last']}')}' : 'no check yet'}, every ${r.tcDue!['days']} days',
                   style: const TextStyle(color: Color(0xFF9A3412), fontWeight: FontWeight.w700, fontSize: 13)),

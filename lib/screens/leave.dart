@@ -38,7 +38,7 @@ import '../ui/no_flow.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/design.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'att_policy.dart' show LeaveCal, askSpecial, bothWords, emergencyLink, leaveFirst, specialCard;
 import 'attach_box.dart' show pickAttFiles;
@@ -699,7 +699,7 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
     final files = [for (final x in (got?['files'] as List? ?? const []).whereType<Map>()) x];
     final max = _num(got?['max']), room = got?['canAdd'] == true && files.length < max;
     return Scaffold(
-      appBar: hrHead(context, sky: kLeaveSky, title: 'Papers of the leave', mr: 'रजेचे कागद', pill: headPill(leaveDays(widget.request)), height: 96),
+      appBar: hrHead(context, sky: kLeaveSky, title: 'Papers of the leave', mr: 'रजेचे कागद', pill: headPill(leaveDays(widget.request)), height: 64),
       body: loading
           ? const SkeletonList(tiles: 0, rows: 3)
           : ListView(key: const Key('lf-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
@@ -1036,7 +1036,7 @@ Widget roadFace(String who, {double size = 34}) => Container(
     );
 
 (Color, Color, Color) roadTone(String tone) => switch (tone) {
-      'a' => (sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655), const Color(0xFF152655).withValues(alpha: sk.dark ? .16 : .1), const Color(0xFF152655).withValues(alpha: .35)),
+      'a' => (sk.dark ? const Color(0xFF9DB4F5) : const Color(0xFF152655), const Color(0xFF152655).withValues(alpha: sk.dark ? .16 : .1), const Color(0xFF152655).withValues(alpha: .35)),
       'x' => (sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B), const Color(0xFFC22A1B).withValues(alpha: sk.dark ? .16 : .09), const Color(0xFFC22A1B).withValues(alpha: .35)),
       's' => (sk.muted, sk.blank, sk.cardLine ?? sk.line),
       _ => (sk.link, _roadGold.withValues(alpha: .13), _roadGold.withValues(alpha: .45)),
@@ -1227,7 +1227,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
     final hist = [for (final x in (q['history'] as List? ?? const []).whereType<Map>()) x], road = leaveRoad(q), tone = roadTone(road.tone);
     final bad = road.tone == 'x';
     return Scaffold(
-      appBar: hrHead(context, sky: kLeaveSky, title: 'My leave', mr: 'माझी रजा', pill: headPill(leaveDays(q)), height: 96),
+      appBar: hrHead(context, sky: kLeaveSky, title: 'My leave', mr: 'माझी रजा', pill: headPill(leaveDays(q)), height: 64),
       body: ListView(key: const Key('lvd-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         // (3.155.0) WHO IT IS WITH NOW – his name large –, and how far it has come
         leaveHero(
@@ -1463,7 +1463,7 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
       _ => _t('Choose the new days. A day gone stays as it is.', 'नवे दिवस निवडा. गेलेला दिवस आहे तसाच राहतो.'),
     };
     return Scaffold(
-      appBar: hrHead(context, sky: kLeaveSky, title: 'Change days', mr: 'दिवस बदला', pill: headPill(_range(f0, t0, null)), height: 96),
+      appBar: hrHead(context, sky: kLeaveSky, title: 'Change days', mr: 'दिवस बदला', pill: headPill(_range(f0, t0, null)), height: 64),
       body: SingleChildScrollView(
         key: const Key('lc-page'),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),

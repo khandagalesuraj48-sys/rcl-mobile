@@ -73,7 +73,7 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
     key: Key('pl-${p.id}'),
     padding: EdgeInsets.only(top: first ? 0 : 9, bottom: 9),
     decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: sk.hair))),
-    child: Row(children: [
+    child: LayoutBuilder(builder: (_, box) => Row(children: [
       Container(width: compact ? 30 : 34, height: compact ? 30 : 34, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(compact ? 10 : 11)), child: Icon(Icons.location_on_rounded, size: compact ? 16 : 18, color: c)),
       SizedBox(width: compact ? 8 : 11),
       Expanded(
@@ -83,7 +83,9 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
         ]),
       ),
       SizedBox(width: compact ? 6 : 8),
-      if (inside)
+      if (inside && compact && box.maxWidth < 165)
+        Icon(Icons.check_circle_rounded, size: 18, color: c, semanticLabel: _t('Inside', 'आत'))
+      else if (inside)
         Container(padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 11, vertical: compact ? 5 : 6), decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)))
       else if (at != null)
         GestureDetector(
@@ -102,7 +104,7 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
                   ]),
                 ),
         ),
-    ]),
+    ])),
   );
 }
 
@@ -146,7 +148,7 @@ class PlacesMap extends StatelessWidget {
       final span = math.max(b - a, (d - c) * math.cos(mid.latitude * math.pi / 180) * (live ? 1.0 : tall ? 1.7 : .55));
       zoom = span <= 0.0004 ? 16.0 : (math.log(360 / span) / math.ln2 - 1.35).clamp(3.0, 17.0).toDouble();
     }
-    Color hue(WorkPlace p) => hits[p.id]?.inside == true ? _green : _red;
+    Color hue(WorkPlace p) => hits[p.id]?.inside == true ? (sk.dark ? const Color(0xFFF1D27A) : _green) : _red; // (a navy pin is not seen on the dark map)
     if (_useGoogle) {
       gmf.LatLng g(List<double> q) => gmf.LatLng(q[0], q[1]);
       return gmf.GoogleMap(

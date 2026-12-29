@@ -16,6 +16,7 @@ import 'package:camera/camera.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../core/api.dart' show ApiError;
 import '../core/app_consent.dart';
@@ -36,9 +37,10 @@ import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/scope.dart';
+import '../ui/sys_bars.dart';
 import '../ui/t.dart';
 import '../ui/design.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
 import '../web/files.dart' show handOver;
@@ -1114,7 +1116,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
     final under = since.isNotEmpty ? _t('On duty since $since', '$since पासून कामावर') : sky == Sky.dusk ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : who;
     return PreferredSize(
       preferredSize: const Size.fromHeight(160),
-      child: Container(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SysBars.on(darkTop: sk.dark, darkBottom: sk.dark),
+        child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [sk.bgTop, sk.bg])),
         child: SafeArea(
@@ -1151,7 +1155,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 
@@ -1570,7 +1574,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   }
 
   static const _names = {'P': 'Present', 'HD': 'Half day', 'A': 'Absent', 'L': 'Leave', 'WO': 'Weekly off', 'H': 'Holiday', 'WOP': 'Worked on off', 'HP': 'Worked on holiday', 'IN': 'At work', 'MIS': 'No OUT'};
-  static const _green = (Color(0xFF142450), Color(0xFFDDE3F3)), _yellow = (Color(0xFF8A5A00), Color(0xFFFFF3D1)), _red = (Color(0xFFC22A1B), Color(0xFFFFE6E3)), _leave = (kPurple, Color(0xFFE8F0F6)), _off = (Color(0xFF7B839C), Color(0xFFE4E7F0));
+  static const _green = (kPresent, kPresentSoft), _yellow = (Color(0xFF8A5A00), Color(0xFFFFF3D1)), _red = (Color(0xFFC22A1B), Color(0xFFFFE6E3)), _leave = (kPurple, Color(0xFFE8F0F6)), _off = (Color(0xFF7B839C), Color(0xFFE4E7F0));
   (Color, Color) _look(String c) {
     final p = switch (c) {
       'P' || 'WOP' || 'HP' || 'IN' => _green,
@@ -1708,7 +1712,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           key: Key(key),
           behavior: HitTestBehavior.opaque,
           onTap: () => _move(by),
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5), child: Icon(icon, size: 18, color: sk.onHead)),
+          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5), child: Builder(builder: (c) => Icon(icon, size: 18, color: headInk(c)))),
         );
     Widget dateTile(String day) {
       final d = DateTime.tryParse('${day}T00:00:00Z');
@@ -1782,9 +1786,9 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(color: const Color(0xFF152655).withValues(alpha: sk.dark ? .16 : .09), borderRadius: BorderRadius.circular(13)),
                 child: Row(children: [
-                  Icon(Icons.location_on_outlined, size: 16, color: sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655)),
+                  Icon(Icons.location_on_outlined, size: 16, color: sk.dark ? const Color(0xFF9DB4F5) : const Color(0xFF152655)),
                   const SizedBox(width: 7),
-                  Expanded(child: m.Text(place, key: const Key('att-day-place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655)))),
+                  Expanded(child: m.Text(place, key: const Key('att-day-place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFF9DB4F5) : const Color(0xFF152655)))),
                 ]),
               ),
             ],
@@ -1884,15 +1888,16 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           mr: widget.embedded ? 'हजेरी' : 'हा महिना',
           back: !widget.embedded,
           height: 64,
-          pill: Container(
+          pill: Builder(
+            builder: (context) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(color: sk.classic ? Colors.white.withValues(alpha: .22) : sk.headGlass, borderRadius: BorderRadius.circular(14), border: sk.classic ? null : Border.all(color: sk.headGlassLine)),
+            decoration: headGlassBox(context),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               arrow('att-m-prev', Icons.chevron_left_rounded, -1),
-              m.Text(monthName(month), key: const Key('att-m-name'), maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.onHead)),
+              m.Text(monthName(month), key: const Key('att-m-name'), maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: headInk(context))),
               arrow('att-m-next', Icons.chevron_right_rounded, 1),
             ]),
-          )),
+          ))),
       body: Column(children: [
         SavedLine(kind: _src, at: HrCache.savedAt('myMonth:$month')), // (3.171.0 patch 4 – SNI picture 5)
         Expanded(child: ListView(key: const Key('att-month-page'), padding: EdgeInsets.fromLTRB(16, 6, 16, 40 + MediaQuery.paddingOf(context).bottom), children: [ // (3.154.0: its end stands clear of the bar that floats over the page)
@@ -1941,7 +1946,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
                   decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0x29FFFFFF))),
                   child: Row(children: [
-                    stat('P', 'Present', 'हजर', total['P'], const Color(0xFF7F99DF)),
+                    stat('P', 'Present', 'हजर', total['P'], kPresentOnBlue),
                     bar(),
                     stat('HD', 'Half day', 'अर्धा दिवस', total['HD'], const Color(0xFFF7DE8E)),
                     bar(),

@@ -251,9 +251,6 @@ class _LionAskScreenState extends State<LionAskScreen> {
     return Scaffold(
       backgroundColor: sk.bg,
       appBar: AppBar(
-        backgroundColor: sk.bg,
-        foregroundColor: sk.ink,
-        elevation: 0,
         title: const Text('Ask Lion', mr: 'Lion ला विचारा'),
         actions: [
           IconButton(key: const Key('la-new'), tooltip: 'New chat', onPressed: busy ? null : _newChat, icon: const Icon(Icons.add_comment_outlined)),

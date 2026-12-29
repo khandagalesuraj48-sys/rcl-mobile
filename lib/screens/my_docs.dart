@@ -33,6 +33,7 @@ import '../ui/design.dart' show SkeletonList;
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../ui/scope.dart';
@@ -44,6 +45,7 @@ import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart' show HrAsk;
 import 'consent_gate.dart' show lionMay, lionNoWords;
 import 'hr_me.dart' show docReady;
+import 'leave.dart' show leaveHero;
 import 'lion_check.dart' show LionCard, lionWord;
 import 'not_available.dart';
 
@@ -270,7 +272,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
                       _box([for (final (i, k) in todo.indexed) _todoRow(k, i == todo.length - 1)]),
                     ],
                     if (ok.isNotEmpty) ...[
-                      _head('ok', sk.dark ? const Color(0xFF2F55BC) : _green, ok.any(_naMine) ? 'Verified · Not available' : 'Verified', ok.any(_naMine) ? 'Verified · उपलब्ध नाही' : 'Verified', ok.length),
+                      _head('ok', sk.dark ? const Color(0xFF9DB4F5) : _green, ok.any(_naMine) ? 'Verified · Not available' : 'Verified', ok.any(_naMine) ? 'Verified · उपलब्ध नाही' : 'Verified', ok.length),
                       _box([for (final (i, k) in ok.indexed) _okRow(k, i == ok.length - 1)]),
                     ],
                     if (also.isNotEmpty) ...[
@@ -288,31 +290,31 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
 
   Widget _sum(int there, int total, int left) {
     final w = MediaQuery.sizeOf(context).width;
-    return Container(
+    return Padding(
+      padding: const EdgeInsets.only(top: DS.s3),
+      child: leaveHero(
       key: const Key('docs-sum'),
-      margin: const EdgeInsets.only(top: DS.s2),
       padding: EdgeInsets.all(DS.card(w) + 3),
-      decoration: sk.box(radius: 24),
       child: Row(children: [
         SizedBox(
           width: 66,
           height: 66,
           child: Stack(alignment: Alignment.center, children: [
-            SizedBox(width: 66, height: 66, child: CircularProgressIndicator(value: total == 0 ? 0 : there / total, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: sk.blank, color: sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF233F8C))),
-            m.Text('$there/$total', key: const Key('docs-ring'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+            SizedBox(width: 66, height: 66, child: CircularProgressIndicator(value: total == 0 ? 0 : there / total, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62))),
+            m.Text('$there/$total', key: const Key('docs-ring'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
           ]),
         ),
         const SizedBox(width: DS.s4),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(_t('$there of $total verified', '$total पैकी $there verified'), key: const Key('docs-sum-title'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(_t('$there of $total verified', '$total पैकी $there verified'), key: const Key('docs-sum-title'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
             const SizedBox(height: 2),
             m.Text(left == 0 ? _t('All your documents are verified', 'तुमची सर्व कागदपत्रे verified आहेत') : left == 1 ? _t('1 still to verify', 'अजून 1 verify करायचे') : _t('$left still to verify', 'अजून $left verify करायचे'),
-                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: left == 0 ? (sk.dark ? const Color(0xFF2F55BC) : _green) : (sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)))),
+                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: left == 0 ? Royal.soft : Royal.gold)),
           ]),
         ),
       ]),
-    );
+    ));
   }
 
   Widget _head(String key, Color dot, String en, String mr, int n) => Padding(
@@ -328,9 +330,16 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
 
   Widget _box(List<Widget> rows) => Container(padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2), decoration: sk.box(radius: 22), child: Column(mainAxisSize: MainAxisSize.min, children: rows));
 
+  // (3.266.0) the sign of a paper: royal blue with a gold sign; one still to verify – gold with a dark sign; one he may add – quiet
   Widget _tile(Map k, Color c, Color soft) {
+    final todo = c == _amber || c == _red, quiet = !todo && c != _green;
     final (Color fg, Color bg) = sk.tint(c, soft);
-    return Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: Icon(docSign('${k['key']}'), size: 21, color: fg));
+    return Container(
+        width: 46,
+        height: 46,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: bg, gradient: quiet ? null : todo ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(15)),
+        child: Icon(docSign('${k['key']}'), size: 22, color: quiet ? fg : todo ? Sk.goldInk : Royal.gold));
   }
 
   Widget _chip(String key, String text, Color c, Color soft) {
@@ -376,7 +385,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   // "Not applicable" as before
   Widget _okRow(Map k, bool last) {
     final files = _files(k), na = k['state'] == 'na', mine = _naMine(k), note = '${k['na_note'] ?? ''}'.trim();
-    final green = sk.dark ? const Color(0xFF2F55BC) : _green;
+    final green = sk.dark ? const Color(0xFF9DB4F5) : _green;
     return GestureDetector(
       key: Key('doc-${k['key']}'),
       behavior: HitTestBehavior.opaque,
@@ -611,7 +620,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final name = tr('${widget.kind['name']}'), green = sk.dark ? const Color(0xFF2F55BC) : _green, red = sk.dark ? const Color(0xFFFF7A70) : _red;
+    final name = tr('${widget.kind['name']}'), green = sk.dark ? const Color(0xFF9DB4F5) : _green, red = sk.dark ? const Color(0xFFFF7A70) : _red;
     final w = MediaQuery.sizeOf(context).width, pad = DS.page(w) + 4;
     Widget preview(Widget chip) => Container(
           height: 190,
@@ -899,7 +908,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width, pad = DS.page(w), files = _files(k), st = '${k['state']}';
-    final green = sk.dark ? const Color(0xFF2F55BC) : _green, verified = st == 'verified';
+    final green = sk.dark ? const Color(0xFF9DB4F5) : _green, verified = st == 'verified';
     final number = files.map((f) => '${f['number'] ?? ''}').firstWhere((n) => n.isNotEmpty, orElse: () => '');
     final cols = DS.columns(w - 2 * pad, min: 150).clamp(2, 4);
     return Scaffold(
@@ -1022,7 +1031,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(f['verified'] == true ? _t('Verified', 'Verified') : f['again'] == true ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: f['verified'] == true ? (sk.dark ? const Color(0xFF2F55BC) : _green) : const Color(0xFFA9741A))),
+              m.Text(f['verified'] == true ? _t('Verified', 'Verified') : f['again'] == true ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: f['verified'] == true ? (sk.dark ? const Color(0xFF9DB4F5) : _green) : const Color(0xFFA9741A))),
               m.Text(_t('Added ${docWhen(f['added_at'])}', '${docWhen(f['added_at'])} ला जोडले'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
             ]),
           ),

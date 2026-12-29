@@ -381,7 +381,7 @@ enum _Mark { docs, policies }
 /// (3.214.0) My documents / Company policies: its sign, its name, where it stands; a red count at its corner
 Widget _card({required String key, required _Mark mark, required String en, required String mr, required String line, required bool good, bool quiet = false, int count = 0, required VoidCallback onTap}) {
   final dark = sk.dark;
-  final green = dark ? const Color(0xFF2F55BC) : const Color(0xFF17295B), amber = dark ? const Color(0xFFE0B25A) : const Color(0xFFB7791F);
+  final green = dark ? const Color(0xFF9DB4F5) : const Color(0xFF17295B), amber = dark ? const Color(0xFFE0B25A) : const Color(0xFFB7791F);
   final c = quiet ? sk.faint : (good ? green : amber);
   return GestureDetector(
     key: Key(key),

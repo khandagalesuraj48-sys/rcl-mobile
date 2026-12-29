@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../core/ds.dart';
 import '../core/kept_pic.dart';
@@ -11,6 +12,9 @@ import '../core/team_tv.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal.dart';
+import '../ui/sys_bars.dart';
+import '../ui/blue.dart' show kPresentBar;
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'leave.dart' show roadFace;
@@ -33,8 +37,8 @@ const tvGold = Color(0xFFF2CC62);
 Gradient get tvDeep => sk.dark ? _coal : _navy;
 
 /// the parts of a day on the navy card / on white
-const tvOnNavy = {'g': Color(0xFF294698), 'r': Color(0xFFFF7B68), 'y': Color(0xFFF2CC62), 'b': Color(0xFF6FA3FF), 's': Color(0xFF8E9AB5), 'o': Color(0xFFF0BC4B)};
-const tvBar = {'g': Color(0xFF1F377A), 'r': Color(0xFFE2604F), 'y': Color(0xFFE7B53C), 'b': Color(0xFF4F8BEE), 's': Color(0xFFB7C0D2), 'd': Color(0xFFC9922A)};
+const tvOnNavy = {'g': Color(0xFF34C37F), 'r': Color(0xFFFF7B68), 'y': Color(0xFFF2CC62), 'b': Color(0xFF6FA3FF), 's': Color(0xFF8E9AB5), 'o': Color(0xFFF0BC4B)};
+const tvBar = {'g': kPresentBar, 'r': Color(0xFFE2604F), 'y': Color(0xFFE7B53C), 'b': Color(0xFF4F8BEE), 's': Color(0xFFB7C0D2), 'd': Color(0xFFC9922A)};
 const tvColors = [Color(0xFF1C2F5B), Color(0xFFC9922A), Color(0xFF2563C9), Color(0xFF182B5F), Color(0xFF4F8FC4), Color(0xFFC2880C), Color(0xFF64708A), Color(0xFFB7791F)];
 
 /// a day's people in five parts: [count, tone, word]
@@ -62,11 +66,11 @@ class TvPage extends StatelessWidget {
       bottomNavigationBar: foot,
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: sk.pageFill),
-        child: SafeArea(
-          bottom: false,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SysBars.on(darkTop: true, darkBottom: sk.dark),
           child: Column(children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(p, DS.s2, p, DS.s2),
+            RoyalGround(dark: sk.dark, child: SafeArea(bottom: false, child: Padding(
+              padding: EdgeInsets.fromLTRB(p, DS.s2, p, DS.s3 + 2),
               child: Row(children: [
                 if (back) ...[
                   hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hr-back'), size: 44, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop()),
@@ -74,13 +78,13 @@ class TvPage extends StatelessWidget {
                 ],
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(title, key: const Key('tv-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tvBig(20)),
-                    if (sub.isNotEmpty) Text(sub, key: const Key('tv-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.link, height: 1.3)),
+                    Text(title, key: const Key('tv-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tvBig(20, c: Colors.white)),
+                    if (sub.isNotEmpty) Text(sub, key: const Key('tv-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.3)),
                   ]),
                 ),
                 for (final a in actions) Padding(padding: const EdgeInsets.only(left: DS.s2), child: a),
               ]),
-            ),
+            ))),
             Expanded(child: child),
           ]),
         ),
@@ -474,7 +478,7 @@ class _RingPaint extends CustomPainter {
 }
 
 Widget tvPct(Object? pct, {double size = 52, bool navy = false}) {
-  final n = pct == null ? null : tvN(pct).toDouble(), c = n == null ? sk.faint : n >= 88 ? const Color(0xFF1F377A) : n >= 75 ? const Color(0xFFD9A12F) : const Color(0xFFE2604F);
+  final n = pct == null ? null : tvN(pct).toDouble(), c = n == null ? sk.faint : n >= 88 ? kPresentBar : n >= 75 ? const Color(0xFFD9A12F) : const Color(0xFFE2604F);
   return TvRing(parts: [(n ?? 0, c), (n == null ? 1 : math.max(0, 100 - n), Colors.transparent)], size: size, width: 6.5, track: navy ? const Color(0x26FFFFFF) : null, child: Text(n == null ? '–' : '${n.round()}%', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: navy ? tvWhite : sk.ink)));
 }
 
@@ -855,7 +859,7 @@ Widget tvBars(List<(double, Gradient, String, String)> of, {double h = 96, Color
     ]);
 
 LinearGradient tvFlat(Color c) => LinearGradient(colors: [c, c]);
-const tvGreenBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF29489C), Color(0xFF182B5F)]);
+const tvGreenBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF35C883), Color(0xFF0F8A4F)]);
 const tvNavyBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A4480), Color(0xFF0F1F3D)]);
 const tvGoldBar = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFEFC766), Color(0xFFC9922A)]);
 

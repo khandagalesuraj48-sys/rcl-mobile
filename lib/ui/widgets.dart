@@ -23,17 +23,20 @@ class Pic extends StatelessWidget {
 
 /// English with the Marathi under it.
 class TwoLang extends StatelessWidget {
-  const TwoLang(this.en, this.mr, {super.key, this.color = C.ink, this.size = 16, this.weight = FontWeight.w600, this.align = CrossAxisAlignment.start});
+  const TwoLang(this.en, this.mr, {super.key, this.color, this.size = 16, this.weight = FontWeight.w600, this.align = CrossAxisAlignment.start});
   final String en, mr;
-  final Color color;
+  final Color? color;
   final double size;
   final FontWeight weight;
   final CrossAxisAlignment align;
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) {
+    final color = this.color ?? (Theme.of(context).appBarTheme.foregroundColor == Colors.white && context.findAncestorWidgetOfExactType<AppBar>() != null ? Colors.white : C.ink); // (3.266.0) the title of a page: white on the royal bar
+    return Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [
         Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: weight, color: color, height: 1.2)),
         if (mr.isNotEmpty) MrLine(mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'NotoDeva', fontSize: size - 3, color: color.withValues(alpha: .72), height: 1.3)),
       ]);
+  }
 }
 
 /// A card that sinks a little under the finger.
@@ -68,8 +71,8 @@ class _PressState extends State<Press> {
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: BorderRadius.circular(widget.radius),
-              splashColor: C.green.withValues(alpha: .22), // (3.122.0) the wave from the finger, clearly seen
-              highlightColor: C.green.withValues(alpha: .06),
+              splashColor: Theme.of(context).colorScheme.primary.withValues(alpha: .22), // (3.122.0) the wave from the finger, clearly seen
+              highlightColor: Theme.of(context).colorScheme.primary.withValues(alpha: .06),
               onTap: widget.onTap,
               onHighlightChanged: widget.onTap == null ? null : (v) => setState(() => _down = v),
               child: Padding(padding: widget.padding ?? EdgeInsets.zero, child: widget.child),
@@ -288,11 +291,11 @@ Future<bool> ask(BuildContext context, String title, String body, {String yes = 
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (plain.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: mat.Text(plain, key: const Key('ask-plain'), style: const TextStyle(fontSize: 15, height: 1.45, color: C.ink))),
           Text(body, style: const TextStyle(fontSize: 15, height: 1.4)),
-          if (askNeedsHelp('$title $yes $body')) FixHelpLink(body, color: C.green), // (3.16.0) the web's help in such a question
+          if (askNeedsHelp('$title $yes $body')) FixHelpLink(body, color: Theme.of(context).colorScheme.primary), // (3.16.0) the web's help in such a question
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(no)),
-          FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : C.green), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
+          FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
         ],
       ),
     ) ??
@@ -319,7 +322,7 @@ Future<String?> askNote(BuildContext context, String title, {List<Widget> body =
           TextButton(onPressed: () => Navigator.pop(dc), child: const Text('Cancel')),
           FilledButton(
             key: const Key('note-ok'),
-            style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : C.green),
+            style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary),
             onPressed: () {
               final v = c.text.trim();
               if (needed && v.isEmpty) {
@@ -346,11 +349,11 @@ Future<bool> askLines(BuildContext context, String title, List<String> lines, {S
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $l', style: const TextStyle(fontSize: 14.5, height: 1.35))),
           if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note, style: const TextStyle(fontSize: 14, color: C.muted, height: 1.4))),
-          if (askNeedsHelp('$title $yes ${lines.join(' ')} $note')) FixHelpLink([...lines, note].where((x) => x.isNotEmpty).join('\n'), color: C.green),
+          if (askNeedsHelp('$title $yes ${lines.join(' ')} $note')) FixHelpLink([...lines, note].where((x) => x.isNotEmpty).join('\n'), color: Theme.of(context).colorScheme.primary),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(key: const Key('ask-yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : C.green), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
+          FilledButton(key: const Key('ask-yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
         ],
       ),
     ) ??

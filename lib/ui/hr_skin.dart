@@ -7,7 +7,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'theme.dart';
+import 'royal.dart';
+import 'theme.dart' hide C;
+import 'blue.dart';
 
 /// One look: its colours. Every HR page asks [sk] for them.
 class Sk {
@@ -65,7 +67,7 @@ class Sk {
     bg: Color(0xFFF2F4FA),
     bgTop: Color(0xFFFBF5E6),
     card: Colors.white,
-    cardLine: Color(0xFFE8EBF3),
+    cardLine: Color(0xFFEDE3CB), // (3.266.0) a fine line of gold round every card
     ink: Color(0xFF0F1830),
     muted: Color(0xFF59647E),
     faint: Color(0xFF98A1B8),
@@ -122,8 +124,9 @@ class Sk {
   (Color, Color) tint(Color c, Color soft) => dark ? (Color.lerp(c, Colors.white, c.computeLuminance() < .12 ? .62 : .42)!, c.withValues(alpha: .26)) : (c, soft);
 
   /// What is written on the head of a page: white on the old sky, the page's own ink on the two looks.
-  Color get onHead => classic ? Colors.white : ink;
-  Color get onHeadSoft => classic ? Colors.white.withValues(alpha: .95) : muted;
+  /// (3.266.0) every page's head is the royal one (ui/royal.dart); a tab's own words: headInk (ui/hr_look.dart)
+  Color get onHead => Colors.white;
+  Color get onHeadSoft => Royal.soft;
 
   /// A small box on the head (the pill, a balance box).
   Color get headGlass => classic ? Colors.white.withValues(alpha: .2) : card;
@@ -242,7 +245,8 @@ ThemeData hrTheme(Sk s, ThemeData base) {
       bodySmall: t(12.5, FontWeight.w400, s.muted),
       labelLarge: t(15, FontWeight.w600),
     ),
-    appBarTheme: AppBarTheme(backgroundColor: s.bg, surfaceTintColor: Colors.transparent, elevation: 0, foregroundColor: s.ink, titleTextStyle: t(21, FontWeight.w700), centerTitle: false),
+    tabBarTheme: const TabBarThemeData(labelColor: Royal.gold, unselectedLabelColor: Color(0xCCFFFFFF), indicatorColor: Royal.gold, dividerColor: Colors.transparent), // (every TabBar stands in the bar)
+    appBarTheme: royalBar(t(21, FontWeight.w700, Colors.white), dark: s.dark),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: s.card,

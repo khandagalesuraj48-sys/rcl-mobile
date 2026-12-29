@@ -1070,3 +1070,13 @@ Store; the short version:
 * **MESSAGES ARE SEALED ON THE PHONE** (`lib/core/chat_seal.dart`: X25519 → HKDF → AES-256-GCM, each file its own key; the private key only in the phone's safe, `kept_chat_…`; the optional 6-digit PIN opens the older messages on a new phone). The words of a conversation go ONLY inside `enc` – **a NEW field of a message goes into the sealed box**, never beside it.
   The questions of a request (leave …) are the approval's own and are not sealed. The server knows who, when, how big, words / photo / PDF / voice.
 * What's new 85. Tests: `test/home_one_test.dart`, `test/cheer_test.dart`, `test/chat_seal_test.dart`, `test/blue_gold_test.dart` (+ pictures `s265_*`, `s265b_*`, tag golden). NOT checked on a real phone.
+
+## 3.266.0 – the royal look of HR; Vehicle as it was; the reporting manager down the whole chain (29-12-2026, rcl-hr's version of the same day; SQL step 52)
+* His words: "royal feel hawa hota golden plus blue cha purn colour redesign"; "attendance page war je date te hotya te green"; "Punch in and out green and red adhi hota tasch thew"; "mechanical adhi jas hot tas hawa aahe"; "my work location tab nko adhi jas hote ek side map ek side location";
+  "remove for you section"; "good morning war gele notification bell te war aahe … connected". The MD's: a manager changes the reporting manager of ANY junior under him, also to himself.
+* **TWO LOOKS, TWO COLOUR LISTS:** HR and the pages everybody passes (lock, choice of a site / module, notifications) – `lib/ui/blue.dart` (`C`, `kPresent`, `royalBar`, `RoyalPage`) and `lib/ui/royal.dart` (the head's blue, its gold lines and foot): a page of HR says `import '../ui/theme.dart' hide C;
+  import '../ui/blue.dart';`. **Vehicle, Store, Purchase, Engineering** – `lib/ui/theme.dart`, `design.dart`, `assets/icons3d` exactly as in 3.264.0: **a redesign of HR never changes them.** `test/blue_gold_test.dart`: HR is blue, gold, red for a fault; GREEN only for attendance (a present day, PUNCH IN).
+  This replaces "only blue and gold – the whole app" of 3.265.0. A shared widget takes `Theme.of(context).colorScheme.primary` – never a green or a blue of its own.
+* **Home** (`lib/ui/home_head.dart`): the greeting, Messages and the bell ON the blue card, from the phone's clock down; My team | My task gold; "My work locations" the last card – map left, places right (`hh-locs`, `hh-map-open`, `hh-locs-list`); no "For you". Still one screen, no scroll.
+* `MyPlacesScreen`: the map on top (`places-map` → the big one). The greetings after IN / OUT: motivation, team building, behaviour (rcl-hr `lib/greet_seed.js`; scenes 'team', 'summit'). `team_boss.dart`: who he reports to now by name, "(you)" first.
+* What's new 86. NOT checked on a real phone.

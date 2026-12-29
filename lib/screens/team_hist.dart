@@ -17,7 +17,7 @@ import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, leaveDays;
 import 'leave.dart' show leavePapersChip, roadFace;
@@ -46,7 +46,7 @@ String _num(Object? v) {
 
 /// The colour of a day's mark (the muster's codes): present green, half amber, absent red, leave blue, off / holiday grey.
 (Color, Color) dayTone(String code) => switch (code) {
-      'P' || 'WOP' || 'HP' || 'IN' => sk.tint(C.greenDark, C.greenSoft),
+      'P' || 'WOP' || 'HP' || 'IN' => sk.tint(kPresent, kPresentSoft),
       'HD' => sk.tint(C.amber, C.amberSoft),
       'A' || 'MIS' => sk.tint(C.red, C.redSoft),
       'L' => sk.tint(C.blue, C.blueSoft),
@@ -83,7 +83,7 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen, String
                 : Text('His last 3 months', mr: 'त्याचे मागचे 3 महिने', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: sk.muted)),
             const SizedBox(height: 3),
             Wrap(runSpacing: 2, children: [
-              part(_num(h['present']), 'present', 'हजर', sk.tint(C.greenDark, C.greenSoft).$1),
+              part(_num(h['present']), 'present', 'हजर', sk.tint(kPresent, kPresentSoft).$1),
               part(_num(h['absent']), 'absent', 'गैरहजर', sk.tint(C.red, C.redSoft).$1),
               part(_num(h['late']), 'late', 'उशीर', sk.tint(C.amber, C.amberSoft).$1),
               part(_num(h['leave']), 'leave', 'रजा', sk.tint(C.blue, C.blueSoft).$1),
@@ -336,7 +336,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
           ]),
         );
     final list = [
-      tile('present', _num(t['present']), 'Present', 'हजर', sk.tint(C.greenDark, C.greenSoft).$1, sub: _t('days', 'दिवस')),
+      tile('present', _num(t['present']), 'Present', 'हजर', sk.tint(kPresent, kPresentSoft).$1, sub: _t('days', 'दिवस')),
       tile('absent', _num(t['absent']), 'Absent', 'गैरहजर', sk.tint(C.red, C.redSoft).$1, sub: _t('days', 'दिवस')),
       tile('late', _num(t['late']), 'Late', 'उशीर', sk.tint(C.amber, C.amberSoft).$1, sub: _t('days', 'दिवस')),
       tile('half', _num(t['half']), 'Half day', 'अर्धा दिवस', sk.tint(C.amber, C.amberSoft).$1, sub: _t('days', 'दिवस')),

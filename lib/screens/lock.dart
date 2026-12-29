@@ -15,7 +15,7 @@ import '../core/session.dart';
 import '../ui/brand.dart' show Product, ProductMark, brandText, brandWord;
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/sys_bars.dart';
 
 /// (3.127.0) the lock, for My settings (the screens under the lock layer)
@@ -195,7 +195,7 @@ class _LockBodyState extends State<_LockBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => RoyalPage(child: Scaffold(
         backgroundColor: Colors.transparent,
         // (3.127.1, his picture of 15-11-2026: "screen … cut zali") the whole screen – a Scaffold's page is only as wide as what is
         // in it, so the lock stood at the left, as wide as its Unlock button
@@ -246,7 +246,7 @@ class _LockBodyState extends State<_LockBody> {
           ),
         ),
         ),
-      );
+      ));
 
   /// The lion, the name, the line under it (the Portal's Branding), the person
   Widget _head() {
