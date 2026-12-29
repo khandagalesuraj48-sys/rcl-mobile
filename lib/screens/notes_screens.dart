@@ -29,8 +29,10 @@ import '../core/play_update.dart' show onPlay, kPlayPage, PlayKit;
 import '../core/push.dart' show PushTap;
 import '../core/scan_link.dart';
 import '../core/update.dart' show appVersion;
+import '../ui/hr_skin.dart' show Sk;
+import '../ui/royal.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 
@@ -62,6 +64,18 @@ void noteOpen(NoteItem n) {
   final r = n.route;
   ScanLink.i.open(PushTap('n', '${r['site'] ?? n.site}', id: '${r['id'] ?? ''}', m: '${r['m'] ?? n.module}', p: '${r['p'] ?? ''}', nid: n.id, ev: n.event));
 }
+
+const _goldLine = Color(0xFFEDE3CB);
+
+/// the sign of a notification: a reminder, a warning, or its module's own
+IconData _sign(NoteItem n) => switch (n.module) {
+      'hr' => Icons.badge_rounded,
+      'mechanical' => Icons.local_shipping_rounded,
+      'store' => Icons.inventory_2_rounded,
+      'purchase' => Icons.shopping_cart_rounded,
+      'engineering' => Icons.engineering_rounded,
+      _ => Icons.notifications_rounded,
+    };
 
 Widget _tag(String text, Color fg, Color bg, {Key? key}) => Container(
     key: key,
@@ -140,6 +154,10 @@ class _NotesScreenState extends State<NotesScreen> {
           key: Key('notes-f-$key'),
           label: Text(en, mr: mr),
           selected: on,
+          showCheckmark: false,
+          selectedColor: Royal.flat,
+          labelStyle: TextStyle(fontSize: 14, fontWeight: on ? FontWeight.w700 : FontWeight.w600, color: on ? Royal.gold : C.ink),
+          side: BorderSide(color: on ? const Color(0xFFDDAD40) : C.line),
           onSelected: (_) {
             setState(() => filter = key);
             _load();
@@ -202,14 +220,14 @@ class _NotesScreenState extends State<NotesScreen> {
             child: Container(
               height: DS.ctl(),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: on ? C.card : Colors.transparent, borderRadius: BorderRadius.circular(DS.rCtl), boxShadow: on ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))] : null),
-              child: Text(en, mr: mr, style: TextStyle(fontSize: DS.fs, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? C.ink : C.muted)),
+              decoration: BoxDecoration(gradient: on ? Royal.blue : null, borderRadius: BorderRadius.circular(DS.rCtl), border: on ? Border.all(color: const Color(0x8CE6B94E)) : null),
+              child: Text(en, mr: mr, style: TextStyle(fontSize: DS.fs, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? Royal.gold : C.muted)),
             ),
           ),
         );
     return Container(
       padding: const EdgeInsets.all(DS.s1),
-      decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(DS.rCtl + DS.s1)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCtl + DS.s1), border: Border.all(color: _goldLine)),
       child: Row(children: [
         one('list', 'Notifications', 'सूचना', !_history, () {
           setState(() {
@@ -255,7 +273,8 @@ class _NotesScreenState extends State<NotesScreen> {
     return Container(
       key: Key('note-${n.id}'),
       margin: const EdgeInsets.only(bottom: DS.s2),
-      decoration: BoxDecoration(color: n.unread && !hist ? const Color(0xFFF5F8FF) : C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: n.unread && !hist ? const Color(0xFFC9D8F7) : C.line)),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: n.unread && !hist ? const Color(0xFFDDAD40) : _goldLine), boxShadow: const [BoxShadow(color: Color(0x14141E3C), blurRadius: 12, offset: Offset(0, 4))]),
       child: InkWell(
         borderRadius: BorderRadius.circular(DS.rCard),
         onTap: () {
@@ -265,7 +284,20 @@ class _NotesScreenState extends State<NotesScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(DS.s3, DS.s3, DS.s1, DS.s3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 6, right: DS.s2), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: n.unread && !hist ? C.blue : Colors.transparent))),
+            // (3.266.0) which module it is of, as a sign: royal blue – its work waits for him: gold – read / in History: quiet; not read yet: a gold dot on it
+            Padding(
+              padding: const EdgeInsets.only(right: DS.s3),
+              child: Stack(clipBehavior: Clip.none, children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: C.blueSoft, gradient: hist ? null : n.pending ? Sk.goldFill : Royal.blue, borderRadius: BorderRadius.circular(14)),
+                  child: Icon(_sign(n), size: 22, color: hist ? C.green : n.pending ? Sk.goldInk : Royal.gold),
+                ),
+                if (n.unread && !hist) Positioned(right: -3, top: -3, child: Container(width: 13, height: 13, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFDDAD40), border: Border.all(color: Colors.white, width: 2)))),
+              ]),
+            ),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 m.Text(n.title, style: TextStyle(fontSize: DS.fs, fontWeight: n.unread && !hist ? FontWeight.w800 : FontWeight.w600, color: C.ink, height: 1.3)),
@@ -311,17 +343,17 @@ class _NotesScreenState extends State<NotesScreen> {
     for (final n in rows) {
       final d = n.at;
       if (last == null || d.day != last.day || d.month != last.month || d.year != last.year) {
-        list.add(Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 0, DS.s2), child: m.Text(_day(d), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: C.muted))));
+        list.add(Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 0, DS.s2), child: Row(children: [m.Text(_day(d), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.ink)), const SizedBox(width: DS.s3), const Expanded(child: Divider(height: 1, color: _goldLine))])));
         last = d;
       }
       list.add(_row(n));
     }
-    return Scaffold(
+    return RoyalPage(child: Scaffold(
       backgroundColor: C.bg,
       appBar: AppBar(
         title: const TwoLang('Notifications', 'सूचना', size: 20, weight: FontWeight.w700),
         actions: [
-          if (!_history && rows.isNotEmpty) TextButton(key: const Key('notes-clearall'), onPressed: _clearAll, child: Text('Clear all', mr: 'सगळ्या काढा')),
+          if (!_history && rows.isNotEmpty) TextButton(key: const Key('notes-clearall'), onPressed: _clearAll, style: TextButton.styleFrom(foregroundColor: Royal.gold), child: Text('Clear all', mr: 'सगळ्या काढा')),
           if (!_history) PopupMenuButton<String>(
             key: const Key('notes-menu'),
             onSelected: (a) async {
@@ -396,7 +428,7 @@ class _NotesScreenState extends State<NotesScreen> {
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -581,7 +613,7 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
     ];
     final bad = checks.where((c) => c == _St.bad).length;
     final src = Notes.i.source;
-    return Scaffold(
+    return RoyalPage(child: Scaffold(
       backgroundColor: C.bg,
       appBar: AppBar(title: const TwoLang('Notification settings', 'सूचनांची settings', size: 20, weight: FontWeight.w700)),
       body: SafeArea(
@@ -664,7 +696,7 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
               detail: src == 'play' ? 'Google Play' : src == 'apk' ? _t('a file (APK)', 'file (APK)') : src == 'other' ? _t('another store', 'दुसरे store') : ''),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -1093,7 +1125,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
         if (mounted && test.isEmpty) _prepare();
       });
     }
-    return Scaffold(
+    return RoyalPage(child: Scaffold(
       backgroundColor: C.bg,
       appBar: AppBar(title: const TwoLang('Set up notifications', 'सूचना set up करा', size: 20, weight: FontWeight.w700)),
       body: SafeArea(
@@ -1113,7 +1145,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

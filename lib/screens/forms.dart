@@ -503,7 +503,7 @@ class _EntryFormState extends State<EntryForm> {
       key: const Key('f-tc'),
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: const Color(0xFFFFF9ED), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFDD274))),
+      decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFDBA74))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Tank check due', mr: 'Tank check करायचा आहे', style: const TextStyle(color: Color(0xFF9A3412), fontWeight: FontWeight.w800)),
         const SizedBox(height: 2),

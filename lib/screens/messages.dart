@@ -508,7 +508,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         );
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: hrHead(context, sky: Sk.goldFill, title: 'Messages', mr: 'Messages', height: 64, pill: IconButton(key: const Key('msg-lock'), tooltip: w3('Messages lock', 'Messages चा lock', 'Messages का lock'), onPressed: () => _open(PinScreen(ask: widget.ask)), icon: Icon(Icons.lock_outline_rounded, color: sk.ink))),
+      appBar: hrHead(context, sky: Sk.goldFill, title: 'Messages', mr: 'Messages', height: 64, pill: IconButton(key: const Key('msg-lock'), tooltip: w3('Messages lock', 'Messages चा lock', 'Messages का lock'), onPressed: () => _open(PinScreen(ask: widget.ask)), icon: const Icon(Icons.lock_outline_rounded, color: Color(0xFFF1D27A)))),
       floatingActionButton: FloatingActionButton(key: const Key('msg-new'), tooltip: w3('New message', 'नवीन message', 'नया message'), backgroundColor: const Color(0xFFDDAD40), foregroundColor: Sk.goldInk, onPressed: _new, child: const Icon(Icons.add_comment_rounded)),
       body: RefreshIndicator(
         onRefresh: _load,
@@ -663,7 +663,7 @@ class _PeopleScreenState extends State<_PeopleScreen> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: DS.s1),
                         leading: hrFace(_s(p['name']), _s(p['photo']), size: 44, radius: 22),
                         title: m.Text(_s(p['name']), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-                        subtitle: m.Text([_s(p['code']), _s(p['designation']), if (p['why'] == 'manager') w3('Reporting manager', 'Reporting manager', 'Reporting manager'), if (p['why'] == 'hr') 'HR'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                        subtitle: m.Text([_s(p['code']), _s(p['designation']), if (p['why'] == 'manager') w3('Reporting Manager', 'Reporting manager', 'Reporting manager'), if (p['why'] == 'hr') 'HR'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted)),
                         onTap: () => Navigator.of(context).pop(p),
                       ),
                     if (people != null && total > people!.length) InfoLine(w3('${total - people!.length} more – search by name.', 'अजून ${total - people!.length} – नावाने शोधा.', 'और ${total - people!.length} – नाम से खोजें।'), help: false),

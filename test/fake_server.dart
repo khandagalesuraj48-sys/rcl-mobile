@@ -370,6 +370,7 @@ class FakeServer {
 
   /// (3.226.0) My Team → change reporting person: what was sent (teamBossSet); his salary of the month so far (myPayLive – null: Unknown action)
   final List<Map<String, dynamic>> hrBossSet = [];
+  Map<String, dynamic>? hrBossNow; // (3.266.0) whom he reports to now – not me
   Map<String, dynamic>? hrPayLive;
   final List<String> hrPayAsked = [];
 
@@ -671,7 +672,7 @@ class FakeServer {
           {'id': 53, 'code': 'E-0310', 'name': 'Mahadev Kale', 'designation': 'HR Executive', 'department': '', 'site': 'HO', 'site_name': 'HO', 'photo': ''},
           {'id': 54, 'code': 'E-0990', 'name': 'Mahendra Thorat', 'designation': 'Helper', 'department': '', 'site': 'S1', 'site_name': 'VTR', 'photo': '', 'no': 'Reports to ${who['name']} – cannot be his'},
         ];
-        return _j({'ok': true, 'emp': {'id': who['id'], 'code': who['code'], 'name': who['name']}, 'rows': all.where((p) => q.isEmpty || '${p['name']} ${p['code']} ${p['designation']}'.toLowerCase().contains(q)).toList()});
+        return _j({'ok': true, 'emp': {'id': who['id'], 'code': who['code'], 'name': who['name']}, if (hrBossNow != null) 'now': hrBossNow, 'rows': [if (hrBossNow != null && hrBossNow!['me'] != true) {'id': 50, 'code': 'E-0001', 'name': 'Sujit Boss', 'designation': 'MD', 'department': '', 'site': 'HO', 'site_name': 'HO', 'photo': '', 'me': true}, ...all].where((p) => q.isEmpty || '${p['name']} ${p['code']} ${p['designation']}'.toLowerCase().contains(q)).toList()});
       case 'teamBossSet':
         hrBossSet.add(Map<String, dynamic>.from(b));
         final who = hrTeamPeople.firstWhere((p) => p['id'] == b['id'], orElse: () => const {});

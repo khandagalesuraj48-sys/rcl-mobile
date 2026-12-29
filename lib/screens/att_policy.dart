@@ -17,7 +17,7 @@ import '../ui/design.dart' show SkeletonList;
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, hm12, pickHm;
 import 'leave.dart' show LeavePaper, leavePaperBox, pickLeavePaper, sendLeavePapers;

@@ -1,4 +1,4 @@
-/// THE CIRCLE OF IN / OUT on Home (3.265.0 – his approved picture of 28-12-2026: "attendance card small kr jyat punch in out aahe"): a blue disc marks IN, a gold one OUT, a plain one says there is nothing to mark; the thin
+/// THE CIRCLE OF IN / OUT on Home (3.265.0 – his approved picture of 28-12-2026: "attendance card small kr jyat punch in out aahe"): a GREEN disc marks IN, a RED one OUT (3.266.0 – his words of 29-12-2026: "Punch in and out green and red adhi hota tasch thew"), a plain one says there is nothing to mark; the thin
 /// gold ring – how far his shift has gone. Only a drawing: what a touch does is Home's (it replaces the big dial of 3.153.0).
 library;
 
@@ -19,14 +19,14 @@ class PunchDial extends StatelessWidget {
   /// it cannot be marked / today is done: no gold on the ring
   final bool dim;
 
-  /// 'in' – blue, 'out' – gold, null – the plain disc
+  /// 'in' – green, 'out' – red, null – the plain disc
   final String? tone;
 
   @override
   Widget build(BuildContext context) {
     final on = tone != null, k = size / 106;
-    final fill = tone == 'in' ? const [Color(0xFF4B7FE6), Color(0xFF1B3F9C)] : tone == 'out' ? const [Color(0xFFF1D27A), Color(0xFFC08E27)] : sk.dark ? const [Color(0xFF3A3A40), Color(0xFF1E1E22)] : const [Colors.white, Color(0xFFE6E9F4)];
-    final ink = tone == 'out' ? Sk.goldInk : on ? Colors.white : sk.ink;
+    final fill = tone == 'in' ? const [Color(0xFF45DE8F), Color(0xFF1FB36B), Color(0xFF128A4E)] : tone == 'out' ? const [Color(0xFFFF7A6E), Color(0xFFE5392F), Color(0xFFB9221C)] : sk.dark ? const [Color(0xFF3A3A40), Color(0xFF1E1E22)] : const [Colors.white, Color(0xFFE6E9F4)];
+    final ink = on ? Colors.white : sk.ink;
     return SizedBox(
       width: size,
       height: size,

@@ -999,7 +999,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           key: key,
           margin: const EdgeInsets.only(top: DS.s2),
           padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s2),
-          decoration: BoxDecoration(color: ex ? const Color(0xFFFFF9ED) : Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: ex ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(head, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ex ? const Color(0xFF9A3412) : C.ink)),
             for (final (k, l) in const ['Basic', 'CGST', 'SGST', 'Total'].indexed)

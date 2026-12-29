@@ -28,6 +28,8 @@ class _ScenePaint extends CustomPainter {
     'moon': [Color(0xFF0A1330), Color(0xFF1F3A8C)],
     'sunset': [Color(0xFF14275C), Color(0xFF5D6FB0), Color(0xFFF1C45C), Color(0xFFE0A33A)],
     'cake': [Color(0xFF14275C), Color(0xFF2A4DB5)],
+    'team': [Color(0xFF16286A), Color(0xFF5D7BD0), Color(0xFFFBE0A0), Color(0xFFF1C45C)],
+    'summit': [Color(0xFF0E1C4E), Color(0xFF3D5DB5), Color(0xFFFBE0A0)],
   };
 
   @override
@@ -158,6 +160,39 @@ class _ScenePaint extends CustomPainter {
         c.drawRect(const Rect.fromLTWH(94, 175, 12, 11), fill(_g));
         c.drawPath(Path()..moveTo(74, 178)..lineTo(40, 146)..lineTo(22, 180), line(_n, 7));
         c.drawPath(Path()..moveTo(12, 178)..lineTo(32, 180)..lineTo(24, 194)..close(), fill(_n));
+      // (3.266.0) people side by side before the morning sun, a bridge behind them – team building
+      case 'team':
+        rays(186, 150, const Color(0x1FFFFFFF));
+        c.drawCircle(const Offset(186, 138), 74, fill(const Color(0x59FFF1C7)));
+        c.drawCircle(const Offset(186, 138), 54, fill(_g));
+        hills(196, const Color(0xFF3E63BC), 30);
+        c.drawPath(Path()..moveTo(-20, 190)..quadraticBezierTo(90, 120, 186, 186)..quadraticBezierTo(282, 120, 392, 190), line(const Color(0xFF24408A), 4));
+        c.drawRect(const Rect.fromLTWH(-40, 188, 460, 7), fill(const Color(0xFF24408A)));
+        for (final (x, y, k, body, hat) in [(74.0, 142.0, .86, Color(0xFF24408A), _g), (298.0, 142.0, .86, Color(0xFF24408A), _g), (130.0, 130.0, .96, _navy, Colors.white), (242.0, 130.0, .96, _navy, Colors.white), (186.0, 116.0, 1.08, _n, Color(0xFFE08A1E))]) {
+          c.save();
+          c.translate(x, y);
+          c.scale(k);
+          c.drawPath(Path()..moveTo(-34, 130)..lineTo(-34, 62)..quadraticBezierTo(-34, 32, 0, 32)..quadraticBezierTo(34, 32, 34, 62)..lineTo(34, 130)..close(), fill(body));
+          c.drawPath(Path()..moveTo(-9, 32)..lineTo(-15, 130)..moveTo(9, 32)..lineTo(15, 130), line(const Color(0xFFDDAD40), 3.4, round: false));
+          c.drawCircle(const Offset(0, 14), 15, fill(const Color(0xFFE9C08F)));
+          c.drawPath(Path()..moveTo(-18, 9)..cubicTo(-18, -16, 18, -16, 18, 9)..close(), fill(hat));
+          c.drawRRect(RRect.fromLTRBR(-23, 7, 23, 12, const Radius.circular(3)), fill(hat));
+          c.restore();
+        }
+        c.drawRect(const Rect.fromLTWH(-40, 236, 460, 40), fill(_n));
+      // the top of the mountain with a gold flag, the path up to it – motivation
+      case 'summit':
+        stars(26);
+        c.drawCircle(const Offset(278, 128), 58, fill(const Color(0x59FFF1C7)));
+        c.drawCircle(const Offset(278, 128), 40, fill(_g));
+        c.drawPath(Path()..moveTo(170, 260)..lineTo(290, 122)..lineTo(420, 260)..close(), fill(const Color(0xFF3E63BC)));
+        c.drawPath(Path()..moveTo(-30, 260)..lineTo(60, 150)..lineTo(150, 260)..close(), fill(const Color(0xFF3E63BC)));
+        c.drawPath(Path()..moveTo(18, 260)..lineTo(168, 66)..lineTo(318, 260)..close(), fill(const Color(0xFF1B3475)));
+        c.drawPath(Path()..moveTo(168, 66)..lineTo(318, 260)..lineTo(190, 260)..lineTo(150, 170)..close(), fill(const Color(0xFF14275C)));
+        c.drawPath(Path()..moveTo(168, 66)..lineTo(134, 110)..lineTo(150, 104)..lineTo(162, 118)..lineTo(176, 102)..lineTo(190, 114)..lineTo(202, 110)..close(), fill(Colors.white));
+        c.drawPath(Path()..moveTo(108, 260)..quadraticBezierTo(190, 230, 146, 200)..quadraticBezierTo(116, 178, 166, 150)..quadraticBezierTo(182, 138, 170, 120), line(_g, 3.6));
+        c.drawLine(const Offset(168, 68), const Offset(168, 24), line(_cream, 3.2));
+        c.drawPath(Path()..moveTo(168, 24)..quadraticBezierTo(186, 16, 204, 28)..quadraticBezierTo(188, 34, 168, 46)..close(), fill(_g));
       case 'cake':
         burst(c, const Offset(76, 78), 56, 1, false);
         burst(c, const Offset(300, 70), 48, 1, true);

@@ -19,6 +19,8 @@ import 'package:flutter/material.dart' as m show Text;
 import 'package:image/image.dart' as img;
 
 import '../core/api.dart' show ApiError;
+import '../core/attend.dart';
+import '../core/ds.dart';
 import '../core/attend_pdf.dart' show payslipPdf;
 import '../core/hr_cache.dart';
 import '../core/team_tv.dart' show tvI, tvM;
@@ -26,18 +28,20 @@ import '../core/kept_pic.dart';
 import '../ui/done_pop.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal.dart';
 import '../ui/motion.dart';
 import '../ui/scope.dart';
 import '../ui/set_list.dart' show SetSwitch, under;
 import '../ui/skeleton.dart' show Skeleton;
 import '../ui/t.dart';
 import '../ui/design.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'attach_box.dart' show pickAttFiles;
 import 'consent_gate.dart' show lionMay, lionNoWords;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show attendPdfLogo, attendPdfOut, hrSite;
+import 'hr_places.dart';
 import 'email_verify.dart';
 import 'team_boss.dart' show changeReportingPerson;
 import 'team_tv.dart' show TeamTv, TeamTvHome;
@@ -384,8 +388,8 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
   }
 
   static const _now = {
-    'in': ('In', 'आत', 'a'),
-    'present': ('Present', 'हजर', 'a'),
+    'in': ('In', 'आत', 'p'),
+    'present': ('Present', 'हजर', 'p'),
     'late': ('Late', 'उशीर', 'w'),
     'half': ('Half day', 'अर्धा दिवस', 'w'),
     'leave': ('On leave', 'रजेवर', 'i'),
@@ -459,7 +463,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
   /// (3.258.0 – his words of 26-12-2026: "app madhe in jyani kel tyanche photo pn disu de … out kelel pn photo disu de … previous date che pn bghta yaw") the photo of his IN / of his OUT beside its
   /// time, on every day of the bar above; pressed – full screen, both. No photo (HR's own entry, the camera off for him, older than 90 days, an HR server of before): the time alone, as before.
   Widget _punch(Map p, String k) {
-    final url = '${p['${k}_photo'] ?? ''}', c = k == 'in' ? (sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF152655)) : (sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B));
+    final url = '${p['${k}_photo'] ?? ''}', c = k == 'in' ? (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45)) : (sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B));
     final none = Icon(Icons.person_outline_rounded, size: 22, color: sk.faint);
     final time = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       m.Text(k == 'in' ? 'IN' : 'OUT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c, height: 1.2)),
@@ -649,7 +653,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                   _dayBar(),
                   const SizedBox(height: 12),
                   Row(children: [
-                    _count('in', isToday ? 'In' : 'Present', isToday ? 'आत' : 'हजर', n('in') + n('late') + n('present') + n('half'), const Color(0xFF152655)),
+                    _count('in', isToday ? 'In' : 'Present', isToday ? 'आत' : 'हजर', n('in') + n('late') + n('present') + n('half'), const Color(0xFF0F7A45)),
                     _count('late', 'Late', 'उशीर', n('late'), const Color(0xFF8A5A00)),
                     _count('leave', 'On leave', 'रजेवर', n('leave'), const Color(0xFF1F5FBF)),
                     _count('not', isToday ? 'Not marked' : 'Absent', isToday ? 'हजेरी नाही' : 'गैरहजर', n('not') + n('absent'), const Color(0xFFC22A1B)),
@@ -718,7 +722,63 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
   @override
   void initState() {
     super.initState();
+    AttendWhere.i.addListener(_moved);
     _load();
+  }
+
+  @override
+  void dispose() {
+    AttendWhere.i.removeListener(_moved);
+    super.dispose();
+  }
+
+  void _moved() {
+    if (mounted) setState(() {});
+  }
+
+  /// (3.266.0 – his words of 29-12-2026: "map diaayla hawa my work location madhe") his places on the map, on top of the list: a picture that stays still – pressed, the big map that moves and zooms, with Directions.
+  /// Only the places that count today and have a point; "Anywhere" has none.
+  Widget _map(List<WorkPlace> places) => Semantics(
+        button: true,
+        label: _t('Open the map', 'नकाशा उघडा'),
+        child: GestureDetector(
+          key: const Key('places-map'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).push(hrRoute<void>(PlacesMapScreen(places: places))),
+          child: Container(
+            height: 230,
+            margin: const EdgeInsets.only(bottom: DS.s3 + 2),
+            clipBehavior: Clip.antiAlias,
+            decoration: sk.box(radius: 24),
+            foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: sk.dark ? const Color(0x59C8A664) : const Color(0xB3DDAD40), width: 1.4)),
+            child: Stack(children: [
+              Positioned.fill(child: IgnorePointer(child: PlacesMap(places: places, fix: AttendWhere.i.fix, live: false))),
+              Positioned(
+                right: DS.s3,
+                bottom: DS.s3,
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 1),
+                    decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(99), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4))]),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.open_in_full_rounded, size: 15, color: Sk.goldInk),
+                      const SizedBox(width: 6),
+                      Text('Open map', mr: 'नकाशा उघडा', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Sk.goldInk)),
+                    ]),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+
+  /// where he stands of a place, in words – '' while the phone's place is not known
+  String _stands(Map r) {
+    final f = AttendWhere.i.fix, p = WorkPlace.fromJson(r);
+    if (f == null || p == null || p.id == 'anywhere' || placeCentre(p) == null) return '';
+    final h = placeCheck(p, f.lat, f.lng);
+    return h.inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(h.distance);
   }
 
   Future<void> _load() async {
@@ -743,21 +803,29 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
   @override
   Widget build(BuildContext context) {
     final now = rows.where((r) => r['counts'] == true).toList(), later = rows.where((r) => r['counts'] != true).toList();
+    final shown = [for (final p in shownPlaces([for (final r in now) WorkPlace.fromJson(r)].whereType<WorkPlace>())) if (placeCentre(p) != null) p];
+    Widget may(String t, bool on) => Container(
+          margin: const EdgeInsets.only(left: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(color: !on ? sk.blank : (t == 'IN' ? sk.tint(kPresent, kPresentSoft) : sk.tint(C.red, C.redSoft)).$2, borderRadius: BorderRadius.circular(10)),
+          child: m.Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: !on ? sk.faint : (t == 'IN' ? sk.tint(kPresent, kPresentSoft) : sk.tint(C.red, C.redSoft)).$1)),
+        );
     Widget line(Map r, int i, int n) => Container(
           key: Key('place-${r['id']}'),
           padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(border: i == n - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF3F5FA)))),
+          decoration: BoxDecoration(border: i == n - 1 ? null : Border(bottom: BorderSide(color: sk.hair))),
           child: Row(children: [
-            Icon(Icons.place_rounded, size: 20, color: r['counts'] == true ? const Color(0xFF152655) : sk.faint),
+            Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(gradient: r['counts'] != true ? null : sk.dark ? Royal.graphite : Royal.blue, color: sk.blank, borderRadius: BorderRadius.circular(12)), child: Icon('${r['id']}' == 'anywhere' ? Icons.public_rounded : Icons.place_rounded, size: 20, color: r['counts'] == true ? Royal.gold : sk.faint)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 m.Text('${r['name']}', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                if (r['counts'] == true && _stands(r).isNotEmpty) m.Text(_stands(r), key: Key('place-at-${r['id']}'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.link)),
                 if ('${r['why'] ?? ''}'.isNotEmpty) m.Text(_t('Not today – ${r['why']}', 'आज नाही – ${r['why']}'), style: TextStyle(fontSize: 12.5, color: sk.muted)),
               ]),
             ),
-            if (r['can_in'] == true) Padding(padding: const EdgeInsets.only(left: 6), child: stateChip('IN', r['counts'] == true ? 'a' : '')),
-            if (r['can_out'] == true) Padding(padding: const EdgeInsets.only(left: 6), child: stateChip('OUT', r['counts'] == true ? 'a' : '')),
+            if (r['can_in'] == true) may('IN', r['counts'] == true),
+            if (r['can_out'] == true) may('OUT', r['counts'] == true),
           ]),
         );
     return Scaffold(
@@ -769,13 +837,14 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
               child: ListView(key: const Key('places-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('places-err')),
                 if (err.isEmpty && now.isEmpty) InfoLine(_t('No work place counts for you today – ask the HR office.', 'आज तुमच्यासाठी कोणतंही work place नाही – HR office ला सांगा.'), bad: true, key: const Key('places-none')),
-                if (now.isNotEmpty) hrCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), [
+                if (shown.isNotEmpty) _map(shown),
+                if (now.isNotEmpty) hrCard(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), [
                   hrTitle('You can sign in / out at', 'येथे sign in / out करता येतं'),
                   for (final (i, r) in now.indexed) line(r, i, now.length),
                 ]),
                 if (later.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  hrCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), [
+                  hrCard(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), [
                     hrTitle('Given to you – not today', 'तुम्हाला दिलेली – आज नाही'),
                     for (final (i, r) in later.indexed) line(r, i, later.length),
                   ]),

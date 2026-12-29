@@ -13,7 +13,7 @@ import '../core/lang.dart' show Lang;
 import '../core/session.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 
 const kDeletePage = 'https://sketchline.si/data-deletion-instructions';
@@ -86,7 +86,7 @@ class _AccountDeleteScreenState extends State<AccountDeleteScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => RoyalPage(child: Scaffold(
         appBar: AppBar(title: Text(_w('Delete my account', 'माझे account काढून टाका', 'मेरा account हटाएँ'))),
         body: SafeArea(
           child: ListView(padding: DS.pageInsets(context), children: [
@@ -120,5 +120,5 @@ class _AccountDeleteScreenState extends State<AccountDeleteScreen> {
             TextButton(onPressed: () => launchUrl(Uri.parse(kDeletePage), mode: LaunchMode.externalApplication), child: Text(_w('How it works', 'हे कसे होते', 'यह कैसे होता है'))),
           ]),
         ),
-      );
+      ));
 }

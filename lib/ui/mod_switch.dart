@@ -9,7 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
-import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/services.dart' show HapticFeedback, SystemUiOverlayStyle;
 
 import '../core/app_kind.dart' show isElephant;
 import '../core/ds.dart';
@@ -19,9 +19,12 @@ import '../screens/attendance.dart' show hrSite;
 import '../screens/engineering.dart' show openEngineering;
 import '../screens/purchase.dart' show openPurchase;
 import '../screens/store.dart' show openStore;
+import 'crest.dart' show CrestLines;
 import 'hr_skin.dart';
 import 'motion.dart';
+import 'royal.dart';
 import 'scope.dart';
+import 'sys_bars.dart';
 import 't.dart';
 import 'widgets.dart' show showSheet;
 
@@ -411,9 +414,14 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
                 scale: 1 + .12 * _out.value,
                 child: ClipPath(
                   clipper: _Round(open, widget.from),
-                  child: DecoratedBox(
+                  // (3.266.0 – his words of 29-12-2026, of the plain blue one: "hr open hotana pn ha colour nako aahe, royal feel haway") the deep navy of Home's card with its gold lines, the sign in gold on navy, two gold rings
+                  child: AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: SysBars.on(darkTop: true, darkBottom: true),
+                    child: DecoratedBox(
                     key: const Key('mod-veil'),
-                    decoration: BoxDecoration(gradient: RadialGradient(center: const Alignment(0, -.15), radius: 1.1, colors: [Color.lerp(widget.mod.c, const Color(0xFF14275C), .35)!, const Color(0xFF14275C), const Color(0xFF0B1734)], stops: const [0, .55, 1])),
+                    decoration: const BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.12), radius: 1.05, colors: [Color(0xFF1B2F74), Color(0xFF0D1740), Color(0xFF050918)], stops: [0, .5, 1])),
+                    child: CustomPaint(
+                    painter: const _Lines(),
                     child: Material(
                       type: MaterialType.transparency,
                       child: SizedBox.expand(
@@ -425,8 +433,14 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
                               Transform.scale(
                                 scale: land,
                                 child: Stack(alignment: Alignment.center, children: [
-                                  RotationTransition(turns: _turn, child: const SizedBox(width: 124, height: 124, child: CustomPaint(painter: _Ring()))),
-                                  _Sign(icon: widget.mod.icon, c: widget.mod.c, size: 82),
+                                  RotationTransition(turns: _turn, child: const SizedBox(width: 136, height: 136, child: CustomPaint(painter: _Ring()))),
+                                  Container(
+                                    width: 92,
+                                    height: 92,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: Royal.blue, border: Border.all(color: const Color(0xFFDDAD40), width: 1.6), boxShadow: const [BoxShadow(color: Color(0x66E6B94E), blurRadius: 34)]),
+                                    child: ShaderMask(shaderCallback: (r) => Sk.goldFill.createShader(r), child: Icon(widget.mod.icon, size: 44, color: Colors.white)),
+                                  ),
                                 ]),
                               ),
                               const SizedBox(height: DS.s5),
@@ -446,6 +460,7 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
+                    )),
                   ),
                 ),
               ),
@@ -453,6 +468,15 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
           },
         ),
       );
+}
+
+/// the fine gold lines over the whole page (Home's card has the same)
+class _Lines extends CustomPainter {
+  const _Lines();
+  @override
+  void paint(Canvas canvas, Size size) => CrestLines(eddy: Offset(size.width * .5, size.height * .44), ring: 250, color: const Color(0x2EE6B94E), depth: 1).paint(canvas, size);
+  @override
+  bool shouldRepaint(_Lines o) => false;
 }
 
 class _Round extends CustomClipper<Path> {

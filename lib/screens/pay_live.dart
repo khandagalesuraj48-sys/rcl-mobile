@@ -34,7 +34,7 @@ import '../core/ds.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import 'attend_reqs.dart' show HrAsk;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -43,7 +43,7 @@ num _n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
 String _days(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
 const _monFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const _monShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const _goldText = Color(0xFFF3D889), _soft = Color(0xFFC9D3EE), _green = Color(0xFF2F55BC);
+const _goldText = Color(0xFFF3D889), _soft = Color(0xFFC9D3EE), _green = Color(0xFF9DB4F5);
 
 /// The month's own name ("December") and "05-12-2026"
 String _mName(String ym) => ym.length >= 7 ? _monFull[(int.tryParse(ym.substring(5, 7)) ?? 1) - 1] : ym;

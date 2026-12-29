@@ -15,7 +15,7 @@ import '../core/attend.dart' show AttendKit, indiaTime;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart' show C;
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'record_fix.dart' show missingWords, recordMissing;

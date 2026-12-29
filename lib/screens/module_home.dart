@@ -38,7 +38,8 @@ import '../ui/crest.dart';
 import '../ui/mess_card.dart' show MessStrip;
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart' show Tone;
+import '../ui/theme.dart' hide C;
+import '../ui/blue.dart';
 import '../ui/widgets.dart' show toast;
 import 'attendance.dart' show hrSite, hrModule, openAttendance;
 import 'engineering.dart' show openEngineering;
@@ -289,7 +290,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SysBars.darkTop(context), // (3.203.0) ui/sys_bars.dart
-        child: Scaffold(
+        child: RoyalPage(child: Scaffold(
           backgroundColor: ModC.page,
           body: ListView(padding: EdgeInsets.zero, children: [
             // ---------- the navy header: the site, the lion, the day, the greeting, the wish (or his attendance card) ----------
@@ -454,7 +455,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                   style: TextStyle(fontSize: 13, height: 1.45, color: ModC.muted)),
             ),
           ]),
-        ),
+        )),
       ),
     );
   }
@@ -739,17 +740,14 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
   /// the app: 3.1.3 c) – only that HR is not open now and whom to ask; read again by pulling down, as before.
   Widget _iphone(BuildContext context) {
     final s = SessionScope.of(context), mq = MediaQuery.of(context);
-    return Scaffold(
+    return RoyalPage(child: Scaffold(
       backgroundColor: ModC.page,
       appBar: AppBar(
-        backgroundColor: ModC.page,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: ModC.navy,
         automaticallyImplyLeading: !widget.gate,
         leading: widget.gate && s.siteHome ? IconButton(key: const Key('pay-mods'), tooltip: tr('Your modules'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => s.pickModule(null)) : null,
-        title: m.Text('HR', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ModC.navy)),
+        title: m.Text('HR', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
         actions: [
-          if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(onPressed: s.pickAnotherSite, child: const Text('Change site')),
+          if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(style: TextButton.styleFrom(foregroundColor: const Color(0xFFF1D27A)), onPressed: s.pickAnotherSite, child: const Text('Change site')),
           if (widget.gate) IconButton(tooltip: tr('Sign out'), icon: const Icon(Icons.logout_rounded), onPressed: () => s.signOut()),
         ],
       ),
@@ -765,7 +763,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
             const Padding(padding: EdgeInsets.only(top: 16), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)))),
         ]),
       ),
-    );
+    ));
   }
 
   @override
@@ -794,21 +792,18 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     final span = spanOf(a['from'], a['to']);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SysBars.lightTop(context), // (3.203.0) ui/sys_bars.dart
-      child: Scaffold(
+      child: RoyalPage(child: Scaffold(
         backgroundColor: ModC.page,
         appBar: AppBar(
-          backgroundColor: ModC.page,
-          surfaceTintColor: Colors.transparent,
-          foregroundColor: ModC.navy,
           automaticallyImplyLeading: !widget.gate,
           leading: widget.gate && s.siteHome
               ? IconButton(
                   key: const Key('pay-mods'), tooltip: tr('Your modules'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => s.pickModule(null))
               : null,
           title: Text(self ? 'My HR plan' : 'HR subscription',
-              mr: self ? 'माझा HR plan' : 'HR subscription', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ModC.navy)),
+              mr: self ? 'माझा HR plan' : 'HR subscription', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
           actions: [
-            if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(onPressed: s.pickAnotherSite, child: const Text('Change site')),
+            if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(style: TextButton.styleFrom(foregroundColor: const Color(0xFFF1D27A)), onPressed: s.pickAnotherSite, child: const Text('Change site')),
             if (widget.gate) IconButton(tooltip: tr('Sign out'), icon: const Icon(Icons.logout_rounded), onPressed: () => s.signOut()),
           ],
         ),
@@ -974,7 +969,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
                   padding: EdgeInsets.only(top: 16), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)))),
           ]),
         ),
-      ),
+      )),
     );
   }
 

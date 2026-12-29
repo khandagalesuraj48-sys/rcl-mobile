@@ -6,11 +6,14 @@
  * "Pearl" or "Midnight Gold" – a plain head, cards of the look, a gold main button – in the attendance app. */
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import 'attend_look.dart';
 import 'hr_skin.dart';
+import 'royal.dart';
+import 'sys_bars.dart';
 import 't.dart';
-import 'theme.dart';
+import 'blue.dart';
 
 const kNavy = Color(0xFF0F1F3D);
 const kPurple = Color(0xFF3B5E7A);
@@ -40,9 +43,9 @@ PreferredSizeWidget hrHead(BuildContext context, {required Gradient sky, require
   final s = sk;
   return PreferredSize(
     preferredSize: Size.fromHeight(height),
-    child: Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: s.classic ? BoxDecoration(gradient: sky, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28))) : BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [s.bgTop, s.bg])),
+    child: _ground(
+      s,
+      royal: back,
       child: SafeArea(
         bottom: false,
         child: ClipRect(
@@ -51,18 +54,16 @@ PreferredSizeWidget hrHead(BuildContext context, {required Gradient sky, require
             maxHeight: double.infinity,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                if (s.classic)
-                  IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded, color: Colors.white))
-                else if (back)
+                if (back)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
                     child: hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hr-back'), size: 40, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop()),
                   )
                 else
                   const SizedBox(width: 18, height: 48),
-                Expanded(child: Text(title, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: s.classic ? 19 : 21, fontWeight: FontWeight.w800, color: s.onHead))),
+                Expanded(child: Text(title, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: back ? Colors.white : s.ink))),
                 // (3.171.0 patch 4 – SNI picture 2) the network's chip hangs on the header's lower edge (it takes nothing from the title)
-                if (pill != null) Padding(padding: EdgeInsets.only(right: s.classic ? 14 : 16), child: pill),
+                if (pill != null) Padding(padding: const EdgeInsets.only(right: 16), child: IconTheme.merge(data: IconThemeData(color: back ? Colors.white : s.ink), child: pill)),
               ]),
               if (below.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(18, 4, 18, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: below)),
             ]),
@@ -73,23 +74,39 @@ PreferredSizeWidget hrHead(BuildContext context, {required Gradient sky, require
   );
 }
 
+/// (3.266.0) the ground of a head: the royal one (ui/royal.dart); [royal] false – a tab of the attendance app, whose own blue card stands right under it: the page's soft glow, as before. The phone's own signs on top: white
+/// on the blue, dark on the glow.
+Widget _ground(Sk s, {required bool royal, required Widget child}) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SysBars.on(darkTop: royal || s.dark, darkBottom: s.dark),
+      child: royal ? RoyalGround(dark: s.dark, child: child) : DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [s.bgTop, s.bg])), child: child),
+    );
+
+/// what is written on a head: white on the royal one, the page's ink elsewhere; [headSoft] its small words
+Color headInk(BuildContext c) => RoyalScope.of(c) ? Colors.white : sk.ink;
+Color headSoft(BuildContext c) => RoyalScope.of(c) ? Royal.soft : sk.muted;
+BoxDecoration headGlassBox(BuildContext c, {double radius = 14}) => RoyalScope.of(c)
+    ? BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(radius), border: Border.all(color: const Color(0x66E6B94E)))
+    : BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(radius), border: Border.all(color: sk.cardLine ?? sk.line));
+
 /// (3.114.0) A small square box with a sign in it (the way back, the bell, refresh) – a card of the look.
 Widget hrIconBox(IconData sign, {Key? key, double size = 42, double icon = 21, String? tooltip, VoidCallback? onTap, bool dot = false}) {
-  final s = sk;
-  final box = GestureDetector(
+  final box = Builder(builder: (context) {
+   final s = sk, royal = RoyalScope.of(context);
+   return GestureDetector(
     key: key,
     behavior: HitTestBehavior.opaque,
     onTap: onTap,
     child: Container(
       width: size,
       height: size,
-      decoration: s.box(radius: size * .33),
+      decoration: royal ? headGlassBox(context, radius: size * .33) : s.box(radius: size * .33),
       child: Stack(children: [
-        Center(child: Icon(sign, size: icon, color: s.ink)),
+        Center(child: Icon(sign, size: icon, color: royal ? (s.dark ? Royal.goldDark : Royal.gold) : s.ink)),
         if (dot) Positioned(right: size * .2, top: size * .2, child: Container(key: const Key('hh-dot'), width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xFFE5484D), shape: BoxShape.circle))),
       ]),
     ),
-  );
+   );
+  });
   return tooltip == null ? box : Tooltip(message: tooltip, child: box);
 }
 
@@ -113,11 +130,13 @@ String longDay(DateTime t) {
 }
 
 /// The small pill of a head ("Nov 2026").
-Widget headPill(String text, {Key? key}) => Container(
-      key: key,
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(color: sk.classic ? Colors.white.withValues(alpha: .22) : sk.headGlass, borderRadius: BorderRadius.circular(14), border: sk.classic ? null : Border.all(color: sk.headGlassLine)),
-      child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.onHead)),
+Widget headPill(String text, {Key? key}) => Builder(
+      builder: (context) => Container(
+        key: key,
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: headGlassBox(context),
+        child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: headInk(context))),
+      ),
     );
 
 /// A card of the look (white with a soft shadow; dark glass with a thin line).
@@ -162,7 +181,7 @@ Widget hrButton(String en, String mr, {required Key key, required VoidCallback? 
 
 /// A small state chip: w – waiting (blue), a – approved (green), x – refused (red), s – other (grey).
 Widget stateChip(String text, String kind, {Key? key, VoidCallback? onTap}) {
-  final c = switch (kind) { 'a' => sk.tint(C.greenDark, C.greenSoft), 'x' => sk.tint(C.red, C.redSoft), 'w' => sk.tint(C.blue, C.blueSoft), _ => sk.tint(C.slate, C.slateSoft) };
+  final c = switch (kind) { 'p' => sk.tint(kPresent, kPresentSoft), 'a' => sk.tint(C.greenDark, C.greenSoft), 'x' => sk.tint(C.red, C.redSoft), 'w' => sk.tint(C.blue, C.blueSoft), _ => sk.tint(C.slate, C.slateSoft) };
   final box = Container(
     key: onTap == null ? key : null,
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart' as m show Text;
 
 import '../core/ds.dart';
 import 'hr_skin.dart';
+import 'royal.dart';
 import 'motion.dart' show Bounce;
 import 't.dart';
 
@@ -18,7 +19,7 @@ abstract final class SetC {
   static Color get line => sk.dark ? const Color(0xFF313136) : const Color(0xFFE6E8EE);
   static Color get quiet => sk.dark ? const Color(0xFF9A9AA2) : const Color(0xFF6F778B);
   static Color get arrow => sk.dark ? const Color(0xFF5C5C64) : const Color(0xFFB4BAC8);
-  static Color get good => sk.dark ? const Color(0xFF2F55BC) : const Color(0xFF17295B);
+  static Color get good => sk.dark ? const Color(0xFF9DB4F5) : const Color(0xFF17295B);
   static Color get warn => sk.dark ? const Color(0xFFE0B25A) : const Color(0xFF9A6414);
   static Color get bad => sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B);
 }
@@ -51,18 +52,19 @@ class SetPage extends StatelessWidget {
     );
     final body = onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, edgeOffset: back == null ? mq.padding.top : 0, child: list);
     if (back == null) return ColoredBox(color: SetC.page, child: body);
-    final way = sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFF1F5FBF);
+    final way = sk.dark ? Royal.goldDark : Royal.gold;
     return Scaffold(
       backgroundColor: SetC.page,
       body: Column(children: [
-        SafeArea(
+        RoyalGround(dark: sk.dark, child: SafeArea(
           bottom: false,
+          minimum: const EdgeInsets.only(bottom: DS.s2),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             // (the title in the middle of the page whatever the way back is called; a long pair of names: the title gives way first)
             child: LayoutBuilder(
               builder: (context, box) => Stack(alignment: Alignment.center, children: [
-                Padding(padding: EdgeInsets.symmetric(horizontal: box.maxWidth * .29), child: Text(title, mr: mr, key: const Key('set-title'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w600, color: sk.ink))),
+                Padding(padding: EdgeInsets.symmetric(horizontal: box.maxWidth * .29), child: Text(title, mr: mr, key: const Key('set-title'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white))),
                 Row(children: [
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: box.maxWidth * .29),
@@ -90,7 +92,7 @@ class SetPage extends StatelessWidget {
               ]),
             ),
           ),
-        ),
+        )),
         Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: body)),
       ]),
     );
@@ -108,7 +110,7 @@ class SetCard extends StatelessWidget {
       : Container(
           margin: const EdgeInsets.only(bottom: DS.s5),
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: SetC.card, borderRadius: BorderRadius.circular(DS.s4)),
+          decoration: BoxDecoration(color: SetC.card, borderRadius: BorderRadius.circular(DS.s4), border: Border.all(color: sk.cardLine ?? SetC.line)),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (i, w) in children.indexed) ...[if (i > 0 && lines) const SetLine(), w],
           ]),
@@ -199,7 +201,7 @@ class SetSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: sk.dark ? const Color(0xFF26262A) : const Color(0xFFE4E7EF), borderRadius: BorderRadius.circular(DS.s3)),
+        decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.s3), border: Border.all(color: sk.cardLine ?? sk.line)),
         child: Row(children: [
           for (final (i, p) in parts.indexed)
             Expanded(
@@ -216,11 +218,12 @@ class SetSwitch extends StatelessWidget {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s1),
                     decoration: BoxDecoration(
-                      color: i == at ? (sk.dark ? const Color(0xFF4A4A52) : Colors.white) : Colors.transparent,
+                      gradient: i == at ? (sk.dark ? Royal.graphite : Royal.blue) : null,
+                      border: i == at ? Border.all(color: sk.dark ? const Color(0x59C8A664) : const Color(0x8CE6B94E)) : null,
                       borderRadius: BorderRadius.circular(DS.rCtl),
                       boxShadow: i == at && !sk.dark ? const [BoxShadow(color: Color(0x1F0F1F3D), blurRadius: 6, offset: Offset(0, 2))] : null,
                     ),
-                    child: Text(p.$2, mr: p.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: i == at ? FontWeight.w600 : FontWeight.w500, color: i == at ? sk.ink : SetC.quiet)),
+                    child: Text(p.$2, mr: p.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: i == at ? FontWeight.w600 : FontWeight.w500, color: i == at ? (sk.dark ? Royal.goldDark : Royal.gold) : SetC.quiet)),
                   ),
                 ),
               ),

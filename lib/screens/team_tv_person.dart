@@ -108,7 +108,7 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
     Widget box(String v, String t, String tone) => Expanded(child: tvCard(pad: const EdgeInsets.fromLTRB(DS.s3 - 1, DS.s3 - 1, DS.s1, DS.s3 - 1), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: tvBig(16.5, c: tone.isEmpty ? null : tvTone(tone).$1))), const SizedBox(height: 2), Text(tv(t), maxLines: 2, style: tvSub(null, 11.5))])));
     final kv = <Widget>[
       if (tvS(e['department']).isNotEmpty) tvLine(tv('Department'), tvS(e['department'])),
-      tvLine(tv('Reporting manager'), boss.isEmpty ? tv('Not set') : boss, right: tvS(e['boss_id']).isEmpty || boss.isEmpty ? null : tvLink('$boss ›', key: 'tv-hisboss', onTap: () => tvGo<void>(context, TeamTvPerson(ask: ask, id: tvS(e['boss_id']), name: boss)))),
+      tvLine(tv('Reporting Manager'), boss.isEmpty ? tv('Not set') : boss, right: tvS(e['boss_id']).isEmpty || boss.isEmpty ? null : tvLink('$boss ›', key: 'tv-hisboss', onTap: () => tvGo<void>(context, TeamTvPerson(ask: ask, id: tvS(e['boss_id']), name: boss)))),
       tvLine(tv('Site'), tvS(e['site_name'])),
       if (tvS(e['category']).isNotEmpty) tvLine(tv('Category'), tvS(e['category'])),
       if (shift != null) tvLine(tv('Shift'), '${shift['name']} · ${shift['from']} – ${shift['to']}'),

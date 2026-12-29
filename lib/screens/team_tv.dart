@@ -868,7 +868,7 @@ class _TeamTvSearchState extends State<TeamTvSearch> {
             ),
           ],
           if (bosses.isNotEmpty && q.length >= 2) ...[
-            tvSection(tv('Reporting managers'), more: '${bosses.length}'),
+            tvSection(tv('Reporting Managers'), more: '${bosses.length}'),
             tvCard(pad: EdgeInsets.zero, child: Column(children: [for (final (i, p) in bosses.indexed) tvRow(key: Key('tv-qb-${p['code']}'), first: i == 0, onTap: () => _open(TeamTvHome(ask: widget.ask, scope: TvScope(boss: tvS(p['id']), bossName: tvS(p['name'])))), lead: tvFace(p), name: tvS(p['name']), lines: [Text(tv('Team of {0}', [p['team']]), style: tvSub())])])),
           ],
           if (depts.isNotEmpty && q.length >= 2) ...[
@@ -1001,7 +1001,7 @@ class _FiltersState extends State<_Filters> {
       builder: (c) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .7),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(DS.s4), children: [
-          Text(tv('Reporting manager'), style: tvBig(17)),
+          Text(tv('Reporting Manager'), style: tvBig(17)),
           tvRow(key: const Key('tv-fb-any'), first: true, lead: Icon(Icons.groups_rounded, color: sk.link), name: tv('Anybody'), onTap: () => Navigator.pop(c, const {'id': ''})),
           for (final b in bosses) tvRow(key: Key('tv-fb-${b['code']}'), lead: tvFace(b), name: tvS(b['name']), lines: [Text(tv('Team of {0}', [b['team']]), style: tvSub())], onTap: () => Navigator.pop(c, b)),
         ]),
@@ -1029,7 +1029,7 @@ class _FiltersState extends State<_Filters> {
               if (sites.length > 1) _part(tv('Site'), _wrap([for (final z in sites) _chip(tvS(z['name']), s.site == z['code'], () => _set(s.site == z['code'] ? s.copy(site: '', siteName: '') : s.copy(site: tvS(z['code']), siteName: tvS(z['name']))), key: 'tv-f-site-${z['code']}')])),
               _part(tv('Department'), _wrap([for (final x in shown) _chip(tvS(x['name']).isEmpty ? tv('No department') : tvS(x['name']), s.depts.contains(tvS(x['id'])), () => _set(s.copy(depts: _tog(s.depts, tvS(x['id'])))), key: 'tv-f-d-${x['id']}'), if (shown.length < d.length) _chip('+ ${d.length - shown.length} ${tv('More')}', false, () => setState(() => allDepts = true), key: 'tv-f-dmore')])),
               _part(
-                tv('Reporting manager'),
+                tv('Reporting Manager'),
                 Material(
                   color: sk.card,
                   borderRadius: BorderRadius.circular(16),

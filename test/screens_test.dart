@@ -9531,7 +9531,8 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_home_top.png'));
     // (his work locations stand between the dial and the week now: the tiles are further down)
     expect(find.byKey(const Key('hh-places')), findsOneWidget);
-    expect(find.textContaining('you are here'), findsOneWidget);
+    expect(find.byKey(const Key('hh-map-open')), findsOneWidget, reason: '(3.266.0) the map on the left …');
+    expect(find.descendant(of: find.byKey(const Key('hh-locs-list')), matching: find.text('You are here')), findsOneWidget, reason: '… his places on the right');
     // (3.214.0 – his words: "quick action … ek line madhe … card names small kr ek size thew") Leave · Regularize · Documents · Salary slip in
     // the ONE line of Quick actions – one size each, one size of name; what waits as a red count (four papers missing)
     for (final k in ['hh-reqs', 'hh-slip']) {
@@ -9554,14 +9555,9 @@ void main() {
     expect(find.byKey(const Key('hh-bell')).hitTestable(), findsOneWidget);
     expect(find.byKey(const Key('hh-bell-n')), findsNothing, reason: '(3.153.0) the bell is lit only by a notification not seen yet');
     expect(find.descendant(of: find.byKey(const Key('nav-me')), matching: find.byIcon(Icons.menu_rounded)), findsOneWidget, reason: '☰');
-    await tapKey('hh-for');
-    expect(find.textContaining('12 Oct has no punch'), findsWidgets);
-    expect(find.text('Driving licence'), findsOneWidget);
-    expect(find.textContaining('runs out in 10 days'), findsOneWidget);
+    expect(find.byKey(const Key('hh-for')), findsNothing, reason: '(3.266.0) no "For you" on Home');
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9x_hr_home.png'));
-    await t.tapAt(const Offset(20, 40)); // the list closed
-    await net(t);
     // ---- the slide: My attendance opens to mark – IN; said big, then Home again by itself: on duty
     // (3.116.0) ONE PRESS: the dial reads his place and takes the selfie by itself – no page in between, nothing to slide
     // (3.171.0 patch 1, "location fetching … khup fast hoyla haw") Home's reading of a moment ago is not exact enough (400 m): the
@@ -10021,8 +10017,8 @@ void main() {
       ..hrIntegrity = 987654321
       ..hrDocRule = {'due': '2026-10-10', 'missing': ['PAN card', 'Bank passbook / cancelled cheque'], 'late': true, 'blocked': true, 'override_until': null}
       ..hrMyPlaces = [
-        {'id': 'pl1', 'name': 'Site office', 'site': 'S1', 'kind': 'site_office', 'can_in': true, 'can_out': true, 'counts': true, 'why': ''},
-        {'id': 'pl2', 'name': 'Exit gate', 'site': 'S1', 'kind': 'gate', 'can_in': false, 'can_out': true, 'counts': true, 'why': ''},
+        {'id': 'pl1', 'name': 'Site office', 'site': 'S1', 'kind': 'site_office', 'shape': 'circle', 'lat': 19.9975, 'lng': 73.7898, 'radius_m': 150, 'can_in': true, 'can_out': true, 'counts': true, 'why': ''},
+        {'id': 'pl2', 'name': 'Exit gate', 'site': 'S1', 'kind': 'gate', 'shape': 'circle', 'lat': 19.9991, 'lng': 73.7934, 'radius_m': 80, 'can_in': false, 'can_out': true, 'counts': true, 'why': ''},
         {'id': 'pl3', 'name': 'Head office', 'site': 'HO', 'kind': 'office', 'can_in': true, 'can_out': true, 'counts': false, 'why': 'given to you from 20-10-2026'},
       ];
     final s = Session(Api(portalUrl: 'https://erp.test/portal', keep: MemoryKeep(), client: srv.client), langRead: (p) async => '{}')..clock = () => DateTime(2026, 10, 14, 10, 30);
@@ -10039,14 +10035,8 @@ void main() {
       await net(t);
     }
 
-    // Home: the seven-day rule's note first
-    await tapKey('hh-for'); // (3.265.0) its whole list
-    expect(find.byKey(const Key('hh-n-seven')), findsWidgets);
-    expect(find.text('PAN card, Bank passbook / cancelled cheque'), findsWidgets);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_seven_day.png'));
-    await t.tapAt(const Offset(20, 40));
-    await net(t);
     // a punch: the phone's proof for THIS punch goes with it
     await tapKey('hh-slide');
     await settle(t, 3200);
@@ -10062,6 +10052,16 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('place-pl2')), matching: find.text('OUT')), findsOneWidget);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9z_my_places.png'));
+    // (3.266.0 – "map diaayla hawa my work location madhe") his places on a map; pressed: the big one; back again
+    expect(find.byKey(const Key('places-map')), findsOneWidget);
+    await t.tap(find.byKey(const Key('places-map')));
+    await net(t);
+    await settle(t, 600);
+    expect(find.byKey(const Key('pm-page')), findsOneWidget);
+    await t.tap(find.byKey(const Key('pm-close')));
+    await net(t);
+    await settle(t, 600);
+    expect(find.byKey(const Key('places-page')), findsOneWidget);
   }, tags: ['golden']);
 
   /* (3.149.0, rcl-hr step 20 – asked 20-11-2026: "saglet main location tracking pratek employee ch karaych aahe"; his answer:

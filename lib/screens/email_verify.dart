@@ -15,7 +15,8 @@ import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
-import '../ui/theme.dart';
+import '../ui/theme.dart' hide C;
+import '../ui/blue.dart';
 
 Future<void> openVerifyEmail(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VerifyEmailScreen()));
 
@@ -147,7 +148,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   @override
   Widget build(BuildContext context) {
     final s = SessionScope.of(context);
-    return Scaffold(
+    return RoyalPage(child: Scaffold(
       backgroundColor: skApp.bg,
       appBar: AppBar(title: const Text('Verify your e-mail')),
       body: SafeArea(
@@ -216,6 +217,6 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             ),
         ]),
       ),
-    );
+    ));
   }
 }

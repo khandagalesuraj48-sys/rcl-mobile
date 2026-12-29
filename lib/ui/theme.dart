@@ -1,6 +1,4 @@
-/* (3.265.0, 28-12-2026 – his words: "ani ha app madhe other colours nko aahet, keep all blue and gold only ase hawet, mix astil tari chalel") BLUE AND GOLD ONLY – the whole app. The names of before stay (C.green is a navy
- * blue now); RED only for a fault, Delete, Absent and a count not read. **A NEW colour** is a blue or a gold – test/blue_gold_test.dart refuses any other.
- * THE APP'S LOOK – premium phone design (asked 14-10-2026, with three pictures): white cards on a soft green-white page, deep
+/* THE APP'S LOOK – premium phone design (asked 14-10-2026, with three pictures): white cards on a soft green-white page, deep
  * green for the main things, a soft colour for each kind of work (diesel green, store amber, machines blue, Log Book purple,
  * maintenance orange), 3D pictures, Rubik with Marathi under the English.
  * (3.31.0, asked 20-10-2026 with his picture: "HE BGH SAME AS IT IS HAW AAHE" – "TAS DARK EKDAM NKO") a forest green that is not
@@ -12,40 +10,40 @@ import 'package:flutter/material.dart';
 import 'motion.dart';
 
 class C {
-  static const bg = Color(0xFFF5F6FB);
+  static const bg = Color(0xFFFAF8F2);
   static const card = Colors.white;
-  static const ink = Color(0xFF0F1B33);
-  static const muted = Color(0xFF56607A);
-  static const faint = Color(0xFF8A93A8);
-  static const line = Color(0xFFE3E7F1);
-  static const green = Color(0xFF1E3162);
-  static const greenDark = Color(0xFF172446);
-  static const greenDeep = Color(0xFF131D38);
-  static const greenSoft = Color(0xFFDCE2F2);
-  static const greenChip = Color(0xFFCAD3EA);
+  static const ink = Color(0xFF18221C);
+  static const muted = Color(0xFF5A675F);
+  static const faint = Color(0xFF8F9993);
+  static const line = Color(0xFFECE6D9);
+  static const green = Color(0xFF277E55);
+  static const greenDark = Color(0xFF1E5A40);
+  static const greenDeep = Color(0xFF184833);
+  static const greenSoft = Color(0xFFDCF2E4);
+  static const greenChip = Color(0xFFCAEAD6);
   static const blue = Color(0xFF1E63D6);
   static const blueSoft = Color(0xFFE1EBFB);
-  static const purple = Color(0xFF408FCF);
-  static const purpleSoft = Color(0xFFE3EFF8);
+  static const purple = Color(0xFF7B3FD0);
+  static const purpleSoft = Color(0xFFEAE3F8);
   static const amber = Color(0xFFB66A00);
   static const amberSoft = Color(0xFFFDEFD5);
   static const orange = Color(0xFFE0592A);
-  static const orangeSoft = Color(0xFFFDF3DD);
+  static const orangeSoft = Color(0xFFFDE7DD);
   static const slate = Color(0xFF475467);
   static const slateSoft = Color(0xFFEAEEF4);
   static const red = Color(0xFFC62828);
   static const redSoft = Color(0xFFFCE4E0);
   static const brandRed = Color(0xFFE30613); // the red of the Rachana mark
   // (3.31.0) his picture: the lighter green, gold and the green of the bar at the bottom
-  static const greenLight = Color(0xFF2B417E);
+  static const greenLight = Color(0xFF37A16B);
   static const gold = Color(0xFFD99E39);
   static const goldLight = Color(0xFFECBF62);
   static const goldSoft = Color(0xFFFDEFD5);
-  static const bar = Color(0xFF1E2E5A);
-  static const barDeep = Color(0xFF1A284E);
+  static const bar = Color(0xFF26744F);
+  static const barDeep = Color(0xFF216447);
   // (3.31.1) the green at the end of the green cards (Home's stock, Me's top) and of the Sign in button
-  static const greenEnd = Color(0xFF1A2A57);
-  static const greenBright = Color(0xFF17295C);
+  static const greenEnd = Color(0xFF216F4C);
+  static const greenBright = Color(0xFF177C56);
   // (3.31.1) gold for words (View All, Forgot password?, the count on Me): deeper than the + so it is easy to read on the cream page
   static const goldInk = Color(0xFFB07A1E);
 }
@@ -55,18 +53,17 @@ class C {
 class Tone {
   const Tone(this.a, this.b, this.soft);
   final Color a, b, soft;
-  // (3.265.0 – his words of 28-12-2026: "other colours nko aahet, keep all blue and gold only") every module blue or gold – which one it is, its name and its sign say
-  static const machinery = Tone(Color(0xFF24408A), Color(0xFF14275C), C.blueSoft);
-  static const logbook = Tone(Color(0xFFC79A34), Color(0xFF94701A), C.goldSoft);
-  static const diesel = Tone(Color(0xFF2B57B8), Color(0xFF173A86), C.blueSoft);
-  static const store = Tone(Color(0xFFC79A34), Color(0xFF94701A), C.goldSoft);
-  static const engineering = Tone(Color(0xFF2F6FC4), Color(0xFF1B4688), C.blueSoft);
-  static const purchase = Tone(Color(0xFF24408A), Color(0xFF14275C), C.blueSoft);
-  static const hr = Tone(Color(0xFF24408A), Color(0xFF0E1C44), C.blueSoft);
-  static const maintenance = Tone(Color(0xFFB98A26), Color(0xFF7F5F14), C.goldSoft);
-  static const billing = Tone(Color(0xFF2B57B8), Color(0xFF173A86), C.blueSoft);
-  static const reports = Tone(Color(0xFF3A4F80), Color(0xFF1F2F57), C.slateSoft);
-  static const admin = Tone(Color(0xFF3A4F80), Color(0xFF1F2F57), C.slateSoft);
+  static const machinery = Tone(Color(0xFF2E8B5E), Color(0xFF1E5A40), C.greenSoft);
+  static const logbook = Tone(Color(0xFF8A4FDC), Color(0xFF5E2BAA), C.purpleSoft);
+  static const diesel = Tone(Color(0xFFD9443A), Color(0xFFA61E1E), C.redSoft);
+  static const store = Tone(Color(0xFFC98114), Color(0xFFA65E00), C.amberSoft);
+  static const engineering = Tone(Color(0xFF139AA5), Color(0xFF0B6870), Color(0xFFDDF2F3));
+  static const purchase = Tone(Color(0xFF3B7BE6), Color(0xFF1A4FB0), C.blueSoft);
+  static const hr = Tone(Color(0xFFD9508A), Color(0xFF9C1F55), Color(0xFFFCE4EE)); // (3.103.0) HR – attendance
+  static const maintenance = Tone(Color(0xFFEA6A3C), Color(0xFFC0461A), C.orangeSoft);
+  static const billing = Tone(Color(0xFF6A5AE0), Color(0xFF4535B0), Color(0xFFE8E5FB));
+  static const reports = Tone(Color(0xFF5A6B85), Color(0xFF344054), C.slateSoft);
+  static const admin = Tone(Color(0xFF5A6B85), Color(0xFF344054), C.slateSoft);
 }
 
 /// (3.31.0, asked 20-10-2026: "kuthe kuthe tabs button che pudhe maghe space aahe") one spacing for every screen: the page's edge,

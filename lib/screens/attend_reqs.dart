@@ -20,7 +20,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 import '../ui/design.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/widgets.dart';
 import '../ui/no_flow.dart';
 import 'att_policy.dart' show askSpecial;
@@ -944,7 +944,7 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
     final road = regRoad(q), tone = roadTone(road.tone), bad = road.tone == 'x', can = q['can'] is Map && (q['can'] as Map)['delete'] == true;
     const gold = Color(0xFFDDAD40), red = Color(0xFFE5484D);
     return Scaffold(
-      appBar: hrHead(context, sky: kAskSky, title: 'Regularization', mr: 'Regularization', pill: headPill(dayName('${q['day']}', week: true)), height: 96),
+      appBar: hrHead(context, sky: kAskSky, title: 'Regularization', mr: 'Regularization', pill: headPill(dayName('${q['day']}', week: true)), height: 64),
       body: ListView(key: const Key('regd-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         leaveHero(
           key: const Key('regd-stand'),

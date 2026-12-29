@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../ui/brand.dart';
 import '../ui/scope.dart';
-import '../ui/theme.dart';
+import '../ui/blue.dart';
 import '../ui/t.dart';
 import 'splash.dart';
 import '../ui/sys_bars.dart';
@@ -42,7 +42,7 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
     final first = s.name.split(' ').first;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SysBars.on(darkTop: true, darkBottom: true), // (3.203.0) the navy page – both bars
-      child: Scaffold(
+      child: RoyalPage(child: Scaffold(
         backgroundColor: SplashC.navy,
         // (3.39.0, asked 25-10-2026: "old screen purn pn remove kr") the navy of the approved design, not the old green
         body: SplashBackdrop(
@@ -137,7 +137,7 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
             ]),
           ),
         ),
-      ),
+      )),
     );
   }
 }

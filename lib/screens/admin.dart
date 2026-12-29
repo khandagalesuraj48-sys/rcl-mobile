@@ -1192,7 +1192,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
               height: text.split('\n').length > 18 ? 320 : null,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SelectableText(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5, color: Color(0xFFE8EDF8), height: 1.35))),
+                child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SelectableText(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5, color: Color(0xFFE8F0E8), height: 1.35))),
               ),
             ),
           ]),

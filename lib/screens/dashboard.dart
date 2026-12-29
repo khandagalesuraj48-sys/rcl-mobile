@@ -680,7 +680,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: FractionallySizedBox(
                     heightFactor: t.p,
                     widthFactor: 1,
-                    child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: t.low ? const [Color(0xFFFCA5A5), Color(0xFFDC2626)] : const [Color(0xFFFCD34D), Color(0xFFD99606)]))),
+                    child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: t.low ? const [Color(0xFFFCA5A5), Color(0xFFDC2626)] : const [Color(0xFFFCD34D), Color(0xFFD97706)]))),
                   ),
                 ),
                 const SizedBox(width: 14),

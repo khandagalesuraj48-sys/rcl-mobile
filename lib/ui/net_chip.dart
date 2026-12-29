@@ -20,7 +20,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../core/net.dart';
 import '../core/net_cfg.dart';
 import 'scope.dart';
-import 'theme.dart';
+import 'blue.dart';
 import 'widgets.dart' show showSheet; // (3.203.0) every bottom sheet clear of the navigation bar
 
 /// The app's message bar (MaterialApp.scaffoldMessengerKey): the line under the header is shown through it, on whatever screen.
@@ -524,11 +524,13 @@ class _SavedLineState extends State<SavedLine> {
     if (k.isNotEmpty && !_gone && !quiet) {
       final hm = at == null ? '' : MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(at));
       final saved = hm.isEmpty ? w3('Saved copy', 'जतन केलेली प्रत', 'सहेजी गई प्रति') : '${w3('Saved', 'जतन', 'सहेजा')} $hm';
-      final (bg, fg, icon, words) = switch (k) {
+      final dark = Theme.of(context).brightness == Brightness.dark; // (3.266.0 – a light band stood on the graphite page)
+      final (bg0, fg0, icon, words) = switch (k) {
         'live' => (const Color(0xFFEAF0FF), C.green, Icons.check_circle_outline_rounded, w3('Live · just now', 'Live · आत्ताच', 'Live · अभी')),
         'stale' => (const Color(0xFFFFF3DC), const Color(0xFF7A4A00), Icons.schedule_rounded, '$saved · ${w3('not live', 'live नाही', 'live नहीं')}'),
         _ => (const Color(0xFFF2F4F7), C.slate, Icons.schedule_rounded, '$saved · ${w3('refreshing…', 'नवीन आणत आहे…', 'नया ला रहा है…')}'),
       };
+      final bg = dark ? const Color(0xFF1E1E21) : bg0, fg = dark ? (k == 'stale' ? const Color(0xFFF1D27A) : const Color(0xFFC9CCD6)) : fg0;
       line = Container(
         key: Key('saved-line-$k'),
         width: double.infinity,

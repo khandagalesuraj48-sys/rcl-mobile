@@ -270,14 +270,11 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       child: Scaffold(
         backgroundColor: sk.bg,
         appBar: AppBar(
-          backgroundColor: sk.bg,
-          foregroundColor: sk.ink,
-          elevation: 0,
           automaticallyImplyLeading: false,
           leading: screen == 'paper' || screen == 'details' ? IconButton(key: const Key('so-back'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => setState(() => screen = 'home')) : null,
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            m.Text(sub ? _t('Welcome, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत, ${'${ob['name'] ?? ''}'.split(' ').first}') : _t(title, mr), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
-            m.Text('Smart Onboarding${'${ob['company'] ?? ''}'.isNotEmpty ? ' · ${ob['company']}' : ''}', style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
+            m.Text(sub ? _t('Welcome, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत, ${'${ob['name'] ?? ''}'.split(' ').first}') : _t(title, mr), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
+            m.Text('Smart Onboarding${'${ob['company'] ?? ''}'.isNotEmpty ? ' · ${ob['company']}' : ''}', style: const TextStyle(fontSize: DS.fsSm, color: Color(0xFFF1D27A))),
           ]),
           actions: [
             PopupMenuButton<String>(

@@ -69,7 +69,7 @@ class PlaceRadar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 108,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: inside ? const Color(0xFFDCE0EB) : const Color(0xFFE6E8EE), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: inside ? const Color(0xFFDCEBDD) : const Color(0xFFE6E8EE), borderRadius: BorderRadius.circular(18)),
         child: CustomPaint(
           painter: _Radar(inside, distance),
           child: Align(
@@ -90,9 +90,9 @@ class _Radar extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final mid = Offset(s.width * .62, s.height * .54), r = s.height * .36;
-    c.drawCircle(mid, r, Paint()..color = const Color(0xFF29489D).withValues(alpha: .22));
+    c.drawCircle(mid, r, Paint()..color = const Color(0xFF35C98A).withValues(alpha: .22));
     final edge = Paint()
-      ..color = const Color(0xFF152655)
+      ..color = const Color(0xFF0F7A45)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     for (var i = 0; i < 24; i += 2) {
