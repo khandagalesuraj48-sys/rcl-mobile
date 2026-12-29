@@ -44,6 +44,7 @@ import 'dart:io' show HandshakeException, SocketException, TlsException;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'caps.dart';
 import 'lang.dart';
 import 'live_chan.dart';
 import 'net_cfg.dart';
@@ -117,7 +118,7 @@ class NetMark {
 }
 
 /// Words in the app's language (new words come with the patch – the language files are not changed by it).
-String w3(String en, String mr, String hi) => Lang.i.code == 'mr' ? mr : Lang.i.code == 'hi' ? hi : en;
+String w3(String en, String mr, String hi) => Lang.i.code == 'mr' ? mr : Lang.i.code == 'hi' ? hi : Caps.of(en);
 
 /// "240 ms", "1.8 s".
 String msText(int ms) => ms < 1000 ? '$ms ms' : '${(ms / 1000).toStringAsFixed(1)} s';

@@ -96,7 +96,7 @@ void main() {
     await tapKey(t, 'wf-give-leave:48');
     await net(t);
     expect(find.byKey(const Key('lg-hint')), findsOneWidget, reason: 'it says what to press');
-    expect(txt(t, 'lg-asked'), '11 days\n28-10-2026 – 07-11-2026');
+    expect([txt(t, 'lg-asked'), txt(t, 'lg-span')], ['11', '28-10-2026 – 07-11-2026']);
     await t.tap(find.byKey(const Key('lg-go')));
     await settle(t, 300);
     expect(srv.hrSent.where((x) => x['action'] == 'wfDecide'), isEmpty, reason: 'no day chosen: nothing is approved');
@@ -105,7 +105,7 @@ void main() {
     await tapKey(t, 'lg-2026-11-02');
     await settle(t, 300);
     await net(t);
-    expect(txt(t, 'lg-given'), '6 days\n28-10-2026 – 02-11-2026');
+    expect([txt(t, 'lg-given'), txt(t, 'lg-span')], ['6', '28-10-2026 – 02-11-2026']);
     expect(txt(t, 'lg-not'), '03-11-2026 – 07-11-2026');
     expect(txt(t, 'lg-work'), 'Tue 03-11-2026');
     expect(txt(t, 'lg-bal'), '8 → 2');
@@ -157,7 +157,7 @@ void main() {
     await tapKey(t, 'lg-2026-11-01');
     await settle(t, 250);
     await net(t);
-    expect(txt(t, 'lg-given'), '3 days\n30-10-2026 – 01-11-2026');
+    expect([txt(t, 'lg-given'), txt(t, 'lg-span')], ['3', '30-10-2026 – 01-11-2026']);
     expect(txt(t, 'lg-not'), '28-10-2026 – 29-10-2026, 02-11-2026 – 07-11-2026', reason: 'before and after');
     expect(txt(t, 'lg-bal'), '2 – 1 day without balance');
     await t.scrollUntilVisible(find.byKey(const Key('lg-why')), 200, scrollable: find.byType(Scrollable).last);

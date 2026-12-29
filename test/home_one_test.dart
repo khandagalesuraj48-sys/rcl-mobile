@@ -34,10 +34,9 @@ Future<void> tapKey(WidgetTester t, String key) async {
 }
 
 
-/// (3.268.0) the chat is in My tasks: Home's card → Chat; a person → his work → its chat
+/// (3.270.0) the people of My Tasks, For Me: a person → his work → its chat
 Future<void> openPeople(WidgetTester t) async {
   await tapKey(t, 'hh-work');
-  await tapKey(t, 'mt-s-people');
 }
 
 Future<void> openChat5(WidgetTester t) async {

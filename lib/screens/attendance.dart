@@ -1730,6 +1730,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
         ('leave', Icons.event_note_rounded, _t('Leave', 'रजा')),
         ('reg', Icons.edit_calendar_rounded, 'Regularize'),
         ('pay', Icons.payments_rounded, _t('Salary', 'पगार')),
+        ('mine', Icons.assignment_rounded, _t('Requests', 'विनंत्या')), // (3.270.0 – his words: "my request … salary chya bajula")
       ], view, (k) {
         setState(() => view = k);
         if (k == 'cal') _load(); // (a request sent in another part shows on its day)
@@ -1737,6 +1738,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     );
     if (view == 'leave') return LeaveScreen(key: const Key('att-leave'), ask: widget.ask, tabs: tabs);
     if (view == 'reg') return AttendRegsScreen(key: const Key('att-regs'), ask: widget.ask, tabs: tabs);
+    if (view == 'mine') return MyRequestsScreen(key: const Key('att-mine'), ask: widget.ask, tabs: tabs);
     if (view == 'pay') return SalarySlipsScreen(key: const Key('att-pay'), ask: widget.ask, tabs: tabs);
     final pill = Builder(
         builder: (context) => Container(
@@ -1822,34 +1824,9 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
             ]),
             if (days.isEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Center(child: Text(_t('No punch in this month.', 'या महिन्यात हजेरी नाही.'), style: TextStyle(color: sk.faint)))),
             if (open != null) ...[const SizedBox(height: 12), dayCard(open)] else if (days.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), child: Text(_t('Tap a date to see its IN and OUT.', 'तारखेवर दाबा – त्या दिवसाचे IN आणि OUT दिसतील.'), style: TextStyle(fontSize: 12.8, color: sk.muted))),
-            // (3.269.0) every request of his in one list – it was Home's "My requests"
-            if (widget.embedded) ...[
-              const SizedBox(height: 12),
-              GestureDetector(
-                key: const Key('att-m-mine'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () async {
-                  await Navigator.of(context).push(hrRoute<void>(MyRequestsScreen(ask: widget.ask)));
-                  if (mounted) _load();
-                },
-                child: hrCard(padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), [
-                  Row(children: [
-                    rkMedal(Icons.assignment_outlined, size: 42),
-                    const SizedBox(width: DS.s3),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text('My requests', mr: 'माझ्या विनंत्या', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                        Text('Where each one stands', mr: 'प्रत्येक विनंती कुठे आहे', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
-                      ]),
-                    ),
-                    Icon(Icons.chevron_right_rounded, size: 22, color: sk.blankInk),
-                  ]),
-                ]),
-              ),
-            ],
             if (every.isNotEmpty) ...[
               const SizedBox(height: 12),
-              rkButton(_t('Download PDF for ${monthName(month)}', '${monthName(month)} ची PDF घ्या'), key: const Key('att-m-pdf'), kind: RK.line, icon: Icons.picture_as_pdf_rounded, height: 46, size: 14, busy: making, onTap: _pdf),
+              rkButton(_t('Download PDF for ${monthName(month)}', '${monthName(month)} ची PDF घ्या'), key: const Key('att-m-pdf'), kind: RK.line, icon: Icons.download_rounded, height: 46, size: 14, busy: making, onTap: _pdf),
             ],
           ],
         ],

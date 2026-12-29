@@ -8,7 +8,7 @@
  *   CaptureScreen – "Scan with Mobile": the web's QR code read by the app's scanner → the same person, the same site; the photos
  *                   taken here are sent and show on the computer, which saves them with the entry (capClaim / uploadAttachment /
  *                   capAdd – the web's actions). */
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -22,6 +22,7 @@ import '../core/api.dart';
 import '../core/attach.dart';
 import '../core/device.dart';
 import '../core/format.dart';
+import '../core/lang.dart' show Lang;
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
@@ -53,6 +54,20 @@ Future<List<({String name, Uint8List bytes})>> _pickFiles(String how, int room) 
     // (3.267.0 – his approved picture "Attachments": Files = PDF or image) HR's own places
     final r = await AppLock.whileOutside(() => FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'], allowMultiple: room > 1, withData: true));
     return [for (final f in r?.files.take(room) ?? const <PlatformFile>[]) if (f.bytes != null) (name: f.name, bytes: f.bytes!)];
+  }
+  // (3.270.0 – "attachment every type ni add krta yeil") a task / a chat: any kind of file. A big one is never read into memory – said by its name
+  if (const {'video', 'docs', 'audio', 'any'}.contains(how)) {
+    final r = await AppLock.whileOutside(() => FilePicker.pickFiles(
+        type: switch (how) { 'video' => FileType.video, 'audio' => FileType.audio, 'docs' => FileType.custom, _ => FileType.any },
+        allowedExtensions: how == 'docs' ? const ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt'] : null,
+        allowMultiple: room > 1));
+    final out = <({String name, Uint8List bytes})>[];
+    for (final f in r?.files.take(room) ?? const <PlatformFile>[]) {
+      if (f.size > 10 * 1024 * 1024 - 4096) throw ApiError(Lang.i.pair('${f.name} is over 10 MB. Please send a smaller one.', '${f.name} 10 MB पेक्षा मोठी आहे. लहान file पाठवा.'));
+      final b = f.bytes ?? (f.path == null ? null : await File(f.path!).readAsBytes());
+      if (b != null) out.add((name: f.name, bytes: b));
+    }
+    return out;
   }
   var camera = how == 'camera';
   if (onComputer) camera = false;

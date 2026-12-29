@@ -1,25 +1,29 @@
-/* THE LION PAGE (3.269.0, 29-12-2026 – his words: "lion icon warti click kel ki te fan circle and advertising astil tyat"; "advertising jas apple samasung krtat n tase haway"; "advertiseing page madhle pratek
- * gost control web warun krta ywil"; his approved pictures 19, 20 and the video 24): the Lion of the bar opens a black page. A fan of pictures opens round the Lion – turned with a finger, a picture pressed opens its
- * post over the whole screen: a big headline, a short line, one button, one picture or video, and at the foot the small Lion with a small fan that shows which post is open (press it: the fan again).
- * EVERYTHING of it is the Portal's (console → Advertise → "Lion page"): which posts, their words, picture, button, days and hours, sites, order, and the page's own words. The app only shows it.
+/* THE ADVERTISE CORNER – the Lion of the bar (3.270.0, 30-12-2026 – his pick "6 final", Gold Wall, over the fan of 3.269.0): a near-black page with gold – the pinned post across the page, the others in two columns
+ * (three on a wide screen) that end on one line, or the same posts as a list; All · Photos · Videos; a post pressed grows from its place with its words and its button; a swipe brings the next.
+ * Today's birthdays stand on top and open by themselves once a day (lion_bday.dart).
+ * EVERYTHING of it is the Portal's (console → Advertise): which posts, pinned or not, their words, picture, button, days and hours, sites, order, and the page's own title. The app only shows it.
  * Asked only when he presses the Lion – never with Home, never beside a punch. No post or no network: the Lion's own post, which is in the app. */
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
-import 'package:flutter/physics.dart' show FrictionSimulation;
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/ds.dart';
+import '../core/hr_cache.dart';
+import '../core/hr_track.dart' show HrAsk;
 import '../core/lang.dart';
+import '../core/net.dart' show w3;
 import '../ui/advert.dart';
+import '../ui/royal_kit.dart' show rkFace;
 import '../ui/scope.dart';
+import '../ui/t.dart' show LangScope;
 import '../ui/theme.dart' show royal;
+import 'lion_bday.dart';
 
-const _black = Color(0xFF050609), _gold = Color(0xFFE7BC57), _goldLine = Color(0xFFD9A93F);
-const _goldFill = LinearGradient(begin: Alignment(-1, -.3), end: Alignment(1, .3), colors: [Color(0xFFFCE9B4), Color(0xFFD9A93F), Color(0xFFB9852A)], stops: [0, .55, 1]);
+const _black = Color(0xFF06080F), _card = Color(0xFF121826), _line = Color(0xFF263047), _gold = Color(0xFFF0C768), _soft = Color(0xFFA9B2C6), _ink = Color(0xFF17130A);
 const kLionPic = 'assets/brand/sketchline_lion.png';
 
 String _s(Object? v) => '${v ?? ''}';
@@ -53,6 +57,8 @@ class LionPost {
   String get go => _s(l['go']);
   String get link => _s(l['link']);
   bool get light => l['look'] == 'light';
+  bool get pin => l['pin'] == true;
+  String get title => [head, gold].where((x) => x.isNotEmpty).join(' ').trim().isEmpty ? ad.title : [head, gold].where((x) => x.isNotEmpty).join(' ');
   bool get whole => l['fit'] == 'whole';
   bool get sound => l['sound'] == true;
 
@@ -61,24 +67,29 @@ class LionPost {
 }
 
 /// Opens the Lion page. [go] – where a post's button leads inside the app ('team', 'tasks', 'approvals', 'attendance', 'leave', 'salary', 'policies'); null = the place is not known.
-Future<void> openLion(BuildContext context, {required void Function(String) go}) => Navigator.of(context).push(PageRouteBuilder<void>(
+Future<void> openLion(BuildContext context, {required void Function(String) go, HrAsk? ask}) => Navigator.of(context).push(PageRouteBuilder<void>(
       settings: const RouteSettings(name: 'lion-page'),
       transitionDuration: const Duration(milliseconds: 260),
       reverseTransitionDuration: const Duration(milliseconds: 200),
-      pageBuilder: (_, __, ___) => LionPage(go: go),
+      pageBuilder: (_, __, ___) => LionPage(go: go, ask: ask),
       transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
     ));
 
 class LionPage extends StatefulWidget {
-  const LionPage({super.key, required this.go});
+  const LionPage({super.key, required this.go, this.ask});
   final void Function(String) go;
+
+  /// HR – for today's birthdays; null: none
+  final HrAsk? ask;
 
   /// the last answer, while the app runs: opened again it is there at once (a file's link works one hour)
   static List<LionPost> _kept = const [];
   static Map _page = const {};
   static DateTime? _at;
   static String _site = '';
+  static Map _bd = const {};
   static void forget() {
+    _bd = const {};
     _kept = const [];
     _page = const {};
     _at = null;
@@ -89,14 +100,17 @@ class LionPage extends StatefulWidget {
   State<LionPage> createState() => _LionPageState();
 }
 
-class _LionPageState extends State<LionPage> with TickerProviderStateMixin, WidgetsBindingObserver {
-  late final AnimationController open = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
-  late final AnimationController turn = AnimationController.unbounded(vsync: this);
+class _LionPageState extends State<LionPage> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final AnimationController grow = AnimationController(vsync: this, duration: const Duration(milliseconds: 340), reverseDuration: const Duration(milliseconds: 220));
   List<LionPost> posts = const [];
+  List<Map> people = const [];
   Map page = const {};
-  int at = -1; // -1 = the fan
-  bool asked = false, front = true, muted = true;
+  int at = -1; // -1 = the wall
+  bool asked = false, got = false, front = true, muted = true, list = false;
+  String kind = 'all';
+  Rect? from; // where the pressed post stood
   Timer? next;
+  final ratio = <String, double>{};
 
   bool get still => MediaQuery.of(context).disableAnimations;
 
@@ -135,29 +149,66 @@ class _LionPageState extends State<LionPage> with TickerProviderStateMixin, Widg
         LionPage._site = site;
       }
     } catch (_) {
-      if (posts.isNotEmpty) return; // (what is shown stays)
+      if (got) return; // (what is shown stays)
     }
     if (mounted) _have(l, p);
   }
 
   void _have(List<LionPost> l, Map p) {
-    final first = posts.isEmpty, id = at >= 0 && at < posts.length ? posts[at].ad.id : '';
+    final first = !got, id = at >= 0 && at < posts.length ? posts[at].ad.id : '';
     setState(() {
-      posts = l.isEmpty ? [LionPost.own()] : l;
+      got = true;
+      posts = l.isEmpty ? [LionPost.own()] : [...l.where((x) => x.pin), ...l.where((x) => !x.pin)];
       page = p;
-      if (first) {
-        at = posts.length == 1 || p['first'] == 'post' ? 0 : -1; // (one post has no fan to turn)
-      } else if (at >= 0) {
-        final k = posts.indexWhere((x) => x.ad.id == id);
-        at = k < 0 ? (posts.length == 1 ? 0 : -1) : k;
-      }
-      if (at >= 0) muted = !posts[at].sound;
+      if (at >= 0) at = posts.indexWhere((x) => x.ad.id == id);
     });
     for (final x in posts) {
-      if (x.still.isNotEmpty) precacheImage(NetworkImage(x.still), context, onError: (_, __) {});
+      if (x.still.isNotEmpty) _size(x);
     }
-    if (first) still ? open.value = 1 : open.forward();
+    if (first) {
+      if (p['first'] == 'post' && l.isNotEmpty) _show(0);
+      if (p['bday'] != false) unawaited(_bdays());
+    }
     _again();
+  }
+
+  /// the true shape of a picture, as soon as the phone has it
+  void _size(LionPost p) {
+    final s = NetworkImage(p.still).resolve(createLocalImageConfiguration(context));
+    late final ImageStreamListener on;
+    on = ImageStreamListener((i, _) {
+      final r = i.image.width / math.max(1, i.image.height);
+      s.removeListener(on);
+      if (mounted && ratio[p.ad.id] != r) setState(() => ratio[p.ad.id] = r);
+    }, onError: (_, __) => s.removeListener(on));
+    s.addListener(on);
+  }
+
+  // ---- TODAY'S BIRTHDAYS: by themselves once a day, then the tile on top
+  Future<void> _bdays() async {
+    final ask = widget.ask;
+    if (ask == null) return;
+    try {
+      final old = LionPage._bd, r = old.isNotEmpty && DateTime.now().difference(old['at'] as DateTime) < const Duration(minutes: 20) && old['who'] == HrCache.who ? old['r'] as Map : await ask({'action': 'cheerBdays'}).timeout(const Duration(seconds: 12));
+      LionPage._bd = {'at': old['r'] == r ? old['at'] : DateTime.now(), 'who': HrCache.who, 'r': r};
+      final l = [for (final x in (r['rows'] as List? ?? const []).whereType<Map>()) x];
+      if (!mounted || l.isEmpty) return;
+      setState(() => people = l);
+      final day = _s(r['today']), was = HrCache.now('lionBday') ?? await HrCache.read('lionBday');
+      if (!mounted || was?['day'] == day || at >= 0) return;
+      HrCache.put('lionBday', {'day': day});
+      _story();
+    } catch (_) {/* an HR server of before, no network: the wall alone */}
+  }
+
+  Future<void> _story() async {
+    final s = SessionScope.read(context), co = '${s.site?.company ?? ''}'.trim();
+    await Navigator.of(context).push(PageRouteBuilder<void>(
+      settings: const RouteSettings(name: 'lion-bday'),
+      transitionDuration: const Duration(milliseconds: 260),
+      pageBuilder: (_, __, ___) => BdayStory(ask: widget.ask!, people: people, from: co.isEmpty ? '' : bdayFirst(co)),
+      transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+    ));
   }
 
   @override
@@ -172,25 +223,40 @@ class _LionPageState extends State<LionPage> with TickerProviderStateMixin, Widg
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     next?.cancel();
-    open.dispose();
-    turn.dispose();
+    grow.dispose();
     super.dispose();
   }
 
-  /// the posts turn by themselves only where the Portal says so
+  List<int> get shown => [for (var i = 0; i < posts.length; i++) if (kind == 'all' || (kind == 'video') == posts[i].ad.video) i];
+
+  /// the open post goes on by itself only where the Portal says so
   void _again() {
     next?.cancel();
-    if (at < 0 || posts.length < 2 || page['turn'] != true || !front) return;
-    next = Timer(Duration(seconds: posts[at % posts.length].ad.seconds), () => _show((at + 1) % posts.length));
+    if (at < 0 || shown.length < 2 || page['turn'] != true || !front) return;
+    next = Timer(Duration(seconds: posts[at].ad.seconds), () => _step(1));
   }
 
-  void _show(int i) {
+  void _step(int d) {
+    final l = shown, i = l.indexOf(at);
+    if (l.length > 1) _show(l[((i < 0 ? 0 : i) + d + l.length) % l.length]);
+  }
+
+  void _show(int i, [Rect? place]) {
     if (!mounted) return;
+    final first = at < 0;
     setState(() {
       at = i;
-      if (i >= 0) muted = !posts[i].sound;
+      if (first) from = place;
+      muted = !posts[i].sound;
     });
+    if (first) still ? grow.value = 1 : grow.forward(from: 0);
     _again();
+  }
+
+  Future<void> _shut() async {
+    next?.cancel();
+    if (!still) await grow.reverse();
+    if (mounted) setState(() => at = -1);
   }
 
   void _press(LionPost p) {
@@ -205,125 +271,109 @@ class _LionPageState extends State<LionPage> with TickerProviderStateMixin, Widg
 
   @override
   Widget build(BuildContext context) {
-    final p = at >= 0 && at < posts.length ? posts[at] : null, light = p?.light == true;
+    LangScope.of(context);
+    final p = at >= 0 && at < posts.length ? posts[at] : null;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.light,
       child: PopScope(
-        canPop: at < 0 || posts.length < 2,
-        onPopInvokedWithResult: (did, _) {
-          if (!did) _show(-1); // (Back: one step – the post, then the fan)
-        },
+        canPop: p == null,
+        onPopInvokedWithResult: (did, _) => did ? null : _shut(), // (Back: one step – the post, then the wall)
         child: Scaffold(
           key: const Key('lion-page'),
           backgroundColor: _black,
-          body: AnimatedSwitcher(
-            duration: Duration(milliseconds: still ? 0 : 380),
-            child: p == null ? KeyedSubtree(key: const ValueKey('fan'), child: _fan()) : KeyedSubtree(key: ValueKey('post-${p.ad.id}'), child: _post(p)),
-          ),
+          body: LayoutBuilder(builder: (context, box) => Stack(children: [Positioned.fill(child: ExcludeSemantics(excluding: p != null, child: _wall(box))), if (p != null) Positioned.fill(child: _open(p, box))])),
         ),
       ),
     );
   }
 
-  // ---- THE FAN
-  Widget _fan() => LayoutBuilder(builder: (context, box) {
-        final w = box.maxWidth, h = box.maxHeight, r = math.min(w * .467, h * .285), c = Offset(w / 2, h * .535), pad = MediaQuery.paddingOf(context);
-        // a full circle always: fewer than five posts stand in it more than once
-        final n = posts.isEmpty ? 6 : posts.length >= 5 ? math.min(posts.length, 10) : posts.length * (6 / posts.length).ceil();
-        return Stack(children: [
-          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, c.dy / h * 2 - 1), radius: r * 2.2 / math.min(w, h), colors: const [Color(0xFF1B2036), _black])))),
-          Positioned.fill(
-            child: GestureDetector(
-              key: const Key('lion-fan'),
-              behavior: HitTestBehavior.opaque,
-              onPanDown: (_) => turn.stop(),
-              onPanUpdate: (d) {
-                final a = d.localPosition - c, b = a - d.delta;
-                if (a.distance < 24) return;
-                var x = a.direction - b.direction;
-                if (x > math.pi) x -= 2 * math.pi;
-                if (x < -math.pi) x += 2 * math.pi;
-                turn.value += x;
-              },
-              onPanEnd: (d) {
-                if (still) return;
-                final v = d.velocity.pixelsPerSecond.dx.abs() + d.velocity.pixelsPerSecond.dy.abs();
-                if (v < 60) return;
-                final k = _spin(d.velocity.pixelsPerSecond, d.localPosition - c);
-                turn.animateWith(FrictionSimulation(.12, turn.value, k.clamp(-14, 14)));
-              },
-              onTapUp: (d) {
-                final a = d.localPosition - c;
-                if (posts.isEmpty || a.distance > r * 1.04) return;
-                if (a.distance < r * .34) return _show(0);
-                final step = 2 * math.pi / n, k = (((a.direction + math.pi / 2 - turn.value) / step).round() % n + n) % n;
-                HapticFeedback.selectionClick();
-                _show(k % posts.length);
-              },
-              child: AnimatedBuilder(
-                animation: Listenable.merge([open, turn]),
-                builder: (_, __) {
-                  final o = Curves.easeOutCubic.transform((open.value / .85).clamp(0.0, 1.0)), sc = .25 + .75 * Curves.easeOutCubic.transform((open.value / .55).clamp(0.0, 1.0));
-                  final rot = turn.value - 2 * math.pi / 3 * (1 - Curves.easeInOut.transform(open.value));
-                  return Stack(children: [
-                    if (posts.isNotEmpty && open.value > 0)
-                      for (final k in _order(n)) _blade(posts[k % posts.length], c, r * sc, -math.pi / 2 + rot + (k > n / 2 ? k - n : k) * 2 * math.pi / n * o, 2 * math.pi / n, k),
-                    Positioned(left: c.dx - r * .286, top: c.dy - r * .286, child: lionFace(r * .572, 2)),
-                  ]);
-                },
-              ),
+  // ---- THE WALL
+  Widget _wall(BoxConstraints box) {
+    final pad = MediaQuery.paddingOf(context), side = DS.s3 + pad.left, w = math.min(box.maxWidth - side * 2, 920.0), l = shown;
+    final title = page.isEmpty ? 'Advertise Corner' : [_s(page['title']), _s(page['gold'])].where((x) => x.isNotEmpty).join(' ');
+    return Center(
+      child: SizedBox(
+        width: w + side * 2,
+        child: Column(children: [
+          Padding(padding: EdgeInsets.fromLTRB(side, pad.top + DS.s2, side, DS.s3), child: Column(children: [
+          Row(children: [
+            IconButton(key: const Key('lion-close'), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 21, color: Colors.white)),
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title.isEmpty ? 'Advertise Corner' : title, key: const Key('lion-title'), style: royal(22, Colors.white)))),
+            const SizedBox(width: DS.s2),
+            lionFace(46, 1.8),
+          ]),
+          const SizedBox(height: DS.s3),
+          _bar(),
+          ])),
+          Expanded(child: ListView(key: const Key('lion-wall'), padding: EdgeInsets.fromLTRB(side, 0, side, pad.bottom + DS.s6), children: [
+          if (people.isNotEmpty && kind == 'all') ...[_bdayTile(), const SizedBox(height: 10)],
+          if (!got) for (final h in const [260.0, 150.0, 150.0]) Container(height: h, margin: const EdgeInsets.only(bottom: 10), decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18))),
+          if (got && l.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 48), child: m.Text(kind == 'video' ? w3('No videos now.', 'आता video नाही.', 'अभी video नहीं।') : w3('No photos now.', 'आता photo नाही.', 'अभी photo नहीं।'), key: const Key('lion-none'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: _soft))),
+          if (got) ...(list ? _rows(l, w) : _groups(l, w)),
+          ])),
+        ]),
+      ),
+    );
+  }
+
+  Widget _bar() {
+    Widget chip(String k, String t) => Semantics(
+          button: true,
+          selected: kind == k,
+          child: GestureDetector(
+            key: Key('lion-k-$k'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => kind = k),
+            child: Container(
+              height: 44,
+              margin: const EdgeInsets.only(right: DS.s2),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: kind == k ? _gold : _card, borderRadius: BorderRadius.circular(14)),
+              child: m.Text(t, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kind == k ? _ink : Colors.white)),
             ),
           ),
-          Positioned(
-            left: DS.s6,
-            right: DS.s6,
-            top: pad.top + math.max(12, (c.dy - r - pad.top) * .28),
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: open,
-                builder: (_, child) => Opacity(opacity: ((open.value - .5) / .35).clamp(0.0, 1.0), child: child),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  _headline(page.isEmpty ? _t('What’s', 'नवीन') : _s(page['title']), page.isEmpty ? _t('new.', 'काय.') : _s(page['gold']), Colors.white, math.min(w * .097, h * .06), oneLine: true),
-                  const SizedBox(height: DS.s2),
-                  m.Text(page.isEmpty ? _t('Turn the fan. Tap to open.', 'पंखा फिरवा. उघडायला दाबा.') : _s(page['sub']), key: const Key('lion-sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Color(0xFFA9B0C2))),
-                ]),
-              ),
-            ),
+        );
+    Widget way(bool v, IconData i, String tip) => Semantics(
+          button: true,
+          selected: list == v,
+          label: tip,
+          child: GestureDetector(
+            key: Key(v ? 'lion-list' : 'lion-grid'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => list = v),
+            child: Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: list == v ? _gold : null, borderRadius: BorderRadius.circular(14)), child: Icon(i, size: 20, color: list == v ? _ink : Colors.white)),
           ),
-          Positioned(left: 0, right: 0, bottom: pad.bottom + math.max(DS.s4, h * .05), child: Center(child: _x(false, 46))),
-        ]);
-      });
+        );
+    return Row(children: [
+      Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [chip('all', w3('All', 'सगळे', 'सभी')), chip('photo', w3('Photos', 'Photos', 'Photos')), chip('video', w3('Videos', 'Videos', 'Videos'))]))),
+      Container(decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(14)), child: Row(children: [way(false, Icons.grid_view_rounded, w3('Pictures', 'चित्रे', 'चित्र')), way(true, Icons.menu_rounded, w3('List', 'यादी', 'सूची'))])),
+    ]);
+  }
 
-  /// how fast the fan goes on after the finger left it (radians a second)
-  double _spin(Offset v, Offset from) => from.distance < 24 ? 0 : (from.dx * v.dy - from.dy * v.dx) / (from.distance * from.distance);
-
-  /// the blades at the back first, the top one last
-  List<int> _order(int n) => [for (var k = n - 1; k >= 0; k--) k]..sort((a, b) => math.min(b, n - b).compareTo(math.min(a, n - a)));
-
-  Widget _blade(LionPost p, Offset c, double r, double mid, double step, int k) {
-    final path = _bladePath(c, r * .352, r, mid, step - .038), on = c + Offset(math.cos(mid), math.sin(mid)) * r * .676;
-    final wide = r * (.88 * math.max(step, .8)), high = wide * 2.163, x = p.ad.fx / 100, y = p.ad.fy / 100;
-    return Positioned.fill(
-      child: Semantics(
-        button: true,
-        label: p.head.isEmpty ? p.ad.title : p.head,
-        onTap: () => _show(k % posts.length),
-        child: CustomPaint(
-          foregroundPainter: _Edge(path),
-          child: ClipPath(
-            clipper: _Shape(path),
-            child: ColoredBox(
-              color: p.light ? const Color(0xFFA9AFBA) : _black,
-              child: Stack(children: [
-                if (p.own) Positioned(left: on.dx - r * .5, top: on.dy - r * .5, width: r, height: r, child: Image.asset(kLionPic, fit: BoxFit.cover)),
-                if (p.still.isNotEmpty)
-                  Positioned(
-                    left: on.dx - wide * x,
-                    top: on.dy - high * y,
-                    width: wide,
-                    height: high,
-                    child: Image.network(p.still, fit: BoxFit.cover, gaplessPlayback: true, filterQuality: FilterQuality.medium, errorBuilder: (_, __, ___) => const SizedBox.expand(), frameBuilder: (_, w, f, sync) => sync || still ? w : AnimatedOpacity(opacity: f == null ? 0 : 1, duration: const Duration(milliseconds: 260), child: w)),
-                  ),
+  Widget _bdayTile() {
+    final n = people.length, one = people.first;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: const Key('lion-bday'),
+        borderRadius: BorderRadius.circular(18),
+        onTap: _story,
+        child: Ink(
+          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF14235C), Color(0xFF223E9C)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFD9A93F), width: 1.2)),
+          child: CustomPaint(
+            painter: const Confetti(seed: 5),
+            child: Padding(
+              padding: const EdgeInsets.all(DS.s3 + 2),
+              child: Row(children: [
+                SizedBox(
+                  width: 44.0 + 24 * (math.min(n, 4) - 1),
+                  height: 44,
+                  child: Stack(children: [for (final (i, p) in people.take(4).indexed) Positioned(left: i * 24, child: rkFace('${p['name'] ?? ''}', '${p['photo'] ?? ''}', size: 44))]),
+                ),
+                const SizedBox(width: DS.s3),
+                Expanded(child: m.Text(n == 1 ? w3('Happy Birthday, ${bdayFirst(one['name'])}', '${bdayFirst(one['name'])} यांचा आज वाढदिवस', '${bdayFirst(one['name'])} का आज जन्मदिन') : w3('$n Birthdays Today', 'आज $n जणांचे वाढदिवस', 'आज $n लोगों के जन्मदिन'), style: royal(16.5, Colors.white))),
+                const Icon(Icons.chevron_right_rounded, size: 24, color: _gold),
               ]),
             ),
           ),
@@ -332,97 +382,253 @@ class _LionPageState extends State<LionPage> with TickerProviderStateMixin, Widg
     );
   }
 
-  // ---- ONE POST
-  Widget _post(LionPost p) => LayoutBuilder(builder: (context, box) {
-        final w = box.maxWidth, h = box.maxHeight, pad = MediaQuery.paddingOf(context), ink = p.light ? const Color(0xFF0B0D14) : Colors.white, soft = p.light ? const Color(0xFF4C5468) : const Color(0xFFA9B0C2), ground = p.light ? const Color(0xFFA9AFBA) : Colors.black;
-        final words = Column(mainAxisSize: MainAxisSize.min, children: [
-          _headline(p.head, p.gold, ink, math.min(w * .1, h * .06)),
-          if (p.sub.isNotEmpty) ...[const SizedBox(height: DS.s2), m.Text(p.sub, key: const Key('lion-line'), textAlign: TextAlign.center, style: TextStyle(fontSize: 16.5, height: 1.35, color: soft))],
-          if (p.text.isNotEmpty) ...[const SizedBox(height: DS.s2), m.Text(p.text, textAlign: TextAlign.center, maxLines: 6, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.45, color: soft))],
-          if (p.btn.isNotEmpty) ...[
-            const SizedBox(height: DS.s4),
-            FilledButton(
-              key: const Key('lion-btn'),
-              style: FilledButton.styleFrom(backgroundColor: p.light ? const Color(0xFF0B0D14) : Colors.white, foregroundColor: p.light ? Colors.white : const Color(0xFF0B0D14), minimumSize: const Size(88, 44), padding: const EdgeInsets.symmetric(horizontal: 22), shape: const StadiumBorder()),
-              onPressed: () => _press(p),
-              child: m.Text(p.btn, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-            ),
-          ],
-        ]);
-        return ColoredBox(
-          color: ground,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragEnd: posts.length < 2
-                ? null
-                : (d) {
-                    final v = d.primaryVelocity ?? 0;
-                    if (v.abs() > 80) _show((at + (v < 0 ? 1 : posts.length - 1)) % posts.length);
-                  },
-            child: Stack(fit: StackFit.expand, children: [
-              if (p.own)
-                Align(
-                  alignment: const Alignment(0, .12),
-                  child: ShaderMask(
-                    shaderCallback: (b) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)], stops: [0, .22, .72, 1]).createShader(b),
-                    child: SizedBox(width: w, height: math.min(w * 1.1, h * .56), child: Image.asset(kLionPic, fit: BoxFit.cover, alignment: const Alignment(-.2, -.4))),
-                  ),
-                )
-              else
-                AdMedia(post: p.ad, playing: front, muted: muted, fit: p.whole ? BoxFit.contain : BoxFit.cover, soundButton: false, onDone: () {}),
-              Positioned(left: 0, right: 0, bottom: 0, height: h * .225, child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [ground.withValues(alpha: 0), ground.withValues(alpha: .92)], stops: const [0, .62]))))),
-              Positioned(
-                left: DS.s5,
-                right: DS.s5,
-                top: pad.top + math.max(56, h * .065),
-                child: still
-                    ? words
-                    : TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: 1),
-                        duration: const Duration(milliseconds: 700),
-                        curve: const Interval(.25, 1, curve: Curves.easeOut),
-                        builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 16 * (1 - v)), child: child)),
-                        child: words,
-                      ),
-              ),
-              Positioned(right: DS.s4, top: pad.top + DS.s2, child: _x(p.light, 44)),
-              if (p.ad.video)
-                Positioned(
-                  left: DS.s4,
-                  top: pad.top + DS.s2,
-                  child: _round('lion-sound', muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, muted ? _t('Sound on', 'आवाज चालू करा') : _t('Sound off', 'आवाज बंद करा'), p.light, 44, () => setState(() => muted = !muted)),
-                ),
-              if (posts.length > 1)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: pad.bottom + DS.s5,
-                  child: Center(
-                    child: Semantics(
-                      button: true,
-                      label: _t('All posts', 'सगळ्या posts'),
-                      child: GestureDetector(key: const Key('lion-mini'), behavior: HitTestBehavior.opaque, onTap: () => _show(-1), child: SizedBox(width: 120, height: 92, child: CustomPaint(painter: _Mini(posts.length, at, p.light), child: Align(alignment: Alignment.bottomCenter, child: lionFace(56, 2))))),
-                    ),
-                  ),
-                ),
-            ]),
-          ),
-        );
-      });
+  double _r(LionPost p) => p.own ? 1.1 : ratio[p.ad.id] ?? .62;
 
-  Widget _headline(String head, String gold, Color ink, double size, {bool oneLine = false}) {
-    final st = royal(size, ink).copyWith(height: 1.08, letterSpacing: -.02 * size, fontWeight: FontWeight.w800);
-    final g = ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (b) => _goldFill.createShader(b), child: m.Text(gold, textAlign: TextAlign.center, style: st.copyWith(color: Colors.white)));
-    if (oneLine) return FittedBox(fit: BoxFit.scaleDown, child: Row(key: const Key('lion-head'), mainAxisSize: MainAxisSize.min, children: [if (head.isNotEmpty) m.Text(head, style: st), if (head.isNotEmpty && gold.isNotEmpty) SizedBox(width: size * .26), if (gold.isNotEmpty) g]));
-    return Column(key: const Key('lion-head'), mainAxisSize: MainAxisSize.min, children: [if (head.isNotEmpty) m.Text(head, textAlign: TextAlign.center, style: st), if (gold.isNotEmpty) g]);
+  /// the pinned one (or the first) and every wide picture across the page; the others in columns that end on one line
+  List<Widget> _groups(List<int> l, double w) {
+    const gap = 10.0;
+    final cols = w > 560 ? 3 : 2, out = <Widget>[];
+    var buf = <int>[];
+    void flush() {
+      if (buf.isEmpty) return;
+      final c = math.min(cols, buf.length), cw = (w - gap * (c - 1)) / c, col = List.generate(c, (_) => <int>[]), h = List.filled(c, 0.0);
+      if (c == 1) {
+        out.add(_tile(buf.first, w, math.min(w / _r(posts[buf.first]), w * .95)));
+      } else {
+        for (final i in buf) {
+          final k = h.indexOf(h.reduce(math.min));
+          col[k].add(i);
+          h[k] += _high(posts[i], cw) + (_over(posts[i]) ? 0 : 74) + gap;
+        }
+        out.add(IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var k = 0; k < c; k++) ...[
+              if (k > 0) const SizedBox(width: gap),
+              SizedBox(
+                width: cw,
+                child: Column(children: [
+                  for (final (n, i) in col[k].indexed) ...[if (n > 0) const SizedBox(height: gap), if (n == col[k].length - 1) Expanded(child: _tile(i, cw, _high(posts[i], cw), grows: true)) else _tile(i, cw, _high(posts[i], cw))],
+                ]),
+              ),
+            ],
+          ]),
+        ));
+      }
+      out.add(const SizedBox(height: gap));
+      buf = [];
+    }
+
+    for (final (n, i) in l.indexed) {
+      final p = posts[i];
+      if (p.pin || n == 0 || _r(p) > 1.7) {
+        flush();
+        out
+          ..add(_tile(i, w, (w / _r(p)).clamp(w * .45, w * .86).clamp(0, math.max(150, math.min(460, MediaQuery.sizeOf(context).height * .5))), hero: true))
+          ..add(const SizedBox(height: gap));
+      } else {
+        buf.add(i);
+        if (buf.length == cols * 3) flush();
+      }
+    }
+    flush();
+    return out;
   }
 
-  Widget _x(bool light, double size) => _round('lion-close', Icons.close_rounded, MaterialLocalizations.of(context).closeButtonTooltip, light, size, () => Navigator.of(context).pop());
+  double _high(LionPost p, double w) => w / _r(p).clamp(.6, 1.7);
 
-  Widget _round(String key, IconData icon, String tip, bool light, double size, VoidCallback go) => Material(
-        color: light ? const Color(0x33000000) : const Color(0xFF2A2B2F),
+  /// an upright poster has its own empty place for the words: they stand on it
+  bool _over(LionPost p) => _r(p) < .62;
+
+  Widget _still(LionPost p) => p.own
+      ? Image.asset(kLionPic, fit: BoxFit.cover, alignment: const Alignment(-.2, -.4))
+      : p.still.isEmpty
+          ? const ColoredBox(color: _card)
+          : Transform.scale(scale: p.ad.fz, alignment: p.ad.at, child: Image.network(p.still, fit: BoxFit.cover, alignment: p.ad.at, gaplessPlayback: true, filterQuality: FilterQuality.medium, errorBuilder: (_, __, ___) => const ColoredBox(color: _card)));
+
+  Widget _play(double s) => Center(child: Container(width: s, height: s, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xA6161A22), border: Border.all(color: Colors.white, width: 1.6)), child: Icon(Icons.play_arrow_rounded, size: s * .56, color: Colors.white)));
+
+  Widget _tile(int i, double w, double h, {bool hero = false, bool grows = false}) {
+    final p = posts[i], over = !hero && _over(p), key = GlobalObjectKey('lion-tile-${p.ad.id}');
+    final media = Stack(children: [
+      SizedBox(width: w, height: h),
+      Positioned.fill(child: _still(p)),
+      if (hero) const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x00000000), Color(0xC9000000)], stops: [0, .45, 1])))),
+      if (over) Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.light ? const [Color(0xB3FFFFFF), Color(0x00FFFFFF)] : const [Color(0xB3000000), Color(0x00000000)], stops: const [0, .5])))),
+      if (p.ad.video) Positioned.fill(child: _play(hero ? 58 : 42)),
+      if (p.pin)
+        Positioned(
+          left: DS.s3,
+          top: DS.s3,
+          child: Container(
+            key: Key('lion-pin-${p.ad.id}'),
+            padding: const EdgeInsets.fromLTRB(9, 5, 11, 5),
+            decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(9)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.push_pin_rounded, size: 14, color: _ink), const SizedBox(width: 5), m.Text(w3('Pinned', 'Pinned', 'Pinned'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _ink))]),
+          ),
+        ),
+      if (hero) Positioned(left: DS.s4 + 2, right: DS.s6, bottom: DS.s4, child: m.Text(p.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: royal(w > 560 ? 27 : 24, Colors.white).copyWith(height: 1.14))),
+      if (over)
+        Positioned(
+          left: DS.s3 + 2,
+          right: DS.s3,
+          top: DS.s3 + 2,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            m.Text(p.title, maxLines: 4, overflow: TextOverflow.ellipsis, style: royal(16.5, p.light ? const Color(0xFF0B1536) : Colors.white).copyWith(height: 1.18)),
+            if (p.sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: m.Text(p.sub, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, height: 1.3, color: p.light ? const Color(0xFF26314F) : const Color(0xFFE3E8F4)))),
+          ]),
+        ),
+    ]);
+    final words = hero
+        ? (p.sub.isEmpty ? null : m.Text(p.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.35, color: Colors.white)))
+        : over
+            ? null
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                m.Text(p.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: royal(14.5, Colors.white).copyWith(height: 1.2)),
+                if (p.sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(p.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.35, color: _soft))),
+              ]);
+    return Semantics(
+      button: true,
+      label: p.title,
+      child: GestureDetector(
+        key: Key('lion-p-${p.ad.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _press0(i, key),
+        child: Container(
+          key: key,
+          width: w,
+          decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18)),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: _line)),
+          clipBehavior: Clip.antiAlias,
+          child: Column(mainAxisSize: grows ? MainAxisSize.max : MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            grows ? Expanded(child: media) : SizedBox(height: h, child: media),
+            if (words != null) Padding(padding: const EdgeInsets.fromLTRB(DS.s3 + 2, DS.s3, DS.s3, DS.s3 + 1), child: words),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void _press0(int i, GlobalKey k) {
+    HapticFeedback.selectionClick();
+    final b = k.currentContext?.findRenderObject();
+    _show(i, b is RenderBox && b.hasSize ? b.localToGlobal(Offset.zero) & b.size : null);
+  }
+
+  // ---- THE SAME POSTS AS A LIST
+  List<Widget> _rows(List<int> l, double w) => [
+        if (l.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DS.s1, DS.s1, DS.s1, DS.s3),
+            child: Row(children: [
+              Expanded(child: m.Text(w3('Latest Updates', 'नवीन माहिती', 'नई जानकारी'), style: royal(18, Colors.white))),
+              m.Text(l.length == 1 ? w3('1 post', '1 post', '1 post') : w3('${l.length} posts', '${l.length} posts', '${l.length} posts'), style: const TextStyle(fontSize: 13.5, color: _soft)),
+            ]),
+          ),
+        for (final i in l) _row(i),
+      ];
+
+  Widget _row(int i) {
+    final p = posts[i], key = GlobalObjectKey('lion-row-${p.ad.id}');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Semantics(
+        button: true,
+        label: p.title,
+        child: GestureDetector(
+          key: Key('lion-r-${p.ad.id}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _press0(i, key),
+          child: Container(
+            key: key,
+            padding: const EdgeInsets.all(DS.s2),
+            decoration: BoxDecoration(color: p.pin ? const Color(0xFF2B2410) : _card, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.pin ? const Color(0xFF8A6B26) : _line)),
+            child: Row(children: [
+              ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 112, height: 74, child: Stack(fit: StackFit.expand, children: [_still(p), if (p.ad.video) _play(34)]))),
+              const SizedBox(width: DS.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  m.Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: royal(14.5, Colors.white).copyWith(height: 1.22)),
+                  if (p.sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text(p.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.8, height: 1.35, color: _soft))),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, size: 24, color: _gold),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---- ONE POST: it grows from its place
+  Widget _open(LionPost p, BoxConstraints box) {
+    final pad = MediaQuery.paddingOf(context), cw = math.min(box.maxWidth - DS.s3 * 2, 560.0), room = box.maxHeight - pad.vertical - DS.s6 * 2, h = p.whole ? math.min(cw / _r(p), room * .72) : math.min(cw / _r(p).clamp(.62, 1.9), room * (p.text.isEmpty ? .7 : .6));
+    final card = GestureDetector(
+      key: const Key('lion-open'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () {},
+      onHorizontalDragEnd: (d) => (d.primaryVelocity ?? 0).abs() > 80 ? _step((d.primaryVelocity ?? 0) < 0 ? 1 : -1) : null,
+      child: Container(
+        width: cw,
+        constraints: BoxConstraints(maxHeight: room),
+        decoration: BoxDecoration(color: const Color(0xFF161D2C), borderRadius: BorderRadius.circular(22)),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          child: AnimatedSwitcher(
+            duration: Duration(milliseconds: still ? 0 : 260),
+            child: Column(key: ValueKey('post-${p.ad.id}'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(
+                height: h,
+                child: Stack(fit: StackFit.expand, children: [
+                  if (p.own) _still(p) else ColoredBox(color: Colors.black, child: AdMedia(post: p.ad, playing: front, muted: muted, fit: p.whole ? BoxFit.contain : BoxFit.cover, soundButton: false, onDone: () {})),
+                  Positioned(right: DS.s3, top: DS.s3, child: _round('lion-shut', Icons.close_rounded, MaterialLocalizations.of(context).closeButtonTooltip, _shut)),
+                  if (p.ad.video) Positioned(left: DS.s3, top: DS.s3, child: _round('lion-sound', muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, muted ? _t('Sound on', 'आवाज चालू करा') : _t('Sound off', 'आवाज बंद करा'), () => setState(() => muted = !muted))),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DS.s5, DS.s4, DS.s5, DS.s5),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  m.Text(p.title, key: const Key('lion-head'), style: royal(23, Colors.white).copyWith(height: 1.18)),
+                  if (p.sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: m.Text(p.sub, key: const Key('lion-line'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.35, color: _gold))),
+                  if (p.text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(p.text, style: const TextStyle(fontSize: 14.5, height: 1.5, color: Color(0xFFDDE2EE)))),
+                  if (p.btn.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: DS.s4),
+                      child: FilledButton(
+                        key: const Key('lion-btn'),
+                        style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink, minimumSize: const Size(120, 46), padding: const EdgeInsets.symmetric(horizontal: 22), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                        onPressed: () => _press(p),
+                        child: m.Text(p.btn, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    return AnimatedBuilder(
+      animation: grow,
+      child: card,
+      builder: (_, child) {
+        final v = Curves.easeOutCubic.transform(grow.value), a = from, c = Offset(box.maxWidth / 2, box.maxHeight / 2), s = a == null ? .92 : (a.width / cw).clamp(.2, 1.0), d = a == null ? Offset.zero : (a.center - c) * (1 - v);
+        return GestureDetector(
+          key: const Key('lion-dim'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _shut,
+          child: ColoredBox(
+            color: Colors.black.withValues(alpha: .72 * v),
+            child: Center(child: Opacity(opacity: (v * 1.6).clamp(0, 1), child: Transform.translate(offset: d, child: Transform.scale(scale: s + (1 - s) * v, child: child)))),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _round(String key, IconData icon, String tip, VoidCallback go) => Material(
+        color: const Color(0xB3121620),
         shape: const CircleBorder(),
-        child: InkWell(key: Key(key), customBorder: const CircleBorder(), onTap: go, child: Tooltip(message: tip, child: SizedBox(width: size, height: size, child: Icon(icon, size: 20, color: light ? const Color(0xFF0B0D14) : Colors.white)))),
+        child: InkWell(key: Key(key), customBorder: const CircleBorder(), onTap: go, child: Tooltip(message: tip, child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 21, color: Colors.white)))),
       );
 }
 
@@ -430,50 +636,6 @@ class _LionPageState extends State<LionPage> with TickerProviderStateMixin, Widg
 Widget lionFace(double size, double line) => Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B0D14), border: Border.all(color: _goldLine, width: line)),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B0D14), border: Border.all(color: _gold, width: line)),
       child: ClipOval(child: Transform.scale(scale: 1.22, child: Image.asset(kLionPic, fit: BoxFit.cover, alignment: const Alignment(-.12, -.06)))),
     );
-
-Path _bladePath(Offset c, double r0, double r1, double mid, double span) {
-  final a = mid - span / 2;
-  return Path()
-    ..arcTo(Rect.fromCircle(center: c, radius: r1), a, span, true)
-    ..arcTo(Rect.fromCircle(center: c, radius: r0), a + span, -span, false)
-    ..close();
-}
-
-class _Shape extends CustomClipper<Path> {
-  const _Shape(this.path);
-  final Path path;
-  @override
-  Path getClip(Size size) => path;
-  @override
-  bool shouldReclip(_Shape old) => old.path != path;
-}
-
-class _Edge extends CustomPainter {
-  const _Edge(this.path);
-  final Path path;
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..shader = _goldFill.createShader(path.getBounds()));
-  @override
-  bool shouldRepaint(_Edge old) => old.path != path;
-}
-
-/// the small fan at the foot of a post: the gold blade is the one that is open
-class _Mini extends CustomPainter {
-  const _Mini(this.n, this.at, this.light);
-  final int n, at;
-  final bool light;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height - 28), k = math.min(n, 9), step = math.min(23.0, 150 / math.max(1, k - 1)) * math.pi / 180, on = at % k;
-    for (var i = 0; i < k; i++) {
-      final a = -math.pi / 2 + (i - (k - 1) / 2) * step;
-      canvas.drawPath(_bladePath(c, 36, i == on ? 56 : 49, a, step * .78), Paint()..color = i == on ? _gold : (light ? const Color(0x300A1236) : const Color(0x3AFFFFFF)));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Mini old) => old.at != at || old.n != n || old.light != light;
-}

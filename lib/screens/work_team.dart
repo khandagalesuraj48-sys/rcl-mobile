@@ -14,17 +14,20 @@ import 'package:flutter/material.dart' as m show Text;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/attend.dart' show indiaTime;
+import '../core/chat_voice.dart';
 import '../core/ds.dart';
 import '../core/my_work.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal_kit.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
+import '../ui/theme.dart' show royal;
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_me.dart' show hrFace, kMeSky;
-import 'messages.dart' show FileHold, FilesRow;
+import 'messages.dart' show FileHold, FilesRow, askAttachAny, fileSign, saveFile;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import 'my_work.dart' show WorkScoreScreen, kWorkGold, kWorkSoft, repLine, workAmber, workDay, workGreen, workLook, workRed, workSign, workState;
 
@@ -230,6 +233,7 @@ class _WorkFilesState extends State<WorkFiles> {
     _load();
   }
 
+  static bool _seen(Map f) => f['kind'] != 'voice' && f['kind'] != 'file';
   Future<List<Map>> _read() async => wl((await widget.ask({'action': 'workFiles', ...widget.of}))['files']);
   Future<void> _load() async {
     try {
@@ -241,7 +245,7 @@ class _WorkFilesState extends State<WorkFiles> {
   }
 
   void _open(int at) => Navigator.of(context).push(hrRoute<void>(FileViewer(title: widget.title, start: at, files: [
-        for (final (i, f) in files!.where((f) => f['kind'] != 'voice').indexed) ViewFile(name: ws(f['name']).isNotEmpty ? ws(f['name']) : '${widget.title} ${i + 1}', mime: f['kind'] == 'pdf' ? 'application/pdf' : 'image/jpeg', sub: '', link: () async => ws((await _read()).where((f) => f['kind'] != 'voice').elementAt(i)['url'])),
+        for (final (i, f) in files!.where(_seen).indexed) ViewFile(name: ws(f['name']).isNotEmpty ? ws(f['name']) : '${widget.title} ${i + 1}', mime: f['kind'] == 'pdf' ? 'application/pdf' : 'image/jpeg', sub: '', link: () async => ws((await _read()).where(_seen).elementAt(i)['url'])),
       ])));
 
   @override
@@ -249,15 +253,31 @@ class _WorkFilesState extends State<WorkFiles> {
     if (err.isNotEmpty) return m.Text(err, style: TextStyle(fontSize: 13, color: workRed));
     final l = files;
     if (l == null) return const Padding(padding: EdgeInsets.all(DS.s3), child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)));
-    final ph = [for (final f in l) if (f['kind'] != 'voice') f], v = l.where((f) => f['kind'] == 'voice').firstOrNull;
+    final ph = [for (final f in l) if (_seen(f)) f];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       if (ph.isNotEmpty)
         Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
           for (final (i, f) in ph.indexed) GestureDetector(key: Key('wf-$i'), onTap: () => _open(i), child: f['kind'] == 'pdf' ? Container(width: 104, height: 104, padding: const EdgeInsets.all(DS.s2), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.picture_as_pdf_rounded, size: 34, color: sk.link), const SizedBox(height: 4), m.Text(ws(f['name']), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: sk.ink))])) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(ws(f['url']), width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFDDE3EE), child: Icon(Icons.image_outlined, color: sk.muted))))),
         ]),
-      if (v != null)
+      for (final (i, f) in l.where((f) => f['kind'] == 'file').indexed)
+        InkWell(
+          key: Key('wf-f$i'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            final api = SessionScope.read(context).api;
+            saveFile(context, ws(f['name']), () => api.fileBytes(ws(f['url'])));
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            margin: const EdgeInsets.only(top: DS.s2),
+            padding: const EdgeInsets.symmetric(horizontal: DS.s3),
+            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(fileSign('file', ws(f['name'])), size: 24, color: sk.link), const SizedBox(width: DS.s2 + 2), Flexible(child: m.Text(ws(f['name']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink))), const SizedBox(width: DS.s2 + 2), Icon(Icons.download_rounded, size: 21, color: sk.muted)]),
+          ),
+        ),
+      for (final (i, v) in l.where((f) => f['kind'] == 'voice').indexed)
         TextButton.icon(
-          key: const Key('wf-voice'),
+          key: Key(i == 0 ? 'wf-voice' : 'wf-voice$i'),
           onPressed: () async {
             try {
               await launchUrl(Uri.parse(ws(v['url'])), mode: LaunchMode.externalApplication);
@@ -304,59 +324,109 @@ class PersonWorkScreen extends StatelessWidget {
 }
 
 /* ───────────────────────── A ONE-TIME TASK ───────────────────────── */
+/// (3.270.0, his approved picture 26 – "ekach task multiple loka madhe deta yeil"; "asign kelela task edit … krta yetil") NEW TASK / EDIT TASK: the task, its details, the last date and time, one or many people, any file, a voice note.
+/// [edit] – a task of his own (workTasks 'given'): its words, date, time and more files; the people are changed from its ⋮.
 class GiveTaskScreen extends StatefulWidget {
-  const GiveTaskScreen({super.key, required this.ask, this.to = const {}});
+  const GiveTaskScreen({super.key, required this.ask, this.to = const {}, this.edit});
   final HrAsk ask;
   final Map to;
+  final Map? edit;
   @override
   State<GiveTaskScreen> createState() => _GiveTaskScreenState();
 }
 
 class _GiveTaskScreenState extends State<GiveTaskScreen> {
-  final what = TextEditingController();
-  late Map to = widget.to;
-  late String due = today;
+  late final what = TextEditingController(text: ws(widget.edit?['what'])), more = TextEditingController(text: ws(widget.edit?['details']));
+  late final List<Map> to = [if (widget.to.isNotEmpty) widget.to];
+  late String due = ws(widget.edit?['due']).isEmpty ? today : ws(widget.edit?['due']), time = ws(widget.edit?['time']);
   bool busy = false;
   late final FileHold hold = FileHold(widget.ask, (a, b, c) => SessionScope.read(context).api.hrFile(a, b, c), via: 'workFileUrl');
+  final voice = ChatVoice();
+  int rec = -1;
+  Timer? _t;
   String err = '';
   late final String cid = WorkSend(widget.ask, (a, b, c) async {}).cid;
+  bool get edit => widget.edit != null;
 
   String get today => DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30)).toIso8601String().substring(0, 10);
 
   @override
   void dispose() {
+    _t?.cancel();
+    unawaited(voice.dispose());
     hold.dispose();
     what.dispose();
+    more.dispose();
     super.dispose();
   }
 
   Future<void> _who() async {
-    final p = await Navigator.of(context).push<Map>(hrRoute<Map>(_WhoScreen(ask: widget.ask)));
-    if (p != null && mounted) {
+    final l = await Navigator.of(context).push<List<Map>>(hrRoute<List<Map>>(PickPeopleScreen(ask: widget.ask, have: to)));
+    if (l != null && mounted) {
       setState(() {
-        to = p;
+        to
+          ..clear()
+          ..addAll(l);
         err = '';
       });
     }
   }
 
   Future<void> _date() async {
-    final t = DateTime.parse(today), d = await showDatePicker(context: context, initialDate: DateTime.parse(due), firstDate: t, lastDate: t.add(const Duration(days: 365)));
+    final t = DateTime.parse(today), at = DateTime.parse(due), d = await showDatePicker(context: context, initialDate: at.isBefore(t) ? t : at, firstDate: t, lastDate: t.add(const Duration(days: 365)));
     if (d != null && mounted) setState(() => due = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}');
   }
 
+  Future<void> _clock() async {
+    final h = int.tryParse(time.split(':').first), t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: h ?? 18, minute: h == null ? 0 : int.parse(time.split(':').last)));
+    if (t != null && mounted) setState(() => time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
+  }
+
+  Future<void> _attach() async {
+    final h = await askAttachAny(context, place: false, voice: false);
+    if (h != null) await hold.pick(h);
+  }
+
+  Future<void> _mic() async {
+    try {
+      if (!await voice.start()) {
+        if (mounted) toast(context, wt('Allow the microphone for a voice note.', 'आवाजासाठी microphone ची परवानगी द्या.', 'आवाज़ के लिए microphone की अनुमति दें।'), bad: true);
+        return;
+      }
+      if (!mounted) return;
+      setState(() => rec = 0);
+      _t = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        setState(() => rec++);
+        if (rec >= ChatVoice.maxSeconds) unawaited(_micEnd(true));
+      });
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
+  }
+
+  Future<void> _micEnd(bool keep) async {
+    final n = rec;
+    if (n < 0) return;
+    _t?.cancel();
+    setState(() => rec = -1);
+    final b = await voice.stop().catchError((_) => null);
+    if (keep && b != null && mounted) await hold.voice(b, n);
+  }
+
   Future<void> _give() async {
-    final w = what.text.trim(), bad = to.isEmpty ? wt('Please select the person.', 'कोणाला ते निवडा.') : w.length < 3 ? wt('Write the task.', 'काम लिहा.') : '';
+    final w = what.text.trim(), bad = w.length < 3 ? wt('Write the task.', 'काम लिहा.', 'काम लिखें।') : !edit && to.isEmpty ? wt('Please select the person.', 'कोणाला ते निवडा.', 'व्यक्ति चुनें।') : '';
     if (bad.isNotEmpty) return setState(() => err = bad);
-    if (hold.busy) return;
+    if (hold.busy || busy || rec >= 0) return;
     setState(() {
       busy = true;
       err = '';
     });
     try {
-      await widget.ask({'action': 'workTaskGive', 'client_id': cid, 'to': to['id'], 'what': w, 'due': due, if (hold.files.isNotEmpty) 'files': hold.body});
+      final body = {'what': w, 'details': more.text.trim(), 'due': due, 'time': time, if (hold.files.isNotEmpty) 'files': hold.body};
+      await widget.ask(edit ? {'action': 'workTaskEdit', 'id': widget.edit!['id'], ...body} : {'action': 'workTaskGive', 'client_id': cid, if (to.length == 1) 'to': to.first['id'] else 'tos': [for (final p in to) p['id']], ...body});
       if (!mounted) return;
-      toast(context, wt('Task assigned to ${to['name']}.', '${to['name']} यांना काम दिले.', '${to['name']} को काम दिया।'));
+      toast(context, edit ? wt('Task changed.', 'काम बदलले.', 'काम बदला।') : to.length == 1 ? wt('Task assigned to ${to.first['name']}.', '${to.first['name']} यांना काम दिले.', '${to.first['name']} को काम दिया।') : wt('Task assigned to ${to.length} people.', '${to.length} जणांना काम दिले.', '${to.length} लोगों को काम दिया।'));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -368,49 +438,112 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     }
   }
 
+  Widget _card(List<Widget> l) => Container(margin: const EdgeInsets.only(bottom: DS.s3), padding: const EdgeInsets.all(DS.s4), decoration: sk.box(radius: 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: l));
+
+  Widget _pick(String k, String label, String value, IconData i, VoidCallback go, {VoidCallback? off}) => InkWell(
+        key: Key(k),
+        borderRadius: BorderRadius.circular(18),
+        onTap: busy ? null : go,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.fromLTRB(DS.s4 - 2, DS.s2, DS.s2, DS.s2),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.line)),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [m.Text(label, style: TextStyle(fontSize: 12.5, color: sk.muted)), m.Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))])),
+            if (off != null) IconButton(key: Key('$k-x'), tooltip: wt('Remove', 'काढा', 'हटाएँ'), onPressed: off, icon: Icon(Icons.close_rounded, size: 18, color: sk.muted)) else Padding(padding: const EdgeInsets.only(right: DS.s2), child: Icon(i, size: 20, color: waitInk())),
+          ]),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     LangScope.of(context);
-    final t = today, days = [t, _plus(t, 1), _plus(t, 2)];
-    Widget label(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2), child: Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.muted)));
-    Widget chip(String k, String text, bool on, VoidCallback go) => ChoiceChip(key: Key(k), label: m.Text(text), selected: on, onSelected: busy ? null : (_) => go(), showCheckmark: false, selectedColor: sk.dark ? const Color(0xFF3A3427) : const Color(0xFF14224A), backgroundColor: sk.card, side: BorderSide(color: on ? Colors.transparent : sk.hair), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11), labelStyle: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: on ? Colors.white : sk.ink));
+    final pad = DS.page(MediaQuery.sizeOf(context).width), n = to.length;
     return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'Assign a task', mr: 'काम द्या', height: 64),
-      body: ListView(key: const Key('wg-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: _pad(context), children: [
-        label('Assign to', 'कोणाला'),
-        Material(color: Colors.transparent, child: InkWell(key: const Key('wg-to'), borderRadius: BorderRadius.circular(18), onTap: busy ? null : _who, child: Ink(decoration: sk.box(radius: 18), padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s4), child: Row(children: [Expanded(child: m.Text(to.isEmpty ? wt('Choose', 'निवडा') : '${to['name']} · ${to['code']}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: to.isEmpty ? sk.muted : sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.muted)])))),
-        label('Task', 'काय काम'),
-        TextField(key: const Key('wg-what'), controller: what, enabled: !busy, minLines: 3, maxLines: 8, maxLength: 500, keyboardType: TextInputType.multiline, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 15.5, color: sk.ink), decoration: InputDecoration(filled: true, fillColor: sk.card, counterText: '', border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)))),
-        label('Due date', 'कधीपर्यंत'),
-        Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-          chip('wg-d0', wt('Today', 'आज'), due == days[0], () => setState(() => due = days[0])),
-          chip('wg-d1', wt('Tomorrow', 'उद्या'), due == days[1], () => setState(() => due = days[1])),
-          chip('wg-d2', dayName(days[2]), due == days[2], () => setState(() => due = days[2])),
-          chip('wg-dx', days.contains(due) ? wt('Another day', 'दुसरा दिवस') : dayName(due), !days.contains(due), _date),
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: edit ? wt('Edit Task', 'काम बदला', 'काम बदलें') : wt('New Task', 'नवीन काम', 'नया काम')),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? const Color(0xFFEFE6CC)))),
+        padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s3 + MediaQuery.viewPaddingOf(context).bottom),
+        child: ListenableBuilder(listenable: hold, builder: (_, __) => rkButton(edit ? wt('Save', 'Save करा', 'Save करें') : n > 1 ? wt('Assign To $n People', '$n जणांना द्या', '$n लोगों को दें') : wt('Assign Task', 'काम द्या', 'काम दें'), key: const Key('wg-send'), height: 52, size: 16, busy: busy, onTap: hold.busy ? null : _give)),
+      ),
+      body: ListView(key: const Key('wg-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(pad, DS.s4, pad, DS.s6), children: [
+        if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wg-err'))),
+        _card([
+          TextField(key: const Key('wg-what'), controller: what, enabled: !busy, minLines: 1, maxLines: 5, maxLength: 500, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink), decoration: hrInput(label: wt('Task', 'काम', 'काम')).copyWith(counterText: '')),
+          const SizedBox(height: DS.s3),
+          TextField(key: const Key('wg-more'), controller: more, enabled: !busy, minLines: 2, maxLines: 8, maxLength: 2000, keyboardType: TextInputType.multiline, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 15, color: sk.ink), decoration: hrInput(label: wt('Details (optional)', 'माहिती (हवी असेल तर)', 'जानकारी (चाहें तो)')).copyWith(counterText: '')),
+          const SizedBox(height: DS.s3),
+          LayoutBuilder(builder: (_, b) {
+            final d = _pick('wg-due', wt('Last Date', 'शेवटची तारीख', 'अंतिम तारीख'), dayName(due), Icons.event_rounded, _date), c = _pick('wg-time', wt('Time', 'वेळ', 'समय'), time.isEmpty ? wt('Any time', 'कधीही', 'कभी भी') : ampm(time), Icons.schedule_rounded, _clock, off: time.isEmpty ? null : () => setState(() => time = ''));
+            return b.maxWidth < 270 ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [d, const SizedBox(height: DS.s2), c]) : Row(children: [Expanded(child: d), const SizedBox(width: DS.s2), Expanded(child: c)]);
+          }),
         ]),
-        const SizedBox(height: DS.s4),
-        label('Photo or PDF (optional)', 'Photo किंवा PDF (हवे असेल तर)'),
-        FilesRow(hold, button: true),
-        const SizedBox(height: DS.s3),
-        m.Text(wt('The task closes only after you accept it.', 'तुम्ही स्वीकारल्यावरच काम बंद होते.', 'आपके स्वीकारने पर ही काम बंद होगा।'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
-        if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wg-err'))),
-        const SizedBox(height: DS.s5),
-        hrButton('Assign task', 'काम द्या', key: const Key('wg-send'), busy: busy, onTap: _give),
+        if (!edit)
+          _card([
+            Row(children: [
+              Expanded(child: m.Text(wt('Assign To', 'कोणाला', 'किसे'), style: royal(16.5, sk.ink))),
+              TextButton(key: const Key('wg-to'), onPressed: busy ? null : _who, style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: waitInk()), child: m.Text(wt('+ Add People', '+ लोक जोडा', '+ लोग जोड़ें'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
+            ]),
+            if (to.isEmpty) m.Text(wt('One or many people', 'एक किंवा अनेक जण', 'एक या कई लोग'), style: TextStyle(fontSize: 13.5, color: sk.muted)),
+            if (to.isNotEmpty)
+              Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
+                for (final p in to)
+                  Container(
+                    key: Key('wg-p-${p['code']}'),
+                    padding: const EdgeInsets.only(left: 4),
+                    decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(22)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      rkFace(ws(p['name']), ws(p['photo']), size: 34),
+                      const SizedBox(width: DS.s2),
+                      ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: m.Text(n == 1 ? ws(p['name']) : ws(p['name']).split(' ').first, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
+                      IconButton(tooltip: wt('Remove', 'काढा', 'हटाएँ'), onPressed: busy ? null : () => setState(() => to.remove(p)), icon: Icon(Icons.close_rounded, size: 18, color: sk.muted)),
+                    ]),
+                  ),
+              ]),
+          ]),
+        _card([
+          m.Text(edit ? wt('Add Files (optional)', 'Files जोडा (हवे असेल तर)', 'Files जोड़ें (चाहें तो)') : wt('Attach (optional)', 'जोडा (हवे असेल तर)', 'जोड़ें (चाहें तो)'), style: royal(16.5, sk.ink)),
+          ListenableBuilder(listenable: hold, builder: (_, __) => hold.files.isEmpty && hold.err.isEmpty ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.only(top: DS.s3), child: FilesRow(hold, button: true, any: _attach))),
+          const SizedBox(height: DS.s3),
+          if (rec >= 0)
+            Row(children: [
+              Icon(Icons.fiber_manual_record_rounded, size: 15, color: lateInk()),
+              const SizedBox(width: DS.s2),
+              Expanded(child: m.Text('${rec ~/ 60}:${(rec % 60).toString().padLeft(2, '0')}', key: const Key('wg-rec'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+              IconButton(key: const Key('wg-mic-x'), tooltip: wt('Delete', 'काढा', 'हटाएँ'), onPressed: () => _micEnd(false), icon: Icon(Icons.delete_outline_rounded, color: lateInk())),
+              const SizedBox(width: DS.s2),
+              SizedBox(width: 110, child: rkButton(wt('Add', 'जोडा', 'जोड़ें'), key: const Key('wg-mic-ok'), icon: Icons.check_rounded, height: 44, size: 14, onTap: () => _micEnd(true))),
+            ])
+          else
+            Row(children: [
+              Expanded(child: rkButton(wt('Any File', 'कोणतीही file', 'कोई भी file'), key: const Key('wg-file'), kind: RK.line, icon: Icons.attach_file_rounded, height: 48, size: 14, onTap: busy ? null : _attach)),
+              const SizedBox(width: DS.s2 + 2),
+              Expanded(child: rkButton(wt('Voice Note', 'आवाज', 'आवाज़'), key: const Key('wg-mic'), kind: RK.line, icon: Icons.mic_rounded, height: 48, size: 14, onTap: busy ? null : _mic)),
+            ]),
+        ]),
       ]),
     );
   }
 }
 
-class _WhoScreen extends StatefulWidget {
-  const _WhoScreen({required this.ask});
+/// ASSIGN TO – anybody of the company: Everyone · My team · My site, searched by name, code or site; ticked, one or many. [one]: pressed = chosen (hand over). [not]: the ones who have it already.
+class PickPeopleScreen extends StatefulWidget {
+  const PickPeopleScreen({super.key, required this.ask, this.have = const [], this.not = const {}, this.one = false, this.title = ''});
   final HrAsk ask;
+  final List<Map> have;
+  final Set<String> not;
+  final bool one;
+  final String title;
   @override
-  State<_WhoScreen> createState() => _WhoScreenState();
+  State<PickPeopleScreen> createState() => _PickPeopleScreenState();
 }
 
-class _WhoScreenState extends State<_WhoScreen> {
+class _PickPeopleScreenState extends State<PickPeopleScreen> {
   List<Map>? people;
-  String err = '', q = '';
+  late final List<Map> on = [...widget.have];
+  String err = '', q = '', part = '';
+  int total = 0, team = -1;
   Timer? _t;
   int _no = 0;
 
@@ -429,10 +562,12 @@ class _WhoScreenState extends State<_WhoScreen> {
   Future<void> _look() async {
     final n = ++_no;
     try {
-      final r = await widget.ask({'action': 'workPeople', 'q': q});
+      final r = await widget.ask({'action': 'workPeople', 'q': q, 'photos': true, if (part.isNotEmpty) 'part': part});
       if (mounted && n == _no) {
         setState(() {
-          people = wl(r['people']);
+          people = [for (final p in wl(r['people'])) if (!widget.not.contains(ws(p['id']))) p];
+          total = wn(r['total']).round();
+          if (r['team'] is num) team = wn(r['team']).round();
           err = '';
         });
       }
@@ -441,13 +576,29 @@ class _WhoScreenState extends State<_WhoScreen> {
     }
   }
 
+  void _tap(Map p) {
+    if (widget.one) return Navigator.of(context).pop([p]);
+    setState(() {
+      final i = on.indexWhere((x) => x['id'] == p['id']);
+      i < 0 ? on.add(p) : on.removeAt(i);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     LangScope.of(context);
-    final l = people;
+    final l = people, pad = DS.page(MediaQuery.sizeOf(context).width), n = on.length;
     return Scaffold(
-      appBar: hrHead(context, sky: kMeSky, title: 'Assign to', mr: 'कोणाला', height: 64),
-      body: ListView(key: const Key('ww-page'), padding: _pad(context), children: [
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: widget.title.isNotEmpty ? widget.title : wt('Assign To', 'कोणाला', 'किसे'), sub: widget.one ? wt('Choose one person', 'एक व्यक्ती निवडा', 'एक व्यक्ति चुनें') : n == 0 ? wt('Tick one or many', 'एक किंवा अनेक निवडा', 'एक या कई चुनें') : wt('$n chosen', '$n निवडले', '$n चुने')),
+      bottomNavigationBar: widget.one
+          ? null
+          : Container(
+              decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? const Color(0xFFEFE6CC)))),
+              padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s3 + MediaQuery.viewPaddingOf(context).bottom),
+              child: rkButton(n == 1 ? wt('Choose 1 Person', '1 व्यक्ती निवडा', '1 व्यक्ति चुनें') : wt('Choose $n People', '$n जण निवडा', '$n लोग चुनें'), key: const Key('ww-ok'), height: 52, size: 16, onTap: n == 0 ? null : () => Navigator.of(context).pop([...on])),
+            ),
+      body: ListView(key: const Key('ww-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(pad, DS.s4, pad, DS.s6), children: [
         TextField(
           key: const Key('ww-q'),
           onChanged: (v) {
@@ -455,13 +606,49 @@ class _WhoScreenState extends State<_WhoScreen> {
             _t?.cancel();
             _t = Timer(const Duration(milliseconds: 300), _look);
           },
-          decoration: InputDecoration(hintText: wt('Name or code', 'नाव किंवा code'), prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18))),
+          decoration: hrInput(hint: wt('Name, code or site', 'नाव, code किंवा site', 'नाम, code या site')).copyWith(prefixIcon: const Icon(Icons.search_rounded)),
         ),
+        const SizedBox(height: DS.s3),
+        rkChips([('', wt('Everyone', 'सगळे', 'सभी')), if (team != 0) ('team', wt('My Team', 'माझी टीम', 'मेरी टीम')), ('site', wt('My Site', 'माझी site', 'मेरी site'))], part, (k) {
+          setState(() {
+            part = k;
+            people = null;
+          });
+          _look();
+        }, prefix: 'ww-part-'),
         const SizedBox(height: DS.s3),
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
         if (l == null && err.isEmpty) const SkeletonList(),
-        if (l != null && l.isEmpty) hrCard([Text('No team member found with this name or code.', mr: 'तुमच्या टीममध्ये या नावाचे कोणी नाही.', style: TextStyle(fontSize: 14, color: sk.muted))]),
-        if (l != null && l.isNotEmpty) hrCard([for (final (i, p) in l.indexed) _line(_face(ws(p['name'])), ws(p['name']), [ws(p['code']), if (ws(p['designation']).isNotEmpty) ws(p['designation'])].join(' · '), null, key: Key('ww-${p['code']}'), last: i == l.length - 1, onTap: () => Navigator.of(context).pop(p))]),
+        if (l != null && l.isEmpty) Container(padding: const EdgeInsets.all(DS.s4), decoration: sk.box(radius: 22), child: m.Text(wt('No one found.', 'कोणी सापडले नाही.', 'कोई नहीं मिला।'), style: TextStyle(fontSize: 14, color: sk.muted))),
+        if (l != null && l.isNotEmpty)
+          Container(
+            decoration: sk.box(radius: 24),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(children: [
+                for (final (i, p) in l.indexed)
+                  () {
+                    final yes = on.any((x) => x['id'] == p['id']), at = [ws(p['designation']), ws(p['site_name']).isEmpty ? ws(p['site']) : ws(p['site_name'])].where((x) => x.isNotEmpty).join(', ');
+                    return InkWell(
+                      key: Key('ww-${p['code']}'),
+                      onTap: () => _tap(p),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(DS.s3 + 1, DS.s3 - 2, DS.s4, DS.s3 - 2),
+                        decoration: i == l.length - 1 ? null : BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
+                        child: Row(children: [
+                          rkFace(ws(p['name']), ws(p['photo']), size: 46),
+                          const SizedBox(width: DS.s3),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(ws(p['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.6, fontWeight: FontWeight.w800, color: sk.ink)), m.Text(at.isEmpty ? ws(p['code']) : at, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.35))])),
+                          if (!widget.one) Icon(yes ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 26, color: yes ? const Color(0xFFC08E27) : sk.faint),
+                        ]),
+                      ),
+                    );
+                  }(),
+              ]),
+            ),
+          ),
+        if (l != null && total > l.length + widget.not.length) Padding(padding: const EdgeInsets.all(DS.s3), child: m.Text(wt('${total - l.length} more. Search by name.', 'अजून ${total - l.length}. नावाने शोधा.', 'और ${total - l.length}। नाम से खोजें।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: sk.muted))),
       ]),
     );
   }

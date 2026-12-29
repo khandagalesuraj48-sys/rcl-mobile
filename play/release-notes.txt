@@ -1,22 +1,25 @@
-# 3.269.0
+# 3.270.0
 <en-US>
-• Home: four cards – My team, My tasks, My approvals, My attendance. Lion, Home and Menu below.
-• My attendance: Calendar, Leave, Regularize and Salary in one place.
-• Press the Lion: a fan of pictures opens. Turn it, press one and see what is new.
-• Notifications: what needs you is on top, then the new ones, then what you have read.
-• My team: Birthdays of every site; a person's details come first.
+• My Tasks: For Me, By Me and All Sites. Press a person to see the tasks, press a task to open its chat.
+• One task for many people. Edit it, hand it over or delete it.
+• The Lion opens the new Advertise Corner: photos and videos on one wall.
+• Today's birthdays open by themselves. Send a wish.
+• Emergency leave: the approver can change the days.
+• My Team: a manager's own details come first.
 </en-US>
 <mr-IN>
-• Home वर चार cards: माझी टीम, माझी कामे, माझ्या मंजुऱ्या, माझी हजेरी. खाली Lion, Home आणि Menu.
-• माझी हजेरी: Calendar, रजा, Regularize आणि पगार एकाच ठिकाणी.
-• Lion दाबा: चित्रांचा पंखा उघडतो. फिरवा, दाबा आणि नवीन काय ते पहा.
-• सूचना: तुमची कृती हवी ते सगळ्यात वर, मग नवीन, मग वाचलेले.
-• माझी टीम: सगळ्या sites चे वाढदिवस; माणसाची माहिती आधी दिसते.
+• माझी कामे: माझ्यासाठी, मी दिलेली, सगळ्या Sites. व्यक्ती दाबा: कामे. काम दाबा: त्याचा chat.
+• एकच काम अनेकांना द्या. बदला, दुसऱ्याला द्या किंवा काढा.
+• Lion दाबा: नवीन Advertise Corner, photos आणि videos एकाच ठिकाणी.
+• आजचे वाढदिवस आपोआप दिसतात. शुभेच्छा द्या.
+• तातडीची रजा: मंजूर करणारे दिवस बदलू शकतात.
+• माझी टीम: manager ची माहिती आधी दिसते.
 </mr-IN>
 <hi-IN>
-• Home पर चार cards: मेरी टीम, मेरे काम, मेरी मंज़ूरियाँ, मेरी हाज़िरी. नीचे Lion, Home और Menu.
-• मेरी हाज़िरी: Calendar, छुट्टी, Regularize और वेतन एक ही जगह.
-• Lion दबाएँ: चित्रों का पंखा खुलता है. घुमाएँ, दबाएँ और नया क्या है देखें.
-• सूचनाएँ: जिनमें आपका काम है वे सबसे ऊपर, फिर नई, फिर पढ़ी हुई.
-• मेरी टीम: सभी sites के जन्मदिन; व्यक्ति की जानकारी पहले.
+• मेरे काम: मेरे लिए, मेरे दिए, सभी Sites. व्यक्ति दबाएँ: काम. काम दबाएँ: उसका chat.
+• एक काम कई लोगों को दें. बदलें, दूसरे को सौंपें या हटाएँ.
+• Lion दबाएँ: नया Advertise Corner, photos और videos एक जगह.
+• आज के जन्मदिन अपने आप दिखते हैं. शुभकामना दें.
+• आपातकालीन छुट्टी: मंज़ूर करने वाले दिन बदल सकते हैं.
+• मेरी टीम: manager की जानकारी पहले.
 </hi-IN>

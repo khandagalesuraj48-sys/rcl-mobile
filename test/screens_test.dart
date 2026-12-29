@@ -9549,8 +9549,7 @@ void main() {
     expect(find.byKey(const Key('att-month-page')), findsOneWidget);
     expect(find.byKey(const Key('att-page')), findsNothing);
     // (3.156.0) the way to Regularization is at the end of the longer page
-    await t.scrollUntilVisible(find.byKey(const Key('att-m-mine')), 250, scrollable: find.descendant(of: find.byKey(const Key('att-month-page')), matching: find.byType(Scrollable)).first);
-    expect(find.byKey(const Key('att-m-mine')), findsOneWidget);
+    expect(find.byKey(const Key('att-v-mine')), findsOneWidget, reason: '(3.270.0) Requests beside Salary');
     for (final k in ['att-v-cal', 'att-v-leave', 'att-v-reg', 'att-v-pay']) {
       expect(find.byKey(Key(k), skipOffstage: false), findsOneWidget, reason: '(3.269.0) four parts – $k');
     }
@@ -10223,8 +10222,7 @@ void main() {
 
     // ---- MY REQUESTS: counted on top; by month; "Step 2 of 3 · with Kavita More" while it waits
     await tapKey('hh-att');
-    await t.scrollUntilVisible(find.byKey(const Key('att-m-mine')), 250, scrollable: find.descendant(of: find.byKey(const Key('att-month-page')), matching: find.byType(Scrollable)).first);
-    await tapKey('att-m-mine');
+    await tapKey('att-v-mine');
     expect(find.byKey(const Key('myreq-page')), findsOneWidget);
     expect([for (final k in ['pending', 'approved', 'rejected', 'cancelled']) t.widget<Text>(find.byKey(Key('myreq-n-$k'))).data], ['1', '1', '1', '0']);
     expect(find.text('Step 2 of 3 · with Kavita More'), findsOneWidget);
@@ -10271,9 +10269,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/9q_my_request_reg.png'));
     await t.pageBack();
     await net(t);
-    await t.pageBack();
-    await net(t);
-    await tapKey('hr-back');
+    await tapKey('hr-back');      // (3.270.0) Requests is a part of My Attendance: one step back
 
     // ---- MY DOCUMENTS: Lion not switched on – the paper is saved as before and stays "Not verified" (never a false "Verified")
     srv.hrLionOff = true;

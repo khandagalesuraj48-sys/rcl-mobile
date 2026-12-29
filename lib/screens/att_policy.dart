@@ -19,6 +19,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/blue.dart';
 import '../ui/widgets.dart';
+import 'leave_give.dart' show GivenCard;
 import 'attend_reqs.dart' show HrAsk, hm12, pickHm;
 import 'leave.dart' show LeavePaper, leavePaperBox, pickLeavePaper, sendLeavePapers;
 
@@ -340,6 +341,8 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
       const SizedBox(height: 4),
       m.Text('${q['reason'] ?? ''}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
       if (st != 'pending' && '${q['note'] ?? ''}'.isNotEmpty) m.Text('HR: ${q['note']}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
+      // (3.270.0) the days given instead of the days asked
+      if (GivenCard.of(q) && st != 'cancelled') GivenCard(given: q['given'], waiting: st == 'pending'),
       // (3.263.0 – "kona kade pending ahe te kahich samjena") whom it waits for, by name; the step of its Approval Workflow
       if (st == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty)
         Padding(

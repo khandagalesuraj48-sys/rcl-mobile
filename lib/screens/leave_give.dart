@@ -18,6 +18,8 @@ import '../core/ds.dart';
 import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
+import '../ui/royal.dart';
+import '../ui/royal_kit.dart';
 import '../ui/t.dart';
 import '../ui/blue.dart';
 import '../ui/widgets.dart';
@@ -27,7 +29,6 @@ String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? v) => '${v ?? ''}'.length >= 10 ? '${'$v'.substring(8, 10)}-${'$v'.substring(5, 7)}-${'$v'.substring(0, 4)}' : '${v ?? ''}';
 String _ymd(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 DateTime _day(String ymd) => DateTime.parse('${ymd}T00:00:00Z');
-String _plus(String ymd, int n) => _ymd(_day(ymd).add(Duration(days: n)));
 num _n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
 String _num(num v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 String _span(Object? a, Object? b) => '$b'.isEmpty || '$a' == '$b' ? _dmy(a) : '${_dmy(a)} – ${_dmy(b)}';
@@ -43,7 +44,7 @@ bool mayGive(Map q) => q['give'] == true;
 typedef GiveSend = Future<bool> Function(String from, String to, String why);
 
 /// "Change days & approve" under Refuse / Approve of a waiting leave.
-Widget giveButton(BuildContext context, {required Key key, required HrAsk ask, required Object? id, required String name, String code = '', required GiveSend send, bool busy = false, bool quiet = false, VoidCallback? done}) => Padding(
+Widget giveButton(BuildContext context, {required Key key, required HrAsk ask, required Object? id, required String name, String code = '', required GiveSend send, bool busy = false, bool quiet = false, bool special = false, VoidCallback? done}) => Padding(
       padding: const EdgeInsets.only(top: DS.s2),
       child: DecoratedBox(
         // [quiet]: beside a page's own gold Approve – a gold edge, so the two are never taken for each other
@@ -53,22 +54,25 @@ Widget giveButton(BuildContext context, {required Key key, required HrAsk ask, r
           onPressed: busy
               ? null
               : () async {
-                  final ok = await Navigator.of(context).push<bool>(hrRoute<bool>(LeaveGiveScreen(ask: ask, id: id, name: name, code: code, send: send)));
+                  final ok = await Navigator.of(context).push<bool>(hrRoute<bool>(LeaveGiveScreen(ask: ask, id: id, name: name, code: code, send: send, special: special)));
                   if (ok == true) done?.call();
                 },
           style: FilledButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), elevation: 0, backgroundColor: Colors.transparent, disabledBackgroundColor: Colors.transparent, shadowColor: Colors.transparent, foregroundColor: quiet ? (sk.dark ? const Color(0xFFF1D79B) : const Color(0xFF6B4500)) : Sk.goldInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
           icon: const Icon(Icons.edit_calendar_rounded, size: 18),
-          label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Change days & approve', mr: 'दिवस बदलून मंजूर करा', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+          label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Change Days', mr: 'दिवस बदला', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
         ),
       ),
     );
 
 class LeaveGiveScreen extends StatefulWidget {
-  const LeaveGiveScreen({super.key, required this.ask, required this.id, required this.name, this.code = '', required this.send});
+  const LeaveGiveScreen({super.key, required this.ask, required this.id, required this.name, this.code = '', required this.send, this.special = false});
   final HrAsk ask;
   final Object? id;
   final String name, code;
   final GiveSend send;
+
+  /// (3.270.0 – his words: "emergency leave madhe pn … days change krta aywet") an emergency leave: rcl-hr counts it by its own action
+  final bool special;
   @override
   State<LeaveGiveScreen> createState() => _LeaveGiveScreenState();
 }
@@ -95,7 +99,7 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
     super.dispose();
   }
 
-  Future<Map> _try([Map<String, dynamic> days = const {}]) => widget.ask({'action': 'leaveGiveTry', 'id': widget.id, ...days});
+  Future<Map> _try([Map<String, dynamic> days = const {}]) => widget.ask({'action': widget.special ? 'spGiveTry' : 'leaveGiveTry', 'id': widget.id, ...days});
 
   Future<void> _first() async {
     setState(() {
@@ -183,24 +187,23 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
   }
 
   Widget _month(DateTime mo) {
-    final lead = mo.weekday % 7, days = DateTime.utc(mo.year, mo.month + 1, 0).day, a = '${asked['from']}', z = '${asked['to']}';
+    final lead = mo.weekday - 1, days = DateTime.utc(mo.year, mo.month + 1, 0).day, a = '${asked['from']}', z = '${asked['to']}';
     bool inA(String d) => d.compareTo(a) >= 0 && d.compareTo(z) <= 0;
     bool on(String d) => from.isNotEmpty && d.compareTo(from) >= 0 && d.compareTo(to) <= 0;
     Widget cell(int n) {
       if (n < 1 || n > days) return const SizedBox(height: 46);
       final d = _ymd(DateTime.utc(mo.year, mo.month, n)), asks = inA(d), given = asks && on(d);
-      bool edge(String x) => !inA(x) || on(x) != given || x.substring(0, 7) != d.substring(0, 7);
-      final col = DateTime.utc(mo.year, mo.month, n).weekday % 7;
-      const c = Radius.circular(12);
       final box = Container(
-        height: 42,
-        margin: const EdgeInsets.symmetric(vertical: 2),
+        height: 44,
+        margin: const EdgeInsets.all(2.5),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: given ? (sk.dark ? const Color(0xFFE4C06A) : const Color(0xFF101D42)) : asks ? (sk.dark ? const Color(0xFF3A3220) : const Color(0xFFFFF0CC)) : null,
-          borderRadius: BorderRadius.horizontal(left: asks && (col == 0 || edge(_plus(d, -1))) ? c : Radius.zero, right: asks && (col == 6 || edge(_plus(d, 1))) ? c : Radius.zero),
+          gradient: given ? sk.fill : null,
+          color: given || !asks ? null : (sk.dark ? const Color(0xFF232936) : const Color(0xFFEDF1FB)),
+          borderRadius: BorderRadius.circular(13),
+          border: asks && !given ? Border.all(color: sk.dark ? const Color(0xFF4A5674) : const Color(0xFFB9C5E4), width: 1.2) : null,
         ),
-        child: m.Text('$n', style: TextStyle(fontSize: 15, fontWeight: asks ? FontWeight.w800 : FontWeight.w500, color: given ? (sk.dark ? const Color(0xFF241A02) : const Color(0xFFF2C75C)) : asks ? (sk.dark ? const Color(0xFFF1D79B) : const Color(0xFF7A5200)) : sk.faint)),
+        child: m.Text('$n', style: TextStyle(fontFamily: asks ? 'Montserrat' : null, fontSize: 15.5, fontWeight: asks ? FontWeight.w800 : FontWeight.w500, color: given ? Sk.goldInk : asks ? (sk.dark ? const Color(0xFFB9C7EE) : const Color(0xFF16296B)) : sk.faint)),
       );
       if (!asks) return box;
       return Semantics(
@@ -214,7 +217,7 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Padding(padding: const EdgeInsets.only(top: DS.s2, bottom: DS.s1), child: m.Text('${_mon[mo.month - 1]} ${mo.year}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-      Row(children: [for (final w in const ['S', 'M', 'T', 'W', 'T', 'F', 'S']) Expanded(child: m.Text(w, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)))]),
+      Row(children: [for (var i = 0; i < 7; i++) Expanded(child: m.Text(_t(_wdEn[i], _wdMr[i]), maxLines: 1, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)))]),
       // only the weeks he asked days in – what is counted below stays on the screen
       for (var k = 0; k * 7 < lead + days; k++)
         if ([for (var c = 0; c < 7; c++) k * 7 + c - lead + 1].any((n) => n >= 1 && n <= days && inA(_ymd(DateTime.utc(mo.year, mo.month, n))))) Row(children: [for (var c = 0; c < 7; c++) Expanded(child: cell(k * 7 + c - lead + 1))]),
@@ -232,9 +235,15 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
       );
 
   Widget _page() {
-    final a = _day('${asked['from']}'), z = _day('${asked['to']}'), ready = r.isNotEmpty, given = _n(r['days']), green = sk.dark ? const Color(0xFF6F8AD3) : const Color(0xFF12214A), red = sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFA3132B);
+    final a = _day('${asked['from']}'), z = _day('${asked['to']}'), ready = r.isNotEmpty, given = _n(r['days']), red = sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFA3132B);
     final months = [for (var x = DateTime.utc(a.year, a.month); !x.isAfter(z); x = DateTime.utc(x.year, x.month + 1)) x];
     final b = balance, short = b != null && ready && b < given, nots = _spans(r['not']);
+    Widget big(String k, String v, String t) => Expanded(
+          child: Column(children: [
+            m.Text(v, key: Key(k), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 26, fontWeight: FontWeight.w800, color: Royal.gold, height: 1.2)),
+            m.Text(t, style: const TextStyle(fontSize: 13, color: Colors.white)),
+          ]),
+        );
     String days(num n) => _t('${_num(n)} day${n == 1 ? '' : 's'}', '${_num(n)} दिवस');
     Widget key(Color c, String en, String mr) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 14, height: 14, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4), border: Border.all(color: const Color(0x55A98320)))),
@@ -245,13 +254,25 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
       hrCard(key: const Key('lg-cal'), padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s3), [
         for (final mo in months) _month(mo),
         const SizedBox(height: DS.s2),
-        Wrap(spacing: DS.s4, runSpacing: DS.s1, children: [key(sk.dark ? const Color(0xFFE4C06A) : const Color(0xFF101D42), 'You give', 'तुम्ही देता'), key(sk.dark ? const Color(0xFF3A3220) : const Color(0xFFFFF0CC), 'Asked, not given', 'मागितले, दिले नाही')]),
+        Wrap(spacing: DS.s4, runSpacing: DS.s1, children: [key(const Color(0xFFE0B54A), 'You give', 'तुम्ही देता'), key(sk.dark ? const Color(0xFF232936) : const Color(0xFFEDF1FB), 'Asked, not given', 'मागितले, दिले नाही')]),
         if (from.isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('Press the first day you give, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस दाबा.'), key: const Key('lg-hint'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink))),
       ]),
       const SizedBox(height: DS.s3),
-      hrCard(key: const Key('lg-facts'), padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s1), [
-        _fact('lg-asked', 'Asked', 'मागितले', '${days(_n(asked['days']))}\n${_span(asked['from'], asked['to'])}'),
-        _fact('lg-given', 'You give', 'तुम्ही देता', from.isEmpty ? '–' : !ready ? '…' : '${days(given)}\n${_span(from, to)}', color: ready ? green : null),
+      Container(
+        padding: const EdgeInsets.all(DS.s4),
+        decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFD9A93F), width: 1.2)),
+        child: Column(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            big('lg-asked', _num(_n(asked['days'])), _t('Asked', 'मागितले')),
+            const Icon(Icons.arrow_forward_rounded, size: 26, color: Royal.gold),
+            big('lg-given', from.isEmpty ? '–' : ready ? _num(given) : '…', _t('You give', 'तुम्ही देता')),
+          ]),
+          const SizedBox(height: DS.s2),
+          m.Text(from.isEmpty ? _span(asked['from'], asked['to']) : _span(from, to), key: const Key('lg-span'), style: const TextStyle(fontSize: 14, color: Colors.white)),
+        ]),
+      ),
+      const SizedBox(height: DS.s3),
+      if (ready || b != null) hrCard(key: const Key('lg-facts'), padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s1), [
         if (ready) _fact('lg-not', 'Not given', 'दिले नाही', nots.isEmpty ? '–' : nots, color: nots.isEmpty ? null : red),
         if (ready && '${r['back'] ?? ''}'.isNotEmpty) _fact('lg-work', 'Back to work', 'कामावर परत', '${_wd(r['back'])} ${_dmy(r['back'])}'),
         if (b != null) _fact('lg-bal', 'Leave balance today', 'आजची रजा शिल्लक', !ready ? _num(b) : short ? _t('${_num(b < 0 ? 0 : b)} – ${days(given - (b < 0 ? 0 : b))} without balance', '${_num(b < 0 ? 0 : b)} – ${days(given - (b < 0 ? 0 : b))} balance शिवाय') : '${_num(b)} → ${_num(b - given)}', color: short ? red : null, last: true),
@@ -265,7 +286,8 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
   Widget build(BuildContext context) {
     final pad = DS.page(MediaQuery.sizeOf(context).width), go = can && from.isNotEmpty && r.isNotEmpty && !_all, n = _num(_n(r['days']));
     return Scaffold(
-      appBar: hrHead(context, sky: kAskSky, title: 'Change days', mr: 'दिवस बदला', height: 64),
+      backgroundColor: sk.bg,
+      appBar: RoyalHead(title: _t('Change Days', 'दिवस बदला'), sub: [widget.name, widget.special ? _t('emergency leave', 'तातडीची रजा') : widget.code].where((x) => x.isNotEmpty).join(', ')),
       bottomNavigationBar: loading || !can
           ? null
           : SafeArea(
@@ -282,7 +304,6 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
       body: loading
           ? const SkeletonList(tiles: 0, rows: 4)
           : ListView(key: const Key('lg-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s6), children: [
-              Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: m.Text([widget.name, widget.code].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontFamily: 'Rubik', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
               if (can) _page() else InfoLine(err.isNotEmpty ? err : _t('The days of this leave cannot be changed. Please approve or reject it as it is.', 'या रजेचे दिवस बदलता येत नाहीत – आहे तशी मंजूर करा किंवा नाकारा.'), bad: err.isNotEmpty, help: false, key: const Key('lg-err')),
             ]),
     );
