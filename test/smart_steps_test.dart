@@ -22,7 +22,7 @@ void main() {
     expect([for (final s in r.steps.skip(1)) '${s.name}|${s.who}|${s.state}'], [
       'Verification|Asha More|done',
       'Verification + Final approval|Mahesh Kale|now',
-      'Told at the end|Vikram Shinde, Sunita Jadhav|todo',
+      'Informed after approval|Vikram Shinde, Sunita Jadhav|todo',
     ]);
     expect(r.title, 'Step 2 of 2'); // the line "told at the end" is not counted as a step
     expect(r.sub, 'with Mahesh Kale');
@@ -32,7 +32,7 @@ void main() {
   test('a day to set right: the same road', () {
     final r = regRoad({'status': 'pending', 'level': 2, 'asked_at': '2026-12-18T05:00:00Z', 'steps': const [], 'flow': smart}, boss: 'Somebody Else');
     expect(r.title, 'Step 2 of 2');
-    expect(r.steps.last.name, 'Told at the end');
+    expect(r.steps.last.name, 'Informed after approval');
   });
 
   test('the labels; a server of before (no label) reads as before', () {
