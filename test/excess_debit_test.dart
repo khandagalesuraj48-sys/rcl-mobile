@@ -170,6 +170,21 @@ void main() {
     expect(words(billHtml(app('less'))), contains('I Net Payable Amt I = (G-H) >>>> 1,28,819'), reason: 'less: the bill as the system makes it');
   });
 
+  test('(Mechanical update-382) his RA 65: GST and TDS on the work done, no line B, X = the excess with GST + the diesel without it; the papers = the web\'s, word for word', () {
+    final b = app('ra65'), x = b['xd'] as Map;
+    expect([b['D'], b['H'], x['dsl'], x['X'], billXdEx(x), billPay(b)], [214500, 4290, 5948, 8780, 2832, 242872]);
+    for (final k in fx.keys.where((k) => (fx[k] as Map)['papers'] != null)) {
+      final z = app('$k'), w = ((fx[k] as Map)['papers'] as List).cast<String>(), mine = [billHtml(z), taxInvoiceHtml(z), debitNoteHtml(z), xdNoteHtml(z)].map(words).toList();
+      for (var i = 0; i < 4; i++) {
+        expect(mine[i].trim(), w[i].trim(), reason: '$k: paper $i');
+      }
+    }
+    // a bill saved before (no 'dsl'): line B, its figures as they were
+    final o = deep(app('dslCut'))..['xd'] = {'no': '41/A', 'date': '2026-11-30', 'S': 216900, 'cE': 19521, 'cF': 19521, 'full': true, 'less': false, 'aHalf': 18769.68, 'aG': 246091.36, 'G': 255942, 'exB': 8348, 'exC': 751.32, 'exS': 751.32, 'X': 9850.64, 'I': 241920.36};
+    expect(words(billHtml(o)), allOf(contains('B Less- Diesel Deduction'), contains('− 9,850.64'), contains('2,41,920.36')));
+    expect(billPay(o), 241920.36);
+  });
+
   test('the vendor ledger: the bill at its Net Payable after the Excess Debit, and says it (the server\'s xdebit / xdInv)', () {
     final p = vlPart({'kind': 'bill', 'billNo': '63', 'rev': 0, 'from': '2026-11-01', 'to': '2026-11-30', 'basic': 111050, 'diesel': 0, 'other': 0, 'gst': 19990, 'tds': 2221, 'xdebit': 354, 'xdInv': '42/A', 'bill': 128818});
     expect(p.$2, 'Basic 1,11,050.00 · GST + 19,990.00 · TDS − 2,221.00 · Excess Debit − 354.00 (contractor\'s invoice 42/A) · Net 1,28,818.00');

@@ -825,6 +825,421 @@
    "xd": null,
    "on": false,
    "pay": 128819
+  },
+  "ra65": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "65",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 14500,
+      "excessAmt": 5948,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": [],
+      "debitQty": 60,
+      "dieselRate": 99.13
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 200000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "41/A",
+     "date": "2026-11-30",
+     "S": 216900,
+     "cE": 19521,
+     "cF": 19521
+    }
+   },
+   "A": 214500,
+   "B": 5948,
+   "C": 0,
+   "D": 214500,
+   "E": 19305,
+   "F": 19305,
+   "G": 253110,
+   "H": 4290,
+   "I": 248820,
+   "J": 0,
+   "K": 242872,
+   "pFull": false,
+   "xd": {
+    "no": "41/A",
+    "date": "2026-11-30",
+    "S": 216900,
+    "cE": 19521,
+    "cF": 19521,
+    "full": true,
+    "aHalf": 19305,
+    "aG": 253110,
+    "G": 255942,
+    "exB": 2400,
+    "exC": 216,
+    "exS": 216,
+    "X": 8780,
+    "dsl": 5948,
+    "less": false,
+    "I": 242872
+   },
+   "on": true,
+   "pay": 242872,
+   "papers": [
+    " TEST CO Project Name :- Abstract of Bill XD VENDOR RA BILL - 65 Work Period - 01.11.2026 To 30.11.2026 Dated - 22.12.2026 Work Order No – TEST CO. GSTIN NO - – PAN NO - – Work Contract: Rent On Vehicle Machine type Vehicle No Vehicle Type Shift Qty Rate Amount CRANE XD1 CRANE – 0 – 0.00 CRANE XD2 CRANE – 0 – 0.00 A Workdone amount >>> 2,14,500 C Other Deduction >>> – D Net Work Done Amount D=(A-C) >>> 2,14,500 S Contractor's Basic >>> as per Contractor's Invoice No 41/A dated 30.11.2026 2,16,900.00 E Add CGST >>> as on his invoice 9% 19,521.00 F Add SGST >>> as on his invoice 9% 19,521.00 G Total Amount with GST (G=S+E+F) 2,55,942.00 H Less TDS >>> 2% on D – the Net Work Done Amount ₹ 2,14,500.00 (as per the Log Book and the BOQ) 2% − 4,290.00 X Less – Excess Debit with GST + Diesel Debit (Debit Notes) >>> Excess ₹ 2,400.00 + CGST ₹ 216.00 + SGST ₹ 216.00 = ₹ 2,832.00 – see the Excess Debit Note Diesel ₹ 5,948.00 (no GST) – diesel debit 60 L @ ₹99.13/L – see the Debit Note – Diesel − 8,780.00 I Net Payable Amt I = (G-H-X) >>>> 2,42,872.00 Check: Net Work Done (D) ₹ 2,14,500.00 + GST 18% ₹ 38,610.00 − TDS ₹ 4,290.00 − Diesel ₹ 5,948.00 = ₹ 2,42,872.00 – the bill is paid as per the data in the system. In Word (Net Payable): Rupees Two Lakh Forty Two Thousand Eight Hundred Seventy Two Only /- Accepted By Sub Contractor Prepared & Checked By Mechanical Dept Checked By Site Incharge Checked & Verified By Acc. Dept Verified By Project Manager Approved By General Manager HEAD OFFICE Checked By HO Accounts Verified By HO Accounts ",
+    " XD Vendor TAX INVOICE INVOICE NO: 41/A INVOICE DATE: 30.11.2026 Period of Service: 01.11.2026 To 30.11.2026 Reverse Charge (Y/N): N Place of Service : Rent On Vehicle State : MAHARASHTRA Bill to Party Ship to Party To, TEST CO GST : – To, TEST CO GST : – Sr.No Description of Work Amount Add CGST 9% Add SGST 9% Total Amount 1 RENT ON VEHICLE XD1 (CRANE) FOR THE MONTH OF NOVEMBER 2026 14,500.00 1,305.00 1,305.00 17,110.00 2 RENT ON VEHICLE XD2 (CRANE) FOR THE MONTH OF NOVEMBER 2026 2,00,000.00 18,000.00 18,000.00 2,36,000.00 3 BILLED ABOVE THE LOG BOOK & BOQ FOR THE MONTH OF NOVEMBER 2026 2,400.00 216.00 216.00 2,832.00 Total Billing Amount 2,16,900.00 - - 2,16,900.00 In Word : Rupees Two Lakh Fifty Five Thousand Nine Hundred Forty Two Only /- Total Amount Before Tax 2,16,900.00 Basic Value 2,16,900.00 SGST 9% 19,521.00 CGST 9% 19,521.00 Total Billing Amt 2,55,942.00 Net Cheque Amount 2,55,942.00 XD Vendor XD Vendor Authorised Signature Declaration: We declare that all particulars shown in the above Tax Invoice are true and correct. All disputes subject to Jurisdiction of Pune ",
+    " TEST CO DEBIT NOTE – DIESEL To, XD VENDOR Debit Note No (given when the bill is submitted) Date 22.12.2026 Against RA Bill 65 Work Period 01.11.2026 To 30.11.2026 TEST CO GSTIN : – Sr.No Machinery Particular Qty (Ltr) Rate (₹/Ltr) Amount 1 XD1 CRANE Diesel issued – debit basis 60 99.13 5,948 Total debit 5,948 In Word : Rupees Five Thousand Nine Hundred Forty Eight Only /- This amount is deducted in RA Bill No 65 (in line X of the Abstract of Bill, after GST and TDS). No GST is debited on the diesel. Accepted by – XD Vendor For Test Co ",
+    " TEST CO DEBIT NOTE – EXCESS CLAIM (BILL DIFFERENCE) To, XD VENDOR Debit Note No (given when the bill is submitted) Date 22.12.2026 Against RA Bill 65 Contractor's Invoice No 41/A dated 30.11.2026 Work Period 01.11.2026 To 30.11.2026 TEST CO GSTIN : – Work done as per the Log Book and the BOQ – this bill Sr.No Machinery Amount 1 XD1 CRANE 14,500.00 2 XD2 CRANE 2,00,000.00 Workdone (A) 2,14,500.00 Net Work Done (D) – as per the system 2,14,500.00 Bill difference Basic CGST 9% SGST 9% Total Contractor's Invoice No 41/A dated 30.11.2026 2,16,900.00 19,521.00 19,521.00 2,55,942.00 As per the system – RA Bill No 65, line D (Log Book & BOQ) 2,14,500.00 19,305.00 19,305.00 2,53,110.00 Excess – debited by this note 2,400.00 216.00 216.00 2,832.00 Total debit (with GST) : ₹ 2,832.00 In Word : Rupees Two Thousand Eight Hundred Thirty Two Only /- Debit reason: the Contractor's invoice is above the work done as per the Log Book and the BOQ of this bill (₹ 2,16,900.00 against ₹ 2,14,500.00). This amount is deducted in RA Bill No 65 – line X of the Abstract of Bill, \"Less – Excess Debit with GST + Diesel Debit\", after GST and TDS. The TDS of the bill is on D (2% of ₹ 2,14,500.00 = ₹ 4,290.00). The diesel (₹ 5,948.00, no GST) is debited by its own Debit Note – Diesel, not by this one; both are in line X. Accepted by – XD Vendor For Test Co "
+   ]
+  },
+  "dslSame": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "65",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 14500,
+      "excessAmt": 5948,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": [],
+      "debitQty": 60,
+      "dieselRate": 99.13
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 200000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "41/A",
+     "date": "2026-11-30",
+     "S": 214500,
+     "cE": 19305,
+     "cF": 19305
+    }
+   },
+   "A": 214500,
+   "B": 5948,
+   "C": 0,
+   "D": 214500,
+   "E": 19305,
+   "F": 19305,
+   "G": 253110,
+   "H": 4290,
+   "I": 248820,
+   "J": 0,
+   "K": 242872,
+   "pFull": false,
+   "xd": {
+    "no": "41/A",
+    "date": "2026-11-30",
+    "S": 214500,
+    "cE": 19305,
+    "cF": 19305,
+    "full": true,
+    "aHalf": 19305,
+    "aG": 253110,
+    "G": 253110,
+    "exB": 0,
+    "exC": 0,
+    "exS": 0,
+    "X": 5948,
+    "dsl": 5948,
+    "less": false,
+    "I": 242872
+   },
+   "on": true,
+   "pay": 242872,
+   "papers": [
+    " TEST CO Project Name :- Abstract of Bill XD VENDOR RA BILL - 65 Work Period - 01.11.2026 To 30.11.2026 Dated - 22.12.2026 Work Order No – TEST CO. GSTIN NO - – PAN NO - – Work Contract: Rent On Vehicle Machine type Vehicle No Vehicle Type Shift Qty Rate Amount CRANE XD1 CRANE – 0 – 0.00 CRANE XD2 CRANE – 0 – 0.00 A Workdone amount >>> 2,14,500 C Other Deduction >>> – D Net Work Done Amount D=(A-C) >>> 2,14,500 S Contractor's Basic >>> as per Contractor's Invoice No 41/A dated 30.11.2026 2,14,500.00 E Add CGST >>> as on his invoice 9% 19,305.00 F Add SGST >>> as on his invoice 9% 19,305.00 G Total Amount with GST (G=S+E+F) 2,53,110.00 H Less TDS >>> 2% on D – the Net Work Done Amount ₹ 2,14,500.00 (as per the Log Book and the BOQ) 2% − 4,290.00 X Less – Diesel Debit (Debit Note) >>> Diesel ₹ 5,948.00 (no GST) – diesel debit 60 L @ ₹99.13/L – see the Debit Note – Diesel − 5,948.00 I Net Payable Amt I = (G-H-X) >>>> 2,42,872.00 Check: Net Work Done (D) ₹ 2,14,500.00 + GST 18% ₹ 38,610.00 − TDS ₹ 4,290.00 − Diesel ₹ 5,948.00 = ₹ 2,42,872.00 – the bill is paid as per the data in the system. In Word (Net Payable): Rupees Two Lakh Forty Two Thousand Eight Hundred Seventy Two Only /- Accepted By Sub Contractor Prepared & Checked By Mechanical Dept Checked By Site Incharge Checked & Verified By Acc. Dept Verified By Project Manager Approved By General Manager HEAD OFFICE Checked By HO Accounts Verified By HO Accounts ",
+    " XD Vendor TAX INVOICE INVOICE NO: 41/A INVOICE DATE: 30.11.2026 Period of Service: 01.11.2026 To 30.11.2026 Reverse Charge (Y/N): N Place of Service : Rent On Vehicle State : MAHARASHTRA Bill to Party Ship to Party To, TEST CO GST : – To, TEST CO GST : – Sr.No Description of Work Amount Add CGST 9% Add SGST 9% Total Amount 1 RENT ON VEHICLE XD1 (CRANE) FOR THE MONTH OF NOVEMBER 2026 14,500.00 1,305.00 1,305.00 17,110.00 2 RENT ON VEHICLE XD2 (CRANE) FOR THE MONTH OF NOVEMBER 2026 2,00,000.00 18,000.00 18,000.00 2,36,000.00 Total Billing Amount 2,14,500.00 - - 2,14,500.00 In Word : Rupees Two Lakh Fifty Three Thousand One Hundred Ten Only /- Total Amount Before Tax 2,14,500.00 Basic Value 2,14,500.00 SGST 9% 19,305.00 CGST 9% 19,305.00 Total Billing Amt 2,53,110.00 Net Cheque Amount 2,53,110.00 XD Vendor XD Vendor Authorised Signature Declaration: We declare that all particulars shown in the above Tax Invoice are true and correct. All disputes subject to Jurisdiction of Pune ",
+    " TEST CO DEBIT NOTE – DIESEL To, XD VENDOR Debit Note No (given when the bill is submitted) Date 22.12.2026 Against RA Bill 65 Work Period 01.11.2026 To 30.11.2026 TEST CO GSTIN : – Sr.No Machinery Particular Qty (Ltr) Rate (₹/Ltr) Amount 1 XD1 CRANE Diesel issued – debit basis 60 99.13 5,948 Total debit 5,948 In Word : Rupees Five Thousand Nine Hundred Forty Eight Only /- This amount is deducted in RA Bill No 65 (in line X of the Abstract of Bill, after GST and TDS). No GST is debited on the diesel. Accepted by – XD Vendor For Test Co ",
+    ""
+   ]
+  },
+  "dslCut": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "65",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 14500,
+      "excessAmt": 5948,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": [],
+      "debitQty": 60,
+      "dieselRate": 99.13
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 200000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "41/A",
+     "date": "2026-11-30",
+     "S": 208552,
+     "cE": 18769.68,
+     "cF": 18769.68
+    }
+   },
+   "A": 214500,
+   "B": 5948,
+   "C": 0,
+   "D": 208552,
+   "E": 18770,
+   "F": 18770,
+   "G": 246092,
+   "H": 4171,
+   "I": 241921,
+   "J": 0,
+   "K": 241920.36,
+   "pFull": false,
+   "xd": {
+    "no": "41/A",
+    "date": "2026-11-30",
+    "S": 208552,
+    "cE": 18769.68,
+    "cF": 18769.68,
+    "full": true,
+    "aHalf": 18769.68,
+    "aG": 246091.36,
+    "G": 246091.36,
+    "exB": 0,
+    "exC": 0,
+    "exS": 0,
+    "X": 0,
+    "less": false,
+    "I": 241920.36
+   },
+   "on": true,
+   "pay": 241920.36,
+   "papers": [
+    " TEST CO Project Name :- Abstract of Bill XD VENDOR RA BILL - 65 Work Period - 01.11.2026 To 30.11.2026 Dated - 22.12.2026 Work Order No – TEST CO. GSTIN NO - – PAN NO - – Work Contract: Rent On Vehicle Machine type Vehicle No Vehicle Type Shift Qty Rate Amount CRANE XD1 CRANE – 0 – 0.00 CRANE XD2 CRANE – 0 – 0.00 A Workdone amount >>> 2,14,500 B Less- Diesel Deduction >>> diesel debit 60 L @ ₹99.13/L − 5,948 C Other Deduction >>> – D Net Work Done Amount D=(A-B-C) >>> 2,08,552 S Contractor's Basic >>> as per Contractor's Invoice No 41/A dated 30.11.2026 2,08,552.00 E Add CGST >>> as on his invoice 9% 18,769.68 F Add SGST >>> as on his invoice 9% 18,769.68 G Total Amount with GST (G=S+E+F) 2,46,091.36 H Less TDS >>> 2% on D – the Net Work Done Amount ₹ 2,08,552.00 (as per the Log Book and the BOQ) 2% − 4,171.00 I Net Payable Amt I = (G-H) >>>> 2,41,920.36 Check: Net Work Done (D) ₹ 2,08,552.00 + GST 18% ₹ 37,539.36 − TDS ₹ 4,171.00 = ₹ 2,41,920.36 – the bill is paid as per the data in the system. In Word (Net Payable): Rupees Two Lakh Forty One Thousand Nine Hundred Twenty and Thirty Six Paise Only /- Accepted By Sub Contractor Prepared & Checked By Mechanical Dept Checked By Site Incharge Checked & Verified By Acc. Dept Verified By Project Manager Approved By General Manager HEAD OFFICE Checked By HO Accounts Verified By HO Accounts ",
+    " XD Vendor TAX INVOICE INVOICE NO: 41/A INVOICE DATE: 30.11.2026 Period of Service: 01.11.2026 To 30.11.2026 Reverse Charge (Y/N): N Place of Service : Rent On Vehicle State : MAHARASHTRA Bill to Party Ship to Party To, TEST CO GST : – To, TEST CO GST : – Sr.No Description of Work Amount Add CGST 9% Add SGST 9% Total Amount 1 RENT ON VEHICLE XD1 (CRANE) FOR THE MONTH OF NOVEMBER 2026 8,552.00 769.68 769.68 10,091.36 2 RENT ON VEHICLE XD2 (CRANE) FOR THE MONTH OF NOVEMBER 2026 2,00,000.00 18,000.00 18,000.00 2,36,000.00 Total Billing Amount 2,08,552.00 - - 2,08,552.00 In Word : Rupees Two Lakh Forty Six Thousand Ninety One and Thirty Six Paise Only /- Total Amount Before Tax 2,08,552.00 Basic Value 2,08,552.00 SGST 9% 18,769.68 CGST 9% 18,769.68 Total Billing Amt 2,46,091.36 Net Cheque Amount 2,46,091.36 XD Vendor XD Vendor Authorised Signature Declaration: We declare that all particulars shown in the above Tax Invoice are true and correct. All disputes subject to Jurisdiction of Pune ",
+    " TEST CO DEBIT NOTE – DIESEL To, XD VENDOR Debit Note No (given when the bill is submitted) Date 22.12.2026 Against RA Bill 65 Work Period 01.11.2026 To 30.11.2026 TEST CO GSTIN : – Sr.No Machinery Particular Qty (Ltr) Rate (₹/Ltr) Amount 1 XD1 CRANE Diesel issued – debit basis 60 99.13 5,948 Total debit 5,948 In Word : Rupees Five Thousand Nine Hundred Forty Eight Only /- This amount is deducted in RA Bill No 65 (line B of the Abstract of Bill, \"Less – Diesel Deduction\"). Accepted by – XD Vendor For Test Co ",
+    ""
+   ]
+  },
+  "dslLessGst": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "65",
+    "C": 0,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 14500,
+      "excessAmt": 5948,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": [],
+      "debitQty": 60,
+      "dieselRate": 99.13
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 200000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "41/A",
+     "date": "2026-11-30",
+     "S": 214500,
+     "cE": 18000,
+     "cF": 18000
+    }
+   },
+   "A": 214500,
+   "B": 5948,
+   "C": 0,
+   "D": 208552,
+   "E": 18770,
+   "F": 18770,
+   "G": 246092,
+   "H": 4171,
+   "I": 241921,
+   "J": 0,
+   "K": 241921,
+   "pFull": false,
+   "xd": {
+    "no": "41/A",
+    "date": "2026-11-30",
+    "S": 214500,
+    "cE": 18000,
+    "cF": 18000,
+    "full": true,
+    "aHalf": 19305,
+    "aG": 253110,
+    "G": 250500,
+    "exB": 0,
+    "exC": -1305,
+    "exS": -1305,
+    "X": 3338,
+    "less": true,
+    "I": 242872,
+    "sD": 214500
+   },
+   "on": false,
+   "pay": 241921,
+   "papers": [
+    " TEST CO Project Name :- Abstract of Bill XD VENDOR RA BILL - 65 Work Period - 01.11.2026 To 30.11.2026 Dated - 22.12.2026 Work Order No – TEST CO. GSTIN NO - – PAN NO - – Work Contract: Rent On Vehicle Machine type Vehicle No Vehicle Type Shift Qty Rate Amount CRANE XD1 CRANE – 0 – 0.00 CRANE XD2 CRANE – 0 – 0.00 A Workdone amount >>> 2,14,500 B Less- Diesel Deduction >>> diesel debit 60 L @ ₹99.13/L − 5,948 C Other Deduction >>> – D Net Work Done Amount D=(A-B-C) >>> 2,08,552 E Add CGST >>> 9% 18,770 F Add SGST >>> 9% 18,770 G Total Amount (G=D+E+F) 2,46,092 H Less TDS >>> 2% − 4,171 I Net Payable Amt I = (G-H) >>>> 2,41,921 Accepted By Sub Contractor Prepared & Checked By Mechanical Dept Checked By Site Incharge Checked & Verified By Acc. Dept Verified By Project Manager Approved By General Manager HEAD OFFICE Checked By HO Accounts Verified By HO Accounts ",
+    " XD Vendor TAX INVOICE INVOICE NO: 65 INVOICE DATE: 22.12.2026 Period of Service: 01.11.2026 To 30.11.2026 Reverse Charge (Y/N): N Place of Service : Rent On Vehicle State : MAHARASHTRA Bill to Party Ship to Party To, TEST CO GST : – To, TEST CO GST : – Sr.No Description of Work Amount Add CGST 9% Add SGST 9% Total Amount 1 RENT ON VEHICLE XD1 (CRANE) FOR THE MONTH OF NOVEMBER 2026 8,552 770 770 10,092 2 RENT ON VEHICLE XD2 (CRANE) FOR THE MONTH OF NOVEMBER 2026 2,00,000 18,000 18,000 2,36,000 Total Billing Amount 2,08,552 - - 2,08,552 In Word : Rupees Two Lakh Forty Six Thousand Ninety Two Only /- Total Amount Before Tax 2,08,552 Basic Value 2,08,552 SGST 9% 18,770 CGST 9% 18,770 Total Billing Amt 2,46,092 Net Cheque Amount 2,46,092 XD Vendor XD Vendor Authorised Signature Declaration: We declare that all particulars shown in the above Tax Invoice are true and correct. All disputes subject to Jurisdiction of Pune ",
+    " TEST CO DEBIT NOTE – DIESEL To, XD VENDOR Debit Note No (given when the bill is submitted) Date 22.12.2026 Against RA Bill 65 Work Period 01.11.2026 To 30.11.2026 TEST CO GSTIN : – Sr.No Machinery Particular Qty (Ltr) Rate (₹/Ltr) Amount 1 XD1 CRANE Diesel issued – debit basis 60 99.13 5,948 Total debit 5,948 In Word : Rupees Five Thousand Nine Hundred Forty Eight Only /- This amount is deducted in RA Bill No 65 (line B of the Abstract of Bill, \"Less – Diesel Deduction\"). Accepted by – XD Vendor For Test Co ",
+    ""
+   ]
+  },
+  "dslOther": {
+   "input": {
+    "company": "Test Co",
+    "vendor": {
+     "name": "XD Vendor"
+    },
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "billDate": "2026-12-22",
+    "billNo": "65",
+    "C": 1000,
+    "round": true,
+    "txNet": true,
+    "txD": true,
+    "machines": [
+     {
+      "no": "XD-1",
+      "type": "Crane",
+      "amount": 14500,
+      "excessAmt": 5948,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": [],
+      "debitQty": 60,
+      "dieselRate": 99.13
+     },
+     {
+      "no": "XD-2",
+      "type": "Crane",
+      "amount": 200000,
+      "excessAmt": 0,
+      "gstPct": 18,
+      "tdsPct": 2,
+      "lines": []
+     }
+    ],
+    "xd": {
+     "no": "41/A",
+     "date": "2026-11-30",
+     "S": 215900,
+     "cE": 19431,
+     "cF": 19431
+    },
+    "cReason": "test"
+   },
+   "A": 214500,
+   "B": 5948,
+   "C": 1000,
+   "D": 213500,
+   "E": 19215,
+   "F": 19215,
+   "G": 251930,
+   "H": 4270,
+   "I": 247660,
+   "J": 0,
+   "K": 241712,
+   "pFull": false,
+   "xd": {
+    "no": "41/A",
+    "date": "2026-11-30",
+    "S": 215900,
+    "cE": 19431,
+    "cF": 19431,
+    "full": true,
+    "aHalf": 19215,
+    "aG": 251930,
+    "G": 254762,
+    "exB": 2400,
+    "exC": 216,
+    "exS": 216,
+    "X": 8780,
+    "dsl": 5948,
+    "less": false,
+    "I": 241712
+   },
+   "on": true,
+   "pay": 241712,
+   "papers": [
+    " TEST CO Project Name :- Abstract of Bill XD VENDOR RA BILL - 65 Work Period - 01.11.2026 To 30.11.2026 Dated - 22.12.2026 Work Order No – TEST CO. GSTIN NO - – PAN NO - – Work Contract: Rent On Vehicle Machine type Vehicle No Vehicle Type Shift Qty Rate Amount CRANE XD1 CRANE – 0 – 0.00 CRANE XD2 CRANE – 0 – 0.00 A Workdone amount >>> 2,14,500 C Other Deduction >>> test − 1,000 D Net Work Done Amount D=(A-C) >>> 2,13,500 S Contractor's Basic >>> as per Contractor's Invoice No 41/A dated 30.11.2026 2,15,900.00 E Add CGST >>> as on his invoice 9% 19,431.00 F Add SGST >>> as on his invoice 9% 19,431.00 G Total Amount with GST (G=S+E+F) 2,54,762.00 H Less TDS >>> 2% on D – the Net Work Done Amount ₹ 2,13,500.00 (as per the Log Book and the BOQ) 2% − 4,270.00 X Less – Excess Debit with GST + Diesel Debit (Debit Notes) >>> Excess ₹ 2,400.00 + CGST ₹ 216.00 + SGST ₹ 216.00 = ₹ 2,832.00 – see the Excess Debit Note Diesel ₹ 5,948.00 (no GST) – diesel debit 60 L @ ₹99.13/L – see the Debit Note – Diesel − 8,780.00 I Net Payable Amt I = (G-H-X) >>>> 2,41,712.00 Check: Net Work Done (D) ₹ 2,13,500.00 + GST 18% ₹ 38,430.00 − TDS ₹ 4,270.00 − Diesel ₹ 5,948.00 = ₹ 2,41,712.00 – the bill is paid as per the data in the system. In Word (Net Payable): Rupees Two Lakh Forty One Thousand Seven Hundred Twelve Only /- Accepted By Sub Contractor Prepared & Checked By Mechanical Dept Checked By Site Incharge Checked & Verified By Acc. Dept Verified By Project Manager Approved By General Manager HEAD OFFICE Checked By HO Accounts Verified By HO Accounts ",
+    " XD Vendor TAX INVOICE INVOICE NO: 41/A INVOICE DATE: 30.11.2026 Period of Service: 01.11.2026 To 30.11.2026 Reverse Charge (Y/N): N Place of Service : Rent On Vehicle State : MAHARASHTRA Bill to Party Ship to Party To, TEST CO GST : – To, TEST CO GST : – Sr.No Description of Work Amount Add CGST 9% Add SGST 9% Total Amount 1 RENT ON VEHICLE XD1 (CRANE) FOR THE MONTH OF NOVEMBER 2026 14,432.00 1,298.88 1,298.88 17,029.76 2 RENT ON VEHICLE XD2 (CRANE) FOR THE MONTH OF NOVEMBER 2026 1,99,068.00 17,916.12 17,916.12 2,34,900.24 3 BILLED ABOVE THE LOG BOOK & BOQ FOR THE MONTH OF NOVEMBER 2026 2,400.00 216.00 216.00 2,832.00 Total Billing Amount 2,15,900.00 - - 2,15,900.00 In Word : Rupees Two Lakh Fifty Four Thousand Seven Hundred Sixty Two Only /- Total Amount Before Tax 2,15,900.00 Basic Value 2,15,900.00 SGST 9% 19,431.00 CGST 9% 19,431.00 Total Billing Amt 2,54,762.00 Net Cheque Amount 2,54,762.00 XD Vendor XD Vendor Authorised Signature Declaration: We declare that all particulars shown in the above Tax Invoice are true and correct. All disputes subject to Jurisdiction of Pune ",
+    " TEST CO DEBIT NOTE – DIESEL To, XD VENDOR Debit Note No (given when the bill is submitted) Date 22.12.2026 Against RA Bill 65 Work Period 01.11.2026 To 30.11.2026 TEST CO GSTIN : – Sr.No Machinery Particular Qty (Ltr) Rate (₹/Ltr) Amount 1 XD1 CRANE Diesel issued – debit basis 60 99.13 5,948 Total debit 5,948 In Word : Rupees Five Thousand Nine Hundred Forty Eight Only /- This amount is deducted in RA Bill No 65 (in line X of the Abstract of Bill, after GST and TDS). No GST is debited on the diesel. Accepted by – XD Vendor For Test Co ",
+    " TEST CO DEBIT NOTE – EXCESS CLAIM (BILL DIFFERENCE) To, XD VENDOR Debit Note No (given when the bill is submitted) Date 22.12.2026 Against RA Bill 65 Contractor's Invoice No 41/A dated 30.11.2026 Work Period 01.11.2026 To 30.11.2026 TEST CO GSTIN : – Work done as per the Log Book and the BOQ – this bill Sr.No Machinery Amount 1 XD1 CRANE 14,500.00 2 XD2 CRANE 2,00,000.00 Workdone (A) 2,14,500.00 Less – Other Deduction (C) – test − 1,000.00 Net Work Done (D) – as per the system 2,13,500.00 Bill difference Basic CGST 9% SGST 9% Total Contractor's Invoice No 41/A dated 30.11.2026 2,15,900.00 19,431.00 19,431.00 2,54,762.00 As per the system – RA Bill No 65, line D (Log Book & BOQ) 2,13,500.00 19,215.00 19,215.00 2,51,930.00 Excess – debited by this note 2,400.00 216.00 216.00 2,832.00 Total debit (with GST) : ₹ 2,832.00 In Word : Rupees Two Thousand Eight Hundred Thirty Two Only /- Debit reason: the Contractor's invoice is above the work done as per the Log Book and the BOQ of this bill (₹ 2,15,900.00 against ₹ 2,13,500.00). This amount is deducted in RA Bill No 65 – line X of the Abstract of Bill, \"Less – Excess Debit with GST + Diesel Debit\", after GST and TDS. The TDS of the bill is on D (2% of ₹ 2,13,500.00 = ₹ 4,270.00). The diesel (₹ 5,948.00, no GST) is debited by its own Debit Note – Diesel, not by this one; both are in line X. Accepted by – XD Vendor For Test Co "
+   ]
   }
  }
 }
