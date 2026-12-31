@@ -1,5 +1,5 @@
 /* TODAY'S BIRTHDAYS (3.270.0, 30-12-2026 – his words: "birthday wish by default … saglena lion war click kel advertise madhe te disel slide krun and auto play"; his approved picture 31): made by itself every day from
- * rcl-hr `cheerBdays` (asked only when the Lion is pressed; never a year of birth): [BdayCards] – a card a person, slid with a finger; [BdayPeople] – every name, site by site. */
+ * rcl-hr `cheerBdays` (asked only when the Lion is pressed; never a year of birth): [BdayCards] – a card a person, slid with a finger; [BdayPeople] – every name, site by site. All of it in ENGLISH, whatever the app's language (31-12-2026 – "all wish english asu det"). */
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 
 import '../core/ds.dart';
 import '../core/hr_track.dart' show HrAsk;
-import '../core/net.dart' show w3;
 import '../ui/hr_skin.dart' show hrRoute;
 import '../ui/royal_kit.dart' show rkFace;
 import '../ui/theme.dart' show royal;
@@ -107,7 +106,7 @@ class _BdayCardsState extends State<BdayCards> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(DS.s5, DS.s2, DS.s2, DS.s2),
                   child: Row(children: [
-                    Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(l.length == 1 ? w3('Birthday Today', 'आज वाढदिवस', 'आज जन्मदिन') : w3('${l.length} Birthdays Today', 'आज ${l.length} जणांचे वाढदिवस', 'आज ${l.length} लोगों के जन्मदिन'), key: const Key('bd-title'), style: royal(20, Colors.white)))),
+                    Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(l.length == 1 ? 'Birthday Today' : '${l.length} Birthdays Today', key: const Key('bd-title'), style: royal(20, Colors.white)))),
                     IconButton(key: const Key('bd-close'), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded, size: 27, color: Colors.white)),
                   ]),
                 ),
@@ -139,7 +138,7 @@ class _BdayCardsState extends State<BdayCards> {
                         onPressed: _all,
                         style: TextButton.styleFrom(foregroundColor: const Color(0xFFF1D27A), minimumSize: const Size(44, 44)),
                         icon: const Icon(Icons.format_list_bulleted_rounded, size: 20),
-                        label: m.Text(w3('All names', 'सगळी नावे', 'सभी नाम'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+                        label: m.Text('All names', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
                       ),
                     ]),
                   ),
@@ -152,7 +151,7 @@ class _BdayCardsState extends State<BdayCards> {
   Widget _card(Map p, int i) {
     final k = i % 3, light = k != 1, ink = light ? const Color(0xFF0B1536) : Colors.white, soft = light ? const Color(0xFF3F4A68) : const Color(0xFFCED7EE), front = i == at;
     final ground = switch (k) { 0 => const [Color(0xFFFFFAEC), Color(0xFFF9E9BF), Color(0xFFEFD08A)], 1 => const [Color(0xFF29469F), Color(0xFF152663), Color(0xFF0C1744)], _ => const [Color(0xFFF4F7FF), Color(0xFFD9E2F8), Color(0xFFB6C6EF)] };
-    final line = switch (k) { 0 => w3('Happy Birthday,', 'वाढदिवसाच्या शुभेच्छा,', 'जन्मदिन मुबारक,'), 1 => w3('Many Happy Returns,', 'खूप खूप शुभेच्छा,', 'ढेर सारी शुभकामनाएँ,'), _ => w3('Have A Great Year,', 'नवे वर्ष सुखाचे जावो,', 'नया साल शुभ हो,') };
+    final line = switch (k) { 0 => 'Happy Birthday,', 1 => 'Many Happy Returns,', _ => 'Have A Great Year,' };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s1),
       child: ClipRRect(
@@ -184,7 +183,7 @@ class _BdayCardsState extends State<BdayCards> {
                           onPressed: () => _wish(p),
                           style: FilledButton.styleFrom(backgroundColor: light ? const Color(0xFF16296B) : const Color(0xFFDDAE46), foregroundColor: light ? const Color(0xFFF6DD93) : const Color(0xFF241A02), minimumSize: const Size(170, 48), shape: const StadiumBorder()),
                           icon: Icon(p['wished'] == true ? Icons.done_all_rounded : Icons.celebration_rounded, size: 20),
-                          label: m.Text(p['wished'] == true ? w3('Wish Sent', 'शुभेच्छा पाठवल्या', 'शुभकामना भेजी') : w3('Send A Wish', 'शुभेच्छा द्या', 'शुभकामना दें'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+                          label: m.Text(p['wished'] == true ? 'Wish Sent' : 'Send A Wish', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
                         ),
                     ]),
                   ),
@@ -330,7 +329,7 @@ class _BdayPeopleState extends State<BdayPeople> {
                           Align(alignment: Alignment.centerRight, child: IconButton(key: const Key('bd-people-x'), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded, size: 27, color: Colors.white))),
                           ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (r) => _goldText.createShader(r), child: m.Text('$n', key: const Key('bd-n'), style: royal(60, Colors.white).copyWith(height: 1, fontWeight: FontWeight.w800))),
                           const SizedBox(height: DS.s1),
-                          m.Text(n == 1 ? w3('Birthday Today', 'जणाचा आज वाढदिवस', 'व्यक्ति का आज जन्मदिन') : w3('Birthdays Today', 'जणांचे आज वाढदिवस', 'लोगों के आज जन्मदिन'), textAlign: TextAlign.center, style: royal(22, Colors.white)),
+                          m.Text(n == 1 ? 'Birthday Today' : 'Birthdays Today', textAlign: TextAlign.center, style: royal(22, Colors.white)),
                         ]),
                       ),
                     ),
@@ -376,15 +375,15 @@ class _BdayPeopleState extends State<BdayPeople> {
                 ),
                 const SizedBox(width: DS.s2),
                 if (p['me'] == true)
-                  m.Text(w3('You', 'तुम्ही', 'आप'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A)))
+                  m.Text('You', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A)))
                 else if (p['wished'] == true)
-                  Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.done_all_rounded, size: 18, color: Color(0xFFF1D27A)), const SizedBox(width: 4), m.Text(w3('Sent', 'पाठवल्या', 'भेजी'), key: Key('bd-sent-${p['id']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A)))])
+                  Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.done_all_rounded, size: 18, color: Color(0xFFF1D27A)), const SizedBox(width: 4), m.Text('Sent', key: Key('bd-sent-${p['id']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A)))])
                 else
                   FilledButton(
                     key: Key('bd-w-${p['id']}'),
                     onPressed: () => _wish(p),
                     style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDAE46), foregroundColor: const Color(0xFF241A02), minimumSize: const Size(64, 44), padding: const EdgeInsets.symmetric(horizontal: 16), shape: const StadiumBorder()),
-                    child: m.Text(w3('Wish', 'शुभेच्छा', 'शुभकामना'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    child: m.Text('Wish', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   ),
               ]),
             ),

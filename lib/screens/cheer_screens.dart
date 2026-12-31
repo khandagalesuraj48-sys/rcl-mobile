@@ -687,7 +687,7 @@ class WishScreen extends StatefulWidget {
 }
 
 class _WishScreenState extends State<WishScreen> {
-  late final c = TextEditingController(text: w3('Many happy returns of the day!', 'वाढदिवसाच्या खूप खूप शुभेच्छा!', 'जन्मदिन की बहुत बहुत शुभकामनाएँ!'));
+  late final c = TextEditingController(text: 'Many happy returns of the day!');
   late final pic = _Pic(widget.ask);
   String card = 'gfire';
   bool busy = false;
@@ -706,7 +706,7 @@ class _WishScreenState extends State<WishScreen> {
       widget.sent?.call();
       Cheer.i.set('near', [for (final x in Cheer.i.near) x['id'] == widget.who['id'] ? {...x, 'wished': true} : x]);
       if (!mounted) return;
-      donePop(context, w3('Your wish is sent', 'तुमच्या शुभेच्छा गेल्या', 'आपकी शुभकामना गई'));
+      donePop(context, 'Your wish is sent');
       Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
@@ -722,7 +722,7 @@ class _WishScreenState extends State<WishScreen> {
     final n = _first(_s(widget.who['name']));
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: hrHead(context, sky: Sk.goldFill, title: w3('A wish for $n', '$n यांना शुभेच्छा', '$n को शुभकामना'), height: 64),
+      appBar: hrHead(context, sky: Sk.goldFill, title: 'A wish for $n', height: 64),
       body: ListView(key: const Key('wish-page'), padding: EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s4, DS.s6 + MediaQuery.paddingOf(context).bottom), children: [
         ListenableBuilder(
           listenable: pic,
@@ -762,9 +762,9 @@ class _WishScreenState extends State<WishScreen> {
         _picBox(context, pic),
         const SizedBox(height: DS.s3),
         TextField(key: const Key('wish-box'), controller: c, minLines: 3, maxLines: 6, maxLength: 500, decoration: InputDecoration(filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: sk.line)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: sk.line)))),
-        Wrap(spacing: 8, children: [for (final t in [w3('Keep smiling always!', 'असाच हसत राहा!', 'ऐसे ही मुस्कुराते रहें!'), w3('When is the treat?', 'Treat कधी?', 'Treat कब?')]) ActionChip(label: m.Text(t), onPressed: () => c.text = '${c.text.trim()} $t'.trim())]),
+        Wrap(spacing: 8, children: [for (final t in ['Keep smiling always!', 'When is the treat?']) ActionChip(label: m.Text(t), onPressed: () => c.text = '${c.text.trim()} $t'.trim())]),
         const SizedBox(height: DS.s4),
-        _btn('wish-send', w3('Send', 'पाठवा', 'भेजें'), _send, icon: Icons.send_rounded, busy: busy),
+        _btn('wish-send', 'Send', _send, icon: Icons.send_rounded, busy: busy),
       ]),
     );
   }

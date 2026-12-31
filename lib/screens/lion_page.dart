@@ -14,7 +14,6 @@ import '../core/ds.dart';
 import '../core/hr_track.dart' show HrAsk;
 import '../core/hr_cache.dart' show HrCache;
 import '../core/lang.dart';
-import '../core/net.dart' show w3;
 import '../ui/advert.dart';
 import '../ui/royal_kit.dart' show rkFace;
 import '../ui/scope.dart';
@@ -219,7 +218,7 @@ class _LionPageState extends State<LionPage> with WidgetsBindingObserver {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (b) => _goldFill.createShader(b), child: m.Text('$k', key: const Key('lion-bday-n'), style: royal(84, Colors.white).copyWith(height: 1, fontWeight: FontWeight.w800))),
                     const SizedBox(height: DS.s2),
-                    m.Text(k == 1 ? w3('Birthday Today', 'जणाचा आज वाढदिवस', 'व्यक्ति का आज जन्मदिन') : w3('Birthdays Today', 'जणांचे आज वाढदिवस', 'लोगों के आज जन्मदिन'), textAlign: TextAlign.center, style: royal(27, Colors.white)),
+                    m.Text(k == 1 ? 'Birthday Today' : 'Birthdays Today', textAlign: TextAlign.center, style: royal(27, Colors.white)),
                     const SizedBox(height: DS.s6),
                     Wrap(alignment: WrapAlignment.center, spacing: DS.s4, runSpacing: DS.s4, children: [
                       for (final p in show) SizedBox(width: size + 14, child: Column(children: [rkFace('${p['name'] ?? ''}', '${p['photo'] ?? ''}', size: size), const SizedBox(height: 6), m.Text(bdayFirst(p['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white))])),
@@ -230,7 +229,7 @@ class _LionPageState extends State<LionPage> with WidgetsBindingObserver {
                       onPressed: _people,
                       style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDAE46), foregroundColor: const Color(0xFF241A02), minimumSize: const Size(180, 50), shape: const StadiumBorder()),
                       icon: const Icon(Icons.celebration_rounded, size: 20),
-                      label: m.Text(w3('Send A Wish', 'शुभेच्छा द्या', 'शुभकामना दें'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      label: m.Text('Send A Wish', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
                   ]),
                 ),
