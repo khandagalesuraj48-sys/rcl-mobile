@@ -23,6 +23,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(92, '31-12-2026', [
+    'Press the Lion: posts open one after another by themselves, or slide them with a finger.',
+    'Today\'s birthdays on cards with balloons and crackers. Slide, see who, send a wish.',
+    'Your own birthday: a big wish as soon as the app opens.',
+    'A wish from the Managing Director or a director opens in its own gold card.',
+  ], [
+    'Lion दाबा: posts एकामागून एक आपोआप येतात, किंवा बोटाने सरकवा.',
+    'आजचे वाढदिवस cards वर, फुगे आणि फटाक्यांसह. सरकवा, कोणाचे ते पाहा, शुभेच्छा द्या.',
+    'तुमचा वाढदिवस: app उघडताच मोठी शुभेच्छा.',
+    'Managing Director किंवा Director यांची शुभेच्छा वेगळ्या सोनेरी card मध्ये.',
+  ]),
   News(91, '31-12-2026', [
     'Attendance location runs from IN to OUT, also when the app is closed or the phone is locked. A notice stays on until OUT.',
     'If the phone stops it, tap the notice once.',

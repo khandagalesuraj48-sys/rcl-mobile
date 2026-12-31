@@ -22,7 +22,8 @@ import 'screens_test.dart' show loadFonts, net, pics;
 
 class Hr {
   final asked = <Map>[];
-  bool bday = false, post = false, may = true;
+  String first = 'Rahul';
+  bool vip = false, bday = false, post = false, may = true;
   final wished = <String>{};
   Map<String, dynamic> g(int id, String side, String t, String x, String scene) => {'id': id, 'side': side, 'mood': 'work', 'scene': scene, 'pic': '', 'words': {'en': [t, x], 'mr': ['सुप्रभात, {name}!', 'आज बांधलेला एक मीटर रस्ता उद्या हजारो प्रवास सोपे करतो.'], 'hi': ['सुप्रभात, {name}!', 'आज का एक मीटर रास्ता कल हज़ारों सफ़र आसान करेगा।']}};
   Map<String, dynamic> call(Map b) {
@@ -30,9 +31,9 @@ class Hr {
     switch ('${b['action']}') {
       case 'cheerHome':
         return {
-          'ok': true, 'on': true, 'today': '2026-10-14', 'first': 'Rahul', 'may_post': may,
+          'ok': true, 'on': true, 'today': '2026-10-14', 'first': first, 'may_post': may,
           'greets': [g(1, 'in', 'Good morning, {name}!', 'What we build today will carry people for the next fifty years. Give it your best.', 'team'), g(2, 'out', 'Well done today, {name}!', 'Your family is waiting. Phone down, stories up.', 'home'), g(3, 'bday', 'Happy birthday, {name}!', 'The whole team wishes you health, luck and long roads.', 'cake')],
-          'bday': bday ? {'today': true, 'day': '2026-10-14', 'last': '2026-10-15', 'all_thanked': false, 'wishes': [{'id': 7, 'by': 'Sujit Demo', 'code': 'E1', 'designation': 'Director', 'photo': '', 'card': 'gfire', 'text': 'Many happy returns of the day!', 'pic': '', 'at': '2026-10-14T03:00:00Z', 'thanked': false}, {'id': 8, 'by': 'Amit Demo', 'code': 'E2', 'designation': 'Engineer', 'photo': '', 'card': 'cake', 'text': 'Keep smiling!', 'pic': '', 'at': '2026-10-14T03:10:00Z', 'thanked': true}]} : null,
+          'bday': bday ? {'today': true, 'day': '2026-10-14', 'last': '2026-10-15', 'all_thanked': false, 'wishes': [{'id': 7, 'vip': vip, 'by': 'Sujit Demo', 'code': 'E1', 'designation': 'Director', 'photo': '', 'card': 'gfire', 'text': 'Many happy returns of the day!', 'pic': '', 'at': '2026-10-14T03:00:00Z', 'thanked': false}, {'id': 8, 'by': 'Amit Demo', 'code': 'E2', 'designation': 'Engineer', 'photo': '', 'card': 'cake', 'text': 'Keep smiling!', 'pic': '', 'at': '2026-10-14T03:10:00Z', 'thanked': true}]} : null,
           'near': [{'id': 'r', 'name': 'Ganesh Pawar', 'site': 'S1', 'designation': 'Supervisor', 'in': 0, 'day': '2026-10-14', 'photo': '', 'wished': wished.contains('r')}, {'id': 'q', 'name': 'Yogesh Bhosale', 'site': 'TT', 'site_name': 'Trump Tower', 'designation': 'Driver', 'in': 3, 'day': '2026-10-17', 'photo': '', 'wished': false}],
           'posts': post ? [{'id': 4, 'kind': 'md', 'topic': 'win', 'by': 'Sujit Demo', 'role': 'Director', 'title': 'The bridge is ready', 'text': 'Two months early. Every one of you built it.', 'pic': '', 'gif': false, 'at': '2026-10-14T03:00:00Z'}] : [],
           'thanks': [],
@@ -115,6 +116,30 @@ void main() {
     final w = hr.asked.where((b) => b['action'] == 'wishSend').single;
     expect([w['to'], w['card'], w['text']], ['r', 'gcake', 'Happy birthday Ganesh']);
     expect(k('wished-r'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a wish of a person HR chose: over the whole screen, once, in its own look and in English; thanked there; first and gold on his page', (t) async {
+    phone(t);
+    hr
+      ..bday = true
+      ..vip = true
+      ..first = 'Asha';
+    await t.runAsync(() => Lang.i.set('mr'));
+    await home(t);
+    expect(find.text('Happy Birthday,'), findsOneWidget, reason: 'English, whatever the app\'s language');
+    await tapKey(t, 'bday-close');
+    await net(t);
+    expect(k('vip-page'), findsOneWidget);
+    expect(find.text('A Special Birthday Wish'), findsOneWidget);
+    expect(find.text('Sujit Demo'), findsOneWidget);
+    await tapKey(t, 'vip-thank-7');
+    await tapKey(t, 'thank-send');
+    expect(hr.asked.where((b) => b['action'] == 'wishThank').single['id'], 7);
+    await tapKey(t, 'vip-x');
+    await net(t);
+    expect(k('vip-page'), findsNothing);
+    await t.runAsync(() => Lang.i.set('en'));
     expect(t.takeException(), isNull);
   });
 
@@ -256,6 +281,7 @@ void main() {
       hr.bday = true;
       await t.runAsync(() => Cheer.i.load(ask, now: true));
       await page(BdayScreen(ask: ask), 'bday');
+      await page(VipWishScreen(ask: ask, w: {'id': 9, 'vip': true, 'by': 'Sujit Demo', 'designation': 'Managing Director', 'photo': '', 'text': 'Many happy returns of the day! Your hard work makes us proud.', 'pic': '', 'thanked': false}), 'vip');
       go(t, const Scaffold(backgroundColor: Color(0xFF223355), body: HrLook(child: PostPop({'kind': 'md', 'topic': 'win', 'by': 'Sujit Demo', 'role': 'Director', 'title': 'The bridge is ready', 'text': 'Two months early. Every one of you built it.'}))));
       await net(t);
       await shot('post_$n');

@@ -1,22 +1,19 @@
-# 3.271.0
+# 3.272.0
 <en-US>
-• Attendance location runs from IN to OUT, also when the app is closed or the phone is locked. A notice stays on until OUT.
-• If the phone stops it, tap the notice once.
-• New: Fuel Debit Check. Fuel given but not yet debited, party by party.
-• Bill: earlier fuel, the contractor's invoice and the First Hour as on the web.
-• Bill Summary: net payable of each machinery.
+• Press the Lion: posts open one after another by themselves, or slide them with a finger.
+• Today's birthdays on cards with balloons and crackers. Slide, see who, send a wish.
+• Your own birthday: a big wish as soon as the app opens.
+• A wish from the Managing Director or a director opens in its own gold card.
 </en-US>
 <mr-IN>
-• हजेरीचे location IN ते OUT सुरू राहते, app बंद किंवा phone lock असला तरी. OUT पर्यंत सूचना दिसते.
-• Phone ने ते थांबवले तर सूचनेवर एकदा दाबा.
-• नवीन: Fuel Debit Check. दिलेले पण debit न झालेले fuel, party नुसार.
-• Bill: आधीचे fuel, contractor चे invoice आणि First Hour, web प्रमाणेच.
-• Bill Summary: प्रत्येक machinery चे net payable.
+• Lion दाबा: posts एकामागून एक आपोआप येतात, किंवा बोटाने सरकवा.
+• आजचे वाढदिवस cards वर, फुगे आणि फटाक्यांसह. सरकवा, कोणाचे ते पाहा, शुभेच्छा द्या.
+• तुमचा वाढदिवस: app उघडताच मोठी शुभेच्छा.
+• Managing Director किंवा Director यांची शुभेच्छा वेगळ्या सोनेरी card मध्ये.
 </mr-IN>
 <hi-IN>
-• हाज़िरी का location IN से OUT तक चलता है, app बंद या phone lock हो तब भी. OUT तक सूचना दिखती है.
-• Phone उसे रोक दे तो सूचना एक बार दबाएँ.
-• नया: Fuel Debit Check. दिया पर debit न हुआ fuel, party अनुसार.
-• Bill: पहले का fuel, contractor का invoice और First Hour, web जैसा.
-• Bill Summary: हर machinery का net payable.
+• Lion दबाएँ: posts एक के बाद एक अपने आप आती हैं, या उँगली से सरकाएँ.
+• आज के जन्मदिन cards पर, गुब्बारों और पटाखों के साथ. सरकाएँ, देखें किसका है, शुभकामना दें.
+• आपका जन्मदिन: app खुलते ही बड़ी शुभकामना.
+• Managing Director या Director की शुभकामना अलग सुनहरे card में.
 </hi-IN>
