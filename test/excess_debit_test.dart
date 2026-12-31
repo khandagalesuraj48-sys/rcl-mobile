@@ -169,9 +169,9 @@ void main() {
     expect(words(billHtml(app('less'))), contains('I Net Payable Amt I = (G-H) >>>> 1,28,819'), reason: 'less: the bill as the system makes it');
   });
 
-  test('(Mechanical update-382) his RA 65: GST and TDS on the work done, no line B, X = the excess with GST + the diesel without it; the papers = the web\'s, word for word', () {
+  test('(3.271.0, Mechanical update-387 / 389) his RA 65: the two bills compared whole – X = 9,683.68 = the diesel 5,948 + the rest; the papers = the web\'s, word for word', () {
     final b = app('ra65'), x = b['xd'] as Map;
-    expect([b['D'], b['H'], x['dsl'], x['X'], billXdEx(x), billPay(b)], [214500, 4290, 5948, 8780, 2832, 242824]);
+    expect([b['D'], b['H'], x['dsl'], x['X'], billXdEx(x), billPay(b)], [208552, 4171, 5948, 9683.68, 3735.68, 241920.32]);
     for (final k in fx.keys.where((k) => (fx[k] as Map)['papers'] != null)) {
       final z = app('$k'), w = ((fx[k] as Map)['papers'] as List).cast<String>(), mine = [billHtml(z), taxInvoiceHtml(z), debitNoteHtml(z), xdNoteHtml(z)].map(words).toList();
       for (var i = 0; i < 4; i++) {

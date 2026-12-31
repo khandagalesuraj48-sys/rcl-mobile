@@ -55,6 +55,7 @@ class BillSummaryScreen extends StatefulWidget {
 
 class _BillSummaryScreenState extends State<BillSummaryScreen> {
   String fromM = '', toM = '', co = '', vendor = '', view = 'net', err = '';
+  Map<String, dynamic>? mach; // (3.271.0, Mechanical update-395) Report 3 – machinery wise
   List<Map<String, dynamic>> all = [];
   bool loading = true;
   int _seq = 0;
@@ -74,6 +75,17 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
     final s = SessionScope.read(context), my = ++_seq;
     setState(() => loading = true);
     try {
+      if (view == 'mach') {
+        final d = ((await s.api.call('machinePayable', [mach == null ? <String, dynamic>{} : {'fromM': fromM, 'toM': toM}])) as Map).cast<String, dynamic>(); // first opened: from the first entry
+        if (my != _seq || !mounted) return;
+        return setState(() {
+          mach = d;
+          fromM = '${d['from']}';
+          toM = '${d['to']}';
+          loading = false;
+          err = '';
+        });
+      }
       final d = (await s.api.call('billSummary', [
         {'fromM': fromM, 'toM': toM, 'company': co}
       ])) as Map;
@@ -104,10 +116,12 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), t = _today(s);
-    final names = {for (final r in all) '${r['vendor']}'}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    final isM = view == 'mach', mRows = maps(mach?['rows']);
+    final names = {if (isM) for (final r in mRows) '${r['party']}' else for (final r in all) '${r['vendor']}'}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     if (vendor.isNotEmpty && !names.contains(vendor)) names.add(vendor);
     final rows = all.where((r) => vendor.isEmpty || r['vendor'] == vendor).toList(), months = brMonths(fromM, toM);
-    final RDoc? doc = rows.isEmpty || months.isEmpty ? null : brDoc(rows, months, view, company: co, vendor: vendor);
+    final mSeen = [for (final r in mRows) if (vendor.isEmpty || r['party'] == vendor) r];
+    final RDoc? doc = isM ? (mSeen.isEmpty ? null : mpyDoc(mach!, vendor)) : rows.isEmpty || months.isEmpty ? null : brDoc(rows, months, view, company: co, vendor: vendor);
     return Scaffold(
       appBar: AppBar(title: const TwoLang('Bill Summary', 'बिल सारांश', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('breg'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
@@ -128,11 +142,11 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
           ]),
           const SizedBox(height: 6),
           Row(children: [
-            Expanded(child: PickField(key: const Key('br-co'), label: 'Name on the bill', value: co, items: const ['Sketchline Industries', 'Rachana Construction Limited'], blank: 'Both', onChanged: (v) {
+            if (!isM) Expanded(child: PickField(key: const Key('br-co'), label: 'Name on the bill', value: co, items: const ['Sketchline Industries', 'Rachana Construction Limited'], blank: 'Both', onChanged: (v) {
               setState(() => co = v);
               _load();
             })),
-            const SizedBox(width: 8),
+            if (!isM) const SizedBox(width: 8),
             Expanded(child: PickField(key: const Key('br-vendor'), label: 'Vendor', value: vendor, items: names, blank: 'All vendors', onChanged: (v) => setState(() => vendor = v))),
           ]),
           const SizedBox(height: 4),
@@ -151,26 +165,30 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
             ),
           ]),
           const SizedBox(height: 6),
-          SegmentedButton<String>(
-            key: const Key('br-view'),
-            segments: [
-              ButtonSegment(value: 'net', label: Text('Net Payable (month-wise)')),
-              ButtonSegment(value: 'detail', label: Text('Detail')),
-            ],
-            selected: {view},
-            onSelectionChanged: (v) => setState(() => view = v.first),
-          ),
+          Wrap(key: const Key('br-view'), spacing: 8, runSpacing: 4, children: [
+            for (final (k, t) in const [('net', 'Net Payable (month-wise)'), ('detail', 'Detail'), ('mach', 'Machinery wise')])
+              ChoiceChip(
+                key: Key('br-view-$k'),
+                label: Text(t),
+                selected: view == k,
+                onSelected: (_) {
+                  final was = view;
+                  setState(() => view = k);
+                  if ((was == 'mach') != (k == 'mach')) _load(); // (3.271.0) Report 3 asks its own figures
+                },
+              ),
+          ]),
           const SizedBox(height: 6),
           Row(children: [
-            Expanded(child: Text('${rows.length} bill${rows.length == 1 ? '' : 's'}${months.isEmpty ? '' : ' · ${brMonthName(months.first)}${months.length > 1 ? ' – ${brMonthName(months.last)}' : ''}'}', key: const Key('br-note'), style: const TextStyle(fontSize: 13, color: C.muted))),
+            Expanded(child: Text(isM ? '${{for (final r in mSeen) r['party']}.length} parties · ${mSeen.length} machinery' : '${rows.length} bill${rows.length == 1 ? '' : 's'}${months.isEmpty ? '' : ' · ${brMonthName(months.first)}${months.length > 1 ? ' – ${brMonthName(months.last)}' : ''}'}', key: const Key('br-note'), style: const TextStyle(fontSize: 13, color: C.muted))),
             OutlinedButton.icon(key: const Key('br-print'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to print.', bad: true) : () => printDoc(context, s, doc), icon: const Icon(Icons.print_rounded), label: Text('Print')),
             const SizedBox(width: 6),
             OutlinedButton.icon(key: const Key('br-xls'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to export.', bad: true) : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_rounded), label: Text('Excel')),
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
-          if (loading && all.isEmpty) Skeleton.list(rows: 5, lead: false),
-          if (!loading && rows.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No submitted bills for these filters.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
+          if (loading && (isM ? mach == null : all.isEmpty)) Skeleton.list(rows: 5, lead: false),
+          if (!loading && (isM ? mSeen.isEmpty : rows.isEmpty)) Padding(padding: const EdgeInsets.all(20), child: Text(isM ? 'No machinery of other parties in these months.' : 'No submitted bills for these filters.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           if (doc != null) ReportView(doc),
           if (doc != null && view == 'net') ...[
             const SizedBox(height: 10),

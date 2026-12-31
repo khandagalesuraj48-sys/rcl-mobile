@@ -1,10 +1,37 @@
 /* (3.149.0, rcl-hr step 20) his location for HR while he is on duty: one point in 5 minutes, and a point as HR's server takes it
  * (trackSend). The screens' part (only from IN to OUT, told once, Home's card, the points sent, stopped at OUT): screens_test.dart. */
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart' show Position;
 import 'package:rcl_mobile/core/api.dart' show ApiError;
 import 'package:rcl_mobile/core/attend.dart' show closedByShift;
 import 'package:rcl_mobile/core/hr_track.dart';
+import 'package:rcl_mobile/core/track_kit.dart';
+
+/// (3.271.0) the phone's own service, without a phone
+class _Kit extends TrackKit {
+  final calls = <String>[];
+  bool ok = true, runs = false;
+  Map<String, Object?> last = {};
+  @override
+  bool get there => true;
+  @override
+  Future<bool> start({required String key, required String url, required DateTime until, required int every}) async {
+    calls.add('start');
+    last = {'key': key, 'url': url, 'until': until, 'every': every};
+    return runs = ok;
+  }
+
+  @override
+  Future<void> stop({bool send = true}) async {
+    calls.add('stop');
+    runs = false;
+  }
+
+  @override
+  Future<bool> running() async => runs;
+}
 
 void main() {
   test('(3.149.0) one point in 5 minutes – one that comes a few seconds early is not lost', () {
@@ -128,6 +155,63 @@ void main() {
       answer = {'ready': true, 'on': false};
       expect(await HrTrack.i.sync(ask, who: 'b@rcl.test|S1'), 'off');
       expect([HrTrack.i.on, HrTrack.i.who], [false, 'b@rcl.test|S1']);
+    });
+
+    group('(3.271.0) the phone\'s own service, IN to OUT', () {
+      late _Kit kit;
+      setUp(() {
+        kit = _Kit();
+        TrackKit.kit = kit;
+        answer = {'ready': true, 'on': true, 'duty': true, 'every_min': 5, 'until': DateTime(2026, 12, 6, 18, 0).millisecondsSinceEpoch, 'key': 'K1'};
+      });
+      tearDown(() => TrackKit.kit = TrackKit());
+
+      test('on duty with a key: it is started with the key, HR\'s address, the end; OUT: stopped', () async {
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        expect([HrTrack.i.on, HrTrack.i.own], [true, true]);
+        expect([kit.last['key'], kit.last['url'], kit.last['every']], ['K1', 'https://hr.test/hr/api/track', 5]);
+        expect((kit.last['until'] as DateTime).isAtSameMomentAs(DateTime(2026, 12, 6, 18, 0)), true);
+        answer = {...answer, 'key': 'K2'};
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        expect(kit.last['key'], 'K2', reason: 'the new key while it runs');
+        answer = {'ready': true, 'on': false, 'duty': false, 'every_min': 5};
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        expect([HrTrack.i.on, HrTrack.i.own, kit.runs], [false, false, false]);
+      });
+
+      test('no key (an HR server of before), or the phone does not start it: the way of before', () async {
+        answer = {...answer}..remove('key');
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        expect([HrTrack.i.on, HrTrack.i.own, kit.calls.contains('start')], [true, false, false]);
+        answer = {...answer, 'key': 'K1'};
+        kit.ok = false;
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        expect([HrTrack.i.on, HrTrack.i.own], [true, false]);
+      });
+
+      test('no network: the service goes on; not on duty when the app is opened: a service left over is stopped', () async {
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        fail = ApiError('no network', code: 'net');
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        expect([HrTrack.i.on, kit.runs], [true, true]);
+        fail = null;
+        await HrTrack.i.stop(send: false);
+        kit.runs = true;
+        answer = {'ready': true, 'on': false, 'duty': false, 'every_min': 5};
+        await HrTrack.i.sync(ask, who: 'a@rcl.test|S1', url: 'https://hr.test/hr');
+        expect(kit.runs, false);
+      });
+    });
+
+    test('the phone\'s door: a fault never comes out of it; an iPhone: not used', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('sl/track'), (c) async => throw PlatformException(code: 'x'));
+      expect(await TrackKit().start(key: 'K', url: 'https://x', until: DateTime.now(), every: 5), false);
+      expect(await TrackKit().running(), false);
+      await TrackKit().stop();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(TrackKit().there, false);
+      debugDefaultTargetPlatformOverride = null;
     });
 
     test('a day closed by its shift\'s auto-out (rcl-hr day.js) – by what the phone kept', () {

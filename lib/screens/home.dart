@@ -151,6 +151,7 @@ List<(String, String, String, String)> reportsOf(Session s) => [
         ('Log Book Debit Statement', 'Log Book डेबिट', 'rp-ldebit', 'receipt'), // (3.31.7, update-149)
       ],
       if (s.canSee('Average Control')) ('Average Control', 'Average Control', 'avgctl', 'shield'),      // (3.181.0, Mechanical update-304) its own page, its own access
+      if (s.canSee('Machinery Billing')) ('Fuel Debit Check', 'इंधन डेबिट तपासणी', 'fdc', 'fuel_pump'),      // (3.271.0, Mechanical update-393)
       if (s.canSee('Bill Summary')) ('Bill Summary', 'बिल सारांश', 'breg', 'receipt'),
       if (s.canSee('Vendor Ledger')) ('Vendor Ledger', 'vendor खाते', 'vled', 'ledger'),
       if (s.canSee('Vendor Outstanding')) ('Vendor Outstanding', 'vendor बाकी', 'vout', 'ledger'),

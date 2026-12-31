@@ -3,9 +3,10 @@
  * to check before submitting; and the papers of a bill – Abstract of Bill, Tax Invoice, Declaration of GST non-enrolment, Debit
  * Note (diesel) – and a saved debit note (billHtml, taxInvoiceHtml, gstDeclHtml, debitNoteHtml, debitNoteDocHtml). A bill is
  * kept as the same map the web keeps (it is what verifyBills / submitBills are sent and what is saved). */
+import 'bill_reports.dart' show brMonthName;
 import 'dash.dart' show kDayStatus;
 import 'format.dart' show showDate;
-import 'lb_print.dart' show fmt, n2, grp, r0, tankLeft, tankText, tankMonthEnd, tcText, itemDaySegs, dayPart, mfhHrs;
+import 'lb_print.dart' show fmt, n2, grp, r0, tankLeft, tankText, tankMonthEnd, tcText, itemDaySegs, dayPart, mfhSlabs, fhStarts, slabDay, debitAuto;
 import 'log_edit.dart' show r2, js;
 import 'print_css.dart';
 import 'session.dart' show hasKm, hasHr, kNoReading;
@@ -47,7 +48,7 @@ String corrSgn(num v) => '${v < 0 ? '− ' : '+ '}₹${n2(v.abs())}';
     round = true;
     for (final m in _maps(b['machines'])) {
       // (3.242.0, Mechanical update-361) 'mfh': 1 – the bill was made with Minimum First Hour Billing ON (the web's mfh: true)
-      fig[_key(_s(m['noNow']).isNotEmpty ? m['noNow'] : m['no'])] = {'amount': _n(m['amount']), 'excessAmt': _n(m['excessAmt']), if (m['mfh'] == true) 'mfh': 1, if (b['pOnce'] == true || (b['xd'] is Map && _n((b['xd'] as Map)['dsl']) != 0)) 'after': 1};
+      fig[_key(_s(m['noNow']).isNotEmpty ? m['noNow'] : m['no'])] = {'amount': _n(m['amount']), 'excessAmt': _n(m['excessAmt']), if (m['mfh'] == true) 'mfh': 1, if (m['fhr'] == true) 'fhr': 1, if (b['pOnce'] == true || (b['xd'] is Map && _n((b['xd'] as Map)['dsl']) != 0 && (b['xd'] as Map)['dX'] == null)) 'after': 1};
     }
   }
   return (round: round, figBy: fig);
@@ -116,7 +117,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   final otRate = _n(m['otRate']) > 0 ? _n(m['otRate']) : 0;      // (3.225.0, Mechanical update-357) its overtime rate of Asset Master
   num otNoRate = 0;
   // (3.242.0, Mechanical update-361) Minimum First Hour Billing of Asset Master – the web's mbMachine / the server's billMachineCalc_
-  final mf = m['mfh'] == true, mins = <Map<String, dynamic>>[];
+  final mf = m['mfh'] == true, mins = <Map<String, dynamic>>[], again = <Map<String, dynamic>>[]; // (3.271.0, update-386) again: another entry the same day
   for (final d in units.keys.toList()..sort()) {
     final x = units[d]!, n = x['day']! + x['night']!, b = bday[d] as Map?;
     final dayRows = list.where((r) => r['date'] == d).toList();
@@ -153,7 +154,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
         }
         ((r['itemLeft'] as Map?) ?? const {}).forEach((k, v) => itemNotes.add('${showDate(d).substring(0, 5)}: ${fmt(v)} ${kItemWord[k]} given to no item (not billed)'));
       }
-      if (!(itemDaySegs(b, bk, d, dayRows, itemHrs, seg, mfh: mf, mins: mins) > 0) && dayRows.any((r) => _mode(r) != 'Idle')) zero.putIfAbsent('Item-wise', () => []).add('${showDate(d).substring(0, 5)} (${ways(dayRows)})');
+      if (!(itemDaySegs(b, bk, d, dayRows, itemHrs, seg, mfh: mf, mins: mins, fhr: mf, again: again) > 0) && dayRows.any((r) => _mode(r) != 'Idle')) zero.putIfAbsent('Item-wise', () => []).add('${showDate(d).substring(0, 5)} (${ways(dayRows)})');
       continue;
     }
     final rate = _n(b['rate']);
@@ -178,21 +179,9 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
     } else if (basis == 'Per Hour') {
       final slabs = _maps(b['slabs']);
       if (slabs.isNotEmpty) {
-        final hb = mfhHrs(mf, slabs, b['slabOn'], hrs), up = hb != hrs; // (3.242.0, update-361) 1–60 minutes: its whole first hour
-        if (up) mins.add({'d': d, 'n': '', 'q': r2(hrs)});
-        num from2 = b['slabOn'] == 'Period' ? periodHrs : 0, left = hb;
-        for (var k = 0; k < slabs.length; k++) {
-          final sl = slabs[k];
-          if (left <= 0) continue;
-          final cap = _blank(sl['upTo']) ? double.infinity : _n(sl['upTo']);
-          if (from2 >= cap) continue;
-          final take = left < cap - from2 ? left : cap - from2;
-          final s1 = seg('$bk|S$k', {'unit': 'Hrs', 'rate': sl['rate'], 'note': _blank(sl['upTo']) ? 'after ${k > 0 ? _s(slabs[k - 1]['upTo']) : '0'} hr' : 'up to ${sl['upTo']} hr'});
-          add(s1, take, take * _n(sl['rate']));
-          if (up && k == 0) s1['min'] = _n(s1['min']).toInt() + 1;
-          left -= take;
-          from2 += take;
-        }
+        final hs = mf && mfhSlabs(slabs, b['slabOn']) ? fhStarts(d, dayRows, '', hrs) : <num>[hrs]; // (3.271.0, update-386)
+        if (hs.length > 1) again.add({'d': d, 'n': '', 'h': hs});
+        slabDay(slabs: slabs, slabOn: b['slabOn'], hs: hs, start: b['slabOn'] == 'Period' ? periodHrs : 0, mfh: mf, d: d, n: '', mins: mins, seg: (k, sl, note) => seg('$bk|S$k', {'unit': 'Hrs', 'rate': sl['rate'], 'note': note}));
         periodHrs += hrs;
       } else {
         add(seg('$bk|H', {'unit': 'Hrs', 'rate': b['rate']}), hrs, rate * hrs);
@@ -201,7 +190,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   }
   final lines = [
     for (final x in segs.values)
-      {'unit': x['unit'], 'qty': r2(_n(x['qty'])), 'rate': r2(_n(x['rate'])), 'amount': rnd ? r0(x['amount']) : r2(_n(x['amount'])), 'monthly': _blank(x['monthly']) || x['monthly'] == 0 ? '' : x['monthly'], 'note': '${_s(x['note'])}${_n(x['min']) > 0 ? ' (min. 1 hr: ${_n(x['min']).toInt()} day${_n(x['min']) > 1 ? 's' : ''})' : ''}', 'item': _s(x['item']), if (x['ot'] == true) 'ot': true, if (_n(x['min']) > 0) 'min': _n(x['min']).toInt()},
+      {'unit': x['unit'], 'qty': r2(_n(x['qty'])), 'rate': r2(_n(x['rate'])), 'amount': rnd ? r0(x['amount']) : r2(_n(x['amount'])), 'monthly': _blank(x['monthly']) || x['monthly'] == 0 ? '' : x['monthly'], 'note': '${_s(x['note'])}${_n(x['again']) > 0 ? ' (another entry the same day: ${_n(x['again']).toInt()}${_n(x['again']) > 1 ? ' times' : ' time'})' : ''}${_n(x['min']) > 0 ? ' (min. 1 hr: ${_n(x['min']).toInt()}${x['minT'] == true ? ' time' : ' day'}${_n(x['min']) > 1 ? 's' : ''})' : ''}', 'item': _s(x['item']), if (x['ot'] == true) 'ot': true, if (_n(x['min']) > 0) 'min': _n(x['min']).toInt(), if (_n(x['again']) > 0) 'again': _n(x['again']).toInt()},
   ].where((x) => _n(x['qty']) != 0 || _n(x['amount']) != 0).toList();
   final zeroWork = [for (final k in zero.keys) {'basis': k, 'days': zero[k]}];
   // (3.207.0, Mechanical update-329) a 26-day month that had more days: the days after the 26th paid day were not paid
@@ -234,7 +223,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
   final tc = extra['checks'] is Map && ((hasKm(u) && kmStd > 0) || (hasHr(u) && hrStd > 0)) ? tankMonthEnd(m, no, extra, companyQty, stdQty, fin) : null;
   final tank = fin || extra['checks'] is Map ? null : tankLeft(m, u, own, iss0, isDebit, rawExcess);
   final excessQty = tc != null ? r2(_n(tc['debit'])) : r2(rawExcess - (tank != null ? _n(tank['applied']) : 0));
-  final avg = _n(extra['avgRate']), lastR = _n(extra['lastRate']), autoRate = avg > lastR ? avg : lastR, manRate = _n(extra['manualRate']) > 0 ? r2(_n(extra['manualRate'])) : 0;
+  final autoRate = debitAuto(extra, key), manRate = _n(extra['manualRate']) > 0 ? r2(_n(extra['manualRate'])) : 0;
   final dRate = manRate > 0 ? manRate : autoRate, excessAmt = rnd ? r0((debitQty + excessQty) * dRate) : r2((debitQty + excessQty) * dRate);
   // diesel issued on a day that has no WORKING Log Book entry: counted in the bill, and the bill says so
   final worked = {for (final r in list) if (!kDayStatus.contains(_mode(r))) _s(r['date'])};
@@ -251,7 +240,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
     'workDays': workDays, 'nights': nights, 'holidays': holidays, 'idleDays': idleDays, 'itemNotes': itemNotes, 'lines': lines, 'amount': amount, 'zeroWork': zeroWork, if (cut26.isNotEmpty) 'cut26': cut26,      // only when a month stopped at 26 – the web's
     if (otNoRate > 0) 'otNoRate': otNoRate,      // (3.225.0, Mechanical update-357) overtime hours not paid: no Overtime rate in Asset Master
     // (3.242.0, Mechanical update-361) kept with the bill – worked out again as it was made (the web's mfh / minHr; mfh only when ON, as otNoRate)
-    if (mf) 'mfh': true, if (mins.isNotEmpty) 'minHr': mins,
+    if (mf) 'mfh': true, if (mf) 'fhr': true, if (again.isNotEmpty) 'fhAgain': again, if (mins.isNotEmpty) 'minHr': mins,
     'issued': issued, 'stdQty': stdQty, 'excessQty': excessQty, 'debitQty': debitQty, 'dieselRate': dRate, 'autoRate': autoRate, 'rateManual': manRate > 0, 'excessAmt': excessAmt, 'days': units.length,
     'gstPct': last != null && !_blank(last['gstPct']) ? _n(last['gstPct']) : 0,
     'tdsPct': last != null && !_blank(last['tdsPct']) ? _n(last['tdsPct']) : _n(m['tdsRate']),
@@ -360,7 +349,8 @@ Map<String, dynamic> mbTotals(Map<String, dynamic> b) {
   num mx(String k) => ms.fold<num>(0, (m0, x) => _n(x[k]) > m0 ? _n(x[k]) : m0);
   final gstPct = mx('gstPct'), tdsPct = mx('tdsPct'), plus = d > 0;
   final ee = plus ? rr(d * gstPct / 200) : 0, g = r2(d + ee + ee), h = plus ? rr(d * tdsPct / 100) : 0, i = r2(g - h);
-  final j = r2(_maps(b['dns']).fold<num>(0, (s, n) => s + _n(n['total'])) + _maps(b['corr']).fold<num>(0, (s, z) => s + (z['kind'] == 'Credit' ? -_n(z['total']) : _n(z['total']))));
+  final odO = r2(odlTake(b).fold<num>(0, (s, l) => s + _n(l['amount']))); // (3.271.0, Mechanical update-393) the diesel debit of earlier months, as it is – after the net payable
+  final j = r2(_maps(b['dns']).fold<num>(0, (s, n) => s + _n(n['total'])) + _maps(b['corr']).fold<num>(0, (s, z) => s + (z['kind'] == 'Credit' ? -_n(z['total']) : _n(z['total']))) + odO);
   b
     ..['A'] = a
     ..['B'] = bb
@@ -373,6 +363,7 @@ Map<String, dynamic> mbTotals(Map<String, dynamic> b) {
     ..['G'] = g
     ..['H'] = h
     ..['I'] = i
+    ..['O'] = odO
     ..['J'] = j
     ..['K'] = r2(i - j)
     ..['gstDecl'] = gstDeclNeed(b['vendor'] as Map?, gstPct);
@@ -392,19 +383,7 @@ Map<String, dynamic> mbTotals(Map<String, dynamic> b) {
       ..['I'] = pi
       ..['L'] = r2(pi - i)
       ..['M'] = i;
-    /* (Mechanical update-385 – "view asa de rule aaj je tharle te thew") the rules of update-382 – 384 here too: the company's own figures are D = A − C with its GST, the TDS once
-     * on the full work done, the diesel (B) without GST. A bill saved before has no 'pOnce' and keeps its papers. The web's mbTotals. */
-    final w = r2(a - c);
-    if (r2(w - bb) > 0) {
-      final we = rr(w * gstPct / 200), wg = r2(w + 2 * we), wi = r2(wg - ph - bb);
-      b
-        ..['cmp'] = {'D': w, 'E': we, 'F': we, 'G': wg, 'H': ph, 'I': wi}
-        ..['pOnce'] = true
-        ..['L'] = r2(pi - wi)
-        ..['M'] = wi;
-    } else {
-      b.remove('pOnce');
-    }
+    b.remove('pOnce'); // (3.271.0, Mechanical update-387) the company's own figures are A − B − C with their GST and TDS again; a bill saved with 'pOnce' (update-385) keeps its papers
   } else {
     b
       ..remove('pOnce')
@@ -412,32 +391,13 @@ Map<String, dynamic> mbTotals(Map<String, dynamic> b) {
       ..remove('L')
       ..remove('M');
   }
-  final xw = billXdWay(b); // (Mechanical update-382) the diesel comes off in X: D, GST and TDS are of the work done
-  if (xw) {
-    final w = r2(a - c), we = rr(w * gstPct / 200), wg = r2(w + we + we), wh = rr(w * tdsPct / 100);
-    b
-      ..['D'] = w
-      ..['E'] = we
-      ..['F'] = we
-      ..['G'] = wg
-      ..['H'] = wh
-      ..['I'] = r2(wg - wh);
-  }
+  final xw = billXdWay(b); // (Mechanical update-382, 387) he billed the work without the diesel debit: the diesel's difference is in X
   billXd(b, xw ? bb : 0); // (3.244.0, Mechanical update-364) the contractor's invoice
   if (b['xd'] is Map) {
     final x = (b['xd'] as Map)..remove('sD');
     if (xw && x['less'] == true) {
-      // his GST less than the work done's: not submitted – the bill itself is shown as without his invoice
-      x
-        ..['sD'] = b['D']
-        ..remove('dsl');
-      b
-        ..['D'] = d
-        ..['E'] = ee
-        ..['F'] = ee
-        ..['G'] = g
-        ..['H'] = h
-        ..['I'] = i;
+      x['sD'] = r2(a - c); // his GST less than the work done's: not submitted
+      _xdNo(x);
     }
   }
   b['K'] = r2(billPay(b) - j);
@@ -472,7 +432,30 @@ bool billXdWay(Map b) {
 }
 
 /// The excess alone – what the Excess Debit Note is of (X without the diesel in it).
-num billXdEx(Object? x) => x is! Map ? 0 : r2(_n(x['X']) - _n(x['dsl']));
+num billXdEx(Object? x) => x is! Map ? 0 : r2(_n(x['X']) - _n(x['dX'] ?? x['dsl']));
+
+/* (3.271.0, Mechanical update-387 / 389, 31-12-2026 – his words: "workdone madhun debit minus houn yenar aahe basic … basic war TDS and GST lagnar … jo kahi sum hoil te abstract madhe X madhe yeil"; his pick
+ * X = 9,683.68; "diesel debit 5948 ch … tyat kahi wadhwaych nahi") with a diesel debit the two bills are compared whole: ERP – work done − diesel = Basic (D), GST and TDS on it; his – no debit, GST as
+ * billed, TDS on his Basic. X = the difference of the two nets = the diesel as it is (xd['dX'] = xd['dsl']) + the rest: the excess, the GST difference (eG) less the TDS difference (eT). The party gets
+ * the ERP's own net. This replaces "no GST on the diesel" for new bills; a bill saved before has no 'dX' and keeps its papers. The web's mbXd, the server's billXdCalc_. */
+void _xdNo(Map x) {
+  for (final k in const ['dsl', 'dX', 'dG', 'dT', 'eG', 'eT', 'bGst', 'bT']) {
+    x.remove(k);
+  }
+}
+
+/// The work done his Basic is compared with (A − C) – the web's mbXdW.
+num billXdW(Map b) {
+  final x = b['xd'] is Map ? b['xd'] as Map : const {};
+  return x['sD'] != null ? _n(x['sD']) : r2(_n(b['D']) + (x['dX'] != null ? _n(x['dsl']) : 0));
+}
+
+/// (Mechanical update-387) nothing billed above the work done: only the GST and TDS of the debit he did not take off
+String xdExName(Map x) => _n(x['exB']) > 0 ? 'Excess debit' : 'GST and TDS difference';
+
+/// (3.271.0, Mechanical update-393) the earlier diesel debits taken in this bill (b['odl'], do = 'take'), and in words
+List<Map<String, dynamic>> odlTake(Map b) => _maps(b['odl']).where((l) => l['do'] == 'take').toList();
+String odlSay(Map b) => odlTake(b).map((l) => '${_s(l['no']).replaceAll('-', '')} ${brMonthName(_s(l['m']))} ${fmt(l['qty'])} L').join(' · ');
 
 /// (Mechanical update-383 / 384, 31-12-2026 – his words: "GST ज्या amount वर आहे त्याच amount वर TDS हवा आहे"; "Excess Debit Note मधून ₹48 TDS कमी करू नको … TDS एकदाच Line H मध्ये deduct कर")
 /// the TDS is on his Basic (xd['tH']), once, in line H; the excess is debited with its whole GST. A bill saved before has no 'tH' and keeps its papers.
@@ -486,10 +469,23 @@ void billXd(Map<String, dynamic> b, [num dsl = 0]) {
   final x = x0 as Map;
   bool typed(String k) => !_blank(x[k]) && x[k] is! bool && x[k] is! Map && x[k] is! List && (num.tryParse('${x[k]}'.trim())?.isFinite ?? false);
   num v(String k) => typed(k) ? r2(_n(x[k])) : 0;
-  final d = _n(b['D']), half = r2(d * _n(b['gstPct']) / 200), s = v('S'), ce = v('cE'), cf = v('cF');
+  final bd = _n(b['D']), hp = _n(b['gstPct']) / 200, tp = _n(b['tdsPct']) / 100, d = r2(bd + dsl), half = r2(d * hp), s = v('S'), ce = v('cE'), cf = v('cF');
   final full = _s(x['no']).trim().isNotEmpty && _s(x['date']).isNotEmpty && typed('S') && typed('cE') && typed('cF') && s > 0 && ce >= 0 && cf >= 0;
   final ag = r2(d + 2 * half), g = r2(s + ce + cf), exB = r2(s - d), exC = r2(ce - half), exS = r2(cf - half);
-  final t0 = s * _n(b['tdsPct']) / 100, th = b['round'] == true ? r0(t0) : r2(t0), xx = r2(exB + exC + exS + dsl);
+  final t0 = s * tp, th = b['round'] == true ? r0(t0) : r2(t0);
+  var xx = r2(exB + exC + exS);
+  _xdNo(x);
+  if (dsl != 0) {
+    final bg = r2(2 * r2(bd * hp)), bt = r2(bd * tp);
+    xx = r2(g - th - (bd + bg - bt));
+    x
+      ..['dsl'] = dsl
+      ..['bGst'] = bg
+      ..['bT'] = bt
+      ..['dX'] = dsl // (update-389) the diesel debit is the diesel, nothing added; the GST and TDS difference stands with the excess
+      ..['eG'] = r2(ce + cf - bg)
+      ..['eT'] = r2(th - bt);
+  }
   x
     ..['full'] = full
     ..['aHalf'] = half
@@ -503,7 +499,6 @@ void billXd(Map<String, dynamic> b, [num dsl = 0]) {
     ..['less'] = full && (s < d || g < ag)
     ..['I'] = r2(g - th - xx);
   x.remove('exT');
-  dsl > 0 ? x['dsl'] = dsl : x.remove('dsl');
 }
 
 /// His invoice is typed in full and is not less than the system's bill – the bill pays after the Excess Debit.
@@ -520,7 +515,7 @@ String billXdWord(Map b) {
   if (x['full'] != true) return 'type its Invoice No, date, Basic, CGST and SGST – or leave all five empty.';
   if (!(_n(b['D']) > 0)) return 'this bill is not above ₹0 – nothing to compare it with; leave his invoice empty.';
   if (x['less'] == true) {
-    return 'his invoice (Basic ₹${n2(x['S'])}, total with GST ₹${n2(x['G'])}) is LESS than this bill as per the system (D ₹${n2(x['sD'] ?? b['D'])}, total with GST ₹${n2(x['aG'])}) – the bill cannot be submitted. Get a corrected invoice from the contractor.';
+    return 'his invoice (Basic ₹${n2(x['S'])}, total with GST ₹${n2(x['G'])}) is LESS than this bill as per the system (D ₹${n2(billXdW(b))}, total with GST ₹${n2(x['aG'])}) – the bill cannot be submitted. Get a corrected invoice from the contractor.';
   }
   return '';
 }
@@ -626,6 +621,36 @@ String cmpTable(Map b, String title, String hisHead, List<num> co, List<num> his
 }
 
 /// The Abstract of Bill. [logo]: the Rachana logo as a data: address (empty = the web's own picture).
+/// (3.271.0, Mechanical update-387 / 388) line X, how it is made: the two bills one under the other's steps, ending with the Net, whose difference is X – the web's xdTable.
+String xdTable(Map b) {
+  final x = b['xd'] as Map, bC = _n(b['C']), bD = _n(b['D']), xs = _n(x['S']), hG = r2(_n(x['cE']) + _n(x['cF'])), xG = _n(x['G']), bg = _n(x['bGst']), bt = _n(x['bT']), th = _n(x['tH']);
+  String m(num v) => '${v < 0 ? '− ' : ''}${n2(v.abs())}';
+  String d(num v) => v == 0 ? '–' : m(v);
+  final g = _n(b['gstPct']) != 0 ? 'GST ${fmt(b['gstPct'])}%' : 'GST', t = _n(b['tdsPct']) != 0 ? 'TDS ${fmt(b['tdsPct'])}%' : 'TDS';
+  final rows = <(List<String>, bool)>[
+    (['Workdone (A)', m(_n(b['A'])), m(xs), d(r2(xs - _n(b['A'])))], false),
+    (['Debit – diesel (B)', '− ${n2(b['B'])}', '0.00', n2(b['B'])], false),
+    if (bC != 0) (['Other deduction (C)', '− ${n2(bC)}', '0.00', n2(bC)], false),
+    (['Basic (A − B${bC != 0 ? ' − C' : ''})', m(bD), m(xs), d(r2(xs - bD))], true),
+    (['$g on the Basic', m(bg), m(hG), d(r2(hG - bg))], false),
+    (['Total with GST', m(r2(bD + bg)), m(xG), d(r2(xG - bD - bg))], false),
+    (['$t on the Basic', bt != 0 ? '− ${n2(bt)}' : '–', th != 0 ? '− ${n2(th)}' : '–', d(r2(bt - th))], false),
+    (['Net – the difference is line X', m(_n(x['I'])), m(r2(xG - th)), d(_n(x['X']))], true),
+  ];
+  return '<table class="bl-t bl-pf"><colgroup><col style="width:34%"><col style="width:23%"><col style="width:25%"><col style="width:18%"></colgroup><thead><tr><th colspan="4">Line X – how it is made: the bill as per the ERP and the contractor\'s invoice</th></tr>'
+      '<tr><th></th><th class="n">As the company (ERP)</th><th class="n">Contractor\'s Invoice No ${_e(x['no'])}</th><th class="n">Difference</th></tr></thead><tbody>'
+      '${rows.map((z) => '<tr${z.$2 ? ' class="tot"' : ''}><td>${z.$1.first}</td>${z.$1.skip(1).map((v) => '<td class="n">$v</td>').join()}</tr>').join()}</tbody></table>';
+}
+
+/// (3.271.0, Mechanical update-393) the diesel debit of earlier months taken in this bill – the web's odlTable.
+String odlTable(Map b) {
+  final l = odlTake(b);
+  return l.isEmpty
+      ? ''
+      : '<table class="bl-t bl-corr"><thead><tr><th colspan="5">Diesel debit – earlier months${_s(b['odlNo']).isNotEmpty ? ' (Debit Note ${_e(b['odlNo'])})' : ''}</th></tr><tr><th>Vehicle No</th><th>Month</th><th class="n">Litres</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>'
+          '${l.map((z) => '<tr><td><b>${_e(_nodash(z['no']))}</b></td><td>${brMonthName(_s(z['m']))}</td><td class="n">${fmt(z['qty'])}</td><td class="n">${n2(z['rate'])}</td><td class="n">${mbA(b, z['amount'])}</td></tr>').join()}</tbody></table>';
+}
+
 String billHtml(Map b, {String logo = ''}) {
   final co = _s(b['company']), ci = (b['companyInfo'] as Map?) ?? const {}, v = (b['vendor'] as Map?) ?? const {};
   final logoHtml = RegExp('rachana', caseSensitive: false).hasMatch(co)
@@ -678,7 +703,7 @@ String billHtml(Map b, {String logo = ''}) {
     if (bJ != 0 || corr.isNotEmpty) ...[
       (
         'J',
-        '${corr.isNotEmpty ? 'Less – Debit Note(s) / Add – Credit Note(s) >>>' : 'Less – Debit Note(s) >>>'}<small>${_e([...dns.map((n) => _s(n['no'])), ...corr.map((z) => '${z['kind'] == 'Credit' ? 'CN ' : 'DN '}${_s(z['noteNo']).isNotEmpty ? z['noteNo'] : '(number on submit)'}')].join(', '))}</small>',
+        '${corr.isNotEmpty ? 'Less – Debit Note(s) / Add – Credit Note(s) >>>' : _n(b['O']) != 0 && dns.isEmpty ? 'Less – Diesel debit of earlier months >>>' : 'Less – Debit Note(s) >>>'}<small>${_e([if (_n(b['O']) != 0) 'Diesel ${odlSay(b)} – DN ${_s(b['odlNo']).isNotEmpty ? b['odlNo'] : '(number on submit)'}', ...dns.map((n) => _s(n['no'])), ...corr.map((z) => '${z['kind'] == 'Credit' ? 'CN ' : 'DN '}${_s(z['noteNo']).isNotEmpty ? z['noteNo'] : '(number on submit)'}')].join(', '))}</small>',
         -bJ,
         ''
       ),
@@ -712,8 +737,11 @@ String billHtml(Map b, {String logo = ''}) {
       else
         ('H', 'Less TDS >>><small>${fmt(tdsPct)}% on D – the Net Work Done Amount ₹ ${n2(b['D'])} (as per the Log Book and the BOQ)</small>', bH != 0 ? '− ${n2(bH)}' : '', tdsPct != 0 ? '${fmt(tdsPct)}%' : ''),
     ]);
-    final xdsl = _n(xdx['dsl']), xEx = billXdEx(xdx);
-    if (xdsl > 0) {
+    final xdsl = _n(xdx['dsl']), xEx = billXdEx(xdx), xnew = xdx['dX'] != null; // (3.271.0, update-387 – 389) the debit stands in line X alone
+    if (xnew) {
+      String xl(String t, Object? no, Object? v) => '<small class="bl-xl"><span>$t${_s(no).isNotEmpty ? ' – ${_e(no)}' : ''}</span><b>₹ ${n2(v)}</b></small>';
+      sum.insert(9, ('X', 'Less – Total Debit (Debit Note${xEx != 0 ? 's' : ''}) >>>${xl('Diesel debit', b['dnNo'], xdx['dX'])}${xEx != 0 ? xl(xdExName(xdx), xdx['dnNo'], xEx) : ''}', '− ${n2(xX)}', ''));
+    } else if (xdsl > 0) {
       sum.insert(9, (
         'X',
         'Less – ${xEx != 0 ? 'Excess Debit with GST + Diesel Debit (Debit Notes)' : 'Diesel Debit (Debit Note)'} >>><small>'
@@ -727,15 +755,18 @@ String billHtml(Map b, {String logo = ''}) {
       sum.insert(9, ('X', 'Less – Excess Debit (Debit Note) >>><small>Excess ₹ ${n2(xdx['exB'])} + CGST ₹ ${n2(xdx['exC'])} + SGST ₹ ${n2(xdx['exS'])} – see the Excess Debit Note${_s(xdx['dnNo']).isNotEmpty ? ' ${_e(xdx['dnNo'])}' : ''}</small>', '− ${n2(xX)}', ''));
     }
     sum.insert(xX != 0 ? 10 : 9, ('I', 'Net Payable Amt I = (G-H${xX != 0 ? '-X' : ''}) >>>>', n2(xdx['I']), ''));
-    if (xdsl > 0) {
+    if (xnew) {
+      sum[1] = (sum[1].$1, 'Less- Diesel Deduction >>><small>in line X below</small>', '–', sum[1].$4);
+      sum[3] = ('D', 'Net Work Done Amount D=${bC != 0 ? '(A-C)' : 'A'} >>>', mbA(b, billXdW(b)), sum[3].$4);
+    } else if (xdsl > 0) {
       // (update-382) the diesel is in X only; (update-385 – "view asa de", RA Bill 62) line B is shown in brackets, not taken off
       sum[3] = ('D', 'Net Work Done Amount D = ${bC != 0 ? '(A-C)' : 'A'} (the diesel is in line X) >>>', sum[3].$3, sum[3].$4);
       sum[1] = (sum[1].$1, '${sum[1].$2}<small>not taken off here – in line X below, without GST</small>', '(${mbA(b, bB)})', sum[1].$4);
     }
   }
   final xdChk = xo
-      ? '<style>.bl-sum tr.rX td { background: #FFF7ED; } .bl .bl-xdchk { margin-top: 2mm; border: 1.2px solid #111; padding: 1.6mm 2.4mm; line-height: 1.4; } body.rep-bill .bl .bl-xdchk { font-size: 12.5pt; }</style>'
-          '${xdx['tH'] != null ? cmpTable(b, 'Line X – how it is made: the bill as per the ERP and the contractor\'s invoice', 'Contractor\'s Invoice No ${_e(xdx['no'])}', [_n(b['D']), r2(2 * _n(xdx['aHalf'])), _n(xdx['aG']), _n(xdx['tH']), _n(xdx['I'])], [_n(xdx['S']), r2(_n(xdx['cE']) + _n(xdx['cF'])), _n(xdx['G']), _n(xdx['tH']), r2(_n(xdx['G']) - _n(xdx['tH']))], _n(xdx['dsl']), 'Line X = ${billXdEx(xdx) != 0 ? 'the excess billing with its GST ₹ ${n2(billXdEx(xdx))}' : ''}${billXdEx(xdx) != 0 && _n(xdx['dsl']) != 0 ? ' + ' : ''}${_n(xdx['dsl']) != 0 ? 'the diesel ₹ ${n2(xdx['dsl'])} without GST' : ''}${_n(xdx['X']) != 0 ? '' : 'nothing – his invoice is the same as this bill'}. The TDS is taken once, in line H. The party gets ₹ ${n2(xdx['I'])}.', _n(xdx['X'])) : ''}'
+      ? '<style>.bl-sum tr.rX td { background: #FFF7ED; } .bl .bl-xdchk { margin-top: 2mm; border: 1.2px solid #111; padding: 1.6mm 2.4mm; line-height: 1.4; } body.rep-bill .bl .bl-xdchk { font-size: 12.5pt; }${xdx['dX'] != null ? ' .bl-sum td small.bl-xl { display: flex; justify-content: flex-end; font-size: 1em; font-style: normal; color: #111; } .bl-xl b { min-width: 30mm; text-align: right; }' : ''}</style>'
+          '${xdx['tH'] != null && xdx['dX'] != null ? xdTable(b) : xdx['tH'] != null ? cmpTable(b, 'Line X – how it is made: the bill as per the ERP and the contractor\'s invoice', 'Contractor\'s Invoice No ${_e(xdx['no'])}', [_n(b['D']), r2(2 * _n(xdx['aHalf'])), _n(xdx['aG']), _n(xdx['tH']), _n(xdx['I'])], [_n(xdx['S']), r2(_n(xdx['cE']) + _n(xdx['cF'])), _n(xdx['G']), _n(xdx['tH']), r2(_n(xdx['G']) - _n(xdx['tH']))], _n(xdx['dsl']), 'Line X = ${billXdEx(xdx) != 0 ? 'the excess billing with its GST ₹ ${n2(billXdEx(xdx))}' : ''}${billXdEx(xdx) != 0 && _n(xdx['dsl']) != 0 ? ' + ' : ''}${_n(xdx['dsl']) != 0 ? 'the diesel ₹ ${n2(xdx['dsl'])} without GST' : ''}${_n(xdx['X']) != 0 ? '' : 'nothing – his invoice is the same as this bill'}. The TDS is taken once, in line H. The party gets ₹ ${n2(xdx['I'])}.', _n(xdx['X'])) : ''}'
           '<div class="bl-xdchk">${xdx['tH'] != null ? '' : 'Check: Net Work Done (D) ₹ ${n2(b['D'])} + GST ${fmt(gstPct)}% ₹ ${n2(r2(2 * _n(xdx['aHalf'])))} − TDS ₹ ${n2(xdx['tH'] ?? b['H'])}${_n(xdx['dsl']) > 0 ? ' − Diesel ₹ ${n2(xdx['dsl'])}' : ''} = <b>₹ ${n2(r2(_n(b['D']) + 2 * _n(xdx['aHalf']) - _n(xdx['tH'] ?? b['H']) - _n(xdx['dsl'])))}</b> – the bill is paid as per the data in the system.<br>'}'
           '<b>In Word (Net Payable): ${_e(rupeesWords(xdx['I']))} /-</b></div>'
       : '';
@@ -786,7 +817,7 @@ String billHtml(Map b, {String logo = ''}) {
       '<div class="bl-wc"><span>Work Contract: Rent On Vehicle</span>${monthly.length == 1 ? '<span class="rpm">Rent Per Month : ₹ ${n2(monthly.first)}</span>' : monthly.length > 1 ? '<span class="rpm">Rent Per Month : as per vehicle</span>' : ''}</div>'
       '<table class="bl-t"><thead>'
       '<tr><th>Machine type</th><th>Vehicle No</th><th>Vehicle Type</th>${pmCol ? '<th class="n">Rent / Month</th>' : ''}<th>Shift</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${rows.join()}</tbody></table>'
-      '<table class="bl-sum"><tbody>${sum.map((x) => '<tr class="r${x.$1}"><td class="c l">${x.$1}</td><td class="t">${x.$2}</td><td class="p">${x.$4}</td><td class="n${x.$1 == netRow ? ' net' : ''}">${cell(x)}</td></tr>').join()}</tbody></table>$xdChk${pf ? pfTable(b) : ''}$corrT</div>'
+      '<table class="bl-sum"><tbody>${sum.map((x) => '<tr class="r${x.$1}"><td class="c l">${x.$1}</td><td class="t">${x.$2}</td><td class="p">${x.$4}</td><td class="n${x.$1 == netRow ? ' net' : ''}">${cell(x)}</td></tr>').join()}</tbody></table>$xdChk${pf ? pfTable(b) : ''}$corrT${_n(b['O']) != 0 ? odlTable(b) : ''}</div>'
       '<div class="bl-sign${round ? ' six' : ''}">${signs.map((x) => '<div><span></span><b>${x[0]}</b><small>${x[1]}</small></div>').join()}</div>'
       '${round ? '<div class="bl-ho"><div class="bl-ho-t">HEAD OFFICE</div>${const [['Checked By', 'HO Accounts'], ['Verified By', 'HO Accounts']].map((x) => '<div><span></span><b>${x[0]}</b><small>${x[1]}</small></div>').join()}</div>' : ''}'
       '</div>';
@@ -993,7 +1024,7 @@ String debitNoteHtml(Map b) {
       '<table><colgroup><col style="width:7%"><col style="width:25%"><col style="width:32%"><col style="width:11%"><col style="width:11%"><col style="width:14%"></colgroup><thead><tr><th class="c">Sr.No</th><th>Machinery</th><th>Particular</th><th class="c">Qty (Ltr)</th><th class="c">Rate (₹/Ltr)</th><th class="c">Amount</th></tr></thead><tbody>'
       '${rows.join()}<tr><td colspan="5" class="n"><b>Total debit</b></td><td class="n"><b>${mbA(b, b['B'])}</b></td></tr>'
       '<tr><td colspan="6"><b>In Word : ${_e(rupeesWords(b['B']))} /-</b></td></tr></tbody></table>'
-      '<div class="dnp-note">This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> ${billPf(b) ? '(in line L of the Abstract of Bill, "Less – Other debit": the party billed without the debit).' : billXdOn(b) && _n((b['xd'] as Map)['dsl']) > 0 ? '(in line X of the Abstract of Bill, after GST and TDS). No GST is debited on the diesel.' : '(line B of the Abstract of Bill, "Less – Diesel Deduction").'}${ne.isNotEmpty ? '<br>It includes diesel issued on days with no Log Book entry: ${_e(ne)}.' : ''}${tank.isNotEmpty ? '<br>Left out: ${_e(tank)}.' : ''}${tcB.isNotEmpty ? '<br>Tank check: ${_e(tcB)}.' : ''}</div>'
+      '<div class="dnp-note">This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> ${billPf(b) ? '(in line L of the Abstract of Bill, "Less – Other debit": the party billed without the debit).' : billXdOn(b) && (b['xd'] as Map)['dX'] != null ? '(in line X of the Abstract of Bill, "Less – Diesel Debit"): the Contractor\'s Invoice No ${_e((b['xd'] as Map)['no'])} was made without this debit.' : billXdOn(b) && _n((b['xd'] as Map)['dsl']) > 0 ? '(in line X of the Abstract of Bill, after GST and TDS). No GST is debited on the diesel.' : '(line B of the Abstract of Bill, "Less – Diesel Deduction").'}${ne.isNotEmpty ? '<br>It includes diesel issued on days with no Log Book entry: ${_e(ne)}.' : ''}${tank.isNotEmpty ? '<br>Left out: ${_e(tank)}.' : ''}${tcB.isNotEmpty ? '<br>Tank check: ${_e(tcB)}.' : ''}</div>'
       '<div class="dnp-sign"><span>Accepted by – ${_e(v['name'] ?? '')}</span><span>For ${_e(co)}</span></div></div>';
 }
 
@@ -1034,12 +1065,12 @@ String xdNoteHtml(Map b) {
   if (!billXdOn(b) || !(billXdEx(b['xd']) > 0)) return '';
   final x = b['xd'] as Map, co = _s(b['company']), ci = (b['companyInfo'] as Map?) ?? const {}, v = (b['vendor'] as Map?) ?? const {}, half = fmt(_n(b['gstPct']) / 2);
   final ms = _maps(b['machines']), xdsl = _n(x['dsl']), ex = billXdEx(x);
-  final nw = x['tH'] != null, tp = fmt(_n(b['tdsPct']));
+  final nw = x['tH'] != null, tp = fmt(_n(b['tdsPct'])), w = billXdW(b), dx = x['dX'] != null; // (3.271.0, update-387 – 389)
   final veh = '${[for (var i = 0; i < ms.length; i++) '<tr><td class="c">${i + 1}</td><td><b>${_e(_nodash(ms[i]['no']).toUpperCase())}</b>${_s(ms[i]['type']).isNotEmpty ? ' ${_e(_up(ms[i]['type']))}' : ''}</td><td class="n">${n2(ms[i]['amount'])}</td></tr>'].join()}'
       '<tr><td colspan="2" class="n"><b>Workdone (A)</b></td><td class="n"><b>${n2(b['A'])}</b></td></tr>'
       '${_n(b['B']) != 0 && !(xdsl > 0) ? '<tr><td colspan="2" class="n">Less – Diesel Deduction (B) – its own Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}</td><td class="n">− ${n2(b['B'])}</td></tr>' : ''}'
       '${_n(b['C']) != 0 ? '<tr><td colspan="2" class="n">Less – Other Deduction (C)${_s(b['cReason']).isNotEmpty ? ' – ${_e(b['cReason'])}' : ''}</td><td class="n">− ${n2(b['C'])}</td></tr>' : ''}'
-      '<tr class="xd-dt"><td colspan="2" class="n"><b>Net Work Done (D) – as per the system</b></td><td class="n"><b>${n2(b['D'])}</b></td></tr>';
+      '<tr class="xd-dt"><td colspan="2" class="n"><b>${dx ? 'Work done as per the system – before the diesel debit' : 'Net Work Done (D) – as per the system'}</b></td><td class="n"><b>${n2(w)}</b></td></tr>';
   final cmp = <(String, Object?, Object?, Object?, Object?, bool)>[
     ('Contractor\'s Invoice No ${_e(x['no'])} dated ${mbDot(x['date'])}', x['S'], x['cE'], x['cF'], x['G'], false),
     ('As per the system – RA Bill No ${_e(b['billNo'] ?? '')}, line D (Log Book &amp; BOQ)', b['D'], x['aHalf'], x['aHalf'], x['aG'], false),
@@ -1054,20 +1085,27 @@ String xdNoteHtml(Map b) {
   /* (Mechanical update-384 – his words with a picture of this note: "yat pn diesel debit … dakhaw mg erp nusar kiti yeyla hawa hot contractor ni kasy dile ani excess debit samora samor lage samjel") side by side, the
    * web's: as per the ERP · as the contractor billed · the difference; then the diesel (its own note) and the two together = line X. */
   final sbs = <(String, Object?, Object?, Object?, int)>[
-    ('Basic', b['D'], x['S'], x['exB'], 0),
-    ('CGST $half%', x['aHalf'], x['cE'], x['exC'], 0),
-    ('SGST $half%', x['aHalf'], x['cF'], x['exS'], 0),
-    ('Total with GST – the excess, debited by this note', x['aG'], x['G'], ex, 1),
+    if (dx) ...[
+      ('Workdone', w, x['S'], x['exB'], 0),
+      ('GST ${fmt(_n(b['gstPct']))}% (ERP: on ${n2(b['D'])}, after the diesel debit)', x['bGst'], r2(_n(x['cE']) + _n(x['cF'])), x['eG'], 0),
+      ('Less – TDS $tp%', x['bT'], x['tH'], r2(-_n(x['eT'])), 0),
+      ('Debited by this note', null, null, ex, 1),
+    ] else ...[
+      ('Basic', w, x['S'], x['exB'], 0),
+      ('CGST $half%', x['aHalf'], x['cE'], x['exC'], 0),
+      ('SGST $half%', x['aHalf'], x['cF'], x['exS'], 0),
+      ('Total with GST – the excess, debited by this note', x['aG'], x['G'], r2(_n(x['exB']) + _n(x['exC']) + _n(x['exS'])), 1),
+    ],
     if (xdsl > 0) ...[
-      ('Diesel debit (no GST) – by its own Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}', xdsl, null, xdsl, 0),
-      ('Total debit in the bill – line X (excess + diesel)', null, null, x['X'], 2),
+      ('Diesel debit${dx ? '' : ' (no GST)'} – by its own Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}', xdsl, null, xdsl, 0),
+      ('Total debit in the bill – line X (${dx ? 'both' : 'excess + diesel'})', null, null, x['X'], 2),
     ],
   ];
-  String sc(Object? v, int k) => '<td class="n">${k > 0 ? '<b>' : ''}${v == null ? '–' : n2(v)}${k > 0 ? '</b>' : ''}</td>';
+  String sc(Object? v, int k) => '<td class="n">${k > 0 ? '<b>' : ''}${v == null ? '–' : '${_n(v) < 0 ? '− ' : ''}${n2(_n(v).abs())}'}${k > 0 ? '</b>' : ''}</td>';
   final sideBySide = '<table class="xd-rec"><colgroup><col style="width:37%"><col style="width:21%"><col style="width:21%"><col style="width:21%"></colgroup><thead><tr><th colspan="4">Bill difference – side by side</th></tr>'
       '<tr><th></th><th class="c">As per the ERP<br>(Log Book &amp; BOQ)</th><th class="c">Contractor\'s Invoice<br>No ${_e(x['no'])} dated ${mbDot(x['date'])}</th><th class="c">Difference<br>(debit)</th></tr></thead><tbody>'
       '${sbs.map((z) => '<tr${z.$5 == 1 ? ' class="xd-ap"' : ''}><td>${z.$5 > 0 ? '<b>${z.$1}</b>' : z.$1}</td>${sc(z.$2, z.$5)}${sc(z.$3, z.$5)}${sc(z.$4, z.$5)}</tr>').join()}'
-      '<tr><td colspan="4"><b>Total of this Debit Note (with GST) : ₹ ${n2(ex)} &nbsp; In Word : ${_e(rupeesWords(ex))} /-</b></td></tr></tbody></table>';
+      '<tr><td colspan="4"><b>Total of this Debit Note (with GST${dx ? ', less TDS' : ''}) : ₹ ${n2(ex)} &nbsp; In Word : ${_e(rupeesWords(ex))} /-</b></td></tr></tbody></table>';
   // its own rows' look here – kDocCss is every paper's and stays as the web's papers of before (test/bill_test.dart, to the character)
   return '$kDocCss<style>.dnp tr.xd-dt td { background: #EEF1F4; } .dnp table.xd-rec { margin-top: 2mm; } .dnp table.xd-rec tr.xd-ap td { font-weight: 700; background: #FFF7ED; }</style>'
       '<div class="dnp"><div class="dnp-co">${_e(co.toUpperCase())}</div><div class="dnp-title">DEBIT NOTE – EXCESS CLAIM (BILL DIFFERENCE)</div>'
@@ -1081,9 +1119,9 @@ String xdNoteHtml(Map b) {
       '<table><colgroup><col style="width:8%"><col style="width:66%"><col style="width:26%"></colgroup><thead><tr><th colspan="3">Work done as per the Log Book and the BOQ – this bill</th></tr>'
       '<tr><th class="c">Sr.No</th><th>Machinery</th><th class="c">Amount</th></tr></thead><tbody>$veh</tbody></table>'
       '${nw ? sideBySide : before}'
-      '<div class="dnp-note"><b>Debit reason:</b> the Contractor\'s invoice is above the work done as per the Log Book and the BOQ of this bill (₹ ${n2(x['S'])} against ₹ ${n2(b['D'])}). '
-      'This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> – line X of the Abstract of Bill, "Less – Excess Debit${xdsl > 0 ? ' with GST + Diesel Debit' : ''}", after GST and TDS. ${nw ? 'The TDS of the bill is on the Contractor\'s Basic, as the GST ($tp% of ₹ ${n2(x['S'])} = ₹ ${n2(x['tH'])}) and is deducted once, in line H.' : 'The TDS of the bill is on D (${fmt(b['tdsPct'])}% of ₹ ${n2(b['D'])} = ₹ ${n2(b['H'])}).'}'
-      '${xdsl > 0 ? ' The diesel (₹ ${n2(xdsl)}, no GST) is debited by its own Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}, not by this one; both are in line X.' : _n(b['B']) != 0 ? ' The diesel is debited by its own Debit Note – Diesel (line B), not by this one.' : ''}${_s(x['rem']).trim().isNotEmpty ? '<br><b>Remark:</b> ${_e(_s(x['rem']).trim())}' : ''}</div>'
+      '<div class="dnp-note"><b>Debit reason:</b> ${dx && !(_n(x['exB']) > 0) ? 'the Contractor\'s invoice was made without the diesel debit, so its GST and TDS are of the full work done (₹ ${n2(x['S'])}).' : 'the Contractor\'s invoice is above the work done as per the Log Book and the BOQ of this bill (₹ ${n2(x['S'])} against ₹ ${n2(w)}).'} '
+      'This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> – line X of the Abstract of Bill, "Less – ${dx ? 'Total Debit' : 'Excess Debit${xdsl > 0 ? ' with GST + Diesel Debit' : ''}'}", after GST and TDS. ${nw ? 'The TDS of the bill is on the Contractor\'s Basic, as the GST ($tp% of ₹ ${n2(x['S'])} = ₹ ${n2(x['tH'])}) and is deducted ${dx ? 'in line H; the TDS on what is debited is given back in this note (₹ ${n2(x['eT'])}).' : 'once, in line H.'}' : 'The TDS of the bill is on D (${fmt(b['tdsPct'])}% of ₹ ${n2(b['D'])} = ₹ ${n2(b['H'])}).'}'
+      '${xdsl > 0 ? ' The diesel (₹ ${n2(xdsl)}${dx ? '' : ', no GST'}) is debited by its own Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}, not by this one; both are in line X.' : _n(b['B']) != 0 ? ' The diesel is debited by its own Debit Note – Diesel (line B), not by this one.' : ''}${_s(x['rem']).trim().isNotEmpty ? '<br><b>Remark:</b> ${_e(_s(x['rem']).trim())}' : ''}</div>'
       '<div class="dnp-sign"><span>Accepted by – ${_e(v['name'] ?? '')}</span><span>For ${_e(co)}</span></div></div>';
 }
 

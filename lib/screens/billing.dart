@@ -7,8 +7,10 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter, LengthLimitingTextInputFormatter;
 
 import '../core/bill.dart';
+import '../core/bill_reports.dart' show brMonthName;
 import '../core/ds.dart';
 import '../core/format.dart';
+import '../core/fuel_debit.dart';
 import '../core/lb_print.dart' show n2, fmt;
 import '../core/log_edit.dart' show r2;
 import '../core/net.dart' show w3;
@@ -19,6 +21,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'bill_drive.dart';
+import 'fuel_debit.dart';
 import 'bill_money.dart';
 import 'bill_print.dart';
 import 'log_print.dart';
@@ -30,6 +33,7 @@ import '../ui/skeleton.dart';
 /// The billing pages and their access (as the web's tabs).
 const kBillPages = [
   ('Machinery Billing', 'यंत्र बिलिंग', 'Machinery Billing', 'receipt', 'Build the bills of a period, check, submit'),
+  ('Fuel Debit Check', 'इंधन डेबिट तपासणी', kFuelDebit, 'fuel_pump', 'Diesel given to parties and not debited yet'), // (3.271.0, Mechanical update-393)
   ('RCL Drive', 'RCL ड्राइव्ह', 'Saved Bills', 'clipboard', 'Saved bills and debit notes – view, print'),
   ('Bill Summary', 'बिल सारांश', 'Bill Summary', 'bar_chart', 'Net payable month-wise, the detail of every bill'),
   ('Machinery Payments', 'यंत्र पेमेंट', 'Machinery Payments', 'ledger', 'Payments and opening balances of vendors'),
@@ -37,13 +41,18 @@ const kBillPages = [
   ('Vendor Outstanding', 'vendor बाकी', 'Vendor Outstanding', 'office_building', 'Every vendor\'s balance and the month-end balances'),
 ];
 
-bool seesBilling(Session s) => kBillPages.any((p) => s.canSee(p.$3));
+/// The Fuel Debit Check is seen by who sees Machinery Billing – no access of its own (as the web's tab).
+const kFuelDebit = 'Fuel Debit Check';
+String billAccess(String page) => page == kFuelDebit ? 'Machinery Billing' : page;
+
+bool seesBilling(Session s) => kBillPages.any((p) => s.canSee(billAccess(p.$3)));
 
 Future<void> openBilling(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BillingHub()));
 
 void openBillPage(BuildContext context, String access, {String vendor = '', String from = '', String to = ''}) {
   final Widget w = switch (access) {
     'Machinery Billing' => const BillMakeScreen(),
+    kFuelDebit => const FuelDebitScreen(),
     'Saved Bills' => const DriveScreen(),
     'Bill Summary' => const BillSummaryScreen(),
     'Machinery Payments' => const PaymentsScreen(),
@@ -58,7 +67,7 @@ class BillingHub extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = SessionScope.of(context);
-    final list = kBillPages.where((p) => s.canSee(p.$3)).toList();
+    final list = kBillPages.where((p) => s.canSee(billAccess(p.$3))).toList();
     return Scaffold(
       appBar: AppBar(actions: withAsk(), title: const TwoLang('Billing', 'बिलिंग', size: 20, weight: FontWeight.w700)),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 30), children: [
@@ -82,7 +91,7 @@ class BillingHub extends StatelessWidget {
                     Text(p.$5, style: const TextStyle(fontSize: 12.5, color: C.muted)),
                   ]),
                 ),
-                if (!s.canEdit(p.$3)) Pill('View', color: C.slate, bg: C.slateSoft),
+                if (!s.canEdit(billAccess(p.$3))) Pill('View', color: C.slate, bg: C.slateSoft),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),
               ]),
             ),
@@ -231,6 +240,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       final l = BillLogs([for (final r in ((res[0] as Map)['rows'] as List? ?? const []).whereType<Map>()) r.cast<String, dynamic>()], from, to, (res[1] as Map?) ?? const {});
       final made = buildBills(init: init!, picked: p, per: per, from: from, to: to, company: co, billDate: billDate.isNotEmpty ? billDate : s.today, logs: l, machine: (no) => s.machine(no)?.m);
       await _corrLoad(s, made);
+      await _oldLoad(s, made, bills);
       if (!mounted) return;
       for (final c in _c.values) {
         c.dispose();
@@ -278,6 +288,125 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         b['corrErr'] = errText(e);
       }
       mbTotals(b);
+    }
+  }
+
+  /* (3.271.0, Mechanical update-393 – his words: "A machine cha debit rahun gela … bill banawtana system ne sangawe") THE DIESEL OF THE PARTY NO BILL HAS DEBITED YET, and its machinery left out:
+   * on the first bill of each party of the batch (`b['odl']`), each one chosen – taken here, or kept pending with the reason. The server refuses a bill with one not chosen. The web's mbOldLoad. */
+  Map<String, Map<String, dynamic>> _old = {}; // party → { b: its bill, items, err }
+  String _vk(Map b) => '${(b['vendor'] as Map)['name']}'.trim().toUpperCase();
+  Map<String, dynamic>? _oldOf(Map b) {
+    final o = _old[_vk(b)];
+    return o != null && identical(o['b'], b) ? o : null;
+  }
+
+  Map<String, dynamic> _oldAt(Map b, Object? key) => mapsOf(b['odl']).firstWhere((l) => l['key'] == key, orElse: () => {});
+  Map<String, dynamic> _oldTake(Map b, Map z) => {'key': z['key'], 'no': z['no'], 'm': z['m'], 'do': 'take', 'qty': z['qty'], 'rate': z['rate'], 'amount': b['round'] == true ? (_nm(z['qty']) * _nm(z['rate'])).round() : r2(_nm(z['qty']) * _nm(z['rate']))};
+  List<Map<String, dynamic>> _oldLeft(Map b) => [for (final z in mapsOf(_oldOf(b)?['items'])) if ('${_oldAt(b, z['key'])['do'] ?? ''}'.isEmpty) z];
+  void _oldPut(Map<String, dynamic> b, Map<String, dynamic> l) {
+    b['odl'] = [for (final q in mapsOf(b['odl'])) if (q['key'] != l['key']) q, l];
+    mbTotals(b);
+  }
+
+  Future<void> _oldLoad(Session s, List<Map<String, dynamic>> list, List<Map<String, dynamic>> before) async {
+    final had = <String, Map<String, dynamic>>{for (final b in before) for (final l in mapsOf(b['odl'])) '${_vk(b)}|${l['key']}': l}, old = <String, Map<String, dynamic>>{};
+    for (final b in list) {
+      final vk = _vk(b);
+      if (old.containsKey(vk)) {
+        b.remove('odl');
+        mbTotals(b);
+        continue;
+      }
+      final o = old[vk] = {'b': b, 'items': <Map<String, dynamic>>[], 'err': ''};
+      try {
+        final r = await s.api.call('fuelDebitFor', [
+          {
+            'vendor': (b['vendor'] as Map)['name'],
+            'company': b['company'],
+            'bills': [
+              for (final z in list)
+                if (_vk(z) == vk) {'from': z['from'], 'to': z['to'], 'machines': [for (final x in mapsOf(z['machines'])) x['no']]}
+            ],
+          }
+        ]);
+        o['items'] = mapsOf((r as Map?)?['items']);
+      } catch (e) {
+        o['err'] = errText(e);
+      }
+      b['odl'] = [
+        for (final z in mapsOf(o['items']))
+          () {
+            final h = had['$vk|${z['key']}'], d = '${h?['do'] ?? ''}';
+            if (h != null && d.isNotEmpty && (d != 'take' || _nm(h['qty']) <= _nm(z['qty']))) return {...h, 'qty': d == 'take' ? h['qty'] : z['qty']};
+            return z['kind'] == 'old' ? _oldTake(b, z) : <String, dynamic>{'key': z['key'], 'no': z['no'], 'm': z['m'], 'do': ''};
+          }()
+      ];
+      mbTotals(b);
+    }
+    _old = old;
+  }
+
+  Future<String?> _oldWhy(String what) => askNote(context, 'Keep it pending?', body: [Text('$what stays in the Fuel Debit Check until a bill takes it.')], label: 'Reason', ok: 'Keep it pending', neededMsg: 'Type the reason.', max: 200);
+
+  Future<void> _oldKeep(Map<String, dynamic> b, List<Map<String, dynamic>> list) async {
+    final w = await _oldWhy(list.length > 1 ? 'All that is not chosen yet' : '${list.first['no']}${'${list.first['m'] ?? ''}'.isEmpty ? '' : ' ${brMonthName('${list.first['m']}')}'}');
+    if (w == null || !mounted) return;
+    setState(() {
+      for (final z in list) {
+        _oldPut(b, {'key': z['key'], 'no': z['no'], 'm': z['m'], 'do': 'keep', 'qty': z['qty'], 'why': w});
+      }
+      _gen++;
+    });
+  }
+
+  Future<void> _oldSkip(Map<String, dynamic> b, Map<String, dynamic> z) async {
+    final s = SessionScope.read(context);
+    final w = await askNote(context, 'Not to be debited?', body: [Text('${z['no']} ${brMonthName('${z['m']}')} – ${fdL(z['qty'])} (${fdR(z['amount'])}) will not be debited to the party, in this bill or later.')], label: 'Reason', ok: 'Not to be debited', neededMsg: 'Type the reason.', max: 200, danger: true);
+    if (w == null || !mounted) return;
+    await _work(() async {
+      await s.api.call('saveNotDebited', [
+        {'no': z['no'], 'm': z['m'], 'why': w}
+      ], true);
+      await _oldLoad(s, bills, bills);
+    });
+  }
+
+  /// a machinery left out comes into this bill: its BOQ and diesel are read, every bill worked out again (the web's mbAddMach)
+  Future<void> _oldAdd(Map<String, dynamic> b, Object? no) async {
+    final s = SessionScope.read(context), v = _vendors.firstWhere((x) => x['name'] == (b['vendor'] as Map)['name'], orElse: () => const {}), l = logs;
+    final id = _ids(v).firstWhere((x) => x.toUpperCase() == '$no'.toUpperCase(), orElse: () => '');
+    if (id.isEmpty || l == null) return toast(context, '$no is not in the list of this vendor – check it in Asset Master.', bad: true);
+    await _work(() async {
+      final nos = {for (final z in bills) ...[for (final x in z['picked'] as List) '$x'], id}.toList();
+      final extra = (await s.api.call('logPrintExtra', [
+        {'from': l.from, 'to': l.to, 'nos': nos}
+      ])) as Map?;
+      b['picked'] = [...(b['picked'] as List), id];
+      b['partial'] = (b['picked'] as List).length < _ids(v).length;
+      final nl = BillLogs(l.rows, l.from, l.to, extra ?? const {});
+      for (final z in bills) {
+        mbFill(z, nl, (n) => s.machine(n)?.m);
+      }
+      logs = nl;
+      await _corrLoad(s, bills);
+      await _oldLoad(s, bills, bills);
+      if (mounted) toast(context, '$id is in this bill now.');
+    });
+  }
+
+  Future<void> _work(Future<void> Function() f) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await f();
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
+    if (mounted) {
+      setState(() {
+        busy = false;
+        _gen++;
+      });
     }
   }
 
@@ -518,6 +647,18 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
     );
   }
 
+  String _partyLine(Map b, Map z) {
+    final bill = z['here'] == true ? 'in this bill' : '${z['bill'] ?? ''}'.isNotEmpty ? 'RA ${z['bill']}' : _nm((z['work'] as Map?)?['days']) > 0 ? 'NOT BILLED' : 'no work';
+    final old = [
+      for (final q in mapsOf(z['old']))
+        () {
+          final l = mapsOf(b['odl']).firstWhere((l) => l['no'] == z['no'] && l['m'] == q['m'], orElse: () => {});
+          return l['do'] == 'take' ? '${fdL(l['qty'])} of ${brMonthName('${q['m']}')} taken here' : '${fdL(q['qty'])} of ${brMonthName('${q['m']}')} pending';
+        }()
+    ];
+    return '• ${z['no']} – ${fdWork(z['work'])}${_nm(z['given']) > 0 ? ' · diesel ${fdL(z['given'])}' : ''} · $bill${old.isEmpty ? '' : ' · ${old.join(', ')}'}';
+  }
+
   /// The server's checks of every bill (✔ ⚠ ✖).
   Future<bool> _checks(String title, List<Map<String, dynamic>> res, {String top = '', List<String> foot = const [], String yes = 'OK', bool alert = false}) async =>
       await popDialog<bool>(
@@ -549,6 +690,12 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('${x['vendor']}${b['partial'] == true ? ' (${(b['picked'] as List).join(', ')})' : ''} – RA Bill ${'${x['billNo'] ?? ''}'.isNotEmpty ? x['billNo'] : '–'} – Net ₹${mbA(b, x['net'])}', style: const TextStyle(fontWeight: FontWeight.w800)),
         Text(bad > 0 ? '✖ ${fmt(bad)} problem${bad == 1 ? '' : 's'} – cannot submit' : warn > 0 ? '⚠ OK with ${fmt(warn)} note${warn == 1 ? '' : 's'}' : '✔ All correct', style: TextStyle(color: col, fontWeight: FontWeight.w700)),
+        if (mapsOf(x['party']).isNotEmpty) ...[
+          // (3.271.0, Mechanical update-393) every machinery of this party in these dates – the web's vfParty
+          const SizedBox(height: DS.s1),
+          Text('All machinery of this party in these dates', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+          for (final z in mapsOf(x['party'])) Text(_partyLine(b, z), style: TextStyle(fontSize: 12.5, color: z['here'] == true || '${z['bill'] ?? ''}'.isNotEmpty || _nm((z['work'] as Map?)?['days']) == 0 ? C.ink : C.red)),
+        ],
         for (final c in (x['checks'] as List? ?? const []).whereType<Map>())
           Padding(
             padding: const EdgeInsets.only(top: 3),
@@ -854,9 +1001,10 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
               ),
             ),
           ]),
+        ..._oldBox(i, b), // (3.271.0, Mechanical update-393) the diesel no bill has debited yet, the machinery left out
         fig('Workdone (A)', mbA(b, b['A'])),
         _calcBox(i, b, ms),      // (3.208.0, Mechanical update-330) how the work done is counted, as on the bill
-        fig('Diesel ded. (B)', _nm((b['xd'] as Map?)?['dsl']) > 0 ? '(${mbA(b, b['B'])}) – in line X' : mbA(b, b['B'])),
+        fig('Diesel ded. (B)', _nm((b['xd'] as Map?)?['dsl']) > 0 || (b['xd'] as Map?)?['dX'] != null ? '(${mbA(b, b['B'])}) – in line X' : mbA(b, b['B'])),
         if (hasDiesel)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
@@ -934,6 +1082,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
             _how(_netHow(b)),
           ],
         ],
+        if (_nm(b['O']) != 0) _how('Diesel debit of earlier months: ${odlSay(b)} – ₹${mbA(b, b['O'])}, taken off after the net payable'), // (3.271.0, Mechanical update-393)
         if (j != 0) fig('${j > 0 ? 'less' : 'add'} notes ${mbA(b, j.abs())} · balance', mbA(b, b['K']), strong: true),
         const SizedBox(height: 6),
         TextField(
@@ -957,6 +1106,128 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       ),
       ),
     );
+  }
+
+  List<Widget> _oldBox(int i, Map<String, dynamic> b) {
+    final o = _oldOf(b);
+    if (o == null) return const [];
+    if ('${o['err']}'.isNotEmpty) return [_note('The diesel still to be debited could not be checked: ${o['err']}', C.red, C.redSoft, key: Key('mb-od-err-$i'))];
+    final items = mapsOf(o['items']), dec = [for (final z in items) if ('${_oldAt(b, z['key'])['do'] ?? ''}'.isNotEmpty) z], ask = _oldLeft(b), sup = SessionScope.read(context).superAdmin;
+    if (items.isEmpty) return const [];
+    String mon(Map z) => '${z['m'] ?? ''}'.isEmpty ? '' : brMonthName('${z['m']}');
+    Widget num2(Map<String, dynamic> z, Map<String, dynamic> l, String f, String label) => SizedBox(
+          width: 118,
+          child: Focus(
+            onFocusChange: (on) {
+              if (!on) _oldNum(b, z, l, f, _box(i, 'od-$f-${z['key']}', '').text);
+            },
+            child: TextField(
+              key: Key('mb-od-$f-$i-${z['key']}'),
+              controller: _box(i, 'od-$f-${z['key']}', '${l[f]}'),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+              textAlign: TextAlign.right,
+              onSubmitted: (t) => _oldNum(b, z, l, f, t),
+              decoration: InputDecoration(isDense: true, labelText: tr(label)),
+            ),
+          ),
+        );
+    return [
+      if (dec.isNotEmpty)
+        Container(
+          key: Key('mb-od-$i'),
+          margin: const EdgeInsets.only(bottom: DS.s2),
+          padding: const EdgeInsets.all(DS.s3),
+          decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.green)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Diesel debit – earlier months / machinery left out', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+            for (final z in dec) ...(() {
+              final l = _oldAt(b, z['key']), t = l['do'] == 'take';
+              return <Widget>[
+                const SizedBox(height: DS.s2),
+                Row(children: [
+                  if (z['kind'] != 'work')
+                    SizedBox(
+                      width: 40,
+                      child: Checkbox(
+                        key: Key('mb-odck-$i-${z['key']}'),
+                        value: t,
+                        onChanged: (on) {
+                          if (on == true) {
+                            setState(() {
+                              _oldPut(b, _oldTake(b, z));
+                              _gen++;
+                            });
+                          } else {
+                            _oldKeep(b, [z]);
+                          }
+                        },
+                      ),
+                    ),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${z['no']}${mon(z).isEmpty ? '' : ' · ${mon(z)}'}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                      if ('${z['late'] ?? ''}'.isNotEmpty) Text('entered after RA ${z['late']}', style: const TextStyle(fontSize: 12, color: C.muted)),
+                      if (!t) Text('${z['kind'] == 'work' ? 'Billed separately' : '${fdL(z['qty'])} kept pending'} – ${l['why'] ?? ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    ]),
+                  ),
+                  if (t) Text('₹ ${mbA(b, l['amount'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  if (!t)
+                    TextButton(
+                      key: Key('mb-odx-$i-${z['key']}'),
+                      onPressed: () => setState(() => _oldPut(b, {'key': z['key'], 'no': z['no'], 'm': z['m'], 'do': ''})),
+                      child: Text('Change'),
+                    ),
+                ]),
+                if (t) Padding(padding: const EdgeInsets.only(top: DS.s1), child: Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [num2(z, l, 'qty', 'Litres'), num2(z, l, 'rate', 'Rate ₹/L')])),
+              ];
+            })(),
+          ]),
+        ),
+      for (final z in ask)
+        Container(
+          key: Key('mb-odask-$i-${z['key']}'),
+          margin: const EdgeInsets.only(bottom: DS.s2),
+          padding: const EdgeInsets.all(DS.s3),
+          decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.amber)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(
+                '${z['kind'] == 'work' ? '${z['no']}${fdNoLog(z['work']) ? ' – company diesel given in these dates, no Log Book entry, not in this bill.' : ' – worked in these dates (${fdWork(z['work'])} of work), not in this bill.'}' : z['kind'] == 'left' ? '${z['no']} – not in this bill${z['work'] is Map ? ' (${fdWork(z['work'])} of work)' : ''}. Its ${fdL(z['qty'])} of ${mon(z)} (${fdR(z['amount'])}) will stay undebited.' : '${z['no']} – ${fdL(z['qty'])} of ${mon(z)} (${fdR(z['amount'])}) is still pending.'} What to do?',
+                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+            const SizedBox(height: DS.s2),
+            Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
+              if (z['kind'] != 'old') OutlinedButton(key: Key('mb-odadd-$i-${z['key']}'), style: kSmallBtn, onPressed: busy ? null : () => _oldAdd(b, z['no']), child: Text('Add ${z['no']} to this bill')),
+              if (z['kind'] != 'work')
+                OutlinedButton(
+                    key: Key('mb-odtake-$i-${z['key']}'),
+                    style: kSmallBtn,
+                    onPressed: () => setState(() {
+                          _oldPut(b, _oldTake(b, z));
+                          _gen++;
+                        }),
+                    child: Text(z['kind'] == 'left' ? 'Take only its diesel debit in this bill' : 'Take it in this bill')),
+              OutlinedButton(key: Key('mb-odkeep-$i-${z['key']}'), style: kSmallBtn, onPressed: () => _oldKeep(b, [z]), child: Text(z['kind'] == 'old' ? 'Keep it pending' : 'Bill it separately – keep it pending')),
+              if (sup && z['kind'] != 'work') OutlinedButton(key: Key('mb-odskip-$i-${z['key']}'), style: kSmallBtn, onPressed: busy ? null : () => _oldSkip(b, z), child: Text('Not to be debited (Super Admin)')),
+            ]),
+          ]),
+        ),
+      if (ask.length > 1) Align(alignment: Alignment.centerLeft, child: TextButton(key: Key('mb-odall-$i'), onPressed: () => _oldKeep(b, ask), child: Text('Keep all ${ask.length} pending – one reason'))),
+    ];
+  }
+
+  void _oldNum(Map<String, dynamic> b, Map<String, dynamic> z, Map<String, dynamic> l, String f, String t) {
+    final v = r2(num.tryParse(t.trim()) ?? 0);
+    if (v == _nm(l[f])) return;
+    if (f == 'qty' ? !(v > 0 && v <= _nm(z['qty'])) : !(v >= 0.01 && v < 1000)) {
+      toast(context, f == 'qty' ? 'Litres: more than 0 and up to ${fmt(z['qty'])} L (what is pending).' : 'Rate: type ₹ per litre.', bad: true);
+      setState(() => _gen++);
+      return;
+    }
+    setState(() {
+      final n = {...l, f: v};
+      n['amount'] = b['round'] == true ? (_nm(n['qty']) * _nm(n['rate'])).round() : r2(_nm(n['qty']) * _nm(n['rate']));
+      _oldPut(b, n);
+    });
   }
 
   /* (3.208.0, Mechanical update-330 – his words: "ethe mala working days kiti rate total same calculation disawet gst kiti tds kiti jas bill war
@@ -1055,22 +1326,24 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         ), // (Mechanical update-381)
         if (x['full'] == true) ...[
           card('His invoice ${v('no')}', [x['S'], x['cE'], x['cF'], x['G']], key: Key('mb-xd-his-$i')),
-          card('As per the system (D – Log Book & BOQ)', [x['sD'] ?? b['D'], x['aHalf'], x['aHalf'], x['aG']], key: Key('mb-xd-sys-$i')),
-          if (on) card('Excess – Debit Note', [x['exB'], x['exC'], x['exS'], billXdEx(x)], ex: true, key: Key('mb-xd-ex-$i')),
+          card('As per the system (D – Log Book & BOQ)', [billXdW(b), x['aHalf'], x['aHalf'], x['aG']], key: Key('mb-xd-sys-$i')),
+          if (on) card(x['dX'] != null ? 'Excess' : 'Excess – Debit Note', [x['exB'], x['exC'], x['exS'], r2(_nm(x['exB']) + _nm(x['exC']) + _nm(x['exS']))], ex: true, key: Key('mb-xd-ex-$i')),
         ],
         if (word.isNotEmpty)
           x['full'] != true
               ? Padding(padding: const EdgeInsets.only(top: DS.s2), child: Text("Contractor's invoice: $word", key: Key('mb-xd-hint-$i'), style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600)))
               : _note(
                   x['less'] == true
-                      ? '✗ His invoice (Basic ₹${n2(x['S'])}, total with GST ₹${n2(x['G'])}) is LESS than this bill as per the system (D ₹${n2(x['sD'] ?? b['D'])}, total with GST ₹${n2(x['aG'])}) – the bill cannot be submitted. Get a corrected invoice from the contractor.'
+                      ? '✗ His invoice (Basic ₹${n2(x['S'])}, total with GST ₹${n2(x['G'])}) is LESS than this bill as per the system (D ₹${n2(billXdW(b))}, total with GST ₹${n2(x['aG'])}) – the bill cannot be submitted. Get a corrected invoice from the contractor.'
                       : '✗ This bill is not above ₹0 – nothing to compare it with; leave his invoice empty.',
                   C.red,
                   C.redSoft,
                   key: Key('mb-xd-bad-$i'))
         else if (on)
           _note(
-              _nm(x['dsl']) > 0
+              x['dX'] != null
+                  ? '✓ Line X ₹${n2(x['X'])} = the difference of the two bills: ${_xdDsl(x)}${billXdEx(x) != 0 ? ' + ${_xdExc(x)}' : ''} – ${billXdEx(x) != 0 ? 'two separate Debit Notes, each' : 'its own Debit Note,'} taken off once.'
+                  : _nm(x['dsl']) > 0
                   ? '✓ Line X ₹${n2(x['X'])} = ${billXdEx(x) != 0 ? 'the excess with GST ₹${n2(billXdEx(x))} + ' : ''}the diesel ₹${n2(x['dsl'])} (no GST) – ${billXdEx(x) != 0 ? 'two separate Debit Notes, each' : 'its own Debit Note,'} taken off once, after GST and TDS.'
                   : _nm(x['X']) != 0
                   ? '✓ His invoice is more by ₹${n2(x['X'])} (₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])}) – the Excess Debit Note is made by itself and taken off in line X, after GST and TDS.'
@@ -1082,13 +1355,19 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
     );
   }
 
+  // (3.271.0, Mechanical update-387 / 389) the two parts of line X in words
+  String _xdDsl(Map x) => 'Diesel debit ₹${n2(x['dX'])}';
+  String _xdExc(Map x) => '${xdExName(x)} ₹${n2(billXdEx(x))}';
+
   /// (3.244.0, Mechanical update-364) the lines under the invoice when it is filled – as the Abstract of Bill: D, S, GST, G, H, X, I (the web's mbXdRows).
   List<Widget> _xdRows(int i, Map<String, dynamic> b, Widget Function(String, String, {bool strong, Color? color}) fig) {
-    final x = b['xd'] as Map, xx = _nm(x['X']), gst = r2(_nm(x['cE']) + _nm(x['cF'])), t = _nm(b['tdsPct']), th = _nm(x['tH']), ah = _nm(x['aHalf']), dsl = _nm(x['dsl']), ex = billXdEx(x);
+    final x = b['xd'] as Map, xx = _nm(x['X']), gst = r2(_nm(x['cE']) + _nm(x['cF'])), t = _nm(b['tdsPct']), th = _nm(x['tH']), ah = _nm(x['aHalf']), dsl = _nm(x['dsl']), ex = billXdEx(x), nw = x['dX'] != null, rem = '${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}';
     String a(Object? v) => mbA(b, v);
     return [
-      fig('Net Work Done (D)', a(b['D'])),
-      _how(dsl > 0
+      fig('Net Work Done (D)', a(nw ? billXdW(b) : b['D'])),
+      _how(nw
+          ? '${_nm(b['C']) != 0 ? 'A − C = ₹${a(b['A'])} − ₹${a(b['C'])}' : 'A'} · as per the system; the debit is in line X'
+          : dsl > 0
           ? 'A${_nm(b['C']) != 0 ? ' − C = ₹${a(b['A'])} − ₹${a(b['C'])}' : ' = ₹${a(b['A'])}'} · as per the system; the diesel (B) is in line X'
           : 'A − B − C = ₹${a(b['A'])} − ₹${a(b['B'])} − ₹${a(b['C'])} · as per the system'),
       fig("Contractor's Basic (S)", a(x['S'])),
@@ -1099,14 +1378,17 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       _how('S + GST = ₹${a(x['S'])} + ₹${a(gst)}'),
       fig('TDS (H)', '${th != 0 ? '− ' : ''}${a(th)}', color: th != 0 ? C.red : null),
       _how(t == 0 ? 'no TDS on this bill' : '${fmt(t)}% × S ₹${a(x['S'])} = ₹${a(th)} – on the same amount as the GST'),
-      if (xx != 0) ...[
+      if (nw) ...[
+        fig('Total debit – Debit Note${ex != 0 ? 's' : ''} (X)', '− ${n2(xx)}', color: C.red),
+        _how('${_xdDsl(x)}${ex != 0 ? ' + ${_xdExc(x)}' : ''}$rem'),
+      ] else if (xx != 0) ...[
         fig(dsl > 0 ? (ex != 0 ? 'Excess debit + diesel debit (X)' : 'Diesel debit (X)') : 'Excess debit – Debit Note (X)', '− ${a(xx)}', color: C.red),
         _how(dsl > 0
             ? '${ex != 0 ? 'Excess ₹${n2(x['exB'])} + GST ₹${n2(r2(_nm(x['exC']) + _nm(x['exS'])))} + ' : ''}diesel ₹${n2(dsl)} (no GST) = ₹${n2(xx)}${'${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}'}'
             : '₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])} = ₹${n2(xx)}${'${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}'}'),
       ],
-      KeyedSubtree(key: Key('mb-xd-net-$i'), child: fig('Net Payable', a(x['I']), strong: true, color: C.greenDark)),
-      _how('G − H${xx != 0 ? ' − X' : ''} = ₹${a(x['G'])} − ₹${a(th)}${xx != 0 ? ' − ₹${a(xx)}' : ''} · check: D ₹${a(b['D'])} + GST ${fmt(b['gstPct'])}% ₹${a(r2(2 * ah))} − TDS ₹${a(th)}${dsl > 0 ? ' − diesel ₹${a(dsl)}' : ''} = ₹${a(r2(_nm(b['D']) + 2 * ah - th - dsl))}'),
+      KeyedSubtree(key: Key('mb-xd-net-$i'), child: fig('Net Payable', nw ? n2(x['I']) : a(x['I']), strong: true, color: C.greenDark)),
+      _how(nw ? 'G − H${xx != 0 ? ' − X' : ''} = ₹${a(x['G'])} − ₹${a(th)}${xx != 0 ? ' − ₹${n2(xx)}' : ''} · the ERP\'s own net' : 'G − H${xx != 0 ? ' − X' : ''} = ₹${a(x['G'])} − ₹${a(th)}${xx != 0 ? ' − ₹${a(xx)}' : ''} · check: D ₹${a(b['D'])} + GST ${fmt(b['gstPct'])}% ₹${a(r2(2 * ah))} − TDS ₹${a(th)}${dsl > 0 ? ' − diesel ₹${a(dsl)}' : ''} = ₹${a(r2(_nm(b['D']) + 2 * ah - th - dsl))}'),
     ];
   }
 
@@ -1173,6 +1455,10 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           // (3.242.0, Mechanical update-361) the days of this work billed its whole first hour – the web's mbwCalc
           final ds = [for (final z in (m['minHr'] as List? ?? const []).whereType<Map>()) if ('${z['n'] ?? ''}' == item) '${showDate('${z['d']}').substring(0, 5)} ${fmt(z['q'])} hr worked → 1 hr'];
           how.add('Minimum First Hour Billing (Asset Master): ${ds.join(', ')} – above 1 hour as before');
+        }
+        if (l['again'] != null && l['again'] != false) {
+          // (3.271.0, Mechanical update-386) the First Hour again for each entry of the day
+          how.add('First Hour again for each entry of the day: ${[for (final z in mapsOf(m['fhAgain'])) if ('${z['n'] ?? ''}' == item) '${showDate('${z['d']}').substring(0, 5)} ${[for (final h in z['h'] as List) fmt(h)].join(' + ')} hr'].join(', ')}');
         }
         final cw = item.isNotEmpty ? 'I:$item' : 'L';
         if (d26 && said.add(cw)) {
