@@ -1,6 +1,6 @@
 /* (3.203.0, Mechanical update-325) the party billed the full work done WITHOUT the debit – the app's bill (core/bill.dart mbTotals, billHtml,
  * taxInvoiceHtml) as the web's: his approved picture (work done 1,00,000, debit 10,000, GST 18%, TDS 2% → the party's bill 1,16,000, Other
- * debit 11,600, the party gets 1,04,400). Made-up figures only. */
+ * debit 10,000 – since Mechanical update-385 the diesel has no GST –, the party gets 1,06,000). Made-up figures only. */
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rcl_mobile/core/bill.dart';
 
@@ -28,7 +28,7 @@ void main() {
     expect(b.containsKey('L') || b.containsKey('M') || b.containsKey('cmp'), isFalse);
   });
 
-  test('without the debit: D = A, GST and TDS on A, I 1,16,000; Other debit 11,600; the party gets 1,04,400', () {
+  test('without the debit: D = A, GST and TDS on A, I 1,16,000; (3.271.0, update-387) Other debit 11,600 = the difference of the two nets; the party gets 1,04,400', () {
     final b = mk(true);
     expect([b['A'], b['B'], b['D'], b['E'] + b['F'], b['G'], b['H'], b['I']], [100000, 10000, 100000, 18000, 118000, 2000, 116000]);
     expect([b['L'], b['M'], b['K'], billPf(b), billPay(b)], [11600, 104400, 104400, true, 104400]);
@@ -38,10 +38,9 @@ void main() {
     expect(t, contains('L Less – Other debit >>>'));
     expect(t, contains('− 11,600'));
     expect(t, contains('M Net Payable M = (I-L) >>>> 1,04,400'));
-    expect(t, contains('Basic (D) 90,000 1,00,000 10,000'));
-    expect(t, contains('GST 18% (E + F) 16,200 18,000 1,800'));
-    expect(t, contains('TDS 2% (H) − 1,800 − 2,000 − 200'));
     expect(t, contains('Net (I = G − H) 1,04,400 1,16,000 11,600'));
+    final old = {...b, 'cmp': {'D': 90000, 'E': 8100, 'F': 8100, 'G': 106200, 'H': 1800, 'I': 104400}, 'L': 11600, 'M': 104400}..remove('pOnce'); // saved before: its own figures and words
+    expect(words(billHtml(old)), allOf(contains('GST 18% (E + F) 16,200 18,000 1,800'), contains('M Net Payable M = (I-L) >>>> 1,04,400')));
     final tx = words(taxInvoiceHtml(b));
     expect(tx, contains('Total Amount Before Tax 1,00,000'));
     expect(tx, contains('Basic Value 1,00,000'));

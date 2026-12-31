@@ -812,7 +812,7 @@ class _ManyPickerState extends State<_ManyPicker> {
                 value: sel.contains(m.id),
                 onChanged: (v) => setState(() => v == true ? sel.add(m.id) : sel.remove(m.id)),
                 title: Text(m.id, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text([m.type, m.ownership].where((e) => e.isNotEmpty).join(', ')),
+                subtitle: Text([m.kind, m.ownership].where((e) => e.isNotEmpty).join(', ')),
               ),
           ]),
         ),

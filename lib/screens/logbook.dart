@@ -249,7 +249,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(no, style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text([s.machine(no)?.type ?? '', s.machine(no)?.owner ?? ''].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                            Text([s.machine(no)?.kind ?? '', s.machine(no)?.owner ?? ''].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
                           ]),
                         ),
                         if (s.canEdit('Log Book')) const Pill('Add', icon: Icons.add_rounded),
@@ -1980,7 +1980,7 @@ class _LogFormState extends State<LogForm> {
                         ? const TwoLang('Pick the machinery', 'यंत्र निवडा', color: C.muted)
                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(m.id, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                            Text([m.type, m.owner, if (m.lbFormat != 'A') 'Format ${m.lbFormat}'].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 13)),
+                            Text([m.kind, m.owner, if (m.lbFormat != 'A') 'Format ${m.lbFormat}'].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 13)),
                           ]),
                   ),
                   if (!editing) const Icon(Icons.unfold_more_rounded, color: C.muted),

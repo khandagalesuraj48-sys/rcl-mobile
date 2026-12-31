@@ -25,6 +25,7 @@ String differ(Object? a, Object? b, [String at = r'$']) {
   if (a is num && b is num) return a == b ? '' : '$at: $a ≠ $b';
   if (a is Map && b is Map) {
     for (final k in {...a.keys, ...b.keys}) {
+      if (k == 'O' && (a[k] ?? 0) == 0 && (b[k] ?? 0) == 0) continue; // (3.271.0) the earlier diesel: 0 on a bill of now, not there on the fixture's
       final d = differ(a[k], b[k], '$at.$k');
       if (d.isNotEmpty) return d;
     }

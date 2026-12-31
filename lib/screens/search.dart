@@ -22,7 +22,7 @@ import '../ui/widgets.dart';
 import 'admin.dart' show ReadMeScreen;
 import 'bill_drive.dart' show DriveScreen;
 import 'bill_money.dart' show PaymentsScreen;
-import 'billing.dart' show openBillPage;
+import 'billing.dart' show kFuelDebit, openBillPage;
 import 'boq.dart' show openBoq;
 import 'breakdown.dart' show BreakdownScreen;
 import 'compliance.dart' show ComplianceScreen;
@@ -144,7 +144,7 @@ class _SearchScreenState extends State<SearchScreen> {
             })),
       for (final r in reportsOf(s).where((r) => r.$3 != 'dash'))
         GsItem('page', r.$1, 'Reports', () async {
-          const bill = {'breg': 'Bill Summary', 'vled': 'Vendor Ledger', 'vout': 'Vendor Outstanding'};
+          const bill = {'fdc': kFuelDebit, 'breg': 'Bill Summary', 'vled': 'Vendor Ledger', 'vout': 'Vendor Outstanding'};
           final d = reportOfPage(r.$3);
           if (r.$3 == 'avgctl') {
             await openAvgActions(context); // (3.181.0) Average Control
@@ -171,7 +171,7 @@ class _SearchScreenState extends State<SearchScreen> {
         'log' || 'logedit' || 'tankcheck' => 'Log Book',
         'brk' => 'Maintenance',
         'master' || 'vendors' || 'boq' || 'comp' || 'lbf' => 'Machinery',
-        'bill' || 'bills' || 'breg' || 'pay' || 'vled' || 'vout' => 'Billing',
+        'bill' || 'fdc' || 'bills' || 'breg' || 'pay' || 'vled' || 'vout' => 'Billing',
         'users' || 'activity' => 'Administration',
         _ => '',
       };

@@ -137,6 +137,14 @@
         <receiver android:name=".UpdateDoneReceiver" android:exported="true">
             <intent-filter><action android:name="android.intent.action.DOWNLOAD_COMPLETE"/></intent-filter>
         </receiver>
+        <!-- (3.271.0) the location IN → OUT: the phone's own service – also with the app closed or the phone locked (TrackKit.kt); its watchdog, set again after a restart and an update -->
+        <service android:name=".TrackService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="location"/>
+        <receiver android:name=".TrackReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <service android:name=".CallService" android:exported="false" android:foregroundServiceType="microphone|camera|mediaProjection"/>
     </application>
     <!-- Required to query activities that can process text, see:

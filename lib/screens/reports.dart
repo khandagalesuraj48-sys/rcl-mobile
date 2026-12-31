@@ -32,7 +32,7 @@ const _machinery = {'rp-mcost', 'rp-driver', 'rp-owner', 'rp-type'};      // (3.
 /// Opens one report of the list (its own screen).
 void openReportOf(BuildContext context, String page) {
   final def = reportOfPage(page);
-  const bill = {'breg': 'Bill Summary', 'vled': 'Vendor Ledger', 'vout': 'Vendor Outstanding'};
+  const bill = {'fdc': kFuelDebit, 'breg': 'Bill Summary', 'vled': 'Vendor Ledger', 'vout': 'Vendor Outstanding'};
   if (page == 'avgctl') {
     openAvgActions(context); // (3.181.0) Average Control
   } else if (page == 'dash') {

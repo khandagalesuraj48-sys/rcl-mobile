@@ -357,9 +357,67 @@ String tcText(Map? t, String to) {
 bool mfhSlabs(List slabs, Object? slabOn) => slabs.length > 1 && slabOn != 'Period' && slabs.first is Map && !_blank((slabs.first as Map)['upTo']) && _n((slabs.first as Map)['upTo']) == 1;
 num mfhHrs(bool on, List slabs, Object? slabOn, num q) => on && mfhSlabs(slabs, slabOn) && r2(q) > 0 && r2(q) < 1 ? 1 : q;
 
+/* (3.271.0, Mechanical update-386 / 392 – his words of 31-12-2026: "tich machine sandhyakali 3 te 6 kel tr tich first hour same day la lagtil"; "8 to 1 nantr 2 te 6 – first hour ekdach
+ * count asel jri time split asel tri"; "challan number tu dokyat nko theu"; "01-09-2026 pasun") THE FIRST HOUR AGAIN FOR EACH LOG BOOK ENTRY OF THE DAY – the web's fhStarts, the server's
+ * fhStarts_: from [kFhStartFrom], for a machinery with Minimum First Hour Billing ON, the hours [q] of a work with a First Hour rate are counted entry by entry (each row of the Log
+ * Book); a split time inside one entry is one; the challan number is never asked. → the hours of each entry. [name] '' = the machinery's own hours (no items). */
+const kFhStartFrom = '2026-09-01';
+List<num> fhStarts(String d, List<Map> dayRows, String name, num q) {
+  final one = <num>[q], out = <num>[];
+  if (d.compareTo(kFhStartFrom) < 0 || !(q > 0)) return one;
+  final rows = [...dayRows.where((r) => r['shift'] != 'Night'), ...dayRows.where((r) => r['shift'] == 'Night')];
+  for (final r in rows) {
+    final works = (r['itemQty'] as List? ?? const []).whereType<Map>().where((x) => x['k'] == 'hr' && _n(x['q']) > 0).toList();
+    final mine = name.isEmpty ? _n(r['whr']) : works.where((x) => _s(x['n']) == name).fold<num>(0, (a, x) => a + _n(x['q']));
+    if (!(mine > 0)) continue;
+    final parts = r['itemParts'];
+    final ps = (parts is List && parts.length > 1 ? parts : const []).whereType<Map>().where((p) => p['k'] == 'hr' && _n(p['q']) > 0 && (name.isEmpty || _s(p['n']) == name || (_s(p['n']).isEmpty && works.length == 1))).toList();
+    if (ps.isNotEmpty && (ps.fold<num>(0, (a, p) => a + _n(p['q'])) - mine).abs() < 0.03) {
+      out.addAll(ps.map((p) => r2(_n(p['q'])))); // the entries (rows) of the shift
+    } else {
+      out.add(r2(mine));
+    }
+  }
+  if (out.length < 2) return one;
+  var big = 0;
+  for (var i = 0; i < out.length; i++) {
+    if (out[i] > out[big]) big = i;
+  }
+  out[big] = r2(out[big] + q - out.fold<num>(0, (a, x) => a + x)); // the rounding
+  return out[big] > 0 ? out : one;
+}
+
+/// The day's hours of a work with hour slabs on their lines – [hs]: entry by entry (update-386), else the day's hours as one. The web's loops of itemDaySegs / mbMachine.
+void slabDay({required List<Map> slabs, required Object? slabOn, required List<num> hs, required num start, required bool mfh, required String d, required String n, required List<Map<String, dynamic>>? mins, required Map<String, dynamic> Function(int k, Map sl, String note) seg}) {
+  for (final (hi, h1) in hs.indexed) {
+    final qb = mfhHrs(mfh, slabs, slabOn, h1), up = qb != h1; // (3.242.0, update-361) 1–60 minutes: its whole first hour
+    if (up && mins != null) mins.add({'d': d, 'n': n, 'q': r2(h1)});
+    num from2 = start, left = qb;
+    for (var k = 0; k < slabs.length; k++) {
+      final sl = slabs[k];
+      if (left <= 0) break;
+      final cap = _blank(sl['upTo']) ? double.infinity : _n(sl['upTo']);
+      if (from2 >= cap) continue;
+      final take = left < cap - from2 ? left : cap - from2;
+      final s1 = seg(k, sl, _blank(sl['upTo']) ? 'after ${k > 0 ? _s(slabs[k - 1]['upTo']) : '0'} hr' : 'up to ${sl['upTo']} hr');
+      s1['qty'] = _n(s1['qty']) + take;
+      s1['amount'] = _n(s1['amount']) + take * _n(sl['rate']);
+      if (k == 0) {
+        if (up) {
+          s1['min'] = _n(s1['min']).toInt() + 1;
+          if (hs.length > 1) s1['minT'] = true;
+        }
+        if (hi > 0) s1['again'] = _n(s1['again']).toInt() + 1;
+      }
+      left -= take;
+      from2 += take;
+    }
+  }
+}
+
 /// Item-wise BOQ, one day: each item on its own quantity and rate (→ the lines of the bill part). → the quantity billed that day.
 /// [mfh] / [mins] (3.242.0, Mechanical update-361): Minimum First Hour Billing ON, and where the days of a work billed its whole first hour go.
-num itemDaySegs(Map b, String bk, String d, List<Map> dayRows, Map<String, num> itemHrs, Map<String, dynamic> Function(String, Map<String, dynamic>) seg, {bool mfh = false, List<Map<String, dynamic>>? mins}) {
+num itemDaySegs(Map b, String bk, String d, List<Map> dayRows, Map<String, num> itemHrs, Map<String, dynamic> Function(String, Map<String, dynamic>) seg, {bool mfh = false, List<Map<String, dynamic>>? mins, bool fhr = false, List<Map<String, dynamic>>? again}) {
   final items = (b['items'] as List? ?? const []).whereType<Map>().toList();
   num any = 0;
   for (var j = 0; j < items.length; j++) {
@@ -390,21 +448,10 @@ num itemDaySegs(Map b, String bk, String d, List<Map> dayRows, Map<String, num> 
     } else if (basis == 'Per Hour') {
       final slabs = (it['slabs'] as List? ?? const []).whereType<Map>().toList();
       if (slabs.isNotEmpty) {
-        final qb = mfhHrs(mfh, slabs, it['slabOn'], q), up = qb != q; // (3.242.0, update-361) 1–60 minutes: its whole first hour
-        if (up && mins != null) mins.add({'d': d, 'n': it['name'], 'q': r2(q)});
-        num from2 = it['slabOn'] == 'Period' ? (itemHrs[ik] ?? 0) : 0, left = qb;
-        for (var k = 0; k < slabs.length; k++) {
-          final sl = slabs[k];
-          if (left <= 0) continue;
-          final cap = _blank(sl['upTo']) ? double.infinity : _n(sl['upTo']);
-          if (from2 >= cap) continue;
-          final take = left < cap - from2 ? left : cap - from2;
-          final s1 = seg('$ik|S$k', {'item': it['name'], 'unit': 'Hrs', 'rate': _n(sl['rate']), 'note': _blank(sl['upTo']) ? 'after ${k > 0 ? _s(slabs[k - 1]['upTo']) : '0'} hr' : 'up to ${sl['upTo']} hr'});
-          add(s1, take, take * _n(sl['rate']));
-          if (up && k == 0) s1['min'] = _n(s1['min']).toInt() + 1;
-          left -= take;
-          from2 += take;
-        }
+        final hs = fhr && mfhSlabs(slabs, it['slabOn']) ? fhStarts(d, dayRows, _s(it['name']), q) : <num>[q]; // (3.271.0, update-386)
+        if (hs.length > 1 && again != null) again.add({'d': d, 'n': it['name'], 'h': hs});
+        slabDay(slabs: slabs, slabOn: it['slabOn'], hs: hs, start: it['slabOn'] == 'Period' ? (itemHrs[ik] ?? 0) : 0, mfh: mfh, d: d, n: _s(it['name']), mins: mins,
+            seg: (k, sl, note) => seg('$ik|S$k', {'item': it['name'], 'unit': 'Hrs', 'rate': _n(sl['rate']), 'note': note}));
         itemHrs[ik] = (itemHrs[ik] ?? 0) + q;
       } else {
         add(seg('$ik|H', {'item': it['name'], 'unit': 'Hrs', 'rate': rate}), q, rate * q);
@@ -412,6 +459,23 @@ num itemDaySegs(Map b, String bk, String d, List<Map> dayRows, Map<String, num> 
     }
   }
   return any;
+}
+
+/// (3.271.0, Mechanical update-393) the debit rate of a machinery by itself – the web's debitAuto, the server's debitAuto_: a party's own rate, else the higher of the average and the
+/// last purchase (the server sends both with the extra – ₹1 – on them already).
+num debitAuto(Map extra, String key) {
+  final own = extra['rateOwn'] is Map ? _n((extra['rateOwn'] as Map)[key]) : 0, a = _n(extra['avgRate']), l = _n(extra['lastRate']);
+  return own != 0 ? own : (a > l ? a : l);
+}
+
+/// how that rate came, in the web's words (the foot of the Log Book print)
+String debitRateWord(Map extra, String key) {
+  final own = extra['rateOwn'] is Map ? _n((extra['rateOwn'] as Map)[key]) : 0, a = _n(extra['avgRate']), l = _n(extra['lastRate']), add = _n(extra['rateAdd']);
+  return own > 0
+      ? 'rate = ₹${n2(own)} (this party)'
+      : add > 0
+          ? 'rate = system ₹${n2((a > l ? a : l) - add)} + ₹${n2(add)}'
+          : 'rate = higher of avg ₹${n2(a)} / last ₹${n2(l)}';
 }
 
 /// The columns of each Log Book format (A = the standard sheet).
@@ -598,7 +662,7 @@ LbPrint logBookPrint({
     Map<String, dynamic> itemSeg(String k, Map<String, dynamic> o) => itemSegs.putIfAbsent(k, () => {'qty': 0, 'amount': 0, ...o});
     final legacy = _n(m['monthlyRate']);
     // (3.242.0, Mechanical update-361) Minimum First Hour Billing – a saved bill's: as it was made (figBy 'mfh'); else its Asset Master setting
-    final fg0 = round ? (figBy ?? const {})[key] as Map? : null, mfp = fg0 != null ? _n(fg0['mfh']) == 1 : m['mfh'] == true;
+    final fg0 = round ? (figBy ?? const {})[key] as Map? : null, mfp = fg0 != null ? _n(fg0['mfh']) == 1 : m['mfh'] == true, frp = mfp && (fg0 == null || _n(fg0['fhr']) == 1); // (3.271.0, update-386) frp: the First Hour for each entry
     for (final d in units.keys.toList()..sort()) {
       final x = units[d]!, n = x['day']! + x['night']!, b = bday[d] as Map?;
       final dayRows = paidList.where((r) => r['date'] == d).toList();
@@ -613,7 +677,7 @@ LbPrint logBookPrint({
       final bk = '${b['boq']}${_n(b['amendNo']) != 0 ? ' (amend ${b['amendNo']})' : ''}';
       used2[bk] = b;
       if ((b['items'] as List? ?? const []).isNotEmpty) {
-        itemDaySegs(b, bk, d, dayRows, itemHrs, itemSeg, mfh: mfp); // (3.242.0, update-361) as the bill
+        itemDaySegs(b, bk, d, dayRows, itemHrs, itemSeg, mfh: mfp, fhr: frp); // (3.242.0, update-361) as the bill
         continue;
       }
       final rate = _n(b['rate']), basis = _s(b['basis']);
@@ -636,16 +700,9 @@ LbPrint logBookPrint({
       } else if (basis == 'Per Hour') {
         final slabs = (b['slabs'] as List? ?? const []).whereType<Map>().toList();
         if (slabs.isNotEmpty) {
-          num from2 = b['slabOn'] == 'Period' ? periodHrs : 0, left = mfhHrs(mfp, slabs, b['slabOn'], hrs); // (3.242.0, update-361) as the bill
-          for (final sl in slabs) {
-            if (left <= 0) continue;
-            final cap = _blank(sl['upTo']) ? double.infinity : _n(sl['upTo']);
-            if (from2 >= cap) continue;
-            final take = left < cap - from2 ? left : cap - from2;
-            payable += take * _n(sl['rate']);
-            left -= take;
-            from2 += take;
-          }
+          final paid = <String, dynamic>{};
+          slabDay(slabs: slabs, slabOn: b['slabOn'], hs: frp && mfhSlabs(slabs, b['slabOn']) ? fhStarts(d, dayRows, '', hrs) : <num>[hrs], start: b['slabOn'] == 'Period' ? periodHrs : 0, mfh: mfp, d: d, n: '', mins: null, seg: (k, sl, note) => paid); // (3.242.0 / 3.271.0, update-361, 386) as the bill
+          payable += _n(paid['amount']);
           periodHrs += hrs;
         } else {
           payable += rate * hrs;
@@ -659,6 +716,7 @@ LbPrint logBookPrint({
     // minutes billed 1 hour) – counted as the bill counts it. A record is shown on the printed row of that work: the first row of that day carrying it.
     final mfhRecs = Map<Map, List<Map<String, dynamic>>>.identity(), mfhDaySet = <String>{};
     num mfhFirst = 0, mfhAfter = 0, mfhPlus = 0;
+    var mfhAgain = 0;
     if (mfp) {
       for (final d in units.keys.toList()..sort()) {
         final b = bday[d] as Map?;
@@ -666,8 +724,16 @@ LbPrint logBookPrint({
         final dayRows = paidList.where((r) => r['date'] == d).toList();
         void one(num q, num Function(Map) rowQ, String n) {
           if (!(r2(q) > 0)) return;
-          final qb = mfhHrs(true, const [{'upTo': 1}, {'upTo': ''}], 'Day', q);
-          final z = <String, dynamic>{'n': n, 'q': r2(q), 'first': qb < 1 ? qb : 1, 'after': r2(qb - 1 > 0 ? qb - 1 : 0), 'add': r2(qb - q)};
+          final hs = frp ? fhStarts(d, dayRows, n, q) : <num>[q]; // (3.271.0, update-386) each entry of the day
+          num first = 0, after = 0, plus = 0;
+          for (final h1 in hs) {
+            final qb = mfhHrs(true, const [{'upTo': 1}, {'upTo': ''}], 'Day', h1);
+            first += qb < 1 ? qb : 1;
+            after = r2(after + (qb - 1 > 0 ? qb - 1 : 0));
+            plus = r2(plus + qb - h1);
+          }
+          if (hs.length > 1) mfhAgain += hs.length - 1;
+          final z = <String, dynamic>{'n': n, 'q': r2(q), 'first': first, 'after': after, 'add': plus, 'h': hs};
           mfhFirst += _n(z['first']);
           mfhAfter += _n(z['after']);
           mfhPlus += _n(z['add']);
@@ -717,13 +783,15 @@ LbPrint logBookPrint({
     List<Map<String, dynamic>> mfhOf(Map r) => mfhAt[r] ?? const [];
     num billHrs(Map r) => r2(_n(r['whr']) + mfhOf(r).fold<num>(0, (a, z) => a + _n(z['add'])));
     // the day's hours of that work (all its entries)
-    String mfhSay(Map r) => mfhOf(r).where((z) => _n(z['add']) > 0).map((z) => '${_s(z['n']).isNotEmpty ? '${z['n']} ' : ''}${fmt(z['q'])} HR → 1 HR').join(', ');
+    String mfhSay(Map r) => mfhOf(r).where((z) => _n(z['add']) > 0).map((z) => '${_s(z['n']).isNotEmpty ? '${z['n']} ' : ''}${(z['h'] as List).whereType<num>().where((h1) => r2(h1) < 1).map((h1) => '${fmt(r2(h1))} HR → 1 HR').join(' + ')}').join(', ');
+    // (3.271.0, update-386) another entry the same day: the first hour of each
+    String mfhAg(Map r) => mfhOf(r).where((z) => (z['h'] as List).length > 1).map((z) => '${_s(z['n']).isNotEmpty ? '${z['n']} ' : ''}${(z['h'] as List).whereType<num>().map((h1) => fmt(r2(h1))).join(' + ')} HR').join(', ');
     final mfhRows = !mfhShow
         ? <List<String>>[]
         : [
             ['ACTUAL WORKING HOURS', '${fmt(tHr)} HRS'],
             ['BILLABLE HOURS<small>MINIMUM FIRST HOUR BILLING${mfhDays > 0 ? ' – $mfhDays DAY${mfhDays == 1 ? '' : 'S'} UNDER 1 HR BILLED AS 1 HR' : ''}</small>', '${fmt(r2(tHr + mfhPlus))} HRS'],
-            ['FIRST HOUR / AFTER FIRST HOUR', '${fmt(mfhFirst)} / ${fmt(mfhAfter)} HRS'],
+            ['FIRST HOUR / AFTER FIRST HOUR${mfhAgain > 0 ? '<small>ANOTHER ENTRY THE SAME DAY: $mfhAgain${mfhAgain == 1 ? ' TIME' : ' TIMES'}</small>' : ''}', '${fmt(mfhFirst)} / ${fmt(mfhAfter)} HRS'],
           ];
     String itemRate(String k) => jsKeys(itemSegs).where((q) => q.startsWith('$k|I')).map((q) {
           final x = itemSegs[q]!;
@@ -803,13 +871,14 @@ LbPrint logBookPrint({
     }
     final fg = round ? (figBy ?? const {})[key] as Map? : null; // (3.75.0, update-202) the bill's own figures
     if (round) payable = fg != null ? _n(fg['amount']) : r0(payable);
-    final avgR = _n(extra['avgRate']), lastR = _n(extra['lastRate']), avgRate = manRate > 0 ? manRate : (avgR > lastR ? avgR : lastR);
+    final avgRate = manRate > 0 ? manRate : debitAuto(extra, key);
     final num excessAmt = fg != null ? _n(fg['excessAmt']) : (round ? r0((debitQty + excessQty) * avgRate) : r2((debitQty + excessQty) * avgRate));
-    final basic = r2(payable - excessAmt);
+    final aft = fg != null && _n(fg['after']) == 1; // (Mechanical update-385) the diesel debit without GST: GST and TDS on the payable amount, the diesel after them
+    final basic = aft ? r2(payable) : r2(payable - excessAmt);
     final tdsP = last != null && !_blank(last['tdsPct']) ? _n(last['tdsPct']) : _n(m['tdsRate']);
     final gstP = last != null && !_blank(last['gstPct']) ? _n(last['gstPct']) : 0;
     final num gst = basic > 0 ? (round ? r0(basic * gstP / 100) : r2(basic * gstP / 100)) : 0, tds = basic > 0 ? (round ? r0(basic * tdsP / 100) : r2(basic * tdsP / 100)) : 0;
-    final netPay = r2(basic + gst - tds);
+    final netPay = r2(basic + gst - tds - (aft ? excessAmt : 0));
     final std = [if (_n(m['kmStd']) != 0) '${js(m['kmStd'])} KM/L', if (_n(m['hrStd']) != 0) '${js(m['hrStd'])} L/HR'].join(' + ');
     final fm = fmtF.isNotEmpty ? fmtF : (_s(m['lbFormat']).isNotEmpty ? _s(m['lbFormat']) : 'A');
     final headHtml = '<div class="lb-head">${logoHtml.isNotEmpty ? '<div class="lb-logo">$logoHtml</div>' : ''}'
@@ -832,7 +901,7 @@ LbPrint logBookPrint({
           '<td class="n">${n2(x['open'])}</td><td class="n">${_n(x['iss']) != 0 ? '<b>${fmt(x['iss'])}</b>' : ''}</td><td class="n">${refillTxt(x)}</td>'
           '<td class="n">${n2(x['total'])}</td><td class="n">${n2(x['used'])}</td><td class="n">${n2(x['close'])}</td>'
           '<td class="n">${_s(x['avg'])}</td><td class="lb-ch" style="white-space:normal;word-break:break-word;font-size:0.9em;line-height:1.15">${_e(_up([r['chFrom'], r['chTo']].where((v) => _s(v).isNotEmpty).join(' – ')))}</td>'
-          '<td>${st ? '<b>${_e(_up(w))}</b>${_s(r['work']).isNotEmpty || _s(r['remark']).isNotEmpty ? ' – ' : ''}' : ''}${lbMarks(r)}${mfhSay(r).isNotEmpty ? '<b>MIN. 1ST HR: ${_e(_up(mfhSay(r)))}</b> ' : ''}${!st && items.isNotEmpty ? '<b>${_e(_up(items))}</b>${_s(r['work']).isNotEmpty || _s(r['remark']).isNotEmpty ? ' – ' : ''}' : ''}${_e(_up(_s(r['work']).isNotEmpty ? r['work'] : r['remark']))}</td></tr>');
+          '<td>${st ? '<b>${_e(_up(w))}</b>${_s(r['work']).isNotEmpty || _s(r['remark']).isNotEmpty ? ' – ' : ''}' : ''}${lbMarks(r)}${mfhAg(r).isNotEmpty ? '<b>1ST HR EACH ENTRY: ${_e(_up(mfhAg(r)))}</b> ' : ''}${mfhSay(r).isNotEmpty ? '<b>MIN. 1ST HR: ${_e(_up(mfhSay(r)))}</b> ' : ''}${!st && items.isNotEmpty ? '<b>${_e(_up(items))}</b>${_s(r['work']).isNotEmpty || _s(r['remark']).isNotEmpty ? ' – ' : ''}' : ''}${_e(_up(_s(r['work']).isNotEmpty ? r['work'] : r['remark']))}</td></tr>');
     }
     final totWork = [if (tKm != 0) '${fmt(tKm)} KM', if (tHr != 0) '${fmt(tHr)} HR', if (tTrips != 0) '${fmt(tTrips)} TRIPS'].join('<br>');
     table.write('</tbody><tfoot><tr><td colspan="6" class="c">TOTAL</td><td class="n">${totWork.isEmpty ? '0' : totWork}</td><td></td><td class="n">${fmt(issued)}</td><td></td><td class="n">${tcs != null ? '' : fmt(sum('total'))}</td><td class="n">${fmt(tcs != null ? sum('used') : used)}</td><td></td><td></td><td></td><td></td></tr></tfoot></table>');
@@ -910,13 +979,13 @@ LbPrint logBookPrint({
       if (kinds.contains('day')) ['DAILY RATE', dailyCell],
       ['PAYABLE AMOUNT', money(payable)],
       [
-        '${debitQty != 0 ? 'DIESEL DEBIT' : tcs != null ? 'DIESEL SHORT – DEBIT AMT' : 'EXCESS DIESEL – DEBIT AMT'}<small>${manRate > 0 ? 'rate = ₹${n2(manRate)} (fixed by hand)' : 'rate = higher of avg ₹${n2(avgR)} / last ₹${n2(lastR)}'}</small>',
+        '${debitQty != 0 ? 'DIESEL DEBIT' : tcs != null ? 'DIESEL SHORT – DEBIT AMT' : 'EXCESS DIESEL – DEBIT AMT'}<small>${manRate > 0 ? 'rate = ₹${n2(manRate)} (fixed by hand)' : debitRateWord(extra, key)}</small>',
         excessAmt != 0
             ? '<small>${[if (debitQty != 0) '${fmt(debitQty)} L debit', if (excessQty != 0) '${fmt(excessQty)}${tcs != null ? (tcs['final'] == true ? ' L in its tank' : _n(tcs['over']) > 0 ? (_n(tcs['short']) > 0 ? ' L above the tank and short' : ' L above the tank') : ' L short') : ' L extra'}'].join(' + ')} × ₹${n2(avgRate)}</small> − ₹ ${nA(excessAmt)}${tankApplied ? '<br><small>${_e(tankText(tank).toUpperCase())}</small>' : ''}'
             : '<small>${tankApplied ? _e(tankText(tank).toUpperCase()) : tcs != null ? (tcs['missing'] == true ? 'tank check not entered' : 'nothing short') : stdQty != 0 ? 'no extra diesel' : 'no standard'}</small> –'
       ],
-      ['TDS ${tdsP != 0 ? '${fmt(tdsP)}% (on basic)' : ''}', tds != 0 ? '− ₹ ${nA(tds)}' : '–'],
-      ['GST ${gstP != 0 ? '${fmt(gstP)}% (on basic)' : '– not applicable'}', gst != 0 ? '+ ₹ ${nA(gst)}' : '–'],
+      ['TDS ${tdsP != 0 ? '${fmt(tdsP)}% (on ${aft ? 'the payable amount' : 'basic'})' : ''}', tds != 0 ? '− ₹ ${nA(tds)}' : '–'],
+      ['GST ${gstP != 0 ? '${fmt(gstP)}% (on ${aft ? 'the payable amount' : 'basic'})' : '– not applicable'}', gst != 0 ? '+ ₹ ${nA(gst)}' : '–'],
     ];
     var tableF = table.toString();
     var lf = [...lon, ...lz];
@@ -1105,7 +1174,7 @@ LbPrint logBookPrint({
       final l = k < lf.length ? lf[k] : ['', ''], r = k < rr.length ? rr[k] : ['', ''];
       bill.write('<tr><th>${l[0]}</th><td>${l[1]}</td><th>${r[0]}</th><td>${r[1]}</td></tr>');
     }
-    bill.write('<tr class="net"><th colspan="3">NET PAYABLE AMOUNT <small>(basic ₹ ${nA(basic)} = payable − excess diesel; + GST − TDS)</small></th><td>${payable != 0 ? '₹ ${nA(netPay)}' : '–'}</td></tr></tbody></table>'
+    bill.write('<tr class="net"><th colspan="3">NET PAYABLE AMOUNT <small>(${aft ? 'payable ₹ ${nA(basic)} + GST − TDS − diesel debit; no GST on the diesel' : 'basic ₹ ${nA(basic)} = payable − excess diesel; + GST − TDS'})</small></th><td>${payable != 0 ? '₹ ${nA(netPay)}' : '–'}</td></tr></tbody></table>'
         '${payable != 0 ? '' : '<p class="lb-note">No BOQ for this machinery in these dates – the amounts are left blank (make its BOQ in Vendor BOQ).</p>'}');
     const signs = [
       ['CONTRACTOR', 'SUBCONTRACTOR'],

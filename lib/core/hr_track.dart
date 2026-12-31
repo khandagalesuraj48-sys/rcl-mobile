@@ -19,7 +19,10 @@
  *     20 hours as myAttend) and stops BY ITSELF at the end the server gave (`until`) – also with no network. The app opened again asks the
  *     server first; only with no network does what the phone kept count – and never after its end, another person's, or a day closed by
  *     its shift. A sign-in that ended (401), HR taken away (403 / none), "Sign out of HR", sign-out: stopped at once – the GPS first, then
- *     what waits is sent (his places stay on the phone under his name). */
+ *     what waits is sent (his places stay on the phone under his name).
+ *   – (3.271.0 – his words of 31-12-2026: "app chalu aso ki band aso, background madhe aso ki lock aso … location alich pahije") ON ANDROID THE PHONE'S OWN SERVICE
+ *     DOES IT (track_kit.dart, TrackKit.kt) as soon as HR gives a key for the duty (`key` of myTrack): nothing of the GPS runs here then – this file only starts it, gives it
+ *     the new end and stops it. Its notification says plainly that the location is on until OUT. No key / not started: the way of before, below. */
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -31,6 +34,7 @@ import 'package:path_provider/path_provider.dart';
 import 'api.dart';
 import 'hr_vault.dart';
 import 'live_chan.dart';
+import 'track_kit.dart';
 import 'vl_gps.dart';
 
 /// The HR call of his sign-in (hr_shell's hrCall): { action, … } → the answer.
@@ -94,6 +98,10 @@ class HrTrack extends ChangeNotifier {
   DateTime? _lastKept;
   final List<Map<String, dynamic>> _q = [];
   bool _sending = false, _asked = false;
+
+  /// (3.271.0) the phone's own service does it now; the key of this duty and HR's address (Android only)
+  bool own = false;
+  String _key = '', _url = '';
   Duration every = const Duration(minutes: 5);
 
   /// (3.197.0) when his duty ends by itself (HR's server: the shift's auto-out, or the IN's day / 20 hours) – the phone stops then
@@ -171,7 +179,7 @@ class HrTrack extends ChangeNotifier {
   /// The app opened again on the ERP's Home while he is on duty (by what this phone knows – ui/attend_strip.dart). (3.197.0) HR's server
   /// is asked first (sync); only when it cannot be reached does what was kept count – sharing that was on when the app was closed goes
   /// on, never after its end (`until`), never another person's.
-  Future<void> resume(HrAsk ask, {String who = ''}) async {
+  Future<void> resume(HrAsk ask, {String who = '', String url = ''}) async {
     if (on) {
       _ask = ask;
       return;
@@ -182,21 +190,23 @@ class HrTrack extends ChangeNotifier {
     if (who.isNotEmpty && '${j['who'] ?? ''}'.isNotEmpty && '${j['who']}' != who) return;
     final u = j['until'] is num ? DateTime.fromMillisecondsSinceEpoch((j['until'] as num).toInt()) : null;
     if (u != null && !now().isBefore(u)) return; // (its duty ended by itself – also when the server cannot be asked)
-    final said = await sync(ask, who: who);
+    final said = await sync(ask, who: who, url: url);
     if (said != 'unknown' || on) return;
     if (who.isNotEmpty) this.who = who;
     _ask = ask;
     final m = j['every_min'];
     if (m is num && m >= 1) every = Duration(minutes: m.toInt());
     until = u;
+    if (TrackKit.kit.there && await TrackKit.kit.running()) own = true; // (it went on by itself while the app was closed)
     await _start();
   }
 
   /// Asks HR whether his place is to be shared now (on duty by the attendance page's measure, not switched off for him today) – and
   /// starts or stops. 'on' / 'off' – what the server said; 'unknown' – no network (a phone already sharing goes on keeping the points
   /// until its end; they go when the network is back).
-  Future<String> sync(HrAsk ask, {String who = ''}) async {
+  Future<String> sync(HrAsk ask, {String who = '', String url = ''}) async {
     _ask = ask;
+    if (url.isNotEmpty) _url = url;
     if (who.isNotEmpty && who != this.who) {
       if (on) await stop(send: false); // (another person's sharing still on in memory: ended – his places stay on file under his name)
       this.who = who;
@@ -220,10 +230,13 @@ class HrTrack extends ChangeNotifier {
         await stop();
         return 'off';
       }
+      _key = '${r['key'] ?? ''}';
+      await _startOwn();
       await _start();
       _endAt();
       return 'on';
     }
+    if (!on && TrackKit.kit.there) unawaited(TrackKit.kit.stop()); // (the app opened anew: a service of before that has not heard it yet)
     await stop();
     return 'off';
   }
@@ -251,14 +264,49 @@ class HrTrack extends ChangeNotifier {
     if (on && u != null && !now().isBefore(u)) unawaited(stop());
   }
 
+  /// (3.271.0) the phone's own service – also when it runs already (the new key and end). It could not start: the way of before.
+  Future<void> _startOwn() async {
+    final u = until;
+    if (off && identical(TrackKit.kit.runtimeType, TrackKit)) return;
+    if (!TrackKit.kit.there || _key.isEmpty || _url.isEmpty || u == null) return;
+    if (!off && !await _mayPlace()) return;
+    final ok = await TrackKit.kit.start(key: _key, url: '$_url/api/track', until: u, every: every.inMinutes);
+    if (ok && on && !own) {
+      // (it ran the way of before in this opening: that one lets go)
+      VlGps.taps.remove(_got);
+      VlGps.before.remove(_yield);
+      await _yield();
+      _tick?.cancel();
+      _tick = null;
+    }
+    final had = own;
+    own = ok || (own && await TrackKit.kit.running());
+    if (had && !own && on) on = false; // (the phone's service is not to be had any more: the way of before starts, below)
+  }
+
+  /// the location allowed for the app (asked once a duty, as before)
+  Future<bool> _mayPlace() async {
+    try {
+      var p = await Geolocator.checkPermission();
+      if (p == LocationPermission.denied && !_asked) {
+        _asked = true;
+        p = await Geolocator.requestPermission();
+      }
+      return p == LocationPermission.always || p == LocationPermission.whileInUse;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _start() async {
     if (on) return;
     on = true;
     _q.clear();
     await _load();
     await _save(); // (kept: on – for the app opened again, resume)
-    if (off) {
+    if (off || own) {
       state = 'on';
+      if (own && _q.isNotEmpty) unawaited(flush()); // (what waited from the way of before)
       notifyListeners();
       return;
     }
@@ -406,6 +454,9 @@ class HrTrack extends ChangeNotifier {
   /// OUT, sign-out, or switched off: (3.197.0) the GPS stops FIRST – Android's mark goes at once, a slow network never keeps it – then
   /// what waits is sent once more.
   Future<void> stop({bool send = true}) async {
+    if (own) await TrackKit.kit.stop(send: true); // (each place goes with the key of its own duty – never as another person's)
+    own = false;
+    _key = '';
     if (!on && _q.isEmpty) return;
     VlGps.taps.remove(_got);
     VlGps.before.remove(_yield);

@@ -46,6 +46,7 @@ const kStartPages = <(String, String, String)>[
   ('comp', 'Vehicle Compliance', 'Vehicle Compliance'),
   ('lbf', 'Log Book Format', 'Master'),
   ('bill', 'Machinery Billing', 'Machinery Billing'),
+  ('fdc', 'Fuel Debit Check', 'Machinery Billing'),      // (3.271.0, Mechanical update-393)
   ('bills', 'RCL Drive – saved bills and debit notes', 'Saved Bills'),
   ('breg', 'Bill Summary', 'Bill Summary'),
   ('pay', 'Machinery Payments', 'Machinery Payments'),
@@ -113,6 +114,8 @@ Future<void> openStartPage(BuildContext context, Session s, String page, {requir
       await openCompliance(context);
     case 'lbf':
       await openLbFormats(context);
+    case 'fdc':
+      openBillPage(context, kFuelDebit);
     case 'bill' || 'bills' || 'breg' || 'pay' || 'vled' || 'vout':
       openBillPage(context, kStartPages.firstWhere((p) => p.$1 == page).$3);
     case 'rdaily' || 'rmonthly' || 'ravg':

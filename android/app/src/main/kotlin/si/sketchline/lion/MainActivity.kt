@@ -232,6 +232,17 @@ class MainActivity : FlutterFragmentActivity() {
         }
         /* (3.256.0) the attendance reminder (RemindKit.kt, lib/core/attend_remind.dart): set {plan} · clear · health · open {what} · test {…} · opened – what "Mark Attendance" asked for (once); "open" is said
          * back when it is pressed while the app runs */
+        // (3.271.0) the location IN → OUT by the phone's own service (TrackKit.kt; lib/core/hr_track.dart)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/track").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "start" -> result.success(TrackKit.start(applicationContext, call.arguments as? Map<*, *> ?: emptyMap<String, Any>()))
+                    "stop" -> { TrackKit.stop(applicationContext, call.argument<Boolean>("send") != false); result.success(true) }
+                    "status" -> result.success(TrackKit.status(applicationContext))
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) { result.success(null) }
+        }
         val remind = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sl/remind")
         RemindKit.onOpen = { runOnUiThread { try { remind.invokeMethod("open", null) } catch (e: Throwable) { /* read at the next opening */ } } }
         remind.setMethodCallHandler { call, result ->

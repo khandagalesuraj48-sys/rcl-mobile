@@ -92,7 +92,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
       final s = SessionScope.read(context);
       final inAt = [for (final p in _today) if (p['kind'] == 'in') '${p['time'] ?? ''}'].lastOrNull ?? '';
       if (!HrTrack.i.on && AppConsent.ok(s) && !closedByShift(_shift, inAt, AttendKit.kit.now()) && await s.api.keep.read(kHrOut) != '1' && mounted && w == who) {
-        unawaited(HrTrack.i.resume((b) => hrAsk(s, b), who: w));
+        unawaited(HrTrack.i.resume((b) => hrAsk(s, b), who: w, url: hrModule(s)?.url ?? ''));
       }
     }
   }

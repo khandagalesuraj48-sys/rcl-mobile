@@ -651,7 +651,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       // (3.149.0, rcl-hr step 20) his place shared with HR while on duty (IN → OUT) – HR's server says when; after every IN / OUT
       // and whenever Home is opened. Nothing is shown in the app (his decision of 20-11-2026): the start is silent.
       if (AppConsent.ok(s)) {
-        unawaited(HrTrack.i.sync((b) => hrAsk(s, b), who: '${s.email}|${hrSite(s)?.code ?? ''}'));      // (20-11-2026) only with the app's location notice allowed
+        unawaited(HrTrack.i.sync((b) => hrAsk(s, b), who: '${s.email}|${hrSite(s)?.code ?? ''}', url: hrModule(s)?.url ?? ''));      // (20-11-2026) only with the app's location notice allowed
       } else if (HrTrack.i.on) {
         unawaited(HrTrack.i.stop()); // (3.197.0) the notice not allowed (any more): never shared – Android's mark goes
       }

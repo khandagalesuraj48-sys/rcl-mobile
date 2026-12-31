@@ -291,7 +291,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
           const Padding(padding: EdgeInsets.only(top: DS.s1, left: DS.s1), child: Text('The bill pays its overtime hours at this rate. A BOQ that has its own Over time work keeps its own rate.', style: TextStyle(fontSize: DS.fsSm, color: C.muted))),
         ],
         // (3.242.0, Mechanical update-361) Minimum First Hour Billing – each machinery its own ON / OFF
-        const FormHead('Minimum First Hour Billing', sub: 'A work with a First Hour rate in its BOQ: 1 to 60 minutes in a day is billed as the full first hour; above 60 minutes as before – the Log Book keeps the actual time'),
+        const FormHead('Minimum First Hour Billing', sub: 'A work with a First Hour rate in its BOQ: 1 to 60 minutes in a day is billed as the full first hour; above 60 minutes as before – the Log Book keeps the actual time. From 01-09-2026: another entry on the same day – the first hour again, for each entry'),
         CheckboxListTile(
           key: const Key('mf-mfh'),
           value: mfh,

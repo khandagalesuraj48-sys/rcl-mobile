@@ -23,6 +23,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(91, '31-12-2026', [
+    'Attendance location runs from IN to OUT, also when the app is closed or the phone is locked. A notice stays on until OUT.',
+    'If the phone stops it, tap the notice once.',
+    'New: Fuel Debit Check. Fuel given but not yet debited, party by party.',
+    'Bill: earlier fuel, the contractor\'s invoice and the First Hour as on the web.',
+    'Bill Summary: net payable of each machinery.',
+  ], [
+    'हजेरीचे location IN ते OUT सुरू राहते, app बंद किंवा phone lock असला तरी. OUT पर्यंत सूचना दिसते.',
+    'Phone ने ते थांबवले तर सूचनेवर एकदा दाबा.',
+    'नवीन: Fuel Debit Check. दिलेले पण debit न झालेले fuel, party नुसार.',
+    'Bill: आधीचे fuel, contractor चे invoice आणि First Hour, web प्रमाणेच.',
+    'Bill Summary: प्रत्येक machinery चे net payable.',
+  ]),
   News(90, '30-12-2026', [
     'My Tasks: For Me, By Me and All Sites. Press a person to see the tasks, press a task to open its chat.',
     'One task for many people. Edit it, hand it over or delete it.',

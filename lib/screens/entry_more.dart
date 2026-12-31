@@ -1320,7 +1320,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              m == null ? 'Pick the machinery – then one row per date.' : '${m.id}${m.type.isNotEmpty ? ' · ${m.type}' : ''}${m.owner.isNotEmpty ? ' · ${m.owner}' : ''} · Unit ${m.m['unit'] ?? '–'}${m.debit ? ' · Debit Basis (no reading)' : ''} – one row per date.',
+              m == null ? 'Pick the machinery – then one row per date.' : '${m.id}${m.kind.isNotEmpty ? ' · ${m.kind}' : ''}${m.owner.isNotEmpty ? ' · ${m.owner}' : ''} · Unit ${m.m['unit'] ?? '–'}${m.debit ? ' · Debit Basis (no reading)' : ''} – one row per date.',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),

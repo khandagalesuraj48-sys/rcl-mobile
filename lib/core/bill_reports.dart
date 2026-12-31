@@ -163,6 +163,62 @@ RTable brDetailTable(List<Map<String, dynamic>> rows) {
   );
 }
 
+/* (3.271.0, Mechanical update-395 – his words: "MALA MACHINE WISE AMOUNTS HAWET"; "HA BLANK NKOY TITH KAHI N KAHI REASON JE PROPER AAHE TE YEYLA HAW") Report 3 – the net payable of each machinery, month by month
+ * (machinePayable): party by party; a month without a bill says why. The split of a bill and every reason are the server's; here it is only laid out and added up – the web's mpyRender / mpySheet. */
+String mpyMon(String m) => brMonthName(m).replaceFirst(' 20', '-');
+num mpyAmt(Map r, List<String> months) => months.fold<num>(0, (a, m) => r2(a + _n(((r['cells'] as Map)[m] as Map?)?['amt'])));
+String _signed(num x) => '${x < 0 ? '− ' : ''}${n2(x.abs())}';
+
+RDoc mpyDoc(Map d, String vendor) {
+  final months = [for (final m in (d['months'] as List? ?? const [])) '$m'], rows = [for (final r in maps(d['rows'])) if (vendor.isEmpty || r['party'] == vendor) r];
+  final parties = {for (final r in rows) _s(r['party'])};
+  Map cell(Map r, String m) => ((r['cells'] as Map?)?[m] as Map?) ?? const {};
+  bool billed(List<Map> l, [String? m]) => l.any((r) => m == null ? months.any((k) => cell(r, k)['k'] == 'bill') : cell(r, m)['k'] == 'bill');
+  RCell amt(num v, {bool bold = true}) => RCell(_signed(v), n: true, bold: bold, value: r2(v), tone: v < 0 ? 'bad' : '');
+  RCell one(Map c) {
+    if (c['k'] != 'bill') return RCell('${_s(c['t'])}${_s(c['s']).isEmpty ? '' : '\n${c['s']}'}', n: true, tone: c['k'] == 'no' ? 'bad' : c['k'] == 'run' ? 'warn' : 'muted');
+    final a = _n(c['amt']), w = _n(c['work']);
+    return RCell(
+        '${_signed(a)}\n${maps(c['ra']).map((b) => 'RA ${b['no']}').join(' + ')}${a < 0 ? (w != 0 ? ' · diesel more than work' : ' · only diesel, no work') : a == 0 && w == 0 ? ' · no work in the bill' : ''}${_s(c['more']).isEmpty ? '' : '\n+ ${c['more']}'}',
+        n: true,
+        value: r2(a),
+        tone: a < 0 ? 'bad' : '');
+  }
+
+  RCell tot(List<Map> l, String m) {
+    if (billed(l, m)) return amt(l.fold<num>(0, (a, r) => r2(a + _n(cell(r, m)['amt']))));
+    final k = [for (final r in l) cell(r, m)['k']];
+    return RCell(k.contains('run') ? 'Month running' : k.contains('no') ? 'Bill not prepared' : 'No bill', n: true, tone: 'muted');
+  }
+
+  RCell all(List<Map> l) => billed(l) ? amt(l.fold<num>(0, (a, r) => r2(a + mpyAmt(r, months)))) : const RCell('No bill yet', n: true, tone: 'muted');
+  final out = <RRow>[];
+  var i = 0;
+  for (final p in parties) {
+    final l = [for (final r in rows) if (_s(r['party']) == p) r];
+    i++;
+    for (final (j, r) in l.indexed) {
+      out.add(RRow([RCell(j == 0 ? '$i' : ''), RCell(j == 0 ? p : '', bold: true), RCell('${r['no']}${_s(r['type']).isEmpty || r['type'] == r['no'] ? '' : '\n${r['type']}'}', bold: true), for (final m in months) one(cell(r, m)), all([r])]));
+    }
+    if (l.length > 1) out.add(RRow([const RCell(''), const RCell(''), RCell('Total – $p', bold: true), for (final m in months) tot(l, m), all(l)], kind: RKind.sub));
+  }
+  return RDoc(
+    title: 'Bill Summary – Machinery wise Net Payable (month-wise)',
+    period: '${months.isEmpty ? '' : '${brMonthName(months.first)}${months.length > 1 ? ' to ${brMonthName(months.last)}' : ''}'}${vendor.isEmpty ? '' : ' · $vendor'}',
+    portrait: false,
+    file: 'Bill_Summary_Machinery_wise_${d['from']}_to_${d['to']}',
+    blocks: [
+      RTable(
+        sheet: 'Machinery wise',
+        head: ['Sr No', 'Owner / Party', 'Machinery', for (final m in months) mpyMon(m), 'Total'],
+        numCols: {for (var c = 3; c < months.length + 4; c++) c},
+        rows: out,
+        foot: rows.isEmpty ? const [] : [RRow([const RCell(''), const RCell('TOTAL – NET PAYABLE', bold: true), const RCell(''), for (final m in months) tot(rows, m), all(rows)], kind: RKind.grand)],
+      ),
+    ],
+  );
+}
+
 RDoc brDoc(List<Map<String, dynamic>> rows, List<String> months, String view, {String company = '', String vendor = ''}) => RDoc(
       title: 'Bill Summary – ${view == 'net' ? 'Net Payable (month-wise)' : 'Detail'}',
       period: brSub(months, company, vendor),

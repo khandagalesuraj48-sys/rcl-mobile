@@ -1124,3 +1124,13 @@ Store; the short version:
 * **Birthdays** (`lion_bday.dart`, rcl-hr `cheerBdays`): open by themselves once a day when the Lion is pressed, then stand as a tile; the switch is the Portal's (`page.bday`). His own birthday: `BdayScreen`.
 * **EVERY WORD'S FIRST LETTER CAPITAL** (`core/caps.dart`): done in ONE place for `_t`, `w3`, `wt`, `tv`, `Text(mr:)` – 2 to 5 words, never a sentence, never what a person typed. **A NEW label** is written as always and goes through these – never `m.Text('two words')` by itself. The tests run with it off; `CAPS=1` runs them with it on (to look for words that no longer fit).
 * What's new 90. Tests: `my_tasks_test`, `lion_page_test`, `caps_test`, `leave_give_test`. NOT checked on a real phone.
+
+## 3.271.0 – the location by the phone's OWN service, IN → OUT; Mechanical's work of 31-12-2026 in the app (rcl-hr `api/track.js`, live first)
+* His words: "app chalu aso ki band aso, background madhe aso ki lock aso ki kahi pn aso location alich pahije". Measured: a fifth of the places came – the app's page collected them.
+* **`android/…/TrackKit.kt`** (channel "sl/track", `lib/core/track_kit.dart`; started / stopped by `hr_track.dart`): a foreground service of type location takes a place every 5 minutes AND sends it itself with the KEY HR gives for this duty (`myTrack` `key` – it can only add
+  places of this duty; no sign-in is kept there). No network: kept sealed, sent later under its own duty's key. A watchdog (Android's alarm) asks when none came. It ends by itself: HR's end, OUT (`on: false`), 403. No key / not started / an iPhone: the way of before.
+* **Android's own limits – say them honestly:** started only while the app is open (from Android 14 never without it: `TrackReceiver` shows "tap once" instead – trying would crash the app); "Force stop" and some makers' battery savers end it; no `ACCESS_BACKGROUND_LOCATION` (it needs Google's
+  declaration – his word first). `stopService` only for a service that stands. Nothing of it is on the way of IN / OUT. Its notice says plainly that the location is on.
+* **Mechanical update-380 … 395:** First Hour for each Log Book entry (`fhStarts`, from 01-09-2026 – a bill's own `fhr`), the contractor's invoice (`xd.dX` …), **Fuel Debit Check** (`core/fuel_debit.dart`, `screens/fuel_debit.dart`, page `fdc`), the earlier diesel of a bill (`O`, `odl`), Bill Summary → Report 3 "Machinery wise"
+  (`mpyDoc`). **The app, the web and the server count the same** – fixtures `web_xd.json`, `web_mfh.json`, `web_fdc.json` are the web's / server's own answers.
+* What's new 91. Tests: `test/hr_track_test.dart`, `test/fuel_debit_test.dart`; the phone's side: Robolectric on Android 8, 13, 15 (not in this repository). NOT checked on a real phone.

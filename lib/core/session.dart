@@ -129,12 +129,25 @@ class FuelAccount {
   bool get low => active && lowAt != null && balance < lowAt!;
 }
 
+/// (Mechanical update-380, 31-12-2026 – his words: "ethe nay samajat he kay aahe farana aahe ki hydra ahe ki other kay") WHICH machinery it is, in words: its Type, and its Machinery Name when that says more – "50 MT CRANE",
+/// "EXCAVATOR – Tata 210", "JCB 3DX"; the same words never twice (the web's mKind). For the screens – the printed papers keep the Type.
+String machineKind(Map? m) {
+  if (m == null) return '';
+  String s(Object? v) => '${v ?? ''}'.trim();
+  String k(String v) => v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9\u0900-\u097F]+'), ' ').trim();
+  final t = s(m['type']), n = s(m['name']), a = ' ${k(t)} ', b = ' ${k(n)} ', id = s(m['id'] ?? m['no']);
+  if (b.trim().isEmpty || k(n) == k(id) || a.contains(b)) return t;
+  return a.trim().isEmpty || b.contains(a) ? n : '$t – $n';
+}
+
 class Machine {
   Machine(this.m);
   final Map<String, dynamic> m;
   String get id => (m['id'] ?? '').toString();
   String get name => (m['name'] ?? '').toString();
   String get type => (m['type'] ?? '').toString();
+  /// Its type and name in words – what a screen says ([machineKind]).
+  String get kind => machineKind(m);
   String get owner => (m['owner'] ?? '').toString();
   String get ownership => (m['ownership'] ?? '').toString();
   String get status => (m['status'] ?? 'Active').toString();

@@ -1109,7 +1109,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
   // ---------- a water tanker: one card a trip ----------
   Widget _ltHead(LtEdit l) => _box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${l.no}${'${l.machine['type'] ?? ''}'.isNotEmpty ? ' – ${l.machine['type']}' : ''}', key: const Key('lt-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text('${l.no}${machineKind(l.machine).isNotEmpty ? ' – ${machineKind(l.machine)}' : ''}', key: const Key('lt-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 2),
           Text(l.info, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
           for (final x in l.lockTexts)

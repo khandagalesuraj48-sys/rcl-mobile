@@ -67,11 +67,11 @@ void main() {
     expect([for (final q in on) money(q)], [2200, 2200, 2200, 2200, 2200, 2234, 3050, 3900]);
     num sum(List<num> qs) => qs.fold<num>(0, (a, q) => a + money(q));
     // + two slots of 20 minutes (₹2,200 once), FARANA 30 + HYDRA 40 minutes typed (₹2,200 + ₹1,700), JHULA 30 minutes (₹750), 30 + 15 minutes in two shifts (₹2,200)
-    expect(bill('R361-IW')['amount'], (sum(on) + 2200 + 2200 + 1700 + 750 + 2200).round());
+    expect(bill('R361-IW')['amount'], (sum(on) + 2200 + 2200 + 1700 + 750 + 2200 + 2200).round()); // (3.271.0, Mechanical update-386) the 13th has two entries: the first hour for each
     expect(bill('R361-OFF')['amount'], (sum(off) + 0.67 * 2200 + 0.5 * 2200 + 0.67 * 1700 + 750 + 0.75 * 2200).round());
     expect(bill('R361-PH')['amount'], 2200 + 3050 + 2200);
     final fl = (bill('R361-IW')['lines'] as List).cast<Map>().firstWhere((l) => l['item'] == 'FARANA' && '${l['note']}'.startsWith('up to 1 hr'));
-    expect([fl['qty'], fl['note'], fl['min']], [11, 'up to 1 hr (min. 1 hr: 7 days)', 7]);
+    expect([fl['qty'], fl['note'], fl['min']], [12, 'up to 1 hr (another entry the same day: 1 time) (min. 1 hr: 8 times)', 8]);
     expect((bill('R361-OFF')['lines'] as List).cast<Map>().any((l) => l['min'] != null), false);
     expect(bill('R361-OFF').containsKey('mfh'), false, reason: 'OFF: no mark (the server reads none as OFF), as otNoRate');
     // the rule itself – the web's mfhSlabs / mfhHrs, the server's mfhSlabs_ / mfhHrs_
@@ -88,7 +88,7 @@ void main() {
       final out = logBookPrint(
         rows: rowsOf(no), from: '${fx['from']}', to: '${fx['to']}', head: '${fx['head']}', site: '${fx['site']}', extra: extra, machine: machine, fmtF: fm, sample: '', dieselRate: 0, idle: const {},
         // a bill made ON, printed with the bill after the machinery was switched OFF – as it was made (lbFig's 'mfh': 1)
-        round: billOn, figBy: billOn ? {'R361OFF': {'amount': b['amount'], 'excessAmt': off['excessAmt'] ?? 0, 'mfh': 1}} : null,
+        round: billOn, figBy: billOn ? {'R361OFF': {'amount': b['amount'], 'excessAmt': off['excessAmt'] ?? 0, 'mfh': 1, 'fhr': 1}} : null,
       );
       final s = out.html.indexOf('<div class="sheet">') + '<div class="sheet">'.length, e = out.html.lastIndexOf('</div></body>');
       expect(diffAt(out.html.substring(s, e), sheets[k]!), '');
