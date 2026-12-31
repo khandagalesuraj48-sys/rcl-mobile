@@ -569,9 +569,12 @@ Widget _picBox(BuildContext context, _Pic p, {double h = 190}) => ListenableBuil
     );
 
 class WishScreen extends StatefulWidget {
-  const WishScreen({super.key, required this.ask, required this.who});
+  const WishScreen({super.key, required this.ask, required this.who, this.sent});
   final HrAsk ask;
   final Map who;
+
+  /// the wish went
+  final VoidCallback? sent;
   @override
   State<WishScreen> createState() => _WishScreenState();
 }
@@ -593,6 +596,7 @@ class _WishScreenState extends State<WishScreen> {
     setState(() => busy = true);
     try {
       await widget.ask({'action': 'wishSend', 'to': widget.who['id'], 'card': pic.path.isEmpty ? card : '', 'text': c.text.trim(), 'pic': pic.path});
+      widget.sent?.call();
       Cheer.i.set('near', [for (final x in Cheer.i.near) x['id'] == widget.who['id'] ? {...x, 'wished': true} : x]);
       if (!mounted) return;
       donePop(context, w3('Your wish is sent', 'तुमच्या शुभेच्छा गेल्या', 'आपकी शुभकामना गई'));

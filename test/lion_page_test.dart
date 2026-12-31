@@ -86,120 +86,110 @@ void main() {
     }
   }
 
-  Future<void> wall(WidgetTester t, String key) async {
-    if (k(key).evaluate().isEmpty) await t.scrollUntilVisible(k(key), 200, scrollable: find.descendant(of: k('lion-wall'), matching: find.byType(Scrollable)).first);
-    await t.ensureVisible(k(key));
-    await t.pump(const Duration(milliseconds: 100));
-    await t.tap(k(key));
-    await net(t);
+  List<Map> asked(FakeServer s) => [for (final x in s.adsAsked) if (x['platform'] == 'lion') x];
+  Offset blade(WidgetTester t, int i, {int n = 6}) {
+    final c = t.getCenter(find.descendant(of: k('lion-fan'), matching: find.byType(Image)).last), w = t.view.physicalSize.width / 2;
+    return c + Offset.fromDirection(-1.5708 + i * 6.2832 / n, w * .467 * .68);
   }
 
-  List<Map> asked(FakeServer s) => [for (final x in s.adsAsked) if (x['platform'] == 'lion') x];
-  testWidgets('asked only when the Lion is pressed; the wall with the Portal\'s title; a post grows from its place, a swipe brings the next, Back: the wall; a button leads into the app', (t) async {
+  testWidgets('asked only when the Lion is pressed; the fan with the Portal\'s words; a blade opens its post; the small Lion brings the fan back; ✕ closes', (t) async {
     phone(t);
     final srv = await home(t, (s) => s.lionPosts = all());
     expect(asked(srv), isEmpty, reason: 'never with Home');
     await openLionPage(t);
     expect(asked(srv).single, {'action': 'live', 'platform': 'lion', 'site': 'S1'});
-    expect(t.widget<Text>(k('lion-title')).data, 'Advertise Corner');
-    expect(k('lion-open'), findsNothing);
-    await wall(t, 'lion-p-app');
+    expect(k('lion-head'), findsNothing, reason: 'no name of the page');
+    expect(find.textContaining('Corner'), findsNothing);
+    expect(k('lion-bday'), findsNothing, reason: 'nobody\'s birthday');
+    await t.tapAt(blade(t, 1));
     await calm(t);
-    expect(t.widget<Text>(k('lion-head')).data, 'New Lion.');
+    expect(find.text('New Lion.'), findsOneWidget);
+    expect(find.text('Everything on one Home.'), findsOneWidget);
+    // a swipe: the next one – its gold line, its link button
+    await t.fling(k('lion-page'), const Offset(-300, 0), 900);
+    await calm(t);
+    await calm(t);
+    expect(find.text('Safety first.'), findsOneWidget);
+    expect(find.text('Always.'), findsOneWidget);
     expect(k('lion-sound'), findsNothing, reason: 'a picture has no sound');
-    await t.fling(k('lion-open'), const Offset(-300, 0), 900);
+    await t.tap(k('lion-mini'));
     await calm(t);
-    expect(t.widget<Text>(k('lion-head')).data, 'Safety first. Always.');
+    expect(k('lion-fan'), findsOneWidget);
+    // Back from a post: the fan first
+    await t.tapAt(blade(t, 0));
+    await calm(t);
+    expect(find.text('Happy New Year.'), findsOneWidget);
+    expect(find.descendant(of: k('lion-sound'), matching: find.byIcon(Icons.volume_off_rounded)), findsOneWidget, reason: 'silent until he asks');
     await t.binding.handlePopRoute();
     await calm(t);
-    expect(k('lion-open'), findsNothing);
-    expect(k('lion-wall'), findsOneWidget);
-    // the same as a list; only the videos
-    await wall(t, 'lion-list');
-    expect(find.text('6 posts'), findsOneWidget);
-    await wall(t, 'lion-k-video');
-    expect(k('lion-r-ny'), findsOneWidget);
-    expect(k('lion-r-app'), findsNothing);
-    await wall(t, 'lion-r-ny');
-    await calm(t);
-    expect(find.descendant(of: k('lion-sound'), matching: find.byIcon(Icons.volume_off_rounded)), findsOneWidget, reason: 'silent until he asks');
-    await t.tap(k('lion-shut'));
-    await calm(t);
-    await wall(t, 'lion-k-all');
-    await wall(t, 'lion-r-app');
-    await calm(t);
-    await t.tap(k('lion-btn'));
-    await net(t);
+    expect(k('lion-fan'), findsOneWidget);
+    await t.tap(k('lion-close'));
     await net(t);
     expect(k('lion-page'), findsNothing);
-    expect(k('mt-tabs'), findsOneWidget, reason: 'My tasks');
-    await t.binding.handlePopRoute();
-    await net(t);
+    expect(k('hh-hero'), findsOneWidget);
     // opened again within three minutes: at once, not asked again
     await openLionPage(t);
     expect(asked(srv).length, 1);
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('no network / no post: the Lion\'s own post, never an error; a pinned post first; the Portal says the first post opens and they turn by themselves', (t) async {
+  testWidgets('the fan turned with a finger: the blade under the finger is the one that opens; a button leads into the app', (t) async {
+    phone(t);
+    await home(t, (s) => s.lionPosts = all());
+    await openLionPage(t);
+    final from = blade(t, 0), to = blade(t, 1);
+    final g = await t.startGesture(from);
+    for (var i = 1; i <= 12; i++) {
+      final c = t.getCenter(find.descendant(of: k('lion-fan'), matching: find.byType(Image)).last);
+      await g.moveTo(c + Offset.fromDirection((from - c).direction + i * 1.0472 / 12, (from - c).distance));
+      await t.pump(const Duration(milliseconds: 60));
+    }
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pump(const Duration(milliseconds: 100));
+    await t.tapAt(to); // (the first post went one place to the right)
+    await calm(t);
+    expect(find.text('Happy New Year.'), findsOneWidget);
+    await t.fling(k('lion-page'), const Offset(-300, 0), 900);
+    await calm(t);
+    await t.tap(k('lion-btn'));
+    await net(t);
+    await net(t);
+    expect(k('lion-page'), findsNothing);
+    expect(k('mt-tabs'), findsOneWidget, reason: 'My tasks');
+  });
+
+  testWidgets('no network / no post / the page switched off: the Lion\'s own post, never an error; one post: it opens itself; the Portal says the first post opens and they turn by themselves', (t) async {
     phone(t);
     await home(t, (s) => s.lionDown = true);
     await openLionPage(t);
     await t.pump(const Duration(seconds: 15));
     await calm(t);
     expect(find.text('Lion.'), findsOneWidget);
+    expect(k('lion-mini'), findsNothing);
     await t.tap(k('lion-close'));
     await net(t);
     LionPage.forget();
-    await home(t, (s) => s
-      ..lionPosts = [all()[1], post('pin', 'bridge.jpg', {'head': 'Read this.', 'pin': true}), all()[2]]
-      ..lionPage = {'on': true, 'title': 'Rachana', 'gold': 'today.', 'sub': '', 'first': 'post', 'turn': true});
+    await home(t, (s) => s.lionPosts = [all().first]);
     await openLionPage(t);
-    expect(t.widget<Text>(k('lion-head')).data, 'Read this.');
-    await t.pump(const Duration(seconds: 3));
-    await calm(t);
-    expect(t.widget<Text>(k('lion-head')).data, 'New Lion.');
-    await t.tapAt(const Offset(195, 838));
-    await calm(t);
-    expect(t.widget<Text>(k('lion-title')).data, 'Rachana today.');
-    expect(k('lion-pin-pin'), findsOneWidget);
-    expect(t.takeException(), isNull);
-  });
-
-  Map<String, dynamic> person1(String id, String name, {bool me = false}) => {'id': id, 'name': name, 'site': 'S1', 'site_name': 'NH 45 Site', 'designation': 'Site Engineer', 'photo': '', 'me': me, 'wished': false};
-  Map<String, dynamic> bd(Map b, List<Map> l) => b['action'] == 'cheerBdays' ? {'ok': true, 'today': '2026-10-14', 'rows': l} : {'ok': true, 'on': true, 'today': '2026-10-14', 'first': 'Sujit', 'greets': [], 'near': [], 'posts': [], 'thanks': [], 'bday': null};
-  testWidgets('today\'s birthdays: open by themselves once a day, one after another; then the tile on the wall; a wish; switched off in the Portal: nothing', (t) async {
-    phone(t);
-    final people = [person1('1', 'Sneha Naik'), person1('2', 'Vikas Kadam'), person1('3', 'Neha Kulkarni')];
-    await home(t, (s) => s
-      ..lionPosts = all()
-      ..hrCheer = (b) => bd(b, people));
-    await openLionPage(t);
-    expect(k('bd-page'), findsOneWidget);
-    expect(t.widget<Text>(k('bd-n')).data, '3');
-    await t.pump(const Duration(seconds: 5));
-    await calm(t);
-    expect(find.text('Happy Birthday,'), findsOneWidget);
-    expect(find.text('Sneha Naik'), findsOneWidget);
-    await t.fling(k('bd-page'), const Offset(-300, 0), 900);
-    await calm(t);
-    expect(find.text('Many Happy Returns,'), findsOneWidget);
-    await t.tap(k('bd-wish'));
-    await net(t);
-    expect(k('wish-page'), findsOneWidget);
+    expect(k('lion-fan'), findsNothing);
+    expect(find.text('Happy New Year.'), findsOneWidget);
     await t.binding.handlePopRoute();
     await net(t);
-    await t.tap(k('bd-close'));
-    await calm(t);
-    expect(k('lion-bday'), findsOneWidget);
-    expect(find.text('3 Birthdays Today'), findsOneWidget);
-    await t.tap(k('lion-close'));
-    await net(t);
+    expect(k('lion-page'), findsNothing);
+    LionPage.forget();
+    await home(t, (s) => s
+      ..lionPosts = all().sublist(1, 3)
+      ..lionPage = {'on': true, 'title': 'Rachana', 'gold': 'today.', 'sub': '', 'first': 'post', 'turn': true});
     await openLionPage(t);
-    expect(k('bd-page'), findsNothing, reason: 'once a day by itself');
-    await wall(t, 'lion-bday');
+    expect(find.text('New Lion.'), findsOneWidget);
+    await t.pump(const Duration(seconds: 3));
     await calm(t);
-    expect(k('bd-page'), findsOneWidget);
+    expect(find.text('Safety first.'), findsOneWidget);
+    await t.tap(k('lion-mini'));
+    await calm(t);
+    expect(find.text('Rachana'), findsOneWidget);
+    expect(find.text('today.'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -207,33 +197,74 @@ void main() {
     for (final (w, h, text) in [(280.0, 653.0, 1.0), (360.0, 640.0, 1.5), (717.0, 800.0, 1.0), (800.0, 360.0, 1.0)]) {
       LionPage.forget();
       phone(t, w: w, h: h, text: text);
-      await home(t, (s) => s
-        ..lionPosts = all()
-        ..hrCheer = (b) => bd(b, [for (var i = 0; i < 40; i++) person1('$i', 'Balasaheb Chandrakant $i')]));
+      await home(t, (s) => s.lionPosts = all());
       await openLionPage(t);
-      expect(t.takeException(), isNull, reason: '$w x $h birthdays');
-      await t.pump(const Duration(seconds: 5));
-      await calm(t);
-      expect(t.takeException(), isNull, reason: '$w x $h one');
-      await t.tap(k('bd-close'));
-      await calm(t);
-      for (var i = 0; i < 4; i++) {
-        await t.drag(k('lion-wall'), const Offset(0, -300));
-        await t.pump(const Duration(milliseconds: 200));
-      }
-      await t.drag(k('lion-wall'), const Offset(0, 5000));
-      await t.pump(const Duration(milliseconds: 400));
-      expect(t.takeException(), isNull, reason: '$w x $h wall');
-      await wall(t, 'lion-p-ny');
+      expect(t.takeException(), isNull, reason: '$w x $h');
+      await t.tapAt(t.getCenter(find.descendant(of: k('lion-fan'), matching: find.byType(Image)).last));
       await calm(t);
       expect(k('lion-head'), findsOneWidget);
       expect(t.takeException(), isNull, reason: '$w x $h post');
-      await t.tap(k('lion-shut'));
-      await calm(t);
-      await t.drag(k('lion-wall'), const Offset(0, 5000));
-      await t.pump(const Duration(milliseconds: 400));
       await t.tap(k('lion-close'));
       await net(t);
+    }
+  });
+
+  Map<String, dynamic> person1(String id, String name, {bool me = false}) => {'id': id, 'name': name, 'site': 'S1', 'site_name': 'NH 45 Site', 'designation': 'Site Engineer', 'photo': '', 'me': me, 'wished': false};
+  Map<String, dynamic> bd(Map b, List<Map> l) => b['action'] == 'cheerBdays' ? {'ok': true, 'today': '2026-10-14', 'rows': l} : {'ok': true, 'on': true, 'today': '2026-10-14', 'first': 'Sujit', 'greets': [], 'near': [], 'posts': [], 'thanks': [], 'bday': null};
+  testWidgets('today\'s birthdays: one gold card over the fan; a card a person, his own site first; slid; a wish – "sent" on the card; every name in the list, pressed – that card', (t) async {
+    phone(t);
+    final wished = <String>[], people = [{...person1('1', 'Sneha Naik'), 'site': 'S2', 'site_name': 'City Tower Site'}, person1('2', 'Vikas Kadam'), person1('3', 'Neha Kulkarni')];
+    await home(t, (s) => s
+      ..lionPosts = all()
+      ..hrCheer = ((b) {
+        if (b['action'] == 'wishSend') wished.add('${b['to']}');
+        return b['action'] == 'wishSend' ? {'ok': true} : bd(b, people);
+      }));
+    await openLionPage(t);
+    expect(find.text('3 Birthdays Today'), findsOneWidget);
+    expect(k('lion-fan'), findsOneWidget, reason: 'the fan first, never a page over it');
+    await t.tap(k('lion-bday'));
+    await calm(t);
+    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.text('Vikas Kadam'), findsOneWidget, reason: 'his own site first');
+    await t.tap(k('bd-wish-2'));
+    await net(t);
+    expect(k('wish-page'), findsOneWidget);
+    await t.scrollUntilVisible(k('wish-send'), 200, scrollable: find.descendant(of: k('wish-page'), matching: find.byType(Scrollable)).first);
+    await t.tap(k('wish-send'));
+    await net(t);
+    await calm(t);
+    expect(wished, ['2']);
+    expect(find.text('Wish Sent'), findsOneWidget);
+    await t.fling(k('bd-cards'), const Offset(-300, 0), 900);
+    await calm(t);
+    expect(find.text('2 / 3'), findsOneWidget);
+    await t.tap(k('bd-all'));
+    await calm(t);
+    expect(k('bd-sent-2'), findsOneWidget);
+    expect(k('bd-site-S2'), findsOneWidget);
+    await t.tap(k('bd-f-1'));
+    await calm(t);
+    expect(find.text('3 / 3'), findsOneWidget);
+    expect(find.text('Sneha Naik'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the birthday cards on every size', (t) async {
+    for (final (w, h, text) in [(280.0, 653.0, 1.0), (360.0, 640.0, 1.5), (717.0, 800.0, 1.0), (800.0, 360.0, 1.0)]) {
+      LionPage.forget();
+      phone(t, w: w, h: h, text: text);
+      await home(t, (s) => s
+        ..lionPosts = all()
+        ..hrCheer = (b) => bd(b, [for (var i = 0; i < 60; i++) person1('$i', 'Balasaheb Chandrakant $i')]));
+      await openLionPage(t);
+      await t.tap(k('lion-bday'));
+      await calm(t);
+      await t.fling(k('bd-cards'), const Offset(-200, 0), 900);
+      await calm(t);
+      await t.tap(k('bd-all'));
+      await calm(t);
+      expect(t.takeException(), isNull, reason: '$w x $h');
     }
   });
 
@@ -265,47 +296,37 @@ void main() {
         await t.pump(const Duration(milliseconds: 200));
       }
       expect(t.takeException(), isNull, reason: n);
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s270_lion_$n.png'));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s272_lion_$n.png'));
     }
 
-    for (final (name, lang, w, h, dark) in [('en', 'en', 390.0, 844.0, false), ('dark', 'mr', 390.0, 844.0, true), ('small', 'en', 320.0, 568.0, false), ('wide', 'en', 760.0, 860.0, false)]) {
+    const names = ['Sneha Naik', 'Vikas Kadam', 'Neha Kulkarni', 'Ravi Patil', 'Anil More', 'Pooja Shinde', 'Sameer Jadhav', 'Mahesh Joshi', 'Rohan Shah', 'Ganesh Pawar'];
+    for (final (name, lang, w, h, dark) in [('en', 'en', 390.0, 844.0, false), ('mr', 'mr', 390.0, 844.0, false), ('small', 'en', 320.0, 568.0, false)]) {
       LionPage.forget();
       await t.runAsync(() => Lang.i.set(lang));
       phone(t, w: w, h: h, dark: dark);
       await home(t, (s) => s
         ..lionPosts = all()
-        ..hrCheer = ((b) => bd(b, [for (final (i, n) in ['Sneha Naik', 'Vikas Kadam', 'Neha Kulkarni', 'Ravi Patil', 'Anil More', 'Pooja Shinde', 'Sameer Jadhav', 'Mahesh Joshi', 'Rohan Shah', 'Ganesh Pawar'].indexed) person1('$i', n)]))
-        ..hrQuick = {
-          'approvals': {'ok': true, 'may': true, 'count': 3},
-          'onboarding': {'ok': true, 'may': true, 'count': 1},
-          'requests': {'ok': true, 'may': true, 'pending': 1},
-        });
+        ..hrCheer = ((b) => bd(b, [for (var i = 0; i < 24; i++) {...person1('$i', '${names[i % 10].split(' ').first} ${names[(i * 3 + 1) % 10].split(' ').last}'), 'site': i < 9 ? 'S1' : 'S2', 'site_name': i < 9 ? 'NH 45 Site' : 'City Tower Site', 'designation': ['Site Engineer', 'Driver', 'Operator', 'Supervisor'][i % 4], 'wished': i == 1}])));
       await shot('home_$name');
-      await tapKey(t, 'nav-me');
-      await shot('menu_$name');
-      await tapKey(t, 'nav-home');
       await openLionPage(t);
-      await shot('bd_all_$name');
+      await shot('fan_$name');
+      await t.tap(k('lion-bday'));
+      await calm(t);
       for (var i = 0; i < 3; i++) {
-        await t.fling(k('bd-page'), const Offset(-250, 0), 900);
+        await shot('card${i}_$name');
+        await t.fling(k('bd-cards'), const Offset(-250, 0), 900);
         await calm(t);
-        await shot('bd_${i}_$name');
       }
+      await t.tap(k('bd-all'));
+      await calm(t);
+      await shot('people_$name');
+      await t.tap(k('bd-people-x'));
+      await calm(t);
       await t.tap(k('bd-close'));
       await calm(t);
-      await shot('wall_$name');
-      await t.drag(k('lion-wall'), const Offset(0, -500));
-      await t.pump(const Duration(milliseconds: 400));
-      await shot('wall2_$name');
-      await t.drag(k('lion-wall'), const Offset(0, 3000));
-      await t.pump(const Duration(milliseconds: 400));
-      await wall(t, 'lion-p-ny');
+      await t.tap(find.descendant(of: k('lion-fan'), matching: find.byType(Image)).last);
       await calm(t);
-      await shot('open_$name');
-      await t.tap(k('lion-shut'));
-      await calm(t);
-      await wall(t, 'lion-list');
-      await shot('list_$name');
+      await shot('post_$name');
       await t.tap(k('lion-close'));
       await net(t);
     }
