@@ -1437,7 +1437,7 @@ class LogEdit {
   // ---------------------------------------------------------------------------------------------------------------
   //  WORDS ABOVE THE GRID
   // ---------------------------------------------------------------------------------------------------------------
-  String get title => no + (_s(m['type']).isNotEmpty ? ' – ${m['type']}' : '');
+  String get title => no + (machineKind(m).isNotEmpty ? ' – ${machineKind(m)}' : '');
 
   String get info {
     final std = [if (meterKmCol && _n0(m['kmStd']) > 0) '${js(m['kmStd'])} km/L', if (meterHrCol && _n0(m['hrStd']) > 0) '${js(m['hrStd'])} L/hr'].join(' + ');

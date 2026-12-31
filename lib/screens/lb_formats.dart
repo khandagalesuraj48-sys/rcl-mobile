@@ -237,7 +237,7 @@ class _LbFormatScreenState extends State<LbFormatScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${i + 1}. ${m.id}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text([m.type, m.owner, m.ownership, worksOf(m.m).join(', ')].where((x) => x.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  Text([m.kind, m.owner, m.ownership, worksOf(m.m).join(', ')].where((x) => x.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
                 ]),
               ),
               const SizedBox(width: 8),

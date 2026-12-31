@@ -902,7 +902,7 @@ class _TakeVehicleScreenState extends State<TakeVehicleScreen> {
   @override
   Widget build(BuildContext context) {
     final m = widget.m, s = SessionScope.of(context), on = m.onSite(s.today);
-    final sub = [m.type, if (m.ownership.isNotEmpty) m.ownership, if ('${m.m['unit'] ?? ''}'.isNotEmpty) 'measured by ${m.m['unit']}'].where((x) => x.isNotEmpty).join(' · ');
+    final sub = [m.kind, if (m.ownership.isNotEmpty) m.ownership, if ('${m.m['unit'] ?? ''}'.isNotEmpty) 'measured by ${m.m['unit']}'].where((x) => x.isNotEmpty).join(' · ');
     return Scaffold(
       backgroundColor: C.bg,
       appBar: slbBar(context, tr('Take a vehicle'), bi('Take a vehicle', 'गाडी घ्या'), pic: 'delivery_truck'),
@@ -1576,7 +1576,7 @@ class MyVehicleCard extends StatelessWidget {
                 Text(
                     ss == null
                         ? (inn > 0 ? bi('A vehicle is handed to you – accept it', 'तुम्हाला गाडी दिली आहे – स्वीकारा') : bi('No vehicle taken today', 'आज अजून गाडी घेतली नाही'))
-                        : [if (m != null && m.type.isNotEmpty) m.type, '${tr('since')} ${slbTime(ss['since'])}', '${tr('${ss['shift'] ?? ''}')} ${tr('shift')}'].join(' · '),
+                        : [if (m != null && m.kind.isNotEmpty) m.kind, '${tr('since')} ${slbTime(ss['since'])}', '${tr('${ss['shift'] ?? ''}')} ${tr('shift')}'].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF))),
