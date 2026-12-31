@@ -805,11 +805,12 @@ LbPrint logBookPrint({
     if (round) payable = fg != null ? _n(fg['amount']) : r0(payable);
     final avgR = _n(extra['avgRate']), lastR = _n(extra['lastRate']), avgRate = manRate > 0 ? manRate : (avgR > lastR ? avgR : lastR);
     final num excessAmt = fg != null ? _n(fg['excessAmt']) : (round ? r0((debitQty + excessQty) * avgRate) : r2((debitQty + excessQty) * avgRate));
-    final basic = r2(payable - excessAmt);
+    final aft = fg != null && _n(fg['after']) == 1; // (Mechanical update-385) the diesel debit without GST: GST and TDS on the payable amount, the diesel after them
+    final basic = aft ? r2(payable) : r2(payable - excessAmt);
     final tdsP = last != null && !_blank(last['tdsPct']) ? _n(last['tdsPct']) : _n(m['tdsRate']);
     final gstP = last != null && !_blank(last['gstPct']) ? _n(last['gstPct']) : 0;
     final num gst = basic > 0 ? (round ? r0(basic * gstP / 100) : r2(basic * gstP / 100)) : 0, tds = basic > 0 ? (round ? r0(basic * tdsP / 100) : r2(basic * tdsP / 100)) : 0;
-    final netPay = r2(basic + gst - tds);
+    final netPay = r2(basic + gst - tds - (aft ? excessAmt : 0));
     final std = [if (_n(m['kmStd']) != 0) '${js(m['kmStd'])} KM/L', if (_n(m['hrStd']) != 0) '${js(m['hrStd'])} L/HR'].join(' + ');
     final fm = fmtF.isNotEmpty ? fmtF : (_s(m['lbFormat']).isNotEmpty ? _s(m['lbFormat']) : 'A');
     final headHtml = '<div class="lb-head">${logoHtml.isNotEmpty ? '<div class="lb-logo">$logoHtml</div>' : ''}'
@@ -915,8 +916,8 @@ LbPrint logBookPrint({
             ? '<small>${[if (debitQty != 0) '${fmt(debitQty)} L debit', if (excessQty != 0) '${fmt(excessQty)}${tcs != null ? (tcs['final'] == true ? ' L in its tank' : _n(tcs['over']) > 0 ? (_n(tcs['short']) > 0 ? ' L above the tank and short' : ' L above the tank') : ' L short') : ' L extra'}'].join(' + ')} × ₹${n2(avgRate)}</small> − ₹ ${nA(excessAmt)}${tankApplied ? '<br><small>${_e(tankText(tank).toUpperCase())}</small>' : ''}'
             : '<small>${tankApplied ? _e(tankText(tank).toUpperCase()) : tcs != null ? (tcs['missing'] == true ? 'tank check not entered' : 'nothing short') : stdQty != 0 ? 'no extra diesel' : 'no standard'}</small> –'
       ],
-      ['TDS ${tdsP != 0 ? '${fmt(tdsP)}% (on basic)' : ''}', tds != 0 ? '− ₹ ${nA(tds)}' : '–'],
-      ['GST ${gstP != 0 ? '${fmt(gstP)}% (on basic)' : '– not applicable'}', gst != 0 ? '+ ₹ ${nA(gst)}' : '–'],
+      ['TDS ${tdsP != 0 ? '${fmt(tdsP)}% (on ${aft ? 'the payable amount' : 'basic'})' : ''}', tds != 0 ? '− ₹ ${nA(tds)}' : '–'],
+      ['GST ${gstP != 0 ? '${fmt(gstP)}% (on ${aft ? 'the payable amount' : 'basic'})' : '– not applicable'}', gst != 0 ? '+ ₹ ${nA(gst)}' : '–'],
     ];
     var tableF = table.toString();
     var lf = [...lon, ...lz];
@@ -1105,7 +1106,7 @@ LbPrint logBookPrint({
       final l = k < lf.length ? lf[k] : ['', ''], r = k < rr.length ? rr[k] : ['', ''];
       bill.write('<tr><th>${l[0]}</th><td>${l[1]}</td><th>${r[0]}</th><td>${r[1]}</td></tr>');
     }
-    bill.write('<tr class="net"><th colspan="3">NET PAYABLE AMOUNT <small>(basic ₹ ${nA(basic)} = payable − excess diesel; + GST − TDS)</small></th><td>${payable != 0 ? '₹ ${nA(netPay)}' : '–'}</td></tr></tbody></table>'
+    bill.write('<tr class="net"><th colspan="3">NET PAYABLE AMOUNT <small>(${aft ? 'payable ₹ ${nA(basic)} + GST − TDS − diesel debit; no GST on the diesel' : 'basic ₹ ${nA(basic)} = payable − excess diesel; + GST − TDS'})</small></th><td>${payable != 0 ? '₹ ${nA(netPay)}' : '–'}</td></tr></tbody></table>'
         '${payable != 0 ? '' : '<p class="lb-note">No BOQ for this machinery in these dates – the amounts are left blank (make its BOQ in Vendor BOQ).</p>'}');
     const signs = [
       ['CONTRACTOR', 'SUBCONTRACTOR'],

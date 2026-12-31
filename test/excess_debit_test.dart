@@ -118,7 +118,7 @@ void main() {
       'H Less TDS >>> 2% on S – the Contractor\'s Basic ₹ 1,11,350.00, the same amount as the GST 2% − 2,227.00',
       'X Less – Excess Debit (Debit Note) >>> Excess ₹ 300.00 + CGST ₹ 27.00 + SGST ₹ 27.00 – see the Excess Debit Note − 354.00',
       'I Net Payable Amt I = (G-H-X) >>>> 1,28,812.00',
-      'Check: Net Work Done (D) ₹ 1,11,050.00 + GST 18% ₹ 19,989.00 − TDS ₹ 2,227.00 = ₹ 1,28,812.00 – the bill is paid as per the data in the system.',
+      'Workdone (A) 1,11,050 1,11,350 300 GST 18% (E + F) 19,989 20,043 54 Total with GST (G) 1,31,039 1,31,393 354 TDS 2% (H) – once, on the bill\'s Basic − 2,227 − 2,227 – Net 1,28,812 1,29,166 354',
       'In Word (Net Payable): Rupees One Lakh Twenty Eight Thousand Eight Hundred Twelve Only',
     ]) {
       expect(t, contains(s));

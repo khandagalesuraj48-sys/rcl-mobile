@@ -47,7 +47,7 @@ String corrSgn(num v) => '${v < 0 ? '− ' : '+ '}₹${n2(v.abs())}';
     round = true;
     for (final m in _maps(b['machines'])) {
       // (3.242.0, Mechanical update-361) 'mfh': 1 – the bill was made with Minimum First Hour Billing ON (the web's mfh: true)
-      fig[_key(_s(m['noNow']).isNotEmpty ? m['noNow'] : m['no'])] = {'amount': _n(m['amount']), 'excessAmt': _n(m['excessAmt']), if (m['mfh'] == true) 'mfh': 1};
+      fig[_key(_s(m['noNow']).isNotEmpty ? m['noNow'] : m['no'])] = {'amount': _n(m['amount']), 'excessAmt': _n(m['excessAmt']), if (m['mfh'] == true) 'mfh': 1, if (b['pOnce'] == true || (b['xd'] is Map && _n((b['xd'] as Map)['dsl']) != 0)) 'after': 1};
     }
   }
   return (round: round, figBy: fig);
@@ -391,10 +391,23 @@ Map<String, dynamic> mbTotals(Map<String, dynamic> b) {
       ..['H'] = ph
       ..['I'] = pi
       ..['L'] = r2(pi - i)
-      ..['M'] = i
-      ..['K'] = r2(i - j);
+      ..['M'] = i;
+    /* (Mechanical update-385 – "view asa de rule aaj je tharle te thew") the rules of update-382 – 384 here too: the company's own figures are D = A − C with its GST, the TDS once
+     * on the full work done, the diesel (B) without GST. A bill saved before has no 'pOnce' and keeps its papers. The web's mbTotals. */
+    final w = r2(a - c);
+    if (r2(w - bb) > 0) {
+      final we = rr(w * gstPct / 200), wg = r2(w + 2 * we), wi = r2(wg - ph - bb);
+      b
+        ..['cmp'] = {'D': w, 'E': we, 'F': we, 'G': wg, 'H': ph, 'I': wi}
+        ..['pOnce'] = true
+        ..['L'] = r2(pi - wi)
+        ..['M'] = wi;
+    } else {
+      b.remove('pOnce');
+    }
   } else {
     b
+      ..remove('pOnce')
       ..remove('cmp')
       ..remove('L')
       ..remove('M');
@@ -564,6 +577,11 @@ List<Map<String, dynamic>> buildBills({
 String pfTable(Map b) {
   final c = b['cmp'];
   if (c is! Map) return '';
+  if (b['pOnce'] == true) {
+    return cmpTable(b, 'Other debit (L) – how it is made: the party billed the full work done, without the debit', 'The party\'s bill (without the debit)',
+        [_n(c['D']), r2(_n(c['E']) + _n(c['F'])), _n(c['G']), _n(b['H']), _n(c['I'])], [_n(b['D']), r2(_n(b['E']) + _n(b['F'])), _n(b['G']), _n(b['H']), _n(b['I'])], _n(b['B']),
+        'Other debit L = the diesel (B) without GST${_n(b['C']) != 0 ? ' + the other deduction (C) with the GST the party billed on it' : ''}. The GST and the TDS are on the same amount – the full work done. The party gets ₹${mbA(b, _n(b['M']))}.', _n(b['L']));
+  }
   String a(num v) => mbA(b, v.abs());
   String m(num v) => '${v < 0 ? '− ' : ''}${a(v)}';
   String d(num v) => v == 0 ? '–' : '${v < 0 ? '− ' : ''}${a(v)}';
@@ -581,6 +599,30 @@ String pfTable(Map b) {
       '<tr><th></th><th class="n">As the company (A − B − C)</th><th class="n">The party\'s bill (without the debit)</th><th class="n">Difference</th></tr></thead><tbody>'
       '${[for (final (k, r) in rows.indexed) '<tr${k == rows.length - 1 ? ' class="tot"' : ''}><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>'].join()}'
       '<tr class="tot"><td colspan="3">Other debit L = the difference of the net – taken off in this bill. It is not only diesel: the debit (B + C) with the GST the party billed on it, less the TDS on it. The party gets ₹${a(_n(b['M']))} – the same as the company\'s own figures.</td><td class="n">− ${a(_n(b['L']))}</td></tr></tbody></table>';
+}
+
+/// (Mechanical update-385) the two bills side by side, in the look of RA Bill 62: [co] / [his] = [Basic, GST, Total, TDS, Net]; the TDS once; the diesel without GST; the difference
+/// of the net is what the bill takes off (line X with the contractor's invoice, line L without it) – the web's cmpTable.
+String cmpTable(Map b, String title, String hisHead, List<num> co, List<num> his, num dsl, String say, num off) {
+  String a(num v) => mbA(b, v.abs());
+  String m(num v) => '${v < 0 ? '− ' : ''}${a(v)}';
+  String d(num v) => v == 0 ? '–' : '${v < 0 ? '− ' : ''}${a(v)}';
+  String t(num v) => v != 0 ? '− ${a(v)}' : '–';
+  final c = _n(b['C']), gst = _n(b['gstPct']), tds = _n(b['tdsPct']), own = _n(b['B']) > 0 && dsl == 0;
+  final rows = <List<String>>[
+    if (!own) ['Workdone (A)', m(_n(b['A'])), m(his[0]), d(r2(his[0] - _n(b['A'])))],
+    if (!own && c != 0) ['Other deduction (C)', '− ${a(c)}', 'not taken off', a(c)],
+    if (own || c != 0) ['Basic (D)', m(co[0]), m(his[0]), d(r2(his[0] - co[0]))],
+    ['${gst != 0 ? 'GST ${fmt(gst)}%' : 'GST'} (E + F)', m(co[1]), m(his[1]), d(r2(his[1] - co[1]))],
+    ['Total with GST (G)', m(co[2]), m(his[2]), d(r2(his[2] - co[2]))],
+    ['${tds != 0 ? 'TDS ${fmt(tds)}%' : 'TDS'} (H) – once, on the bill\'s Basic', t(co[3]), t(his[3]), '–'],
+    if (dsl != 0) ['Debit – diesel (B), no GST', '− ${a(dsl)}', 'not taken off', a(dsl)],
+    ['Net', m(co[4]), m(his[4]), d(r2(his[4] - co[4]))],
+  ];
+  return '<table class="bl-t bl-pf"><colgroup><col style="width:34%"><col style="width:23%"><col style="width:25%"><col style="width:18%"></colgroup><thead><tr><th colspan="4">$title</th></tr>'
+      '<tr><th></th><th class="n">As the company (ERP)</th><th class="n">$hisHead</th><th class="n">Difference</th></tr></thead><tbody>'
+      '${[for (final (k, r) in rows.indexed) '<tr${k == rows.length - 1 ? ' class="tot"' : ''}><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>'].join()}'
+      '<tr class="tot"><td colspan="3">$say</td><td class="n">${off != 0 ? '− ${a(off)}' : '–'}</td></tr></tbody></table>';
 }
 
 /// The Abstract of Bill. [logo]: the Rachana logo as a data: address (empty = the web's own picture).
@@ -651,7 +693,7 @@ String billHtml(Map b, {String logo = ''}) {
     sum[2] = (sum[2].$1, '${sum[2].$2}${bC != 0 ? nt : ''}', bC != 0 ? '(${mbA(b, bC)})' : '', sum[2].$4);
     sum[3] = ('D', 'Net Work Done Amount D = A (the party\'s bill, without the debit) >>>', _n(b['D']), '');
     sum.insertAll(9, [
-      ('L', 'Less – Other debit >>><small>the party billed without the debit (B + C): the difference to the company\'s net – see "Other debit (L) – how it is made"</small>', -_n(b['L']), ''),
+      ('L', 'Less – Other debit >>><small>${b['pOnce'] == true ? 'diesel ₹ ${mbA(b, bB)} (no GST)${bC != 0 ? ' + other deduction ₹ ${mbA(b, bC)} with its GST' : ''} – see "Other debit (L) – how it is made"' : 'the party billed without the debit (B + C): the difference to the company\'s net – see "Other debit (L) – how it is made"'}</small>', -_n(b['L']), ''),
       ('M', 'Net Payable M = (I-L) >>>>', _n(b['M']), ''),
     ]);
   }
@@ -686,15 +728,16 @@ String billHtml(Map b, {String logo = ''}) {
     }
     sum.insert(xX != 0 ? 10 : 9, ('I', 'Net Payable Amt I = (G-H${xX != 0 ? '-X' : ''}) >>>>', n2(xdx['I']), ''));
     if (xdsl > 0) {
-      // (update-382) the diesel is in X only: no line B
-      sum[3] = ('D', 'Net Work Done Amount D=(A-C) >>>', sum[3].$3, sum[3].$4);
-      sum.removeAt(1);
+      // (update-382) the diesel is in X only; (update-385 – "view asa de", RA Bill 62) line B is shown in brackets, not taken off
+      sum[3] = ('D', 'Net Work Done Amount D = ${bC != 0 ? '(A-C)' : 'A'} (the diesel is in line X) >>>', sum[3].$3, sum[3].$4);
+      sum[1] = (sum[1].$1, '${sum[1].$2}<small>not taken off here – in line X below, without GST</small>', '(${mbA(b, bB)})', sum[1].$4);
     }
   }
   final xdChk = xo
       ? '<style>.bl-sum tr.rX td { background: #FFF7ED; } .bl .bl-xdchk { margin-top: 2mm; border: 1.2px solid #111; padding: 1.6mm 2.4mm; line-height: 1.4; } body.rep-bill .bl .bl-xdchk { font-size: 12.5pt; }</style>'
-          '<div class="bl-xdchk">Check: Net Work Done (D) ₹ ${n2(b['D'])} + GST ${fmt(gstPct)}% ₹ ${n2(r2(2 * _n(xdx['aHalf'])))} − TDS ₹ ${n2(xdx['tH'] ?? b['H'])}${_n(xdx['dsl']) > 0 ? ' − Diesel ₹ ${n2(xdx['dsl'])}' : ''} = <b>₹ ${n2(r2(_n(b['D']) + 2 * _n(xdx['aHalf']) - _n(xdx['tH'] ?? b['H']) - _n(xdx['dsl'])))}</b> – the bill is paid as per the data in the system.'
-          '<br><b>In Word (Net Payable): ${_e(rupeesWords(xdx['I']))} /-</b></div>'
+          '${xdx['tH'] != null ? cmpTable(b, 'Line X – how it is made: the bill as per the ERP and the contractor\'s invoice', 'Contractor\'s Invoice No ${_e(xdx['no'])}', [_n(b['D']), r2(2 * _n(xdx['aHalf'])), _n(xdx['aG']), _n(xdx['tH']), _n(xdx['I'])], [_n(xdx['S']), r2(_n(xdx['cE']) + _n(xdx['cF'])), _n(xdx['G']), _n(xdx['tH']), r2(_n(xdx['G']) - _n(xdx['tH']))], _n(xdx['dsl']), 'Line X = ${billXdEx(xdx) != 0 ? 'the excess billing with its GST ₹ ${n2(billXdEx(xdx))}' : ''}${billXdEx(xdx) != 0 && _n(xdx['dsl']) != 0 ? ' + ' : ''}${_n(xdx['dsl']) != 0 ? 'the diesel ₹ ${n2(xdx['dsl'])} without GST' : ''}${_n(xdx['X']) != 0 ? '' : 'nothing – his invoice is the same as this bill'}. The TDS is taken once, in line H. The party gets ₹ ${n2(xdx['I'])}.', _n(xdx['X'])) : ''}'
+          '<div class="bl-xdchk">${xdx['tH'] != null ? '' : 'Check: Net Work Done (D) ₹ ${n2(b['D'])} + GST ${fmt(gstPct)}% ₹ ${n2(r2(2 * _n(xdx['aHalf'])))} − TDS ₹ ${n2(xdx['tH'] ?? b['H'])}${_n(xdx['dsl']) > 0 ? ' − Diesel ₹ ${n2(xdx['dsl'])}' : ''} = <b>₹ ${n2(r2(_n(b['D']) + 2 * _n(xdx['aHalf']) - _n(xdx['tH'] ?? b['H']) - _n(xdx['dsl'])))}</b> – the bill is paid as per the data in the system.<br>'}'
+          '<b>In Word (Net Payable): ${_e(rupeesWords(xdx['I']))} /-</b></div>'
       : '';
   final netRow = bJ != 0 ? 'K' : pf ? 'M' : 'I';
   String cell((String, String, Object, String) x) {
