@@ -29,12 +29,13 @@ import '../ui/royal_kit.dart' show rkFace;
 import '../ui/scenes.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
+import '../ui/theme.dart' show royal;
 import '../ui/widgets.dart';
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show hrSite;
 import 'hr_me.dart' show hrFace;
-import 'lion_bday.dart' show bdayFace, bdayFirst, bdayHead;
+import 'lion_bday.dart' show Party, bdayFace, bdayFirst, bdayHead;
 
 String _s(Object? v) => '${v ?? ''}';
 List<Map> _l(Object? v) => [for (final x in (v as List? ?? const []).whereType<Map>()) x];
@@ -199,6 +200,18 @@ Future<void> cheerPops(BuildContext context, HrAsk ask, {required bool Function(
         await Navigator.of(context).push(hrRoute<void>(BdayScreen(ask: ask)));
       }
     }
+    // (3.272.0 – his words: "md sir ne jr wish kel … tyanche wish ek wegle style madhe user la disel") the wish of a person HR chose: over the whole screen, each once
+    final vip = [for (final w in _l(b?['wishes'])) if (w['vip'] == true) w];
+    if (vip.isNotEmpty) {
+      final had = (await AttendKit.kit.readText('cheer_vip').catchError((_) => null) ?? '').split(',').toSet();
+      for (final w in vip.where((w) => !had.contains('${w['id']}')).toList()) {
+        if (!free() || !context.mounted) return;
+        had.add('${w['id']}');
+        unawaited(AttendKit.kit.writeText('cheer_vip', had.where((x) => x.isNotEmpty).toList().reversed.take(40).join(',')).catchError((_) {}));
+        unawaited(LionSound.play('bday'));
+        await Navigator.of(context).push(hrRoute<void>(VipWishScreen(ask: ask, w: w)));
+      }
+    }
     for (final p in Cheer.i.posts) {
       if (!free() || !context.mounted) return;
       final like = await showGeneralDialog<bool>(context: context, barrierColor: const Color(0xB00A1330), barrierDismissible: false, transitionDuration: const Duration(milliseconds: 340), transitionBuilder: (c, a, _, ch) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: ch)), pageBuilder: (_, __, ___) => HrLook(child: PostPop(p)));
@@ -317,7 +330,7 @@ class _BdayScreenState extends State<BdayScreen> {
             backgroundColor: const Color(0xFF0A1330),
             body: Stack(fit: StackFit.expand, children: [
               const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.4), radius: 1.1, colors: [Color(0xFF1F3A8C), Color(0xFF0A1330)]))),
-              const Fireworks(rounds: 8),
+              Party(run: !Mo.still(context), seed: 1),
               SafeArea(
                 child: Center(
                   child: ConstrainedBox(
@@ -327,29 +340,29 @@ class _BdayScreenState extends State<BdayScreen> {
                       // (3.270.0 – his approved picture 31) his photo, the words, who wished him
                       Center(child: bdayFace(me.isEmpty ? {'name': first} : me, math.min(MediaQuery.sizeOf(context).height * .26, 230))),
                       const SizedBox(height: 26),
-                      bdayHead(w3('Happy Birthday,', 'वाढदिवसाच्या शुभेच्छा,', 'जन्मदिन मुबारक,'), '$first.', Colors.white, 31, key: const Key('bday-title')),
+                      bdayHead('Happy Birthday,', '$first!', Colors.white, math.min(MediaQuery.sizeOf(context).width * .098, 44), key: const Key('bday-title')),
                       const SizedBox(height: 14),
-                      m.Text(w3('Good health, happiness and success to you and your family.', 'तुम्हाला आणि तुमच्या कुटुंबाला आरोग्य, आनंद आणि यश लाभो.', 'आपको और आपके परिवार को स्वास्थ्य, खुशी और सफलता मिले।'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, height: 1.5, color: Color(0xFFD4DEF8))),
+                      m.Text('Wishing you and your family good health, happiness and success in the year ahead.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, height: 1.5, color: Color(0xFFD4DEF8))),
                       const SizedBox(height: 10),
-                      m.Text(co.isEmpty ? w3('From all of us', 'आपल्या सगळ्यांकडून', 'हम सबकी ओर से') : w3('From all of $co', 'संपूर्ण $co परिवाराकडून', 'पूरे $co परिवार की ओर से'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A))),
+                      m.Text(co.isEmpty ? 'With warm wishes from all of us' : 'With warm wishes from all of $co', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A))),
                       const SizedBox(height: 22),
-                      if (b != null && wishes.isEmpty) m.Text(w3('The wishes of your team come here.', 'तुमच्या टीमच्या शुभेच्छा इथे येतील.', 'आपकी टीम की शुभकामनाएँ यहाँ आएँगी।'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFFAEBBDD))),
+                      if (b != null && wishes.isEmpty) m.Text('Your wishes will appear here.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFFAEBBDD))),
                       if (wishes.isNotEmpty && !see) ...[
                         Center(
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             SizedBox(width: 40.0 + 24 * (math.min(wishes.length, 4) - 1), height: 40, child: Stack(children: [for (final (i, w) in wishes.take(4).indexed) Positioned(left: i * 24, child: rkFace(_s(w['by']), _s(w['photo']), size: 40))])),
                             const SizedBox(width: 12),
-                            m.Text(wishes.length == 1 ? w3('1 wish for you', 'तुमच्यासाठी 1 शुभेच्छा', 'आपके लिए 1 शुभकामना') : w3('${wishes.length} wishes for you', 'तुमच्यासाठी ${wishes.length} शुभेच्छा', 'आपके लिए ${wishes.length} शुभकामनाएँ'), key: const Key('bday-n'), style: const TextStyle(fontSize: 15, color: Colors.white)),
+                            m.Text(wishes.length == 1 ? '1 wish for you' : '${wishes.length} wishes for you', key: const Key('bday-n'), style: const TextStyle(fontSize: 15, color: Colors.white)),
                           ]),
                         ),
                         const SizedBox(height: 26),
-                        _btn('bday-see', w3('See The Wishes', 'शुभेच्छा पहा', 'शुभकामनाएँ देखें'), () => setState(() => see = true), gold: true),
+                        _btn('bday-see', 'See The Wishes', () => setState(() => see = true), gold: true),
                       ],
                       if (!see) Center(child: TextButton(key: const Key('bday-close'), onPressed: () => Navigator.of(context).pop(), child: m.Text(w3('Close', 'बंद करा', 'बंद करें'), style: const TextStyle(fontSize: 14.5, color: Color(0xFFAEBBDD))))),
                       if (wishes.isNotEmpty && see) ...[
                         m.Text(w3('${wishes.length} wished you', '${wishes.length} जणांनी शुभेच्छा दिल्या', '${wishes.length} लोगों ने शुभकामनाएँ दीं'), key: const Key('bday-n'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                         const SizedBox(height: 4),
-                        for (final w in wishes) _wish(w),
+                        for (final w in wishes) w['vip'] == true ? _vip(w) : _wish(w),
                         const SizedBox(height: 16),
                         if (!all) _btn('bday-all', w3('Thank everyone', 'सगळ्यांना धन्यवाद', 'सबको धन्यवाद'), () async {
                           await Navigator.of(context).push(hrRoute<void>(_Compose(ask: widget.ask, thanks: true)));
@@ -365,6 +378,13 @@ class _BdayScreenState extends State<BdayScreen> {
             ]),
           );
         },
+      );
+
+  /// the wish of a person HR chose: gold, large, before the others
+  Widget _vip(Map w) => Padding(
+        key: Key('vip-${w['id']}'),
+        padding: const EdgeInsets.only(top: 12),
+        child: VipCard(w: w, onThank: w['thanked'] == true ? null : () => _thank(w)),
       );
 
   Widget _wish(Map w) {
@@ -388,6 +408,93 @@ class _BdayScreenState extends State<BdayScreen> {
       ]),
     );
   }
+}
+
+/// A wish of the Managing Director, a director … (chosen in HR → Greetings): a gold card, his photo, his words large. English.
+class VipCard extends StatelessWidget {
+  const VipCard({super.key, required this.w, this.onThank, this.big = false});
+  final Map w;
+  final VoidCallback? onThank;
+  final bool big;
+  @override
+  Widget build(BuildContext context) {
+    final pic = _s(w['pic']), text = _s(w['text']);
+    const ink = Color(0xFF241A02);
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF3CF), Color(0xFFB9852A), Color(0xFFFCE9B4), Color(0xFF9A6C1C)]), borderRadius: BorderRadius.circular(26), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 26, offset: Offset(0, 12))]),
+      child: Container(
+        padding: EdgeInsets.fromLTRB(DS.s5, big ? DS.s8 : DS.s5, DS.s5, DS.s5),
+        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFFBF0), Color(0xFFF8E7BB)]), borderRadius: BorderRadius.circular(24)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          bdayFace({'name': w['by'], 'photo': w['photo']}, big ? 128 : 84),
+          const SizedBox(height: DS.s4),
+          if (text.isNotEmpty) m.Text('\u201C$text\u201D', textAlign: TextAlign.center, style: royal(big ? 23 : 18, ink).copyWith(height: 1.35, fontWeight: FontWeight.w700)),
+          if (pic.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s4), child: ClipRRect(borderRadius: BorderRadius.circular(16), child: SizedBox(height: big ? 220 : 170, width: double.infinity, child: _net(pic)))),
+          const SizedBox(height: DS.s4),
+          Container(width: 54, height: 2, color: const Color(0xFFB9852A)),
+          const SizedBox(height: DS.s3),
+          m.Text(_s(w['by']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: ink)),
+          if (_s(w['designation']).isNotEmpty) m.Text(_s(w['designation']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: Color(0xFF6B5010))),
+          const SizedBox(height: DS.s4),
+          onThank == null
+              ? const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.done_all_rounded, size: 19, color: Color(0xFF7A5205)), SizedBox(width: 6), m.Text('Thanked', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF7A5205)))])
+              : FilledButton(key: Key('vip-thank-${w['id']}'), onPressed: onThank, style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16296B), foregroundColor: const Color(0xFFF6DD93), minimumSize: const Size(150, 46), shape: const StadiumBorder()), child: const m.Text('Say Thank You', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+        ]),
+      ),
+    );
+  }
+}
+
+class VipWishScreen extends StatefulWidget {
+  const VipWishScreen({super.key, required this.ask, required this.w});
+  final HrAsk ask;
+  final Map w;
+  @override
+  State<VipWishScreen> createState() => _VipWishScreenState();
+}
+
+class _VipWishScreenState extends State<VipWishScreen> {
+  late Map w = widget.w;
+  Future<void> _thank() async {
+    final n = _first(_s(w['by'])), t = await _write(context, 'Thank $n', ['Thank you so much!', 'Your wish made my day.']);
+    if (t == null || !mounted) return;
+    try {
+      await widget.ask({'action': 'wishThank', 'id': w['id'], 'text': t});
+      if (!mounted) return;
+      setState(() => w = {...w, 'thanked': true});
+      donePop(context, w3('Sent', 'पाठवले', 'भेजा'));
+      unawaited(Cheer.i.load(widget.ask, now: true));
+    } catch (e) {
+      if (mounted) toast(context, errText(e), bad: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        key: const Key('vip-page'),
+        backgroundColor: const Color(0xFF0A1330),
+        body: Stack(fit: StackFit.expand, children: [
+          const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.4), radius: 1.1, colors: [Color(0xFF1F3A8C), Color(0xFF0A1330)]))),
+          Party(run: !Mo.still(context), seed: 2),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(DS.s5, 64, DS.s5, DS.s6),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    m.Text('A Special Birthday Wish', textAlign: TextAlign.center, style: royal(25, const Color(0xFFF1D27A))),
+                    const SizedBox(height: DS.s5),
+                    VipCard(w: w, big: true, onThank: w['thanked'] == true ? null : _thank),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+          Positioned(right: DS.s4, top: MediaQuery.paddingOf(context).top + DS.s2, child: _x(() => Navigator.of(context).pop(), key: const Key('vip-x'))),
+        ]),
+      );
 }
 
 class WishCardArt extends StatelessWidget {

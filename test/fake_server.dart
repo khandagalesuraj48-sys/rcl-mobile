@@ -1773,7 +1773,7 @@ class FakeServer {
 
   /// (3.269.0, the Portal's step 29) the Lion page: its posts and its own words
   List<Map<String, dynamic>> lionPosts = [];
-  Map<String, dynamic> lionPage = {'on': true, 'title': 'Advertise', 'gold': 'Corner', 'sub': 'Turn the fan. Tap to open.', 'first': 'fan', 'turn': false};
+  Map<String, dynamic> lionPage = {'on': true, 'title': 'Advertise', 'gold': 'Corner', 'sub': 'Turn the fan. Tap to open.', 'first': 'fan', 'turn': true};
   bool lionDown = false;
   final List<Map<String, dynamic>> adsAsked = [];
   http.Response _j(Object o, [int code = 200, Map<String, String> h = const {}]) => http.Response(jsonEncode(o), code, headers: {'content-type': 'application/json', ...h});

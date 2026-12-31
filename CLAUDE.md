@@ -1134,3 +1134,10 @@ Store; the short version:
 * **Mechanical update-380 … 395:** First Hour for each Log Book entry (`fhStarts`, from 01-09-2026 – a bill's own `fhr`), the contractor's invoice (`xd.dX` …), **Fuel Debit Check** (`core/fuel_debit.dart`, `screens/fuel_debit.dart`, page `fdc`), the earlier diesel of a bill (`O`, `odl`), Bill Summary → Report 3 "Machinery wise"
   (`mpyDoc`). **The app, the web and the server count the same** – fixtures `web_xd.json`, `web_mfh.json`, `web_fdc.json` are the web's / server's own answers.
 * What's new 91. Tests: `test/hr_track_test.dart`, `test/fuel_debit_test.dart`; the phone's side: Robolectric on Android 8, 13, 15 (not in this repository). NOT checked on a real phone.
+
+## 3.272.0 – the Lion's page as slides; birthday cards; his own birthday; a director's wish in its own look (31-12-2026, rcl-hr's and rcl-portal's versions of the same day)
+* His words: "advertise corner as kahi mention nko", "spinner nko aahe", "mala first add konachi second konachi as tharwata yaw", "slide auto pn astil ek ek krta pn yeil"; "bday wish card style … ballons, crackers futel, ek ek card slide krun"; "app open kel kel screen war mast wish … english madhe"; "md sir ne jr wish kel … ek wegle style madhe".
+* **`lion_page.dart`** – the posts themselves over the whole screen (a PageView): the Portal's order (console → Advertise, the arrows), by themselves after their seconds (`page.turn`, ON by itself) or with a finger. This replaces the fan (3.269.0) and the wall (3.270.0). No name of the page anywhere. Today's birthdays = the second slide by itself.
+* **`lion_bday.dart`** – `BdayCards` (a card a person, his own site first), `BdayPeople` (every name), `Party` (balloons, crackers, papers – drawn; still with "Remove animations"). A NEW birthday page takes `Party`.
+* **`cheer_screens.dart`** – his own birthday in ENGLISH, whatever the app's language; `VipWishScreen` / `VipCard`: a wish with `vip` (whose it is: HR → Greetings, never a name here) opens once over Home (`cheerPops`).
+* What's new 92. Tests: `test/lion_page_test.dart`, `test/cheer_test.dart`. NOT checked on a real phone.
