@@ -153,6 +153,13 @@ void main() {
       ..['dnNo'] = 'T/DN-001'
       ..['xd'] = {...(d['xd'] as Map), 'dnNo': 'T/DN-002'};
     expect(words(xdNoteHtml(saved)), contains('Debit Note No T/DN-002'));
+    // (Mechanical update-381) the remark: on its Debit Note; typed first, it waits for his invoice
+    final rm = <String, dynamic>{...saved, 'xd': {...(saved['xd'] as Map), 'rem': 'Hydra hours billed twice <2>'}};
+    expect(words(xdNoteHtml(rm)), contains('Remark: Hydra hours billed twice'));
+    expect(xdNoteHtml(saved), isNot(contains('Remark:')));
+    final first = <String, dynamic>{'D': 100, 'gstPct': 18, 'H': 2, 'xd': <String, dynamic>{'no': '', 'rem': 'Hours'}};
+    billXd(first);
+    expect(first['xd'], {'rem': 'Hours'});
     expect(words(billHtml(saved)), contains('see the Excess Debit Note T/DN-002'));
     // less / the same / nothing typed: no Excess Debit Note, the system's Tax Invoice
     for (final k in ['less', 'same', 'empty']) {

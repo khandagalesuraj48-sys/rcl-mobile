@@ -4,13 +4,14 @@
  * Machinery Payments, Vendor Ledger and Vendor Outstanding – each by its access, as the web's tabs. The bills are the web's own
  * working (core/bill.dart); the server checks and saves them (billInit, billCorrections, verifyBills, submitBills …). */
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+import 'package:flutter/services.dart' show FilteringTextInputFormatter, LengthLimitingTextInputFormatter;
 
 import '../core/bill.dart';
 import '../core/ds.dart';
 import '../core/format.dart';
 import '../core/lb_print.dart' show n2, fmt;
 import '../core/log_edit.dart' show r2;
+import '../core/net.dart' show w3;
 import '../core/session.dart';
 import '../ui/fields.dart';
 import '../ui/scope.dart';
@@ -1044,6 +1045,14 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
             ),
           ]);
         }),
+        const SizedBox(height: DS.s2),
+        TextField(
+          key: Key('mb-xr-$i'),
+          controller: _box(i, 'mb-xr', v('rem')),
+          inputFormatters: [LengthLimitingTextInputFormatter(300)],
+          onChanged: (t) => put('rem', t),
+          decoration: InputDecoration(isDense: true, labelText: w3('Remark (printed on the Debit Note)', 'शेरा (Debit Note वर छापला जाईल)', 'टिप्पणी (Debit Note पर छपेगी)')),
+        ), // (Mechanical update-381)
         if (x['full'] == true) ...[
           card('His invoice ${v('no')}', [x['S'], x['cE'], x['cF'], x['G']], key: Key('mb-xd-his-$i')),
           card('As per the system (D – Log Book & BOQ)', [b['D'], x['aHalf'], x['aHalf'], x['aG']], key: Key('mb-xd-sys-$i')),
@@ -1088,7 +1097,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       _how(t == 0 ? 'no TDS on this bill' : '${fmt(t)}% × D ₹${a(b['D'])} = ₹${a(h)}'),
       if (xx != 0) ...[
         fig('Excess debit – Debit Note (X)', '− ${a(xx)}', color: C.red),
-        _how('₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])} = ₹${n2(xx)}'),
+        _how('₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])} = ₹${n2(xx)}${'${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}'}'),
       ],
       KeyedSubtree(key: Key('mb-xd-net-$i'), child: fig('Net Payable', a(x['I']), strong: true, color: C.greenDark)),
       _how('G − H${xx != 0 ? ' − X' : ''} = ₹${a(x['G'])} − ₹${a(h)}${xx != 0 ? ' − ₹${a(xx)}' : ''} · check: D ₹${a(b['D'])} + GST ${fmt(b['gstPct'])}% ₹${a(r2(2 * ah))} − TDS ₹${a(h)} = ₹${a(r2(_nm(b['D']) + 2 * ah - h))}'),

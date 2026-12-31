@@ -422,7 +422,8 @@ bool billXdBlank(Object? x) => x is! Map || const ['no', 'date', 'S', 'cE', 'cF'
 void billXd(Map<String, dynamic> b) {
   final x0 = b['xd'];
   if (billXdBlank(x0)) {
-    b.remove('xd');
+    final rem = x0 is Map ? _s(x0['rem']) : ''; // (Mechanical update-381) a remark typed first waits for his invoice
+    rem.trim().isEmpty ? b.remove('xd') : b['xd'] = <String, dynamic>{'rem': rem};
     return;
   }
   final x = x0 as Map;
@@ -952,7 +953,7 @@ String xdNoteHtml(Map b) {
       '<tr><td colspan="5"><b>Total debit (with GST) : ₹ ${n2(x['X'])} &nbsp; In Word : ${_e(rupeesWords(x['X']))} /-</b></td></tr></tbody></table>'
       '<div class="dnp-note"><b>Debit reason:</b> the Contractor\'s invoice is above the work done as per the Log Book and the BOQ of this bill (₹ ${n2(x['S'])} against ₹ ${n2(b['D'])}). '
       'This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> – line X of the Abstract of Bill, "Less – Excess Debit", after GST and TDS. The TDS of the bill is on D (${fmt(b['tdsPct'])}% of ₹ ${n2(b['D'])} = ₹ ${n2(b['H'])}).'
-      '${_n(b['B']) != 0 ? ' The diesel is debited by its own Debit Note – Diesel (line B), not by this one.' : ''}</div>'
+      '${_n(b['B']) != 0 ? ' The diesel is debited by its own Debit Note – Diesel (line B), not by this one.' : ''}${_s(x['rem']).trim().isNotEmpty ? '<br><b>Remark:</b> ${_e(_s(x['rem']).trim())}' : ''}</div>'
       '<div class="dnp-sign"><span>Accepted by – ${_e(v['name'] ?? '')}</span><span>For ${_e(co)}</span></div></div>';
 }
 
