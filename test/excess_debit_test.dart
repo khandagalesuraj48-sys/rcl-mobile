@@ -100,7 +100,7 @@ void main() {
       }
     }
     final r = app('ra63'), x = r['xd'] as Map;
-    expect([r['D'], r['H'], r['I'], x['X'], x['I'], billPay(r)], [111050, 2221, 128819, 354, 128818, 128818], reason: 'his RA 63: Excess Debit ₹354, Net Payable ₹1,28,818');
+    expect([r['D'], r['H'], r['I'], x['X'], x['I'], billPay(r)], [111050, 2221, 128819, 348, 128818, 128818], reason: 'his RA 63: Excess Debit ₹348 (its TDS ₹6 off), Net Payable ₹1,28,818');
     expect(billXdWord(app('less')), contains('is LESS than this bill as per the system'));
     expect(billXdWord(app('noDate')), 'type its Invoice No, date, Basic, CGST and SGST – or leave all five empty.');
     expect(billXdWord(app('ra63')), '');
@@ -115,10 +115,10 @@ void main() {
       'E Add CGST >>> as on his invoice 9% 10,021.50',
       'F Add SGST >>> as on his invoice 9% 10,021.50',
       'G Total Amount with GST (G=S+E+F) 1,31,393.00',
-      'H Less TDS >>> 2% on D – the Net Work Done Amount ₹ 1,11,050.00 (as per the Log Book and the BOQ) 2% − 2,221.00',
-      'X Less – Excess Debit (Debit Note) >>> Excess ₹ 300.00 + CGST ₹ 27.00 + SGST ₹ 27.00 – see the Excess Debit Note − 354.00',
+      'H Less TDS >>> 2% on S – the Contractor\'s Basic ₹ 1,11,350.00, the same amount as the GST 2% − 2,227.00',
+      'X Less – Excess Debit (Debit Note) >>> Excess ₹ 300.00 + CGST ₹ 27.00 + SGST ₹ 27.00 − TDS ₹ 6.00 – see the Excess Debit Note − 348.00',
       'I Net Payable Amt I = (G-H-X) >>>> 1,28,818.00',
-      'Check: Net Work Done (D) ₹ 1,11,050.00 + GST 18% ₹ 19,989.00 − TDS ₹ 2,221.00 = ₹ 1,28,818.00 – the bill is paid as per the data in the system.',
+      'Check: Net Work Done (D) ₹ 1,11,050.00 + GST 18% ₹ 19,989.00 − TDS ₹ 2,221.00 (2,227.00 − 6.00 in the Debit Note) = ₹ 1,28,818.00 – the bill is paid as per the data in the system.',
       'In Word (Net Payable): Rupees One Lakh Twenty Eight Thousand Eight Hundred Eighteen Only',
     ]) {
       expect(t, contains(s));
@@ -136,10 +136,10 @@ void main() {
       'Debit Note No (given when the bill is submitted)',
       'Contractor\'s Invoice No 42/A dated 30.11.2026',
       'Net Work Done (D) – as per the system 1,11,050.00',
-      'Contractor\'s Invoice No 42/A dated 30.11.2026 1,11,350.00 10,021.50 10,021.50 1,31,393.00',
+      'Contractor\'s Invoice No 42/A dated 30.11.2026 1,11,350.00 10,021.50 10,021.50 1,31,393.00 − 2,227.00 1,29,166.00',
       'As per the system – RA Bill No 63, line D (Log Book & BOQ) 1,11,050.00 9,994.50 9,994.50 1,31,039.00',
-      'Excess – debited by this note 300.00 27.00 27.00 354.00',
-      'Total debit (with GST) : ₹ 354.00 In Word : Rupees Three Hundred Fifty Four Only',
+      'Excess – debited by this note 300.00 27.00 27.00 354.00 − 6.00 348.00',
+      'Total debit (with GST, less TDS) : ₹ 348.00 In Word : Rupees Three Hundred Forty Eight Only',
       'line X of the Abstract of Bill, "Less – Excess Debit", after GST and TDS',
     ]) {
       expect(n, contains(s));
@@ -172,7 +172,7 @@ void main() {
 
   test('(Mechanical update-382) his RA 65: GST and TDS on the work done, no line B, X = the excess with GST + the diesel without it; the papers = the web\'s, word for word', () {
     final b = app('ra65'), x = b['xd'] as Map;
-    expect([b['D'], b['H'], x['dsl'], x['X'], billXdEx(x), billPay(b)], [214500, 4290, 5948, 8780, 2832, 242872]);
+    expect([b['D'], b['H'], x['dsl'], x['X'], billXdEx(x), billPay(b)], [214500, 4290, 5948, 8732, 2784, 242872]);
     for (final k in fx.keys.where((k) => (fx[k] as Map)['papers'] != null)) {
       final z = app('$k'), w = ((fx[k] as Map)['papers'] as List).cast<String>(), mine = [billHtml(z), taxInvoiceHtml(z), debitNoteHtml(z), xdNoteHtml(z)].map(words).toList();
       for (var i = 0; i < 4; i++) {
@@ -225,11 +225,11 @@ void main() {
     await t.enterText(find.byKey(const Key('mb-xg-0')), '0');
     await settle(t, 600);
     expect(find.byKey(const Key('mb-xd-ok-0')), findsOneWidget);
-    expect(find.textContaining('His invoice is more by ₹100.00'), findsOneWidget);
+    expect(find.textContaining('His invoice is more by ₹98.00'), findsOneWidget);
     expect(find.byKey(const Key('mb-xd-ex-0')), findsOneWidget, reason: 'his invoice, the system\'s and the excess');
     expect(find.byKey(const Key('mb-pf-0')), findsNothing, reason: '"Without the debit" is not used with his invoice');
     await t.scrollUntilVisible(find.byKey(const Key('mb-xd-net-0')), 300, scrollable: list);
-    expect(find.descendant(of: find.byKey(const Key('mb-xd-net-0')), matching: find.text('5,431')), findsOneWidget, reason: 'G 5,642 − H 111 − X 100');
+    expect(find.descendant(of: find.byKey(const Key('mb-xd-net-0')), matching: find.text('5,431')), findsOneWidget, reason: 'G 5,642 − H 113 − X 98');
     expect(find.text('Excess debit – Debit Note (X)'), findsOneWidget);
     // less: red, the bill pays as the system made it
     await t.scrollUntilVisible(find.byKey(const Key('mb-xs-0')), -300, scrollable: list);
@@ -249,12 +249,12 @@ void main() {
     await tapK(t, 'mb-submit');
     await net(t);
     final vb = (srv.billSent.firstWhere((c) => c['fn'] == 'verifyBills')['bills'] as List).single as Map, vx = vb['xd'] as Map;
-    expect([vx['no'], vx['S'], vx['cE'], vx['cF'], vx['X'], vx['I'], vx['full'], vx['less']], ['INV-9', 5642, 0, 0, 100, 5431, true, false]);
+    expect([vx['no'], vx['S'], vx['cE'], vx['cF'], vx['X'], vx['I'], vx['full'], vx['less']], ['INV-9', 5642, 0, 0, 98, 5431, true, false]);
     expect('${vx['date']}'.length, 10, reason: 'the date picked');
     expect(find.text('Verification – 1 of 1 bill ready'), findsOneWidget);
     await t.tap(find.byKey(const Key('vf-ok')));
     await net(t);
     final x = srv.billSent.firstWhere((c) => c['fn'] == 'submitBills')['x'] as Map, b = ((x['bills'] as List).single as Map);
-    expect([b['net'], ((b['data'] as Map)['xd'] as Map)['X'], (b['data'] as Map)['I']], [5431, 100, 5431]);
+    expect([b['net'], ((b['data'] as Map)['xd'] as Map)['X'], (b['data'] as Map)['I']], [5431, 98, 5431]);
   });
 }

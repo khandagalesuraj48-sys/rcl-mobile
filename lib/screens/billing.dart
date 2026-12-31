@@ -1003,12 +1003,12 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           decoration: BoxDecoration(color: ex ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(head, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ex ? const Color(0xFF9A3412) : C.ink)),
-            for (final (k, l) in const ['Basic', 'CGST', 'SGST', 'Total'].indexed)
+            for (final (k, l) in const ['Basic', 'CGST', 'SGST', 'Total', 'TDS', 'Net'].indexed)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Row(children: [
-                  Expanded(child: Text(k == 0 || k == 3 ? l : '$l $half%', style: TextStyle(fontSize: 12.5, color: C.muted, fontWeight: k == 3 ? FontWeight.w700 : FontWeight.w500))),
-                  Text(n2(vals[k]), style: TextStyle(fontSize: 13.5, fontWeight: k == 3 || ex ? FontWeight.w800 : FontWeight.w600, color: ex ? const Color(0xFF9A3412) : C.ink)),
+                  Expanded(child: Text(k == 0 || k == 3 || k == 5 ? l : k == 4 ? '$l ${fmt(_nm(b['tdsPct']))}%' : '$l $half%', style: TextStyle(fontSize: 12.5, color: C.muted, fontWeight: k == 3 || k == 5 ? FontWeight.w700 : FontWeight.w500))),
+                  Text('${k == 4 && _nm(vals[k]) != 0 ? '− ' : ''}${n2(vals[k])}', style: TextStyle(fontSize: 13.5, fontWeight: k == 3 || k == 5 || ex ? FontWeight.w800 : FontWeight.w600, color: ex ? const Color(0xFF9A3412) : C.ink)),
                 ]),
               ),
           ]),
@@ -1054,9 +1054,9 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           decoration: InputDecoration(isDense: true, labelText: w3('Remark (printed on the Debit Note)', 'शेरा (Debit Note वर छापला जाईल)', 'टिप्पणी (Debit Note पर छपेगी)')),
         ), // (Mechanical update-381)
         if (x['full'] == true) ...[
-          card('His invoice ${v('no')}', [x['S'], x['cE'], x['cF'], x['G']], key: Key('mb-xd-his-$i')),
-          card('As per the system (D – Log Book & BOQ)', [x['sD'] ?? b['D'], x['aHalf'], x['aHalf'], x['aG']], key: Key('mb-xd-sys-$i')),
-          if (on) card('Excess – Debit Note', [x['exB'], x['exC'], x['exS'], billXdEx(x)], ex: true, key: Key('mb-xd-ex-$i')),
+          card('His invoice ${v('no')}', [x['S'], x['cE'], x['cF'], x['G'], x['tH'], r2(_nm(x['G']) - _nm(x['tH']))], key: Key('mb-xd-his-$i')),
+          card('As per the system (D – Log Book & BOQ)', [x['sD'] ?? b['D'], x['aHalf'], x['aHalf'], x['aG'], r2(_nm(x['tH']) - _nm(x['exT'])), r2(_nm(x['aG']) - _nm(x['tH']) + _nm(x['exT']))], key: Key('mb-xd-sys-$i')),
+          if (on) card('Excess – Debit Note', [x['exB'], x['exC'], x['exS'], r2(_nm(x['exB']) + _nm(x['exC']) + _nm(x['exS'])), x['exT'], billXdEx(x)], ex: true, key: Key('mb-xd-ex-$i')),
         ],
         if (word.isNotEmpty)
           x['full'] != true
@@ -1071,9 +1071,9 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         else if (on)
           _note(
               _nm(x['dsl']) > 0
-                  ? '✓ Line X ₹${n2(x['X'])} = ${billXdEx(x) != 0 ? 'the excess with GST ₹${n2(billXdEx(x))} + ' : ''}the diesel ₹${n2(x['dsl'])} (no GST) – ${billXdEx(x) != 0 ? 'two separate Debit Notes, each' : 'its own Debit Note,'} taken off once, after GST and TDS.'
+                  ? '✓ Line X ₹${n2(x['X'])} = ${billXdEx(x) != 0 ? 'the excess (with its GST, less its TDS) ₹${n2(billXdEx(x))} + ' : ''}the diesel ₹${n2(x['dsl'])} (no GST) – ${billXdEx(x) != 0 ? 'two separate Debit Notes, each' : 'its own Debit Note,'} taken off once, after GST and TDS.'
                   : _nm(x['X']) != 0
-                  ? '✓ His invoice is more by ₹${n2(x['X'])} (₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])}) – the Excess Debit Note is made by itself and taken off in line X, after GST and TDS.'
+                  ? '✓ His invoice is more by ₹${n2(x['X'])} (₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])}${_nm(x['exT']) != 0 ? ' − TDS ₹${n2(x['exT'])}' : ''}) – the Excess Debit Note is made by itself and taken off in line X, after GST and TDS.'
                   : '✓ His invoice is the same as this bill – no Excess Debit.',
               C.greenDark,
               C.greenSoft,
@@ -1084,29 +1084,29 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
 
   /// (3.244.0, Mechanical update-364) the lines under the invoice when it is filled – as the Abstract of Bill: D, S, GST, G, H, X, I (the web's mbXdRows).
   List<Widget> _xdRows(int i, Map<String, dynamic> b, Widget Function(String, String, {bool strong, Color? color}) fig) {
-    final x = b['xd'] as Map, xx = _nm(x['X']), gst = r2(_nm(x['cE']) + _nm(x['cF'])), t = _nm(b['tdsPct']), h = _nm(b['H']), ah = _nm(x['aHalf']), dsl = _nm(x['dsl']), ex = billXdEx(x);
+    final x = b['xd'] as Map, xx = _nm(x['X']), gst = r2(_nm(x['cE']) + _nm(x['cF'])), t = _nm(b['tdsPct']), h = _nm(b['H']), th = _nm(x['tH']), ah = _nm(x['aHalf']), dsl = _nm(x['dsl']), ex = billXdEx(x);
     String a(Object? v) => mbA(b, v);
     return [
       fig('Net Work Done (D)', a(b['D'])),
       _how(dsl > 0
-          ? 'A${_nm(b['C']) != 0 ? ' − C = ₹${a(b['A'])} − ₹${a(b['C'])}' : ' = ₹${a(b['A'])}'} · as per the system – GST and TDS are on this; the diesel (B) is in line X'
-          : 'A − B − C = ₹${a(b['A'])} − ₹${a(b['B'])} − ₹${a(b['C'])} · as per the system – the TDS is on this'),
+          ? 'A${_nm(b['C']) != 0 ? ' − C = ₹${a(b['A'])} − ₹${a(b['C'])}' : ' = ₹${a(b['A'])}'} · as per the system; the diesel (B) is in line X'
+          : 'A − B − C = ₹${a(b['A'])} − ₹${a(b['B'])} − ₹${a(b['C'])} · as per the system'),
       fig("Contractor's Basic (S)", a(x['S'])),
       _how('his invoice ${x['no']} dated ${showDate('${x['date']}')}'),
       fig('GST – as on his invoice', '+ ${a(gst)}'),
       _how('CGST ₹${n2(x['cE'])} + SGST ₹${n2(x['cF'])}'),
       fig('Total with GST (G)', a(x['G'])),
       _how('S + GST = ₹${a(x['S'])} + ₹${a(gst)}'),
-      fig('TDS (H)', '${h != 0 ? '− ' : ''}${a(h)}', color: h != 0 ? C.red : null),
-      _how(t == 0 ? 'no TDS on this bill' : '${fmt(t)}% × D ₹${a(b['D'])} = ₹${a(h)}'),
+      fig('TDS (H)', '${th != 0 ? '− ' : ''}${a(th)}', color: th != 0 ? C.red : null),
+      _how(t == 0 ? 'no TDS on this bill' : '${fmt(t)}% × S ₹${a(x['S'])} = ₹${a(th)} – on the same amount as the GST'),
       if (xx != 0) ...[
         fig(dsl > 0 ? (ex != 0 ? 'Excess debit + diesel debit (X)' : 'Diesel debit (X)') : 'Excess debit – Debit Note (X)', '− ${a(xx)}', color: C.red),
         _how(dsl > 0
-            ? '${ex != 0 ? 'Excess ₹${n2(x['exB'])} + GST ₹${n2(r2(_nm(x['exC']) + _nm(x['exS'])))} + ' : ''}diesel ₹${n2(dsl)} (no GST) = ₹${n2(xx)}${'${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}'}'
-            : '₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])} = ₹${n2(xx)}${'${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}'}'),
+            ? '${ex != 0 ? 'Excess ₹${n2(x['exB'])} + GST ₹${n2(r2(_nm(x['exC']) + _nm(x['exS'])))}${_nm(x['exT']) != 0 ? ' − TDS ₹${n2(x['exT'])}' : ''} + ' : ''}diesel ₹${n2(dsl)} (no GST) = ₹${n2(xx)}${'${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}'}'
+            : '₹${n2(x['exB'])} + CGST ₹${n2(x['exC'])} + SGST ₹${n2(x['exS'])}${_nm(x['exT']) != 0 ? ' − TDS ₹${n2(x['exT'])}' : ''} = ₹${n2(xx)}${'${x['rem'] ?? ''}'.trim().isEmpty ? '' : ' · ${'${x['rem']}'.trim()}'}'),
       ],
       KeyedSubtree(key: Key('mb-xd-net-$i'), child: fig('Net Payable', a(x['I']), strong: true, color: C.greenDark)),
-      _how('G − H${xx != 0 ? ' − X' : ''} = ₹${a(x['G'])} − ₹${a(h)}${xx != 0 ? ' − ₹${a(xx)}' : ''} · check: D ₹${a(b['D'])} + GST ${fmt(b['gstPct'])}% ₹${a(r2(2 * ah))} − TDS ₹${a(h)}${dsl > 0 ? ' − diesel ₹${a(dsl)}' : ''} = ₹${a(r2(_nm(b['D']) + 2 * ah - h - dsl))}'),
+      _how('G − H${xx != 0 ? ' − X' : ''} = ₹${a(x['G'])} − ₹${a(th)}${xx != 0 ? ' − ₹${a(xx)}' : ''} · check: D ₹${a(b['D'])} + GST ${fmt(b['gstPct'])}% ₹${a(r2(2 * ah))} − TDS ₹${a(h)}${dsl > 0 ? ' − diesel ₹${a(dsl)}' : ''} = ₹${a(r2(_nm(b['D']) + 2 * ah - h - dsl))}'),
     ];
   }
 

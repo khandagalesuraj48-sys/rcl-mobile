@@ -461,6 +461,8 @@ bool billXdWay(Map b) {
 /// The excess alone – what the Excess Debit Note is of (X without the diesel in it).
 num billXdEx(Object? x) => x is! Map ? 0 : r2(_n(x['X']) - _n(x['dsl']));
 
+/// (Mechanical update-383, 31-12-2026 – his words: "GST ज्या amount वर आहे त्याच amount वर TDS हवा आहे आणि debit excess perfect difference काढून हवाय") the TDS is on his Basic, as the GST
+/// (xd['tH']); the excess has its own TDS (xd['exT']) and is debited net of it – the Net Payable is the same. A bill saved before has no 'tH' and keeps its papers.
 void billXd(Map<String, dynamic> b, [num dsl = 0]) {
   final x0 = b['xd'];
   if (billXdBlank(x0)) {
@@ -473,7 +475,8 @@ void billXd(Map<String, dynamic> b, [num dsl = 0]) {
   num v(String k) => typed(k) ? r2(_n(x[k])) : 0;
   final d = _n(b['D']), half = r2(d * _n(b['gstPct']) / 200), s = v('S'), ce = v('cE'), cf = v('cF');
   final full = _s(x['no']).trim().isNotEmpty && _s(x['date']).isNotEmpty && typed('S') && typed('cE') && typed('cF') && s > 0 && ce >= 0 && cf >= 0;
-  final ag = r2(d + 2 * half), g = r2(s + ce + cf), exB = r2(s - d), exC = r2(ce - half), exS = r2(cf - half), xx = r2(exB + exC + exS + dsl);
+  final ag = r2(d + 2 * half), g = r2(s + ce + cf), exB = r2(s - d), exC = r2(ce - half), exS = r2(cf - half);
+  final t0 = s * _n(b['tdsPct']) / 100, th = b['round'] == true ? r0(t0) : r2(t0), exT = r2(th - _n(b['H'])), xx = r2(exB + exC + exS - exT + dsl);
   x
     ..['full'] = full
     ..['aHalf'] = half
@@ -482,9 +485,11 @@ void billXd(Map<String, dynamic> b, [num dsl = 0]) {
     ..['exB'] = exB
     ..['exC'] = exC
     ..['exS'] = exS
+    ..['tH'] = th
+    ..['exT'] = exT
     ..['X'] = xx
     ..['less'] = full && (s < d || g < ag)
-    ..['I'] = r2(g - _n(b['H']) - xx);
+    ..['I'] = r2(g - th - xx);
   dsl > 0 ? x['dsl'] = dsl : x.remove('dsl');
 }
 
@@ -660,21 +665,24 @@ String billHtml(Map b, {String logo = ''}) {
       ('E', 'Add CGST >>><small>as on his invoice</small>', n2(xdx['cE']), hp),
       ('F', 'Add SGST >>><small>as on his invoice</small>', n2(xdx['cF']), hp),
       ('G', 'Total Amount with GST (G=S+E+F)', n2(xdx['G']), ''),
-      ('H', 'Less TDS >>><small>${fmt(tdsPct)}% on D – the Net Work Done Amount ₹ ${n2(b['D'])} (as per the Log Book and the BOQ)</small>', bH != 0 ? '− ${n2(bH)}' : '', tdsPct != 0 ? '${fmt(tdsPct)}%' : ''),
+      if (xdx['tH'] != null)
+        ('H', 'Less TDS >>><small>${fmt(tdsPct)}% on S – the Contractor\'s Basic ₹ ${n2(xdx['S'])}, the same amount as the GST</small>', _n(xdx['tH']) != 0 ? '− ${n2(xdx['tH'])}' : '', tdsPct != 0 ? '${fmt(tdsPct)}%' : '')
+      else
+        ('H', 'Less TDS >>><small>${fmt(tdsPct)}% on D – the Net Work Done Amount ₹ ${n2(b['D'])} (as per the Log Book and the BOQ)</small>', bH != 0 ? '− ${n2(bH)}' : '', tdsPct != 0 ? '${fmt(tdsPct)}%' : ''),
     ]);
     final xdsl = _n(xdx['dsl']), xEx = billXdEx(xdx);
     if (xdsl > 0) {
       sum.insert(9, (
         'X',
         'Less – ${xEx != 0 ? 'Excess Debit with GST + Diesel Debit (Debit Notes)' : 'Diesel Debit (Debit Note)'} >>><small>'
-            '${xEx != 0 ? 'Excess ₹ ${n2(xdx['exB'])} + CGST ₹ ${n2(xdx['exC'])} + SGST ₹ ${n2(xdx['exS'])} = ₹ ${n2(xEx)} – see the Excess Debit Note${_s(xdx['dnNo']).isNotEmpty ? ' ${_e(xdx['dnNo'])}' : ''}</small><small>' : ''}'
+            '${xEx != 0 ? 'Excess ₹ ${n2(xdx['exB'])} + CGST ₹ ${n2(xdx['exC'])} + SGST ₹ ${n2(xdx['exS'])}${_n(xdx['exT']) != 0 ? ' − TDS ₹ ${n2(xdx['exT'])}' : ''} = ₹ ${n2(xEx)} – see the Excess Debit Note${_s(xdx['dnNo']).isNotEmpty ? ' ${_e(xdx['dnNo'])}' : ''}</small><small>' : ''}'
             'Diesel ₹ ${n2(xdsl)} (no GST) – $bNote${rate0 != 0 ? ' @ ₹${fmt(rate0)}/L' : ''} – see the Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}</small>'
             '${[fin, tank, if (tcB.isNotEmpty) 'Tank check: $tcB', if (bNoEntry.isNotEmpty) 'incl. diesel issued on days with no Log Book entry: $bNoEntry'].where((z) => z.isNotEmpty).map((z) => '<small>${_e(z)}</small>').join()}',
         '− ${n2(xX)}',
         ''
       ));
     } else if (xX != 0) {
-      sum.insert(9, ('X', 'Less – Excess Debit (Debit Note) >>><small>Excess ₹ ${n2(xdx['exB'])} + CGST ₹ ${n2(xdx['exC'])} + SGST ₹ ${n2(xdx['exS'])} – see the Excess Debit Note${_s(xdx['dnNo']).isNotEmpty ? ' ${_e(xdx['dnNo'])}' : ''}</small>', '− ${n2(xX)}', ''));
+      sum.insert(9, ('X', 'Less – Excess Debit (Debit Note) >>><small>Excess ₹ ${n2(xdx['exB'])} + CGST ₹ ${n2(xdx['exC'])} + SGST ₹ ${n2(xdx['exS'])}${_n(xdx['exT']) != 0 ? ' − TDS ₹ ${n2(xdx['exT'])}' : ''} – see the Excess Debit Note${_s(xdx['dnNo']).isNotEmpty ? ' ${_e(xdx['dnNo'])}' : ''}</small>', '− ${n2(xX)}', ''));
     }
     sum.insert(xX != 0 ? 10 : 9, ('I', 'Net Payable Amt I = (G-H${xX != 0 ? '-X' : ''}) >>>>', n2(xdx['I']), ''));
     if (xdsl > 0) {
@@ -685,7 +693,7 @@ String billHtml(Map b, {String logo = ''}) {
   }
   final xdChk = xo
       ? '<style>.bl-sum tr.rX td { background: #FFF7ED; } .bl .bl-xdchk { margin-top: 2mm; border: 1.2px solid #111; padding: 1.6mm 2.4mm; line-height: 1.4; } body.rep-bill .bl .bl-xdchk { font-size: 12.5pt; }</style>'
-          '<div class="bl-xdchk">Check: Net Work Done (D) ₹ ${n2(b['D'])} + GST ${fmt(gstPct)}% ₹ ${n2(r2(2 * _n(xdx['aHalf'])))} − TDS ₹ ${n2(b['H'])}${_n(xdx['dsl']) > 0 ? ' − Diesel ₹ ${n2(xdx['dsl'])}' : ''} = <b>₹ ${n2(r2(_n(b['D']) + 2 * _n(xdx['aHalf']) - _n(b['H']) - _n(xdx['dsl'])))}</b> – the bill is paid as per the data in the system.'
+          '<div class="bl-xdchk">Check: Net Work Done (D) ₹ ${n2(b['D'])} + GST ${fmt(gstPct)}% ₹ ${n2(r2(2 * _n(xdx['aHalf'])))} − TDS ₹ ${n2(b['H'])}${_n(xdx['exT']) != 0 ? ' (${n2(xdx['tH'])} − ${n2(xdx['exT'])} in the Debit Note)' : ''}${_n(xdx['dsl']) > 0 ? ' − Diesel ₹ ${n2(xdx['dsl'])}' : ''} = <b>₹ ${n2(r2(_n(b['D']) + 2 * _n(xdx['aHalf']) - _n(b['H']) - _n(xdx['dsl'])))}</b> – the bill is paid as per the data in the system.'
           '<br><b>In Word (Net Payable): ${_e(rupeesWords(xdx['I']))} /-</b></div>'
       : '';
   final netRow = bJ != 0 ? 'K' : pf ? 'M' : 'I';
@@ -982,16 +990,17 @@ String gstDeclHtml(Map b) {
 String xdNoteHtml(Map b) {
   if (!billXdOn(b) || !(billXdEx(b['xd']) > 0)) return '';
   final x = b['xd'] as Map, co = _s(b['company']), ci = (b['companyInfo'] as Map?) ?? const {}, v = (b['vendor'] as Map?) ?? const {}, half = fmt(_n(b['gstPct']) / 2);
-  final ms = _maps(b['machines']), xdsl = _n(x['dsl']), ex = billXdEx(x);
+  final ms = _maps(b['machines']), xdsl = _n(x['dsl']), ex = billXdEx(x), exT = _n(x['exT']);
+  final nw = x['tH'] != null, tp = fmt(_n(b['tdsPct']));
   final veh = '${[for (var i = 0; i < ms.length; i++) '<tr><td class="c">${i + 1}</td><td><b>${_e(_nodash(ms[i]['no']).toUpperCase())}</b>${_s(ms[i]['type']).isNotEmpty ? ' ${_e(_up(ms[i]['type']))}' : ''}</td><td class="n">${n2(ms[i]['amount'])}</td></tr>'].join()}'
       '<tr><td colspan="2" class="n"><b>Workdone (A)</b></td><td class="n"><b>${n2(b['A'])}</b></td></tr>'
       '${_n(b['B']) != 0 && !(xdsl > 0) ? '<tr><td colspan="2" class="n">Less – Diesel Deduction (B) – its own Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}</td><td class="n">− ${n2(b['B'])}</td></tr>' : ''}'
       '${_n(b['C']) != 0 ? '<tr><td colspan="2" class="n">Less – Other Deduction (C)${_s(b['cReason']).isNotEmpty ? ' – ${_e(b['cReason'])}' : ''}</td><td class="n">− ${n2(b['C'])}</td></tr>' : ''}'
       '<tr class="xd-dt"><td colspan="2" class="n"><b>Net Work Done (D) – as per the system</b></td><td class="n"><b>${n2(b['D'])}</b></td></tr>';
-  final cmp = <(String, Object?, Object?, Object?, Object?, bool)>[
-    ('Contractor\'s Invoice No ${_e(x['no'])} dated ${mbDot(x['date'])}', x['S'], x['cE'], x['cF'], x['G'], false),
-    ('As per the system – RA Bill No ${_e(b['billNo'] ?? '')}, line D (Log Book &amp; BOQ)', b['D'], x['aHalf'], x['aHalf'], x['aG'], false),
-    ('Excess – debited by this note', x['exB'], x['exC'], x['exS'], ex, true),
+  final cmp = <(String, Object?, Object?, Object?, Object?, bool, Object?)>[
+    ('Contractor\'s Invoice No ${_e(x['no'])} dated ${mbDot(x['date'])}', x['S'], x['cE'], x['cF'], x['G'], false, x['tH']),
+    ('As per the system – RA Bill No ${_e(b['billNo'] ?? '')}, line D (Log Book &amp; BOQ)', b['D'], x['aHalf'], x['aHalf'], x['aG'], false, b['H']),
+    ('Excess – debited by this note', x['exB'], x['exC'], x['exS'], nw ? r2(_n(x['exB']) + _n(x['exC']) + _n(x['exS'])) : ex, true, exT),
   ];
   final rev = _n(b['rev']);
   // its own rows' look here – kDocCss is every paper's and stays as the web's papers of before (test/bill_test.dart, to the character)
@@ -1006,12 +1015,12 @@ String xdNoteHtml(Map b) {
       '<tr><td colspan="3"><b>${_e(co.toUpperCase())}</b>${_s(ci['address']).isNotEmpty ? ', ${_e(ci['address'])}' : ''} &nbsp; <b>GSTIN :</b> ${_e(_s(ci['gstin']).isNotEmpty ? ci['gstin'] : '–')}${_s(b['woNo']).isNotEmpty ? ' &nbsp; <b>Work Order :</b> ${_e(b['woNo'])}' : ''}</td></tr></tbody></table>'
       '<table><colgroup><col style="width:8%"><col style="width:66%"><col style="width:26%"></colgroup><thead><tr><th colspan="3">Work done as per the Log Book and the BOQ – this bill</th></tr>'
       '<tr><th class="c">Sr.No</th><th>Machinery</th><th class="c">Amount</th></tr></thead><tbody>$veh</tbody></table>'
-      '<table class="xd-rec"><colgroup><col style="width:40%"><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:16%"></colgroup><thead><tr><th colspan="5">Bill difference</th></tr>'
-      '<tr><th></th><th class="c">Basic</th><th class="c">CGST $half%</th><th class="c">SGST $half%</th><th class="c">Total</th></tr></thead><tbody>'
-      '${cmp.map((z) => '<tr${z.$6 ? ' class="xd-ap"' : ''}><td>${z.$1}</td><td class="n">${n2(z.$2)}</td><td class="n">${n2(z.$3)}</td><td class="n">${n2(z.$4)}</td><td class="n">${n2(z.$5)}</td></tr>').join()}'
-      '<tr><td colspan="5"><b>Total debit (with GST) : ₹ ${n2(ex)} &nbsp; In Word : ${_e(rupeesWords(ex))} /-</b></td></tr></tbody></table>'
+      '<table class="xd-rec"><colgroup>${(nw ? [26, 13.5, 12, 12, 13.5, 10.5, 12.5] : [40, 16, 14, 14, 16]).map((w) => '<col style="width:$w%">').join()}</colgroup><thead><tr><th colspan="${nw ? 7 : 5}">Bill difference</th></tr>'
+      '<tr><th></th><th class="c">Basic</th><th class="c">CGST $half%</th><th class="c">SGST $half%</th><th class="c">Total</th>${nw ? '<th class="c">TDS $tp%</th><th class="c">Net</th>' : ''}</tr></thead><tbody>'
+      '${cmp.map((z) => '<tr${z.$6 ? ' class="xd-ap"' : ''}><td>${z.$1}</td><td class="n">${n2(z.$2)}</td><td class="n">${n2(z.$3)}</td><td class="n">${n2(z.$4)}</td><td class="n">${n2(z.$5)}</td>${nw ? '<td class="n">${_n(z.$7) != 0 ? '− ' : ''}${n2(z.$7)}</td><td class="n">${n2(r2(_n(z.$5) - _n(z.$7)))}</td>' : ''}</tr>').join()}'
+      '<tr><td colspan="${nw ? 7 : 5}"><b>Total debit (with GST${exT != 0 ? ', less TDS' : ''}) : ₹ ${n2(ex)} &nbsp; In Word : ${_e(rupeesWords(ex))} /-</b></td></tr></tbody></table>'
       '<div class="dnp-note"><b>Debit reason:</b> the Contractor\'s invoice is above the work done as per the Log Book and the BOQ of this bill (₹ ${n2(x['S'])} against ₹ ${n2(b['D'])}). '
-      'This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> – line X of the Abstract of Bill, "Less – Excess Debit${xdsl > 0 ? ' with GST + Diesel Debit' : ''}", after GST and TDS. The TDS of the bill is on D (${fmt(b['tdsPct'])}% of ₹ ${n2(b['D'])} = ₹ ${n2(b['H'])}).'
+      'This amount is deducted in RA Bill No <b>${_e(b['billNo'] ?? '')}</b> – line X of the Abstract of Bill, "Less – Excess Debit${xdsl > 0 ? ' with GST + Diesel Debit' : ''}", after GST and TDS. ${nw ? 'The TDS of the bill is on the Contractor\'s Basic, as the GST ($tp% of ₹ ${n2(x['S'])} = ₹ ${n2(x['tH'])})${exT != 0 ? '; the TDS of the excess (₹ ${n2(exT)}) is taken off this note' : ''}.' : 'The TDS of the bill is on D (${fmt(b['tdsPct'])}% of ₹ ${n2(b['D'])} = ₹ ${n2(b['H'])}).'}'
       '${xdsl > 0 ? ' The diesel (₹ ${n2(xdsl)}, no GST) is debited by its own Debit Note – Diesel${_s(b['dnNo']).isNotEmpty ? ' ${_e(b['dnNo'])}' : ''}, not by this one; both are in line X.' : _n(b['B']) != 0 ? ' The diesel is debited by its own Debit Note – Diesel (line B), not by this one.' : ''}${_s(x['rem']).trim().isNotEmpty ? '<br><b>Remark:</b> ${_e(_s(x['rem']).trim())}' : ''}</div>'
       '<div class="dnp-sign"><span>Accepted by – ${_e(v['name'] ?? '')}</span><span>For ${_e(co)}</span></div></div>';
 }
