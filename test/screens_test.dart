@@ -2607,7 +2607,7 @@ void main() {
     await settle(t, 600);
     await tapK(t, 'mb-build');
     await net(t);
-    expect({for (final c in srv.billSent) c['fn']}, {'getLogBookList', 'logPrintExtra', 'billCorrections'});
+    expect({for (final c in srv.billSent) c['fn']}, {'getLogBookList', 'logPrintExtra', 'billCorrections', 'fuelDebitFor'});
     final list = find.descendant(of: find.byKey(const Key('mb-list')), matching: find.byType(Scrollable)).first;
     await t.scrollUntilVisible(find.byKey(const Key('mb-warn-0')), 300, scrollable: list);
     expect(find.textContaining('1 Idle day(s) – choose Paid / Not paid'), findsOneWidget);
