@@ -256,7 +256,7 @@ Uint8List _small(Uint8List jpg) {
 const kBillMax = 10;
 
 /// The camera (one photo) or the gallery (up to [room] at once) → the JPGs, ready to send ([] when the person went back).
-Future<List<Uint8List>> pickBills({required bool camera, int room = kBillMax}) async {
+Future<List<Uint8List>> pickBills({required bool camera, int room = kBillMax, String title = 'Bill copy'}) async {
   if (room < 1) return [];
   if (onComputer) camera = false; // (3.19.0) a computer: the files
   if (camera && Platform.isAndroid) {
@@ -266,7 +266,7 @@ Future<List<Uint8List>> pickBills({required bool camera, int room = kBillMax}) a
   final picker = ImagePicker();
   final List<XFile> xs;
   if (camera) {
-    final x = await cameraSaid(() => shootPhoto(side: 2000, title: 'Bill copy'));
+    final x = await cameraSaid(() => shootPhoto(side: 2000, title: title));
     xs = [if (x != null) x];
   } else if (room == 1) {
     final x = await AppLock.whileOutside(() => picker.pickImage(source: ImageSource.gallery, maxWidth: 2000, maxHeight: 2000, imageQuality: 92));

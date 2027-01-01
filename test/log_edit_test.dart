@@ -49,6 +49,34 @@ void main() {
     expect(js(1008.0), '1008');
   });
 
+  test('(3.274.0, Mechanical update-396) "Meter changed": a Start below the Close before it – red, then the new meter\'s; nothing moves it; sent only when changed', () {
+    LogEdit e0([Map? more]) => LogEdit(kmData()..['rows'] = [for (final (i, r) in (kmData()['rows'] as List).indexed) {...(r as Map), if (i == 1 && more != null) ...more}], superUser: false, today: '2026-10-16');
+    List<Map> out(LogEdit e) => (e.save().body['rows'] as List).cast<Map>();
+    final e = e0();
+    e.type(e.rows[1], 'okm', '0.8');
+    e.type(e.rows[1], 'ckm', '40');
+    var c = e.calc();
+    expect([c.figs[1].bad, c.figs[1].meterAsk, c.figs[1].note], [true, true, 'Start cannot be less than 1,100 (Close of the last reading before it)']);
+    e.meterSet(e.rows[1], true);
+    c = e.calc();
+    expect([c.figs[1].bad, c.figs[1].meterNew, c.figs[1].note, e.rows[2].okm], [false, true, '', 40]);
+    e.type(e.rows[0], 'ckm', '1120');
+    e.place(e.rows[1]);
+    expect(e.rows[1].okm, 0.8, reason: 'the Close before it changed: the new meter\'s Start stays');
+    e.calc();
+    expect([for (final r in out(e)) r['meter']], [null, 'new', null], reason: 'only the row that was marked');
+    e.meterSet(e.rows[1], false);
+    c = e.calc();
+    expect([c.figs[1].bad, out(e)[1].containsKey('meter')], [true, false], reason: '"Undo": as before');
+    // one marked already (the Log Book form's tick): not red, nothing sent; taken off: 'old'
+    final m = e0({'okm': 5, 'ckm': 30, 'meter': 'New meter – Meter changed'});
+    m.rows[2].okm = 30;
+    expect([m.calc().figs[1].bad, out(m)[1].containsKey('meter'), m.changed(m.rows[1])], [false, false, false]);
+    m.meterSet(m.rows[1], false);
+    m.calc();
+    expect(out(m)[1]['meter'], 'old');
+  });
+
   test('(3.73.1, Mechanical update-200) a tank check: the tank starts again from what was found – from the next row on (as the server saves it)', () {
     // 28-09: 50 − 25 (100 km ÷ 4) = 25; the check of 28-09 found 30 → 29-09 opens at 30 (not 25): 30 + 20 − 12.5 = 37.5; 30-09: 37.5 − 12.5 = 25
     final e0 = LogEdit(kmData(), superUser: false, today: '2026-10-16');

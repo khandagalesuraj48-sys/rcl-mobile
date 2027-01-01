@@ -274,6 +274,7 @@ class FakeServer {
     {'uid': 'u-mahesh', 'name': 'Mahesh Jadhav', 'admin': false},
     {'uid': 'u-office', 'name': 'Office Admin', 'admin': true},
   ];
+  List<Map<String, dynamic>> transfers = []; // (Mechanical update-396)
   int billsSent = 0; // (3.1.13) bill copies sent (inwardPhoto)
   final decided = <Map<String, dynamic>>[]; // (3.2.0) what the Approvals screen sent (decide, several, answer)
   final flowDetails = <String, Map<String, dynamic>>{}; // (3.31.5, update-147) an entry in full, by its number
@@ -3277,7 +3278,12 @@ class FakeServer {
           return _j({'result': {'ok': true, 'id': a[0], 'stock': stock}});
         case 'getTransfers':
           if (a.isNotEmpty && a[0] is Map) listAsked.add({'fn': action, ...(a[0] as Map).cast<String, dynamic>()});
-          return _j({'result': {'count': 0, 'qty': 0, 'rows': []}});
+          return _j({'result': {'count': transfers.length, 'qty': 0, 'rows': transfers}});
+        case 'getTransferPhotos': // (Mechanical update-396)
+          return _j({'result': {'id': a[0], 'date': '2026-10-14', 'from': 'VTR Store', 'to': 'Dispenser', 'qty': 150, 'photos': [for (final n in [1, 2]) {'p': 'transfer/2026-10/00000000-0000-0000-0000-00000000000$n.jpg', 'at': '2026-10-14T05:00:00.000Z', 'url': 'https://erp.test/storage/v1/object/sign/diesel-photos/transfer/$n.jpg?token=t'}]}});
+        case 'updateTransfer':
+          saved.add({'update': a[0], ...(a[1] as Map).cast<String, dynamic>()});
+          return _j({'result': {'ok': true, 'id': a[0], 'stock': stock}});
         // (3.9.0) Administration
         case 'usersAdmin':
           return _j({'result': {'users': adminUsers, 'modules': [{'key': 'Dashboard', 'label': 'Dashboard'}, {'key': 'Log Book', 'label': 'Log Book', 'dateAdmin': true}, {'key': 'Machinery Billing', 'label': 'Machinery Billing'}], 'managedBySuper': usersBySuper, 'canCreateSuper': false}});

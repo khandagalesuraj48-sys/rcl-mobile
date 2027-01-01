@@ -131,10 +131,12 @@ class LxRow {
   /// (3.225.0, Mechanical update-357) its overtime From – To on a row by KM (otOn: shown); otTyped: an entry of before whose hours were typed
   bool otOn = false, otTyped = false;
   String otFrom = '', otTo = '';
+  /// (3.274.0, Mechanical update-396) "Meter changed": its Start is the new meter's – not held against the Close before it, never moved by itself
+  bool nm = false;
   /// (3.243.0, Mechanical update-363) the times of a row by Time as they stand on the screen (a time half typed too); null = as loaded
   List<List<String>>? sl;
 
-  static const compared = ['shift', 'mode', 'half', 'okm', 'ckm', 'ohr', 'chr', 'tStart', 'tEnd', 'tBrk', 'tSlots', 'trip', 'challan', 'remark', 'chFrom', 'chTo', 'work', 'odSet', 'itemSig', 'otOn', 'otFrom', 'otTo'];
+  static const compared = ['shift', 'mode', 'half', 'okm', 'ckm', 'ohr', 'chr', 'tStart', 'tEnd', 'tBrk', 'tSlots', 'trip', 'challan', 'remark', 'chFrom', 'chTo', 'work', 'odSet', 'itemSig', 'otOn', 'otFrom', 'otTo', 'nm'];
 
   Object? operator [](String f) => switch (f) {
         'key' => key,
@@ -161,6 +163,7 @@ class LxRow {
         'otOn' => otOn,
         'otFrom' => otFrom,
         'otTo' => otTo,
+        'nm' => nm,
         _ => null,
       };
 
@@ -232,6 +235,7 @@ class LxRow {
     ..otTyped = otTyped
     ..otFrom = otFrom
     ..otTo = otTo
+    ..nm = nm
     ..sl = sl == null ? null : [for (final t in sl!) [...t]]
     ..pick = pick == null ? null : {...pick!};
 }
@@ -257,7 +261,7 @@ class LxBox {
 class LxFig {
   Object wk = '', wh = '';
   num need = 0, open = 0, iss = 0, close = 0;
-  bool bad = false, changed = false, odBox = false, odTyped = false, overCap = false, misK = false, misH = false, fixable = false;
+  bool bad = false, changed = false, odBox = false, odTyped = false, overCap = false, misK = false, misH = false, fixable = false, meterNew = false, meterAsk = false;
   String total = '–', note = '', gapNote = '', slotNote = '', overNote = '';
   LxBox? box;
   num ot = 0; // (3.225.0, update-357) its overtime hours
@@ -555,6 +559,7 @@ class LogEdit {
       final x = LxRow()
         ..key = _s(r['key'])
         ..half = r['half'] == true || r['half'] == 1
+        ..nm = RegExp('^New meter', caseSensitive: false).hasMatch(_s(r['meter']))
         ..date = _s(r['date'])
         ..shift = _s(r['shift']).isEmpty ? 'Full Day' : _s(r['shift']);
       final mo = _s(r['mode']), un = _s(r['unit']);
@@ -877,7 +882,8 @@ class LogEdit {
       f.iss = issued(r);
       f.close = r2(open + f.iss - f.need);
       // Start must be the Close just before it (the row above, or the entry before these dates)
-      final expK = km ? prevRead(i, 'ckm') : null, expH = hr ? prevRead(i, 'chr') : null;
+      final nm = nmOf(r), expK = km && !nm ? prevRead(i, 'ckm') : null, expH = hr && !nm ? prevRead(i, 'chr') : null;
+      f.meterNew = nm;
       final grp = slotRows(r), inShift = later(r) && (!ho || grp.sublist(0, grp.indexOf(r)).any((x) => hasHr(way(x))));
       final okm = r.okm, ohr = r.ohr;
       final misK = expK != null && (okm == '' || _n0(okm) < expK || (inShift && _n0(okm) > expK));
@@ -892,6 +898,7 @@ class LogEdit {
         f.note = '${inShift && !ho ? 'This work starts where the row above closed: ' : 'Start cannot be less than '}$what (Close of ${inShift ? 'the row above' : 'the last reading before it'})'
             '${r.lock != null ? (r.lock!['ap'] != null ? ' – this entry was approved: lower the Close before it' : ' – this entry is in RA Bill ${r.lock!['billNo']}: lower the Close before it') : ''}';
         f.fixable = r.lock == null;
+        f.meterAsk = r.lock == null && !inShift;
       } else if (gapK > 0 || gapH > 0) {
         f.gapNote = [if (gapK > 0) '${fmtNum(gapK)} km', if (gapH > 0) '${fmtNum(gapH)} hr'].join(' + ') + (inShift ? ' not worked between the rows – not counted' : ' ran elsewhere before this entry – not counted');
       }
@@ -981,7 +988,7 @@ class LogEdit {
     final i = rows.indexOf(r), ni = nextReader(i, f);
     // update-77: a machinery on hours – another ENTRY never moves; only the next row of the SAME shift, while it starts where this row closed
     final hoStop = f == 'chr' && ho && ni > -1 && (slot(rows[ni]) != slot(r) || js(rows[ni].ohr) != js(was));
-    final nx = ni > -1 && rows[ni].lock == null && !hoStop ? rows[ni] : null;
+    final nx = ni > -1 && rows[ni].lock == null && !hoStop && !nmOf(rows[ni]) ? rows[ni] : null;
     if (nx == null) return null;
     nx[f == 'ckm' ? 'okm' : 'ohr'] = r[f];
     return nx;
@@ -1022,11 +1029,19 @@ class LogEdit {
   void place(LxRow r) {
     sort();
     final i = rows.indexOf(r), pk = prevRead(i, 'ckm'), ph = prevRead(i, 'chr');
-    if (hasKm(way(r)) && pk != null) r.okm = pk;
-    if (hasHr(way(r)) && ph != null && (!ho || r.isNew || r.ohr == '')) r.ohr = ph; // (a machinery on hours: a saved entry keeps its own Start)
+    if (hasKm(way(r)) && pk != null && !nmOf(r)) r.okm = pk;
+    if (hasHr(way(r)) && ph != null && !nmOf(r) && (!ho || r.isNew || r.ohr == '')) r.ohr = ph; // (a machinery on hours: a saved entry keeps its own Start)
     final nk = nextReader(i, 'ckm'), nh = nextReader(i, 'chr');
-    if (nk > -1 && rows[nk].lock == null && hasKm(way(r)) && r.ckm != '') rows[nk].okm = r.ckm;
-    if (!ho && nh > -1 && rows[nh].lock == null && hasHr(way(r)) && r.chr != '') rows[nh].ohr = r.chr;
+    if (nk > -1 && rows[nk].lock == null && !nmOf(rows[nk]) && hasKm(way(r)) && r.ckm != '') rows[nk].okm = r.ckm;
+    if (!ho && nh > -1 && rows[nh].lock == null && !nmOf(rows[nh]) && hasHr(way(r)) && r.chr != '') rows[nh].ohr = r.chr;
+  }
+
+  /// A row marked "Meter changed" (only a first row of its shift that reads a meter – the web's lxNm).
+  bool nmOf(LxRow r) => r.nm && !later(r) && (hasKm(way(r)) || hasHr(way(r)));
+
+  /// "Meter changed" / "Undo".
+  void meterSet(LxRow r, bool on) {
+    if (r.lock == null) r.nm = on;
   }
 
   /// "Use it": the suggested Start (the Close before it).
@@ -1051,7 +1066,7 @@ class LogEdit {
     rows = rows.where((r) => !gone.contains(r)).toList();
     for (var i = 0; i < rows.length; i++) {
       final r = rows[i];
-      if (r.lock != null) continue;
+      if (r.lock != null || nmOf(r)) continue;
       final pk = prevRead(i, 'ckm'), ph = prevRead(i, 'chr');
       if (hasKm(way(r)) && pk != null) r.okm = pk;
       if (hasHr(way(r)) && ph != null && !ho) r.ohr = ph;
@@ -1305,6 +1320,7 @@ class LogEdit {
         final trips = g.fold<num>(0, (a, x) => a + _n0(x.trip));
         out.add({
           'key': own,
+          if (nmOf(r) != (r.orig?['nm'] == true)) 'meter': nmOf(r) ? 'new' : 'old', // (Mechanical update-396) only when changed
           'same': g.every((x) => !x.isNew && !changed(x) && x.key == own) && pc[own] == g.length,
           'half': r.half, 'date': r.date, 'shift': r.shift, 'mode': w,
           'openingKm': k ? rr.okm : '', 'closingKm': k ? z.ckm : '', 'openingHr': h ? rr.ohr : '', 'closingHr': h ? z.chr : '',
@@ -1328,6 +1344,7 @@ class LogEdit {
       out.add({
         'key': own,
         if (one) 'joinRows': true,
+        if (nmOf(r) != (r.orig?['nm'] == true)) 'meter': nmOf(r) ? 'new' : 'old', // (Mechanical update-396) only when changed
         'same': !r.isNew && !changed(r) && r.key == own && !one,
         'half': r.half, 'date': r.date, 'shift': r.shift, 'mode': w,
         'openingKm': k ? r.okm : '', 'closingKm': k ? r.ckm : '', 'openingHr': h ? r.ohr : '', 'closingHr': h ? r.chr : '',
