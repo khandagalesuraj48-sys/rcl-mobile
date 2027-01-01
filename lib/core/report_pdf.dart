@@ -64,7 +64,7 @@ class _Pages {
 /// The PDF of what Share carries ([sh]) – the same machinery and order as the screen.
 Uint8List reportSharePdf(RShare sh) {
   const ink = 0x0F172A, muted = 0x64748B, line = 0xE2E8F0, headFill = 0xEEF2F7;
-  const tones = {'bad': (0xB91C1C, 0xFEE2E2), 'more': (0xB45309, 0xFEF3C7), 'ok': (0x047857, 0xD1FAE5), 'less': (0x065F46, 0xD1FAE5), 'check': (0xC2410C, 0xFFEDD5), 'na': (0x64748B, 0xEEF1F3)};
+  const tones = {'bad': (0xB91C1C, 0xFEE2E2), 'more': (0xB45309, 0xFEF3C7), 'ok': (0x047857, 0xD1FAE5), 'less': (0x065F46, 0xD1FAE5), 'check': (0xC2410C, 0xFFEDD5), 'est': (0x3730A3, 0xE0E7FF), 'na': (0x64748B, 0xEEF1F3)};
   const double m = 34, w = 595.28 - 2 * m, bottom = 842 - m - 22;
   final cw = <double>[24, 108, 60, 56, 74, 74];
   cw.add(w - cw.fold<double>(0, (a, x) => a + x));

@@ -1,19 +1,22 @@
-# 3.275.0
+# 3.276.0
 <en-US>
-• What HR enters for your salary is in Salary › Salary changes: days or an amount deducted, arrears, and why.
-• “This is not right”: write to HR there. The answer comes in the same place.
-• A loan or advance entered by HR starts only after you agree with an OTP.
-• Approvals: see the salary before and after, and the documents.
+• Diesel average is on the diesel used: opening + issued − what was found in the tank.
+• The working is shown under the average in the Log Book print and reports.
+• Without a tank check: "Estimated – Unverified", never Good.
+• Submitted bills print as they were.
+• Salary: last month beside this month.
 </en-US>
 <mr-IN>
-• HR ने पगारात केलेला बदल Salary › पगारातले बदल इथे दिसतो: कापलेले दिवस किंवा रक्कम, थकीत पगार आणि कारण.
-• “हे बरोबर नाही”: तिथूनच HR ला लिहा. उत्तर त्याच ठिकाणी येते.
-• HR ने टाकलेले loan किंवा advance तुम्ही OTP ने मान्य केल्यावरच सुरू होते.
-• Approvals: पगार आधी आणि नंतर किती, आणि कागद पाहता येतात.
+• Diesel average वापरलेल्या diesel वर: opening + दिलेले − tank मध्ये मोजलेले.
+• Log Book print आणि reports मध्ये average खाली हिशोब दिसतो.
+• Tank check नसेल तर "Estimated – Unverified", Good नाही.
+• Submit झालेली bills आधीसारखीच print होतात.
+• Salary: मागचा महिना आणि चालू महिना.
 </mr-IN>
 <hi-IN>
-• HR ने वेतन में जो बदलाव किया वह Salary में दिखता है: काटे गए दिन या रकम, बकाया वेतन और कारण.
-• “यह सही नहीं है”: वहीं से HR को लिखें. जवाब वहीं आता है.
-• HR का डाला हुआ loan या advance आपके OTP से मान्य करने पर ही शुरू होता है.
-• Approvals: वेतन पहले और बाद में कितना, और कागज़ देखें.
+• Diesel average अब इस्तेमाल हुए diesel पर: opening + दिया गया − tank में नापा हुआ.
+• Log Book print और reports में average के नीचे हिसाब दिखता है.
+• Tank check न हो तो "Estimated – Unverified", Good नहीं.
+• Submit हुए bills पहले जैसे ही print होते हैं.
+• Salary: पिछला महीना और चालू महीना.
 </hi-IN>

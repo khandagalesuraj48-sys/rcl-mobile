@@ -154,6 +154,14 @@ String ledgerHelp(String loc, List<String> places) {
   return ('ok', 'Working', 'good');
 }
 
+/// (Mechanical update-397) the word of its diesel: no tank check – never "OK"; less than nothing used – a warning (the web's lbDTag).
+String lbDieselWord(Map<String, dynamic> m) => m['avgFlag'] == 'invalid'
+    ? 'Check reading – Invalid data'
+    : m['avgFlag'] == 'est'
+        ? 'Estimated – Unverified${lbDieselHigh(m) ? ' (+${lbN(m['extraPct'])}%)' : ''}'
+        : lbDieselHigh(m)
+            ? 'High +${lbN(m['extraPct'])}%'
+            : 'OK';
 bool lbDieselHigh(Map<String, dynamic> m) => _s(m['extraPct']).isNotEmpty && _n(m['extraPct']) > 10 && _n(m['extra']) > 10;
 
 const kLbChips = [('all', 'All'), ('idle', 'Idle / no work'), ('diesel', 'Diesel high'), ('low', 'Worked less than half the days')];

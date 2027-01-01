@@ -49,19 +49,22 @@ const _goldText = C.goldOnBrand, _soft = C.onBrandSoft, _green = C.onBrandSoft;
 String _mName(String ym) => ym.length >= 7 ? _monFull[(int.tryParse(ym.substring(5, 7)) ?? 1) - 1] : ym;
 String _dmy(String ymd) => ymd.length >= 10 ? '${ymd.substring(8, 10)}-${ymd.substring(5, 7)}-${ymd.substring(0, 4)}' : ymd;
 
+/// (3.276.0) a month that is over but not saved by HR yet: its whole month is counted – nothing is "live" or "so far", and it is not final
+bool _over(Map pay) => pay['state'] != 'saved' && '${pay['upto'] ?? ''}'.length >= 10 && '${pay['today'] ?? ''}'.length >= 7 && '${pay['today']}'.substring(0, 7).compareTo('${pay['month'] ?? ''}') > 0;
+
 /// Is his salary of the month there to be shown?
 bool payOn(Map pay) => pay['on'] == true && pay['now'] is Map;
 
 /// (UI V3) the amount on the blue: plain white – a colour run through the figures made them hard to read
 Widget _goldAmount(String v, {required Key key, double size = 30}) => m.Text(v, key: key, maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontSize: px(size), fontWeight: FontWeight.w600, color: Colors.white, height: 1.1));
 
-Widget _stateChip(bool saved, {Key? key}) => Container(
+Widget _stateChip(bool saved, {Key? key, bool over = false}) => Container(
       key: key,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: saved ? _goldText : _green)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: saved || over ? _goldText : _green)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (!saved) Container(width: 6, height: 6, margin: const EdgeInsets.only(right: 5), decoration: const BoxDecoration(color: _green, shape: BoxShape.circle)),
-        m.Text(saved ? _t('SAVED', 'SAVED') : _t('LIVE', 'LIVE'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: saved ? _goldText : C.onBrandSoft)),
+        if (!saved && !over) Container(width: 6, height: 6, margin: const EdgeInsets.only(right: 5), decoration: const BoxDecoration(color: _green, shape: BoxShape.circle)),
+        m.Text(saved ? _t('SAVED', 'SAVED') : over ? _t('NOT FINAL', 'अंतिम नाही') : _t('LIVE', 'LIVE'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: saved || over ? _goldText : C.onBrandSoft)),
       ]),
     );
 
@@ -70,7 +73,7 @@ Widget _stateChip(bool saved, {Key? key}) => Container(
 Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
   if (!payOn(pay)) return null;
   final n = pay['now'] as Map, saved = pay['state'] == 'saved', month = '${pay['month'] ?? ''}', md = _n(pay['month_days']), pd = _n(n['pay_days']), upto = '${pay['upto'] ?? ''}';
-  final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
+  final till = !saved && !_over(pay) && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
   Widget fig(String en, String mr, String v, Key key, Color c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _soft)),
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, key: key, style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: c))),
@@ -88,10 +91,10 @@ Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
               child: m.Text(_t('${_mName(month).toUpperCase()} SALARY$till', '${_mName(month).toUpperCase()} चा पगार$till'),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .6, color: _soft))),
           const SizedBox(width: 6),
-          _stateChip(saved, key: const Key('pl-state')),
+          _stateChip(saved, over: _over(pay), key: const Key('pl-state')),
         ]),
         const SizedBox(height: 8),
-        Text(saved ? 'Net in hand' : 'Net in hand so far', mr: saved ? 'हातात येणारा पगार' : 'आतापर्यंत हातात येणारा पगार', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _soft)),
+        Text(saved || _over(pay) ? 'Net in hand' : 'Net in hand so far', mr: saved || _over(pay) ? 'हातात येणारा पगार' : 'आतापर्यंत हातात येणारा पगार', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _soft)),
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _goldAmount(_rs(n['net']), key: const Key('pl-net'), size: 34)),
         const SizedBox(height: 10),
         ClipRRect(
@@ -184,7 +187,7 @@ class _MySalaryState extends State<MySalaryScreen> {
     final tdsWhy = ap != null && ap['tds_why'] is String ? ap['tds_why'] as String : null;
     final tdsOn = tdsWhy == null ? _n(n['tds']) > 0 : tdsWhy != 'off' && tdsWhy != 'noset';
     final year = month.length >= 4 ? month.substring(0, 4) : '', extra = _n(n['extra']) + _n(n['overtime']) + _n(n['other_earn']), adjs = ((n['adjs'] as List?) ?? const []).whereType<Map>().toList(); // (3.275.0, rcl-hr step 57) adjs: his salary adjustments
-    final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
+    final till = !saved && !_over(pay) && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
     final red = sk.tint(C.red, C.redSoft).$1;
     String minus(Object? v) => '− ${_rs(v)}';
 
@@ -291,7 +294,7 @@ class _MySalaryState extends State<MySalaryScreen> {
                     child: m.Text('${_t(_mName(month).toUpperCase(), _mName(month).toUpperCase())} $year$till',
                         key: const Key('ms-month'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .7, color: _soft))),
                 const SizedBox(width: 6),
-                _stateChip(saved, key: const Key('ms-state')),
+                _stateChip(saved, over: _over(pay), key: const Key('ms-state')),
               ]),
               const SizedBox(height: 12),
               ClipRRect(
@@ -312,7 +315,7 @@ class _MySalaryState extends State<MySalaryScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Net in hand', mr: 'हातात येणारा पगार', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
-                  m.Text('${pdfAmount(_n(n['gross']).round())} − ${pdfAmount(_n(n['deductions']).round())}${saved ? '' : _t(' · so far', ' · आतापर्यंत')}',
+                  m.Text('${pdfAmount(_n(n['gross']).round())} − ${pdfAmount(_n(n['deductions']).round())}${saved || _over(pay) ? '' : _t(' · so far', ' · आतापर्यंत')}',
                       key: const Key('ms-net-how'), style: const TextStyle(fontSize: 13, color: _soft)),
                 ]),
               ),
@@ -326,6 +329,8 @@ class _MySalaryState extends State<MySalaryScreen> {
         child: m.Text(
             saved
                 ? _t('The salary HR saved for ${_mName(month)}.', 'HR ने ${_mName(month)} साठी save केलेला पगार.')
+                : _over(pay)
+                    ? _t('Final after HR approval. Extra days are added by HR when the month is verified.', 'HR मंजुरीनंतर अंतिम. महिना verify करताना जादा दिवस HR जोडते.')
                 : _t('Final after HR approval at the month end. Extra days are added by HR when the month is verified.', 'महिन्याच्या शेवटी HR मंजुरीनंतर अंतिम. जादा दिवस HR महिना verify करताना जोडते.'),
             key: const Key('ms-note'),
             textAlign: TextAlign.center,

@@ -322,7 +322,7 @@ class Assistant {
       final k = jsTrue(r['statusCode']) ? js(r['statusCode']) : 'no status';
       n[k] = (n[k] ?? 0) + 1;
     }
-    final over = [for (final (i, r) in rows.indexed) if (r['statusCode'] == 'bad' || r['statusCode'] == 'more') (i, r)]
+    final over = [for (final (i, r) in rows.indexed) if (const ['bad', 'more'].contains(r['estCode'] ?? r['statusCode'])) (i, r)]
       ..sort((x, y) {
         final c = jsN(y.$2['excess']).compareTo(jsN(x.$2['excess']));
         return c != 0 ? c : x.$1.compareTo(y.$1);

@@ -41,7 +41,7 @@ class VehAlert {
         return '${tr(s == 'over' ? 'Service overdue' : 'Service due')}: ${parts.join(', ')}';
       case 'avg':
         final pct = m['pct'] is num ? ', +${(m['pct'] as num).round()}%' : '';
-        return '${tr(s == 'bad' ? 'Bad average' : 'More diesel')}: ${m['actual']} (${tr('standard')} ${m['std']})$pct';
+        return '${tr(s == 'bad' ? 'Bad average' : 'More diesel')}${m['est'] == true ? ' (${tr('estimated')})' : ''}: ${m['actual']} (${tr('standard')} ${m['std']})$pct';
     }
     return '';
   }

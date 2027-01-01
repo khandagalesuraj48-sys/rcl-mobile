@@ -268,6 +268,35 @@ List<Map<String, dynamic>>? lbWorkRows(Map<String, dynamic> r) {
   return (how: 'split', kmpl: r2(km / dKm), lph: hrStd, hrDiesel: dHr, kmDiesel: dKm);
 }
 
+/// (3.276.0, Mechanical update-397) THE ACTUAL DIESEL AVERAGE – the server's tankUse_ and the web's tankUse: opening + issued − closing, both FOUND at the tank checks
+/// (logPrintExtra `avgChecks`); one of them not known: an estimate, said so, never silently 0. Debit Basis diesel and the runs debited are out – once. No money reads it.
+typedef TankUse = ({String kind, num open, bool openKnown, num? close, num issued, num debit, num run, num used, String bad});
+TankUse tankUse(Map? x, num issued, num debit, num run) {
+  bool has(Object? o) => o is Map && !_blank(o['physical']) && (num.tryParse('${o['physical']}') ?? -1) >= 0;
+  final o = x?['open'], c = x?['close'], kO = has(o) || x?['start'] == true, kC = has(c);
+  final num open = has(o) ? r2(_n((o as Map)['physical'])) : 0;
+  final num? close = kC ? r2(_n((c as Map)['physical'])) : null;
+  final net = r2(issued - debit - run), used = close != null ? r2(open + net - close) : net;
+  return (kind: kO && kC ? 'actual' : 'est', open: open, openKnown: kO, close: close, issued: r2(issued), debit: r2(debit), run: r2(run), used: used, bad: used > 0 ? '' : used < 0 ? 'neg' : 'zero');
+}
+
+/// "OPENING 0 + ISSUED 469.3 − CLOSING 90 = 379.3 L"
+String tankUseCalc(TankUse u) =>
+    '${u.close != null && u.openKnown ? 'OPENING ${fmt(u.open)} + ' : ''}ISSUED ${fmt(u.issued)}${u.debit > 0 ? ' − DEBIT BASIS ${fmt(u.debit)}' : ''}${u.run > 0 ? ' − RUN DEBITED ${fmt(u.run)}' : ''}'
+    '${u.close != null ? ' − CLOSING ${fmt(u.close!)}' : ''}${u.close != null || u.debit > 0 || u.run > 0 ? ' = ${fmt(u.used)} L' : ' L'}';
+
+/// A reading that cannot be one entry's work (the Dashboard's limits): a warning, nothing is changed.
+List<String> oddWork(List<Map> list) => [
+      for (final r in list) ...[
+        if (_n(r['whr']) > 24) '${showDate(_s(r['date']))}: ${fmt(r['whr'])} HOURS IN ONE ENTRY',
+        if (_n(r['wkm']) > 800) '${showDate(_s(r['date']))}: ${fmt(r['wkm'])} KM IN ONE ENTRY',
+      ]
+    ];
+final _runRe = RegExp(r'^Start gap( \(external work\))? – .*? – reason: .*? – debit ([\d.]+) L \(([^)]*)\)$', caseSensitive: false);
+
+/// The litres of a run away from the site debited in an entry (the web's runOf).
+num runLitres(Object? meter) => num.tryParse(_runRe.firstMatch(_s(meter))?.group(2) ?? '') ?? 0;
+
 /// The last fill of the period is partly still in the tank (as the bill: tankLeft).
 Map<String, dynamic>? tankLeft(Map m, String u, List<Map> own, Map iss0, bool Function(String) isDebit, num raw) {
   final kmStd = _n(m['kmStd']), hrStd = _n(m['hrStd']);
@@ -907,25 +936,34 @@ LbPrint logBookPrint({
     table.write('</tbody><tfoot><tr><td colspan="6" class="c">TOTAL</td><td class="n">${totWork.isEmpty ? '0' : totWork}</td><td></td><td class="n">${fmt(issued)}</td><td></td><td class="n">${tcs != null ? '' : fmt(sum('total'))}</td><td class="n">${fmt(tcs != null ? sum('used') : used)}</td><td></td><td></td><td></td><td></td></tr></tfoot></table>');
     String money(num v) => v != 0 ? '₹ ${nA(v)}' : '–';
     final allDebit = issued > 0 ? debitQty >= issued : m['supply'] == 'Debit Basis';
-    final dA = dual ? dualAvg(issued, tKm, tHr, kmStd, hrStd) : null;
+    // (3.276.0, update-397) the diesel USED; no avgChecks = a bill submitted before: its sheet stays as it was
+    final runA = r2(list.where((r) => _s(r['date']).compareTo(from) >= 0 && _s(r['date']).compareTo(to) <= 0 && !isDebitD(_s(r['date']))).fold<num>(0, (s, r) => s + runLitres(r['meter'])));
+    final au = extra['avgChecks'] is Map ? tankUse((extra['avgChecks'] as Map)[_key(_s(m['id']).isNotEmpty ? m['id'] : no)] as Map?, issued, debitQty, runA) : null;
+    final num aD = au == null ? issued : au.bad.isNotEmpty ? 0 : au.used, aKm = au != null ? tKmC : tKm, aHr = au != null ? tHrC : tHr;
+    final dA = dual ? dualAvg(aD, aKm, aHr, kmStd, hrStd) : null;
     final dualWord = dA == null
         ? ''
         : dA.how == 'split'
-            ? '${dA.kmpl.toStringAsFixed(2)} KM / LTR<br>${fmt(dA.lph)} LTR / HR (STD)<br><small>DRUM ${fmt(tHr)} HR × ${fmt(hrStd)} = ${fmt(dA.hrDiesel)} L AT STANDARD · VEHICLE ${fmt(issued)} − ${fmt(dA.hrDiesel)} = ${fmt(dA.kmDiesel)} L → ${fmt(tKm)} KM ÷ ${fmt(dA.kmDiesel)} L</small>'
+            ? '${dA.kmpl.toStringAsFixed(2)} KM / LTR<br>${fmt(dA.lph)} LTR / HR (STD)<br><small>DRUM ${fmt(aHr)} HR × ${fmt(hrStd)} = ${fmt(dA.hrDiesel)} L AT STANDARD · VEHICLE ${fmt(aD)} − ${fmt(dA.hrDiesel)} = ${fmt(dA.kmDiesel)} L → ${fmt(aKm)} KM ÷ ${fmt(dA.kmDiesel)} L</small>'
             : dA.how == 'short'
-                ? '–<br><small>THE HOURS ALONE NEED ${fmt(dA.hrDiesel)} L (${fmt(tHr)} HR × ${fmt(hrStd)}), ${fmt(issued)} L GIVEN – CHECK THE READINGS</small>'
+                ? '–<br><small>THE HOURS ALONE NEED ${fmt(dA.hrDiesel)} L (${fmt(aHr)} HR × ${fmt(hrStd)}), ${fmt(aD)} L ${au != null ? 'USED' : 'GIVEN'} – CHECK THE READINGS</small>'
                 : dA.how == 'km'
-                    ? '${dA.kmpl.toStringAsFixed(2)} KM / LTR${tHr != 0 ? '' : '<br><small>NO HOURS IN THE LOG BOOK</small>'}'
+                    ? '${dA.kmpl.toStringAsFixed(2)} KM / LTR${aHr != 0 ? '' : '<br><small>NO HOURS IN THE LOG BOOK</small>'}'
                     : dA.how == 'hr'
                         ? '${dA.lph.toStringAsFixed(2)} LTR / HR<br><small>NO KM IN THE LOG BOOK</small>'
                         : '–';
-    final avgWord = allDebit || issued == 0
+    final avgWord0 = allDebit || !(aD > 0)
         ? '–'
         : isHr
-            ? (tHr != 0 ? '${(issued / tHr).toStringAsFixed(2)} LTR / HR' : '–')
+            ? (aHr != 0 ? '${(aD / aHr).toStringAsFixed(2)} LTR / HR' : '–')
             : dual
                 ? dualWord
-                : (tKm != 0 ? '${(tKm / issued).toStringAsFixed(2)} KM / LTR' : '–');
+                : (aKm != 0 ? '${(aKm / aD).toStringAsFixed(2)} KM / LTR' : '–');
+    final oddL = au != null ? oddWork(list) : const <String>[];
+    final avgWord = au == null || allDebit || (issued == 0 && au.close == null)
+        ? avgWord0
+        : '$avgWord0<br><small>${au.bad.isNotEmpty && au.close != null && au.openKnown ? 'CHECK THE TANK CHECK / DIESEL: ' : au.kind == 'actual' ? '' : '${au.bad.isNotEmpty ? '' : 'ESTIMATED – '}ACTUAL TANK CHECK NOT AVAILABLE${au.close == null ? '' : ' (OPENING)'}<br>'}${tankUseCalc(au)}</small>'
+            '${oddL.isNotEmpty ? '<br><small><b>CHECK THE METER READING –</b> ${_e(oddL.take(2).join('; '))}${oddL.length > 2 ? ' + ${oddL.length - 2} MORE' : ''}</small>' : ''}';
     final stdWord = [if (hasKm(u) && kmStd != 0) 'STD ${fmt(kmStd)} KM/L', if (hasHr(u) && hrStd != 0) 'STD ${fmt(hrStd)} L/HR'].join(' · ');
     final verdict = allDebit
         ? 'DIESEL ON DEBIT – ALL DIESEL IS DEBITED'

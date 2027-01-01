@@ -391,6 +391,47 @@ void main() {
     expect(asked('myPayLive'), 2, reason: 'and read again behind');
   });
 
+  // (3.276.0 – his words of 01-01-2027: "user la last and curent month ch pn disayla haw")
+  testWidgets('(3.276.0) Salary: last month | this month – last month asked only when pressed; its working opens; none / a fault are said', (t) async {
+    phone(t);
+    final dec = livePay()..addAll({'month': '2026-09', 'upto': '2026-09-30', 'today': '2026-10-14'});
+    (dec['now'] as Map)['net'] = 24321;
+    final srv = await start(t, pay: livePay());
+    srv.hrPayLast = dec;
+    await toSalary(t);
+    expect(srv.hrPayAsked.length, 1, reason: 'last month is not asked by itself');
+    expect(amount(t, 'pl-net'), '${_rs}10,619');
+    await tapKey(t, 'slips-m-last');
+    await net(t);
+    final a = srv.hrPayAsked, d = DateTime.parse('${a.first}-01');
+    expect(a.last, DateTime(d.year, d.month - 1).toIso8601String().substring(0, 7), reason: 'the month before – also from January to December');
+    expect(amount(t, 'pl-net'), '${_rs}24,321');
+    expect(find.text('SEPTEMBER SALARY'), findsOneWidget, reason: 'the whole month – no "till"');
+    expect([find.text('NOT FINAL').evaluate().length, find.text('LIVE').evaluate().length, find.text('Net in hand so far').evaluate().length], [1, 0, 0]);
+    expect(find.text('Final after HR approval'), findsOneWidget);
+    await mySalary(t);
+    expect(find.byKey(const Key('ms-card')), findsOneWidget);
+    expect((t.widget(find.byKey(const Key('ms-month'))) as Text).data, startsWith('SEPTEMBER'));
+    await t.pageBack();
+    await settle(t, 600);
+    await tapKey(t, 'slips-m-now');
+    expect(amount(t, 'pl-net'), '${_rs}10,619', reason: 'this month again, at once');
+  });
+
+  for (final (why, key) in [({'ok': true, 'on': false, 'why': 'joined', 'month': '2026-09'}, 'slips-last-none'), ({'error': 'HR is very busy right now.', 'code': 'busy'}, 'slips-last-err')]) {
+    testWidgets('(3.276.0) Salary: last month – $key', (t) async {
+      phone(t);
+      final srv = await start(t, pay: livePay());
+      srv.hrPayLast = why;
+      await toSalary(t);
+      await tapKey(t, 'slips-m-last');
+      await settle(t, 9000);
+      await net(t);
+      expect(find.byKey(Key(key)), findsOneWidget);
+      expect(find.byKey(const Key('pl-top')), findsNothing, reason: 'never this month\'s amount under last month');
+    });
+  }
+
   testWidgets('(3.232.0) no Payroll settings / an HR server of before: Salary shows his slips only – no card', (t) async {
     phone(t);
     await start(t, pay: {'ok': true, 'on': false, 'why': 'settings', 'month': '2026-10'});
@@ -441,6 +482,21 @@ void main() {
     await settle(t, 3000);
     await pics(t);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t226_team_after.png'));
+  }, tags: ['golden']);
+
+  testWidgets('(3.276.0) picture: Salary – last month chosen', (t) async {
+    phone(t);
+    final srv = await start(t, pay: livePay());
+    final sep = livePay()..addAll({'month': '2026-12', 'upto': '2026-12-31', 'today': '2027-01-01'});
+    for (final e in {'net': 24321, 'gross': 26500, 'deductions': 2179, 'pay_days': 29}.entries) {
+      (sep['now'] as Map)[e.key] = e.value;
+    }
+    srv.hrPayLast = sep..['month_days'] = 31;
+    await toSalary(t);
+    await tapKey(t, 'slips-m-last');
+    await net(t);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/t276_salary_last.png'));
   }, tags: ['golden']);
 
   testWidgets('(3.233.0) pictures: Salary with this month on top; My salary in one card – PF only', (t) async {

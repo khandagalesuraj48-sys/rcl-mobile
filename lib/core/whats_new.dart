@@ -25,6 +25,19 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(96, '01-01-2027', [
+    'Diesel average is now on the diesel used: opening + issued − what was found in the tank at the end.',
+    'The working is written under the average in the Log Book print and in the reports.',
+    'No tank check: the average is “Estimated – Unverified” – never shown as Good.',
+    'Bills already submitted open and print exactly as they were.',
+    'My Attendance → Salary: last month\'s salary beside this month\'s.',
+  ], [
+    'Diesel average आता वापरलेल्या diesel वर येतो: opening + दिलेले − शेवटी tank मध्ये मोजलेले.',
+    'Log Book print आणि reports मध्ये average खाली त्याचा हिशोब दिसतो.',
+    'Tank check नसेल तर average “Estimated – Unverified” – तो Good म्हणून कधीच दिसत नाही.',
+    'आधी submit झालेली bills जशी होती तशीच उघडतात आणि print होतात.',
+    'My Attendance → Salary: या महिन्याबरोबर मागच्या महिन्याचा पगारही दिसतो.',
+  ]),
   News(95, '01-01-2027', [
     'What HR enters for your salary is in Salary › Salary changes: days or an amount deducted, arrears, and why.',
     '“This is not right”: write to HR there. The answer comes in the same place.',
