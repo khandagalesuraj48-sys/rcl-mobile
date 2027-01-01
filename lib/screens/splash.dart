@@ -17,30 +17,26 @@ import '../core/update.dart' show appVersion;
 import '../ui/brand.dart' show Product, brandWord;
 import '../ui/crest.dart';
 import '../ui/t.dart';
+import '../ui/tokens.dart';
 import '../ui/sys_bars.dart';
 
 /// The colours of the design.
 class SplashC {
-  static const navy = Color(0xFF0A0E22); // the top of the dark scene
-  static const navyMid = Color(0xFF161B36), navyDeep = Color(0xFF16225A); // its middle and its bottom
-  static const band = Color(0xFF0F1638); // under the wave
-  static const ink = Color(0xFF14224F); // the name on the light scene
-  static const cream = Color(0xFFFBF3DE), pearl = Color(0xFFEFF1FA), bandLight = Color(0xFFDFE2EC);
-  static const track = Color(0xFF2B3354), trackLight = Color(0xFFC6CAD3);
+  static const navy = Color(0xFF070D24), navyMid = Color(0xFF16286A), navyDeep = Color(0xFF24408A); // the one brand gradient
 }
 
-/// The scene's own colours: dark or light.
+/// The scene's own colours. (UI V3) The opening is the brand's navy in the light and the dark mode alike.
 class _Tone {
   const _Tone(this.dark);
   final bool dark;
-  List<Color> get sky => dark ? const [SplashC.navy, SplashC.navyMid, SplashC.navyDeep] : const [SplashC.cream, Color(0xFFF4EDDD), SplashC.pearl];
-  Color get band => dark ? SplashC.band : SplashC.bandLight;
-  Color get lines => kCrestGold.withValues(alpha: dark ? .3 : .42);
-  Color get name => dark ? Colors.white : SplashC.ink;
-  Color get soft => dark ? const Color(0xFFB9C0D9) : const Color(0xFF5A6382);
-  Color get faint => dark ? const Color(0xFF5E6788) : const Color(0xFFA9AFC2);
-  Color get label => dark ? Colors.white : const Color(0xFF0F1830);
-  Color get track => dark ? SplashC.track : SplashC.trackLight;
+  List<Color> get sky => const [SplashC.navy, SplashC.navyMid, SplashC.navyDeep];
+  Color get band => const Color(0xFF0F1B45);
+  Color get lines => kCrestGold.withValues(alpha: .2);
+  Color get name => Colors.white;
+  Color get soft => C.onBrandSoft;
+  Color get faint => C.onBrandSoft;
+  Color get label => Colors.white;
+  Color get track => const Color(0x33FFFFFF);
 }
 
 class SplashScreen extends StatelessWidget {
@@ -59,9 +55,9 @@ class SplashScreen extends StatelessWidget {
     // (3.154.0) light when the phone is light, dark when it is dark
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SysBars.on(darkTop: dark, darkBottom: dark), // (3.203.0) ui/sys_bars.dart
+      value: SysBars.on(darkTop: true, darkBottom: true), // (3.203.0) ui/sys_bars.dart
       child: Scaffold(
-        backgroundColor: dark ? SplashC.navy : SplashC.cream,
+        backgroundColor: SplashC.navyDeep,
         body: SplashScene(
             dark: dark,
             bottom: (s) => _Progress(s: s, value: progress, tone: _Tone(dark)),
@@ -145,9 +141,9 @@ class SplashPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
         decoration: BoxDecoration(
-          color: const Color(0xE60B1024),
+          color: const Color(0xE60B1536),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0x4DE6B94E)),
+          border: Border.all(color: const Color(0x33FFFFFF)),
           boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 8))],
         ),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
@@ -163,13 +159,13 @@ class SplashButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FilledButton.icon(
         style: FilledButton.styleFrom(
-          backgroundColor: kCrestGold,
-          foregroundColor: const Color(0xFF2A1D00),
-          disabledBackgroundColor: const Color(0x66E6B94E),
-          disabledForegroundColor: const Color(0xB32A1D00),
+          backgroundColor: Colors.white,
+          foregroundColor: const Color(0xFF14265B),
+          disabledBackgroundColor: const Color(0x66FFFFFF),
+          disabledForegroundColor: const Color(0x9914265B),
           minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(fontFamily: 'Rubik', fontFamilyFallback: ['NotoDeva'], fontSize: 17, fontWeight: FontWeight.w800), // (the app's own letters)
+          textStyle: const TextStyle(fontFamily: 'Inter', fontFamilyFallback: ['NotoDeva'], fontSize: 17, fontWeight: FontWeight.w600), // (the app's own letters)
         ),
         onPressed: onPressed,
         icon: Icon(icon, size: 26),
@@ -240,7 +236,7 @@ class _Brand extends StatelessWidget {
             child: Text(Product.line.toUpperCase(),
                 key: const Key('splash-sub'),
                 maxLines: 1,
-                style: TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: s * .026, height: 1, letterSpacing: s * .026 * .32, color: tone.name)),
+                style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: s * .026, height: 1, letterSpacing: s * .026 * .32, color: tone.name)),
           ),
         ),
         if (full) ...[
@@ -249,7 +245,7 @@ class _Brand extends StatelessWidget {
             width: s * .7,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text('Build  •  Manage  •  Move Forward', key: const Key('splash-line'), maxLines: 1, style: TextStyle(fontFamily: 'Rubik', fontWeight: FontWeight.w600, fontSize: s * .03, height: 1, letterSpacing: s * .002, color: tone.soft)),
+              child: Text('Build  •  Manage  •  Move Forward', key: const Key('splash-line'), maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: s * .03, height: 1, letterSpacing: s * .002, color: tone.soft)),
             ),
           ),
         ],
@@ -283,7 +279,7 @@ class _VersionState extends State<_Version> {
   @override
   Widget build(BuildContext context) => v.isEmpty
       ? const SizedBox.shrink()
-      : MediaQuery.withNoTextScaling(child: Text('Version ${v.split(' ').first}', key: const Key('splash-version'), textAlign: TextAlign.center, maxLines: 1, style: TextStyle(fontFamily: 'Rubik', fontSize: (widget.s * .026).clamp(10.0, 14.0), color: widget.color)));
+      : MediaQuery.withNoTextScaling(child: Text('Version ${v.split(' ').first}', key: const Key('splash-version'), textAlign: TextAlign.center, maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontSize: (widget.s * .026).clamp(10.0, 14.0), color: widget.color)));
 }
 
 /// "Preparing your workspace..." with how far the opening is, and the bar – moving smoothly to each real step.
@@ -295,7 +291,7 @@ class _Progress extends StatelessWidget {
   Widget build(BuildContext context) {
     final still = MediaQuery.of(context).disableAnimations;
     final fs = (s * .0305).clamp(11.0, 17.0);
-    final style = TextStyle(fontFamily: 'Rubik', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.2, color: tone.label, fontWeight: FontWeight.w600);
+    final style = TextStyle(fontFamily: 'Inter', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.2, color: tone.label, fontWeight: FontWeight.w600);
     return MediaQuery.withNoTextScaling(
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: value.clamp(0.0, 1.0)),
@@ -305,7 +301,7 @@ class _Progress extends StatelessWidget {
           Row(children: [
             Expanded(child: Text('Preparing your workspace...', mr: 'तुमचे workspace तयार होत आहे...', key: const Key('splash-label'), maxLines: 1, overflow: TextOverflow.ellipsis, style: style)),
             const SizedBox(width: 12),
-            Text('${(v * 100).round()}%', key: const Key('splash-pct'), style: style.copyWith(fontWeight: FontWeight.w700)),
+            Text('${(v * 100).round()}%', key: const Key('splash-pct'), style: style.copyWith(fontWeight: FontWeight.w600)),
           ]),
           SizedBox(height: s * .024),
           SizedBox(height: math.max(5.0, s * .0153), child: CustomPaint(painter: _Bar(v, tone.track))),
@@ -326,7 +322,7 @@ class _SlowNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fs = (s * .0305).clamp(11.0, 17.0);
-    final style = TextStyle(fontFamily: 'Rubik', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.3, color: tone.soft, fontWeight: FontWeight.w500);
+    final style = TextStyle(fontFamily: 'Inter', fontFamilyFallback: const ['NotoDeva'], fontSize: fs, height: 1.3, color: tone.soft, fontWeight: FontWeight.w500);
     return Column(key: const Key('splash-slow'), mainAxisSize: MainAxisSize.min, children: [
       Text('Opening $site is taking longer than usual – the server is slow. It goes on by itself.',
           mr: '$site उघडायला नेहमीपेक्षा जास्त वेळ लागत आहे – server हळू आहे. ते आपोआप चालू राहील.', textAlign: TextAlign.center, style: style),

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart' hide Text;
 import '../screens/email_verify.dart';
 import 'scope.dart';
 import 't.dart';
+import 'tokens.dart';
 
 class MailStrip extends StatefulWidget {
   const MailStrip({super.key});
@@ -57,17 +58,17 @@ class _MailStripState extends State<MailStrip> {
       key: const Key('mail-strip'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-      decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(14)),
       child: Row(children: [
-        const Icon(Icons.mark_email_unread_outlined, size: 20, color: Color(0xFF715312)),
+        const Icon(Icons.mark_email_unread_outlined, size: 20, color: C.gold),
         const SizedBox(width: 8),
-        const Expanded(child: Text('Verify your e-mail', mr: 'तुमचा email verify करा', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF715312)))),
+        const Expanded(child: Text('Verify your e-mail', mr: 'तुमचा email verify करा', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.gold))),
         if (s.mailCanVerify)
           TextButton(
             key: const Key('mail-strip-go'),
-            style: TextButton.styleFrom(foregroundColor: const Color(0xFF715312), backgroundColor: Colors.white, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+            style: TextButton.styleFrom(foregroundColor: C.brandInk, backgroundColor: C.card, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
             onPressed: () => openVerifyEmail(context),
-            child: const Text('Verify now', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            child: const Text('Verify now', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ),
       ]),
     );

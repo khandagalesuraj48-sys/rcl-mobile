@@ -144,7 +144,7 @@ void main() {
     expect(t.widget<FilledButton>(find.byKey(const Key('tb-change'))).onPressed, isNull, reason: 'cannot be his: not chosen');
     await t.tap(find.byKey(const Key('tb-p-E-0815')));
     await settle(t, 300);
-    expect(t.widget<Icon>(find.byKey(const Key('tb-radio-E-0815'))).icon, Icons.radio_button_checked_rounded);
+    expect(t.widget<Icon>(find.byKey(const Key('tb-radio-E-0815'))).icon, Icons.radio_button_checked_outlined);
     await t.tap(find.byKey(const Key('tb-change')));
     await settle(t, 600);
     expect(find.byKey(const Key('tb-sure')), findsOneWidget, reason: 'asked once – what happens');

@@ -22,7 +22,7 @@ class AskBot extends StatelessWidget {
     final bot = Tooltip(
       message: tr('Ask'),
       child: Material(
-        color: Colors.white,
+        color: C.card,
         shape: CircleBorder(side: onLight ? const BorderSide(color: C.line) : BorderSide.none),
         elevation: onLight ? 0 : 2,
         shadowColor: Colors.black26,
@@ -43,7 +43,7 @@ class AskBot extends StatelessWidget {
     if (s == null) return bot;
     return ValueListenableBuilder<bool>(
       valueListenable: s.briefDue,
-      builder: (_, due, __) => Badge(isLabelVisible: due, smallSize: 11, backgroundColor: C.brandRed, child: bot),
+      builder: (_, due, __) => Badge(isLabelVisible: due, smallSize: 11, backgroundColor: C.badFill, child: bot),
     );
   }
 }

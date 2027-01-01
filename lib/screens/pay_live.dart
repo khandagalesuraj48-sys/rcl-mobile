@@ -43,7 +43,7 @@ num _n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
 String _days(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
 const _monFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const _monShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const _goldText = Color(0xFFF3D889), _soft = Color(0xFFC9D3EE), _green = Color(0xFF9DB4F5);
+const _goldText = C.goldOnBrand, _soft = C.onBrandSoft, _green = C.onBrandSoft;
 
 /// The month's own name ("December") and "05-12-2026"
 String _mName(String ym) => ym.length >= 7 ? _monFull[(int.tryParse(ym.substring(5, 7)) ?? 1) - 1] : ym;
@@ -52,11 +52,8 @@ String _dmy(String ymd) => ymd.length >= 10 ? '${ymd.substring(8, 10)}-${ymd.sub
 /// Is his salary of the month there to be shown?
 bool payOn(Map pay) => pay['on'] == true && pay['now'] is Map;
 
-Widget _goldAmount(String v, {required Key key, double size = 30}) => ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBEBB5), Color(0xFFE6B94E), Color(0xFFB8860B)], stops: <double>[0, .6, 1]).createShader(r),
-      child: m.Text(v, key: key, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
-    );
+/// (UI V3) the amount on the blue: plain white – a colour run through the figures made them hard to read
+Widget _goldAmount(String v, {required Key key, double size = 30}) => m.Text(v, key: key, maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontSize: px(size), fontWeight: FontWeight.w600, color: Colors.white, height: 1.1));
 
 Widget _stateChip(bool saved, {Key? key}) => Container(
       key: key,
@@ -64,7 +61,7 @@ Widget _stateChip(bool saved, {Key? key}) => Container(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: saved ? _goldText : _green)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (!saved) Container(width: 6, height: 6, margin: const EdgeInsets.only(right: 5), decoration: const BoxDecoration(color: _green, shape: BoxShape.circle)),
-        m.Text(saved ? _t('SAVED', 'SAVED') : _t('LIVE', 'LIVE'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: saved ? _goldText : const Color(0xFF7F99DF))),
+        m.Text(saved ? _t('SAVED', 'SAVED') : _t('LIVE', 'LIVE'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: saved ? _goldText : C.onBrandSoft)),
       ]),
     );
 
@@ -75,8 +72,8 @@ Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
   final n = pay['now'] as Map, saved = pay['state'] == 'saved', month = '${pay['month'] ?? ''}', md = _n(pay['month_days']), pd = _n(n['pay_days']), upto = '${pay['upto'] ?? ''}';
   final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
   Widget fig(String en, String mr, String v, Key key, Color c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _soft)),
-        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, key: key, style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: c))),
+        Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _soft)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v, key: key, style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: c))),
       ]);
   return Semantics(
     button: true,
@@ -89,7 +86,7 @@ Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
         Row(children: [
           Expanded(
               child: m.Text(_t('${_mName(month).toUpperCase()} SALARY$till', '${_mName(month).toUpperCase()} चा पगार$till'),
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: _soft))),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .6, color: _soft))),
           const SizedBox(width: 6),
           _stateChip(saved, key: const Key('pl-state')),
         ]),
@@ -99,7 +96,7 @@ Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
         const SizedBox(height: 10),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
-          child: LinearProgressIndicator(value: md > 0 ? (pd / md).clamp(0.0, 1.0).toDouble() : 0, minHeight: 6, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62)),
+          child: LinearProgressIndicator(value: md > 0 ? (pd / md).clamp(0.0, 1.0).toDouble() : 0, minHeight: 6, backgroundColor: const Color(0x24FFFFFF), color: C.goldOnBrand),
         ),
         const SizedBox(height: 6),
         m.Text(_t('${_days(pd)} of ${_days(md)} days paid', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस'), key: const Key('pl-sub'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
@@ -109,19 +106,19 @@ Widget? payTop(BuildContext context, Map pay, {required VoidCallback onOpen}) {
         Row(children: [
           Expanded(child: fig('Gross', 'Gross', _rs(n['gross']), const Key('pl-gross'), Colors.white)),
           Container(width: 1, height: 34, color: const Color(0x26FFFFFF), margin: const EdgeInsets.only(right: 12)),
-          Expanded(child: fig('Deductions', 'कपात', '− ${_rs(n['deductions'])}', const Key('pl-ded'), const Color(0xFFFF9DA8))),
+          Expanded(child: fig('Deductions', 'कपात', '− ${_rs(n['deductions'])}', const Key('pl-ded'), C.badOnBrand)),
         ]),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
               child: saved
                   ? const SizedBox.shrink()
-                  : const Text('Final after HR approval', mr: 'HR मंजुरीनंतर अंतिम', key: Key('pl-subject'), maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _soft))),
+                  : const Text('Final after HR approval', mr: 'HR मंजुरीनंतर अंतिम', key: Key('pl-subject'), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _soft))),
           Container(
             key: const Key('pl-see'),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: const Color(0xFFF2C15A), borderRadius: BorderRadius.circular(99)),
-            child: const Text('See how ›', mr: 'कसा मोजला ›', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1A1F33))),
+            decoration: BoxDecoration(color: C.brandLift, borderRadius: BorderRadius.circular(99)),
+            child: const Text('See how ›', mr: 'कसा मोजला ›', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.goldOnBrand)),
           ),
         ]),
       ]),
@@ -193,8 +190,8 @@ class _MySalaryState extends State<MySalaryScreen> {
 
     Widget na([String en = 'Not applicable', String mr = 'लागू नाही']) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: sk.tint(C.slate, C.slateSoft).$2, borderRadius: BorderRadius.circular(99)),
-          child: Text(en, mr: mr, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: sk.tint(C.slate, C.slateSoft).$1)),
+          decoration: BoxDecoration(color: fillOf(sk.tint(C.slate, C.slateSoft).$2), borderRadius: BorderRadius.circular(99)),
+          child: Text(en, mr: mr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.tint(C.slate, C.slateSoft).$1)),
         );
     Widget row(String key, String en, String mr, {String v = '', bool naOn = false, Widget? chip, String sub = '', Color? color, bool indent = false, bool last = false}) => Container(
           key: Key('ms-$key'),
@@ -203,22 +200,22 @@ class _MySalaryState extends State<MySalaryScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(en, mr: mr, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: indent ? sk.muted : sk.ink)),
-                if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 12, color: sk.muted, height: 1.35)),
+                Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: indent ? sk.muted : sk.ink)),
+                if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
               ]),
             ),
             const SizedBox(width: 10),
-            if (chip != null) chip else if (naOn) na() else m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: color ?? sk.ink)),
+            if (chip != null) chip else if (naOn) na() else m.Text(v, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: color ?? sk.ink)),
           ]),
         );
     Widget band(String key, String en, String mr, String v, (Color, Color) tone, {double size = 16}) => Container(
           key: Key('ms-$key'),
           margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          color: tone.$2,
+          color: fillOf(tone.$2),
           child: Row(children: [
-            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: size, fontWeight: FontWeight.w800, color: tone.$1))),
-            m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: size + 1, fontWeight: FontWeight.w800, color: tone.$1)),
+            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Inter', fontSize: px(size), fontWeight: FontWeight.w600, color: tone.$1))),
+            m.Text(v, style: TextStyle(fontFamily: 'Inter', fontSize: px(size + 1), fontWeight: FontWeight.w600, color: tone.$1)),
           ]),
         );
     final body = <Widget>[
@@ -231,28 +228,28 @@ class _MySalaryState extends State<MySalaryScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text('CTC', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
+                m.Text('CTC', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                 m.Text(pd >= md ? _t('${_rs(ctc)} a month', 'महिन्याला ${_rs(ctc)}') : _t('${_rs(ctc)} a month · for ${_days(pd)} days', 'महिन्याला ${_rs(ctc)} · ${_days(pd)} दिवसांचा'),
-                    key: const Key('ms-ctc-month'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
+                    key: const Key('ms-ctc-month'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
               ]),
             ),
-            m.Text(_rs(earned + erPf + erEsic), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(_rs(earned + erPf + erEsic), style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
           ]),
         ),
         row('er-pf', 'PF – employer', 'PF – कंपनी', v: minus(erPf), naOn: !pfOn, color: red),
         row('er-esic', 'ESIC – employer', 'ESIC – कंपनी', v: minus(erEsic), naOn: !esicOn, color: red, last: true),
       ],
-      band('gross', 'Gross salary', 'Gross पगार', _rs(earned), sk.tint(const Color(0xFF8A6A1F), const Color(0xFFF6F1E6))),
+      band('gross', 'Gross salary', 'Gross पगार', _rs(earned), sk.tint(C.gold, C.inset)),
       for (final (i, p) in parts.indexed) row('part-$i', '${p['name']}', '${p['name']}', v: _rs(p['amount']), indent: true, last: i == parts.length - 1 && extra <= 0),
       if (extra > 0) ...[
         if (_n(n['extra']) > 0) row('extra', 'Extra days', 'जादा दिवस', v: '+ ${_rs(n['extra'])}'),
         if (_n(n['overtime']) > 0) row('ot', 'Overtime', 'Overtime', v: '+ ${_rs(n['overtime'])}'),
         if (_n(n['other_earn']) > 0) row('other-earn', 'Other earning', 'इतर कमाई', v: '+ ${_rs(n['other_earn'])}'),
-        band('total-earned', 'Total earned', 'एकूण कमाई', _rs(n['gross']), sk.tint(const Color(0xFF8A6A1F), const Color(0xFFF6F1E6)), size: 15),
+        band('total-earned', 'Total earned', 'एकूण कमाई', _rs(n['gross']), sk.tint(C.gold, C.inset), size: 15),
       ],
       Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 2),
-        child: Text('DEDUCTIONS', mr: 'कपात', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: sk.muted)),
+        child: Text('DEDUCTIONS', mr: 'कपात', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .8, color: sk.muted)),
       ),
       row('pf', 'PF – employee', 'PF – कर्मचारी', v: minus(_n(n['pf']) + _n(n['vpf'])), naOn: !pfOn, color: red),
       row('esic', 'ESIC – employee', 'ESIC – कर्मचारी', v: minus(n['esic']), naOn: !esicOn, color: red),
@@ -281,24 +278,24 @@ class _MySalaryState extends State<MySalaryScreen> {
             padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
             decoration: BoxDecoration(
               gradient: sk.dark
-                  ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF18181B), Color(0xFF2A2A2E)])
-                  : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1638), Color(0xFF1D3A8A)]),
+                  ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.card, C.inset])
+                  : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brandLift]),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 Expanded(
                     child: m.Text('${_t(_mName(month).toUpperCase(), _mName(month).toUpperCase())} $year$till',
-                        key: const Key('ms-month'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .7, color: _soft))),
+                        key: const Key('ms-month'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .7, color: _soft))),
                 const SizedBox(width: 6),
                 _stateChip(saved, key: const Key('ms-state')),
               ]),
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(value: md > 0 ? (pd / md).clamp(0.0, 1.0).toDouble() : 0, minHeight: 6, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62)),
+                child: LinearProgressIndicator(value: md > 0 ? (pd / md).clamp(0.0, 1.0).toDouble() : 0, minHeight: 6, backgroundColor: const Color(0x24FFFFFF), color: C.goldOnBrand),
               ),
               const SizedBox(height: 6),
-              m.Text(_t('${_days(pd)} of ${_days(md)} days paid', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस'), key: const Key('ms-sub'), style: const TextStyle(fontSize: 13.5, color: Colors.white)),
+              m.Text(_t('${_days(pd)} of ${_days(md)} days paid', '${_days(md)} पैकी ${_days(pd)} पगारी दिवस'), key: const Key('ms-sub'), style: const TextStyle(fontSize: 14, color: Colors.white)),
             ]),
           ),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body)),
@@ -306,13 +303,13 @@ class _MySalaryState extends State<MySalaryScreen> {
           Container(
             key: const Key('ms-net-row'),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            color: sk.dark ? const Color(0xFF242428) : const Color(0xFF0F1F4D),
+            color: C.brand,
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Net in hand', mr: 'हातात येणारा पगार', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                  const Text('Net in hand', mr: 'हातात येणारा पगार', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                   m.Text('${pdfAmount(_n(n['gross']).round())} − ${pdfAmount(_n(n['deductions']).round())}${saved ? '' : _t(' · so far', ' · आतापर्यंत')}',
-                      key: const Key('ms-net-how'), style: const TextStyle(fontSize: 12.5, color: _soft)),
+                      key: const Key('ms-net-how'), style: const TextStyle(fontSize: 13, color: _soft)),
                 ]),
               ),
               FittedBox(fit: BoxFit.scaleDown, child: _goldAmount(_rs(n['net']), key: const Key('ms-net'), size: 28)),
@@ -328,7 +325,7 @@ class _MySalaryState extends State<MySalaryScreen> {
                 : _t('Final after HR approval at the month end. Extra days are added by HR when the month is verified.', 'महिन्याच्या शेवटी HR मंजुरीनंतर अंतिम. जादा दिवस HR महिना verify करताना जोडते.'),
             key: const Key('ms-note'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12.5, height: 1.45, color: sk.muted)),
+            style: TextStyle(fontSize: 13, height: 1.45, color: sk.muted)),
       ),
     ];
   }

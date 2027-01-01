@@ -53,21 +53,21 @@ class _WhyStop extends StatelessWidget {
         key: Key('ws-$key'),
         margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.line)),
+        decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(color: red.$2, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: fillOf(red.$2), shape: BoxShape.circle),
               child: Icon(icon, size: 18, color: red.$1),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3)),
+                m.Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
                 const SizedBox(height: 3),
-                m.Text(text, style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.muted)),
+                m.Text(text, style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
               ]),
             ),
           ]),
@@ -83,13 +83,13 @@ class _WhyStop extends StatelessWidget {
       child: Column(key: const Key('ws-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-          child: Text('Why IN / OUT cannot be marked', mr: 'हजेरी का लागत नाही', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+          child: Text('Why IN / OUT cannot be marked', mr: 'हजेरी का लागत नाही', style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
           child: m.Text(
               why.length == 1 ? _t('One item needs your attention.', 'एक गोष्ट अडवते आहे – काय करायचे ते इथे आहे.') : _t('${why.length} things stop it – here is what to do for each.', '${why.length} गोष्टी अडवत आहेत – प्रत्येकासाठी काय करायचे ते इथे आहे.'),
-              style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.muted)),
+              style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
         ),
         for (final r in why)
           switch (r) {
@@ -103,7 +103,7 @@ class _WhyStop extends StatelessWidget {
                 _t('Date of birth, e-mail or mobile number is missing. HR will fill it.', 'जन्मतारीख, e-mail किंवा mobile नंबर बाकी आहे – HR office ते भरेल.'), null),
             'phone' => _reason(
                 'phone',
-                Icons.phonelink_lock_rounded,
+                Icons.phonelink_lock_outlined,
                 _t('Registered on another phone', 'दुसऱ्या phone ला बांधलेली'),
                 _t('Your attendance is tied to another phone${'${day['phone_model'] ?? ''}'.isEmpty ? '' : ' (${day['phone_model']})'}. Only HR can release it – then this phone will work.', 'तुमची हजेरी दुसऱ्या phone ला बांधलेली आहे${'${day['phone_model'] ?? ''}'.isEmpty ? '' : ' (${day['phone_model']})'}. फक्त HR office तो सोडू शकते – मग हा phone चालेल.'),
                 TellHr(ask: ask, kind: 'phone')),
@@ -118,7 +118,7 @@ class _WhyStop extends StatelessWidget {
               key: const Key('ws-att'),
               style: OutlinedButton.styleFrom(side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
               onPressed: () => Navigator.of(context).pop('open'),
-              child: Text('Open Attendance', mr: 'Attendance उघडा', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              child: Text('Open Attendance', mr: 'Attendance उघडा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
             ),
           ),
         ),
@@ -171,9 +171,9 @@ class _TellHrState extends State<TellHr> {
     final k = widget.kind;
     if (done.isNotEmpty) {
       return Row(key: Key('tell-hr-done-$k'), children: [
-        Icon(Icons.check_circle_rounded, size: 18, color: sk.tint(C.green, C.greenSoft).$1),
+        Icon(Icons.check_circle_outlined, size: 18, color: sk.tint(C.green, C.greenSoft).$1),
         const SizedBox(width: 8),
-        Expanded(child: m.Text(done, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35))),
+        Expanded(child: m.Text(done, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.35))),
       ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [

@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart' hide Text;
 
 import 't.dart';
+import 'royal.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'sys_bars.dart';
@@ -38,9 +39,9 @@ ThemeData bandTheme(ThemeData t) => t.copyWith(
 
 /// The band's colour box (a module's colour, rounded at the bottom) – for a screen that draws its own top.
 BoxDecoration bandBox(Tone tone) => BoxDecoration(
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [tone.a, tone.b]),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: const [C.brand, C.brandLift]),
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      boxShadow: [BoxShadow(color: tone.b.withValues(alpha: .22), blurRadius: 14, offset: const Offset(0, 5))],
+      boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 14, offset: Offset(0, 5))],
     );
 
 /// The band in the module's colour, as an AppBar (the same title, actions, tabs and back button as the screen had).
@@ -55,7 +56,7 @@ PreferredSizeWidget toneBar(Tone tone, {Key? key, Widget? title, List<Widget>? a
     titleSpacing: titleSpacing,
     centerTitle: centerTitle,
     toolbarHeight: toolbarHeight,
-    flexibleSpace: SizedBox.expand(child: DecoratedBox(decoration: bandBox(tone))),      // (fills the bar – a box with nothing in it would be 0 × 0)
+    flexibleSpace: const BarGround(),      // (fills the bar – a box with nothing in it would be 0 × 0)
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(24))),
   );
   return PreferredSize(preferredSize: bar.preferredSize, child: Builder(builder: (c) => Theme(data: bandTheme(Theme.of(c)), child: bar)));
@@ -70,9 +71,9 @@ class PicDisc extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .95), borderRadius: BorderRadius.circular(size * .33)),
+        decoration: BoxDecoration(color: C.glass, borderRadius: BorderRadius.circular(size * .3), border: Border.all(color: C.glassLine)),
         alignment: Alignment.center,
-        child: Pic(pic, size: size * .68),
+        child: Pic(pic, size: size * .7, color: C.goldOnBrand),
       );
 }
 
@@ -88,7 +89,7 @@ PreferredSizeWidget moduleBar(BuildContext context, Tone tone, {Key? key, requir
     title: Row(children: [
       PicDisc(pic, size: 42),
       const SizedBox(width: 10),
-      Expanded(child: TwoLang(en, mr, color: Colors.white, size: 21, weight: FontWeight.w700)),
+      Expanded(child: TwoLang(en, mr, color: Colors.white, size: 21, weight: FontWeight.w600)),
     ]),
     actions: actions,
     bottom: bottom ??
@@ -104,9 +105,9 @@ PreferredSizeWidget moduleBar(BuildContext context, Tone tone, {Key? key, requir
                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withValues(alpha: .3))),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.location_on_rounded, size: 15, color: Colors.white),
+                        const Icon(Icons.location_on_outlined, size: 15, color: Colors.white),
                         const SizedBox(width: 5),
-                        Flexible(child: Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Colors.white, fontWeight: FontWeight.w500))),
+                        Flexible(child: Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w500))),
                       ]),
                     ),
                   ),
@@ -156,10 +157,10 @@ class _Chip extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(
-            color: on ? tone.b : Colors.white,
+            color: on ? fillOf(tone.b) : C.card,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: on ? tone.b : C.line, width: 1.5),
-            boxShadow: on ? [BoxShadow(color: tone.b.withValues(alpha: .25), blurRadius: 8, offset: const Offset(0, 3))] : null,
+            border: Border.all(color: on ? C.buttonEdge : C.track),
+            boxShadow: null,
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -168,7 +169,7 @@ class _Chip extends StatelessWidget {
               onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                child: Text(label, maxLines: 1, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: on ? Colors.white : C.ink)),
+                child: Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? Colors.white : C.ink)),
               ),
             ),
           ),
@@ -180,17 +181,17 @@ class _Chip extends StatelessWidget {
 /// refused / cancelled red, anything else grey.
 ({Color strip, Color fg, Color bg, String mr}) stateLook(String status) {
   final s = status.trim().toLowerCase();
-  if (s.isEmpty) return (strip: const Color(0xFFB9C0BB), fg: C.slate, bg: C.slateSoft, mr: '');
+  if (s.isEmpty) return (strip: C.faint, fg: C.slate, bg: C.slateSoft, mr: '');
   if (RegExp(r'reject|refus|cancel|sent back|returned|not ok|fail|lapsed|expired').hasMatch(s)) {
-    return (strip: const Color(0xFFD9443A), fg: const Color(0xFFA61E1E), bg: C.redSoft, mr: s.contains('cancel') ? 'रद्द' : (s.contains('back') || s.contains('return') ? 'परत पाठवले' : 'नाकारले'));
+    return (strip: C.bad, fg: C.bad, bg: C.redSoft, mr: s.contains('cancel') ? 'रद्द' : (s.contains('back') || s.contains('return') ? 'परत पाठवले' : 'नाकारले'));
   }
   if (RegExp(r'pend|wait|verif(y|ication)|to approve|to order|sent|open|draft|asked|in progress|on$|still').hasMatch(s) && !RegExp(r'verified').hasMatch(s)) {
-    return (strip: const Color(0xFFE9A23B), fg: const Color(0xFF8A5200), bg: C.amberSoft, mr: s.contains('draft') ? 'मसुदा' : 'थांबलेले');
+    return (strip: C.goldOnBrand, fg: C.gold, bg: C.amberSoft, mr: s.contains('draft') ? 'मसुदा' : 'थांबलेले');
   }
   if (RegExp(r'approv|verified|done|closed|complete|received|issued|accept|ok$|saved|passed|award').hasMatch(s)) {
-    return (strip: const Color(0xFF2E8B5E), fg: C.greenDark, bg: C.greenSoft, mr: s.contains('closed') ? 'बंद' : 'मंजूर');
+    return (strip: C.ok, fg: C.greenDark, bg: C.greenSoft, mr: s.contains('closed') ? 'बंद' : 'मंजूर');
   }
-  return (strip: const Color(0xFFB9C0BB), fg: C.slate, bg: C.slateSoft, mr: '');
+  return (strip: C.faint, fg: C.slate, bg: C.slateSoft, mr: '');
 }
 
 /// (design 9) A list card with a coloured strip on its left edge (its state). The card itself is as it was.
@@ -228,8 +229,8 @@ class StateChip extends StatelessWidget {
     final mr = Lang.i.code.isEmpty && l.mr.isNotEmpty ? ' · ${l.mr}' : '';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(color: l.bg, borderRadius: BorderRadius.circular(30)),
-      child: Text('${tr(status)}$mr', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: l.fg)),
+      decoration: BoxDecoration(color: fillOf(l.bg), borderRadius: BorderRadius.circular(30)),
+      child: Text('${tr(status)}$mr', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: l.fg)),
     );
   }
 }
@@ -311,10 +312,13 @@ class PinTop extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (top != null) Padding(key: const Key('pin-top'), padding: padding, child: top),
-        Expanded(child: child),
-      ]);
+  Widget build(BuildContext context) => LayoutBuilder(
+        // (UI V3) a small phone with big letters: the part that stays takes at most half of the page and scrolls by itself – the rest is never pushed off
+        builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (top != null) ConstrainedBox(constraints: BoxConstraints(maxHeight: box.maxHeight * .55), child: SingleChildScrollView(key: const Key('pin-top-roll'), primary: false, child: Padding(key: const Key('pin-top'), padding: padding, child: top))),
+          Expanded(child: child),
+        ]),
+      );
 }
 
 /// (3.99.0) A page whose big top part scrolls away (Me): once it is gone ([after] pixels), [bar] stays at the top.
@@ -362,29 +366,29 @@ class StepBar extends StatelessWidget {
         height: 30,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: ok ? C.green : (now ? Colors.white : const Color(0xFFEEEAE0)),
+          color: ok ? C.brand : (now ? C.card : C.inset),
           border: now ? Border.all(color: color, width: 3) : null,
         ),
         alignment: Alignment.center,
-        child: ok ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : _plain(context, '${i + 1}', TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: now ? color : const Color(0xFF9AA29D))),
+        child: ok ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : _plain(context, '${i + 1}', TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: now ? color : C.faint)),
       );
     }
 
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: softShadow(.05)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20), boxShadow: softShadow(.05)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final (i, st) in steps.indexed)
           Expanded(
             child: Column(children: [
               Row(children: [
-                Expanded(child: i == 0 ? const SizedBox() : Container(height: 3, decoration: BoxDecoration(color: i <= done ? C.green : const Color(0xFFE5E0D4), borderRadius: BorderRadius.circular(2)))),
+                Expanded(child: i == 0 ? const SizedBox() : Container(height: 3, decoration: BoxDecoration(color: i <= done ? C.brand : C.track, borderRadius: BorderRadius.circular(2)))),
                 dot(i),
-                Expanded(child: i == steps.length - 1 ? const SizedBox() : Container(height: 3, decoration: BoxDecoration(color: i < done ? C.green : const Color(0xFFE5E0D4), borderRadius: BorderRadius.circular(2)))),
+                Expanded(child: i == steps.length - 1 ? const SizedBox() : Container(height: 3, decoration: BoxDecoration(color: i < done ? C.brand : C.track, borderRadius: BorderRadius.circular(2)))),
               ]),
               const SizedBox(height: 4),
-              _plain(context, tr(st.$1), TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: i < done ? C.green : (i == done ? color : const Color(0xFF9AA29D)))),
-              if (mrOn) _plain(context, st.$2, const TextStyle(fontFamily: 'NotoDeva', fontSize: 10.5, color: C.faint)),
+              _plain(context, tr(st.$1), TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: i < done ? C.green : (i == done ? color : C.faint))),
+              if (mrOn) _plain(context, st.$2, const TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: C.faint)),
             ]),
           ),
       ]),

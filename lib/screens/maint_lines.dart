@@ -23,6 +23,7 @@ import '../ui/widgets.dart';
 import 'fuel_cards.dart' show rupees;
 import '../core/maint_import.dart' show mtHasGa, mtLineGst;
 import 'maintenance.dart' show kMaintPaidBy, kMaintUoms, maintCharged, maintGst, maintKind, maintKindsOf, maintLineGst, maintPaidBy;
+import '../ui/royal.dart';
 
 /// The bills of a log book (maintLog) with lines of their own: its Maintenance bills (not the Store's issues, not the fuel)
 List<Map<String, dynamic>> maintLineBills(Map<String, dynamic> log) => [
@@ -105,9 +106,9 @@ class _MaintLinesScreenState extends State<MaintLinesScreen> {
     final s = SessionScope.of(context), bills = maintLineBills(log), can = s.canEdit('Maintenance');
     final m = (log['machine'] as Map?) ?? const {};
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: Text('Edit / delete a line – ${m['id'] ?? ''}')),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: Text('Edit / delete a line – ${m['id'] ?? ''}')),
       body: ListView(key: const Key('ml-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-        Text('Each line of a bill on its own – the other lines of the bill stay as they are. The bill itself: Change / Delete on the Maintenance screen.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+        Text('Each line of a bill on its own – the other lines of the bill stay as they are. The bill itself: Change / Delete on the Maintenance screen.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 10),
         if (!can) const Padding(padding: EdgeInsets.only(bottom: 10), child: InfoLine('View only – you can see the bills, their files and the car log books here, but you cannot add or change them. Ask Admin for Edit access.', help: false)),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: InfoLine(err, bad: true)),
@@ -123,17 +124,17 @@ class _MaintLinesScreenState extends State<MaintLinesScreen> {
       key: Key('ml-b-$id'),
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${showDate('${b['date']}')} · ${b['garage'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+              Text('${showDate('${b['date']}')} · ${b['garage'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
               const SizedBox(height: 2),
-              Text('$id${'${b['billNo'] ?? ''}'.isNotEmpty ? ' · bill no. ${b['billNo']}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text('$id${'${b['billNo'] ?? ''}'.isNotEmpty ? ' · bill no. ${b['billNo']}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
-          Padding(padding: const EdgeInsets.only(right: 8), child: Text(rupees(asNum(b['total'])), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: C.greenDark))),
+          Padding(padding: const EdgeInsets.only(right: 8), child: Text(rupees(asNum(b['total'])), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: C.greenDark))),
         ]),
         const SizedBox(height: 6),
         for (final (i, l) in lines.indexed) _line(b, i, l, can),
@@ -156,14 +157,14 @@ class _MaintLinesScreenState extends State<MaintLinesScreen> {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${l['work']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text(what, style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text('${l['work']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(what, style: const TextStyle(fontSize: 13, color: C.muted)),
           ]),
         ),
-        Text(free ? '₹ 0' : rupees(a + maintLineGst(l)), style: TextStyle(fontWeight: FontWeight.w700, color: a < 0 ? C.red : C.ink)),
+        Text(free ? '₹ 0' : rupees(a + maintLineGst(l)), style: TextStyle(fontWeight: FontWeight.w600, color: a < 0 ? C.red : C.ink)),
         if (can) ...[
-          IconButton(key: Key('ml-e-$id-$i'), tooltip: tr('Edit'), onPressed: busy ? null : () => _edit(b, i), icon: const Icon(Icons.edit_rounded, color: C.blue, size: 21)),
-          IconButton(key: Key('ml-d-$id-$i'), tooltip: tr('Delete'), onPressed: busy ? null : () => _delete(b, i), icon: const Icon(Icons.delete_outline_rounded, color: C.red, size: 21)),
+          IconButton(key: Key('ml-e-$id-$i'), tooltip: tr('Edit'), onPressed: busy ? null : () => _edit(b, i), icon: const Icon(Icons.edit_outlined, color: C.blue, size: 21)),
+          IconButton(key: Key('ml-d-$id-$i'), tooltip: tr('Delete'), onPressed: busy ? null : () => _delete(b, i), icon: const Icon(Icons.delete_outlined, color: C.red, size: 21)),
         ],
       ]),
     );
@@ -255,7 +256,7 @@ class _MaintLineFormState extends State<MaintLineForm> {
     final a = _of(amount), asIs = hasGa && gst.text.trim().isEmpty, gv = free || a == null ? 0 : asIs ? (_of(ga) ?? 0) : maintGst(a, _of(gst));
     const nkb = TextInputType.numberWithOptions(decimal: true);
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: Text('Change this line – ${widget.no}')),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: Text('Change this line – ${widget.no}')),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
@@ -263,7 +264,7 @@ class _MaintLineFormState extends State<MaintLineForm> {
         ),
       ),
       body: ListView(key: const Key('mlf-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-        Text(tr('${maintBillSay(b)} – line ${widget.i + 1} of $n. The other lines of the bill stay as they are.'), style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+        Text(tr('${maintBillSay(b)} – line ${widget.i + 1} of $n. The other lines of the bill stay as they are.'), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 12),
         TextBox(key: const Key('mlf-w'), label: 'Particulars', controller: work, enabled: !busy, onChanged: (_) => setState(() {})),
         const SizedBox(height: 10),
@@ -296,7 +297,7 @@ class _MaintLineFormState extends State<MaintLineForm> {
         Padding(
           padding: const EdgeInsets.only(top: 6, right: 4),
           child: Text(free ? 'Not paid – ₹ 0 in the bill.' : a == null ? '' : tr('GST ₹${money(gv)} · Amount with GST ₹${money(a + gv)}'),
-              key: const Key('mlf-sum'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
+              key: const Key('mlf-sum'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
         ),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: InfoLine(err, bad: true)),
       ]),

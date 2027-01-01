@@ -20,6 +20,7 @@ import '../core/attend.dart' show kPunchTries;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -105,15 +106,15 @@ class SelfieView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ok = fit == SelfieFit.ok, may = (ok || free) && !busy && onTake != null;
     final ring = switch (fit) {
-      SelfieFit.ok => const Color(0xFF2E9A5E),
-      SelfieFit.small || SelfieFit.off || SelfieFit.turned => const Color(0xFFE8A317),
-      SelfieFit.none || SelfieFit.many => const Color(0xFFD2402F),
+      SelfieFit.ok => C.ok,
+      SelfieFit.small || SelfieFit.off || SelfieFit.turned => C.gold,
+      SelfieFit.none || SelfieFit.many => C.bad,
       SelfieFit.waiting => Colors.white70,
     };
     final words = free ? ('Take your selfie', 'तुमचा selfie घ्या') : selfieWords(fit);
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('Selfie: only your face', mr: 'Selfie – फक्त चेहरा', style: const TextStyle(color: Colors.white, fontSize: 17, fontFamily: 'Rubik', fontWeight: FontWeight.w600))),
+      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('Selfie: only your face', mr: 'Selfie – फक्त चेहरा', style: const TextStyle(color: Colors.white, fontSize: 18, fontFamily: 'Inter', fontWeight: FontWeight.w600))),
       body: SafeArea(
         top: false,
         child: Column(children: [
@@ -139,11 +140,11 @@ class SelfieView extends StatelessWidget {
                           constraints: const BoxConstraints(minHeight: 40),
                           margin: const EdgeInsets.symmetric(horizontal: 16),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(color: ok ? const Color(0xFF2E9A5E) : Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 4))]),
+                          decoration: BoxDecoration(color: ok ? C.okFill : C.card, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 14, offset: Offset(0, 4))]),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            ok ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : Container(width: 10, height: 10, decoration: BoxDecoration(color: free ? const Color(0xFF59647E) : ring, shape: BoxShape.circle)),
+                            ok ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : Container(width: 10, height: 10, decoration: BoxDecoration(color: free ? C.brandLift : fillOf(ring), shape: BoxShape.circle)),
                             const SizedBox(width: 8),
-                            Flexible(child: m.Text(_t(words.$1, words.$2), key: Key('selfie-fit-${fit.name}'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ok ? Colors.white : (fit == SelfieFit.none || fit == SelfieFit.many) && !free ? const Color(0xFFD2402F) : const Color(0xFF7A5200)))),
+                            Flexible(child: m.Text(_t(words.$1, words.$2), key: Key('selfie-fit-${fit.name}'), textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ok ? Colors.white : (fit == SelfieFit.none || fit == SelfieFit.many) && !free ? C.bad : C.gold))),
                           ]),
                         ),
                       ),
@@ -157,7 +158,7 @@ class SelfieView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 6, 28, 0),
             child: m.Text(note.isNotEmpty ? note : (ok ? _t('The photo is taken automatically, or press the button.', 'थोड्याच वेळात आपोआप घेतला जाईल – किंवा बटण दाबा.') : _t('Please keep your face inside the oval.', 'फक्त तुमचा चेहरा घेतला जातो – चेहरा oval मध्ये आणा.')),
-                key: const Key('selfie-note'), textAlign: TextAlign.center, style: TextStyle(color: note.isNotEmpty ? const Color(0xFFFFB4A8) : Colors.white60, fontSize: 13, height: 1.35)),
+                key: const Key('selfie-note'), textAlign: TextAlign.center, style: TextStyle(color: note.isNotEmpty ? C.badOnBrand : Colors.white60, fontSize: 13, height: 1.35)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
@@ -166,9 +167,9 @@ class SelfieView extends StatelessWidget {
               height: 78,
               child: FilledButton(
                 key: const Key('selfie-take'),
-                style: FilledButton.styleFrom(shape: const CircleBorder(), backgroundColor: ok ? const Color(0xFF2E9A5E) : const Color(0xFFFFC93C), disabledBackgroundColor: const Color(0xFF3A3F4E), padding: EdgeInsets.zero),
+                style: FilledButton.styleFrom(shape: const CircleBorder(), backgroundColor: ok ? C.okFill : C.brandLift, disabledBackgroundColor: C.brand, padding: EdgeInsets.zero),
                 onPressed: may ? onTake : null,
-                child: busy ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : Icon(Icons.camera_alt_rounded, color: may ? (ok ? Colors.white : Colors.black) : const Color(0xFF9AA0AE), size: 32),
+                child: busy ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : Icon(Icons.camera_alt_outlined, color: may ? (ok ? Colors.white : C.ink) : C.faint, size: 32),
               ),
             ),
           ),
@@ -263,16 +264,16 @@ class PunchWait extends StatelessWidget {
             width: 28,
             height: 28,
             child: done && !last
-                ? Container(decoration: const BoxDecoration(color: Color(0xFF2E9A5E), shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 17, color: Colors.white))
+                ? Container(decoration: const BoxDecoration(color: C.okFill, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 17, color: Colors.white))
                 : run
-                    ? const CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFC9960A), backgroundColor: Color(0xFFEDE3C6))
+                    ? const CircularProgressIndicator(strokeWidth: 3, color: C.gold, backgroundColor: C.inset)
                     : Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: sk.line, width: 2))),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(en, mr: mr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-              m.Text(done && !last ? doneText : wait, style: TextStyle(fontSize: 12.5, fontWeight: done && !last ? FontWeight.w600 : FontWeight.w400, color: done && !last ? (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF182B5F)) : sk.muted)),
+              Text(en, mr: mr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+              m.Text(done && !last ? doneText : wait, style: TextStyle(fontSize: 13, fontWeight: done && !last ? FontWeight.w600 : FontWeight.w400, color: done && !last ? (C.brandInk) : sk.muted)),
             ]),
           ),
         ]),
@@ -295,8 +296,8 @@ class PunchWait extends StatelessWidget {
                   height: 32,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xFF0F1F3D), borderRadius: BorderRadius.circular(16)),
-                  child: m.Text(k, key: const Key('att-auto-kind'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, fontWeight: FontWeight.w800, color: kind == 'out' ? const Color(0xFFFF9C92) : const Color(0xFFE6B94E))),
+                  decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(16)),
+                  child: m.Text(k, key: const Key('att-auto-kind'), style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: kind == 'out' ? C.badOnBrand : C.goldOnBrand)),
                 ),
               ),
             Center(
@@ -311,12 +312,12 @@ class PunchWait extends StatelessWidget {
                         child: stage >= 3 && face != null
                             ? _FaceDone(face: face!)
                             : stage >= 2
-                                ? Container(key: const Key('att-auto-ok'), width: 160, height: 160, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFF1E3678), Color(0xFF182B5F)]), boxShadow: [BoxShadow(color: Color(0x40182B5F), blurRadius: 34, offset: Offset(0, 14))]), child: const Icon(Icons.check_rounded, size: 76, color: Colors.white))
+                                ? Container(key: const Key('att-auto-ok'), width: 160, height: 160, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(center: Alignment(-.3, -.4), colors: [C.brandLift, C.brand]), boxShadow: [BoxShadow(color: C.shadow, blurRadius: 34, offset: Offset(0, 14))]), child: const Icon(Icons.check_rounded, size: 76, color: Colors.white))
                                 : const PunchRadar(key: Key('att-auto-radar'), size: 230),
                       ),
                     ),
                     const SizedBox(height: 18),
-                    m.Text(title, key: const Key('att-auto-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink)),
+                    m.Text(title, key: const Key('att-auto-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
                     const SizedBox(height: 6),
                     m.Text(sub, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted, height: 1.35)),
                     const SizedBox(height: 22),
@@ -340,7 +341,7 @@ class PunchWait extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     StillWorking(key: ValueKey('sw-$stage-$again'), stage: stage),
-                    Text('Keep the app open', mr: 'App उघडे ठेवा', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: sk.faint)),
+                    Text('Keep the app open', mr: 'App उघडे ठेवा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.faint)),
                   ]),
                 ),
               ),
@@ -365,10 +366,10 @@ class _FaceDone extends StatelessWidget {
             width: 172,
             height: 226,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(86, 113)), border: Border.all(color: const Color(0xFF2E9A5E), width: 4), boxShadow: const [BoxShadow(color: Color(0x33141E3C), blurRadius: 26, offset: Offset(0, 12))]),
+            decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(86, 113)), border: Border.all(color: C.ok, width: 4), boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 26, offset: Offset(0, 12))]),
             child: ClipRRect(borderRadius: const BorderRadius.all(Radius.elliptical(82, 109)), child: Image.memory(face, fit: BoxFit.cover, gaplessPlayback: true)),
           ),
-          Positioned(right: 0, bottom: 14, child: Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFF2E9A5E), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3.5)), child: const Icon(Icons.check_rounded, size: 24, color: Colors.white))),
+          Positioned(right: 0, bottom: 14, child: Container(width: 46, height: 46, decoration: BoxDecoration(color: C.okFill, shape: BoxShape.circle, border: Border.all(color: C.card, width: 3.5)), child: const Icon(Icons.check_rounded, size: 24, color: Colors.white))),
         ]),
       );
 }
@@ -420,21 +421,21 @@ class _Radar extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero), full = size.shortestSide / 2, r = full * .68;
-    const gold = Color(0xFFE6B94E);
+    const gold = C.goldOnBrand;
     // rings going out (three, one after another)
     for (var i = 0; i < 3; i++) {
       final p = (t + i / 3) % 1, rr = r * (.75 + p * .62);
       canvas.drawCircle(c, rr, Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = const Color(0xFFC9960A).withValues(alpha: (1 - p) * .55));
+        ..color = C.gold.withValues(alpha: (1 - p) * .55));
     }
     // the dial
     canvas.drawCircle(c, r + 2, Paint()
-      ..color = const Color(0x2E0F1F3D)
+      ..color = const Color(0x2E0A112C)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16));
     final dial = Rect.fromCircle(center: c, radius: r);
-    canvas.drawCircle(c, r, Paint()..shader = const RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFF1D2E58), Color(0xFF0F1F3D)]).createShader(dial));
+    canvas.drawCircle(c, r, Paint()..shader = const RadialGradient(center: Alignment(-.3, -.4), colors: [C.brand, C.brand]).createShader(dial));
     final grid = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -450,7 +451,7 @@ class _Radar extends CustomPainter {
     canvas.clipPath(Path()..addOval(dial));
     canvas.translate(c.dx, c.dy);
     canvas.rotate(ang);
-    final sweep = SweepGradient(startAngle: 0, endAngle: 2 * math.pi, colors: [gold.withValues(alpha: 0), gold.withValues(alpha: 0), gold.withValues(alpha: .5), const Color(0xF2F7DE8E)], stops: const [0, .78, .995, 1]);
+    final sweep = SweepGradient(startAngle: 0, endAngle: 2 * math.pi, colors: [gold.withValues(alpha: 0), gold.withValues(alpha: 0), gold.withValues(alpha: .5), C.brandLift], stops: const [0, .78, .995, 1]);
     canvas.drawCircle(Offset.zero, r, Paint()..shader = sweep.createShader(Rect.fromCircle(center: Offset.zero, radius: r)));
     canvas.restore();
     // two points the sweep lights as it passes
@@ -469,7 +470,7 @@ class _Radar extends CustomPainter {
       ..cubicTo(c.dx + s * .58, c.dy - s * .05, c.dx + s * .2, c.dy + s * .3, c.dx, c.dy + s * .75)
       ..close();
     canvas.drawPath(pin, Paint()..color = gold);
-    canvas.drawCircle(Offset(c.dx, top.dy + s * .58), s * .22, Paint()..color = const Color(0xFF0F1F3D));
+    canvas.drawCircle(Offset(c.dx, top.dy + s * .58), s * .22, Paint()..color = C.ink);
   }
 
   @override

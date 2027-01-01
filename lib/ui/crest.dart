@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import '../core/product_brand.dart';
 import 'brand.dart' show Product;
 
-const kCrestGold = Color(0xFFE6B94E), kCrestGoldDeep = Color(0xFFC9960A), kCrestGoldPale = Color(0xFFF7DE8E);
+const kCrestGold = Color(0xFFF1CC78), kCrestGoldDeep = Color(0xFFB88A2E), kCrestGoldPale = Color(0xFFF7DE9C);
 const kCrestGoldFill = LinearGradient(colors: [kCrestGoldDeep, kCrestGoldPale]);
 
 /// The lion in its gold ring. [size]: the ring's width; [dark]: on a dark page (a warm glow) or a light one (a soft shade).
@@ -30,9 +30,7 @@ class CrestLion extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [kCrestGoldPale, kCrestGold, kCrestGoldDeep]),
-              boxShadow: dark
-                  ? [BoxShadow(color: kCrestGold.withValues(alpha: .28), blurRadius: size * .32, spreadRadius: size * .03)]
-                  : [BoxShadow(color: const Color(0x40624A10), blurRadius: size * .22, offset: Offset(0, size * .1)), BoxShadow(color: kCrestGold.withValues(alpha: .3), blurRadius: size * .2)],
+              boxShadow: const [BoxShadow(color: Color(0x33060E20), blurRadius: 18, offset: Offset(0, 8))], // (UI V3: no glow)
             ),
             child: ClipOval(
               child: ColoredBox(
@@ -108,27 +106,12 @@ class CrestWave extends CustomPainter {
   /// the faint second line
   final bool second;
 
-  /// [broad]: a broad band of gold along the wave (the sign-in), not a fine line
+  /// [broad]: the sign-in's (UI V3: a fine gold line there too – the broad band of gold is gone)
   final bool broad;
 
   @override
   void paint(Canvas canvas, Size size) {
     final wave = crestWave(size, top, rise);
-    if (broad) {
-      final upper = crestWave(size, top - rise * .5, rise);
-      canvas.drawPath(
-          Path.from(upper)
-            ..lineTo(size.width, size.height)
-            ..lineTo(0, size.height)
-            ..close(),
-          Paint()..color = const Color(0xFF8A7A5A));
-      canvas.drawPath(
-          upper,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = kCrestGold.withValues(alpha: .5));
-    }
     canvas.drawPath(
         Path.from(wave)
           ..lineTo(size.width, size.height)
@@ -147,7 +130,7 @@ class CrestWave extends CustomPainter {
         wave,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = broad ? 2.4 : 1.8
+          ..strokeWidth = broad ? 1.2 : 1
           ..shader = const LinearGradient(colors: [kCrestGoldDeep, kCrestGoldPale, kCrestGold, kCrestGoldDeep], stops: [0, .35, .7, 1]).createShader(Offset.zero & size));
   }
 

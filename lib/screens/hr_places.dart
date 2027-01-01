@@ -21,11 +21,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/attend.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
 const bool _useGoogle = bool.fromEnvironment('GMAPS');
-const _green = Color(0xFF152655), _greenSoft = Color(0xFFE3E8F7), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE9E5), _blue = Color(0xFF1A56C4), _blueSoft = Color(0xFFE9F0FE);
+const _green = C.brandInk, _greenSoft = C.inset, _red = C.bad, _redSoft = C.badSoft, _blue = C.muted, _blueSoft = C.inset;
 
 /// The map pictures of OpenStreetMap are asked for on a phone only (a test has no internet).
 bool placesMapTiles = !Platform.environment.containsKey('FLUTTER_TEST');
@@ -71,7 +72,7 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
   final (Color bc, Color bsoft) = sk.tint(_blue, _blueSoft);
   final at = placeCentre(p);
   if (onBlue) {
-    const gold = Color(0xFFF1D27A), soft = Color(0xFFBAC4E2);
+    const gold = C.goldOnBrand, soft = C.track;
     return Container(
       key: Key('pl-${p.id}'),
       constraints: const BoxConstraints(minHeight: 48),
@@ -79,25 +80,25 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
       decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: Color(0x24FFFFFF)))),
       child: LayoutBuilder(
           builder: (_, box) => Row(children: [
-                Icon(Icons.location_on_rounded, size: 20, color: inside ? gold : soft),
+                Icon(Icons.location_on_outlined, size: 20, color: inside ? gold : soft),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     m.Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white, height: 1.2)),
-                    m.Text(!known ? _t('Finding your location…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: soft)),
+                    m.Text(!known ? _t('Finding your location…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: soft)),
                   ]),
                 ),
                 const SizedBox(width: 6),
                 if (inside && box.maxWidth < 165)
-                  Icon(Icons.check_circle_rounded, size: 18, color: gold, semanticLabel: _t('Inside', 'आत'))
+                  Icon(Icons.check_circle_outlined, size: 18, color: gold, semanticLabel: _t('Inside', 'आत'))
                 else if (inside)
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Sk.goldInk)))
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Sk.goldInk)))
                 else if (at != null)
                   GestureDetector(
                     key: Key('pl-dir-${p.id}'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () => openDirections(at.latitude, at.longitude),
-                    child: Container(width: 34, height: 34, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x1FFFFFFF), shape: BoxShape.circle), child: Icon(Icons.directions_rounded, size: 17, color: gold, semanticLabel: _t('Directions', 'रस्ता'))),
+                    child: Container(width: 34, height: 34, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x1FFFFFFF), shape: BoxShape.circle), child: Icon(Icons.directions_outlined, size: 17, color: gold, semanticLabel: _t('Directions', 'रस्ता'))),
                   ),
               ])),
     );
@@ -107,33 +108,33 @@ Widget placeRow(WorkPlace p, PlaceHit? hit, {required bool first, bool compact =
     padding: EdgeInsets.only(top: first ? 0 : 9, bottom: 9),
     decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: sk.hair))),
     child: LayoutBuilder(builder: (_, box) => Row(children: [
-      Container(width: compact ? 30 : 34, height: compact ? 30 : 34, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(compact ? 10 : 11)), child: Icon(Icons.location_on_rounded, size: compact ? 16 : 18, color: c)),
+      Container(width: compact ? 30 : 34, height: compact ? 30 : 34, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(compact ? 10 : 11)), child: Icon(Icons.location_on_outlined, size: compact ? 16 : 18, color: c)),
       SizedBox(width: compact ? 8 : 11),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          m.Text(p.name, maxLines: compact ? 2 : 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 12.5 : 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: compact ? 1.2 : null)),
-          m.Text(!known ? _t('Finding your location…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 11 : 11.5, fontWeight: FontWeight.w600, color: c)),
+          m.Text(p.name, maxLines: compact ? 2 : 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 13 : 14, fontWeight: FontWeight.w600, color: sk.ink, height: compact ? 1.2 : null)),
+          m.Text(!known ? _t('Finding your location…', 'जागा शोधत आहे…') : inside ? _t('You are here', 'तुम्ही इथे आहात') : awayText(dist), key: Key('pl-at-${p.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 13 : 13, fontWeight: FontWeight.w600, color: c)),
         ]),
       ),
       SizedBox(width: compact ? 6 : 8),
       if (inside && compact && box.maxWidth < 165)
-        Icon(Icons.check_circle_rounded, size: 18, color: c, semanticLabel: _t('Inside', 'आत'))
+        Icon(Icons.check_circle_outlined, size: 18, color: c, semanticLabel: _t('Inside', 'आत'))
       else if (inside)
-        Container(padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 11, vertical: compact ? 5 : 6), decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)))
+        Container(padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 11, vertical: compact ? 5 : 6), decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(99)), child: Text('Inside', mr: 'आत', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c)))
       else if (at != null)
         GestureDetector(
           key: Key('pl-dir-${p.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () => openDirections(at.latitude, at.longitude),
           child: compact
-              ? Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: bsoft, shape: BoxShape.circle), child: Icon(Icons.directions_rounded, size: 17, color: bc, semanticLabel: _t('Directions', 'रस्ता')))
+              ? Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(bsoft), shape: BoxShape.circle), child: Icon(Icons.directions_outlined, size: 17, color: bc, semanticLabel: _t('Directions', 'रस्ता')))
               : Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(color: bsoft, borderRadius: BorderRadius.circular(99)),
+                  decoration: BoxDecoration(color: fillOf(bsoft), borderRadius: BorderRadius.circular(99)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.directions_rounded, size: 14, color: bc),
+                    Icon(Icons.directions_outlined, size: 14, color: bc),
                     const SizedBox(width: 4),
-                    Text('Directions', mr: 'रस्ता', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: bc)),
+                    Text('Directions', mr: 'रस्ता', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: bc)),
                   ]),
                 ),
         ),
@@ -230,7 +231,7 @@ class PlacesMap extends StatelessWidget {
       final span = math.max(b - a, (d - c) * math.cos(mid.latitude * math.pi / 180) * (live ? 1.0 : tall ? 1.7 : .55));
       zoom = span <= 0.0004 ? 16.0 : (math.log(360 / span) / math.ln2 - 1.35).clamp(3.0, 17.0).toDouble();
     }
-    Color hue(WorkPlace p) => hits[p.id]?.inside == true ? (sk.dark ? const Color(0xFFF1D27A) : _green) : _red; // (a navy pin is not seen on the dark map)
+    Color hue(WorkPlace p) => hits[p.id]?.inside == true ? (_green) : _red; // (a navy pin is not seen on the dark map)
     if (_useGoogle) {
       gmf.LatLng g(List<double> q) => gmf.LatLng(q[0], q[1]);
       return gmf.GoogleMap(
@@ -271,7 +272,7 @@ class PlacesMap extends StatelessWidget {
       options: MapOptions(
         initialCenter: mid,
         initialZoom: zoom,
-        backgroundColor: sk.dark ? const Color(0xFF222226) : const Color(0xFFE8EDF8),
+        backgroundColor: C.inset,
         interactionOptions: InteractionOptions(flags: live ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none),
       ),
       children: [
@@ -287,11 +288,11 @@ class PlacesMap extends StatelessWidget {
         CircleLayer(circles: [
           for (final p in places)
             if (p.shape == 'circle' && p.lat.isFinite && p.lng.isFinite) CircleMarker(point: LatLng(p.lat, p.lng), radius: p.radius, useRadiusInMeter: true, color: hue(p).withValues(alpha: .14), borderColor: hue(p), borderStrokeWidth: 1.5),
-          if (f != null) CircleMarker(point: LatLng(f.lat, f.lng), radius: 7, color: const Color(0xFF1A73E8), borderColor: Colors.white, borderStrokeWidth: 2.5),
+          if (f != null) CircleMarker(point: LatLng(f.lat, f.lng), radius: 7, color: C.muted, borderColor: C.card, borderStrokeWidth: 2.5),
         ]),
         MarkerLayer(markers: [
           for (final p in places)
-            if (placeCentre(p) != null) Marker(point: placeCentre(p)!, width: 34, height: 34, alignment: Alignment.topCenter, child: Icon(Icons.location_on_rounded, size: 34, color: hue(p))),
+            if (placeCentre(p) != null) Marker(point: placeCentre(p)!, width: 34, height: 34, alignment: Alignment.topCenter, child: Icon(Icons.location_on_outlined, size: 34, color: hue(p))),
         ]),
       ],
     );
@@ -331,7 +332,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
           key: key,
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(color: sk.card, shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 16, offset: Offset(0, 6))]), child: Icon(icon, size: 22, color: sk.ink)),
+          child: Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.card), shape: BoxShape.circle, boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 16, offset: Offset(0, 6))]), child: Icon(icon, size: 22, color: sk.ink)),
         );
     return Scaffold(
       key: const Key('pm-page'),
@@ -349,8 +350,8 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                   Flexible(
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(99), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))]),
-                      child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                      decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(99), boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 16, offset: Offset(0, 6))]),
+                      child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                     ),
                   ),
                 ]),
@@ -361,7 +362,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
         Container(
           width: double.infinity,
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * .42),
-          decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
+          decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
           child: SafeArea(
             top: false,
             child: ListView(key: const Key('pm-list'), shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 14, 18, 12), children: [

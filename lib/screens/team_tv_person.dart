@@ -20,6 +20,7 @@ import 'team_hist.dart' show TeamHistoryScreen;
 import 'team_tv.dart';
 import 'team_tv_kit.dart';
 import 'messages.dart' show openChat;
+import '../ui/tokens.dart';
 
 class TeamTvPerson extends StatefulWidget {
   const TeamTvPerson({super.key, required this.ask, required this.id, required this.name, this.tab = 'o'});
@@ -46,7 +47,7 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
             padding: const EdgeInsets.all(DS.s3),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (j['direct'] == true) tvRow(key: const Key('tv-boss'), first: true, lead: Icon(Icons.swap_horiz_rounded, color: sk.link), name: tv('Change reporting manager'), onTap: () => Navigator.pop(c, 'boss')),
-              tvRow(key: const Key('tv-hist'), first: j['direct'] != true, lead: Icon(Icons.history_rounded, color: sk.link), name: tv('Attendance history'), onTap: () => Navigator.pop(c, 'hist')),
+              tvRow(key: const Key('tv-hist'), first: j['direct'] != true, lead: Icon(Icons.history_outlined, color: sk.link), name: tv('Attendance history'), onTap: () => Navigator.pop(c, 'hist')),
             ]),
           ),
         );
@@ -78,7 +79,7 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
                     const SizedBox(height: DS.s2),
                     Wrap(spacing: 6, runSpacing: 6, children: [
                       for (final t in [tvS(e['department']), tvS(e['site_name'])])
-                        if (t.isNotEmpty) Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: const Color(0x26FFFFFF), borderRadius: BorderRadius.circular(9)), child: Text(t, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: tvWhite, height: 1.25))),
+                        if (t.isNotEmpty) Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: const Color(0x26FFFFFF), borderRadius: BorderRadius.circular(9)), child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tvWhite, height: 1.25))),
                     ]),
                   ]),
                 ),
@@ -91,10 +92,10 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
               const SizedBox(height: DS.s3),
               FilledButton.icon(
                 key: const Key('tv-message'),
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDAD40), foregroundColor: const Color(0xFF2A1D02), minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
+                style: FilledButton.styleFrom(backgroundColor: fillOf(C.brandLift), foregroundColor: Colors.white, minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
                 onPressed: () => openChat(context, ask, e, about: tvI(e['late']) > 0 ? {'day': tvS(j['today']), 'in': tvS(e['in']), 'late': tvI(e['late'])} : null),
                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
-                label: Text(tv('Message'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                label: Text(tv('Message'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
               const SizedBox(height: DS.s3),
             ],
@@ -129,17 +130,17 @@ class _TeamTvPersonState extends TvRead<TeamTvPerson> {
     ], [
       tvCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          tvTitle(Icons.trending_up_rounded, tv('{0} so far', [tvMonth(tvS(m['month']))]), end: Text('${m['pct'] == null ? '–' : '${tvNum(m['pct'])} %'} · ${tvMon(tvS(p['month']))} ${p['pct'] == null ? '–' : '${tvNum(p['pct'])} %'}', style: tvSub())),
+          tvTitle(Icons.trending_up_outlined, tv('{0} so far', [tvMonth(tvS(m['month']))]), end: Text('${m['pct'] == null ? '–' : '${tvNum(m['pct'])} %'} · ${tvMon(tvS(p['month']))} ${p['pct'] == null ? '–' : '${tvNum(p['pct'])} %'}', style: tvSub())),
           tvSeg([(tvN(m['present']), tvBar['g']!), (tvN(m['absent']), tvBar['r']!), (tvN(m['paid_leave']) + tvN(m['unpaid_leave']), tvBar['b']!), (off, tvBar['s']!)]),
           tvLegend([
             (tv('Present'), tvBar['g']!, tvNum(m['present'])),
             (tv('Absent'), tvBar['r']!, tvNum(m['absent'])),
             (tv('Paid leave'), tvBar['b']!, tvNum(m['paid_leave'])),
-            (tv('Unpaid leave'), const Color(0xFFC22A1B), tvNum(m['unpaid_leave'])),
+            (tv('Unpaid leave'), C.bad, tvNum(m['unpaid_leave'])),
             (tv('Weekly off, holiday'), tvBar['s']!, tvNum(off)),
             (tv('Late'), tvBar['y']!, tvNum(m['late'])),
             (tv('Payable days'), tvBar['d']!, tvNum(m['payable'])),
-            (tv('Outside'), const Color(0xFF4F8FC4), tvNum(m['outside'])),
+            (tv('Outside'), C.muted, tvNum(m['outside'])),
           ]),
           const SizedBox(height: DS.s2 + 2),
           Text(tv('Last updated {0}', [tvAt(m['counted_at'])]), style: tvSub()),
@@ -164,12 +165,12 @@ class TvDayCard extends StatelessWidget {
       return Expanded(
         child: Container(
           padding: const EdgeInsets.all(DS.s2 + 1),
-          decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(16)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               tvShot(context, p, k, size: 54, day: day),
               const SizedBox(width: DS.s2),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(k.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tvTone(k == 'in' ? 'g' : 'o').$1)), FittedBox(fit: BoxFit.scaleDown, child: Text(t.isEmpty ? '– –' : t, key: Key('tv-day-$k'), style: tvBig(17, c: t.isEmpty ? sk.faint : null)))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(k.toUpperCase(), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tvTone(k == 'in' ? 'g' : 'o').$1)), FittedBox(fit: BoxFit.scaleDown, child: Text(t.isEmpty ? '– –' : t, key: Key('tv-day-$k'), style: tvBig(17, c: t.isEmpty ? sk.faint : null)))])),
             ]),
             const SizedBox(height: 6),
             Text(t.isEmpty ? (k == 'out' && tvS(p['in']).isNotEmpty ? tv(live ? 'Not yet' : 'Not marked') : tv('Not marked')) : pl, style: tvSub(p['outside'] == true && pl.isNotEmpty && t.isNotEmpty && pl.startsWith(tv('Outside')) ? tvTone('r').$1 : null, 12)),
@@ -183,7 +184,7 @@ class TvDayCard extends StatelessWidget {
     return tvCard(
       key: const Key('tv-daycard'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        tvTitle(Icons.event_rounded, title, end: Text(tvDay(day), style: tvSub())),
+        tvTitle(Icons.event_outlined, title, end: Text(tvDay(day), style: tvSub())),
         IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [one('in'), const SizedBox(width: DS.s2), one('out')])),
         if (at != null && at['lat'] != null)
           Padding(
@@ -196,7 +197,7 @@ class TvDayCard extends StatelessWidget {
                   Positioned.fill(child: IgnorePointer(child: PlacesMap(places: [WorkPlace('p', tvPlace(tvS(p['place'])), '', 'circle', lat, lng, 80, const [])], fix: p['outside'] == true ? null : AttendFix(lat, lng, 10), live: false))),
                   Positioned.fill(child: Semantics(button: true, label: tv('Map'), child: GestureDetector(key: const Key('tv-map'), behavior: HitTestBehavior.opaque, onTap: () => _map(lat, lng)))),
                   if (tvS(p['place']).isNotEmpty)
-                    Positioned(left: 9, right: 9, bottom: 9, child: IgnorePointer(child: Align(alignment: Alignment.centerLeft, child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(10), boxShadow: sk.shadow), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.place_rounded, size: 15, color: tvTone(p['outside'] == true ? 'r' : 'g').$1), const SizedBox(width: 4), Flexible(child: Text(tvPlace(tvS(p['place'])), maxLines: 1, overflow: TextOverflow.ellipsis, style: tvName(12)))]))))),
+                    Positioned(left: 9, right: 9, bottom: 9, child: IgnorePointer(child: Align(alignment: Alignment.centerLeft, child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(10), boxShadow: sk.shadow), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.place_outlined, size: 15, color: tvTone(p['outside'] == true ? 'r' : 'g').$1), const SizedBox(width: 4), Flexible(child: Text(tvPlace(tvS(p['place'])), maxLines: 1, overflow: TextOverflow.ellipsis, style: tvName(12)))]))))),
                 ]),
               ),
             ),
@@ -326,10 +327,10 @@ class _CalState extends _Part<_Cal> {
             _day('$mo-${'$d'.padLeft(2, '0')}');
           },
           child: Container(
-            decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(12), border: d == pick ? Border.all(color: const Color(0xFFC9922A), width: 2) : null),
+            decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(12), border: d == pick ? Border.all(color: C.track, width: 1) : null),
             child: Stack(children: [
-              Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [Text('$d', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.2)), Text(live ? 'IN' : l.$1.isEmpty ? '·' : l.$1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: live ? tvTone('g').$1 : c, height: 1.2))]))),
-              if (tvI(x['late']) > 0) Positioned(right: 4, top: 4, child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFFD08A1E), shape: BoxShape.circle))),
+              Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [Text('$d', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.2)), Text(live ? 'IN' : l.$1.isEmpty ? '·' : l.$1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: live ? tvTone('g').$1 : c, height: 1.2))]))),
+              if (tvI(x['late']) > 0) Positioned(right: 4, top: 4, child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: C.gold, shape: BoxShape.circle))),
             ]),
           ),
         ),
@@ -342,7 +343,7 @@ class _CalState extends _Part<_Cal> {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: DS.s2, horizontal: DS.s1),
           child: Row(children: [
-            Container(width: 28, height: 28, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(9)), child: Text(l, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: c))),
+            Container(width: 28, height: 28, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(9)), child: Text(l, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c))),
             const SizedBox(width: 7),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tvNum(v), style: tvBig(14.5)), Text(tv(t1), maxLines: 2, style: tvSub(null, 11).copyWith(height: 1.15))])),
           ]),
@@ -373,7 +374,7 @@ class _CalState extends _Part<_Cal> {
     ], [
       if (o != null) TvDayCard(p: o, day: tvS(o['_day']), title: tvS(o['_day']) == today ? tv('Today') : const {'in', 'out'}.contains(o['k']) ? tv('Present') : o['k'] == 'miss' ? tv('IN without OUT') : tvState(tvS(o['k'])).$1, live: tvS(o['_day']) == today),
       tvFigures([(tv('Payable days'), tvNum(t['payable']), '')]),
-      Row(children: [Expanded(child: Text(tv('Last updated {0}', [tvAt(j['counted_at'])]), style: tvSub())), tvPill(saved ? tv('Saved') : tv('Excel (CSV)'), key: 'tv-csv', icon: Icons.download_rounded, onTap: _csv)]),
+      Row(children: [Expanded(child: Text(tv('Last updated {0}', [tvAt(j['counted_at'])]), style: tvSub())), tvPill(saved ? tv('Saved') : tv('Excel (CSV)'), key: 'tv-csv', icon: Icons.download_outlined, onTap: _csv)]),
     ]);
   }
 }
@@ -495,7 +496,7 @@ class _PayState extends _Part<_Pay> {
         const SizedBox(height: DS.s1),
         for (final x in const [('estimated', 'Counted up to today. It can change.'), ('final', 'The payroll of that month is saved.'), ('none', 'No salary in HR, so no amount.')])
           Container(padding: const EdgeInsets.symmetric(vertical: 9), decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.hair))), child: Row(children: [tvEst(x.$1), const SizedBox(width: DS.s3), Expanded(child: Text(tv(x.$2), textAlign: TextAlign.end, style: tvSub()))])),
-        Padding(padding: const EdgeInsets.only(top: DS.s1), child: Row(children: [Icon(Icons.visibility_rounded, size: 17, color: sk.link), const SizedBox(width: 7), Expanded(child: Text(tv('Every time a salary is opened, it is written in the Activity.'), style: tvSub()))])),
+        Padding(padding: const EdgeInsets.only(top: DS.s1), child: Row(children: [Icon(Icons.visibility_outlined, size: 17, color: sk.link), const SizedBox(width: 7), Expanded(child: Text(tv('Every time a salary is opened, it is written in the Activity.'), style: tvSub()))])),
       ]),
     );
     if (state == 'none' || state == 'off') {
@@ -505,24 +506,24 @@ class _PayState extends _Part<_Pay> {
           key: const Key('tv-nosalary'),
           pad: const EdgeInsets.all(DS.s5),
           child: Column(children: [
-            Container(width: 76, height: 76, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(24)), child: Icon(Icons.account_balance_wallet_rounded, size: 38, color: c)),
+            Container(width: 76, height: 76, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(24)), child: Icon(Icons.account_balance_wallet_outlined, size: 38, color: c)),
             const SizedBox(height: DS.s3 + 2),
             Text(state == 'none' ? tv('Salary not configured') : tv('Not counted for this month'), textAlign: TextAlign.center, style: tvBig(18)),
             const SizedBox(height: DS.s2),
             Text(state == 'none' ? tv('HR has not set the monthly salary yet. No amount is guessed, and it is not in the team\'s total.') : tv('No payroll settings are in force for this month in HR.'), textAlign: TextAlign.center, style: tvSub(null, 13.5)),
-            if (state == 'none') ...[const SizedBox(height: DS.s4), if (told.isEmpty) tvButton(tv('Tell HR'), key: 'tv-tellhr', icon: Icons.notifications_active_rounded, onTap: _tell) else Text(told, key: const Key('tv-told'), textAlign: TextAlign.center, style: tvName(14))],
+            if (state == 'none') ...[const SizedBox(height: DS.s4), if (told.isEmpty) tvButton(tv('Tell HR'), key: 'tv-tellhr', icon: Icons.notifications_active_outlined, onTap: _tell) else Text(told, key: const Key('tv-told'), textAlign: TextAlign.center, style: tvName(14))],
             if (!cur) tvLink(tv('‹ This month'), key: 'tv-pnow', onTap: () => _to('')),
           ]),
         ),
         if (cur && hasCost(j['cost'])) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: costCard(context, j['cost'] as Map, key: const Key('tv-cost'), name: tvS(tvM(j['emp'])['name']))),
         if (days.isNotEmpty)
-          tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.fact_check_rounded, tv('His days are counted'), end: Text(cur ? '1 – ${tvDm(today)}' : tvMonth(mo), style: tvSub())), tvSeg([(tvN(days['present']), tvBar['g']!), (tvN(days['absent']), tvBar['r']!), (tvN(days['paid_leave']) + tvN(days['unpaid_leave']), tvBar['b']!), (tvN(days['week_off']) + tvN(days['holiday']), tvBar['s']!)]), tvLegend([(tv('Present'), tvBar['g']!, tvNum(days['present'])), (tv('Absent'), tvBar['r']!, tvNum(days['absent'])), (tv('Weekly off, holiday'), tvBar['s']!, tvNum(tvN(days['week_off']) + tvN(days['holiday']))), (tv('Payable days'), tvBar['d']!, tvNum(days['payable']))])])),
+          tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.fact_check_outlined, tv('His days are counted'), end: Text(cur ? '1 – ${tvDm(today)}' : tvMonth(mo), style: tvSub())), tvSeg([(tvN(days['present']), tvBar['g']!), (tvN(days['absent']), tvBar['r']!), (tvN(days['paid_leave']) + tvN(days['unpaid_leave']), tvBar['b']!), (tvN(days['week_off']) + tvN(days['holiday']), tvBar['s']!)]), tvLegend([(tv('Present'), tvBar['g']!, tvNum(days['present'])), (tv('Absent'), tvBar['r']!, tvNum(days['absent'])), (tv('Weekly off, holiday'), tvBar['s']!, tvNum(tvN(days['week_off']) + tvN(days['holiday']))), (tv('Payable days'), tvBar['d']!, tvNum(days['payable']))])])),
         note,
       ]);
     }
     final ap = tvM(slip?['applies']), full = slip?['full'] is Map ? slip!['full'] as Map : null, mdays = slip?['month_days'];
     final ded = <(String, Object?, bool)>[('PF', n['pf'], ap['pf'] == false), ('ESIC', n['esic'], ap['esic'] == false), ('Professional Tax', n['pt'], ap['pt'] == false), ('LWF', n['lwf'], false), ('TDS', n['tds'], false), for (final x in tvL(n['fixed'])) (tvS(x['name']), x['amount'], false), ('Advance', n['advance'], false), ('Loan', n['loan'], false), ('Other', n['other_ded'], false)].where((x) => tvN(x.$2) > 0 || x.$3).toList();
-    Widget cap(String t) => Padding(padding: const EdgeInsets.only(top: DS.s2, bottom: DS.s1), child: Text(tv(t), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.link)));
+    Widget cap(String t) => Padding(padding: const EdgeInsets.only(top: DS.s2, bottom: DS.s1), child: Text(tv(t), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.link)));
     return tvTwo(widget.w, [
       tvNavy(
         key: const Key('tv-paytop'),

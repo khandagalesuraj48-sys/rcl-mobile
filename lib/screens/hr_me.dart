@@ -64,7 +64,7 @@ export 'my_docs.dart' show MyDocsScreen;
 export 'policy_gate.dart' show CompanyPoliciesScreen, PolicyReadScreen;
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-const kMeSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF131D38), Color(0xFF1E3162), Color(0xFF415692)], stops: <double>[0, .7, 1]);
+const kMeSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brand, C.brandLift], stops: <double>[0, .7, 1]);
 
 /// One line of a list card: a sign in its tile, the title, a small line, › (or nothing).
 Widget _li({required Key key, required String sign, IconData? icon, required Color c, required Color soft, required String en, required String mr, String sub = '', Color? ink, bool arrow = true, bool last = false, VoidCallback? onTap}) {
@@ -77,12 +77,12 @@ Widget _li({required Key key, required String sign, IconData? icon, required Col
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
       child: Row(children: [
-        Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)), child: icon != null ? Icon(icon, size: 19, color: fg) : m.Text(sign, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, fontWeight: FontWeight.w800, color: fg))),
+        Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(12)), child: icon != null ? Icon(icon, size: 19, color: fg) : m.Text(sign, style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: fg))),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ink ?? sk.ink)),
-            if (sub.isNotEmpty) m.Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted, height: 1.25)),
+            if (sub.isNotEmpty) m.Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.25)),
           ]),
         ),
         if (arrow) Icon(Icons.chevron_right_rounded, size: 20, color: sk.blankInk),
@@ -124,12 +124,12 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
         if (onPhoto != null) ...[
           hrCard(key: const Key('det-photo'), [
             Row(children: [
-              hrFace(name, '${mine?['photo'] ?? ''}', size: 64, radius: 32, bg: sk.dark ? sk.blank : const Color(0xFF0F1F3D), border: const Color(0xFFDDAD40), ink: sk.dark ? sk.accent : Colors.white, letters: 21),
+              hrFace(name, '${mine?['photo'] ?? ''}', size: 64, radius: 32, bg: C.brand, border: C.gold, ink: Colors.white, letters: 21),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Rubik', fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-                  m.Text(has ? _t('Shown on your profile', 'तुमच्या profile वर दिसतो') : _t('Take or choose a photo for your profile', 'काढा किंवा निवडा – profile वर दिसेल'), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.3)),
+                  Text('My photo', mr: 'माझा photo', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                  m.Text(has ? _t('Shown on your profile', 'तुमच्या profile वर दिसतो') : _t('Take or choose a photo for your profile', 'काढा किंवा निवडा – profile वर दिसेल'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -140,7 +140,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
                   // a new photo: back to Me, where it shows
                   if (await onPhoto() && context.mounted) Navigator.of(context).maybePop();
                 },
-                child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: sk.accent, borderRadius: BorderRadius.circular(99)), child: m.Text(has ? _t('Change', 'बदला') : _t('Set', 'ठेवा'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.onAccent))),
+                child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: fillOf(sk.accent), borderRadius: BorderRadius.circular(99)), child: m.Text(has ? _t('Change', 'बदला') : _t('Set', 'ठेवा'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.onAccent))),
               ),
             ]),
           ]),
@@ -159,7 +159,7 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
         if (!fill && missing.isNotEmpty) ...[hrNote('${_t('Still needed', 'अजून हवे')}: ${missing.join(', ')}', key: const Key('det-missing')), const SizedBox(height: 12)],
         if (!fill) for (final g in groups) ...[
           hrCard(key: Key('det-${g['name']}'), [
-            m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(tr('${g['name']}'), style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(height: 6),
             for (final r in (g['rows'] as List? ?? const []).whereType<Map>())
               Padding(
@@ -176,8 +176,8 @@ class _MyDetailsScreenState extends State<MyDetailsScreen> {
         if (onPhoto != null)
           hrCard(key: const Key('me-phone'), [
             hrTitle('My phone', 'माझा phone'),
-            m.Text(bound ? _t('Registered for attendance', 'हजेरीसाठी नोंदलेला') : _t('No phone registered yet', 'अजून phone नोंदलेला नाही'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink)),
-            if (bound && '${phone['model'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text('${phone['model']}', key: const Key('phone-model'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink))),
+            m.Text(bound ? _t('Registered for attendance', 'हजेरीसाठी नोंदलेला') : _t('No phone registered yet', 'अजून phone नोंदलेला नाही'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+            if (bound && '${phone['model'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text('${phone['model']}', key: const Key('phone-model'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
             if (here == 'this') Padding(padding: const EdgeInsets.only(top: 8), child: stateChip('This phone', 'a')) else if (here == 'other') Padding(padding: const EdgeInsets.only(top: 8), child: stateChip('Another phone', 'x')),
             const SizedBox(height: 8),
             Text(
@@ -255,14 +255,14 @@ class _MyNoticesScreenState extends State<MyNoticesScreen> {
                       Container(
                         key: Key('notice-${r['id']}'),
                         padding: const EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(border: i == rows.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF3F5FA)))),
+                        decoration: BoxDecoration(border: i == rows.length - 1 ? null : const Border(bottom: BorderSide(color: C.line))),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Padding(padding: const EdgeInsets.only(top: 5, right: 10), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: r['seen_at'] == null ? const Color(0xFFC22A1B) : Colors.transparent))),
+                          Padding(padding: const EdgeInsets.only(top: 5, right: 10), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: r['seen_at'] == null ? C.badFill : Colors.transparent))),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              m.Text('${r['title'] ?? ''}', style: TextStyle(fontSize: 14.5, fontWeight: r['seen_at'] == null ? FontWeight.w700 : FontWeight.w600, color: sk.ink, height: 1.3)),
+                              m.Text('${r['title'] ?? ''}', style: TextStyle(fontSize: 14, fontWeight: r['seen_at'] == null ? FontWeight.w600 : FontWeight.w600, color: sk.ink, height: 1.3)),
                               if ('${r['body'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${r['body']}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4))),
-                              Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(dayName('${r['created_at'] ?? ''}'.length >= 10 ? '${r['created_at']}'.substring(0, 10) : ''), style: TextStyle(fontSize: 11.5, color: sk.faint))),
+                              Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(dayName('${r['created_at'] ?? ''}'.length >= 10 ? '${r['created_at']}'.substring(0, 10) : ''), style: TextStyle(fontSize: 13, color: sk.faint))),
                             ]),
                           ),
                         ]),
@@ -416,8 +416,8 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(color: c.withValues(alpha: on ? .18 : .08), borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? c.withValues(alpha: .7) : Colors.transparent, width: 1.4)),
           child: Column(children: [
-            m.Text('${n ?? 0}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: c)),
-            FittedBox(fit: BoxFit.scaleDown, child: m.Text(_t(en, mr), maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted))),
+            m.Text('${n ?? 0}', style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: c)),
+            FittedBox(fit: BoxFit.scaleDown, child: m.Text(_t(en, mr), maxLines: 1, style: TextStyle(fontSize: 13, color: sk.muted))),
           ]),
         ),
       ),
@@ -449,17 +449,17 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
             onTap: _pick,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               m.Text(d == null ? day : '${_t(wd[d.weekday - 1], wdMr[d.weekday - 1])}, ${d.day} ${mon[d.month - 1]} ${d.year}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
               Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.calendar_month_rounded, size: 14, color: sk.link),
+                Icon(Icons.calendar_month_outlined, size: 14, color: sk.link),
                 const SizedBox(width: 4),
-                Flexible(child: Text(isToday ? 'Today · choose a day' : 'Choose a day', mr: isToday ? 'आज · दिवस निवडा' : 'दिवस निवडा', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.link))),
+                Flexible(child: Text(isToday ? 'Today · choose a day' : 'Choose a day', mr: isToday ? 'आज · दिवस निवडा' : 'दिवस निवडा', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.link))),
               ]),
             ]),
           ),
         ),
         if (!isToday)
-          TextButton(key: const Key('team-day-today'), onPressed: () => _go(today), child: Text('Today', mr: 'आज', style: TextStyle(fontWeight: FontWeight.w700, color: sk.link))),
+          TextButton(key: const Key('team-day-today'), onPressed: () => _go(today), child: Text('Today', mr: 'आज', style: TextStyle(fontWeight: FontWeight.w600, color: sk.link))),
         arrow('team-day-next', Icons.chevron_right_rounded, !isToday, () => _go(_shift(1))),
       ]),
     );
@@ -468,11 +468,11 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
   /// (3.258.0 – his words of 26-12-2026: "app madhe in jyani kel tyanche photo pn disu de … out kelel pn photo disu de … previous date che pn bghta yaw") the photo of his IN / of his OUT beside its
   /// time, on every day of the bar above; pressed – full screen, both. No photo (HR's own entry, the camera off for him, older than 90 days, an HR server of before): the time alone, as before.
   Widget _punch(Map p, String k) {
-    final url = '${p['${k}_photo'] ?? ''}', c = k == 'in' ? (sk.dark ? const Color(0xFF58D68D) : const Color(0xFF0F7A45)) : (sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFC22A1B));
-    final none = Icon(Icons.person_outline_rounded, size: 22, color: sk.faint);
+    final url = '${p['${k}_photo'] ?? ''}', c = k == 'in' ? (C.ok) : (C.bad);
+    final none = Icon(Icons.person_outlined, size: 22, color: sk.faint);
     final time = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      m.Text(k == 'in' ? 'IN' : 'OUT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c, height: 1.2)),
-      m.Text('${p[k]}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
+      m.Text(k == 'in' ? 'IN' : 'OUT', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c, height: 1.2)),
+      m.Text('${p[k]}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
     ]);
     if (url.isEmpty) return KeyedSubtree(key: Key('team-$k-${p['code']}'), child: time);
     return GestureDetector(
@@ -485,7 +485,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
           height: 48,
           clipBehavior: Clip.antiAlias,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(13)),
+          decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(13)),
           foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: c, width: 1.6)),
           child: Image(image: ResizeImage.resizeIfNeeded(180, null, KeptPic(url, keep: false)), width: 48, height: 48, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => none, frameBuilder: (_, child, frame, sync) => sync || frame != null ? child : none),
         ),
@@ -518,8 +518,8 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
     ].join('  ·  ');
     final lateChip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: sk.tint(C.amber, C.amberSoft).$2, borderRadius: BorderRadius.circular(8)),
-      child: m.Text(_t('$late min late', '$late मि. उशीर'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.tint(C.amber, C.amberSoft).$1)),
+      decoration: BoxDecoration(color: fillOf(sk.tint(C.amber, C.amberSoft).$2), borderRadius: BorderRadius.circular(8)),
+      child: m.Text(_t('$late min late', '$late मि. उशीर'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.tint(C.amber, C.amberSoft).$1)),
     );
     final mo = (p['month'] as Map?) ?? const {};
     return InkWell(
@@ -533,11 +533,15 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
           const SizedBox(width: 11),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                Expanded(child: m.Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))),
-                stateChip(_t(n.$1, n.$2), n.$3),
-              ]),
-              m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', if (p['small'] == true) 'Small mobile'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+              // (UI V3) the name is always there: on a narrow phone his state goes under it, never over it
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4, children: [
+                  m.Text('${p['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                  stateChip(_t(n.$1, n.$2), n.$3),
+                ]),
+              ),
+              m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', if (p['small'] == true) 'Small mobile'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
               SizedBox(height: shots ? 6 : 5),
               if (shots)
                 Wrap(spacing: 14, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -547,11 +551,11 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                 ])
               else
                 Row(children: [
-                  Icon(Icons.schedule_rounded, size: 14, color: times.isEmpty ? sk.faint : sk.ink),
+                  Icon(Icons.schedule_outlined, size: 14, color: times.isEmpty ? sk.faint : sk.ink),
                   const SizedBox(width: 5),
                   Flexible(
                     child: m.Text(times.isEmpty ? _t('No IN', 'IN नाही') : times,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: times.isEmpty ? sk.faint : sk.ink)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: times.isEmpty ? sk.faint : sk.ink)),
                   ),
                   if (late > 0) Padding(padding: const EdgeInsets.only(left: 6), child: lateChip),
                 ]),
@@ -559,26 +563,26 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
                   child: Row(children: [
-                    Icon(Icons.place_rounded, size: 14, color: p['outside'] == true ? C.red : sk.muted),
+                    Icon(Icons.place_outlined, size: 14, color: p['outside'] == true ? C.red : sk.muted),
                     const SizedBox(width: 5),
-                    Expanded(child: m.Text('${p['place']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: p['outside'] == true ? C.red : sk.muted))),
+                    Expanded(child: m.Text('${p['place']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: p['outside'] == true ? C.red : sk.muted))),
                   ]),
                 ),
               if ('${p['why'] ?? ''}'.isNotEmpty)
-                Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${p['why']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted))),
+                Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${p['why']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))),
               const SizedBox(height: 4),
               m.Text(
                   _t('this month: ${mo['present'] ?? 0} present · ${mo['absent'] ?? 0} absent · ${mo['late'] ?? 0} late', 'या महिन्यात: ${mo['present'] ?? 0} हजर · ${mo['absent'] ?? 0} गैरहजर · ${mo['late'] ?? 0} उशीर'),
-                  style: TextStyle(fontSize: 11.5, color: sk.faint)),
+                  style: TextStyle(fontSize: 13, color: sk.faint)),
             ]),
           ),
           if ('${p['id'] ?? ''}'.isNotEmpty)
             IconButton(
               key: Key('team-msg-${p['code']}'),
               tooltip: _t('Message', 'Message'),
-              style: IconButton.styleFrom(backgroundColor: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFF14275C), fixedSize: const Size(44, 44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              style: IconButton.styleFrom(backgroundColor: C.brand, fixedSize: const Size(44, 44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
               onPressed: () => openChat(context, widget.ask, p, about: late > 0 ? {'day': '${j['day'] ?? ''}', 'in': '${p['in'] ?? ''}', 'late': late} : null),
-              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20, color: Color(0xFFF1D27A)),
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20, color: C.goldOnBrand),
             ),
           // (3.226.0 – his words of 16-12-2026, his picture Team_1) ⋮ – Change reporting person · His attendance (history)
           PopupMenuButton<String>(
@@ -597,16 +601,16 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                 child: Row(children: [
                   Icon(Icons.swap_horiz_rounded, size: 20, color: sk.ink),
                   const SizedBox(width: 10),
-                  Text('Change reporting manager', mr: 'Reporting person बदला', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                  Text('Change reporting manager', mr: 'Reporting person बदला', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                 ]),
               ),
               PopupMenuItem<String>(
                 value: 'hist',
                 key: Key('team-hist-${p['code']}'),
                 child: Row(children: [
-                  Icon(Icons.calendar_month_rounded, size: 20, color: sk.ink),
+                  Icon(Icons.calendar_month_outlined, size: 20, color: sk.ink),
                   const SizedBox(width: 10),
-                  Text('Attendance history', mr: 'त्याची हजेरी (history)', style: TextStyle(fontSize: 14.5, color: sk.ink)),
+                  Text('Attendance history', mr: 'त्याची हजेरी (history)', style: TextStyle(fontSize: 14, color: sk.ink)),
                 ]),
               ),
             ],
@@ -658,19 +662,19 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                   _dayBar(),
                   const SizedBox(height: 12),
                   Row(children: [
-                    _count('in', isToday ? 'In' : 'Present', isToday ? 'आत' : 'हजर', n('in') + n('late') + n('present') + n('half'), const Color(0xFF0F7A45)),
-                    _count('late', 'Late', 'उशीर', n('late'), const Color(0xFF8A5A00)),
-                    _count('leave', 'On leave', 'रजेवर', n('leave'), const Color(0xFF1F5FBF)),
-                    _count('not', isToday ? 'Not marked' : 'Absent', isToday ? 'हजेरी नाही' : 'गैरहजर', n('not') + n('absent'), const Color(0xFFC22A1B)),
-                    _count('off', 'Off', 'सुट्टी', n('off'), const Color(0xFF59647E)),
+                    _count('in', isToday ? 'In' : 'Present', isToday ? 'आत' : 'हजर', n('in') + n('late') + n('present') + n('half'), C.ok),
+                    _count('late', 'Late', 'उशीर', n('late'), C.gold),
+                    _count('leave', 'On leave', 'रजेवर', n('leave'), C.muted),
+                    _count('not', isToday ? 'Not marked' : 'Absent', isToday ? 'हजेरी नाही' : 'गैरहजर', n('not') + n('absent'), C.bad),
+                    _count('off', 'Off', 'सुट्टी', n('off'), C.muted),
                   ]),
                   const SizedBox(height: 10),
                   if (label != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(children: [
-                        Expanded(child: m.Text(_t('Showing: ${label.$1} (${people.length})', 'दाखवत आहे: ${label.$2} (${people.length})'), key: const Key('team-only'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.ink))),
-                        TextButton(key: const Key('team-only-x'), onPressed: () => setState(() => only = ''), child: Text('Show all', mr: 'सगळे दाखवा', style: TextStyle(fontWeight: FontWeight.w700, color: sk.link))),
+                        Expanded(child: m.Text(_t('Showing: ${label.$1} (${people.length})', 'दाखवत आहे: ${label.$2} (${people.length})'), key: const Key('team-only'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink))),
+                        TextButton(key: const Key('team-only-x'), onPressed: () => setState(() => only = ''), child: Text('Show all', mr: 'सगळे दाखवा', style: TextStyle(fontWeight: FontWeight.w600, color: sk.link))),
                       ]),
                     ),
                   if (waits > 0 && only.isEmpty)
@@ -691,7 +695,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                         sliver: SliverList.builder(
                           itemCount: people.isEmpty ? 1 : people.length,
                           itemBuilder: (_, i) => people.isEmpty
-                              ? Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('Nobody here.', mr: 'इथे कोणी नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint)))
+                              ? Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('Nobody here.', mr: 'इथे कोणी नाही.', style: TextStyle(fontSize: 14, color: sk.faint)))
                               : _person(people[i], i == people.length - 1),
                         ),
                       ),
@@ -700,7 +704,7 @@ class _MyTeamListScreenState extends State<MyTeamListScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 16, 40),
                     sliver: SliverToBoxAdapter(
-                      child: Text('Tap an employee to see the attendance history. Use the three dots to change the reporting manager.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting manager बदला.', style: TextStyle(fontSize: 12, color: sk.faint)),
+                      child: Text('Tap an employee to see the attendance history. Use the three dots to change the reporting manager.', mr: 'त्याचे मागचे 1, 2 किंवा 3 महिने पाहण्यासाठी नावावर टॅप करा; त्याचे तीन ठिपके – त्याचा reporting manager बदला.', style: TextStyle(fontSize: 13, color: sk.faint)),
                     ),
                   ),
                 ],
@@ -755,7 +759,7 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
             margin: const EdgeInsets.only(bottom: DS.s3 + 2),
             clipBehavior: Clip.antiAlias,
             decoration: sk.box(radius: 24),
-            foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: sk.dark ? const Color(0x59C8A664) : const Color(0xB3DDAD40), width: 1.4)),
+            foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: C.glassLine, width: 1.4)),
             child: Stack(children: [
               Positioned.fill(child: IgnorePointer(child: PlacesMap(places: places, fix: AttendWhere.i.fix, live: false))),
               Positioned(
@@ -764,11 +768,11 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
                 child: IgnorePointer(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 1),
-                    decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(99), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4))]),
+                    decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(99), boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 10, offset: Offset(0, 4))]),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.open_in_full_rounded, size: 15, color: Sk.goldInk),
+                      const Icon(Icons.open_in_full_outlined, size: 15, color: Sk.goldInk),
                       const SizedBox(width: 6),
-                      Text('Open map', mr: 'नकाशा उघडा', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Sk.goldInk)),
+                      Text('Open map', mr: 'नकाशा उघडा', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Sk.goldInk)),
                     ]),
                   ),
                 ),
@@ -812,21 +816,21 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
     Widget may(String t, bool on) => Container(
           margin: const EdgeInsets.only(left: 6),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(color: !on ? sk.blank : (t == 'IN' ? sk.tint(kPresent, kPresentSoft) : sk.tint(C.red, C.redSoft)).$2, borderRadius: BorderRadius.circular(10)),
-          child: m.Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: !on ? sk.faint : (t == 'IN' ? sk.tint(kPresent, kPresentSoft) : sk.tint(C.red, C.redSoft)).$1)),
+          decoration: BoxDecoration(color: !on ? fillOf(sk.blank) : fillOf((t == 'IN' ? sk.tint(kPresent, kPresentSoft) : sk.tint(C.red, C.redSoft)).$2), borderRadius: BorderRadius.circular(10)),
+          child: m.Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: !on ? sk.faint : (t == 'IN' ? sk.tint(kPresent, kPresentSoft) : sk.tint(C.red, C.redSoft)).$1)),
         );
     Widget line(Map r, int i, int n) => Container(
           key: Key('place-${r['id']}'),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(border: i == n - 1 ? null : Border(bottom: BorderSide(color: sk.hair))),
           child: Row(children: [
-            Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(gradient: r['counts'] != true ? null : sk.dark ? Royal.graphite : Royal.blue, color: sk.blank, borderRadius: BorderRadius.circular(12)), child: Icon('${r['id']}' == 'anywhere' ? Icons.public_rounded : Icons.place_rounded, size: 20, color: r['counts'] == true ? Royal.gold : sk.faint)),
+            Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(gradient: r['counts'] != true ? null : Royal.blue, color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12)), child: Icon('${r['id']}' == 'anywhere' ? Icons.public_outlined : Icons.place_outlined, size: 20, color: r['counts'] == true ? Royal.gold : sk.faint)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text('${r['name']}', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                if (r['counts'] == true && _stands(r).isNotEmpty) m.Text(_stands(r), key: Key('place-at-${r['id']}'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.link)),
-                if ('${r['why'] ?? ''}'.isNotEmpty) m.Text(_t('Not today – ${r['why']}', 'आज नाही – ${r['why']}'), style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                m.Text('${r['name']}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                if (r['counts'] == true && _stands(r).isNotEmpty) m.Text(_stands(r), key: Key('place-at-${r['id']}'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.link)),
+                if ('${r['why'] ?? ''}'.isNotEmpty) m.Text(_t('Not today – ${r['why']}', 'आज नाही – ${r['why']}'), style: TextStyle(fontSize: 13, color: sk.muted)),
               ]),
             ),
             if (r['can_in'] == true) may('IN', r['counts'] == true),
@@ -995,24 +999,24 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   Widget _line(String label, Object? amount, {bool bold = false, Color? color}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Expanded(child: m.Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w500, color: bold ? sk.ink : sk.muted))),
-          m.Text(_rs(amount), style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color ?? sk.ink)),
+          Expanded(child: m.Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w500, color: bold ? sk.ink : sk.muted))),
+          m.Text(_rs(amount), style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w600, color: color ?? sk.ink)),
         ]),
       );
 
   Widget _slip(Map s, int i) {
-    final good = sk.tint(const Color(0xFF152655), const Color(0xFFE3E8F7)).$1, bad = sk.tint(C.red, C.redSoft).$1;
+    final good = sk.tint(C.brandInk, C.inset).$1, bad = sk.tint(C.red, C.redSoft).$1;
     final earn = (s['earnings'] as List? ?? const []).whereType<Map>().toList(), ded = (s['deductions'] as List? ?? const []).whereType<Map>().toList();
     // (3.138.0, rcl-hr step 18) the parts of his earned pay (his salary structure) and what the company pays beside it – only when there
     final parts = (s['components'] as List? ?? const []).whereType<Map>().toList(), er = (s['employer'] as List? ?? const []).whereType<Map>().toList();
-    Widget small(String en, String mr) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 2), child: m.Text(_t(en, mr), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)));
+    Widget small(String en, String mr) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 2), child: m.Text(_t(en, mr), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)));
     final daily = '${s['pay_type']}' == 'daily', extra = s['extra_days'] is num ? s['extra_days'] as num : 0;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: hrCard(key: Key('slip-$i'), [
         Row(children: [
-          Expanded(child: m.Text(monthName('${s['month']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink))),
-          m.Text(_rs(s['net']), key: Key('slip-net-$i'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: good)),
+          Expanded(child: m.Text(monthName('${s['month']}'), style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+          m.Text(_rs(s['net']), key: Key('slip-net-$i'), style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: good)),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 8),
@@ -1022,7 +1026,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
                 _t('${s['pay_days']} days paid', '${s['pay_days']} दिवसांचा पगार'),
                 if (extra > 0) _t('$extra extra', '$extra extra'),
               ].join(' · '),
-              style: TextStyle(fontSize: 12.5, color: sk.muted)),
+              style: TextStyle(fontSize: 13, color: sk.muted)),
         ),
         for (final l in earn) _line('${l['label']}', l['amount']),
         _line(_t('Gross', 'एकूण'), s['gross'], bold: true),
@@ -1046,7 +1050,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
           child: TextButton.icon(
             key: Key('slip-pdf-$i'),
             onPressed: making >= 0 ? null : () => _pdf(s, i),
-            icon: making == i ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_rounded, size: 19),
+            icon: making == i ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined, size: 19),
             label: m.Text(_t('Download PDF', 'PDF घ्या')),
           ),
         ),
@@ -1080,7 +1084,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
                       child: Ink(
                         decoration: sk.box(),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        child: Row(children: [Icon(Icons.savings_outlined, size: 22, color: sk.link), const SizedBox(width: 12), Expanded(child: Text('Advance & loan', mr: 'Advance आणि loan', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
+                        child: Row(children: [Icon(Icons.savings_outlined, size: 22, color: sk.link), const SizedBox(width: 12), Expanded(child: Text('Advance & loan', mr: 'Advance आणि loan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
                       ),
                     ),
                   ),
@@ -1089,7 +1093,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
                 if (slips.isEmpty && err.isEmpty)
                   hrCard([
                     hrTitle('No salary slip yet', 'अजून पगार पावती नाही'),
-                    Text('Your salary slip of a month comes here when the head office has made and locked that month\'s pay.', mr: 'Head office ने त्या महिन्याचा पगार काढून lock केल्यावर तुमची पगार पावती इथे येते.', style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.muted)),
+                    Text('Your salary slip of a month comes here when the head office has made and locked that month\'s pay.', mr: 'Head office ने त्या महिन्याचा पगार काढून lock केल्यावर तुमची पगार पावती इथे येते.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
                   ]),
                 for (var i = 0; i < slips.length; i++) _slip(slips[i], i),
               ]),
@@ -1137,12 +1141,12 @@ class _LanguageScreenState extends State<LanguageScreen> {
             onTap: busy ? null : () => setState(() => pick = code),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: pick == code ? sk.accent : (sk.cardLine ?? Colors.transparent), width: 2), boxShadow: sk.shadow),
+              decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(16), border: Border.all(color: pick == code ? sk.accent : (sk.cardLine ?? Colors.transparent), width: 2), boxShadow: sk.shadow),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    m.Text(own, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-                    m.Text(en, style: TextStyle(fontSize: 12, color: sk.muted)),
+                    m.Text(own, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                    m.Text(en, style: TextStyle(fontSize: 13, color: sk.muted)),
                   ]),
                 ),
                 Container(width: 22, height: 22, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: pick == code ? sk.accent : sk.line, width: pick == code ? 7 : 2))),
@@ -1152,7 +1156,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
         );
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: 'Language', mr: 'भाषा', height: 96, below: [
-        Text('The whole app is shown in one language.', mr: 'संपूर्ण app एका भाषेत दिसते.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: sk.onHeadSoft)),
+        Text('The whole app is shown in one language.', mr: 'संपूर्ण app एका भाषेत दिसते.', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: sk.onHeadSoft)),
       ]),
       body: ListView(key: const Key('lang-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         radio('en', 'English', 'English'),
@@ -1211,16 +1215,16 @@ class _AccountScreenState extends State<AccountScreen> {
       appBar: hrHead(context, sky: kMeSky, title: 'E-mail and password', mr: 'E-mail आणि password', height: 64),
       body: ListView(key: const Key('acc-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         hrCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), [
-          _li(key: const Key('acc-id'), sign: '@', c: sk.accent, soft: const Color(0xFFEEF1F7), en: 'User ID', mr: 'User ID', sub: s.email, arrow: false),
-          if (s.mailVerified) _li(key: const Key('acc-verified'), sign: '✓', c: const Color(0xFF152655), soft: const Color(0xFFE3E8F7), en: 'E-mail verified', mr: 'E-mail verify झाला', sub: s.mailLogin, arrow: false),
+          _li(key: const Key('acc-id'), sign: '@', c: sk.accent, soft: C.inset, en: 'User ID', mr: 'User ID', sub: s.email, arrow: false),
+          if (s.mailVerified) _li(key: const Key('acc-verified'), sign: '✓', c: C.brandInk, soft: C.inset, en: 'E-mail verified', mr: 'E-mail verify झाला', sub: s.mailLogin, arrow: false),
           if (s.mailCanVerify)
-            _li(key: const Key('acc-verify'), sign: '!', c: const Color(0xFF8A5A00), soft: const Color(0xFFFFF3D1), en: 'Verify my e-mail', mr: 'माझा e-mail verify करा', sub: _t('Then you can also sign in with a code by e-mail', 'मग e-mail वरील code ने सुद्धा sign in करता येईल'), onTap: () async {
+            _li(key: const Key('acc-verify'), sign: '!', c: C.gold, soft: C.inset, en: 'Verify my e-mail', mr: 'माझा e-mail verify करा', sub: _t('Then you can also sign in with a code by e-mail', 'मग e-mail वरील code ने सुद्धा sign in करता येईल'), onTap: () async {
               await openVerifyEmail(context);
               if (mounted) setState(() {});
             }),
           // (3.167.0) the Portal's WhatsApp assistant – "My HR" people ask about their own attendance there
-          if (s.waBot) _li(key: const Key('acc-wa'), sign: 'W', c: const Color(0xFF152655), soft: const Color(0xFFE3E8F7), en: 'Connect WhatsApp', mr: 'WhatsApp जोडा', sub: _t('Ask about your ERP on WhatsApp', 'WhatsApp वर ERP बद्दल विचारा'), onTap: () => openWaConnect(context)),
-          _li(key: const Key('acc-pw'), sign: 'P', c: sk.accent, soft: const Color(0xFFEEF1F7), en: 'Change password', mr: 'Password बदला', sub: _t('One password for everything', 'सगळ्यासाठी एकच password'), last: true, onTap: _password),
+          if (s.waBot) _li(key: const Key('acc-wa'), sign: 'W', c: C.brandInk, soft: C.inset, en: 'Connect WhatsApp', mr: 'WhatsApp जोडा', sub: _t('Ask about your ERP on WhatsApp', 'WhatsApp वर ERP बद्दल विचारा'), onTap: () => openWaConnect(context)),
+          _li(key: const Key('acc-pw'), sign: 'P', c: sk.accent, soft: C.inset, en: 'Change password', mr: 'Password बदला', sub: _t('One password for everything', 'सगळ्यासाठी एकच password'), last: true, onTap: _password),
         ]),
       ]),
     );
@@ -1270,8 +1274,8 @@ Future<bool> setMyPhoto(BuildContext context, HrAsk ask) async {
 }
 
 /// His face: his photo when he has set one (a link of the HR server), else the first letters of his name.
-Widget hrFace(String name, String url, {required double size, required double radius, Color bg = const Color(0xFF0F1F3D), Color? border, Color ink = Colors.white, double letters = 15}) {
-  final abc = m.Text(initials(name), style: TextStyle(fontFamily: 'Montserrat', fontSize: letters, fontWeight: FontWeight.w800, color: ink));
+Widget hrFace(String name, String url, {required double size, required double radius, Color bg = C.ink, Color? border, Color ink = Colors.white, double letters = 15}) {
+  final abc = m.Text(initials(name), textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Inter', fontSize: px(letters), fontWeight: FontWeight.w600, color: ink));
   // (3.153.0, asked 20-11-2026: "user cha jo image aahe to sarkha blink krt asto … stable nahi rahat, proper circle madhe disat
   // nahi") The HR server gives a NEW link to the same picture at every reading (good for ten minutes): the picture was fetched
   // again each time and the letters showed meanwhile – the blink. The first link of a picture is kept while the app runs, so the
@@ -1287,7 +1291,7 @@ Widget hrFace(String name, String url, {required double size, required double ra
       child: Container(
         width: size,
         height: size,
-        color: bg,
+        color: fillOf(bg),
         alignment: Alignment.center,
         child: url.isEmpty
             ? abc

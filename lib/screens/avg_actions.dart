@@ -21,6 +21,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 import 'avg_views.dart';
+import '../ui/royal.dart';
 
 Future<void> openAvgActions(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AvgActionsScreen()));
 
@@ -212,18 +213,18 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
     final c0 = _map(b?['counts']);
     final counts = <(String, Color, Color)>[
       ('${views ? c0['bad'] ?? 0 : bad.length} Bad', C.red, C.redSoft),
-      ('${views ? c0['checking'] ?? 0 : bad.where((r) => st(r) == 'checking').length} being checked', C.ink, Colors.white),
+      ('${views ? c0['checking'] ?? 0 : bad.where((r) => st(r) == 'checking').length} being checked', C.ink, C.inset),
       ('${views ? c0['noemail'] ?? 0 : bad.where((r) => r['mailTo'] == 'none').length} no e-mail', C.amber, C.amberSoft),
-      ('${views ? c0['closed'] ?? 0 : bad.where((r) => st(r) == 'closed').length} closed', C.ink, Colors.white),
+      ('${views ? c0['closed'] ?? 0 : bad.where((r) => st(r) == 'closed').length} closed', C.ink, C.inset),
     ];
     final src = views && view == 'period' ? _list(pv?['rows']) : rows, per2 = _map(b?['period']);
     final dRows = _list(dv?['rows']).where((r) => al == 'all' || (al == 'alert' ? _list(r['alerts']).isNotEmpty : _list(r['alerts']).any((a) => a['k'] == al))).toList();
     Widget chip(String k, String label, bool on, VoidCallback tap, String key) => ChoiceChip(key: Key(key), label: Text(label), selected: on, onSelected: (_) => tap());
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(
-        title: const Text('Average Control', style: TextStyle(fontWeight: FontWeight.w700)),
-        actions: [if (b != null && b['head'] == true) IconButton(key: const Key('avg-set'), tooltip: tr('Mail settings'), onPressed: _settings, icon: const Icon(Icons.mail_outline_rounded))],
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const Text('Average Control', style: TextStyle(fontWeight: FontWeight.w600)),
+        actions: [if (b != null && b['head'] == true) IconButton(key: const Key('avg-set'), tooltip: tr('Mail settings'), onPressed: _settings, icon: const Icon(Icons.mail_outlined))],
       ),
       body: RefreshIndicator(
         color: C.green,
@@ -248,25 +249,25 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
               const SizedBox(height: 8),
               AvgHowLine(view),
               const SizedBox(height: 8),
-              const Text('Last 30 days (what the mail looks at):', style: TextStyle(fontSize: 12.5, color: C.muted)),
+              const Text('Last 30 days (what the mail looks at):', style: TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 4),
             ],
             if (!views)
             Container(
               key: const Key('avg-period'),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: C.ink, borderRadius: BorderRadius.circular(12)),
-              child: Text('This report: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')} (30 days, up to yesterday)', style: const TextStyle(fontSize: 13.5, color: Colors.white, fontWeight: FontWeight.w700)),
+              decoration: BoxDecoration(color: C.brandDeep, borderRadius: BorderRadius.circular(12)),
+              child: Text('This report: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')} (30 days, up to yesterday)', style: const TextStyle(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w600)),
             ),
             const SizedBox(height: 8),
             Wrap(spacing: 6, runSpacing: 6, children: [for (final c in counts) Pill(c.$1, color: c.$2, bg: c.$3)]),
             const SizedBox(height: 8),
             Text(cfg['on'] == true ? 'Daily mail: ON · ${cfg['at'] ?? ''}${cfg['trial'] == true ? ' · trial' : ''}' : 'Daily mail: OFF',
-                key: const Key('avg-mail-state'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: cfg['on'] == true ? C.greenDark : C.muted)),
+                key: const Key('avg-mail-state'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cfg['on'] == true ? C.greenDark : C.muted)),
             if (b['head'] == true && (views ? _map(b['over']).isNotEmpty : rows.any(avgOver)))
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: OutlinedButton.icon(key: const Key('avg-send-all'), onPressed: sending ? null : _sendAll, icon: const Icon(Icons.send_rounded), label: Text(sending ? 'Sending…' : 'Send all now')),
+                child: OutlinedButton.icon(key: const Key('avg-send-all'), onPressed: sending ? null : _sendAll, icon: const Icon(Icons.send_outlined), label: Text(sending ? 'Sending…' : 'Send all now')),
               ),
             if (views && view != 'fill' && vErr.isNotEmpty) InfoLine(vErr, bad: true),
             if (views && view == 'daily') ...[
@@ -316,7 +317,7 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
     return Container(
       key: Key('avg-row-${r['no']}'),
       margin: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: () => _open(r),
@@ -325,30 +326,30 @@ class _AvgActionsScreenState extends State<AvgActionsScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${r['no']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-                Text(['${r['type'] ?? ''}', '${r['owner'] ?? ''}', '${r['ownership'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text('${r['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(['${r['type'] ?? ''}', '${r['owner'] ?? ''}', '${r['ownership'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                 const SizedBox(height: 6),
-                Text('Standard ${'${r['standard'] ?? ''}'.ifEmpty('–')}  ·  Actual ${'${r['actual'] ?? ''}'.ifEmpty('–')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text('Standard ${'${r['standard'] ?? ''}'.ifEmpty('–')}  ·  Actual ${'${r['actual'] ?? ''}'.ifEmpty('–')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
                 Text('Fuel as per standard ${avgLitres(r['need'])} · ${views ? 'used' : 'issued'} ${avgLitres(r['fuel'])}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
-                Text('Run ${avgRun(r)} · ${r['fills'] ?? 0} fills', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-                if (views) Text(parts > 0 ? 'Measured on ${showDate('${r['from'] ?? ''}')} to ${showDate('${r['to'] ?? ''}')} · $parts part${parts == 1 ? '' : 's'}' : 'No part to measure', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text('Run ${avgRun(r)} · ${r['fills'] ?? 0} fills', style: const TextStyle(fontSize: 13, color: C.muted)),
+                if (views) Text(parts > 0 ? 'Measured on ${showDate('${r['from'] ?? ''}')} to ${showDate('${r['to'] ?? ''}')} · $parts part${parts == 1 ? '' : 's'}' : 'No part to measure', style: const TextStyle(fontSize: 13, color: C.muted)),
                 if (!views)
-                Text('Reading ${avgReading(r['oKm'], r['oHr'])} (${showDate('${r['oDate'] ?? ''}')}) → ${avgReading(r['cKm'], r['cHr'])} (${showDate('${r['cDate'] ?? ''}')})', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text('Reading ${avgReading(r['oKm'], r['oHr'])} (${showDate('${r['oDate'] ?? ''}')}) → ${avgReading(r['cKm'], r['cHr'])} (${showDate('${r['cDate'] ?? ''}')})', style: const TextStyle(fontSize: 13, color: C.muted)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   Pill(sx.t, color: sx.fg, bg: sx.bg),
                   if (over || (a.isNotEmpty && st != 'good')) Pill(kAvgStates[st] ?? 'Open', color: col.$1, bg: col.$2),
                 ]),
-                if (sx.s.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(sx.s, style: TextStyle(fontSize: 12.5, color: sx.fg, fontWeight: FontWeight.w600))),
-                if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('Why: ${why.join(' · ')}', style: const TextStyle(fontSize: 12.5, color: C.red, height: 1.35))),
+                if (sx.s.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(sx.s, style: TextStyle(fontSize: 13, color: sx.fg, fontWeight: FontWeight.w600))),
+                if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('Why: ${why.join(' · ')}', style: const TextStyle(fontSize: 13, color: C.red, height: 1.35))),
                 if ((asNum(a['mails']) ?? 0) > 0)
                   Padding(padding: const EdgeInsets.only(top: 5), child: Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text('${a['mails']} mail${a['mails'] == 1 ? '' : 's'} · last ${showDate('${a['lastMail'] ?? ''}')}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    Text('${a['mails']} mail${a['mails'] == 1 ? '' : 's'} · last ${showDate('${a['lastMail'] ?? ''}')}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                     if ('${a['lastDel'] ?? ''}'.isNotEmpty) avgDelPill(a['lastDel']),
                   ])),
-                if (words.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text(words.join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600))),
+                if (words.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text(words.join(' · '), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600))),
               ]),
             ),
             const Icon(Icons.chevron_right_rounded, color: C.faint),
@@ -429,7 +430,7 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
     final f = await popDialog<String>(
       context: context,
       builder: (c) => SimpleDialog(title: const Text('What was found'), children: [
-        for (final x in found) SimpleDialogOption(key: Key('avg-found-$x'), onPressed: () => Navigator.pop(c, x), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(x, style: const TextStyle(fontSize: 15.5)))),
+        for (final x in found) SimpleDialogOption(key: Key('avg-found-$x'), onPressed: () => Navigator.pop(c, x), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(x, style: const TextStyle(fontSize: 16)))),
       ]),
     );
     if (f == null || !mounted) return;
@@ -442,8 +443,8 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
     final to = await popDialog<String>(
       context: context,
       builder: (c) => SimpleDialog(title: const Text('Give to'), children: [
-        if ('${act['to'] ?? ''}'.isNotEmpty) SimpleDialogOption(key: const Key('avg-to-none'), onPressed: () => Navigator.pop(c, ''), child: const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Nobody (take it back)', style: TextStyle(fontSize: 15.5, color: C.red)))),
-        for (final p in people) SimpleDialogOption(key: Key('avg-to-${p['email']}'), onPressed: () => Navigator.pop(c, '${p['email']}'), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('${p['name']}', style: const TextStyle(fontSize: 15.5)))),
+        if ('${act['to'] ?? ''}'.isNotEmpty) SimpleDialogOption(key: const Key('avg-to-none'), onPressed: () => Navigator.pop(c, ''), child: const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Nobody (take it back)', style: TextStyle(fontSize: 16, color: C.red)))),
+        for (final p in people) SimpleDialogOption(key: Key('avg-to-${p['email']}'), onPressed: () => Navigator.pop(c, '${p['email']}'), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('${p['name']}', style: const TextStyle(fontSize: 16)))),
       ]),
     );
     if (to != null && mounted) await _do('assign', {'to': to});
@@ -453,7 +454,7 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
     final days = await popDialog<int>(
       context: context,
       builder: (c) => SimpleDialog(title: const Text('Stop the mail for'), children: [
-        for (final n in const [1, 3, 7, 15, 30]) SimpleDialogOption(key: Key('avg-days-$n'), onPressed: () => Navigator.pop(c, n), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('$n day${n == 1 ? '' : 's'}', style: const TextStyle(fontSize: 15.5)))),
+        for (final n in const [1, 3, 7, 15, 30]) SimpleDialogOption(key: Key('avg-days-$n'), onPressed: () => Navigator.pop(c, n), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('$n day${n == 1 ? '' : 's'}', style: const TextStyle(fontSize: 16)))),
       ]),
     );
     if (days == null || !mounted) return;
@@ -501,10 +502,10 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
     Widget kp(String l, String v, {bool bad = false}) => Container(
           width: 150,
           padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l, style: const TextStyle(fontSize: 12, color: C.muted)),
-            Text(v, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: bad ? C.red : C.ink)),
+            Text(l, style: const TextStyle(fontSize: 13, color: C.muted)),
+            Text(v, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: bad ? C.red : C.ink)),
           ]),
         );
     Widget btn(String k, String label, VoidCallback on, {bool main = false}) => main
@@ -517,9 +518,9 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
     ];
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: Text(no, style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(no, style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('avg-one'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        Text(['${r['type'] ?? ''}', '${r['owner'] ?? ''}', '${r['ownership'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13.5, color: C.muted)),
+        Text(['${r['type'] ?? ''}', '${r['owner'] ?? ''}', '${r['ownership'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 14, color: C.muted)),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
           kp('Opening reading', '${avgReading(r['oKm'], r['oHr'])}\n${showDate('${r['oDate'] ?? ''}')}'),
@@ -534,25 +535,25 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
           if (avgOver(r)) kp('Bad for', days > 0 ? '$days day${days == 1 ? '' : 's'}' : '–'),
         ]),
         const SizedBox(height: 8),
-        Text('Period: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text('Period: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')}', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 8),
         Row(children: [
-          Expanded(child: Text('Mail goes to: ${'${r['email'] ?? ''}'.isEmpty ? '–' : r['email']}', key: const Key('avg-mailto'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+          Expanded(child: Text('Mail goes to: ${'${r['email'] ?? ''}'.isEmpty ? '–' : r['email']}', key: const Key('avg-mailto'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
           if (head && r['ownership'] != 'Own') TextButton(key: const Key('avg-owner-mail'), onPressed: busy ? null : _ownerMail, child: Text('${r['email'] ?? ''}'.isEmpty ? 'Fill' : 'Change')),
         ]),
-        OutlinedButton.icon(key: const Key('avg-days'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgDaysScreen(no: no, from: views ? '${per['from'] ?? ''}' : '', to: views ? '${per['to'] ?? ''}' : ''))), icon: const Icon(Icons.calendar_month_rounded), label: const Text('Day by day – Log Book and fuel')),
+        OutlinedButton.icon(key: const Key('avg-days'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvgDaysScreen(no: no, from: views ? '${per['from'] ?? ''}' : '', to: views ? '${per['to'] ?? ''}' : ''))), icon: const Icon(Icons.calendar_month_outlined), label: const Text('Day by day – Log Book and fuel')),
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
           if (avgOver(r) || act.isNotEmpty) Pill(kAvgStates[st] ?? 'Open', key: const Key('avg-state'), color: col.$1, bg: col.$2),
-          Text(facts.join(' · '), style: const TextStyle(fontSize: 13.5, height: 1.4)),
+          Text(facts.join(' · '), style: const TextStyle(fontSize: 14, height: 1.4)),
         ]),
         if (avgOver(r) && r['mailTo'] == 'none')
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(r['ownership'] == 'Own' ? 'No address is set for our own machinery (Mail settings).' : 'The owner has no e-mail in Vendor Master.', style: const TextStyle(fontSize: 13.5, color: C.red, fontWeight: FontWeight.w600)),
+            child: Text(r['ownership'] == 'Own' ? 'No address is set for our own machinery (Mail settings).' : 'The owner has no e-mail in Vendor Master.', style: const TextStyle(fontSize: 14, color: C.red, fontWeight: FontWeight.w600)),
           ),
         const SizedBox(height: 12),
-        if (!may) const Text('Only a person with Edit on Average Control (or the Admin) or the person this machinery is given to can act on it.', style: TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),
+        if (!may) const Text('Only a person with Edit on Average Control (or the Admin) or the person this machinery is given to can act on it.', style: TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
         if (may)
           Wrap(spacing: 8, runSpacing: 8, children: [
             btn('remark', 'Write a remark', () => _note('remark', 'Write a remark', 'What was said / done'), main: true),
@@ -565,23 +566,23 @@ class _AvgMachineScreenState extends State<AvgMachineScreen> {
             if (head && (st == 'closed' || st == 'std')) btn('reopen', 'Open again', () => _note('reopen', 'Open again', 'Why', needed: false)),
             if (head && st != 'closed') btn('close', 'Close – set right', () => _note('close', 'Close – set right', 'What was set right')),
           ]),
-        if (busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator(color: C.green)),
+        if (busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator(color: C.tick)),
         if (err.isNotEmpty) InfoLine(err, bad: true),
         const SizedBox(height: 18),
         if (views) AvgOnePanel(one: one, err: oneErr, status: (q) => avgStatus(q)),
         if (views) const SizedBox(height: 18),
-        const Text('History', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.muted)),
+        const Text('History', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.muted)),
         const SizedBox(height: 6),
-        if (ev.isEmpty) const Text('Nothing done yet.', style: TextStyle(fontSize: 13.5, color: C.muted)),
+        if (ev.isEmpty) const Text('Nothing done yet.', style: TextStyle(fontSize: 14, color: C.muted)),
         for (final (i, e) in ev.indexed)
           Container(
             key: Key('avg-ev-$i'),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border(left: BorderSide(width: 3, color: e['k'] == 'bad' ? C.red : e['k'] == 'mail' ? C.amber : e['k'] == 'good' || e['k'] == 'close' ? C.green : C.blue))),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(12), border: Border(left: BorderSide(width: 3, color: e['k'] == 'bad' ? C.red : e['k'] == 'mail' ? C.amber : e['k'] == 'good' || e['k'] == 'close' ? C.green : C.blue))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${tr(kAvgEvents[e['k']] ?? '${e['k']}')}${'${e['t'] ?? ''}'.isEmpty ? '' : ' – ${e['t']}'}', style: const TextStyle(fontSize: 14, height: 1.35)),
-              Text('${_when(e['at'])} · ${'${e['by'] ?? ''}'.isEmpty ? tr('by itself') : e['by']}', style: const TextStyle(fontSize: 12, color: C.muted)),
+              Text('${_when(e['at'])} · ${'${e['by'] ?? ''}'.isEmpty ? tr('by itself') : e['by']}', style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
       ]),
@@ -628,7 +629,7 @@ class _AvgMailScreenState extends State<AvgMailScreen> {
     final e = await popDialog<String>(
       context: context,
       builder: (c) => SimpleDialog(title: const Text('Add an employee'), children: [
-        for (final p in staff) SimpleDialogOption(key: Key('avgm-staff-${p['email']}'), onPressed: () => Navigator.pop(c, '${p['email']}'), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('${p['name']} – ${p['email']}', style: const TextStyle(fontSize: 15)))),
+        for (final p in staff) SimpleDialogOption(key: Key('avgm-staff-${p['email']}'), onPressed: () => Navigator.pop(c, '${p['email']}'), child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('${p['name']} – ${p['email']}', style: const TextStyle(fontSize: 16)))),
       ]),
     );
     if (e == null || !mounted) return;
@@ -662,14 +663,14 @@ class _AvgMailScreenState extends State<AvgMailScreen> {
     final miss = '${widget.board['mailMissing'] ?? ''}', last = _map(widget.board['last']);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: const Text('Average Control – the daily mail', style: TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const Text('Average Control – the daily mail', style: TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('avg-mail'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const Text('One time for every owner. The mail looks at the last 30 days up to yesterday.', style: TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),
+        const Text('One time for every owner. The mail looks at the last 30 days up to yesterday.', style: TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
         if (miss.isNotEmpty) InfoLine('The server cannot send e-mail yet: $miss', bad: true, help: false),
         SwitchListTile(key: const Key('avgm-on'), contentPadding: EdgeInsets.zero, activeThumbColor: C.green, value: on, onChanged: (v) => setState(() => on = v), title: const Text('Send the mail every day', style: TextStyle(fontWeight: FontWeight.w600))),
-        AmPm(TextField(key: const Key('avgm-at'), controller: at, readOnly: true, onTap: _pickTime, decoration: InputDecoration(labelText: tr('Send daily at'), suffixIcon: const Icon(Icons.schedule_rounded))), at.text),      // (3.209.0) 01:30 PM under it
+        AmPm(TextField(key: const Key('avgm-at'), controller: at, readOnly: true, onTap: _pickTime, decoration: InputDecoration(labelText: tr('Send daily at'), suffixIcon: const Icon(Icons.schedule_outlined))), at.text),      // (3.209.0) 01:30 PM under it
         const SizedBox(height: 12),
-        const Text('Send when the status is', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+        const Text('Send when the status is', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         Wrap(spacing: 8, children: [
           ChoiceChip(key: const Key('avgm-bad'), label: const Text('Bad (over 30% more fuel)'), selected: when == 'bad', onSelected: (_) => setState(() => when = 'bad')),
@@ -677,19 +678,19 @@ class _AvgMailScreenState extends State<AvgMailScreen> {
         ]),
         const SizedBox(height: 12),
         TextBox(key: const Key('avgm-own'), label: 'Our own machinery – the mail goes to', hint: 'name@company.com, name2@company.com', controller: own, kb: TextInputType.emailAddress, maxLines: 2),
-        Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('avgm-own-add'), onPressed: () => _pick(own), icon: const Icon(Icons.person_add_alt_1_rounded, size: 18), label: const Text('Add an employee'))),
+        Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('avgm-own-add'), onPressed: () => _pick(own), icon: const Icon(Icons.person_add_alt_1_outlined, size: 18), label: const Text('Add an employee'))),
         TextBox(key: const Key('avgm-copy'), label: 'A copy of every mail to', hint: 'name@company.com', controller: copy, kb: TextInputType.emailAddress, maxLines: 2),
-        Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('avgm-copy-add'), onPressed: () => _pick(copy), icon: const Icon(Icons.person_add_alt_1_rounded, size: 18), label: const Text('Add an employee'))),
+        Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('avgm-copy-add'), onPressed: () => _pick(copy), icon: const Icon(Icons.person_add_alt_1_outlined, size: 18), label: const Text('Add an employee'))),
         TextBox(key: const Key('avgm-words'), label: 'Your own words in every daily mail', controller: words, maxLines: 2),
         SwitchListTile(key: const Key('avgm-trial'), contentPadding: EdgeInsets.zero, activeThumbColor: C.green, value: trial, onChanged: (v) => setState(() => trial = v),
-            title: const Text('Trial – send every mail only to our own addresses (the owners get nothing)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
+            title: const Text('Trial – send every mail only to our own addresses (the owners get nothing)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
         const Text("A hired machinery's mail goes to its owner's e-mail of Vendor Master. It is sent once a day after this time, by the app open on any computer or phone. Not sent for a machinery that is closed, whose mail is stopped, or whose standard is said to be wrong.",
-            style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.4)),
+            style: TextStyle(fontSize: 13, color: C.muted, height: 1.4)),
         if (last.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Text('Last run ${_when(last['at'])}: ${last['sent'] ?? 0} mail(s) for ${last['machines'] ?? 0} machinery${last['trial'] == true ? ' (trial)' : ''}${(asNum(last['failed']) ?? 0) > 0 ? ' · ${last['failed']} not sent: ${last['why'] ?? ''}' : ''}',
-                style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                style: const TextStyle(fontSize: 13, color: C.muted)),
           ),
         if (err.isNotEmpty) InfoLine(err, bad: true),
         const SizedBox(height: 16),
@@ -733,12 +734,12 @@ class _AvgDaysScreenState extends State<AvgDaysScreen> {
         key: key,
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        decoration: BoxDecoration(color: flag.isEmpty ? Colors.white : C.amberSoft, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: flag.isEmpty ? C.card : C.amberSoft, borderRadius: BorderRadius.circular(14)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(date, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
-          Text(a, style: const TextStyle(fontSize: 13.5, height: 1.4)),
-          if (b.isNotEmpty) Text(b, style: const TextStyle(fontSize: 13.5, height: 1.4)),
-          if (flag.isNotEmpty) Text(flag, style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w700)),
+          Text(date, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(a, style: const TextStyle(fontSize: 14, height: 1.4)),
+          if (b.isNotEmpty) Text(b, style: const TextStyle(fontSize: 14, height: 1.4)),
+          if (flag.isNotEmpty) Text(flag, style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600)),
         ]),
       );
 
@@ -748,12 +749,12 @@ class _AvgDaysScreenState extends State<AvgDaysScreen> {
     const flags = {'nolog': 'Fuel taken – no Log Book entry', 'nowork': 'Fuel taken – no work in the Log Book'};
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: Text(widget.no, style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(widget.no, style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('avg-days-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         if (x == null && err.isEmpty) Skeleton.detail(),
         if (err.isNotEmpty) InfoLine(err, bad: true),
         if (x != null) ...[
-          Text('Period: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')} · Run ${avgRun(tot)} · Fuel ${fmtNum(asNum(tot['fuel']))} L', style: const TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),
+          Text('Period: ${showDate('${per['from'] ?? ''}')} to ${showDate('${per['to'] ?? ''}')} · Run ${avgRun(tot)} · Fuel ${fmtNum(asNum(tot['fuel']))} L', style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, children: [
             for (final t in const [('days', 'Day by day'), ('fills', 'Fuel entries'), ('logs', 'Log Book entries')]) ChoiceChip(key: Key('avg-part-${t.$1}'), label: Text(t.$2), selected: part == t.$1, onSelected: (_) => setState(() => part = t.$1)),
@@ -858,18 +859,18 @@ class _VendorEmailsScreenState extends State<VendorEmailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: const Text("Owners' e-mail missing", style: TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const Text("Owners' e-mail missing", style: TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('ve-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const Text('These vendors have no e-mail in Vendor Master. The mail about a low fuel average cannot go to them. Fill what you have – the rest later.', style: TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),
+        const Text('These vendors have no e-mail in Vendor Master. The mail about a low fuel average cannot go to them. Fill what you have – the rest later.', style: TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
         for (final v in list)
           Container(
             key: Key('ve-row-${v['name']}'),
             margin: const EdgeInsets.only(top: 10),
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${v['name']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-              Text('${v['machines'] ?? 0} machinery${(asNum(v['bad']) ?? 0) > 0 ? ' · ${v['bad']} Bad' : ''}', style: TextStyle(fontSize: 12.5, color: (asNum(v['bad']) ?? 0) > 0 ? C.red : C.muted, fontWeight: FontWeight.w600)),
+              Text('${v['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text('${v['machines'] ?? 0} machinery${(asNum(v['bad']) ?? 0) > 0 ? ' · ${v['bad']} Bad' : ''}', style: TextStyle(fontSize: 13, color: (asNum(v['bad']) ?? 0) > 0 ? C.red : C.muted, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextBox(key: Key('ve-box-${v['name']}'), label: 'Email', controller: _c('${v['name']}'), kb: TextInputType.emailAddress),
             ]),

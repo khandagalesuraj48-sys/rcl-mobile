@@ -29,6 +29,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 Future<void> openSuperAdmin(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SuperAdminScreen()));
 
@@ -193,13 +194,13 @@ class SuperAdminState extends State<SuperAdminScreen> {
     return DefaultTabController(
       length: 7,
       child: Scaffold(
-        appBar: AppBar(
-          title: const TwoLang('Super Admin', 'सुपर ॲडमिन', size: 20, weight: FontWeight.w700),
+        appBar: AppBar(flexibleSpace: const BarGround(), 
+          title: const TwoLang('Super Admin', 'सुपर ॲडमिन', size: 20, weight: FontWeight.w600),
           actions: withAsk([IconButton(key: const Key('sa-reload'), tooltip: tr('Refresh'), onPressed: load, icon: const Icon(Icons.refresh_rounded))]),
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+            labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             onTap: (i) {
               if (i == 5 && audit == null) loadAudit();
               if (i == 6 && wa == null) loadWa();
@@ -224,7 +225,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
 
   Widget _note(String t) => Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, 10), child: Text(t, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)));
 
-  Widget _card({required Widget child, VoidCallback? onTap, Key? key, Color color = Colors.white}) => Padding(
+  Widget _card({required Widget child, VoidCallback? onTap, Key? key, Color color = C.card}) => Padding(
         key: key,
         padding: const EdgeInsets.only(bottom: 10),
         child: Press(onTap: onTap, color: color, padding: const EdgeInsets.fromLTRB(14, 12, 12, 12), child: child),
@@ -232,8 +233,8 @@ class SuperAdminState extends State<SuperAdminScreen> {
 
   Widget _chip(String t, Color c, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-        child: Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c)),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(10)),
+        child: Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c)),
       );
 
   Widget _role(String r) => switch (r) {
@@ -280,7 +281,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
         ]),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: Text('${people.length} users · ${people.where((u) => u['active'] == true).length} active', style: const TextStyle(fontSize: 13.5, color: C.muted, fontWeight: FontWeight.w600))),
+          Expanded(child: Text('${people.length} users · ${people.where((u) => u['active'] == true).length} active', style: const TextStyle(fontSize: 14, color: C.muted, fontWeight: FontWeight.w600))),
           FilledButton(
             key: const Key('sa-u-new'),
             style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
@@ -292,11 +293,11 @@ class SuperAdminState extends State<SuperAdminScreen> {
         for (final u in people)
           _card(
             key: Key('sa-u-${u['email']}'),
-            color: u['active'] == true ? Colors.white : C.slateSoft,
+            color: u['active'] == true ? C.card : C.slateSoft,
             onTap: () => _user(u),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: mt.Text('${u['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                Expanded(child: mt.Text('${u['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
                 if (u['active'] != true) _chip('Switched off', C.red, C.redSoft),
               ]),
               mt.Text('${u['email']}${u['mustChange'] == true ? ' · must set password' : ''}${u['noPassword'] == true ? ' · no password yet' : ''}',
@@ -341,7 +342,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
         for (final s in x.sites)
           _card(
             key: Key('sa-st-${s['code']}'),
-            color: s['status'] == 'closed' ? C.slateSoft : Colors.white,
+            color: s['status'] == 'closed' ? C.slateSoft : C.card,
             onTap: () => _site(s),
             child: Row(children: [
               Container(
@@ -349,12 +350,12 @@ class SuperAdminState extends State<SuperAdminScreen> {
                 height: 52,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(14)),
-                child: mt.Text(siteShow(s['code']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, color: C.greenDark)),
+                child: mt.Text(siteShow(s['code']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, color: C.greenDark)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  mt.Text('${s['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  mt.Text('${s['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   mt.Text(x.companyName(s['company_id']).isEmpty ? '–' : x.companyName(s['company_id']), style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
@@ -422,15 +423,15 @@ class SuperAdminState extends State<SuperAdminScreen> {
             _card(
               key: Key('sa-wf-${w.$1}'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                mt.Text(tr(w.$2), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                mt.Text(tr(w.$2), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                mt.Text('${tr('Verifies')}: ${who(w.$3).isEmpty ? tr('nobody – no verification') : who(w.$3).join(', ')}', style: const TextStyle(fontSize: 13.5)),
-                mt.Text('${tr('Approves')}: ${w.$1 == 'req' ? (lv.isEmpty ? tr('nobody – approved when made') : lv.map((l) => 'Level ${l.$1}: ${l.$2.join(', ')}').join(' · ')) : who(w.$4).isEmpty ? tr(w.$1 == 'po' ? 'nobody – approved when made' : 'nobody – no approval') : who(w.$4).join(', ')}', style: const TextStyle(fontSize: 13.5)),
+                mt.Text('${tr('Verifies')}: ${who(w.$3).isEmpty ? tr('nobody – no verification') : who(w.$3).join(', ')}', style: const TextStyle(fontSize: 14)),
+                mt.Text('${tr('Approves')}: ${w.$1 == 'req' ? (lv.isEmpty ? tr('nobody – approved when made') : lv.map((l) => 'Level ${l.$1}: ${l.$2.join(', ')}').join(' · ')) : who(w.$4).isEmpty ? tr(w.$1 == 'po' ? 'nobody – approved when made' : 'nobody – no approval') : who(w.$4).join(', ')}', style: const TextStyle(fontSize: 14)),
                 const SizedBox(height: 6),
                 if (w.$1 == 'po')
                   Text('Once approved → Head Office: made by HO Purchase (a site that buys itself: by its Store Admin)', style: const TextStyle(fontSize: 13, color: C.muted))
                 else ...[
-                  Text('Once approved → Head Office', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text('Once approved → Head Office', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   SegmentedButton<bool>(
                     key: Key('sa-wf-ho-${w.$1}'),
@@ -440,7 +441,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
                     onSelectionChanged: step6 ? (v) => setState(() => wfEdit = {...ho, w.$1: v.first}) : null,
                   ),
                   const SizedBox(height: 2),
-                  mt.Text(tr(ho[w.$1] == true ? w.$5 : w.$6), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  mt.Text(tr(ho[w.$1] == true ? w.$5 : w.$6), style: const TextStyle(fontSize: 13, color: C.muted)),
                 ],
               ]),
             ),
@@ -480,7 +481,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
               key: Key('sa-co-${c['id']}'),
               onTap: () => _company(c),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                mt.Text('${c['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                mt.Text('${c['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 InfoRow('GSTIN', '${c['gstin'] ?? ''}'),
                 InfoRow('PAN', '${c['pan'] ?? ''}'),
                 InfoRow('Address', '${c['address'] ?? ''}'),
@@ -520,7 +521,7 @@ class SuperAdminState extends State<SuperAdminScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  mt.Text('${m['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  mt.Text('${m['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   mt.Text('${m['key']} · ${'${m['url'] ?? ''}'.isEmpty ? 'no link' : m['url']}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
@@ -557,9 +558,9 @@ class SuperAdminState extends State<SuperAdminScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  mt.Text('${x['name']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  mt.Text('${x['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   mt.Text('${x['email']} · ${x['mobile']}', style: const TextStyle(fontSize: 13, color: C.muted)),
-                  mt.Text('${tr('Until')} ${whenText('${x['until'] ?? ''}')}${'${x['seen'] ?? ''}'.isNotEmpty ? ' · ${tr('last message')} ${whenText('${x['seen']}')}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  mt.Text('${tr('Until')} ${whenText('${x['until'] ?? ''}')}${'${x['seen'] ?? ''}'.isNotEmpty ? ' · ${tr('last message')} ${whenText('${x['seen']}')}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
               TextButton(
@@ -601,11 +602,11 @@ class SuperAdminState extends State<SuperAdminScreen> {
           _card(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: mt.Text('${x['action']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
-                mt.Text(whenText('${x['at'] ?? ''}'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Expanded(child: mt.Text('${x['action']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+                mt.Text(whenText('${x['at'] ?? ''}'), style: const TextStyle(fontSize: 13, color: C.muted)),
               ]),
-              mt.Text('${x['actor']}${'${x['target'] ?? ''}'.isNotEmpty ? ' → ${x['target']}' : ''}', style: const TextStyle(fontSize: 13.5, color: C.ink)),
-              if (x['detail'] != null) mt.Text(jsonEncode(x['detail']), style: const TextStyle(fontSize: 12, color: C.muted)),
+              mt.Text('${x['actor']}${'${x['target'] ?? ''}'.isNotEmpty ? ' → ${x['target']}' : ''}', style: const TextStyle(fontSize: 14, color: C.ink)),
+              if (x['detail'] != null) mt.Text(jsonEncode(x['detail']), style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
       ]),
@@ -667,7 +668,7 @@ class _SaUserScreenState extends State<SaUserScreen> {
   Widget build(BuildContext context) {
     final u = widget.user, site = widget.site;
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text(isNew ? tr('+ Add user') : '${u!['name']}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text(isNew ? tr('+ Add user') : '${u!['name']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
@@ -680,9 +681,9 @@ class _SaUserScreenState extends State<SaUserScreen> {
           const SizedBox(height: 10),
           TextField(key: const Key('sa-u-name'), controller: name, decoration: InputDecoration(labelText: tr('Name'), hintText: 'name')),
         ] else ...[
-          mt.Text('${u!['email']}', style: const TextStyle(fontSize: 15, color: C.muted)),
+          mt.Text('${u!['email']}', style: const TextStyle(fontSize: 16, color: C.muted)),
           if (u['mustChange'] == true || u['noPassword'] == true)
-            Text(u['noPassword'] == true ? 'No password yet' : 'Must set password', style: const TextStyle(fontSize: 13.5, color: C.amber, fontWeight: FontWeight.w600)),
+            Text(u['noPassword'] == true ? 'No password yet' : 'Must set password', style: const TextStyle(fontSize: 14, color: C.amber, fontWeight: FontWeight.w600)),
         ],
         const SizedBox(height: 6),
         SwitchListTile(
@@ -704,7 +705,7 @@ class _SaUserScreenState extends State<SaUserScreen> {
         for (final m in widget.mods) ...[
           Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 6),
-            child: mt.Text('${m['name']}${m['status'] != 'live' ? ' – off' : ''}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            child: mt.Text('${m['name']}${m['status'] != 'live' ? ' – off' : ''}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
           SegmentedButton<String>(
             key: Key('sa-role-${m['key']}'),
@@ -725,7 +726,7 @@ class _SaUserScreenState extends State<SaUserScreen> {
                         : m['key'] == 'hr'
                             ? SaHrPagesScreen(console: widget.console, site: site, email: mail)
                             : SaStorePagesScreen(console: widget.console, site: site, email: mail))),
-                icon: const Icon(Icons.tune_rounded),
+                icon: const Icon(Icons.tune_outlined),
                 label: const Text('Pages'),
               ),
             ),
@@ -797,7 +798,7 @@ class _SaMechPagesScreenState extends State<SaMechPagesScreen> {
   Widget build(BuildContext context) {
     final d = widget.console.d!, u = d.user(widget.email) ?? {'name': widget.email}, admin = d.roleOf(widget.email, widget.site, 'mechanical') == 'admin';
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text('${tr('Pages in Mechanical')} – ${u['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text('${tr('Pages in Mechanical')} – ${u['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
       bottomNavigationBar: pages == null || admin
           ? null
           : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('sa-pg-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : 'Save pages')))),
@@ -805,18 +806,18 @@ class _SaMechPagesScreenState extends State<SaMechPagesScreen> {
         Text('${d.siteName(widget.site)} (${siteShow(widget.site)}) · Admin = Edit + entries of an earlier day (a page with a date) · Edit = add / change / delete · View = see and print · No access = page hidden', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         if (admin)
-          const Text('Admin has Edit on every page. To give single pages, make him User above and save, then open Pages again.', style: TextStyle(fontSize: 14.5, height: 1.4))
+          const Text('Admin has Edit on every page. To give single pages, make him User above and save, then open Pages again.', style: TextStyle(fontSize: 14, height: 1.4))
         else if (err.isNotEmpty)
           InfoLine(err, bad: true)
         else if (pages == null)
           const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('Loading the pages from Mechanical…', style: TextStyle(color: C.muted))))
         else ...[
-          if (mu == null) const Text('He has not opened Mechanical on this site yet – the pages saved here are ready for his first sign-in.', style: TextStyle(fontSize: 13.5, color: C.amber)),
+          if (mu == null) const Text('He has not opened Mechanical on this site yet – the pages saved here are ready for his first sign-in.', style: TextStyle(fontSize: 14, color: C.amber)),
           for (final p in pages!)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                mt.Text('${p['label']}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                mt.Text('${p['label']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 SegmentedButton<String>(
                   key: Key('sa-pg-${p['key']}'),
@@ -878,7 +879,7 @@ class _SaStorePagesScreenState extends State<SaStorePagesScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        mt.Text(tr('${p['label']}'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+        mt.Text(tr('${p['label']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         if (opts.length > 3)
           PickField(key: Key('sa-spg-$k'), label: '${p['label']}', value: pages[k] ?? opts.first, items: opts, labels: {for (final o in opts) o: kPageWord[o] ?? o}, onChanged: (v) => setState(() => pages[k] = v))
@@ -898,7 +899,7 @@ class _SaStorePagesScreenState extends State<SaStorePagesScreen> {
   Widget build(BuildContext context) {
     final d = widget.console.d!, u = d.user(widget.email) ?? {'name': widget.email}, admin = d.roleOf(widget.email, widget.site, 'store') == 'admin';
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text('${tr('Pages in the Store')} – ${u['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text('${tr('Pages in the Store')} – ${u['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
       bottomNavigationBar: admin && !d.storePages.any((p) => p['admin'] == true)
           ? null
           : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('sa-spg-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : 'Save pages')))),
@@ -906,7 +907,7 @@ class _SaStorePagesScreenState extends State<SaStorePagesScreen> {
         Text('${d.siteName(widget.site)} (${siteShow(widget.site)}) · Item Master: Edit = add items · View = see and export · No access = page hidden', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         if (admin) ...[
-          const Text('Store Admin has every page (and changes, deletes, imports items). To give single pages, make him User above and save, then open Pages again.', style: TextStyle(fontSize: 14.5, height: 1.4)),
+          const Text('Store Admin has every page (and changes, deletes, imports items). To give single pages, make him User above and save, then open Pages again.', style: TextStyle(fontSize: 14, height: 1.4)),
           // (3.55.0, the Store's step 2) what an Admin too gets only when given: who approves the requirements, Store Purchase
           if (d.storePages.any((p) => p['admin'] == true)) ...[
             const SizedBox(height: 8),
@@ -967,7 +968,7 @@ class _SaHrPagesScreenState extends State<SaHrPagesScreen> {
   Widget build(BuildContext context) {
     final d = widget.console.d!, u = d.user(widget.email) ?? {'name': widget.email}, admin = d.roleOf(widget.email, widget.site, 'hr') == 'admin';
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text('${tr('Pages in HR')} – ${u['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text('${tr('Pages in HR')} – ${u['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
       bottomNavigationBar: admin
           ? null
           : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('sa-hpg-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : 'Save pages')))),
@@ -975,13 +976,13 @@ class _SaHrPagesScreenState extends State<SaHrPagesScreen> {
         Text('${d.siteName(widget.site)} (${siteShow(widget.site)}) · Edit = see and change · View = see only · No access = not in his menu, nothing of it', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         if (admin)
-          const Text('HR Admin has every page of HR. To give single pages, make him User above and save, then open Pages again.', style: TextStyle(fontSize: 14.5, height: 1.4))
+          const Text('HR Admin has every page of HR. To give single pages, make him User above and save, then open Pages again.', style: TextStyle(fontSize: 14, height: 1.4))
         else ...[
           for (final p in d.hrPages)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                mt.Text(tr('${p['label']}'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                mt.Text(tr('${p['label']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 SegmentedButton<String>(
                   key: Key('sa-hpg-${p['key']}'),
@@ -1044,7 +1045,7 @@ class _SaSiteScreenState extends State<SaSiteScreen> {
     final c = widget.console, d = c.d!, n = d.access.where((a) => a['site'] == code).length;
     final typed = await askNote(context, 'Delete site $code – ${widget.site['name'] ?? ''}?',
         body: [
-          Text('It leaves the lists (here and in Mechanical)${n > 0 ? ' and $n access given on it are removed' : ''}.\nIts own database – all its data – is NOT deleted.', style: const TextStyle(fontSize: 14.5, height: 1.4)),
+          Text('It leaves the lists (here and in Mechanical)${n > 0 ? ' and $n access given on it are removed' : ''}.\nIts own database – all its data – is NOT deleted.', style: const TextStyle(fontSize: 14, height: 1.4)),
         ],
         label: 'Type the site code ($code) to delete it:',
         ok: 'Delete',
@@ -1066,7 +1067,7 @@ class _SaSiteScreenState extends State<SaSiteScreen> {
   Widget build(BuildContext context) {
     final d = widget.console.d!, closed = widget.site['status'] == 'closed';
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text('${widget.site['name']} (${siteShow(code)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text('${widget.site['name']} (${siteShow(code)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
       bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('sa-st-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : 'Save')))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         TextField(key: const Key('sa-st-name'), controller: name, maxLength: 80, decoration: InputDecoration(labelText: tr('Name'))),
@@ -1096,7 +1097,7 @@ class _SaSiteScreenState extends State<SaSiteScreen> {
           OutlinedButton.icon(
             key: const Key('sa-st-places'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SaPlacesScreen(console: widget.console, site: code))),
-            icon: const Icon(Icons.local_gas_station_rounded),
+            icon: const Icon(Icons.local_gas_station_outlined),
             label: const Text('Diesel places'),
           ),
         if (!closed) ...[      // (3.213.0, Mechanical update-338) each module ON / OFF for this site
@@ -1104,7 +1105,7 @@ class _SaSiteScreenState extends State<SaSiteScreen> {
           OutlinedButton.icon(
             key: const Key('sa-st-mods'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SaSiteModsScreen(console: widget.console, site: code))),
-            icon: const Icon(Icons.toggle_on_rounded),
+            icon: const Icon(Icons.toggle_on_outlined),
             label: const Text('Modules'),
           ),
         ],
@@ -1113,7 +1114,7 @@ class _SaSiteScreenState extends State<SaSiteScreen> {
           OutlinedButton.icon(      // (3.76.0, Mechanical update-203)
             key: const Key('sa-st-rules'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SaSiteRulesScreen(console: widget.console, site: code))),
-            icon: const Icon(Icons.schedule_rounded),
+            icon: const Icon(Icons.schedule_outlined),
             label: const Text('Day & tank check'),
           ),
         ],
@@ -1121,15 +1122,15 @@ class _SaSiteScreenState extends State<SaSiteScreen> {
           OutlinedButton.icon(
             key: const Key('sa-st-setup'),
             onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => SaNewSiteScreen(console: widget.console, site: widget.site))),
-            icon: const Icon(Icons.playlist_add_check_rounded),
+            icon: const Icon(Icons.playlist_add_check_outlined),
             label: const Text('Set up'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             key: const Key('sa-st-del'),
-            style: OutlinedButton.styleFrom(foregroundColor: C.red),
+            style: OutlinedButton.styleFrom(foregroundColor: C.bad),
             onPressed: busy ? null : _delete,
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(Icons.delete_outlined),
             label: const Text('Delete'),
           ),
         ],
@@ -1283,7 +1284,7 @@ class _SaPlacesScreenState extends State<SaPlacesScreen> {
   Widget build(BuildContext context) {
     final d = widget.console.d!, x = r;
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text('${tr('Diesel places')} – ${d.siteName(widget.site)} (${siteShow(widget.site)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text('${tr('Diesel places')} – ${d.siteName(widget.site)} (${siteShow(widget.site)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
       bottomNavigationBar: x == null
           ? null
           : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('pl-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : 'Save diesel places')))),
@@ -1302,7 +1303,7 @@ class _SaPlacesScreenState extends State<SaPlacesScreen> {
                   : 'A place that has entries keeps its name and cannot be removed.',
             if (x['set'] != true) 'Not set yet – this site still has the places of the first site.',
           ])
-            Text(l, style: TextStyle(fontSize: 13, color: l.startsWith('Not set') ? C.amber : C.muted, height: 1.35, fontWeight: l.startsWith('Not set') ? FontWeight.w700 : FontWeight.w400)),
+            Text(l, style: TextStyle(fontSize: 13, color: l.startsWith('Not set') ? C.amber : C.muted, height: 1.35, fontWeight: l.startsWith('Not set') ? FontWeight.w600 : FontWeight.w400)),
           const SizedBox(height: 12),
           PlacesEditor(rows: rows, live: true, changed: () => setState(() {})),
         ],
@@ -1417,7 +1418,7 @@ class _SaSiteModsScreenState extends State<SaSiteModsScreen> {
     final mods = SaData._l(x?['modules']).cast<Map<String, dynamic>>();
     final mk = mods.where((m) => m['key'] == 'mechanical').isNotEmpty;
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text('${tr('Modules')} – ${d.siteName(widget.site)} (${siteShow(widget.site)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text('${tr('Modules')} – ${d.siteName(widget.site)} (${siteShow(widget.site)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
       body: ListView(padding: EdgeInsets.fromLTRB(DS.page(w), DS.s2, DS.page(w), DS.s8), children: [
         if (x == null && err.isEmpty)
           const Padding(padding: EdgeInsets.all(DS.s8), child: Center(child: Text('Loading the modules of this site…', style: TextStyle(color: C.muted))))
@@ -1431,8 +1432,8 @@ class _SaSiteModsScreenState extends State<SaSiteModsScreen> {
               margin: const EdgeInsets.only(bottom: DS.s2),
               child: SwitchListTile(
                 key: Key('sm-${m['key']}'),
-                title: mt.Text('${m['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: mt.Text(m['on'] == true ? 'ON' : 'OFF', style: TextStyle(fontWeight: FontWeight.w700, color: m['on'] == true ? C.green : C.muted)),
+                title: mt.Text('${m['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: mt.Text(m['on'] == true ? 'ON' : 'OFF', style: TextStyle(fontWeight: FontWeight.w600, color: m['on'] == true ? C.green : C.muted)),
                 value: m['on'] == true,
                 onChanged: busy || x?['step6'] == false ? null : (v) => _switch(m, v),
               ),
@@ -1440,7 +1441,7 @@ class _SaSiteModsScreenState extends State<SaSiteModsScreen> {
           if (mk && x?['mechReady'] == false)
             const Padding(padding: EdgeInsets.only(top: DS.s2), child: Text('Mechanical is not set up on this site yet. Switching it (or the Store) ON gives the site its own part in the one database – its own tables and files, empty, nothing of another site. It takes up to a minute. No SQL, no new Supabase project.', style: TextStyle(fontSize: DS.fsSm, height: 1.4))),
           if (mk && x != null && x['mechReady'] == null) InfoLine('Mechanical could not be asked now${'${x['mechWhy'] ?? ''}'.isNotEmpty ? ' (${x['mechWhy']})' : ''} – Mechanical and the Store are shown as they were. Try again in a minute.', bad: true),
-          if (say.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: mt.Text(say, key: const Key('sm-say'), style: const TextStyle(fontWeight: FontWeight.w700))),
+          if (say.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: mt.Text(say, key: const Key('sm-say'), style: const TextStyle(fontWeight: FontWeight.w600))),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true)),
         ],
       ]),
@@ -1555,7 +1556,7 @@ class _SaSiteRulesScreenState extends State<SaSiteRulesScreen> {
       if (n.isNotEmpty) why[n] = (why[n] ?? 0) + 1;
     }
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text('${tr('Day & tank check')} – ${d.siteName(widget.site)} (${siteShow(widget.site)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text('${tr('Day & tank check')} – ${d.siteName(widget.site)} (${siteShow(widget.site)})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
       bottomNavigationBar: x == null
           ? null
           : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('sr-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : 'Save')))),
@@ -1565,13 +1566,13 @@ class _SaSiteRulesScreenState extends State<SaSiteRulesScreen> {
         else if (x == null)
           const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('Loading from Mechanical…', style: TextStyle(color: C.muted))))
         else ...[
-          const Text('The next day starts at', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('The next day starts at', style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          AmPm(OutlinedButton.icon(key: const Key('sr-day'), onPressed: _pickDay, icon: const Icon(Icons.schedule_rounded), label: mt.Text(day)), day, fill: false),      // (3.209.0) 06:00 AM under it
+          AmPm(OutlinedButton.icon(key: const Key('sr-day'), onPressed: _pickDay, icon: const Icon(Icons.schedule_outlined), label: mt.Text(day)), day, fill: false),      // (3.209.0) 06:00 AM under it
           const SizedBox(height: 4),
           const Text('Before this hour the date is still the day before (a night\'s entries go to its day). 06:00 unless set.', style: TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 16),
-          const Text('Tank check before diesel – every how many days', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('Tank check before diesel – every how many days', style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(
               'When the days from the last tank check are over, a fill of that machinery in Diesel Issue first asks the diesel found in its tank (no check → nothing saved). Only Active machinery with its Tank Capacity; never Debit Basis.${'${t['since'] ?? ''}'.isNotEmpty ? ' On since ${showDate('${t['since']}')}.' : ' Off now.'}',
@@ -1580,21 +1581,21 @@ class _SaSiteRulesScreenState extends State<SaSiteRulesScreen> {
           for (final k in groupDays.keys)
             Row(key: Key('sr-g-$k'), children: [
               Checkbox(key: Key('sr-g-$k-on'), value: groupOn[k] == true, onChanged: (v) => setState(() => groupOn[k] = v == true)),
-              SizedBox(width: 80, child: Text(k, style: const TextStyle(fontWeight: FontWeight.w700))),
+              SizedBox(width: 80, child: Text(k, style: const TextStyle(fontWeight: FontWeight.w600))),
               SizedBox(width: 90, child: TextBox(key: Key('sr-g-$k-days'), label: 'Days', controller: groupDays[k]!, kb: TextInputType.number)),
             ]),
           const SizedBox(height: 14),
-          const Text('Machinery-wise (its own line wins over its group)', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('Machinery-wise (its own line wins over its group)', style: TextStyle(fontWeight: FontWeight.w600)),
           for (var i = 0; i < lines.length; i++)
             Container(
               key: Key('sr-m-$i'),
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   Expanded(child: OutlinedButton(key: Key('sr-m-$i-no'), onPressed: () => _pickMachine(lines[i]), child: mt.Text(lines[i].no.isEmpty ? tr('Pick machinery') : lines[i].no))),
-                  IconButton(key: Key('sr-m-$i-del'), tooltip: 'Delete', icon: const Icon(Icons.delete_outline_rounded, color: C.red), onPressed: () => setState(() => lines.removeAt(i))),
+                  IconButton(key: Key('sr-m-$i-del'), tooltip: 'Delete', icon: const Icon(Icons.delete_outlined, color: C.red), onPressed: () => setState(() => lines.removeAt(i))),
                 ]),
                 const SizedBox(height: 6),
                 Row(children: [
@@ -1691,7 +1692,7 @@ class _SaNewSiteScreenState extends State<SaNewSiteScreen> {
   Widget _link(String label, String href, String key) => OutlinedButton.icon(
         key: Key(key),
         onPressed: () => launchUrl(Uri.parse(href), mode: LaunchMode.externalApplication),
-        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+        icon: const Icon(Icons.open_in_new_outlined, size: 18),
         label: Text(label),
       );
 
@@ -1735,9 +1736,9 @@ class _SaNewSiteScreenState extends State<SaNewSiteScreen> {
             decoration: BoxDecoration(color: d == null ? C.slateSoft : (ok ? C.greenSoft : C.redSoft), borderRadius: BorderRadius.circular(14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(d == null ? Icons.radio_button_unchecked_rounded : (ok ? Icons.check_circle_rounded : Icons.error_rounded), size: 20, color: d == null ? C.faint : (ok ? C.green : C.red)),
+                Icon(d == null ? Icons.radio_button_unchecked_outlined : (ok ? Icons.check_circle_outlined : Icons.error_outline_rounded), size: 20, color: d == null ? C.faint : (ok ? C.green : C.red)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(kNsStep[k]!, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
+                Expanded(child: Text(kNsStep[k]!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
               ]),
               if (more.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6, left: 28), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: more)),
             ]),
@@ -1750,7 +1751,7 @@ class _SaNewSiteScreenState extends State<SaNewSiteScreen> {
   Widget build(BuildContext context) {
     final d = widget.console.d!, x = r;
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: const Text('New site', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: const Text('New site', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
       bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('ns-check'), onPressed: busy ? null : _check, child: Text(busy ? 'Checking…' : 'Check & set up')))),
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Mechanical for a new site – the same app, its own database. Nothing of another site is copied and no user is made; afterwards you give the site to people under Users & Access.',
@@ -1826,7 +1827,7 @@ class _SaCompanyScreenState extends State<SaCompanyScreen> {
     const hints = {'gstin': '27ABCDE1234F1Z5', 'pan': 'ABCDE1234F', 'logo': 'https://…'};
     const max = {'name': 80, 'gstin': 15, 'pan': 10, 'address': 300, 'logo': 300};
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text(co == null ? tr('Add a company') : '${tr('Change')}: ${co['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text(co == null ? tr('Add a company') : '${tr('Change')}: ${co['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
       bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('co-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : 'Save company')))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         for (final k in labels.keys) ...[
@@ -1844,9 +1845,9 @@ class _SaCompanyScreenState extends State<SaCompanyScreen> {
         if (co != null && used.isEmpty)
           OutlinedButton.icon(
             key: const Key('co-del'),
-            style: OutlinedButton.styleFrom(foregroundColor: C.red),
+            style: OutlinedButton.styleFrom(foregroundColor: C.bad),
             onPressed: busy ? null : _delete,
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(Icons.delete_outlined),
             label: const Text('Delete'),
           ),
         if (used.isNotEmpty) Text('${tr('Sites')}: ${used.map(siteShow).join(', ')}', style: const TextStyle(fontSize: 13, color: C.muted)),
@@ -1885,7 +1886,7 @@ class _SaModuleScreenState extends State<SaModuleScreen> {
   Future<void> _delete() async {
     final c = widget.console, m = widget.module!, k = '${m['key']}', n = c.d!.access.where((a) => a['module'] == k).length;
     final typed = await askNote(context, 'Delete the module ${m['name'] ?? k}?',
-        body: [Text('It leaves the list${n > 0 ? ' and $n access given to it are removed' : ''}. Its own app and data are not touched.', style: const TextStyle(fontSize: 14.5, height: 1.4))],
+        body: [Text('It leaves the list${n > 0 ? ' and $n access given to it are removed' : ''}. Its own app and data are not touched.', style: const TextStyle(fontSize: 14, height: 1.4))],
         label: 'Type the module key ($k) to delete it:',
         ok: 'Delete',
         danger: true,
@@ -1904,7 +1905,7 @@ class _SaModuleScreenState extends State<SaModuleScreen> {
   Widget build(BuildContext context) {
     final m = widget.module;
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: mt.Text(isNew ? tr('+ Add module') : '${m!['name']} (${m['key']})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: mt.Text(isNew ? tr('+ Add module') : '${m!['name']} (${m['key']})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
       bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('m-save'), onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : (isNew ? 'Add' : 'Save'))))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         if (isNew) ...[TextField(key: const Key('m-key'), controller: key, decoration: InputDecoration(labelText: tr('Key'), hintText: 'key, e.g. store')), const SizedBox(height: 8)],
@@ -1923,9 +1924,9 @@ class _SaModuleScreenState extends State<SaModuleScreen> {
         if (!isNew && m!['key'] != 'mechanical' && m['status'] != 'live')
           OutlinedButton.icon(
             key: const Key('m-del'),
-            style: OutlinedButton.styleFrom(foregroundColor: C.red),
+            style: OutlinedButton.styleFrom(foregroundColor: C.bad),
             onPressed: busy ? null : _delete,
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(Icons.delete_outlined),
             label: const Text('Delete'),
           ),
         const SizedBox(height: 10),

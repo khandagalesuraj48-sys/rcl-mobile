@@ -19,12 +19,13 @@ import '../ui/t.dart';
 import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 import 'hr_me.dart' show kMeSky;
+import '../ui/tokens.dart';
 
 typedef HrCall = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(String ymd) => ymd.length >= 10 && ymd[4] == '-' ? '${ymd.substring(8, 10)}-${ymd.substring(5, 7)}-${ymd.substring(0, 4)}' : ymd;
-Color get _gold => sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A);
-Color get _blue => sk.dark ? const Color(0xFF8DB3FF) : const Color(0xFF2457C5);
+Color get _gold => C.gold;
+Color get _blue => C.muted;
 
 /// His details as he may fill them (rcl-hr myProfile) – shown in My details under his photo. [failed]: the server of before.
 class MyProfileSection extends StatefulWidget {
@@ -93,7 +94,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
     if (p == null) return const SizedBox.shrink();
     final mine = [for (final x in ((p!['complete'] as Map?)?['mine'] as List? ?? const [])) '$x'], hrWait = [for (final x in ((p!['complete'] as Map?)?['hr'] as List? ?? const [])) '$x'];
     final pct = (p!['complete'] as Map?)?['pct'], left = p!['left'] == true, wait = p!['bank_wait'] is Map ? p!['bank_wait'] as Map : null;
-    Widget lock() => Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.lock_outline_rounded, size: 14, color: sk.faint));
+    Widget lock() => Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.lock_outlined, size: 14, color: sk.faint));
     Widget row(String label, Widget value, {Key? key}) => Padding(
           key: key,
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -103,15 +104,15 @@ class _MyProfileSectionState extends State<MyProfileSection> {
             Expanded(flex: 6, child: value),
           ]),
         );
-    Widget val(String v) => m.Text(v, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.3));
+    Widget val(String v) => m.Text(v, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3));
     Widget pill(String text, Color c, {Key? key}) => Align(
           alignment: Alignment.centerLeft,
-          child: Container(key: key, padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)), child: m.Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c))),
+          child: Container(key: key, padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)), child: m.Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c))),
         );
     Widget head(String en, String mr, {VoidCallback? onEdit, Key? key, Widget? side}) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(children: [
-            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+            Expanded(child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
             if (side != null) side,
             if (onEdit != null && !left)
               GestureDetector(
@@ -122,7 +123,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
                   height: 34,
                   padding: const EdgeInsets.symmetric(horizontal: 13),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: sk.accent, width: 1.4)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.edit_outlined, size: 15, color: sk.accent), const SizedBox(width: 6), Text('Edit', mr: 'बदला', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.accent))]),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.edit_outlined, size: 15, color: sk.accent), const SizedBox(width: 6), Text('Edit', mr: 'बदला', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.accent))]),
                 ),
               ),
           ]),
@@ -133,23 +134,23 @@ class _MyProfileSectionState extends State<MyProfileSection> {
       Container(
         key: const Key('det-progress'),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: BoxDecoration(color: mine.isEmpty ? const Color(0xFF243A78).withValues(alpha: .1) : const Color(0xFFFFF3D3).withValues(alpha: sk.dark ? .12 : 1), borderRadius: BorderRadius.circular(22), border: Border.all(color: mine.isEmpty ? const Color(0xFF243A78).withValues(alpha: .35) : const Color(0xFFF2DDA0).withValues(alpha: sk.dark ? .3 : 1))),
+        decoration: BoxDecoration(color: mine.isEmpty ? C.brandLift.withValues(alpha: .1) : C.inset, borderRadius: BorderRadius.circular(22), border: Border.all(color: mine.isEmpty ? C.brandInk.withValues(alpha: .35) : C.line.withValues(alpha: sk.dark ? .3 : 1))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           m.Text(mine.isEmpty ? _t('Your part is done', 'तुमचा भाग पूर्ण') : _t('${mine.length} details still needed from you', 'तुमच्याकडून अजून ${mine.length} माहिती हवी'),
-              key: const Key('det-mine-n'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: mine.isEmpty ? const Color(0xFF182B5F) : sk.ink)),
+              key: const Key('det-mine-n'), style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: mine.isEmpty ? C.brandInk : sk.ink)),
           if (mine.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(mine.join(' · '), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
-          if (hrWait.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: m.Text(_t('${hrWait.length} pending from HR', '${hrWait.length} HR office कडे pending'), key: const Key('det-hr-n'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _blue))),
+          if (hrWait.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: m.Text(_t('${hrWait.length} pending from HR', '${hrWait.length} HR office कडे pending'), key: const Key('det-hr-n'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _blue))),
           if (pct is num) ...[
             const SizedBox(height: 10),
-            ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: (pct / 100).clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: sk.hair, color: mine.isEmpty ? const Color(0xFF243A78) : const Color(0xFFE6B94E))),
+            ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: (pct / 100).clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: sk.hair, color: mine.isEmpty ? C.brandInk : C.goldOnBrand)),
             const SizedBox(height: 5),
-            Row(children: [Expanded(child: Text('Profile complete', mr: 'Profile पूर्ण', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.muted))), m.Text('${pct.round()}%', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted))]),
+            Row(children: [Expanded(child: Text('Profile complete', mr: 'Profile पूर्ण', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))), m.Text('${pct.round()}%', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))]),
           ],
           if (mine.isNotEmpty && !left) ...[
             const SizedBox(height: 12),
             FilledButton.icon(
               key: const Key('det-fill'),
-              style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent, minimumSize: const Size(0, 44), shape: const StadiumBorder()),
+              style: FilledButton.styleFrom(backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent, minimumSize: const Size(0, 44), shape: const StadiumBorder()),
               onPressed: () {
                 // the first part with something of his still empty – else the first part
                 final g = groups.firstWhere((g) => (g['fields'] as List? ?? const []).whereType<Map>().any((f) => f['needed'] == true), orElse: () => groups.isEmpty ? const {} : groups.first);
@@ -169,7 +170,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
       // ---- the office's: locked
       if (widget.employee.isNotEmpty) ...[
         hrCard(key: const Key('det-Employee'), [
-          head('Employee', 'Employee', side: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_outline_rounded, size: 13, color: sk.faint), const SizedBox(width: 4), Text('HR office', mr: 'HR office', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.muted))]))),
+          head('Employee', 'Employee', side: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_outlined, size: 13, color: sk.faint), const SizedBox(width: 4), Text('HR office', mr: 'HR office', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))]))),
           for (final r in widget.employee) row(tr('${r['label']}'), Row(children: [Expanded(child: val('${r['value']}')), lock()])),
         ]),
         const SizedBox(height: 12),
@@ -190,7 +191,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
                           : m.Text('–', style: TextStyle(fontSize: 14, color: sk.faint)),
               key: Key('det-f-${f['key']}'),
             ),
-          if (g['key'] == 'secret' && wait != null) Padding(padding: const EdgeInsets.only(top: 6), child: pill(_t('Bank details waiting for HR approval', 'Bank details HR approval साठी थांबले'), const Color(0xFF8A5A00), key: const Key('det-bank-wait'))),
+          if (g['key'] == 'secret' && wait != null) Padding(padding: const EdgeInsets.only(top: 6), child: pill(_t('Bank details waiting for HR approval', 'Bank details HR approval साठी थांबले'), C.gold, key: const Key('det-bank-wait'))),
         ]),
         const SizedBox(height: 12),
       ],
@@ -201,13 +202,13 @@ class _MyProfileSectionState extends State<MyProfileSection> {
             Padding(
               padding: const EdgeInsets.only(top: 6, bottom: 2),
               child: Row(children: [
-                Expanded(child: m.Text(tr('${d['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink))),
+                Expanded(child: m.Text(tr('${d['name']}'), style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
                 if (!left)
                   GestureDetector(
                     key: Key('det-add-${d['key']}'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _row(d),
-                    child: Container(height: 32, padding: const EdgeInsets.symmetric(horizontal: 12), alignment: Alignment.center, decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(16)), child: Text('+ Add', mr: '+ जोडा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.accent))),
+                    child: Container(height: 32, padding: const EdgeInsets.symmetric(horizontal: 12), alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(16)), child: Text('+ Add', mr: '+ जोडा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.accent))),
                   ),
               ]),
             ),
@@ -231,7 +232,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
                                             ? _dmy('${(r['data'] as Map)[f['key']]}')
                                             : '${(r['data'] as Map)[f['key']]}'
                           ].where((x) => x.isNotEmpty).join(' · '),
-                          style: TextStyle(fontSize: 13.5, color: sk.ink, height: 1.35)),
+                          style: TextStyle(fontSize: 14, color: sk.ink, height: 1.35)),
                     ),
                     if (r['mine'] == true) Icon(Icons.chevron_right_rounded, size: 20, color: sk.faint) else lock(),
                   ]),
@@ -245,7 +246,7 @@ class _MyProfileSectionState extends State<MyProfileSection> {
       // ---- the HR office's details
       if ((p!['hr'] as List? ?? const []).isNotEmpty) ...[
         hrCard(key: const Key('det-hr'), [
-          head('Filled by HR', 'HR office कडून', side: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_outline_rounded, size: 13, color: sk.faint), const SizedBox(width: 4), Text('HR office', mr: 'HR office', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.muted))]))),
+          head('Filled by HR', 'HR office कडून', side: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_outlined, size: 13, color: sk.faint), const SizedBox(width: 4), Text('HR office', mr: 'HR office', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))]))),
           for (final h in (p!['hr'] as List).whereType<Map>())
             row(tr('${h['label']}'), h['pending'] == true ? pill(_t('Pending from HR', 'HR कडे pending'), _blue, key: Key('det-pending-${h['label']}')) : Row(children: [Expanded(child: val('${h['value']}')), lock()])),
         ]),
@@ -333,9 +334,9 @@ class _MyProfileFormState extends State<MyProfileForm> {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .8),
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 18, 18, 12), children: [
-            m.Text(tr('${f['label']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(tr('${f['label']}'), style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(height: 8),
-            for (final i in items) ListTile(key: Key('pick-${i['id']}'), contentPadding: EdgeInsets.zero, title: m.Text('${i['name']}', style: TextStyle(fontSize: 15.5, color: sk.ink, fontWeight: pick[k] == '${i['id']}' ? FontWeight.w700 : FontWeight.w400)), trailing: pick[k] == '${i['id']}' ? Icon(Icons.check_rounded, color: sk.accent) : null, onTap: () => Navigator.of(c).pop('${i['id']}')),
+            for (final i in items) ListTile(key: Key('pick-${i['id']}'), contentPadding: EdgeInsets.zero, title: m.Text('${i['name']}', style: TextStyle(fontSize: 16, color: sk.ink, fontWeight: pick[k] == '${i['id']}' ? FontWeight.w600 : FontWeight.w400)), trailing: pick[k] == '${i['id']}' ? Icon(Icons.check_rounded, color: sk.accent) : null, onTap: () => Navigator.of(c).pop('${i['id']}')),
             const SizedBox(height: 8),
             _OptionTile(key: const Key('pick-dk'), dk: true, onTap: () => Navigator.of(c).pop('dk')),
           ]),
@@ -382,7 +383,7 @@ class _MyProfileFormState extends State<MyProfileForm> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(color: _blue.withValues(alpha: .08), borderRadius: BorderRadius.circular(16), border: Border.all(color: _blue.withValues(alpha: .25))),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Icon(Icons.info_rounded, size: 20, color: _blue),
+                        Icon(Icons.info_outlined, size: 20, color: _blue),
                         const SizedBox(width: 10),
                         Expanded(child: Text('Bank details go to HR for approval. They change only after approval, and you are informed by e-mail.', mr: 'Bank details HR office कडे approval साठी जातात. Approval नंतरच बदलतात – तुम्हाला e-mail ने कळवले जाते.', style: TextStyle(fontSize: 13, height: 1.4, color: sk.ink))),
                       ]),
@@ -397,14 +398,14 @@ class _MyProfileFormState extends State<MyProfileForm> {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            decoration: BoxDecoration(color: sk.card, boxShadow: const [BoxShadow(color: Color(0x14141E3C), blurRadius: 16, offset: Offset(0, -4))]),
+            decoration: BoxDecoration(color: fillOf(sk.card), boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 16, offset: Offset(0, -4))]),
             child: Row(children: [
               Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), shape: const StadiumBorder()), onPressed: saving ? null : () => Navigator.of(context).maybePop(), child: Text('Cancel', mr: 'रद्द'))),
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton(
                   key: const Key('pf-save'),
-                  style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent, minimumSize: const Size(0, 48), shape: const StadiumBorder()),
+                  style: FilledButton.styleFrom(backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent, minimumSize: const Size(0, 48), shape: const StadiumBorder()),
                   onPressed: saving ? null : _save,
                   child: saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : Text('Save', mr: 'Save'),
                 ),
@@ -419,14 +420,14 @@ class _MyProfileFormState extends State<MyProfileForm> {
   Widget _field(Map f) {
     final k = '${f['key']}', isList = f['type'] == 'list', canNa = f['na'] == true;
     final label = Row(children: [
-      Expanded(child: m.Text(tr('${f['label']}'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.muted))),
-      if (f['needed'] == true && !dk.contains(k) && !na.contains(k)) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFFFF3D3).withValues(alpha: sk.dark ? .15 : 1), borderRadius: BorderRadius.circular(10)), child: Text('Needed', mr: 'हवे', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: _gold))),
+      Expanded(child: m.Text(tr('${f['label']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.muted))),
+      if (f['needed'] == true && !dk.contains(k) && !na.contains(k)) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(10)), child: Text('Needed', mr: 'हवे', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _gold))),
     ]);
     Widget chip(String text, Color c, VoidCallback clear) => Container(
           key: Key('pf-chip-$k'),
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: sk.line, width: 1.5)),
+          decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(12), border: Border.all(color: sk.line, width: 1.5)),
           child: Row(children: [
             Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(15), border: Border.all(color: c.withValues(alpha: .3))), child: m.Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c))),
             const Spacer(),
@@ -447,8 +448,8 @@ class _MyProfileFormState extends State<MyProfileForm> {
         child: Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: f['needed'] == true && name.isEmpty ? const Color(0xFFEBCB78) : sk.line, width: 1.5)),
-          child: Row(children: [Expanded(child: m.Text(name.isEmpty ? _t('Choose', 'निवडा') : name, style: TextStyle(fontSize: 15.5, color: name.isEmpty ? sk.faint : sk.ink))), Icon(Icons.keyboard_arrow_down_rounded, color: sk.muted)]),
+          decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(12), border: Border.all(color: f['needed'] == true && name.isEmpty ? C.brandInk : sk.line, width: 1.5)),
+          child: Row(children: [Expanded(child: m.Text(name.isEmpty ? _t('Choose', 'निवडा') : name, style: TextStyle(fontSize: 16, color: name.isEmpty ? sk.faint : sk.ink))), Icon(Icons.keyboard_arrow_down_rounded, color: sk.muted)]),
         ),
       );
     } else {
@@ -458,13 +459,13 @@ class _MyProfileFormState extends State<MyProfileForm> {
         controller: ctl[k],
         keyboardType: digits ? TextInputType.number : TextInputType.text,
         textCapitalization: f['type'] == 'ifsc' ? TextCapitalization.characters : TextCapitalization.words,
-        style: TextStyle(fontSize: 15.5, color: sk.ink),
+        style: TextStyle(fontSize: 16, color: sk.ink),
         decoration: InputDecoration(
           isDense: true,
           filled: true,
-          fillColor: f['needed'] == true && ctl[k]!.text.isEmpty ? const Color(0xFFFFFCF3).withValues(alpha: sk.dark ? .06 : 1) : sk.card,
+          fillColor: f['needed'] == true && ctl[k]!.text.isEmpty ? C.inset : sk.card,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: f['needed'] == true && ctl[k]!.text.isEmpty ? const Color(0xFFEBCB78) : sk.line, width: 1.5)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: f['needed'] == true && ctl[k]!.text.isEmpty ? C.brandInk : sk.line, width: 1.5)),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: sk.accent, width: 1.8)),
         ),
         onChanged: (_) => setState(() {}),
@@ -499,11 +500,11 @@ class _OptionTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: _blue.withValues(alpha: .08), borderRadius: BorderRadius.circular(14), border: Border.all(color: _blue, width: 1.4)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.help_rounded, color: _blue, size: 22),
+            Icon(Icons.help_outline_rounded, color: _blue, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('I don\'t know', mr: 'माहीत नाही', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+                Text('I don\'t know', mr: 'माहीत नाही', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                 Text('HR will fill it. You will not be asked again.', mr: 'HR office भरेल. तुम्हाला पुन्हा विचारले जाणार नाही.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
               ]),
             ),
@@ -571,10 +572,10 @@ class _RowSheetState extends State<_RowSheet> {
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 18, 18, 14), children: [
-          m.Text(edit ? tr('${widget.def['name']}') : _t('Add a ${widget.def['one']}', '${tr('${widget.def['name']}')} जोडा'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+          m.Text(edit ? tr('${widget.def['name']}') : _t('Add a ${widget.def['one']}', '${tr('${widget.def['name']}')} जोडा'), style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: 14),
           for (final f in fields) ...[
-            m.Text(tr('${f['label']}') + (f['need'] == true ? ' *' : ''), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.muted)),
+            m.Text(tr('${f['label']}') + (f['need'] == true ? ' *' : ''), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.muted)),
             const SizedBox(height: 6),
             if (f['type'] == 'list')
               DropdownButtonFormField<String>(
@@ -601,7 +602,7 @@ class _RowSheetState extends State<_RowSheet> {
                   final d = await showDatePicker(context: context, initialDate: had ?? DateTime(now.year - 20), firstDate: DateTime(1930), lastDate: now);
                   if (d != null) setState(() => v['${f['key']}'] = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}');
                 },
-                child: m.Text(v['${f['key']}'] == null ? 'DD-MM-YYYY' : _dmy('${v['${f['key']}']}'), style: TextStyle(fontSize: 15, color: v['${f['key']}'] == null ? sk.faint : sk.ink)),
+                child: m.Text(v['${f['key']}'] == null ? 'DD-MM-YYYY' : _dmy('${v['${f['key']}']}'), style: TextStyle(fontSize: 16, color: v['${f['key']}'] == null ? sk.faint : sk.ink)),
               )
             else
               TextField(
@@ -618,14 +619,14 @@ class _RowSheetState extends State<_RowSheet> {
             if (edit)
               TextButton(
                 key: const Key('rs-remove'),
-                style: TextButton.styleFrom(foregroundColor: const Color(0xFFC22A1B)),
+                style: TextButton.styleFrom(foregroundColor: C.bad),
                 onPressed: saving ? null : () => _go({'action': 'myRowRemove', 'row': widget.row!['id']}),
                 child: Text('Remove', mr: 'काढा'),
               ),
             const Spacer(),
             FilledButton(
               key: const Key('rs-save'),
-              style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent, minimumSize: const Size(120, 46), shape: const StadiumBorder()),
+              style: FilledButton.styleFrom(backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent, minimumSize: const Size(120, 46), shape: const StadiumBorder()),
               onPressed: saving
                   ? null
                   : () => _go({

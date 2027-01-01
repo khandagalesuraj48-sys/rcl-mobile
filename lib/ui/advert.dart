@@ -158,7 +158,7 @@ class _AdCornerState extends State<AdCorner> with WidgetsBindingObserver {
     _fullSeen.add(p.id);
     showGeneralDialog<void>(
       context: context,
-      barrierColor: Colors.black,
+      barrierColor: C.scrim,
       pageBuilder: (c, _, __) => Material(
         color: Colors.black,
         child: SafeArea(
@@ -187,7 +187,7 @@ class _AdCornerState extends State<AdCorner> with WidgetsBindingObserver {
         child: Container(
         key: const Key('ad-corner'),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: C.greenDeep, borderRadius: BorderRadius.circular(22), boxShadow: softShadow()),
+        decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(22), boxShadow: softShadow()),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,      // (also while the picture is still coming)
           onHorizontalDragEnd: posts.length < 2
@@ -214,7 +214,7 @@ class _AdCornerState extends State<AdCorner> with WidgetsBindingObserver {
                     key: const Key('ad-mute'),
                     customBorder: const CircleBorder(),
                     onTap: () => setState(() => muted = !muted),
-                    child: Padding(padding: const EdgeInsets.all(7), child: Icon(muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: Colors.white, size: 18)),
+                    child: Padding(padding: const EdgeInsets.all(7), child: Icon(muted ? Icons.volume_off_outlined : Icons.volume_up_outlined, color: Colors.white, size: 18)),
                   ),
                 ),
               ),
@@ -225,7 +225,7 @@ class _AdCornerState extends State<AdCorner> with WidgetsBindingObserver {
                 bottom: 8,
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var k = 0; k < posts.length; k++)
-                    AnimatedContainer(duration: const Duration(milliseconds: 200), margin: const EdgeInsets.symmetric(horizontal: 2.5), width: k == i % posts.length ? 16 : 6, height: 5, decoration: BoxDecoration(color: k == i % posts.length ? Colors.white : Colors.white54, borderRadius: BorderRadius.circular(3))),
+                    AnimatedContainer(duration: const Duration(milliseconds: 200), margin: const EdgeInsets.symmetric(horizontal: 2.5), width: k == i % posts.length ? 16 : 6, height: 5, decoration: BoxDecoration(color: k == i % posts.length ? C.card : Colors.white54, borderRadius: BorderRadius.circular(3))),
                 ]),
               ),
           ]),
@@ -332,7 +332,7 @@ class AdMediaState extends State<AdMedia> {
               setState(() => muted = !muted);
               c.setVolume(muted ? 0 : 1);
             },
-            icon: Icon(muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: Colors.white),
+            icon: Icon(muted ? Icons.volume_off_outlined : Icons.volume_up_outlined, color: Colors.white),
           ),
         ),
     ]));

@@ -9,12 +9,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
-import '../core/lang.dart' show Lang;
 import '../core/session.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/blue.dart';
 import '../ui/widgets.dart';
+import '../ui/royal.dart';
 
 const kDeletePage = 'https://sketchline.si/data-deletion-instructions';
 
@@ -72,12 +72,12 @@ class _AccountDeleteScreenState extends State<AccountDeleteScreen> {
     if (yes && mounted) await _call('ask');
   }
 
-  Widget _head(String t) => Padding(padding: const EdgeInsets.only(top: DS.s4, bottom: DS.s2), child: Text(t, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)));
+  Widget _head(String t) => Padding(padding: const EdgeInsets.only(top: DS.s4, bottom: DS.s2), child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)));
   Widget _dot(String t) => Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Padding(padding: EdgeInsets.only(top: 7, right: 10), child: Icon(Icons.circle, size: 5, color: C.muted)),
-        Expanded(child: Text(t, style: const TextStyle(fontSize: 14.5, height: 1.4))),
+        const Padding(padding: EdgeInsets.only(top: 7, right: 10), child: Icon(Icons.circle_outlined, size: 5, color: C.muted)),
+        Expanded(child: Text(t, style: const TextStyle(fontSize: 14, height: 1.4))),
       ]));
 
   String get _when {
@@ -87,7 +87,7 @@ class _AccountDeleteScreenState extends State<AccountDeleteScreen> {
 
   @override
   Widget build(BuildContext context) => RoyalPage(child: Scaffold(
-        appBar: AppBar(title: Text(_w('Delete my account', 'माझे account काढून टाका', 'मेरा account हटाएँ'))),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: Text(_w('Delete my account', 'माझे account काढून टाका', 'मेरा account हटाएँ'))),
         body: SafeArea(
           child: ListView(padding: DS.pageInsets(context), children: [
             _head(_w('What is deleted', 'काय काढले जाते', 'क्या हटाया जाता है')),
@@ -112,7 +112,7 @@ class _AccountDeleteScreenState extends State<AccountDeleteScreen> {
             ] else
               FilledButton(
                   key: const Key('acc-del-ask'),
-                  style: FilledButton.styleFrom(backgroundColor: C.red, foregroundColor: Colors.white),
+                  style: FilledButton.styleFrom(backgroundColor: C.badFill, foregroundColor: Colors.white),
                   onPressed: busy ? null : _ask,
                   child: Text(_w('Ask to delete my account', 'Account काढण्याची विनंती करा', 'Account हटाने का अनुरोध करें'))),
             if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true)),

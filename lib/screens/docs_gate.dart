@@ -35,6 +35,7 @@ import 'papers_time.dart' show showPapersTime;
 import 'policy_gate.dart' show PolicyGateScreen;
 import '../ui/skeleton.dart';
 import 'messages.dart' show askAttach;
+import '../ui/tokens.dart';
 
 typedef HrAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
@@ -155,13 +156,13 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
   bool loading = true;
   String busy = '', err = '';
 
-  static const _acc = Color(0xFFCE3B2F), _accSoft = Color(0xFFFBE8E5), _grn = Color(0xFF1A2E66), _grnSoft = Color(0xFFE2E7F6);
+  static const _acc = C.bad, _accSoft = C.inset, _grn = C.brandInk, _grnSoft = C.inset;
   static const _ic = {
-    'aadhaar': (Icons.badge_rounded, Color(0xFF3F5BD6), Color(0xFFEAEFFF)),
-    'pan': (Icons.credit_card_rounded, Color(0xFFC9960A), Color(0xFFFBF2D8)),
-    'bank_passbook': (Icons.account_balance_rounded, Color(0xFF182C61), Color(0xFFDEE4F5)),
-    'licence': (Icons.directions_car_rounded, Color(0xFF5EA1D7), Color(0xFFEDF4FA)),
-    'education': (Icons.school_rounded, Color(0xFFD5527A), Color(0xFFFCE7EE)),
+    'aadhaar': (Icons.badge_outlined, C.muted, C.inset),
+    'pan': (Icons.credit_card_outlined, C.gold, C.inset),
+    'bank_passbook': (Icons.account_balance_outlined, C.brandInk, C.inset),
+    'licence': (Icons.directions_car_outlined, C.muted, C.inset),
+    'education': (Icons.school_outlined, C.bad, C.inset),
   };
   static const _hint = {'aadhaar': 'front & back', 'pan': '', 'bank_passbook': 'passbook / cancelled cheque', 'licence': 'front & back', 'education': 'degree / marksheet'};
 
@@ -181,7 +182,7 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
         content: Text('The phone closed the app while the camera was open. The photo you took for ${doc['name']} was kept – attach it?',
             mr: 'Camera उघडा असताना phone ने app बंद केले. ${doc['name']} साठी काढलेला photo ठेवला आहे – जोडायचा का?', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
         actions: [
@@ -284,7 +285,7 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+        title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${doc['name']} will be marked "Not available". HR will see this — you can add it later.', mr: '${doc['name']} "उपलब्ध नाही" असे लागेल. HR ला दिसेल — नंतर जोडता येईल.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
           const SizedBox(height: 12),
@@ -292,7 +293,7 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Back', mr: 'मागे')),
-          FilledButton(key: const Key('dg-na-ok'), style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent), onPressed: () => Navigator.pop(c, true), child: Text('Mark not available', mr: 'उपलब्ध नाही')),
+          FilledButton(key: const Key('dg-na-ok'), style: FilledButton.styleFrom(backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent), onPressed: () => Navigator.pop(c, true), child: Text('Mark not available', mr: 'उपलब्ध नाही')),
         ],
       ),
     );
@@ -317,11 +318,11 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Remove this file?', mr: 'ही file काढायची?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+        title: Text('Remove this file?', mr: 'ही file काढायची?', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
         content: Text('You can add it again.', mr: 'पुन्हा जोडता येईल.', style: TextStyle(fontSize: 14, color: sk.muted)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Back', mr: 'मागे')),
-          FilledButton(key: const Key('dg-del-ok'), style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC0463B), foregroundColor: Colors.white), onPressed: () => Navigator.pop(c, true), child: Text('Remove', mr: 'काढा')),
+          FilledButton(key: const Key('dg-del-ok'), style: FilledButton.styleFrom(backgroundColor: C.badFill, foregroundColor: Colors.white), onPressed: () => Navigator.pop(c, true), child: Text('Remove', mr: 'काढा')),
         ],
       ),
     );
@@ -360,7 +361,7 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
     return PopScope(
       canPop: false, // the whole app waits here
       child: Scaffold(
-        backgroundColor: const Color(0xFFF5F2EC),
+        backgroundColor: C.bg,
         body: SafeArea(
           child: loading
               ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 4)])      // (3.203.0) the papers' shape while they come
@@ -370,27 +371,27 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
                       Row(children: [
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(color: _accSoft, borderRadius: BorderRadius.circular(999)),
+                          decoration: BoxDecoration(color: fillOf(_accSoft), borderRadius: BorderRadius.circular(999)),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.lock_rounded, size: 14, color: _acc),
+                            const Icon(Icons.lock_outlined, size: 14, color: _acc),
                             const SizedBox(width: 6),
-                            Text('Required to continue', mr: 'पुढे जाण्यासाठी आवश्यक', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _acc)),
+                            Text('Required to continue', mr: 'पुढे जाण्यासाठी आवश्यक', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _acc)),
                           ]),
                         ),
                         const Spacer(),
-                        InkWell(key: const Key('dg-signout'), onTap: () => SessionScope.read(context).signOut(), borderRadius: BorderRadius.circular(8), child: Padding(padding: const EdgeInsets.all(6), child: Text('Sign out', mr: 'Sign out', style: TextStyle(fontSize: 12.5, color: sk.muted)))),
+                        InkWell(key: const Key('dg-signout'), onTap: () => SessionScope.read(context).signOut(), borderRadius: BorderRadius.circular(8), child: Padding(padding: const EdgeInsets.all(6), child: Text('Sign out', mr: 'Sign out', style: TextStyle(fontSize: 13, color: sk.muted)))),
                       ]),
                       const SizedBox(height: 10),
-                      Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, letterSpacing: -.3, color: sk.ink)),
+                      Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: -.3, color: sk.ink)),
                       const SizedBox(height: 4),
                       Text('Upload these once to start. Aadhaar & Bank must be uploaded; for the others you may tap “I don’t have this”. You can add more than one file, and edit or delete any.',
                           mr: 'सुरू करण्यासाठी ही एकदा upload करा. Aadhaar व Bank upload करावीच; बाकीसाठी “माझ्याकडे नाही” दाबू शकता. अनेक files चालतात, बदलता/काढता येतात.',
-                          style: TextStyle(fontSize: 12.6, height: 1.5, color: sk.muted)),
+                          style: TextStyle(fontSize: 13, height: 1.5, color: sk.muted)),
                       const SizedBox(height: 14),
                       Row(children: [
-                        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: docs.isEmpty ? 0.0 : _done / docs.length, minHeight: 8, backgroundColor: const Color(0xFFE7E3DA), valueColor: const AlwaysStoppedAnimation(_grn)))),
+                        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: docs.isEmpty ? 0.0 : _done / docs.length, minHeight: 8, backgroundColor: C.inset, valueColor: const AlwaysStoppedAnimation(C.tick)))),
                         const SizedBox(width: 10),
-                        Text('$_done of ${docs.length} done', mr: '$_done / ${docs.length} झाले', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.ink)),
+                        Text('$_done of ${docs.length} done', mr: '$_done / ${docs.length} झाले', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink)),
                       ]),
                       const SizedBox(height: 14),
                       if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(err, style: const TextStyle(color: _acc, fontSize: 13, fontWeight: FontWeight.w600))),
@@ -399,17 +400,17 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
                   ),
                   Container(
                     padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
-                    decoration: const BoxDecoration(color: Color(0xFFF5F2EC), boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 16, offset: Offset(0, -4))]),
+                    decoration: const BoxDecoration(color: C.inset, boxShadow: [BoxShadow(color: C.shadow, blurRadius: 16, offset: Offset(0, -4))]),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      if (!ready) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_naWord(left), mr: _naWordMr(left), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.8, fontWeight: FontWeight.w700, color: _acc))),
+                      if (!ready) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_naWord(left), mr: _naWordMr(left), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _acc))),
                       SizedBox(
                         height: 54,
                         width: double.infinity,
                         child: FilledButton(
                           key: const Key('dg-submit'),
-                          style: FilledButton.styleFrom(backgroundColor: ready ? _acc : const Color(0xFFE8D9D6), foregroundColor: ready ? Colors.white : const Color(0xFFB98C85), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                          style: FilledButton.styleFrom(backgroundColor: ready ? _acc : C.inset, foregroundColor: ready ? Colors.white : C.bad, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           onPressed: ready && busy.isEmpty ? widget.onDone : null,
-                          child: Text('Submit', mr: 'Submit', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800)),
+                          child: Text('Submit', mr: 'Submit', style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
                       ),
                     ]),
@@ -425,32 +426,32 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
 
   Widget _card(Map d) {
     final key = '${d['key']}', state = '${d['state']}', files = [for (final f in (d['files'] as List? ?? const []).whereType<Map>()) f];
-    final ic = _ic[key] ?? (Icons.description_rounded, const Color(0xFF6B7280), const Color(0xFFEEF0F3));
+    final ic = _ic[key] ?? (Icons.description_outlined, C.muted, C.inset);
     final working = busy == key;
     return Container(
       key: Key('dg-card-$key'),
       margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
       decoration: BoxDecoration(
-        color: state == 'na' ? const Color(0xFFFAFAFB) : Colors.white,
+        color: state == 'na' ? C.bg : C.card,
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFECEDF1)),
-        boxShadow: state == 'na' ? null : const [BoxShadow(color: Color(0x0D141E37), blurRadius: 16, offset: Offset(0, 5))],
+        border: Border.all(color: C.line),
+        boxShadow: state == 'na' ? null : const [BoxShadow(color: C.shadow, blurRadius: 16, offset: Offset(0, 5))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: 45, height: 45, decoration: BoxDecoration(color: state == 'na' ? const Color(0xFFEEEFF2) : ic.$3, borderRadius: BorderRadius.circular(14)), child: Icon(ic.$1, size: 23, color: state == 'na' ? const Color(0xFFAEB4C0) : ic.$2)),
+          Container(width: 45, height: 45, decoration: BoxDecoration(color: state == 'na' ? C.inset : fillOf(ic.$3), borderRadius: BorderRadius.circular(14)), child: Icon(ic.$1, size: 23, color: state == 'na' ? C.faint : ic.$2)),
           const SizedBox(width: 13),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text('${d['name']}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: state == 'na' ? const Color(0xFF98A0AE) : sk.ink)),
+              Text('${d['name']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: state == 'na' ? C.faint : sk.ink)),
               const SizedBox(height: 3),
-              Text(_sub(state, files.length, key), mr: _subMr(state, files.length, key), style: TextStyle(fontSize: 11.6, fontWeight: FontWeight.w600, color: state == 'rejected' ? _acc : state == 'pending' && (key == 'aadhaar' || key == 'bank_passbook') ? const Color(0xFFB07A12) : sk.muted)),
+              Text(_sub(state, files.length, key), mr: _subMr(state, files.length, key), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: state == 'rejected' ? _acc : state == 'pending' && (key == 'aadhaar' || key == 'bank_passbook') ? C.gold : sk.muted)),
             ]),
           ),
           const SizedBox(width: 8),
           if (working) const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: _acc))
-          else if (state == 'uploaded') Container(width: 26, height: 26, decoration: const BoxDecoration(color: _grnSoft, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 16, color: _grn))
+          else if (state == 'uploaded') Container(width: 26, height: 26, decoration: BoxDecoration(color: _grnSoft, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 16, color: _grn))
           else if (state == 'na') _naTag()
           else _uploadBtn(d),
         ]),
@@ -465,12 +466,12 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
         // a paper that may be "Not available"
         if ((state == 'pending' || state == 'rejected') && d['allow_na'] == true && !working) ...[
           const SizedBox(height: 6),
-          Align(alignment: Alignment.centerLeft, child: TextButton(key: Key('dg-na-$key'), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2), minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap), onPressed: () => _na(d), child: Text('I don’t have this', mr: 'माझ्याकडे नाही', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted, decoration: TextDecoration.underline)))),
+          Align(alignment: Alignment.centerLeft, child: TextButton(key: Key('dg-na-$key'), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2), minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap), onPressed: () => _na(d), child: Text('I don’t have this', mr: 'माझ्याकडे नाही', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted, decoration: TextDecoration.underline)))),
         ],
         // "Not available" chosen – undo
         if (state == 'na' && !working) ...[
           const SizedBox(height: 6),
-          Align(alignment: Alignment.centerLeft, child: TextButton(key: Key('dg-undo-$key'), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2), minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap), onPressed: () => _undoNa(d), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.undo_rounded, size: 14, color: Color(0xFF8A92A3)), const SizedBox(width: 4), Text('Undo / upload instead', mr: 'Undo / upload करा', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted))]))),
+          Align(alignment: Alignment.centerLeft, child: TextButton(key: Key('dg-undo-$key'), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2), minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap), onPressed: () => _undoNa(d), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.undo_rounded, size: 14, color: C.muted), const SizedBox(width: 4), Text('Undo / upload instead', mr: 'Undo / upload करा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))]))),
         ],
       ]),
     );
@@ -485,21 +486,21 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: _acc, width: 1.6)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.upload_rounded, size: 17, color: _acc),
+            const Icon(Icons.upload_outlined, size: 17, color: _acc),
             const SizedBox(width: 6),
-            Text('${d['state']}' == 'rejected' ? _t('Attach again', 'पुन्हा जोडा') : _t('Upload', 'Upload'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: _acc)),
+            Text('${d['state']}' == 'rejected' ? _t('Attach again', 'पुन्हा जोडा') : _t('Upload', 'Upload'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _acc)),
           ]),
         ),
       );
 
-  Widget _naTag() => Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: const Color(0xFFEEF0F3), borderRadius: BorderRadius.circular(999)), child: const m.Text('N / A', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF7E8798))));
+  Widget _naTag() => Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(999)), child: const m.Text('N / A', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)));
 
   // same key as the first-upload button (the two never show together – pending shows Upload, uploaded shows Add-more), so "add another file" is reachable by one key
   Widget _addMore(Map d) => InkWell(
         key: Key('dg-add-${d['key']}'),
         onTap: () => _add(d),
         borderRadius: BorderRadius.circular(10),
-        child: Container(width: 54, height: 54, decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFCBB4AF), width: 1.6, style: BorderStyle.solid)), child: const Icon(Icons.add_rounded, color: _acc)),
+        child: Container(width: 54, height: 54, decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: C.line, width: 1.6, style: BorderStyle.solid)), child: const Icon(Icons.add_rounded, color: _acc)),
       );
 
   Widget _fileChip(Map f, Map d) {
@@ -511,8 +512,8 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
         child: Container(
           width: 54,
           height: 54,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: pdf ? const Color(0xFFFBF3E3) : const Color(0xFFEFF2F7), border: Border.all(color: const Color(0xFFE7E2D8))),
-          child: Icon(pdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded, color: pdf ? const Color(0xFFC85A3C) : const Color(0xFF5E6C86), size: 22),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: pdf ? C.inset : C.inset, border: Border.all(color: C.line)),
+          child: Icon(pdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, color: pdf ? C.bad : C.muted, size: 22),
         ),
       ),
       Positioned(
@@ -522,7 +523,7 @@ class _DocGateScreenState extends State<DocGateScreen> with PopHold {
           key: Key('dg-rm-${f['id']}'),
           onTap: () => _delete(f, d),
           customBorder: const CircleBorder(),
-          child: Container(width: 22, height: 22, decoration: const BoxDecoration(color: Color(0xFFC0463B), shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 13, color: Colors.white)),
+          child: Container(width: 22, height: 22, decoration: const BoxDecoration(color: C.badFill, shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 13, color: Colors.white)),
         ),
       ),
     ]);

@@ -29,6 +29,7 @@ import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 /// The billing pages and their access (as the web's tabs).
 const kBillPages = [
@@ -69,9 +70,9 @@ class BillingHub extends StatelessWidget {
     final s = SessionScope.of(context);
     final list = kBillPages.where((p) => s.canSee(billAccess(p.$3))).toList();
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: const TwoLang('Billing', 'बिलिंग', size: 20, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: const TwoLang('Billing', 'बिलिंग', size: 20, weight: FontWeight.w600)),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 30), children: [
-        Text(s.siteName, style: const TextStyle(fontSize: 15, color: C.muted, fontWeight: FontWeight.w600)),
+        Text(s.siteName, style: const TextStyle(fontSize: 16, color: C.muted, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         if (list.isEmpty) const EmptyState('No billing page for you yet', 'Ask the Admin for access to Machinery Billing.', pic: 'receipt'),
         for (final p in list)
@@ -86,9 +87,9 @@ class BillingHub extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    TwoLang(p.$1, p.$2, size: 17, weight: FontWeight.w700),
+                    TwoLang(p.$1, p.$2, size: 17, weight: FontWeight.w600),
                     const SizedBox(height: 2),
-                    Text(p.$5, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Text(p.$5, style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
                 if (!s.canEdit(billAccess(p.$3))) Pill('View', color: C.slate, bg: C.slateSoft),
@@ -634,7 +635,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
                 key: Key('dup-${o.$1 ? 'keep' : 'new'}'),
                 contentPadding: EdgeInsets.zero,
                 onTap: () => set(() => keep = o.$1),
-                leading: Icon(keep == o.$1 ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: keep == o.$1 ? C.green : C.faint),
+                leading: Icon(keep == o.$1 ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, color: keep == o.$1 ? C.green : C.faint),
                 title: Text(o.$2, style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
           ]),
@@ -669,7 +670,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (top.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(top)),
             for (var i = 0; i < res.length; i++) _checkCard(res[i], i < bills.length ? bills[i] : const {}),
-            for (final f in foot) Padding(padding: const EdgeInsets.only(top: 6), child: Text(f, style: TextStyle(fontSize: 13.5, color: f.contains('✖') ? C.red : C.muted))),
+            for (final f in foot) Padding(padding: const EdgeInsets.only(top: 6), child: Text(f, style: TextStyle(fontSize: 14, color: f.contains('✖') ? C.red : C.muted))),
           ]),
           actions: [
             if (!alert) TextButton(onPressed: () => Navigator.pop(dc, false), child: Text('Cancel')),
@@ -688,13 +689,13 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${x['vendor']}${b['partial'] == true ? ' (${(b['picked'] as List).join(', ')})' : ''} – RA Bill ${'${x['billNo'] ?? ''}'.isNotEmpty ? x['billNo'] : '–'} – Net ₹${mbA(b, x['net'])}', style: const TextStyle(fontWeight: FontWeight.w800)),
-        Text(bad > 0 ? '✖ ${fmt(bad)} problem${bad == 1 ? '' : 's'} – cannot submit' : warn > 0 ? '⚠ OK with ${fmt(warn)} note${warn == 1 ? '' : 's'}' : '✔ All correct', style: TextStyle(color: col, fontWeight: FontWeight.w700)),
+        Text('${x['vendor']}${b['partial'] == true ? ' (${(b['picked'] as List).join(', ')})' : ''} – RA Bill ${'${x['billNo'] ?? ''}'.isNotEmpty ? x['billNo'] : '–'} – Net ₹${mbA(b, x['net'])}', style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(bad > 0 ? '✖ ${fmt(bad)} problem${bad == 1 ? '' : 's'} – cannot submit' : warn > 0 ? '⚠ OK with ${fmt(warn)} note${warn == 1 ? '' : 's'}' : '✔ All correct', style: TextStyle(color: col, fontWeight: FontWeight.w600)),
         if (mapsOf(x['party']).isNotEmpty) ...[
           // (3.271.0, Mechanical update-393) every machinery of this party in these dates – the web's vfParty
           const SizedBox(height: DS.s1),
-          Text('All machinery of this party in these dates', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
-          for (final z in mapsOf(x['party'])) Text(_partyLine(b, z), style: TextStyle(fontSize: 12.5, color: z['here'] == true || '${z['bill'] ?? ''}'.isNotEmpty || _nm((z['work'] as Map?)?['days']) == 0 ? C.ink : C.red)),
+          Text('All machinery of this party in these dates', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          for (final z in mapsOf(x['party'])) Text(_partyLine(b, z), style: TextStyle(fontSize: 13, color: z['here'] == true || '${z['bill'] ?? ''}'.isNotEmpty || _nm((z['work'] as Map?)?['days']) == 0 ? C.ink : C.red)),
         ],
         for (final c in (x['checks'] as List? ?? const []).whereType<Map>())
           Padding(
@@ -760,13 +761,13 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), can = s.canEdit('Machinery Billing');
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Machinery Billing', 'यंत्र बिलिंग', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('bill'), IconButton(tooltip: tr('Refresh'), onPressed: _loadInit, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Machinery Billing', 'यंत्र बिलिंग', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('bill'), IconButton(tooltip: tr('Refresh'), onPressed: _loadInit, icon: const Icon(Icons.refresh_rounded))])),
       bottomNavigationBar: bills.isEmpty
           ? null
           : SafeArea(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.line))),
+                decoration: const BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.line))),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
                     Expanded(child: OutlinedButton.icon(key: const Key('mb-preview'), style: kSmallBtn, onPressed: busy ? null : () => _preview(), icon: const Icon(Icons.visibility_outlined, size: 20), label: Text('Preview', maxLines: 1))),
@@ -774,7 +775,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
                     Expanded(child: OutlinedButton.icon(key: const Key('mb-logbook'), style: kSmallBtn, onPressed: busy ? null : () => _logPrint(bills), icon: const Icon(Icons.menu_book_rounded, size: 20), label: Text('Log Book', maxLines: 1))),
                   ]),
                   const SizedBox(height: 8),
-                  SizedBox(width: double.infinity, child: FilledButton.icon(key: const Key('mb-submit'), style: FilledButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: busy || !can ? null : _submit, icon: const Icon(Icons.verified_rounded), label: Text('Verify & Submit', maxLines: 1))),
+                  SizedBox(width: double.infinity, child: FilledButton.icon(key: const Key('mb-submit'), style: FilledButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: busy || !can ? null : _submit, icon: const Icon(Icons.verified_outlined), label: Text('Verify & Submit', maxLines: 1))),
                 ]),
               ),
             ),
@@ -787,7 +788,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
               if (showCo && can) _coCard(),
               if (bills.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                Text('Bills – ${bills.length} vendor${bills.length == 1 ? '' : 's'}', key: const Key('mb-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                Text('Bills – ${bills.length} vendor${bills.length == 1 ? '' : 's'}', key: const Key('mb-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                 Text('${showDate(builtFrom)} to ${showDate(builtTo)} · $builtCo', style: const TextStyle(fontSize: 13, color: C.muted)),
                 const SizedBox(height: 8),
                 for (var i = 0; i < bills.length; i++) _billCard(i, bills[i]),
@@ -800,13 +801,13 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         key: key,
         margin: const EdgeInsets.only(top: 10),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: bg ?? Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: bg ?? C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       );
 
   Widget _lockCard(Session s) => _card(key: const Key('lk-card'), bg: C.slateSoft, [
-        Text('Month close', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        Text('Admin only. After the bills of a month are submitted, close the month: no diesel, Log Book, tank-check or breakdown entry dated on or before the date can then be added, changed or deleted – by anyone. Bills, debit notes and payments are not closed.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+        Text('Month close', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        Text('Admin only. After the bills of a month are submitted, close the month: no diesel, Log Book, tank-check or breakdown entry dated on or before the date can then be added, changed or deleted – by anyone. Bills, debit notes and payments are not closed.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 8),
         DateField(key: const Key('lk-date'), label: 'Entries are closed up to', value: lkDate, onChanged: (v) => setState(() => lkDate = v)),
         const SizedBox(height: 8),
@@ -821,7 +822,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
   Widget _filters(Session s, bool can) {
     final t = s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
     return _card([
-      Text('Pick the period and the vendors – one bill (one page) per vendor, all its machinery in it. Preview to check; Verify & Submit – the system checks each bill against the Log Book, diesel and BOQ, then submits and opens it to print.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+      Text('Pick the period and the vendors – one bill (one page) per vendor, all its machinery in it. Preview to check; Verify & Submit – the system checks each bill against the Log Book, diesel and BOQ, then submits and opens it to print.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
       const SizedBox(height: 10),
       Row(children: [
         Expanded(child: DateField(key: const Key('mb-from'), label: 'From', value: from, clear: false, onChanged: (v) => setState(() => from = v))),
@@ -846,7 +847,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         Expanded(child: PickField(key: const Key('mb-co'), label: 'Name on the bill', value: co, items: kBillNames, onChanged: (v) => setState(() => co = v))),
       ]),
       const SizedBox(height: 10),
-      Text('Vendors (Rental / Hired / Debit)', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+      Text('Vendors (Rental / Hired / Debit)', style: const TextStyle(fontSize: 13, color: C.muted)),
       const SizedBox(height: 4),
       Press(
         key: const Key('mb-vendors'),
@@ -855,7 +856,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         padding: const EdgeInsets.all(12),
         onTap: _vendors.isEmpty ? null : _pickVendors,
         child: Row(children: [
-          Expanded(child: Text(_vendors.isEmpty ? 'No Rental / Hired / Debit vendor with machinery yet.' : _pickText(), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: picked.values.any((x) => x.isNotEmpty) ? C.ink : C.muted))),
+          Expanded(child: Text(_vendors.isEmpty ? 'No Rental / Hired / Debit vendor with machinery yet.' : _pickText(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: picked.values.any((x) => x.isNotEmpty) ? C.ink : C.muted))),
           const Icon(Icons.expand_more_rounded, color: C.muted),
         ]),
       ),
@@ -869,7 +870,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       ),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        FilledButton.icon(key: const Key('mb-build'), onPressed: busy ? null : _build, icon: const Icon(Icons.receipt_long_rounded), label: Text(busy ? 'Building…' : 'Build bills')),
+        FilledButton.icon(key: const Key('mb-build'), onPressed: busy ? null : _build, icon: const Icon(Icons.receipt_long_outlined), label: Text(busy ? 'Building…' : 'Build bills')),
         OutlinedButton(key: const Key('mb-clear'), style: kSmallBtn, onPressed: busy ? null : _clear, child: Text('Clear')),
         if (can) OutlinedButton(key: const Key('mb-co-btn'), style: kSmallBtn, onPressed: () => setState(() => showCo = !showCo), child: Text('Company details')),
       ]),
@@ -885,7 +886,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       TextBox(label: 'Site Address (a separate line on every bill – same for Sketchline and Rachana)', controller: c('site'), maxLines: 3),
       for (final n in cos) ...[
         const SizedBox(height: 12),
-        Text(n, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        Text(n, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         TextBox(label: 'Address (as per GST)', controller: c('$n|address'), maxLines: 2),
         const SizedBox(height: 6),
@@ -917,15 +918,15 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
     Widget fig(String k, String v, {bool strong = false, Color? color}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(children: [
-            Expanded(child: Text(k, style: TextStyle(fontSize: 13.5, color: strong ? C.ink : C.muted, fontWeight: strong ? FontWeight.w700 : FontWeight.w500))),
-            Text(v, style: TextStyle(fontSize: strong ? 17 : 14.5, fontWeight: strong ? FontWeight.w800 : FontWeight.w700, color: color ?? C.ink)),
+            Expanded(child: Text(k, style: TextStyle(fontSize: 14, color: strong ? C.ink : C.muted, fontWeight: strong ? FontWeight.w600 : FontWeight.w500))),
+            Text(v, style: TextStyle(fontSize: strong ? 18 : 14, fontWeight: strong ? FontWeight.w600 : FontWeight.w600, color: color ?? C.ink)),
           ]),
         );
     return Padding(
       key: Key('mb-bill-$i'),
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-      color: Colors.white,
+      color: C.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: warns.isEmpty ? C.line : C.amber)),
       child: Padding(
       padding: const EdgeInsets.all(12),
@@ -933,9 +934,9 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${v['name']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-              if (b['partial'] == true) Text((b['picked'] as List).join(', '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              Text('${ms.length} machinery', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text('${v['name']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              if (b['partial'] == true) Text((b['picked'] as List).join(', '), style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text('${ms.length} machinery', style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
           warns.isEmpty ? Pill('OK', color: C.greenDark, bg: C.greenSoft) : Pill('${warns.length} to check', color: C.amber, bg: C.amberSoft),
@@ -954,15 +955,15 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
               controlAffinity: ListTileControlAffinity.leading,
               value: z['checked'] == true,
               onChanged: (on) => setState(() => z['checked'] = on == true),
-              title: Text('RA Bill ${z['billNo']}${(num.tryParse('${z['rev']}') ?? 0) != 0 ? ' rev ${z['rev']}' : ''} · ${z['no']} (${showDate('${z['from']}')} to ${showDate('${z['to']}')})', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+              title: Text('RA Bill ${z['billNo']}${(num.tryParse('${z['rev']}') ?? 0) != 0 ? ' rev ${z['rev']}' : ''} · ${z['no']} (${showDate('${z['from']}')} to ${showDate('${z['to']}')})', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
               subtitle: Text(
                   '${corrCalc(z).replaceAll('<br>', '\n').replaceAll(RegExp(r'<[^>]+>'), '')} → ${z['kind'] == 'Credit' ? 'Credit Note' : 'Debit Note'} ${corrSgn(z['kind'] == 'Credit' ? (num.tryParse('${z['total']}') ?? 0) : -(num.tryParse('${z['total']}') ?? 0))}${(num.tryParse('${z['gst'] ?? 0}') ?? 0) != 0 || (num.tryParse('${z['tds'] ?? 0}') ?? 0) != 0 ? ' (incl. GST ${fmt(z['gstPct'])}%, TDS ${fmt(z['tdsPct'])}%)' : ''}',
-                  style: const TextStyle(fontSize: 12.5)),
+                  style: const TextStyle(fontSize: 13)),
             ),
         ],
         if (dnOpen.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text('Debit notes to deduct:', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          Text('Debit notes to deduct:', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           for (final n in dnOpen)
             CheckboxListTile(
               key: Key('mb-dn-$i-${n['id']}'),
@@ -976,13 +977,13 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
                 b['dns'] = keep;
                 mbTotals(b);
               }),
-              title: Text('${n['no']} · ₹${n2(n['total'])}', style: const TextStyle(fontSize: 13.5)),
+              title: Text('${n['no']} · ₹${n2(n['total'])}', style: const TextStyle(fontSize: 14)),
             ),
         ],
         const Divider(height: 18),
         if (idleDays > 0)
           Row(children: [
-            Expanded(child: Text('Idle days: ${fmt(idleDays)}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
+            Expanded(child: Text('Idle days: ${fmt(idleDays)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
             SizedBox(
               width: 170,
               child: PickField(
@@ -1050,7 +1051,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         // (3.203.0, Mechanical update-325) the party's own bill: after the debit (as before) or without it – the full work done; not with his invoice typed
         if ((num.tryParse('${b['B'] ?? 0}') ?? 0) + (num.tryParse('${b['C'] ?? 0}') ?? 0) > 0 && billXdBlank(b['xd'])) ...[
           const SizedBox(height: 8),
-          Text("The party's own bill", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          Text("The party's own bill", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           SegmentedButton<bool>(
             key: Key('mb-pf-$i'),
@@ -1064,7 +1065,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Text(b['pFull'] == true ? 'Without the debit – the full work done (A)' : 'After the debit (A − B − C) – as the company', style: TextStyle(fontSize: 12, color: C.muted)),
+            child: Text(b['pFull'] == true ? 'Without the debit – the full work done (A)' : 'After the debit (A − B − C) – as the company', style: TextStyle(fontSize: 13, color: C.muted)),
           ),
         ],
         const SizedBox(height: 4),
@@ -1140,7 +1141,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           padding: const EdgeInsets.all(DS.s3),
           decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.green)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Diesel debit – earlier months / machinery left out', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+            Text('Diesel debit – earlier months / machinery left out', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             for (final z in dec) ...(() {
               final l = _oldAt(b, z['key']), t = l['do'] == 'take';
               return <Widget>[
@@ -1166,12 +1167,12 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
                     ),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${z['no']}${mon(z).isEmpty ? '' : ' · ${mon(z)}'}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-                      if ('${z['late'] ?? ''}'.isNotEmpty) Text('entered after RA ${z['late']}', style: const TextStyle(fontSize: 12, color: C.muted)),
-                      if (!t) Text('${z['kind'] == 'work' ? 'Billed separately' : '${fdL(z['qty'])} kept pending'} – ${l['why'] ?? ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      Text('${z['no']}${mon(z).isEmpty ? '' : ' · ${mon(z)}'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      if ('${z['late'] ?? ''}'.isNotEmpty) Text('entered after RA ${z['late']}', style: const TextStyle(fontSize: 13, color: C.muted)),
+                      if (!t) Text('${z['kind'] == 'work' ? 'Billed separately' : '${fdL(z['qty'])} kept pending'} – ${l['why'] ?? ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
                     ]),
                   ),
-                  if (t) Text('₹ ${mbA(b, l['amount'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  if (t) Text('₹ ${mbA(b, l['amount'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   if (!t)
                     TextButton(
                       key: Key('mb-odx-$i-${z['key']}'),
@@ -1193,7 +1194,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(
                 '${z['kind'] == 'work' ? '${z['no']}${fdNoLog(z['work']) ? ' – company diesel given in these dates, no Log Book entry, not in this bill.' : ' – worked in these dates (${fdWork(z['work'])} of work), not in this bill.'}' : z['kind'] == 'left' ? '${z['no']} – not in this bill${z['work'] is Map ? ' (${fdWork(z['work'])} of work)' : ''}. Its ${fdL(z['qty'])} of ${mon(z)} (${fdR(z['amount'])}) will stay undebited.' : '${z['no']} – ${fdL(z['qty'])} of ${mon(z)} (${fdR(z['amount'])}) is still pending.'} What to do?',
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: DS.s2),
             Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
               if (z['kind'] != 'old') OutlinedButton(key: Key('mb-odadd-$i-${z['key']}'), style: kSmallBtn, onPressed: busy ? null : () => _oldAdd(b, z['no']), child: Text('Add ${z['no']} to this bill')),
@@ -1271,15 +1272,15 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
           key: key,
           margin: const EdgeInsets.only(top: DS.s2),
           padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s2),
-          decoration: BoxDecoration(color: ex ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: ex ? C.inset : C.card, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(head, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ex ? const Color(0xFF9A3412) : C.ink)),
+            Text(head, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ex ? C.bad : C.ink)),
             for (final (k, l) in const ['Basic', 'CGST', 'SGST', 'Total'].indexed)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Row(children: [
-                  Expanded(child: Text(k == 0 || k == 3 ? l : '$l $half%', style: TextStyle(fontSize: 12.5, color: C.muted, fontWeight: k == 3 ? FontWeight.w700 : FontWeight.w500))),
-                  Text(n2(vals[k]), style: TextStyle(fontSize: 13.5, fontWeight: k == 3 || ex ? FontWeight.w800 : FontWeight.w600, color: ex ? const Color(0xFF9A3412) : C.ink)),
+                  Expanded(child: Text(k == 0 || k == 3 ? l : '$l $half%', style: TextStyle(fontSize: 13, color: C.muted, fontWeight: k == 3 ? FontWeight.w600 : FontWeight.w500))),
+                  Text(n2(vals[k]), style: TextStyle(fontSize: 14, fontWeight: k == 3 || ex ? FontWeight.w600 : FontWeight.w600, color: ex ? C.bad : C.ink)),
                 ]),
               ),
           ]),
@@ -1288,13 +1289,13 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       key: Key('mb-xd-$i'),
       margin: const EdgeInsets.only(top: DS.s2),
       padding: const EdgeInsets.all(DS.s3),
-      decoration: BoxDecoration(color: const Color(0xFFFFFDF5), borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: word.isNotEmpty && x['full'] == true ? const Color(0xFFFCA5A5) : const Color(0xFFFCD34D))),
+      decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: word.isNotEmpty && x['full'] == true ? C.line : C.track)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text("Contractor's invoice", style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800))),
-          if (!blank) Text(word.isNotEmpty ? (x['less'] == true ? 'less' : 'to fill') : mbA(b, x['X']), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: word.isNotEmpty ? C.red : C.muted)),
+          Expanded(child: Text("Contractor's invoice", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+          if (!blank) Text(word.isNotEmpty ? (x['less'] == true ? 'less' : 'to fill') : mbA(b, x['X']), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: word.isNotEmpty ? C.red : C.muted)),
         ]),
-        Text('Type it as written on his invoice – the system compares it with this bill by itself · empty = the bill as today', style: const TextStyle(fontSize: 12, color: C.muted)),
+        Text('Type it as written on his invoice – the system compares it with this bill by itself · empty = the bill as today', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: DS.s2),
         LayoutBuilder(builder: (context, cs) {
           final cols = cs.maxWidth >= 560 ? 3 : 2, w = (cs.maxWidth - DS.s2 * (cols - 1)) / cols;
@@ -1310,8 +1311,8 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
             SizedBox(
               width: w,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Total with GST', style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
-                Text(blank ? '–' : '₹ ${n2(x['G'])}', key: Key('mb-xdg-$i'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                Text('Total with GST', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
+                Text(blank ? '–' : '₹ ${n2(x['G'])}', key: Key('mb-xdg-$i'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ]),
             ),
           ]);
@@ -1331,7 +1332,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         ],
         if (word.isNotEmpty)
           x['full'] != true
-              ? Padding(padding: const EdgeInsets.only(top: DS.s2), child: Text("Contractor's invoice: $word", key: Key('mb-xd-hint-$i'), style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600)))
+              ? Padding(padding: const EdgeInsets.only(top: DS.s2), child: Text("Contractor's invoice: $word", key: Key('mb-xd-hint-$i'), style: const TextStyle(fontSize: 13, color: C.amber, fontWeight: FontWeight.w600)))
               : _note(
                   x['less'] == true
                       ? '✗ His invoice (Basic ₹${n2(x['S'])}, total with GST ₹${n2(x['G'])}) is LESS than this bill as per the system (D ₹${n2(billXdW(b))}, total with GST ₹${n2(x['aG'])}) – the bill cannot be submitted. Get a corrected invoice from the contractor.'
@@ -1392,7 +1393,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
     ];
   }
 
-  Widget _how(String t) => t.isEmpty ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.only(bottom: DS.s1), child: Text(t, style: const TextStyle(fontSize: 12, color: C.muted)));
+  Widget _how(String t) => t.isEmpty ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.only(bottom: DS.s1), child: Text(t, style: const TextStyle(fontSize: 13, color: C.muted)));
 
   String _netHow(Map b) => '₹${mbA(b, b['D'])}${_nm(b['E']) + _nm(b['F']) != 0 ? ' + GST ₹${mbA(b, r2(_nm(b['E']) + _nm(b['F'])))}' : ''}${_nm(b['H']) != 0 ? ' − TDS ₹${mbA(b, b['H'])}' : ''}';
 
@@ -1419,17 +1420,17 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(what, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: zero ? C.muted : C.ink)),
-                if (qty.isNotEmpty) Text(qty, style: const TextStyle(fontSize: 12.5, color: C.muted)),
-                for (final h in how) Text(h, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+                if (qty.isNotEmpty) Text(qty, style: const TextStyle(fontSize: 13, color: C.muted)),
+                for (final h in how) Text(h, style: const TextStyle(fontSize: 13, color: C.muted)),
               ]),
             ),
             const SizedBox(width: DS.s2),
-            Text(amt, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: zero ? C.muted : C.ink)),
+            Text(amt, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: zero ? C.muted : C.ink)),
           ]),
         );
     Widget sum(String k, String v) => Padding(
           padding: const EdgeInsets.only(top: DS.s1),
-          child: Row(children: [Expanded(child: Text(k, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))), Text(v, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800))]),
+          child: Row(children: [Expanded(child: Text(k, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))), Text(v, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))]),
         );
     for (final m in ms) {
       final items = <Map>[];
@@ -1441,8 +1442,8 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       rows.add(Padding(
         padding: const EdgeInsets.only(top: DS.s2),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${m['no']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-          Text(_logDays(b, m), style: const TextStyle(fontSize: 12, color: C.muted)),
+          Text('${m['no']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(_logDays(b, m), style: const TextStyle(fontSize: 13, color: C.muted)),
         ]),
       ));
       final used = <String>{}, said = <String>{}, lines = [for (final x in (m['lines'] as List? ?? const []).whereType<Map>()) x];
@@ -1482,9 +1483,9 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       key: Key('mb-calc-$i'),
       margin: const EdgeInsets.only(top: DS.s1, bottom: DS.s2),
       padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s2),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('How the work done is counted – as on the bill', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: C.muted)),
+        Text('How the work done is counted – as on the bill', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)),
         ...rows,
       ]),
     );
@@ -1501,23 +1502,23 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Tank check (month end) – ${showDate('${b['to']}')}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: C.greenDark)),
-        Text('diesel found in the tank', style: const TextStyle(fontSize: 12, color: C.muted)),
+        Text('Tank check (month end) – ${showDate('${b['to']}')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.greenDark)),
+        Text('diesel found in the tank', style: const TextStyle(fontSize: 13, color: C.muted)),
         for (final m in ms) ...(() {
           final t = m['tc'] as Map, no = '${m['no']}', k = no.toUpperCase(), edit = t['missing'] == true || _tcEdit.contains(k), cap = num.tryParse('${t['cap']}') ?? 0;
           final short = num.tryParse('${t['short']}') ?? 0, over = num.tryParse('${t['over']}') ?? 0;
           final box = _box(i, 'tc|$k', _tcEdit.contains(k) ? '${t['found']}' : '');
           return <Widget>[
             const SizedBox(height: 8),
-            Text('$no: ${f(t['expect'])} L as per the standard', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-            Text('opening ${f(t['open'])} + issued ${f(t['issued'])} − standard ${f(t['std'])}${over > 0 ? ' = ${f(t['system'])} L; the tank holds ${f(cap)} L' : ''}', style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text('$no: ${f(t['expect'])} L as per the standard', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            Text('opening ${f(t['open'])} + issued ${f(t['issued'])} − standard ${f(t['std'])}${over > 0 ? ' = ${f(t['system'])} L; the tank holds ${f(cap)} L' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
             if (!edit)
               Row(children: [
-                Expanded(child: Text('found ${f(t['found'])} L (${t['checkId']}) → ${short > 0 ? '${f(short)} L short – debited' : 'nothing short'}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: short > 0 ? C.red : C.greenDark))),
+                Expanded(child: Text('found ${f(t['found'])} L (${t['checkId']}) → ${short > 0 ? '${f(short)} L short – debited' : 'nothing short'}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: short > 0 ? C.red : C.greenDark))),
                 TextButton(key: Key('mb-tcc-$i-$k'), onPressed: busy ? null : () => setState(() => _tcEdit.add(k)), child: Text('Change')),
               ])
             else if (!(cap > 0))
-              Text('set its Tank Capacity in Asset Master first', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.red))
+              Text('set its Tank Capacity in Asset Master first', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.red))
             else
               Row(children: [
                 Expanded(
@@ -1590,7 +1591,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         key: key,
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(12)),
         child: Text(t, style: TextStyle(fontSize: 13, color: c, height: 1.35, fontWeight: FontWeight.w600)),
       );
 }
@@ -1653,7 +1654,7 @@ class _VendorSheetState extends State<_VendorSheet> {
                   }),
                   child: Text('Clear'),
                 ),
-                Expanded(child: Text('$nV of ${widget.vendors.length} vendors · $nM machinery', textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted))),
+                Expanded(child: Text('$nV of ${widget.vendors.length} vendors · $nM machinery', textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted))),
               ]),
             ),
             Expanded(
@@ -1690,7 +1691,7 @@ class _VendorSheetState extends State<_VendorSheet> {
             }
           }),
         ),
-        title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
         trailing: TextButton.icon(
           key: Key('mbv-exp-$name'),
           onPressed: () => setState(() => open.contains(name) ? open.remove(name) : open.add(name)),
@@ -1712,7 +1713,7 @@ class _VendorSheetState extends State<_VendorSheet> {
                 on == true ? s.add('${m['id']}') : s.remove('${m['id']}');
               }),
               title: Text('${m['id']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text([m['type'], m['ownership']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12)),
+              subtitle: Text([m['type'], m['ownership']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13)),
             ),
           ),
     ];

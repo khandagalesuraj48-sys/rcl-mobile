@@ -21,7 +21,7 @@ class ReportView extends StatelessWidget {
   final void Function(String key)? onKpi;
   bool get _on => doc.picked.isNotEmpty && doc.picked != 'all';
   String _key(int i) => i < doc.kpiKeys.length ? doc.kpiKeys[i] : '';
-  static Color _tone(String k) => switch (k) { 'bad' => C.red, 'more' => C.amber, 'good' => C.greenDark, 'check' => const Color(0xFFC2410C), _ => C.ink };
+  static Color _tone(String k) => switch (k) { 'bad' => C.red, 'more' => C.amber, 'good' => C.greenDark, 'check' => C.gold, _ => C.ink };
 
   /// One figure on top – a filter when it has a key: pressed, only its machinery; the one chosen marked (its colour, ✓).
   Widget _kpi(int i) {
@@ -32,17 +32,17 @@ class ReportView extends StatelessWidget {
       constraints: BoxConstraints(minWidth: 96, minHeight: k.isNotEmpty ? 48 : 0),
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
       decoration: BoxDecoration(
-        color: on ? tone.withValues(alpha: .08) : (i == 0 ? C.greenSoft : Colors.white),
+        color: on ? tone.withValues(alpha: .08) : (i == 0 ? C.greenSoft : C.card),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: on ? tone : C.line, width: on ? 2 : 1),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(doc.kpis[i].$1, style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
+          Text(doc.kpis[i].$1, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(doc.kpis[i].$2, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: i == 0 ? C.greenDark : (k.isNotEmpty && k != 'all' ? tone : C.ink))),
+          Text(doc.kpis[i].$2, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: i == 0 ? C.greenDark : (k.isNotEmpty && k != 'all' ? tone : C.ink))),
         ]),
-        if (on) Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.check_circle_rounded, size: 18, color: tone)),
+        if (on) Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.check_circle_outlined, size: 18, color: tone)),
       ]),
     );
     if (k.isEmpty || onKpi == null) return box;
@@ -57,8 +57,8 @@ class ReportView extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(doc.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-        if (doc.meta.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(doc.meta, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35))),
+        Text(doc.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+        if (doc.meta.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(doc.meta, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35))),
         if (doc.kpis.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -71,7 +71,7 @@ class ReportView extends StatelessWidget {
             key: const Key('rep-shown'),
             margin: const EdgeInsets.only(top: 10),
             padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-            decoration: BoxDecoration(color: _on ? _tone(doc.picked).withValues(alpha: .07) : const Color(0xFFF4F6F8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _on ? _tone(doc.picked).withValues(alpha: .35) : C.line)),
+            decoration: BoxDecoration(color: _on ? _tone(doc.picked).withValues(alpha: .07) : C.inset, borderRadius: BorderRadius.circular(12), border: Border.all(color: _on ? _tone(doc.picked).withValues(alpha: .35) : C.line)),
             child: Row(children: [
               Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(doc.shown, style: TextStyle(fontSize: 13, height: 1.3, color: _on ? _tone(doc.picked) : C.ink, fontWeight: FontWeight.w600)))),
               if (_on && onKpi != null) TextButton.icon(key: const Key('rep-showall'), onPressed: () => onKpi!('all'), icon: const Icon(Icons.close_rounded, size: 18), label: const Text('Show all')),
@@ -86,7 +86,7 @@ class ReportView extends StatelessWidget {
                 key: const Key('rep-share'),
                 onPressed: sharing ? null : onShare,
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), foregroundColor: C.ink, side: const BorderSide(color: C.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                icon: sharing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2)) : const Icon(Icons.share_rounded, size: 20),
+                icon: sharing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2)) : const Icon(Icons.share_outlined, size: 20),
                 label: const Text('Share – PDF · WhatsApp'),
               ),
             ),
@@ -95,7 +95,7 @@ class ReportView extends StatelessWidget {
           if (b is RNote)
             Padding(
               padding: EdgeInsets.only(top: b.heading ? 18 : 8, bottom: b.heading ? 2 : 0),
-              child: Text(b.text, style: b.heading ? const TextStyle(fontSize: 16, fontWeight: FontWeight.w800) : b.letter ? const TextStyle(fontSize: 14, color: C.ink, height: 1.4) : const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+              child: Text(b.text, style: b.heading ? const TextStyle(fontSize: 16, fontWeight: FontWeight.w600) : b.letter ? const TextStyle(fontSize: 14, color: C.ink, height: 1.4) : const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
             )
           else if (b is RTable)
             Padding(padding: const EdgeInsets.only(top: 12), child: RTableView(b)),
@@ -129,15 +129,15 @@ class RTableView extends StatelessWidget {
           alignment: right ? Alignment.centerRight : Alignment.centerLeft,
           child: Text(cell.text,
               textAlign: right ? TextAlign.right : TextAlign.left,
-              style: TextStyle(fontSize: head ? 12 : 13, height: 1.25, fontWeight: head || cell.bold || kind == RKind.grand || kind == RKind.group ? FontWeight.w700 : FontWeight.w400, color: head ? C.muted : toneColor(cell.tone))),
+              style: TextStyle(fontSize: head ? 13 : 13, height: 1.25, fontWeight: head || cell.bold || kind == RKind.grand || kind == RKind.group ? FontWeight.w600 : FontWeight.w400, color: head ? C.muted : toneColor(cell.tone))),
         ));
         c += cell.span;
       }
       if (c < w.length) kids.add(SizedBox(width: w.sublist(c).fold<double>(0, (s, x) => s + x)));
       final bg = head
           ? C.slateSoft
-          : switch (kind) { RKind.group => cells.isNotEmpty && cells.first.tone.isNotEmpty ? toneColor(cells.first.tone).withValues(alpha: .1) : C.greenSoft, RKind.sub => const Color(0xFFF6F7F9), RKind.grand => const Color(0xFFEDEFF3), RKind.sunday => const Color(0xFFFFF8EE), _ => Colors.white };
-      return DecoratedBox(decoration: BoxDecoration(color: bg, border: const Border(bottom: BorderSide(color: C.line))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: kids));
+          : switch (kind) { RKind.group => cells.isNotEmpty && cells.first.tone.isNotEmpty ? toneColor(cells.first.tone).withValues(alpha: .1) : C.greenSoft, RKind.sub => C.bg, RKind.grand => C.inset, RKind.sunday => C.bg, _ => C.card };
+      return DecoratedBox(decoration: BoxDecoration(color: fillOf(bg), border: const Border(bottom: BorderSide(color: C.line))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: kids));
     }
 
     final header = row([for (final h in tb.head) RCell(h)], head: true);
@@ -155,7 +155,7 @@ class RTableView extends StatelessWidget {
             : Column(children: [for (var i = 0; i < lines.length; i++) row(lines[i].cells, kind: i >= tb.rows.length ? RKind.grand : lines[i].kind)]);
     return Container(
       key: Key('rtable-${tb.sheet}'),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

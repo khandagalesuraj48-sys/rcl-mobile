@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../core/ds.dart';
 import '../core/hr_track.dart' show HrAsk;
+import '../ui/tokens.dart' show C;
 import '../ui/hr_skin.dart' show hrRoute;
 import '../ui/royal_kit.dart' show rkFace;
 import '../ui/theme.dart' show royal;
@@ -49,9 +50,9 @@ Widget bdayFace(Map p, double size) => Container(
     );
 
 Widget bdayHead(String a, String b, Color ink, double size, {bool gold = true, Key? key}) {
-  final st = royal(size, ink).copyWith(height: 1.14, fontWeight: FontWeight.w800);
-  final name = m.Text(b, textAlign: TextAlign.center, style: st.copyWith(color: gold ? Colors.white : ink));
-  return Column(key: key, mainAxisSize: MainAxisSize.min, children: [m.Text(a, textAlign: TextAlign.center, style: st), gold ? ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (r) => _goldText.createShader(r), child: name) : name]);
+  final st = royal(size, ink).copyWith(height: 1.14, fontWeight: FontWeight.w600);
+  final name = m.Text(b, textAlign: TextAlign.center, style: st.copyWith(color: gold ? C.goldOnBrand : ink));
+  return Column(key: key, mainAxisSize: MainAxisSize.min, children: [m.Text(a, textAlign: TextAlign.center, style: st), name]);
 }
 
 /// THE BIRTHDAYS AS CARDS (3.272.0, 31-12-2026 – his words: "bday wish pn card style madeh thew jyat ballons, crackers futel, ek ek card slide krun bghta yeil"): one card a person, his own site first; slid with a finger.
@@ -150,7 +151,7 @@ class _BdayCardsState extends State<BdayCards> {
 
   Widget _card(Map p, int i) {
     final k = i % 3, light = k != 1, ink = light ? const Color(0xFF0B1536) : Colors.white, soft = light ? const Color(0xFF3F4A68) : const Color(0xFFCED7EE), front = i == at;
-    final ground = switch (k) { 0 => const [Color(0xFFFFFAEC), Color(0xFFF9E9BF), Color(0xFFEFD08A)], 1 => const [Color(0xFF29469F), Color(0xFF152663), Color(0xFF0C1744)], _ => const [Color(0xFFF4F7FF), Color(0xFFD9E2F8), Color(0xFFB6C6EF)] };
+    final ground = switch (k) { 0 => const [Color(0xFFFFFFFF), Color(0xFFF4F6FB), Color(0xFFE4EAF7)], 1 => const [Color(0xFF29469F), Color(0xFF152663), Color(0xFF0C1744)], _ => const [Color(0xFFF4F7FF), Color(0xFFD9E2F8), Color(0xFFB6C6EF)] };
     final line = switch (k) { 0 => 'Happy Birthday,', 1 => 'Many Happy Returns,', _ => 'Have A Great Year,' };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s1),
@@ -181,7 +182,7 @@ class _BdayCardsState extends State<BdayCards> {
                         FilledButton.icon(
                           key: Key('bd-wish-${p['id']}'),
                           onPressed: () => _wish(p),
-                          style: FilledButton.styleFrom(backgroundColor: light ? const Color(0xFF16296B) : const Color(0xFFDDAE46), foregroundColor: light ? const Color(0xFFF6DD93) : const Color(0xFF241A02), minimumSize: const Size(170, 48), shape: const StadiumBorder()),
+                          style: FilledButton.styleFrom(backgroundColor: light ? C.brand : Colors.white, foregroundColor: light ? Colors.white : C.brand, minimumSize: const Size(170, 48), shape: const StadiumBorder()),
                           icon: Icon(p['wished'] == true ? Icons.done_all_rounded : Icons.celebration_rounded, size: 20),
                           label: m.Text(p['wished'] == true ? 'Wish Sent' : 'Send A Wish', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
                         ),
@@ -327,7 +328,7 @@ class _BdayPeopleState extends State<BdayPeople> {
                         padding: const EdgeInsets.fromLTRB(DS.s4, DS.s2, DS.s2, DS.s4),
                         child: Column(children: [
                           Align(alignment: Alignment.centerRight, child: IconButton(key: const Key('bd-people-x'), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded, size: 27, color: Colors.white))),
-                          ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (r) => _goldText.createShader(r), child: m.Text('$n', key: const Key('bd-n'), style: royal(60, Colors.white).copyWith(height: 1, fontWeight: FontWeight.w800))),
+                          ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (r) => _goldText.createShader(r), child: m.Text('$n', key: const Key('bd-n'), style: royal(60, Colors.white).copyWith(height: 1, fontWeight: FontWeight.w600))),
                           const SizedBox(height: DS.s1),
                           m.Text(n == 1 ? 'Birthday Today' : 'Birthdays Today', textAlign: TextAlign.center, style: royal(22, Colors.white)),
                         ]),
@@ -382,7 +383,7 @@ class _BdayPeopleState extends State<BdayPeople> {
                   FilledButton(
                     key: Key('bd-w-${p['id']}'),
                     onPressed: () => _wish(p),
-                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDAE46), foregroundColor: const Color(0xFF241A02), minimumSize: const Size(64, 44), padding: const EdgeInsets.symmetric(horizontal: 16), shape: const StadiumBorder()),
+                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.brand, minimumSize: const Size(64, 44), padding: const EdgeInsets.symmetric(horizontal: 16), shape: const StadiumBorder()),
                     child: m.Text('Wish', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   ),
               ]),

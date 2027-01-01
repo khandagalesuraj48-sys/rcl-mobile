@@ -26,6 +26,7 @@ import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import 'compliance_docs.dart';
 import '../ui/motion.dart';
+import '../ui/royal.dart';
 
 Future<void> openCompliance(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ComplianceScreen()));
 
@@ -120,8 +121,8 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
     final n = dd == null ? const <String, int>{} : cmpCounts(dd, base);
     final hist = _maps(dd?['history']).where((h) => q.trim().isEmpty || '${h['no']} ${h['doc']}'.toUpperCase().contains(q.trim().toUpperCase())).toList();
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Vehicle Compliance', 'वाहन कागदपत्रे', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Vehicle Compliance', 'वाहन कागदपत्रे', size: 20, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('comp'), 
           PopupMenuButton<String>(
             key: const Key('cp-menu'),
@@ -147,13 +148,8 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
           if (loading && dd == null)
             ...List.generate(3, (_) => const Padding(padding: EdgeInsets.only(bottom: 10), child: Shimmer(height: 110)))
           else if (dd != null) ...[
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.45,
+            EvenGrid(
+ gap: 8,
               children: [
                 _count('cpc-x', 'Expired', n['expired'] ?? 0, 'papers · ${n['mexpired'] ?? 0} machinery', 'expired'),
                 _count('cpc-d', 'Due in 30 days', n['due'] ?? 0, 'papers · ${n['mdue'] ?? 0} machinery', 'due'),
@@ -180,7 +176,7 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
             const SizedBox(height: 8),
             TextField(key: const Key('cp-q'), controller: qc, onChanged: (v) => setState(() => q = v), decoration: InputDecoration(hintText: tr('Search machinery / owner…'), prefixIcon: const Icon(Icons.search_rounded), contentPadding: const EdgeInsets.symmetric(vertical: 12))),
             if ((asNum(dd['noPapers']) ?? 0) > 0)
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text('${dd['noPapers']} machinery need no papers (DG, pumps, compressors …) and are not listed. Which papers each type needs: Papers per type.', style: const TextStyle(fontSize: 12.5, color: C.muted))),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text('${dd['noPapers']} machinery need no papers (DG, pumps, compressors …) and are not listed. Which papers each type needs: Papers per type.', style: const TextStyle(fontSize: 13, color: C.muted))),
             const SizedBox(height: 10),
             if (rows.isEmpty) EmptyState('✔ Nothing here – all papers are fine for these filters.', '', pic: 'shield'),
             for (final m in rows) Padding(padding: const EdgeInsets.only(bottom: 10), child: _machine(dd, m, can)),
@@ -190,23 +186,23 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+                decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Expanded(child: Text('${h['no']} · ${h['doc']}', style: const TextStyle(fontWeight: FontWeight.w800))),
-                    Text(cmpDateWords(h['on']), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Expanded(child: Text('${h['no']} · ${h['doc']}', style: const TextStyle(fontWeight: FontWeight.w600))),
+                    Text(cmpDateWords(h['on']), style: const TextStyle(fontSize: 13, color: C.muted)),
                     if ((asNum(h['files']) ?? 0) > 0)      // (3.79.0, update-205) its files
                       TextButton(key: Key('cphf-${h['id']}'), style: TextButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 8)), onPressed: () => openCmpDocs(context, '${h['no']}'), child: Text('📎 ${asNum(h['files'])!.toInt()}')),
                   ]),
                   const SizedBox(height: 2),
-                  Text('${cmpDateWords(h['from'])} → ${cmpDateWords(h['to'])}', style: const TextStyle(fontWeight: FontWeight.w700, color: C.greenDark)),
+                  Text('${cmpDateWords(h['from'])} → ${cmpDateWords(h['to'])}', style: const TextStyle(fontWeight: FontWeight.w600, color: C.greenDark)),
                   Text([
                     if ('${h['docNo'] ?? ''}'.isNotEmpty) 'Doc / Policy No ${h['docNo']}',
                     if ('${h['amount'] ?? ''}'.isNotEmpty) '₹${fmtNum(asNum(h['amount']))}',
                     if ('${h['remark'] ?? ''}'.isNotEmpty) '${h['remark']}',
                     if (h['source'] == 'Asset Master') 'changed in Asset Master',
                     if ('${h['by'] ?? ''}'.isNotEmpty) '${h['by']}',
-                  ].join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  ].join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
           ],
@@ -220,9 +216,9 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: cmpBg(st), borderRadius: BorderRadius.circular(18)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(fontSize: 12.5, color: cmpFg(st), fontWeight: FontWeight.w700)),
-          Text('$n', style: TextStyle(fontSize: 24, color: cmpFg(st), fontWeight: FontWeight.w800)),
-          Expanded(child: Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cmpFg(st).withValues(alpha: .85)))),
+          Text(label, style: TextStyle(fontSize: 13, color: cmpFg(st), fontWeight: FontWeight.w600)),
+          Text('$n', style: TextStyle(fontSize: 24, color: cmpFg(st), fontWeight: FontWeight.w600)),
+          Expanded(child: Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: cmpFg(st)))),
         ]),
       );
 
@@ -231,10 +227,10 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
     return Container(
       key: Key('cp-${m['no']}'),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line), boxShadow: softShadow(.04)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line), boxShadow: softShadow(.04)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${m['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        Text([m['type'], m['ownership'], m['owner']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text('${m['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        Text([m['type'], m['ownership'], m['owner']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
         // (3.79.0, update-205) its documents – the RC Book, the Tax Invoice, every renewal's files
         Align(
           alignment: Alignment.centerLeft,
@@ -245,7 +241,7 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
               await openCmpDocs(context, '${m['no']}');
               if (mounted) _load(quiet: true);
             },
-            icon: const Icon(Icons.attach_file_rounded, size: 18),
+            icon: const Icon(Icons.attach_file_outlined, size: 18),
             label: Text('Documents${(asNum(m['files']) ?? 0) > 0 ? ' (${asNum(m['files'])!.toInt()})' : ''}'),
           ),
         ),
@@ -262,9 +258,9 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
                   decoration: BoxDecoration(color: cmpBg(st), borderRadius: BorderRadius.circular(12)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(k, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cmpFg(st))),
-                    Text(t.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: cmpFg(st))),
-                    Text(t.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: cmpFg(st))),
+                    Text(k, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cmpFg(st))),
+                    Text(t.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cmpFg(st))),
+                    Text(t.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: cmpFg(st))),
                   ]),
                 ),
               );
@@ -285,7 +281,7 @@ class _ComplianceScreenState extends State<ComplianceScreen> {
           title: Text('${st == 'missing' ? 'Enter' : 'Renew'} $doc'),
           scrollable: true,
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('$no – $doc', style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text('$no – $doc', style: const TextStyle(fontWeight: FontWeight.w600)),
             Text('Now: ${st == 'na' ? 'N/A' : st == 'missing' ? 'not entered' : '${showDate('${cur['v']}')}${st == 'expired' ? ' (expired)' : ''}'}', style: const TextStyle(color: C.muted)),
             const SizedBox(height: 10),
             DateField(key: const Key('cp-to'), label: 'New valid upto', value: to, enabled: !na && !lt, onChanged: (v) => set(() => to = v)),
@@ -438,7 +434,7 @@ class _RulesScreenState extends State<_RulesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('Papers needed per machinery type'), actions: withAsk([const GuideButton('comp')])),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Papers needed per machinery type'), actions: withAsk([const GuideButton('comp')])),
         body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Tick the papers a type of machinery must have. Papers not ticked are not asked for (shown as —). A type with nothing ticked (DG, pump …) is left out of Vehicle Compliance.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
@@ -447,13 +443,13 @@ class _RulesScreenState extends State<_RulesScreen> {
               key: Key('cr-${t['key']}'),
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text('${t['type']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))),
+                  Expanded(child: Text('${t['type']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
                   Pill('${t['count']} machinery', color: C.slate, bg: C.slateSoft),
                 ]),
-                Text(t['set'] == true ? 'set by you' : '${t['guess'] ?? ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text(t['set'] == true ? 'set by you' : '${t['guess'] ?? ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final x in docs)

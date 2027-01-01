@@ -6,14 +6,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'tokens.dart';
 
 enum Sky { dawn, day, dusk, grey }
 
 const _skies = <Sky, List<Color>>{
-  Sky.dawn: [Color(0xFF1B1F4B), Color(0xFF3B5E7A), Color(0xFFF2BD4C)],
-  Sky.day: [Color(0xFF0B5FA5), Color(0xFF3FA9E0), Color(0xFF8FD3F4)],
-  Sky.dusk: [Color(0xFF0A0B22), Color(0xFF244056), Color(0xFF3A576E)],
-  Sky.grey: [Color(0xFF3B4257), Color(0xFF6A7289), Color(0xFF8B93A8)],
+  Sky.dawn: [C.brandInk, C.brandInk, C.goldOnBrand],
+  Sky.day: [C.brandInk, C.muted, C.faint],
+  Sky.dusk: [C.ink, C.brandInk, C.brandInk],
+  Sky.grey: [C.brandInk, C.muted, C.muted],
 };
 
 /// The sky from the top down (a page's head) and from left to right (the strip on Home).
@@ -35,11 +36,11 @@ class SunDisc extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = dim
-        ? const [Color(0xFFE3E5EC), Color(0xFFC5C9D6), Color(0xFFAFB4C4)]
+        ? const [C.inset, C.onBrand, C.faint]
         : moon
-            ? const [Color(0xFFFFFFFF), Color(0xFFDDE3F6), Color(0xFFC9D2F0)]
-            : const [Color(0xFFFFF3B0), Color(0xFFFFC93C), Color(0xFFFFC13C)];
-    final ink = dim ? const Color(0xFF4A5068) : moon ? const Color(0xFF1A1C3A) : const Color(0xFF3A2800);
+            ? const [C.card, C.inset, C.track]
+            : const [C.inset, C.goldOnBrand, C.goldOnBrand];
+    final ink = dim ? C.brandInk : moon ? C.ink : C.onBrand;
     return Container(
       width: size,
       height: size,
@@ -53,7 +54,7 @@ class SunDisc extends StatelessWidget {
           ? Icon(Icons.check_rounded, size: size * .62, color: ink)
           : label.isEmpty
               ? null
-              : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: size * .26, color: ink, height: 1)),
+              : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: size * .26, color: ink, height: 1)),
     );
   }
 }
@@ -69,14 +70,14 @@ class PlaceRadar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 108,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: inside ? const Color(0xFFDCEBDD) : const Color(0xFFE6E8EE), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: inside ? C.inset : C.inset, borderRadius: BorderRadius.circular(18)),
         child: CustomPaint(
           painter: _Radar(inside, distance),
           child: Align(
             alignment: Alignment.topLeft,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 9, 12, 0),
-              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF1E2433))),
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 13, color: C.ink)),
             ),
           ),
         ),
@@ -90,9 +91,9 @@ class _Radar extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final mid = Offset(s.width * .62, s.height * .54), r = s.height * .36;
-    c.drawCircle(mid, r, Paint()..color = const Color(0xFF35C98A).withValues(alpha: .22));
+    c.drawCircle(mid, r, Paint()..color = C.ok.withValues(alpha: .22));
     final edge = Paint()
-      ..color = const Color(0xFF0F7A45)
+      ..color = C.ok
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     for (var i = 0; i < 24; i += 2) {
@@ -100,22 +101,22 @@ class _Radar extends CustomPainter {
     }
     if (inside) {
       final me = mid + Offset(-r * .28, r * .18);
-      c.drawCircle(me, 13, Paint()..color = const Color(0xFF2F7BF6).withValues(alpha: .25));
+      c.drawCircle(me, 13, Paint()..color = C.muted.withValues(alpha: .25));
       c.drawCircle(me, 7, Paint()..color = Colors.white);
-      c.drawCircle(me, 5, Paint()..color = const Color(0xFF2F7BF6));
+      c.drawCircle(me, 5, Paint()..color = C.muted);
       return;
     }
     final me = Offset(s.width * .16, s.height * .74), to = mid + Offset(-r * .93, r * .36);
     final line = Paint()
-      ..color = const Color(0xFFC22A1B)
+      ..color = C.bad
       ..strokeWidth = 2;
     final step = (to - me) / 12;
     for (var i = 0; i < 12; i += 2) {
       c.drawLine(me + step * i.toDouble(), me + step * (i + 1).toDouble(), line);
     }
     c.drawCircle(me, 7, Paint()..color = Colors.white);
-    c.drawCircle(me, 5, Paint()..color = const Color(0xFFC22A1B));
-    final tp = TextPainter(text: TextSpan(text: '$distance m', style: const TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFFC22A1B))), textDirection: TextDirection.ltr)..layout();
+    c.drawCircle(me, 5, Paint()..color = C.bad);
+    final tp = TextPainter(text: TextSpan(text: '$distance m', style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 13, color: C.bad)), textDirection: TextDirection.ltr)..layout();
     tp.paint(c, me + const Offset(12, -18));
   }
 
@@ -136,10 +137,10 @@ String sinceText(String hhmm, DateTime now) {
 // ---------------------------------------------------------------------------------------------------------------------------
 // (3.114.0 – the two looks of the attendance app, his approval of 12-11-2026) GOLD FOR IN, RED FOR OUT.
 
-const _goldDisc = [Color(0xFFFBE9A6), Color(0xFFDDAD40), Color(0xFFA8761A)];
-const _redDisc = [Color(0xFFFF9C92), Color(0xFFE5484D), Color(0xFFA3211B)];
-const _greyDisc = [Color(0xFFE3E5EC), Color(0xFFC5C9D6), Color(0xFFAFB4C4)];
-const _moonDisc = [Color(0xFFFFFFFF), Color(0xFFDDE3F6), Color(0xFFC9D2F0)];
+const _goldDisc = [C.okFill, C.okFill, C.okFill];
+const _redDisc = [C.badFill, C.badFill, C.badFill];
+const _greyDisc = [C.inset, C.inset, C.inset];
+const _moonDisc = [C.inset, C.inset, C.inset];
 
 /// The round sign of a punch in the attendance app: gold – IN; red – OUT; silver – today is done; pale – it cannot be marked.
 class MarkDisc extends StatelessWidget {
@@ -152,7 +153,7 @@ class MarkDisc extends StatelessWidget {
   final Widget? child;
 
   /// the colour of what is written on such a disc
-  static Color inkOf({bool out = false, bool dim = false, bool done = false}) => dim ? const Color(0xFF4A5068) : done ? const Color(0xFF1A1C3A) : out ? Colors.white : const Color(0xFF2A1D00);
+  static Color inkOf({bool out = false, bool dim = false, bool done = false}) => dim ? C.muted : done ? C.ink : out ? Colors.white : C.onBrand;
 
   @override
   Widget build(BuildContext context) {
@@ -164,11 +165,11 @@ class MarkDisc extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: RadialGradient(center: const Alignment(-.35, -.45), radius: .95, colors: colors, stops: const <double>[0, .58, 1]),
-        boxShadow: dim ? null : [BoxShadow(color: colors[1].withValues(alpha: .42), blurRadius: size * .26, spreadRadius: size * .02, offset: Offset(0, size * .08))],
+        boxShadow: dim ? null : [BoxShadow(color: C.shadow, blurRadius: size * .16, offset: Offset(0, size * .06))],
       ),
       child: tick
           ? Icon(Icons.check_rounded, size: size * .62, color: ink)
-          : child ?? (label.isEmpty ? null : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontWeight: FontWeight.w800, fontSize: size * .26, color: ink, height: 1))),
+          : child ?? (label.isEmpty ? null : Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: size * .26, color: ink, height: 1))),
     );
   }
 }
@@ -204,8 +205,8 @@ class ShiftDial extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: disc * .1),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (top.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, child: Text(top, maxLines: 1, style: TextStyle(fontSize: disc * .078, fontWeight: FontWeight.w700, letterSpacing: .8, color: ink.withValues(alpha: .82), height: 1.2))),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(big, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: disc * .27, fontWeight: FontWeight.w800, color: ink, height: 1.1))),
+              if (top.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, child: Text(top, maxLines: 1, style: TextStyle(fontSize: disc * .078, fontWeight: FontWeight.w600, letterSpacing: .8, color: ink.withValues(alpha: .82), height: 1.2))),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(big, maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontSize: disc * .27, fontWeight: FontWeight.w600, color: ink, height: 1.1))),
               if (under.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, child: Text(under, maxLines: 1, style: TextStyle(fontSize: disc * .088, fontWeight: FontWeight.w600, color: ink.withValues(alpha: .9), height: 1.25))),
             ]),
           ),
@@ -243,7 +244,7 @@ class _DialPaint extends CustomPainter {
     final n = now;
     if (n == null || off) return;
     final double f = n.clamp(0.0, 1.0).toDouble();
-    final hue = out ? const Color(0xFFE5484D) : const Color(0xFFDDAD40);
+    final hue = out ? C.bad : C.gold;
     if (out) {
       final double b = (from ?? 0.0).clamp(0.0, f).toDouble();
       if (f > b) c.drawArc(ring, a0 + sweep * b, sweep * (f - b), false, line(hue));

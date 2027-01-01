@@ -150,9 +150,9 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
           },
           padding: const EdgeInsets.all(16),
           child: Row(children: [
-            Container(width: 52, height: 52, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(16)), child: Icon(ic, color: c, size: 28)),
+            Container(width: 52, height: 52, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(16)), child: Icon(ic, color: c, size: 28)),
             const SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang(en, mr, size: 17, weight: FontWeight.w700), const SizedBox(height: 4), Text(sub, style: const TextStyle(fontSize: 13, color: C.muted))])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang(en, mr, size: 17, weight: FontWeight.w600), const SizedBox(height: 4), Text(sub, style: const TextStyle(fontSize: 13, color: C.muted))])),
             const Icon(Icons.chevron_right_rounded, color: C.faint),
           ]),
         ),
@@ -174,12 +174,12 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
                 if (missing.isNotEmpty) InfoLine(missing, bad: true),
                 if (j != null) ...[
                   if (rule != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: InfoLine(rfiRuleText(rule), icon: Icons.verified_user_outlined, help: false)),
-                  _card('eng-rfi', 'RFI – layer approval', 'RFI – layer मंजुरी', waiting > 0 ? tr('{0} waiting for the IE').replaceAll('{0}', '$waiting') : tr('Ask the IE to inspect a layer'), Icons.verified_rounded, C.green, C.greenSoft, () => EngRfiScreen(setup: j)),
-                  _card('eng-hind', 'Hindrances', 'अडथळे', open > 0 ? tr('{0} still on').replaceAll('{0}', '$open') : tr('What stopped the work – for EOT'), Icons.block_rounded, C.red, C.redSoft, () => EngHindScreen(setup: j)),
-                  if (j.canView) _card('eng-ppc', 'PPC – plan done', 'PPC – नियोजन पूर्ण', tr('Plan lines done as planned, and why not'), Icons.insights_rounded, C.blue, C.blueSoft, () => EngPpcScreen(setup: j)),
-                  if (j.canView) _card('eng-mb', 'Measurement Book', 'मोजमाप पुस्तक (MB)', tr('The quantity of a finished layer – measured, check-measured'), Icons.straighten_rounded, C.purple, C.purpleSoft, () => EngMbScreen(setup: j)),
+                  _card('eng-rfi', 'RFI – layer approval', 'RFI – layer मंजुरी', waiting > 0 ? tr('{0} waiting for the IE').replaceAll('{0}', '$waiting') : tr('Ask the IE to inspect a layer'), Icons.verified_outlined, C.green, C.greenSoft, () => EngRfiScreen(setup: j)),
+                  _card('eng-hind', 'Hindrances', 'अडथळे', open > 0 ? tr('{0} still on').replaceAll('{0}', '$open') : tr('What stopped the work – for EOT'), Icons.block_outlined, C.red, C.redSoft, () => EngHindScreen(setup: j)),
+                  if (j.canView) _card('eng-ppc', 'PPC – plan done', 'PPC – नियोजन पूर्ण', tr('Plan lines done as planned, and why not'), Icons.insights_outlined, C.blue, C.blueSoft, () => EngPpcScreen(setup: j)),
+                  if (j.canView) _card('eng-mb', 'Measurement Book', 'मोजमाप पुस्तक (MB)', tr('The quantity of a finished layer – measured, check-measured'), Icons.straighten_outlined, C.purple, C.purpleSoft, () => EngMbScreen(setup: j)),
                   const SizedBox(height: 6),
-                  const Text('My work, the dashboard and the strip chart are on the web (Engineering).', style: TextStyle(fontSize: 12.5, color: C.muted)),
+                  const Text('My work, the dashboard and the strip chart are on the web (Engineering).', style: TextStyle(fontSize: 13, color: C.muted)),
                 ],
               ]),
             ),
@@ -268,26 +268,26 @@ class _EngRfiScreenState extends State<EngRfiScreen> {
       child: Striped(status: '${x['status']}', radius: 18, child: Container(
         key: Key('erf-row-${x['no']}'),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow()),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), boxShadow: softShadow()),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text('${x['no']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+            Text('${x['no']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             const SizedBox(width: 8),
             Text(_day(d), style: const TextStyle(color: C.muted, fontSize: 13)),
             const Spacer(),
             Pill(tr(wait ? 'Waiting' : '${x['status']}'), color: c, bg: bg),
           ]),
           const SizedBox(height: 6),
-          Text('${j.workName('${x['work']}', d)}${'${x['layer'] ?? ''}'.isNotEmpty ? ' · ${j.layerName('${x['work']}', '${x['layer']}', d)}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          Text('${'${x['side'] ?? ''}'.isEmpty ? '' : '${x['side']} · '}$where', style: const TextStyle(fontSize: 13.5)),
-          if ('${x['note'] ?? ''}'.isNotEmpty) Text('${x['note']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('${j.workName('${x['work']}', d)}${'${x['layer'] ?? ''}'.isNotEmpty ? ' · ${j.layerName('${x['work']}', '${x['layer']}', d)}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+          Text('${'${x['side'] ?? ''}'.isEmpty ? '' : '${x['side']} · '}$where', style: const TextStyle(fontSize: 14)),
+          if ('${x['note'] ?? ''}'.isNotEmpty) Text('${x['note']}', style: const TextStyle(fontSize: 13, color: C.muted)),
           if ('${x['ie_day'] ?? ''}'.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text('${tr('IE')}: ${_day(x['ie_day'])}${'${x['ie_name'] ?? ''}'.isNotEmpty ? ' · ${x['ie_name']}' : ''}${'${x['ie_ref'] ?? ''}'.isNotEmpty ? ' · ${x['ie_ref']}' : ''}${'${x['ie_remark'] ?? ''}'.isNotEmpty ? ' – ${x['ie_remark']}' : ''}',
                   style: TextStyle(fontSize: 13, color: c, fontWeight: FontWeight.w600)),
             ),
-          Text('${tr('Asked by')} ${x['asked_name'] ?? x['asked_by'] ?? ''}', style: const TextStyle(fontSize: 12, color: C.muted)),
+          Text('${tr('Asked by')} ${x['asked_name'] ?? x['asked_by'] ?? ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
           if (wait && (decide || mine))
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -307,7 +307,7 @@ class _EngRfiScreenState extends State<EngRfiScreen> {
     final rule = widget.setup.rule;
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: const Text('RFI – layer approval', style: TextStyle(fontWeight: FontWeight.w700)), actions: withAsk()),
+      appBar: toneBar(Tone.engineering, title: const Text('RFI – layer approval', style: TextStyle(fontWeight: FontWeight.w600)), actions: withAsk()),
       floatingActionButton: missing.isEmpty ? FloatingActionButton.extended(key: const Key('erf-new'), onPressed: () => _form(), icon: const Icon(Icons.add_rounded), label: const Text('Ask RFI')) : null,
       body: RefreshIndicator(
         onRefresh: _load,
@@ -412,7 +412,7 @@ class _EngRfiFormState extends State<EngRfiForm> {
     final layers = [for (final l in (j.data(w)['layers'] as List? ?? const []).whereType<Map>()) l];
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: Text(widget.old == null ? 'Ask RFI' : '${tr('Change')} ${widget.old!['no']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: toneBar(Tone.engineering, title: Text(widget.old == null ? 'Ask RFI' : '${tr('Change')} ${widget.old!['no']}', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('erf-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         if (ws.isEmpty) const InfoLine('No work is given to you – the Super Admin gives the works.', bad: true, help: false),
         DateField(key: const Key('erf-day'), label: 'Day the work was finished', value: day, clear: false, last: DateTime.tryParse(j.today), onChanged: (v) => setState(() {
@@ -490,7 +490,7 @@ class _RfiDecideState extends State<_RfiDecide> {
       title: const Text("The IE's answer"),
       scrollable: true,
       content: Column(key: const Key('erf-decide'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${x['no']} · ${j.workName('${x['work']}', d)} ${x['ch_from'] != null ? '${engCh(x['ch_from'])} – ${engCh(x['ch_to'])}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text('${x['no']} · ${j.workName('${x['work']}', d)} ${x['ch_from'] != null ? '${engCh(x['ch_from'])} – ${engCh(x['ch_to'])}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         PickField(key: const Key('erd-st'), label: 'The IE', value: status, items: const ['Approved', 'Rejected'], onChanged: (v) => setState(() => status = v)),
         const SizedBox(height: 6),
@@ -558,8 +558,8 @@ class _EngHindScreenState extends State<EngHindScreen> {
   Widget _tile(String label, String v) => Expanded(
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: softShadow()),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontSize: 12, color: C.muted)), Text(v, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))]),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), boxShadow: softShadow()),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontSize: 13, color: C.muted)), Text(v, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))]),
         ),
       );
 
@@ -569,7 +569,7 @@ class _EngHindScreenState extends State<EngHindScreen> {
     final missing = '${r?['missing'] ?? ''}';
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: const Text('Hindrances', style: TextStyle(fontWeight: FontWeight.w700)), actions: withAsk()),
+      appBar: toneBar(Tone.engineering, title: const Text('Hindrances', style: TextStyle(fontWeight: FontWeight.w600)), actions: withAsk()),
       floatingActionButton: r != null && missing.isEmpty ? FloatingActionButton.extended(key: const Key('ehd-new'), onPressed: () => _form(), icon: const Icon(Icons.add_rounded), label: const Text('Add hindrance')) : null,
       body: RefreshIndicator(
         onRefresh: _load,
@@ -592,20 +592,20 @@ class _EngHindScreenState extends State<EngHindScreen> {
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text('${h['no']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      Text('${h['no']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(width: 8),
                       Expanded(child: Text('${_day(h['from_day'])} – ${'${h['to_day'] ?? ''}'.isEmpty ? tr('still on') : _day(h['to_day'])}', style: const TextStyle(fontSize: 13, color: C.muted))),
                       Pill(tr('{0} days').replaceAll('{0}', '${h['days'] ?? 0}'), color: '${h['to_day'] ?? ''}'.isEmpty ? C.red : C.muted, bg: '${h['to_day'] ?? ''}'.isEmpty ? C.redSoft : C.line),
                     ]),
                     const SizedBox(height: 6),
-                    Text('${h['kind']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text('${h['kind']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                     Text([
                       h['ch_from'] != null ? '${engCh(h['ch_from'])} – ${engCh(h['ch_to'])}' : tr('whole road'),
                       '${h['side'] ?? ''}'.isEmpty ? tr('every side') : '${h['side']}',
                       (h['works'] as List? ?? const []).isEmpty ? tr('every work') : [for (final w in (h['works'] as List)) j.workName('$w', '${h['from_day']}')].join(', '),
                     ].join(' · '), style: const TextStyle(fontSize: 13)),
-                    if ('${h['detail'] ?? ''}'.isNotEmpty) Text('${h['detail']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-                    if ('${h['letter'] ?? ''}'.isNotEmpty) Text('${tr('Letter')}: ${h['letter']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    if ('${h['detail'] ?? ''}'.isNotEmpty) Text('${h['detail']}', style: const TextStyle(fontSize: 13, color: C.muted)),
+                    if ('${h['letter'] ?? ''}'.isNotEmpty) Text('${tr('Letter')}: ${h['letter']}', style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 )),
               ),
@@ -617,7 +617,7 @@ class _EngHindScreenState extends State<EngHindScreen> {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(children: [
                     Expanded(child: Text(w['work'] == '*' ? tr('Every work') : '${w['name']}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                    Text(tr('{0} days').replaceAll('{0}', '${w['days']}'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    Text(tr('{0} days').replaceAll('{0}', '${w['days']}'), style: const TextStyle(fontWeight: FontWeight.w600)),
                   ]),
                 ),
             ],
@@ -692,7 +692,7 @@ class _EngHindFormState extends State<EngHindForm> {
     final j = widget.setup, all = j.works(j.today, all: true), sides = [...j.roadSides, 'Both'];
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: Text(widget.old == null ? 'Add hindrance' : '${tr('Change')} ${widget.old!['no']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: toneBar(Tone.engineering, title: Text(widget.old == null ? 'Add hindrance' : '${tr('Change')} ${widget.old!['no']}', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('ehd-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         Row(children: [
           Expanded(child: DateField(key: const Key('ehd-from'), label: 'From', value: from, clear: false, last: DateTime.tryParse(j.today), onChanged: (v) => setState(() => from = v))),
@@ -770,11 +770,11 @@ class _EngPpcScreenState extends State<EngPpcScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
-          Text(p == null ? '–' : '${p.round()}%', style: const TextStyle(fontWeight: FontWeight.w800)),
-          Text(p == null ? '' : '  ${ppc['done']} / ${ppc['lines']}', style: const TextStyle(fontSize: 12, color: C.muted)),
+          Text(p == null ? '–' : '${p.round()}%', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(p == null ? '' : '  ${ppc['done']} / ${ppc['lines']}', style: const TextStyle(fontSize: 13, color: C.muted)),
         ]),
         const SizedBox(height: 4),
-        ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (p ?? 0) / 100, minHeight: 9, backgroundColor: C.line, color: C.blue)),
+        ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (p ?? 0) / 100, minHeight: 9, backgroundColor: C.line, color: C.tick)),
       ]),
     );
   }
@@ -784,7 +784,7 @@ class _EngPpcScreenState extends State<EngPpcScreen> {
     final r = data, ppc = (r?['ppc'] as Map?) ?? const {}, pct = ppc['pct'];
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: const Text('PPC – plan done', style: TextStyle(fontWeight: FontWeight.w700)), actions: withAsk()),
+      appBar: toneBar(Tone.engineering, title: const Text('PPC – plan done', style: TextStyle(fontWeight: FontWeight.w600)), actions: withAsk()),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('eppc'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
@@ -804,9 +804,9 @@ class _EngPpcScreenState extends State<EngPpcScreen> {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: softShadow()),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20), boxShadow: softShadow()),
               child: Row(children: [
-                Text(pct is num ? '$pct%' : '–', key: const Key('eppc-pct'), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, color: C.blue)),
+                Text(pct is num ? '$pct%' : '–', key: const Key('eppc-pct'), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w600, color: C.blue)),
                 const SizedBox(width: 14),
                 Expanded(child: Text(pct is num ? tr('{0} of {1} plan lines done as planned').replaceAll('{0}', '${ppc['done']}').replaceAll('{1}', '${ppc['lines']}') : tr('No plan lines reported yet.'), style: const TextStyle(fontSize: 14))),
               ]),
@@ -933,16 +933,16 @@ class _EngMbScreenState extends State<EngMbScreen> {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text('${x['no']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))),
+            Expanded(child: Text('${x['no']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
             Pill(x['status'] == 'Measured' ? tr('Measured – to check') : tr('${x['status']}'), color: c, bg: bg),
           ]),
           Text('${tr('Measured on')} ${_day(x['mb_day'])}', style: const TextStyle(color: C.muted, fontSize: 13)),
           const SizedBox(height: 4),
-          Text('${x['name'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          Text(_mbQtyOf(x['totals']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-          Text('${tr('Reports of')} ${_day(x['from_day'])} – ${_day(x['to_day'])} · ${x['lines'] ?? 0} ${tr('lines')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-          Text('${tr('Measured by')} ${x['measured_name'] ?? ''}${'${x['checked_name'] ?? ''}'.isNotEmpty ? ' · ${tr('check-measured by')} ${x['checked_name']} ${_day(x['chk_day'])}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-          if (x['status'] == 'Sent back' && '${x['back_why'] ?? ''}'.isNotEmpty) Text('${tr('Sent back by')} ${x['back_name'] ?? ''}: ${x['back_why']}', style: const TextStyle(fontSize: 12.5, color: C.red)),
+          Text('${x['name'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+          Text(_mbQtyOf(x['totals']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          Text('${tr('Reports of')} ${_day(x['from_day'])} – ${_day(x['to_day'])} · ${x['lines'] ?? 0} ${tr('lines')}', style: const TextStyle(fontSize: 13, color: C.muted)),
+          Text('${tr('Measured by')} ${x['measured_name'] ?? ''}${'${x['checked_name'] ?? ''}'.isNotEmpty ? ' · ${tr('check-measured by')} ${x['checked_name']} ${_day(x['chk_day'])}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
+          if (x['status'] == 'Sent back' && '${x['back_why'] ?? ''}'.isNotEmpty) Text('${tr('Sent back by')} ${x['back_name'] ?? ''}: ${x['back_why']}', style: const TextStyle(fontSize: 13, color: C.red)),
         ]),
       )),
     );
@@ -955,7 +955,7 @@ class _EngMbScreenState extends State<EngMbScreen> {
     final waiting = [for (final x in (abs?['waiting'] as List? ?? const []).whereType<Map>()) x];
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: const TwoLang('Measurement Book', 'मोजमाप पुस्तक (MB)', size: 18, weight: FontWeight.w700, color: Colors.white), actions: withAsk()),
+      appBar: toneBar(Tone.engineering, title: const TwoLang('Measurement Book', 'मोजमाप पुस्तक (MB)', size: 18, weight: FontWeight.w600, color: Colors.white), actions: withAsk()),
       floatingActionButton: tab == 'list' && missing.isEmpty ? FloatingActionButton.extended(key: const Key('emb-new'), onPressed: _new, icon: const Icon(Icons.add_rounded), label: const Text('New MB page')) : null,
       body: RefreshIndicator(
         onRefresh: _load,
@@ -999,7 +999,7 @@ class _EngMbScreenState extends State<EngMbScreen> {
             for (final x in rows) _row(x),
           ],
           if (tab == 'abs' && abs != null) ...[
-            Text(tr('Check-measured quantities – by the date of the MB page; only check-measured pages count.'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text(tr('Check-measured quantities – by the date of the MB page; only check-measured pages count.'), style: const TextStyle(fontSize: 13, color: C.muted)),
             const SizedBox(height: 8),
             if (ab.isEmpty && missing.isEmpty) const EmptyState('Nothing check-measured', 'A check-measured MB page shows here.', pic: 'clipboard'),
             for (final x in ab)
@@ -1007,24 +1007,24 @@ class _EngMbScreenState extends State<EngMbScreen> {
                 key: Key('emb-ab-${x['work']}-${x['layer']}'),
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow()),
+                decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), boxShadow: softShadow()),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${x['name'] ?? x['work']}${'${x['layerName'] ?? ''}'.isNotEmpty ? ' · ${x['layerName']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  Text('${x['name'] ?? x['work']}${'${x['layerName'] ?? ''}'.isNotEmpty ? ' · ${x['layerName']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                   const SizedBox(height: 6),
                   Row(children: [
                     for (final (k, v) in [(tr('Up to the previous period'), x['prev']), (tr('This period'), x['now']), (tr('Cumulative'), x['cum'])])
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(k, style: const TextStyle(fontSize: 11.5, color: C.muted)),
-                          Text('${_f3(v)} ${x['unit'] ?? ''}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
+                          Text(k, style: const TextStyle(fontSize: 13, color: C.muted)),
+                          Text('${_f3(v)} ${x['unit'] ?? ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                         ]),
                       ),
                   ]),
-                  if ((x['pages'] as List? ?? const []).isNotEmpty) Text('${tr('MB pages of this period')}: ${(x['pages'] as List).join(', ')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  if ((x['pages'] as List? ?? const []).isNotEmpty) Text('${tr('MB pages of this period')}: ${(x['pages'] as List).join(', ')}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
             if (waiting.isNotEmpty)
-              Text('${tr('Not check-measured yet – not counted')}: ${waiting.map((w) => '${w['no']} (${w['status']})').join(', ')}', style: const TextStyle(fontSize: 12.5, color: C.amber)),
+              Text('${tr('Not check-measured yet – not counted')}: ${waiting.map((w) => '${w['no']} (${w['status']})').join(', ')}', style: const TextStyle(fontSize: 13, color: C.amber)),
           ],
         ]),
       ),
@@ -1102,7 +1102,7 @@ class _EngMbViewState extends State<EngMbView> {
           title: Text('${tr('Check-measured')} – ${p['no']}'),
           scrollable: true,
           content: Column(key: const Key('emb-check'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Once check-measured the page is locked – its quantity goes into the abstract for the RA bill.'), style: const TextStyle(fontSize: 13.5, color: C.muted)),
+            Text(tr('Once check-measured the page is locked – its quantity goes into the abstract for the RA bill.'), style: const TextStyle(fontSize: 14, color: C.muted)),
             const SizedBox(height: 10),
             DateField(key: const Key('emb-chk-day'), label: 'Check-measured on', value: day, clear: false, first: DateTime.tryParse('${p['mb_day']}'), last: DateTime.tryParse(j.today), onChanged: (v) => set(() => day = v)),
             TextBox(key: const Key('emb-chk-rem'), label: 'Remark', controller: rem),
@@ -1138,7 +1138,7 @@ class _EngMbViewState extends State<EngMbView> {
     final (c, bg) = _mbTag('${p['status']}');
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: Text(widget.no, style: const TextStyle(fontWeight: FontWeight.w700)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: toneBar(Tone.engineering, title: Text(widget.no, style: const TextStyle(fontWeight: FontWeight.w600)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('emb-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
@@ -1147,20 +1147,20 @@ class _EngMbViewState extends State<EngMbView> {
           if (r != null) ...[
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow()),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), boxShadow: softShadow()),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text('${r['name'] ?? ''}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                  Expanded(child: Text('${r['name'] ?? ''}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
                   Pill('${p['status'] == 'Measured' ? tr('Measured – to check') : tr('${p['status']}')}${locked ? ' · ${tr('locked')}' : ''}', color: c, bg: bg),
                 ]),
                 const SizedBox(height: 4),
-                Text(_mbQtyOf(r['totals']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                Text('${tr('Measured on')} ${_day(p['mb_day'])} · ${tr('from the reports of')} ${_day(p['from_day'])} – ${_day(p['to_day'])}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text(_mbQtyOf(r['totals']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                Text('${tr('Measured on')} ${_day(p['mb_day'])} · ${tr('from the reports of')} ${_day(p['from_day'])} – ${_day(p['to_day'])}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 Text('${tr('Measured by')} ${p['measured_name'] ?? ''}${'${p['chk_day'] ?? ''}'.isNotEmpty ? ' · ${tr('check-measured by')} ${p['checked_name'] ?? ''} ${_day(p['chk_day'])}${'${p['chk_remark'] ?? ''}'.isNotEmpty ? ' – ${p['chk_remark']}' : ''}' : ''}',
-                    style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    style: const TextStyle(fontSize: 13, color: C.muted)),
                 if (p['status'] == 'Sent back') Padding(padding: const EdgeInsets.only(top: 6), child: InfoLine('${tr('Sent back by')} ${p['back_name'] ?? ''}: ${p['back_why'] ?? ''}', bad: true, help: false)),
-                if (p['status'] == 'Measured' && mine) Text(tr('You measured it – another Admin or the Super Admin check-measures it (never one\'s own).'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
-                if ('${p['note'] ?? ''}'.isNotEmpty) Text('${tr('Note')}: ${p['note']}', style: const TextStyle(fontSize: 13.5)),
+                if (p['status'] == 'Measured' && mine) Text(tr('You measured it – another Admin or the Super Admin check-measures it (never one\'s own).'), style: const TextStyle(fontSize: 13, color: C.muted)),
+                if ('${p['note'] ?? ''}'.isNotEmpty) Text('${tr('Note')}: ${p['note']}', style: const TextStyle(fontSize: 14)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   if (mayChange)
@@ -1176,16 +1176,16 @@ class _EngMbViewState extends State<EngMbView> {
             for (final l in lines) _MbLineCard(l: l),
             if ((p['history'] as List? ?? const []).isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(tr('Every change (✎)'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+              Text(tr('Every change (✎)'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
               for (final e in (p['history'] as List).whereType<Map>())
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text('✎ ${tr('${e['what']}')} · ${e['name'] ?? e['by'] ?? ''} · ${whenText('${e['at'] ?? ''}')}${'${e['why'] ?? ''}'.isNotEmpty ? ' – ${e['why']}' : ''}${'${e['remark'] ?? ''}'.isNotEmpty ? ' – ${e['remark']}' : ''}',
-                      style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      style: const TextStyle(fontSize: 13, color: C.muted)),
                 ),
             ],
             const SizedBox(height: 10),
-            Text(tr('The printed MB page: on the web (Engineering → Measurement Book → Print).'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text(tr('The printed MB page: on the web (Engineering → Measurement Book → Print).'), style: const TextStyle(fontSize: 13, color: C.muted)),
           ],
         ]),
       ),
@@ -1204,18 +1204,18 @@ class _MbLineCard extends StatelessWidget {
       key: Key('emb-ln-${l['ln'] ?? l['key']}'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: softShadow()),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), boxShadow: softShadow()),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text('${'${l['side'] ?? ''}'.isEmpty ? '' : '${l['side']} · '}${l['from'] != null ? '${engCh(l['from'])} – ${engCh(l['to'])}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
-          Text('${_f3(l['qty'])} ${l['unit'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+          Expanded(child: Text('${'${l['side'] ?? ''}'.isEmpty ? '' : '${l['side']} · '}${l['from'] != null ? '${engCh(l['from'])} – ${engCh(l['to'])}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
+          Text('${_f3(l['qty'])} ${l['unit'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
         ]),
-        Text(engMbHow('${l['how']}', l['len'], l['w'] ?? l['w_m'], l['mm'] ?? l['mm_m']), style: const TextStyle(fontSize: 12.5, color: C.muted)),
-        Text('${_day(l['day'])} · ${l['name'] ?? ''}${l['outside'] == true ? ' · ${tr('outside the plan')}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-        if (rfi.isNotEmpty) Text('RFI: ${rfi.join(', ')}', style: const TextStyle(fontSize: 12.5, color: C.greenDark, fontWeight: FontWeight.w600)),
-        if (no && rfi.isEmpty) Text(tr('Not approved by the IE'), style: const TextStyle(fontSize: 12.5, color: C.red, fontWeight: FontWeight.w600)),
-        if ('${l['remark'] ?? ''}'.isNotEmpty) Text('${l['remark']}', style: const TextStyle(fontSize: 12.5)),
-        if ('${l['skip'] ?? ''}'.isNotEmpty) Text('${tr('Measured without the IE\'s approval (Super Admin)')}: ${l['skip']}', style: const TextStyle(fontSize: 12.5, color: C.amber)),
+        Text(engMbHow('${l['how']}', l['len'], l['w'] ?? l['w_m'], l['mm'] ?? l['mm_m']), style: const TextStyle(fontSize: 13, color: C.muted)),
+        Text('${_day(l['day'])} · ${l['name'] ?? ''}${l['outside'] == true ? ' · ${tr('outside the plan')}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
+        if (rfi.isNotEmpty) Text('RFI: ${rfi.join(', ')}', style: const TextStyle(fontSize: 13, color: C.greenDark, fontWeight: FontWeight.w600)),
+        if (no && rfi.isEmpty) Text(tr('Not approved by the IE'), style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600)),
+        if ('${l['remark'] ?? ''}'.isNotEmpty) Text('${l['remark']}', style: const TextStyle(fontSize: 13)),
+        if ('${l['skip'] ?? ''}'.isNotEmpty) Text('${tr('Measured without the IE\'s approval (Super Admin)')}: ${l['skip']}', style: const TextStyle(fontSize: 13, color: C.amber)),
       ]),
     );
   }
@@ -1352,7 +1352,7 @@ class _EngMbFormState extends State<EngMbForm> {
     final gone = (r?['gone'] as List? ?? const []);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.engineering, title: Text(widget.no == null ? 'New MB page' : '${tr('Change')} ${widget.no}', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: toneBar(Tone.engineering, title: Text(widget.no == null ? 'New MB page' : '${tr('Change')} ${widget.no}', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('emb-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         if (widget.no == null) ...[
           PickField(key: const Key('emb-work'), label: 'Work', value: work, items: [for (final x in ws) '${x['item']}'], labels: {for (final x in ws) '${x['item']}': '${j.data(x)['name']}'}, onChanged: (v) => setState(() {
@@ -1388,9 +1388,9 @@ class _EngMbFormState extends State<EngMbForm> {
         if (finding && widget.no != null) Skeleton.table(rows: 4, cols: 3),      // (3.203.0) the shape of the result while it is found
         if (r != null) ...[
           const SizedBox(height: 10),
-          Text('${r['name'] ?? ''} · ${tr('reports of')} ${_day(r['from'])} – ${_day(r['to'])} · ${lines.length} ${tr('lines open to measure')}', style: const TextStyle(fontWeight: FontWeight.w700)),
-          if (skipped.any((x) => x['why'] == 'in the MB')) Text('${skipped.where((x) => x['why'] == 'in the MB').length} ${tr('already in the MB (never measured twice)')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-          if (skipped.any((x) => x['why'] == 'reported twice')) Text('${skipped.where((x) => x['why'] == 'reported twice').length} ${tr('reported twice (the earlier report is offered)')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('${r['name'] ?? ''} · ${tr('reports of')} ${_day(r['from'])} – ${_day(r['to'])} · ${lines.length} ${tr('lines open to measure')}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          if (skipped.any((x) => x['why'] == 'in the MB')) Text('${skipped.where((x) => x['why'] == 'in the MB').length} ${tr('already in the MB (never measured twice)')}', style: const TextStyle(fontSize: 13, color: C.muted)),
+          if (skipped.any((x) => x['why'] == 'reported twice')) Text('${skipped.where((x) => x['why'] == 'reported twice').length} ${tr('reported twice (the earlier report is offered)')}', style: const TextStyle(fontSize: 13, color: C.muted)),
           if (rule != null && rule['on'] == true)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -1407,7 +1407,7 @@ class _EngMbFormState extends State<EngMbForm> {
           DateField(key: const Key('emb-day'), label: 'Date of the MB page (measured on)', value: mbDay, clear: false, last: DateTime.tryParse(j.today), onChanged: (v) => setState(() => mbDay = v)),
           TextBox(key: const Key('emb-note'), label: 'Note', controller: note),
           const SizedBox(height: 8),
-          Text(n > 0 ? '$n ${tr('lines ticked')} · ${tot.entries.map((e) => '${_f3(e.value)} ${e.key}').join(' + ')}' : tr('Nothing ticked'), key: const Key('emb-tot'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(n > 0 ? '$n ${tr('lines ticked')} · ${tot.entries.map((e) => '${_f3(e.value)} ${e.key}').join(' + ')}' : tr('Nothing ticked'), key: const Key('emb-tot'), style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           FilledButton(key: const Key('emb-save'), onPressed: busy || n == 0 ? null : _save, child: Text(busy ? 'Saving…' : 'Save as Measured')),
         ],
@@ -1419,26 +1419,26 @@ class _EngMbFormState extends State<EngMbForm> {
     final k = '${l['key']}', no = l['appr'] == 'no', may = !no || sup, calc = l['how'] != 'reported', rfi = [for (final x in (l['rfi'] as List? ?? const [])) '$x'];
     final q = calc ? engMbQty('m', l['len'], asNum(w[k]?.text) ?? _n(l['w_m']), asNum(mm[k]?.text) ?? _n(l['mm_m']), l['qty']) : (qty: _n(l['qty']), unit: '${l['unit']}', how: 'reported');
     return Opacity(
-      opacity: on[k] == true ? 1 : .6,
+      opacity: on[k] == true ? 1 : .82,
       child: Container(
         key: Key('emb-l-$k'),
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: softShadow(), border: on[k] == true ? Border.all(color: C.green, width: 2) : null),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), boxShadow: softShadow(), border: on[k] == true ? Border.all(color: C.green, width: 2) : null),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           InkWell(
             onTap: may ? () => setState(() => on[k] = !(on[k] ?? false)) : null,
             child: Row(children: [
-              Icon(on[k] == true ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, color: may ? (on[k] == true ? C.green : C.faint) : C.line),
+              Icon(on[k] == true ? Icons.check_box_outlined : Icons.check_box_outline_blank_outlined, color: may ? (on[k] == true ? C.green : C.faint) : C.onBrandSoft),
               const SizedBox(width: 8),
-              Expanded(child: Text('${'${l['side'] ?? ''}'.isEmpty ? '' : '${l['side']} · '}${l['from'] != null ? '${engCh(l['from'])} – ${engCh(l['to'])}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
-              Text('${_f3(q.qty)} ${q.unit}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+              Expanded(child: Text('${'${l['side'] ?? ''}'.isEmpty ? '' : '${l['side']} · '}${l['from'] != null ? '${engCh(l['from'])} – ${engCh(l['to'])}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
+              Text('${_f3(q.qty)} ${q.unit}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             ]),
           ),
-          Text(engMbHow(q.how, l['len'], asNum(w[k]?.text) ?? l['w_m'], asNum(mm[k]?.text) ?? l['mm_m']), style: const TextStyle(fontSize: 12.5, color: C.muted)),
-          Text('${_day(l['day'])} · ${l['name'] ?? ''}${l['outside'] == true ? ' · ${tr('outside the plan')}' : ''}${l['inPage'] == true ? ' · ${tr('in this page')}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-          if (rfi.isNotEmpty) Text('RFI: ${rfi.join(', ')}', style: const TextStyle(fontSize: 12.5, color: C.greenDark, fontWeight: FontWeight.w600)),
-          if (no) Text(sup ? tr('Not approved by the IE – the Super Admin may measure it with a reason') : tr('Not approved by the IE – not finished, not measured'), style: const TextStyle(fontSize: 12.5, color: C.red, fontWeight: FontWeight.w600)),
+          Text(engMbHow(q.how, l['len'], asNum(w[k]?.text) ?? l['w_m'], asNum(mm[k]?.text) ?? l['mm_m']), style: const TextStyle(fontSize: 13, color: C.muted)),
+          Text('${_day(l['day'])} · ${l['name'] ?? ''}${l['outside'] == true ? ' · ${tr('outside the plan')}' : ''}${l['inPage'] == true ? ' · ${tr('in this page')}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
+          if (rfi.isNotEmpty) Text('RFI: ${rfi.join(', ')}', style: const TextStyle(fontSize: 13, color: C.greenDark, fontWeight: FontWeight.w600)),
+          if (no) Text(sup ? tr('Not approved by the IE – the Super Admin may measure it with a reason') : tr('Not approved by the IE – not finished, not measured'), style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600)),
           if (on[k] == true) ...[
             if (calc) ...[
               const SizedBox(height: 12),
@@ -1447,7 +1447,7 @@ class _EngMbFormState extends State<EngMbForm> {
                 const SizedBox(width: 8),
                 Expanded(child: TextBox(key: Key('emb-mm-$k'), label: 'Thickness mm', controller: mm[k]!, kb: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}))),
               ]),
-              Text('${tr('masters')}: ${l['w_m'] ?? '–'} m · ${l['mm_m'] ?? '–'} mm', style: const TextStyle(fontSize: 12, color: C.muted)),
+              Text('${tr('masters')}: ${l['w_m'] ?? '–'} m · ${l['mm_m'] ?? '–'} mm', style: const TextStyle(fontSize: 13, color: C.muted)),
             ],
             const SizedBox(height: 8),
             TextBox(key: Key('emb-rem-$k'), label: 'Remark (when it differs from the masters)', controller: rem[k]!),

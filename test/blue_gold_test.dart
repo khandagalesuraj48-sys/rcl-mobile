@@ -15,7 +15,7 @@ bool blueGoldOk(Color c) {
 
 /// (29-12-2026 – his words: "attendance page war je date te hotya te green hvya … agodar jasa hota same"; "Punch in and out green and red adhi hota tasch thew") the greens of ATTENDANCE alone: a day present, PUNCH IN, his face /
 /// place found while he marks. Nothing else is green.
-const attendanceGreens = {'FF146C2E', 'FFDDF3E4', 'FF7BE3A7', 'FF1FA566', 'FF45DE8F', 'FF1FB36B', 'FF128A4E', 'FF34C37F', 'FF35C883', 'FF0F8A4F', 'FF2E9A5E', 'FF58D68D', 'FFDCEBDD', 'FF35C98A', 'FF0F7A45'};
+const attendanceGreens = {'FF0E7A50', 'FF146C2E', 'FFDDF3E4', 'FF7BE3A7', 'FF1FA566', 'FF45DE8F', 'FF1FB36B', 'FF128A4E', 'FF34C37F', 'FF35C883', 'FF0F8A4F', 'FF2E9A5E', 'FF58D68D', 'FFDCEBDD', 'FF35C98A', 'FF0F7A45'};
 
 const paper = ['lib/core/']; // PDFs, prints, Excel
 

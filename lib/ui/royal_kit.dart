@@ -9,23 +9,23 @@ import '../core/ds.dart';
 import '../screens/hr_me.dart' show hrFace;
 import 'hr_look.dart';
 import 'hr_skin.dart';
-import 'blue.dart' show kPresentOnBlue;
 import 'motion.dart' show Bounce;
 import 'royal.dart';
 import 'theme.dart' show royal;
+import 'tokens.dart';
 
 /// work that is over (his approved pictures Final_4, Final_8: "Completed")
-const kDone = Color(0xFF146C2E), kDoneSoft = Color(0xFFDDF3E4);
-Color doneInk() => sk.dark ? kPresentOnBlue : kDone;
-Color waitInk() => sk.dark ? const Color(0xFFE6CF9A) : const Color(0xFF8A5A0B);
-Color lateInk() => sk.dark ? const Color(0xFFF2A59C) : const Color(0xFFB3261E);
+const kDone = C.ok, kDoneSoft = C.inset;
+Color doneInk() => kDone;
+Color waitInk() => C.gold;
+Color lateInk() => C.bad;
 
 enum RK { gold, navy, line, red }
 
 /// A button of a royal page. [busy]: a wheel, and no second press.
 Widget rkButton(String text, {required Key key, required VoidCallback? onTap, RK kind = RK.gold, IconData? icon, double height = 48, bool busy = false, double size = 15}) {
-  final d = sk.dark, filled = kind == RK.gold || kind == RK.navy;
-  final ink = switch (kind) { RK.gold => Sk.goldInk, RK.navy => d ? Royal.goldDark : Royal.gold, RK.line => sk.ink, RK.red => d ? const Color(0xFFF2A59C) : const Color(0xFFB3261E) };
+  final filled = kind == RK.gold || kind == RK.navy;
+  final ink = switch (kind) { RK.gold => Sk.goldInk, RK.navy => Colors.white, RK.line => sk.ink, RK.red => C.bad };
   final off = onTap == null && !busy;
   return Semantics(
     button: true,
@@ -39,10 +39,10 @@ Widget rkButton(String text, {required Key key, required VoidCallback? onTap, RK
           child: Ink(
             height: height,
             decoration: BoxDecoration(
-              gradient: kind == RK.gold ? sk.fill : kind == RK.navy ? (d ? Royal.graphite : Royal.blue) : null,
-              color: filled ? null : sk.card,
+              gradient: filled ? sk.fill : null,
+              color: filled ? null : fillOf(sk.card),
               borderRadius: BorderRadius.circular(height / 2),
-              border: filled ? null : Border.all(color: kind == RK.red ? (d ? const Color(0x66F2A59C) : const Color(0xFFE3B1AC)) : sk.line, width: 1.3),
+              border: Border.all(color: filled ? C.glassLine : C.track),
             ),
             child: InkWell(
               key: key,
@@ -57,7 +57,7 @@ Widget rkButton(String text, {required Key key, required VoidCallback? onTap, RK
                           fit: BoxFit.scaleDown,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             if (icon != null) ...[Icon(icon, size: size + 4, color: ink), const SizedBox(width: 7)],
-                            m.Text(text, maxLines: 1, style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: ink)),
+                            m.Text(text, maxLines: 1, style: TextStyle(fontSize: px(size), fontWeight: FontWeight.w600, color: ink)),
                           ]),
                         ),
                 ),
@@ -72,26 +72,25 @@ Widget rkButton(String text, {required Key key, required VoidCallback? onTap, RK
 
 /// The small word on a card: 'y' waiting (gold) · 'b' in review (blue) · 'r' overdue / refused · 'g' done (green, as on his approved pictures) · '' quiet
 Widget rkTag(String text, String tone, {Key? key, IconData? icon}) {
-  final d = sk.dark;
   final (Color bg, Color ink) = switch (tone) {
-    'y' => d ? (const Color(0x33C8A664), const Color(0xFFE6CF9A)) : (const Color(0xFFFDEFD5), const Color(0xFF8A5A0B)),
-    'b' => d ? (const Color(0x336C8BE0), const Color(0xFFC6D3F5)) : (const Color(0xFFDCE2F2), const Color(0xFF1E3162)),
-    'r' => d ? (const Color(0x33E5695C), const Color(0xFFF2A59C)) : (const Color(0xFFFCE4E0), const Color(0xFFB3261E)),
-    'g' => d ? (kDone.withValues(alpha: .25), kPresentOnBlue) : (kDoneSoft, kDone),
+    'y' => (C.inset, C.gold),
+    'b' => (C.inset, C.brandInk),
+    'r' => (C.badSoft, C.bad),
+    'g' => (kDoneSoft, kDone),
     _ => (sk.blank, sk.muted),
   };
   return Container(
     key: key,
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(11)),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 13, color: ink), const SizedBox(width: 3)], m.Text(text, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: ink))]),
+    decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(11)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 13, color: ink), const SizedBox(width: 3)], m.Text(text, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink))]),
   );
 }
 
 /// Two (or three) parts of one page – the open one navy with gold words. [onHead]: it stands on the royal head (gold with dark words)
 Widget rkSeg(List<(String, IconData?, String)> parts, String at, void Function(String) pick, {bool onHead = false, String prefix = 'seg-'}) => Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: onHead ? const Color(0x1FFFFFFF) : sk.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: onHead ? const Color(0x33FFFFFF) : (sk.cardLine ?? const Color(0xFFEFE6CC)))),
+      decoration: BoxDecoration(color: onHead ? const Color(0x1FFFFFFF) : fillOf(sk.card), borderRadius: BorderRadius.circular(24), border: Border.all(color: onHead ? const Color(0x33FFFFFF) : (sk.cardLine ?? C.line))),
       child: Row(children: [
         for (final (k, icon, name) in parts)
           Expanded(
@@ -106,12 +105,12 @@ Widget rkSeg(List<(String, IconData?, String)> parts, String at, void Function(S
                   constraints: const BoxConstraints(minHeight: 40),
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(gradient: at != k ? null : onHead ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(gradient: at != k ? null : onHead ? sk.fill : (Royal.blue), borderRadius: BorderRadius.circular(20)),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: () {
-                      final c = at == k ? (onHead ? Sk.goldInk : Royal.gold) : (onHead ? Royal.soft : sk.muted);
-                      return Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 18, color: c), const SizedBox(width: 6)], m.Text(name, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c))]);
+                      final c = at == k ? Colors.white : (onHead ? Royal.soft : sk.muted);
+                      return Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 18, color: at == k ? Royal.gold : c), const SizedBox(width: 6)], m.Text(name, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c))]);
                     }(),
                   ),
                 ),
@@ -139,11 +138,11 @@ Widget rkParts(List<(String, IconData, String)> parts, String at, void Function(
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 50),
                   padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-                  decoration: BoxDecoration(gradient: at == k ? (sk.dark ? Royal.graphite : Royal.blue) : null, borderRadius: BorderRadius.circular(18)),
+                  decoration: BoxDecoration(gradient: at == k ? (Royal.blue) : null, borderRadius: BorderRadius.circular(18)),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                     Icon(icon, size: 21, color: at == k ? Royal.gold : sk.muted),
                     const SizedBox(height: 2),
-                    FittedBox(fit: BoxFit.scaleDown, child: m.Text(name, maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: at == k ? Royal.gold : sk.muted))),
+                    FittedBox(fit: BoxFit.scaleDown, child: m.Text(name, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: at == k ? Colors.white : sk.muted))),
                   ]),
                 ),
               ),
@@ -171,8 +170,8 @@ Widget rkChips(List<(String, String)> l, String at, void Function(String) pick, 
                       constraints: const BoxConstraints(minHeight: 36),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(gradient: at == k ? (sk.dark ? Royal.graphite : Royal.blue) : null, color: at == k ? null : sk.card, borderRadius: BorderRadius.circular(18), border: at == k ? null : Border.all(color: sk.line)),
-                      child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: at == k ? Royal.gold : sk.ink)),
+                      decoration: BoxDecoration(gradient: at == k ? (Royal.blue) : null, color: at == k ? null : fillOf(sk.card), borderRadius: BorderRadius.circular(18), border: at == k ? null : Border.all(color: sk.line)),
+                      child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: at == k ? Colors.white : sk.ink)),
                     ),
                   ),
                 ),
@@ -198,10 +197,10 @@ Widget rkCounts(List<(String, int, String, Color)> l, String at, void Function(S
                 onTap: () => pick(x.$1),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-                  decoration: sk.box(radius: 20).copyWith(border: Border.all(color: at == x.$1 ? const Color(0xFFD9A93F) : (sk.cardLine ?? const Color(0xFFEFE6CC)), width: at == x.$1 ? 2 : 1)),
+                  decoration: sk.box(radius: 20).copyWith(border: Border.all(color: at == x.$1 ? C.brandInk : C.line, width: at == x.$1 ? 2 : 1)),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    FittedBox(child: m.Text('${x.$2}', key: Key('$prefix${x.$1}-v'), maxLines: 1, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: x.$4, height: 1.2))),
-                    FittedBox(child: m.Text(x.$3, maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted))),
+                    FittedBox(child: m.Text('${x.$2}', key: Key('$prefix${x.$1}-v'), maxLines: 1, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: x.$4, height: 1.2))),
+                    FittedBox(child: m.Text(x.$3, maxLines: 1, style: TextStyle(fontSize: 13, color: sk.muted))),
                   ]),
                 ),
               ),
@@ -217,7 +216,7 @@ Widget rkDay(String text, {Widget? end}) => Padding(
       child: Row(children: [
         m.Text(text, style: royal(17, sk.ink)),
         const SizedBox(width: DS.s2 + 2),
-        Expanded(child: Container(height: 1, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0x99D9A93F), Color(0x00D9A93F)])))),
+        Expanded(child: Container(height: 1, decoration: const BoxDecoration(gradient: LinearGradient(colors: [C.line, C.line])))),
         if (end != null) end,
       ]),
     );
@@ -225,8 +224,8 @@ Widget rkDay(String text, {Widget? end}) => Padding(
 /// A face in a gold ring; no photo: the first letters on navy.
 Widget rkFace(String name, String photo, {double size = 46}) => Container(
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill),
-      child: hrFace(name, photo, size: size - 4, radius: size / 2, bg: const Color(0xFF14224A), ink: Royal.gold, letters: size * .33),
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold)),
+      child: hrFace(name, photo, size: size - 4, radius: size / 2, bg: C.brand, ink: Royal.gold, letters: size * .33),
     );
 
 /// A round sign (navy with a gold sign, a gold ring; [gold]: the other way round).
@@ -234,12 +233,12 @@ Widget rkMedal(IconData icon, {double size = 46, bool gold = false}) => Containe
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: sk.card, border: Border.all(color: gold ? const Color(0xFF14224A) : const Color(0xFFD9A93F), width: 1.5)),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: fillOf(sk.card), border: Border.all(color: gold ? C.brandInk : C.track, width: 1.5)),
       child: Container(
         width: size - 6,
         height: size - 6,
         alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, gradient: gold ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue)),
+        decoration: BoxDecoration(shape: BoxShape.circle, gradient: gold ? sk.fill : (Royal.blue)),
         child: Icon(icon, size: size * .46, color: gold ? Sk.goldInk : Royal.gold),
       ),
     );
@@ -273,7 +272,7 @@ class RoyalHead extends StatelessWidget implements PreferredSizeWidget {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                           m.Text(title, key: const Key('rh-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: royal(titleSize, Colors.white)),
-                          if (sub.isNotEmpty) m.Text(sub, key: const Key('rh-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: sk.dark ? Royal.goldDark : Royal.gold, height: 1.35)),
+                          if (sub.isNotEmpty) m.Text(sub, key: const Key('rh-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Royal.gold, height: 1.35)),
                         ]),
                       ),
                       if (end != null) ...[const SizedBox(width: DS.s2), end!],
@@ -293,7 +292,7 @@ Widget rkEmpty(IconData icon, String title, String text, {Key? key, Widget? acti
       key: key,
       padding: const EdgeInsets.fromLTRB(DS.s6, 56, DS.s6, DS.s8),
       child: Column(children: [
-        Container(width: 116, height: 116, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFBF1D6), border: Border.all(color: const Color(0x99E7CF8C))), child: rkMedal(icon, size: 76)),
+        Container(width: 116, height: 116, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: C.inset, border: Border.all(color: C.glassLine)), child: rkMedal(icon, size: 76)),
         const SizedBox(height: DS.s4),
         m.Text(title, textAlign: TextAlign.center, style: royal(22, sk.ink)),
         const SizedBox(height: DS.s2),
@@ -340,7 +339,7 @@ class _RoyalScrollState extends State<RoyalScroll> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, key: const Key('rh-title'), maxLines: 1, style: royal(24, Colors.white))),
-                  if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: sk.dark ? Royal.goldDark : Royal.gold)),
+                  if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Royal.gold)),
                 ]),
               ),
               if (end != null) ...[const SizedBox(width: DS.s2), end],
@@ -358,7 +357,7 @@ class _RoyalScrollState extends State<RoyalScroll> {
         if (n.metrics.axis == Axis.vertical && n.depth == 0) gone.value = n.metrics.pixels > 90;
         return false;
       }, child: onRefresh == null ? list : RefreshIndicator(edgeOffset: top, onRefresh: onRefresh, child: list))),
-      Positioned(left: 0, right: 0, top: 0, height: top, child: IgnorePointer(child: ValueListenableBuilder<bool>(valueListenable: gone, builder: (_, on, __) => AnimatedOpacity(opacity: on ? 1 : 0, duration: const Duration(milliseconds: 160), child: DecoratedBox(decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue)))))),
+      Positioned(left: 0, right: 0, top: 0, height: top, child: IgnorePointer(child: ValueListenableBuilder<bool>(valueListenable: gone, builder: (_, on, __) => AnimatedOpacity(opacity: on ? 1 : 0, duration: const Duration(milliseconds: 160), child: DecoratedBox(decoration: BoxDecoration(gradient: Royal.blue)))))),
     ]);
   }
 }
@@ -373,8 +372,8 @@ Widget rkStrip(List<(Key, String, String, Color)> l, {Key? key}) => Container(
           if (i > 0) Container(width: 1, height: 32, color: const Color(0x33FFFFFF)),
           Expanded(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(child: m.Text(x.$2, key: x.$1, maxLines: 1, style: TextStyle(fontSize: 18.5, fontWeight: FontWeight.w700, color: x.$4, height: 1.2))),
-              FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: m.Text(x.$3, maxLines: 1, style: const TextStyle(fontSize: 12, color: Color(0xFFDCE4F8))))),
+              FittedBox(child: m.Text(x.$2, key: x.$1, maxLines: 1, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: x.$4, height: 1.2))),
+              FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: m.Text(x.$3, maxLines: 1, style: const TextStyle(fontSize: 13, color: C.onBrandSoft)))),
             ]),
           ),
         ],
@@ -389,12 +388,12 @@ Widget rkDate(String ymd, {double size = 48}) {
     width: size,
     height: size + 2,
     alignment: Alignment.center,
-    decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(15)),
+    decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(15)),
     child: d == null
-        ? const Icon(Icons.event_rounded, size: 21, color: Royal.gold)
+        ? const Icon(Icons.event_outlined, size: 21, color: Royal.gold)
         : Column(mainAxisSize: MainAxisSize.min, children: [
-            m.Text(d.day.toString().padLeft(2, '0'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Royal.gold, height: 1.1)),
-            m.Text(mon[d.month - 1], style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.2)),
+            m.Text(d.day.toString().padLeft(2, '0'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.1)),
+            m.Text(mon[d.month - 1], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.2)),
           ]),
   );
 }

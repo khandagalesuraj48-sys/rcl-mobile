@@ -1,19 +1,19 @@
-# 3.272.0
+# 3.273.0
 <en-US>
-• Press the Lion: posts open one after another by themselves, or slide them with a finger.
-• Today's birthdays on cards with balloons and crackers. Slide, see who, send a wish.
-• Your own birthday: a big wish as soon as the app opens.
-• A wish from the Managing Director or a director opens in its own gold card.
+• A new look for the whole app: one clear lettering, one blue, calmer cards.
+• Dark mode on every page, as your phone is set.
+• The bar at the bottom floats and is the same in every module.
+• Everything works as before. Only the look has changed.
 </en-US>
 <mr-IN>
-• Lion दाबा: posts एकामागून एक आपोआप येतात, किंवा बोटाने सरकवा.
-• आजचे वाढदिवस cards वर, फुगे आणि फटाक्यांसह. सरकवा, कोणाचे ते पाहा, शुभेच्छा द्या.
-• तुमचा वाढदिवस: app उघडताच मोठी शुभेच्छा.
-• Managing Director किंवा Director यांची शुभेच्छा वेगळ्या सोनेरी card मध्ये.
+• संपूर्ण app ला नवीन रूप: एकच स्पष्ट अक्षर, एकच निळा रंग, साधी cards.
+• प्रत्येक page वर dark mode, तुमच्या phone च्या setting प्रमाणे.
+• खालचा bar सर्व modules मध्ये एकसारखा.
+• सगळं काम पूर्वीसारखंच. फक्त रूप बदललं आहे.
 </mr-IN>
 <hi-IN>
-• Lion दबाएँ: posts एक के बाद एक अपने आप आती हैं, या उँगली से सरकाएँ.
-• आज के जन्मदिन cards पर, गुब्बारों और पटाखों के साथ. सरकाएँ, देखें किसका है, शुभकामना दें.
-• आपका जन्मदिन: app खुलते ही बड़ी शुभकामना.
-• Managing Director या Director की शुभकामना अलग सुनहरे card में.
+• पूरे app का नया रूप: एक साफ़ अक्षर, एक नीला रंग, सादे cards.
+• हर page पर dark mode, आपके phone की setting के अनुसार.
+• नीचे का bar सभी modules में एक जैसा.
+• सब काम पहले जैसा. सिर्फ़ रूप बदला है.
 </hi-IN>

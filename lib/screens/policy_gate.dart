@@ -36,11 +36,12 @@ import '../ui/t.dart';
 import '../ui/widgets.dart' show InfoLine, errText, toast;
 import 'attendance.dart' show attendPdfOut;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import '../ui/tokens.dart';
 
 typedef PolAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-const _green = Color(0xFF182B60), _greenSoft = Color(0xFFDDE3F3), _amber = Color(0xFF6B4700), _amberSoft = Color(0xFFFFF1CC);
+const _green = C.brandInk, _greenSoft = C.inset, _amber = C.gold, _amberSoft = C.inset;
 
 String _dmy(Object? d) {
   final s = '${d ?? ''}';
@@ -60,7 +61,7 @@ Color get _ok => sk.tint(_green, _greenSoft).$1;
 Color get _okSoft => sk.tint(_green, _greenSoft).$2;
 
 /// A line with *a word* in bold (its translation keeps the stars).
-Widget _bold(String en, String mr, TextStyle st) => m.Text.rich(TextSpan(style: st, children: [for (final (i, x) in _t(en, mr).split('*').indexed) TextSpan(text: x, style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w800) : null)]));
+Widget _bold(String en, String mr, TextStyle st) => m.Text.rich(TextSpan(style: st, children: [for (final (i, x) in _t(en, mr).split('*').indexed) TextSpan(text: x, style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w600) : null)]));
 
 /// The main button of these pages: a full pill, dark blue (gold on the dark look) – his picture.
 Widget _pill(String en, String mr, {required Key key, required VoidCallback? onTap, bool busy = false, IconData? icon, bool light = false}) {
@@ -71,7 +72,7 @@ Widget _pill(String en, String mr, {required Key key, required VoidCallback? onT
       key: key,
       style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          backgroundColor: light ? sk.card : sk.accent,
+          backgroundColor: fillOf(light ? sk.card : sk.accent),
           foregroundColor: fg,
           disabledBackgroundColor: light ? sk.card : sk.accent.withValues(alpha: .5),
           side: light ? BorderSide(color: sk.line, width: 1.2) : null,
@@ -81,7 +82,7 @@ Widget _pill(String en, String mr, {required Key key, required VoidCallback? onT
           ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: fg))
           : Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) Padding(padding: const EdgeInsets.only(right: DS.s2), child: Icon(icon, size: 21, color: fg)),
-              Flexible(child: Text(en, mr: mr, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg))),
+              Flexible(child: Text(en, mr: mr, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: fg))),
             ]),
     ),
   );
@@ -89,19 +90,19 @@ Widget _pill(String en, String mr, {required Key key, required VoidCallback? onT
 
 /// The stamp of an acceptance – what stands in place of a signature.
 Widget policyStamp(Map s, {List<Map> rows = const []}) {
-  final line = TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink);
+  final line = TextStyle(fontSize: 14, height: 1.45, color: sk.ink);
   return Container(
     key: const Key('pol-stamp'),
     width: double.infinity,
     padding: const EdgeInsets.all(DS.s4),
-    decoration: BoxDecoration(color: sk.dark ? _okSoft : const Color(0xFFF2F6FF), borderRadius: BorderRadius.circular(16), border: Border.all(color: _ok, width: 1.4)),
+    decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16), border: Border.all(color: _ok, width: 1.4)),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Container(width: 28, height: 28, decoration: const BoxDecoration(color: _green, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 19, color: Colors.white)),
+      Container(width: 28, height: 28, decoration: const BoxDecoration(color: C.brand, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 19, color: Colors.white)),
       const SizedBox(width: DS.s3),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Electronically accepted by', mr: 'Electronically accept केले', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ok)),
-          m.Text('${s['name'] ?? ''}', key: const Key('pol-stamp-name'), style: TextStyle(fontSize: 19, height: 1.3, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text('Electronically accepted by', mr: 'Electronically accept केले', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _ok)),
+          m.Text('${s['name'] ?? ''}', key: const Key('pol-stamp-name'), style: TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w600, color: sk.ink)),
           m.Text([s['code'], s['company']].where((x) => '${x ?? ''}'.isNotEmpty).join(' • '), style: line),
           m.Text('${s['when'] ?? ''}', style: line),
           m.Text(_t('Verified by OTP • ${s['to'] ?? ''}', 'OTP ने तपासले • ${s['to'] ?? ''}'), style: line),
@@ -220,7 +221,7 @@ class PolicyPages extends ChangeNotifier {
               ? Padding(padding: const EdgeInsets.all(DS.s5), child: Skeleton.box(height: 300, radius: 8))
               : GestureDetector(
                   onTap: () => readPolicy(context, ask, row),
-                  child: AspectRatio(aspectRatio: _shape(p), child: ColoredBox(color: Colors.white, child: Image.memory(p, fit: BoxFit.fill, gaplessPlayback: true, semanticLabel: '${row['title']} – ${i + 1} / ${pages.length}'))),
+                  child: AspectRatio(aspectRatio: _shape(p), child: ColoredBox(color: C.card, child: Image.memory(p, fit: BoxFit.fill, gaplessPlayback: true, semanticLabel: '${row['title']} – ${i + 1} / ${pages.length}'))),
                 ),
         ),
     ];
@@ -423,8 +424,8 @@ class _PolicyGateScreenState extends State<PolicyGateScreen> with SingleTickerPr
   /// 1 Policy ─ 2 OTP ─ 3 Done
   Widget _steps() {
     const names = [('Policy', 'Policy'), ('OTP', 'OTP'), ('Done', 'झाले')];
-    final grey = sk.dark ? sk.blank : const Color(0xFFDCE2EE);
-    Widget bar(int i, bool there) => Expanded(child: Container(height: 3, color: !there ? Colors.transparent : i < step ? _green : grey));
+    final grey = C.inset;
+    Widget bar(int i, bool there) => Expanded(child: Container(height: 3, color: !there ? Colors.transparent : i < step ? _green : fillOf(grey)));
     return Padding(
       key: Key('pol-step-$step'),
       padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s3),
@@ -440,8 +441,8 @@ class _PolicyGateScreenState extends State<PolicyGateScreen> with SingleTickerPr
                     width: 34,
                     height: 34,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: i + 1 < step || step == 3 ? _green : i + 1 == step ? sk.accent : grey),
-                    child: i + 1 < step || step == 3 ? const Icon(Icons.check_rounded, size: 19, color: Colors.white) : m.Text('${i + 1}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: i + 1 == step ? sk.onAccent : sk.muted)),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: i + 1 < step || step == 3 ? C.okFill : i + 1 == step ? fillOf(sk.accent) : fillOf(grey)),
+                    child: i + 1 < step || step == 3 ? const Icon(Icons.check_rounded, size: 19, color: Colors.white) : m.Text('${i + 1}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: i + 1 == step ? sk.onAccent : sk.muted)),
                   ),
                   bar(i + 1, i < 2),
                 ]),
@@ -457,7 +458,7 @@ class _PolicyGateScreenState extends State<PolicyGateScreen> with SingleTickerPr
   Widget _foot(List<Widget> kids) => Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(DS.s5, DS.s3, DS.s5, DS.s4),
-        decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.line))),
+        decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.line))),
         child: SafeArea(top: false, child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: Column(mainAxisSize: MainAxisSize.min, children: kids)))),
       );
 
@@ -470,7 +471,7 @@ class _PolicyGateScreenState extends State<PolicyGateScreen> with SingleTickerPr
           child: ListView(key: const Key('pol-read-list'), padding: EdgeInsets.zero, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(DS.s5, 0, DS.s5, DS.s3),
-child: _bold('*Read below* and press *Accept*. The app opens after that.', '*खाली वाचा* आणि *Accept* दाबा. त्यानंतर app उघडेल.', TextStyle(fontSize: 15.5, height: 1.4, color: sk.ink)),
+child: _bold('*Read below* and press *Accept*. The app opens after that.', '*खाली वाचा* आणि *Accept* दाबा. त्यानंतर app उघडेल.', TextStyle(fontSize: 16, height: 1.4, color: sk.ink)),
             ),
             for (final (i, r) in rows.indexed) ...[
               if ('${r['changed'] ?? ''}'.isNotEmpty)
@@ -479,20 +480,20 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s3),
                   padding: const EdgeInsets.all(DS.s3),
-                  decoration: BoxDecoration(color: sk.tint(_amber, _amberSoft).$2, borderRadius: BorderRadius.circular(DS.rCard)),
+                  decoration: BoxDecoration(color: fillOf(sk.tint(_amber, _amberSoft).$2), borderRadius: BorderRadius.circular(DS.rCard)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    m.Text(_t('${r['title']} has changed', '${r['title']} बदलली आहे'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.tint(_amber, _amberSoft).$1)),
+                    m.Text(_t('${r['title']} has changed', '${r['title']} बदलली आहे'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.tint(_amber, _amberSoft).$1)),
                     const SizedBox(height: 2),
-                    m.Text('${r['changed']}', style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.ink)),
+                    m.Text('${r['changed']}', style: TextStyle(fontSize: 14, height: 1.4, color: sk.ink)),
                   ]),
                 ),
               Container(
-                color: const Color(0xFF0F1F3D),
+                color: C.brand,
                 padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3),
                 child: Row(children: [
-                  Expanded(child: m.Text(r['again'] == true || (r['version'] as num? ?? 1) > 1 ? '${r['title']} – Version ${r['version']}' : '${r['title']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: Colors.white))),
+                  Expanded(child: m.Text(r['again'] == true || (r['version'] as num? ?? 1) > 1 ? '${r['title']} – Version ${r['version']}' : '${r['title']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white))),
                   const SizedBox(width: DS.s2),
-                  m.Text(_t('${i + 1} of $n', '$n पैकी ${i + 1}'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D2E3))),
+                  m.Text(_t('${i + 1} of $n', '$n पैकी ${i + 1}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.onBrandSoft)),
                 ]),
               ),
               ...docs[i].rows(context, again: () => unawaited(_readOne(docs[i]))),
@@ -508,7 +509,7 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
           mr: n == 1 ? 'मी ही policy वाचली आहे आणि मला ती मान्य आहे.' : n == 2 ? 'मी दोन्ही policies वाचल्या आहेत आणि मला त्या मान्य आहेत.' : 'मी सगळ्या $n policies वाचल्या आहेत आणि मला त्या मान्य आहेत.',
           key: const Key('pol-words'),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, height: 1.35, color: sk.ink),
+          style: TextStyle(fontSize: 16, height: 1.35, color: sk.ink),
         ),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: InfoLine(err, bad: true, help: false, key: const Key('pol-err'))),
         const SizedBox(height: DS.s3),
@@ -534,7 +535,7 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
                   padding: const EdgeInsets.fromLTRB(DS.s4, DS.s6, DS.s4, DS.s6),
                   decoration: sk.box(),
                   child: Column(children: [
-                    Text('Enter the OTP', mr: 'OTP टाका', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink)),
+                    Text('Enter the OTP', mr: 'OTP टाका', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
                     const SizedBox(height: DS.s1),
                     m.Text(
                         to.isEmpty
@@ -544,15 +545,15 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
                                 : _t('Sent to your mobile $to', 'तुमच्या mobile वर पाठवला $to'),
                         key: const Key('pol-to'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 15, color: sk.muted)),
+                        style: TextStyle(fontSize: 16, color: sk.muted)),
                     const SizedBox(height: DS.s5),
-                    CodeBoxes(controller: _code, focusNode: _focus, state: cs, fieldKey: const Key('pol-code'), look: CodeLook(card: sk.card, line: sk.line, ink: sk.ink, focus: sk.accent, bad: sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFB4001A), badSoft: sk.dark ? const Color(0x33FF8A80) : const Color(0xFFFDE8EA))),
+                    CodeBoxes(controller: _code, focusNode: _focus, state: cs, fieldKey: const Key('pol-code'), look: CodeLook(card: sk.card, line: sk.line, ink: sk.ink, focus: sk.accent, bad: C.bad, badSoft: C.inset)),
                     const SizedBox(height: DS.s5),
                     if (err.isNotEmpty)
                       InfoLine(err, bad: true, help: false, key: const Key('pol-otp-err'))
                     else
                       Text(rows.length == 1 ? 'The policy is accepted as soon as the OTP is filled.' : 'The policies are accepted as soon as the OTP is filled.',
-                          mr: rows.length == 1 ? 'OTP भरला की policy लगेच accept होईल.' : 'OTP भरला की policies लगेच accept होतील.', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: sk.ink)),
+                          mr: rows.length == 1 ? 'OTP भरला की policy लगेच accept होईल.' : 'OTP भरला की policies लगेच accept होतील.', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.35, fontWeight: FontWeight.w600, color: sk.ink)),
                   ]),
                 ),
               ),
@@ -560,12 +561,12 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
               if (wait > 0)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: DS.s3),
-                  child: m.Text(_t('OTP not received? Send again in ${wait ~/ 60}:${'${wait % 60}'.padLeft(2, '0')}', 'OTP आला नाही? ${wait ~/ 60}:${'${wait % 60}'.padLeft(2, '0')} मध्ये पुन्हा पाठवा'), key: const Key('pol-wait'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: sk.muted)),
+                  child: m.Text(_t('OTP not received? Send again in ${wait ~/ 60}:${'${wait % 60}'.padLeft(2, '0')}', 'OTP आला नाही? ${wait ~/ 60}:${'${wait % 60}'.padLeft(2, '0')} मध्ये पुन्हा पाठवा'), key: const Key('pol-wait'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted)),
                 )
               else
                 Wrap(alignment: WrapAlignment.center, spacing: DS.s3, children: [
-                  TextButton(key: const Key('pol-resend'), onPressed: busy ? null : () => _send(via), child: Text('Send the OTP again', mr: 'OTP पुन्हा पाठवा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.link))),
-                  if (mail) TextButton(key: const Key('pol-mail'), onPressed: busy ? null : () => _send('mail'), child: Text('Get it by e-mail', mr: 'E-mail ने मिळवा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.link))),
+                  TextButton(key: const Key('pol-resend'), onPressed: busy ? null : () => _send(via), child: Text('Send the OTP again', mr: 'OTP पुन्हा पाठवा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.link))),
+                  if (mail) TextButton(key: const Key('pol-mail'), onPressed: busy ? null : () => _send('mail'), child: Text('Get it by e-mail', mr: 'E-mail ने मिळवा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.link))),
                 ]),
             ]),
             )),
@@ -584,9 +585,9 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
               child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: Column(children: [
-            Container(width: 66, height: 66, decoration: const BoxDecoration(color: _green, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 42, color: Colors.white)),
+            Container(width: 66, height: 66, decoration: const BoxDecoration(color: C.brand, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 42, color: Colors.white)),
             const SizedBox(height: DS.s4),
-            Text(got.length == 1 ? 'Policy accepted' : 'Policies accepted', mr: got.length == 1 ? 'Policy accept झाली' : 'Policies accept झाल्या', key: const Key('pol-done'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: sk.ink)),
+            Text(got.length == 1 ? 'Policy accepted' : 'Policies accepted', mr: got.length == 1 ? 'Policy accept झाली' : 'Policies accept झाल्या', key: const Key('pol-done'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(height: DS.s5),
             if (done['stamp'] is Map) policyStamp(done['stamp'] as Map, rows: got),
             const SizedBox(height: DS.s4),
@@ -607,14 +608,14 @@ child: _bold('*Read below* and press *Accept*. The app opens after that.', '*ख
         },
         child: Scaffold(
           key: const Key('pol-gate'),
-          backgroundColor: sk.classic || !sk.dark ? const Color(0xFFF2F4FB) : sk.bg,
+          backgroundColor: sk.bg,
           body: SafeArea(
             bottom: false,
             child: Column(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(DS.s5, DS.s3, DS.s2, DS.s3),
                 child: Row(children: [
-                  Expanded(child: Text('Company policies', mr: 'कंपनीच्या policies', style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink))),
+                  Expanded(child: Text('Company policies', mr: 'कंपनीच्या policies', style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink))),
                   if (widget.closable && step != 3) IconButton(key: const Key('pol-close'), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.of(context).maybePop(), icon: Icon(Icons.close_rounded, color: sk.ink)),
                 ]),
               ),
@@ -690,9 +691,9 @@ class _CompanyPoliciesScreenState extends State<CompanyPoliciesScreen> {
   }
 
   Widget _card(Map r) {
-    final yes = r['accepted_at'] != null, stamp = r['stamp'] is Map ? r['stamp'] as Map : const {}, must = r['mandatory'] == true, blue = sk.tint(const Color(0xFF2B4BA8), const Color(0xFFE7ECFB));
+    final yes = r['accepted_at'] != null, stamp = r['stamp'] is Map ? r['stamp'] as Map : const {}, must = r['mandatory'] == true, blue = sk.tint(C.brandInk, C.inset);
     final at = '${stamp['when'] ?? ''}'.isNotEmpty ? '${stamp['when']}'.replaceFirst(RegExp(r':\d\d (AM|PM)$'), ' ') + ('${stamp['when']}'.endsWith('PM') ? 'PM' : 'AM') : yes ? _dmy('${r['accepted_at']}') : '';
-    final chip = yes ? (_ok, _okSoft) : must ? sk.tint(const Color(0xFFB4001A), const Color(0xFFFDE8EA)) : sk.tint(const Color(0xFF52607A), const Color(0xFFEEF1F6));
+    final chip = yes ? (_ok, _okSoft) : must ? sk.tint(C.bad, C.inset) : sk.tint(C.brandInk, C.inset);
     return GestureDetector(
       key: Key('pol-${r['policy']}'),
       behavior: HitTestBehavior.opaque,
@@ -704,11 +705,11 @@ class _CompanyPoliciesScreenState extends State<CompanyPoliciesScreen> {
         decoration: sk.box(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Container(width: 44, height: 44, decoration: BoxDecoration(color: blue.$2, borderRadius: BorderRadius.circular(12)), child: Icon(Icons.description_outlined, size: 23, color: blue.$1)),
+            Container(width: 44, height: 44, decoration: BoxDecoration(color: fillOf(blue.$2), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.description_outlined, size: 23, color: blue.$1)),
             const SizedBox(width: DS.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text('${r['title']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: sk.ink)),
+                m.Text('${r['title']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                 m.Text(_t('Version ${r['version']} • in force from ${_dmy(r['effective_from'])}', 'Version ${r['version']} • ${_dmy(r['effective_from'])} पासून लागू'), style: TextStyle(fontSize: 13, color: sk.muted)),
               ]),
             ),
@@ -718,10 +719,10 @@ class _CompanyPoliciesScreenState extends State<CompanyPoliciesScreen> {
           Container(
             key: Key('pol-state-${r['policy']}'),
             padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: 6),
-            decoration: BoxDecoration(color: chip.$2, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: fillOf(chip.$2), borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (yes) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(Icons.check_rounded, size: 16, color: chip.$1)),
-              Flexible(child: m.Text(yes ? _t('Accepted $at', 'Accept केली $at') : must ? _t('Read and accept', 'वाचा आणि accept करा') : _t('To read', 'वाचण्यासाठी'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: chip.$1))),
+              Flexible(child: m.Text(yes ? _t('Accepted $at', 'Accept केली $at') : must ? _t('Read and accept', 'वाचा आणि accept करा') : _t('To read', 'वाचण्यासाठी'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: chip.$1))),
             ]),
           ),
         ]),
@@ -745,7 +746,7 @@ class _CompanyPoliciesScreenState extends State<CompanyPoliciesScreen> {
       );
 }
 
-const _sky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF131D38), Color(0xFF1E3162), Color(0xFF415692)], stops: <double>[0, .7, 1]);
+const _sky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brand, C.brandLift], stops: <double>[0, .7, 1]);
 
 /// One policy: the stamp of his acceptance, its version, its PDF, his accepted copy, all versions. Of words only: the words and the tick.
 class PolicyReadScreen extends StatefulWidget {
@@ -802,7 +803,7 @@ class _PolicyReadScreenState extends State<PolicyReadScreen> {
   Widget _kv(String en, String mr, String v, {bool last = false}) => Container(
         padding: const EdgeInsets.symmetric(vertical: DS.s3),
         decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
-        child: Row(children: [SizedBox(width: 120, child: Text(en, mr: mr, style: TextStyle(fontSize: 14.5, color: sk.muted))), Expanded(child: m.Text(v, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)))]),
+        child: Row(children: [SizedBox(width: 120, child: Text(en, mr: mr, style: TextStyle(fontSize: 14, color: sk.muted))), Expanded(child: m.Text(v, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)))]),
       );
 
   @override
@@ -818,11 +819,11 @@ class _PolicyReadScreenState extends State<PolicyReadScreen> {
           _kv('In force from', 'कधीपासून लागू', _dmy(p['effective_from']), last: pages == 0),
           if (pages > 0) _kv('Pages', 'पाने', '$pages', last: true),
         ]),
-        if (body.isNotEmpty) ...[const SizedBox(height: DS.s3), hrCard([SelectableText(body, key: const Key('pol-body'), style: TextStyle(fontSize: 15, height: 1.55, color: sk.ink))])],
+        if (body.isNotEmpty) ...[const SizedBox(height: DS.s3), hrCard([SelectableText(body, key: const Key('pol-body'), style: TextStyle(fontSize: 16, height: 1.55, color: sk.ink))])],
         const SizedBox(height: DS.s4),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('pol-read-err'))),
         if (p['has_file'] == true) _pill('Read the policy', 'Policy वाचा', key: const Key('pol-pdf'), icon: Icons.description_outlined, onTap: () => readPolicy(context, widget.ask, p)),
-        if (stamp != null) ...[const SizedBox(height: DS.s3), _pill('Download my accepted copy', 'माझी accept केलेली PDF download करा', key: const Key('pol-copy'), icon: Icons.download_rounded, light: true, busy: copying, onTap: () => _copy(p['version_id']))],
+        if (stamp != null) ...[const SizedBox(height: DS.s3), _pill('Download my accepted copy', 'माझी accept केलेली PDF download करा', key: const Key('pol-copy'), icon: Icons.download_outlined, light: true, busy: copying, onTap: () => _copy(p['version_id']))],
         if (accepted && stamp == null) InfoLine(_t('You accepted this version on ${_dmy('${p['accepted_at']}')}.', 'तुम्ही ही version ${_dmy('${p['accepted_at']}')} ला स्वीकारली.'), key: const Key('pol-accepted')),
         if (!accepted && p['otp'] != true) ...[
           CheckboxListTile(
@@ -838,7 +839,7 @@ class _PolicyReadScreenState extends State<PolicyReadScreen> {
         ],
         if (vs.isNotEmpty) ...[
           const SizedBox(height: DS.s5),
-          Text('All versions', mr: 'सगळे versions', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: sk.ink)),
+          Text('All versions', mr: 'सगळे versions', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: DS.s2),
           hrCard(padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s1), [
             for (final (i, v) in vs.indexed)
@@ -851,11 +852,11 @@ class _PolicyReadScreenState extends State<PolicyReadScreen> {
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        m.Text('Version ${v['version']}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-                        m.Text('${v['accepted'] ?? ''}'.isEmpty ? _t('From ${_dmy(v['effective_from'])}', '${_dmy(v['effective_from'])} पासून') : _t('Accepted ${'${v['accepted']}'.split(',').first}', 'Accept केली ${'${v['accepted']}'.split(',').first}'), style: TextStyle(fontSize: 13.5, color: sk.muted)),
+                        m.Text('Version ${v['version']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                        m.Text('${v['accepted'] ?? ''}'.isEmpty ? _t('From ${_dmy(v['effective_from'])}', '${_dmy(v['effective_from'])} पासून') : _t('Accepted ${'${v['accepted']}'.split(',').first}', 'Accept केली ${'${v['accepted']}'.split(',').first}'), style: TextStyle(fontSize: 14, color: sk.muted)),
                       ]),
                     ),
-                    if (i == 0) stateChip('In force', 'a') else if (v['copy'] == true) Icon(Icons.download_rounded, size: 20, color: sk.ink),
+                    if (i == 0) stateChip('In force', 'a') else if (v['copy'] == true) Icon(Icons.download_outlined, size: 20, color: sk.ink),
                   ]),
                 ),
               ),

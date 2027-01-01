@@ -22,7 +22,7 @@ import 't.dart';
 import 'blue.dart';
 import 'widgets.dart';
 
-const _saffron = Color(0xFFC2890E), _saffronSoft = Color(0xFFFFF7E6), _saffronLine = Color(0xFFE8CA8A);
+const _saffron = C.gold, _saffronSoft = C.inset, _saffronLine = C.goldOnBrand;
 
 mixin _MessData<T extends StatefulWidget> on State<T> {
   Map<String, dynamic>? card;
@@ -72,9 +72,9 @@ mixin _MessData<T extends StatefulWidget> on State<T> {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(color: _saffronSoft, borderRadius: BorderRadius.circular(14), border: Border.all(color: _saffronLine)),
           child: Row(children: [
-            const Icon(Icons.restaurant_rounded, size: 18, color: _saffron),
+            const Icon(Icons.restaurant_outlined, size: 18, color: _saffron),
             const SizedBox(width: 10),
-            Expanded(child: m.Text('Mess (FALCON) – Super Admin: $said', style: const TextStyle(fontSize: 12.5, color: C.ink))),
+            Expanded(child: m.Text('Mess (FALCON) – Super Admin: $said', style: const TextStyle(fontSize: 13, color: C.ink))),
             asking
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: _saffron))
                 : const Icon(Icons.refresh_rounded, size: 18, color: _saffron),
@@ -172,18 +172,18 @@ class _MessCardState extends State<MessCard> with _MessData<MessCard> {
             decoration: s.box(radius: 22).copyWith(border: Border.all(color: s.classic ? _saffronLine : c.withValues(alpha: .55), width: 2)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: _saffron, borderRadius: BorderRadius.circular(13)),
-                    child: opening ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.restaurant_rounded, color: Colors.white, size: 21)),
+                Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(13)),
+                    child: opening ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.restaurant_outlined, color: Colors.white, size: 21)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text('Mess', mr: 'मेस', style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: s.ink)),
+                      Text('Mess', mr: 'मेस', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: s.ink)),
                       const SizedBox(width: 6),
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(8)),
-                          child: m.Text('FALCON', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c))),
+                      Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(8)),
+                          child: m.Text('FALCON', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c))),
                     ]),
-                    m.Text(placeLine(x), key: const Key('hh-mess-place'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: s.muted)),
+                    m.Text(placeLine(x), key: const Key('hh-mess-place'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: s.muted)),
                   ]),
                 ),
                 Icon(Icons.chevron_right_rounded, color: s.muted),
@@ -192,15 +192,15 @@ class _MessCardState extends State<MessCard> with _MessData<MessCard> {
               Row(children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(14)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(x.meal == 'dinner' ? Icons.nightlight_round : Icons.wb_sunny_rounded, size: 14, color: c),
+                    Icon(x.meal == 'dinner' ? Icons.nightlight_round_outlined : Icons.wb_sunny_outlined, size: 14, color: c),
                     const SizedBox(width: 5),
-                    m.Text(mealLine(x), key: const Key('hh-mess-meal'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c)),
+                    m.Text(mealLine(x), key: const Key('hh-mess-meal'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c)),
                   ]),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: m.Text(x.dishes.join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: s.muted))),
+                Expanded(child: m.Text(x.dishes.join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: s.muted))),
               ]),
             ]),
           ),
@@ -251,18 +251,18 @@ class _MessStripState extends State<MessStrip> with _MessData<MessStrip> {
           padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
           decoration: BoxDecoration(color: _saffronSoft, borderRadius: BorderRadius.circular(18), border: Border.all(color: _saffronLine, width: 2)),
           child: Row(children: [
-            Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: _saffron, borderRadius: BorderRadius.circular(12)),
-                child: opening ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.restaurant_rounded, color: Colors.white, size: 20)),
+            Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(12)),
+                child: opening ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.restaurant_outlined, color: Colors.white, size: 20)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text(title, key: const Key('home-mess-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: C.ink)),
-                m.Text(sub, key: const Key('home-mess-sub'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
+                m.Text(title, key: const Key('home-mess-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.ink)),
+                m.Text(sub, key: const Key('home-mess-sub'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
               ]),
             ),
             const SizedBox(width: 8),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: _saffron, borderRadius: BorderRadius.circular(12)),
-                child: const Text('Order', mr: 'मागवा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white))),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(12)),
+                child: const Text('Order', mr: 'मागवा', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white))),
           ]),
         ),
       ),

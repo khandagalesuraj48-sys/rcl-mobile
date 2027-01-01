@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/product_brand.dart';
+import 'tokens.dart';
 
 /* (3.124.0, asked 14-11-2026: "aple app ch name change kraych aahe ani logo pn – Sketchline Lion … RCL ha Sketchline cha client aasel,
  * login zale nantr Sketchline Lion ha logo pn asel ani client cha logo pn") THE PRODUCT AND ITS CLIENT. The app is the product
@@ -20,7 +21,7 @@ class Product {
   static String get name => ProductBrand.i.name;
   static String get line => ProductBrand.i.line;
   static const logo = 'assets/brand/sketchline_lion.png';
-  static const gold = Color(0xFFE9B94A), goldDeep = Color(0xFFC28A1E);
+  static const gold = C.goldOnBrand, goldDeep = C.gold;
 }
 
 /// The product's logo on its own black tile – the Portal's one when it has one, the built-in Sketchline lion otherwise.
@@ -86,22 +87,22 @@ class ProductBlock extends StatelessWidget {
               child: const ProductMark(size: 88, radius: 26),
             ),
             const SizedBox(height: 12),
-            Text(brandText(Product.name), key: const Key('brand-name'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: brandWord(const TextStyle(fontSize: 25, color: Color(0xFF111111)))),
+            Text(brandText(Product.name), key: const Key('brand-name'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: brandWord(const TextStyle(fontSize: 24, color: C.ink))),
             if (line.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 16, height: 1, color: const Color(0xFFD4AF37)),
+                  Container(width: 16, height: 1, color: C.brandLift),
                   const SizedBox(width: 7),
                   // (a long line is made smaller to fit – never cut)
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(line.toUpperCase(), key: const Key('brand-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 11, letterSpacing: 3, color: Color(0xFFA8821F))),
+                      child: Text(line.toUpperCase(), key: const Key('brand-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Inter', fontSize: 13, letterSpacing: 3, color: C.gold)),
                     ),
                   ),
                   const SizedBox(width: 7),
-                  Container(width: 16, height: 1, color: const Color(0xFFD4AF37)),
+                  Container(width: 16, height: 1, color: C.brandLift),
                 ]),
               ),
           ]);
@@ -125,7 +126,7 @@ class ClientMark extends StatelessWidget {
             width: size,
             height: size,
             padding: EdgeInsets.all(pad),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(radius), border: border ? Border.all(color: const Color(0xFFECE6D9)) : null),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(radius), border: border ? Border.all(color: C.line) : null),
             child: b == null
                 ? Image.asset('assets/brand/rachana_mark.png', fit: BoxFit.contain)
                 : Image.memory(b, fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, __, ___) => Image.asset('assets/brand/rachana_mark.png', fit: BoxFit.contain)),
@@ -170,7 +171,7 @@ class ClientLogo extends StatelessWidget {
           const own = 'assets/brand/rachana_logo.png';
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: _padX, vertical: _padY),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(radius), border: Border.all(color: const Color(0xFFECE6D9))),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(radius), border: Border.all(color: C.line)), // (his artwork stands on white in the dark mode too)
             child: SizedBox(
               height: height - 2 * _padY,
               child: b == null
@@ -234,10 +235,10 @@ class _Scene extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final r = Offset.zero & s;
-    c.drawRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0B1B45), Color(0xFF1E3F9A), Color(0xFF7FA6E8)], stops: [0, .55, 1]).createShader(r));
+    c.drawRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.brand, C.brandLift, C.brandLift], stops: [0, .55, 1]).createShader(r));
     // the sun's glow
     final sun = Offset(s.width * .78, s.height * .3);
-    c.drawCircle(sun, s.width * .5, Paint()..shader = RadialGradient(colors: [const Color(0x55FFE8A3), const Color(0x00FFE8A3)]).createShader(Rect.fromCircle(center: sun, radius: s.width * .5)));
+    c.drawCircle(sun, s.width * .5, Paint()..shader = RadialGradient(colors: [const Color(0x55F1CC78), const Color(0x00F1CC78)]).createShader(Rect.fromCircle(center: sun, radius: s.width * .5)));
     Path hill(double y0, double amp, double ph) {
       final p = Path()..moveTo(0, s.height);
       for (double x = 0; x <= s.width; x += 6) {
@@ -249,8 +250,8 @@ class _Scene extends CustomPainter {
     }
 
     c.drawPath(hill(.62, .16, .6), Paint()..color = const Color(0x33FFFFFF));
-    c.drawPath(hill(.74, .12, 2.4), Paint()..color = const Color(0x40112455));
-    c.drawPath(hill(.86, .08, 4.1), Paint()..color = const Color(0x660A1A44));
+    c.drawPath(hill(.74, .12, 2.4), Paint()..color = const Color(0x400A112C));
+    c.drawPath(hill(.86, .08, 4.1), Paint()..color = const Color(0x660A112C));
     // fine diagonal lines like a site plan
     final g = Paint()
       ..color = Colors.white.withValues(alpha: .05)

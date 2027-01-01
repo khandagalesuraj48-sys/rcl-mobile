@@ -12,8 +12,8 @@ class Kind {
 }
 
 const kKinds = [
-  Kind('issue', 'Diesel Issue', 'Diesel Issue', 'डिझेल देणे', C.green, C.greenSoft, Icons.local_gas_station_rounded, 'fuel_pump', 'getDieselIssues', 'saveDieselIssue'),
-  Kind('inward', 'Diesel Inward', 'Diesel Inward', 'डिझेल आले', C.blue, C.blueSoft, Icons.download_rounded, 'inbox_tray', 'getInwards', 'saveInward'),
+  Kind('issue', 'Diesel Issue', 'Diesel Issue', 'डिझेल देणे', C.green, C.greenSoft, Icons.local_gas_station_outlined, 'fuel_pump', 'getDieselIssues', 'saveDieselIssue'),
+  Kind('inward', 'Diesel Inward', 'Diesel Inward', 'डिझेल आले', C.blue, C.blueSoft, Icons.download_outlined, 'inbox_tray', 'getInwards', 'saveInward'),
   Kind('transfer', 'Diesel Transfer', 'Transfer', 'डिझेल पाठवले', C.purple, C.purpleSoft, Icons.swap_horiz_rounded, 'left-right_arrow', 'getTransfers', 'saveTransfer'),
 ];
 

@@ -124,8 +124,8 @@ class _HelpSheetState extends State<_HelpSheet> {
     Widget para(String head, String body) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: mt.Text.rich(
-            TextSpan(children: [TextSpan(text: '$head: ', style: const TextStyle(fontWeight: FontWeight.w800)), TextSpan(text: body)]),
-            style: const TextStyle(fontSize: 15.5, height: 1.45, color: C.ink),
+            TextSpan(children: [TextSpan(text: '$head: ', style: const TextStyle(fontWeight: FontWeight.w600)), TextSpan(text: body)]),
+            style: const TextStyle(fontSize: 16, height: 1.45, color: C.ink),
           ),
         );
     return SafeArea(
@@ -133,9 +133,9 @@ class _HelpSheetState extends State<_HelpSheet> {
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * .82),
         child: ListView(key: Key(guide ? 'guide-sheet' : 'fix-sheet'), shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
           Row(children: [
-            Icon(guide ? Icons.menu_book_rounded : Icons.support_rounded, color: C.green),
+            Icon(guide ? Icons.menu_book_rounded : Icons.support_outlined, color: C.green),
             const SizedBox(width: 10),
-            Expanded(child: mt.Text(guide ? w(h.guideW, 'head') : w(h.fixW, 'head'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
+            Expanded(child: mt.Text(guide ? w(h.guideW, 'head') : w(h.fixW, 'head'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
           ]),
           const SizedBox(height: 10),
           Wrap(spacing: 8, children: [
@@ -156,7 +156,7 @@ class _HelpSheetState extends State<_HelpSheet> {
               child: mt.Text(widget.msg.length > 600 ? widget.msg.substring(0, 600) : widget.msg, style: const TextStyle(fontSize: 14, color: C.red, fontWeight: FontWeight.w600, height: 1.35)),
             ),
           if (guide && g == null)
-            mt.Text(const {'en': 'This page has no guide.', 'mr': 'या page चे मार्गदर्शन नाही.', 'hi': 'इस page की guide नहीं है।'}[l]!, style: const TextStyle(fontSize: 15.5, color: C.muted)),
+            mt.Text(const {'en': 'This page has no guide.', 'mr': 'या page चे मार्गदर्शन नाही.', 'hi': 'इस page की guide नहीं है।'}[l]!, style: const TextStyle(fontSize: 16, color: C.muted)),
           if (guide && g != null) ...[
             para(w(h.guideW, 'what'), (g[l] ?? g['en']!)[0]),
             para(w(h.guideW, 'how'), (g[l] ?? g['en']!)[1]),
@@ -165,7 +165,7 @@ class _HelpSheetState extends State<_HelpSheet> {
             Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 para(w(h.fixW, 'what'), (r[l] ?? r['en']!)[0]),
                 para(w(h.fixW, 'todo'), (r[l] ?? r['en']!)[1]),
@@ -176,7 +176,7 @@ class _HelpSheetState extends State<_HelpSheet> {
               padding: const EdgeInsets.only(top: 6),
               child: OutlinedButton.icon(
                 key: const Key('fix-ai'),
-                icon: const Icon(Icons.auto_awesome_rounded),
+                icon: const Icon(Icons.auto_awesome_outlined),
                 label: mt.Text(const {'en': 'Ask the assistant about this', 'mr': 'याबद्दल Assistant ला विचारा', 'hi': 'इस बारे में Assistant से पूछें'}[l]!),
                 onPressed: () {
                   final title = assistantTabs(s).where((t) => t.$1 == pageNow).firstOrNull?.$2 ?? 'Dashboard';

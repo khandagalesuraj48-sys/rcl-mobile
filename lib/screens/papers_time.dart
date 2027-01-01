@@ -18,10 +18,11 @@ import '../ui/widgets.dart' show errText, showSheet;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show MyDocsScreen;
 import 'not_available.dart';
+import '../ui/tokens.dart';
 
 typedef PtAsk = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
-const _amber = Color(0xFF6B4700), _amberSoft = Color(0xFFFFF1CC), _red = Color(0xFF8A0013), _redSoft = Color(0xFFFDE8EA), _tagRed = Color(0xFFA50016), _tagRedSoft = Color(0xFFFDE3E5);
+const _amber = C.gold, _amberSoft = C.inset, _red = C.bad, _redSoft = C.inset, _tagRed = C.bad, _tagRedSoft = C.badSoft;
 
 String _dmy(Object? d) {
   final s = '${d ?? ''}';
@@ -94,13 +95,13 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
     final words = r['words'] is Map ? r['words'] as Map : null, code = Lang.i.code;
     return Container(
       key: const Key('pt-sheet'),
-      decoration: BoxDecoration(color: sk.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+      decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
       padding: EdgeInsets.fromLTRB(pad + DS.s1, DS.s3, pad + DS.s1, DS.s5),
       child: SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Center(child: Container(width: 42, height: 5, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(9)))),
+          Center(child: Container(width: 42, height: 5, decoration: BoxDecoration(color: fillOf(sk.line), borderRadius: BorderRadius.circular(9)))),
           const SizedBox(height: DS.s3),
-          Text(over ? 'IN / OUT is stopped' : 'Upload your documents', style: TextStyle(fontSize: DS.fsH1(w), fontWeight: FontWeight.w800, color: over ? _red : sk.ink)),
+          Text(over ? 'IN / OUT is stopped' : 'Upload your documents', style: TextStyle(fontSize: DS.fsH1(w), fontWeight: FontWeight.w600, color: over ? _red : sk.ink)),
           const SizedBox(height: DS.s3),
           // how many days are left
           Container(
@@ -108,11 +109,11 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
             padding: const EdgeInsets.all(DS.s4),
             decoration: BoxDecoration(color: over ? _redSoft : _amberSoft, borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
-              m.Text(over ? '0' : '$left', style: TextStyle(fontSize: 40, height: 1, fontWeight: FontWeight.w800, color: over ? _red : _amber)),
+              m.Text(over ? '0' : '$left', style: TextStyle(fontSize: 40, height: 1, fontWeight: FontWeight.w600, color: over ? _red : _amber)),
               const SizedBox(width: DS.s4),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(!over && left == 0 ? 'Today is the last day' : left == 1 && !over ? 'day left' : 'days left', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w800, color: over ? _red : _amber)),
+                  Text(!over && left == 0 ? 'Today is the last day' : left == 1 && !over ? 'day left' : 'days left', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: over ? _red : _amber)),
                   const SizedBox(height: 2),
                   Text(over ? 'The last date was $last.' : 'Upload by $last. After that your IN / OUT stops until they are uploaded.',
                       style: TextStyle(fontSize: DS.fsSm, height: 1.35, color: over ? _red : _amber)),
@@ -122,7 +123,7 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
           ),
           const SizedBox(height: DS.s4),
           // only what is still to upload
-          Text('Still to upload (${_todo.length})', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: sk.muted)),
+          Text('Still to upload (${_todo.length})', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: sk.muted)),
           const SizedBox(height: DS.s1),
           for (final x in _todo)
             Container(
@@ -139,7 +140,7 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(color: _tagRedSoft, borderRadius: BorderRadius.circular(999)),
-                  child: Text(x['again'] == true ? 'Upload again' : 'To upload', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: _tagRed)),
+                  child: Text(x['again'] == true ? 'Upload again' : 'To upload', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _tagRed)),
                 ),
               ]),
             ),
@@ -150,9 +151,9 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
             height: 50,
             child: FilledButton(
               key: const Key('pt-upload'),
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD0021B), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              style: FilledButton.styleFrom(backgroundColor: C.brand, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
               onPressed: _busy ? null : _upload,
-              child: const Text('Upload now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              child: const Text('Upload now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
           const SizedBox(height: DS.s2),
@@ -163,7 +164,7 @@ class _PapersTimeSheetState extends State<PapersTimeSheet> {
               key: const Key('pt-later'),
               style: OutlinedButton.styleFrom(foregroundColor: sk.ink, side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(over ? 'Close' : 'Later', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              child: Text(over ? 'Close' : 'Later', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
           // the server's words in his language (मराठी / हिंदी) under it

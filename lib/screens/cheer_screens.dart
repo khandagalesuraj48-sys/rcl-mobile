@@ -36,23 +36,24 @@ import 'attend_reqs.dart' show HrAsk;
 import 'attendance.dart' show hrSite;
 import 'hr_me.dart' show hrFace;
 import 'lion_bday.dart' show Party, bdayFace, bdayFirst, bdayHead;
+import '../ui/tokens.dart';
 
 String _s(Object? v) => '${v ?? ''}';
 List<Map> _l(Object? v) => [for (final x in (v as List? ?? const []).whereType<Map>()) x];
 String _first(String n) => n.trim().split(RegExp(r'\s+')).first;
-const _navy = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1734), Color(0xFF1F3A8C)]);
+const _navy = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brandLift]);
 
-Widget _net(String url, {BoxFit fit = BoxFit.cover}) => Image.network(url, fit: fit, gaplessPlayback: true, errorBuilder: (_, __, ___) => ColoredBox(color: sk.blank, child: Icon(Icons.image_not_supported_outlined, color: sk.faint)), loadingBuilder: (_, c, p) => p == null ? c : ColoredBox(color: sk.blank));
+Widget _net(String url, {BoxFit fit = BoxFit.cover}) => Image.network(url, fit: fit, gaplessPlayback: true, errorBuilder: (_, __, ___) => ColoredBox(color: fillOf(sk.blank), child: Icon(Icons.image_not_supported_outlined, color: sk.faint)), loadingBuilder: (_, c, p) => p == null ? c : ColoredBox(color: fillOf(sk.blank)));
 
 Widget _btn(String key, String t, VoidCallback? go, {bool gold = false, bool soft = false, IconData? icon, bool busy = false}) => SizedBox(
       height: 50,
       child: FilledButton(
         key: Key(key),
-        style: FilledButton.styleFrom(backgroundColor: soft ? (sk.dark ? const Color(0x33C8A664) : const Color(0xFFFBF1D6)) : gold ? const Color(0xFFDDAD40) : const Color(0xFF14275C), foregroundColor: soft ? (sk.dark ? const Color(0xFFE6CF9A) : const Color(0xFF7A5205)) : gold ? Sk.goldInk : Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), padding: const EdgeInsets.symmetric(horizontal: 14)),
+        style: FilledButton.styleFrom(backgroundColor: soft ? (C.inset) : gold ? C.brandLift : C.brand, foregroundColor: soft ? (C.brandInk) : gold ? Sk.goldInk : Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), padding: const EdgeInsets.symmetric(horizontal: 14)),
         onPressed: busy ? null : go,
         child: busy
             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4))
-            : FittedBox(child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)], m.Text(t, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600))])),
+            : FittedBox(child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)], m.Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))])),
       ),
     );
 
@@ -96,19 +97,19 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
     Widget fact(IconData i, String a, String b) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
               Icon(i, size: 20, color: sk.link),
               const SizedBox(width: 8),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(a, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: sk.muted)), m.Text(b, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(a, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)), m.Text(b, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))])),
             ]),
           ),
         );
     final card = Container(
       constraints: const BoxConstraints(maxWidth: 420),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 40, offset: Offset(0, 18))]),
-      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0xFFDDAD40), width: 1.6)),
+      decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 40, offset: Offset(0, 18))]),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: C.track, width: 1)),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Flexible(child: SizedBox(height: 230, child: Stack(fit: StackFit.expand, children: [
           g.pic.isEmpty ? Scene(g.scene) : Stack(fit: StackFit.expand, children: [Scene(g.scene), _net(g.pic)]),
@@ -121,27 +122,27 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
               margin: const EdgeInsets.symmetric(horizontal: 14),
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 8),
               decoration: BoxDecoration(gradient: Sk.goldFill, borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.card, width: 3)),
-              child: m.Text('${inn ? 'IN' : 'OUT'} ${widget.time}${widget.place.isEmpty ? '' : ' · ${widget.place}'}', key: const Key('att-ok-time'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Sk.goldInk)),
+              child: m.Text('${inn ? 'IN' : 'OUT'} ${widget.time}${widget.place.isEmpty ? '' : ' · ${widget.place}'}', key: const Key('att-ok-time'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Sk.goldInk)),
             ),
           ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, height: 1.25, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text(g.title, key: const Key('greet-title'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 20, height: 1.25, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(height: 8),
-            m.Text(g.text, key: const Key('greet-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, height: 1.45, color: sk.muted)),
+            m.Text(g.text, key: const Key('greet-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.45, color: sk.muted)),
             if (has) ...[
               const SizedBox(height: 14),
               Row(children: [
-                fact(inn ? Icons.schedule_rounded : Icons.task_alt_rounded, inn ? w3('Marked at', 'वेळ', 'समय') : w3('Done today', 'आज पूर्ण', 'आज पूरा'), inn ? widget.time : '${(wn['done'] as num? ?? 0).toInt()}'),
+                fact(inn ? Icons.schedule_outlined : Icons.task_alt_outlined, inn ? w3('Marked at', 'वेळ', 'समय') : w3('Done today', 'आज पूर्ण', 'आज पूरा'), inn ? widget.time : '${(wn['done'] as num? ?? 0).toInt()}'),
                 const SizedBox(width: 9),
                 fact(Icons.assignment_outlined, w3('Work left', 'बाकी काम', 'बाक़ी काम'), '$left'),
               ]),
             ],
             if (!inn) ...[
               const SizedBox(height: 14),
-              _btn('greet-call', w3('Call home', 'घरी call करा', 'घर call करें'), () => unawaited(AppLock.whileOutside(() => launchUrl(Uri.parse('tel:')))), soft: true, icon: Icons.call_rounded),
+              _btn('greet-call', w3('Call home', 'घरी call करा', 'घर call करें'), () => unawaited(AppLock.whileOutside(() => launchUrl(Uri.parse('tel:')))), soft: true, icon: Icons.call_outlined),
             ],
             const SizedBox(height: 10),
             _btn('att-ok', inn ? w3('Let us begin', 'चला, सुरू करूया', 'चलिए, शुरू करें') : w3('See you', 'पुन्हा भेटू', 'फिर मिलेंगे'), () => Navigator.of(context).pop()),
@@ -154,7 +155,7 @@ class _GreetPageState extends State<GreetPage> with SingleTickerProviderStateMix
       body: Container(
         decoration: const BoxDecoration(gradient: _navy),
         child: CustomPaint(
-          painter: CrestLines(eddy: const Offset(300, 90), ring: 220, color: const Color(0x2EE6B94E), depth: 1),
+          painter: CrestLines(eddy: const Offset(300, 90), ring: 220, color: const Color(0x2EF1CC78), depth: 1),
           child: SafeArea(
           child: LayoutBuilder(
             builder: (_, box) => SingleChildScrollView(
@@ -179,7 +180,7 @@ Widget _x(VoidCallback go, {Key key = const Key('cheer-x')}) => GestureDetector(
       key: key,
       behavior: HitTestBehavior.opaque,
       onTap: go,
-      child: Container(width: 44, height: 44, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x700A1330)), child: Icon(Icons.close_rounded, size: 21, color: Colors.white, semanticLabel: w3('Close', 'बंद करा', 'बंद करें'))),
+      child: Container(width: 44, height: 44, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x700A112C)), child: Icon(Icons.close_rounded, size: 21, color: Colors.white, semanticLabel: w3('Close', 'बंद करा', 'बंद करें'))),
     );
 
 /* ───────── what comes by itself over Home ───────── */
@@ -214,7 +215,7 @@ Future<void> cheerPops(BuildContext context, HrAsk ask, {required bool Function(
     }
     for (final p in Cheer.i.posts) {
       if (!free() || !context.mounted) return;
-      final like = await showGeneralDialog<bool>(context: context, barrierColor: const Color(0xB00A1330), barrierDismissible: false, transitionDuration: const Duration(milliseconds: 340), transitionBuilder: (c, a, _, ch) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: ch)), pageBuilder: (_, __, ___) => HrLook(child: PostPop(p)));
+      final like = await showGeneralDialog<bool>(context: context, barrierColor: const Color(0xB00A112C), barrierDismissible: false, transitionDuration: const Duration(milliseconds: 340), transitionBuilder: (c, a, _, ch) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: ch)), pageBuilder: (_, __, ___) => HrLook(child: PostPop(p)));
       Cheer.i.drop('posts', p['id']);
       unawaited(ask({'action': 'postSeen', 'id': p['id'], if (like == true) 'like': true}).then((_) {}, onError: (_) {}));
     }
@@ -246,7 +247,7 @@ class PostPop extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Material(
             key: const Key('post-pop'),
-            color: sk.card,
+            color: fillOf(sk.card),
             borderRadius: BorderRadius.circular(28),
             clipBehavior: Clip.antiAlias,
             child: ConstrainedBox(
@@ -266,13 +267,13 @@ class PostPop extends StatelessWidget {
                       Row(children: [
                         hrFace(_s(p['by']), '', size: 44, radius: 22),
                         const SizedBox(width: 11),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(p['by']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink)), if (_s(p['role']).isNotEmpty) m.Text(_s(p['role']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted))])),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(p['by']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), if (_s(p['role']).isNotEmpty) m.Text(_s(p['role']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))])),
                       ]),
-                      if (title.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: m.Text(thanks ? w3('Thank you!', 'धन्यवाद!', 'धन्यवाद!') : title, style: TextStyle(fontSize: 21, height: 1.25, fontWeight: FontWeight.w700, color: sk.ink))),
-                      if (text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 7), child: m.Text(text, style: TextStyle(fontSize: 15, height: 1.45, color: sk.muted))),
+                      if (title.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: m.Text(thanks ? w3('Thank you!', 'धन्यवाद!', 'धन्यवाद!') : title, style: TextStyle(fontSize: 20, height: 1.25, fontWeight: FontWeight.w600, color: sk.ink))),
+                      if (text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 7), child: m.Text(text, style: TextStyle(fontSize: 16, height: 1.45, color: sk.muted))),
                       const SizedBox(height: 18),
                       Row(children: [
-                        if (!thanks && !look) ...[Expanded(child: _btn('post-like', w3('Congratulate', 'अभिनंदन', 'बधाई'), () => Navigator.of(context).pop(true), soft: true, icon: Icons.thumb_up_rounded)), const SizedBox(width: 10)],
+                        if (!thanks && !look) ...[Expanded(child: _btn('post-like', w3('Congratulate', 'अभिनंदन', 'बधाई'), () => Navigator.of(context).pop(true), soft: true, icon: Icons.thumb_up_outlined)), const SizedBox(width: 10)],
                         Expanded(child: _btn('post-close', w3('Close', 'बंद करा', 'बंद करें'), () => Navigator.of(context).pop(false))),
                       ]),
                     ]),
@@ -327,9 +328,9 @@ class _BdayScreenState extends State<BdayScreen> {
           LangScope.of(context);
           final b = Cheer.i.bday, wishes = _l(b?['wishes']), site = '${SessionScope.read(context).site?.company ?? ''}'.trim(), co = site.isEmpty ? '' : bdayFirst(site), first = _s(Cheer.i.j['first']), all = b?['all_thanked'] == true;
           return Scaffold(
-            backgroundColor: const Color(0xFF0A1330),
+            backgroundColor: C.brandDeep,
             body: Stack(fit: StackFit.expand, children: [
-              const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.4), radius: 1.1, colors: [Color(0xFF1F3A8C), Color(0xFF0A1330)]))),
+              const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.4), radius: 1.1, colors: [C.brandLift, C.brandDeep]))),
               Party(run: !Mo.still(context), seed: 1),
               SafeArea(
                 child: Center(
@@ -342,23 +343,23 @@ class _BdayScreenState extends State<BdayScreen> {
                       const SizedBox(height: 26),
                       bdayHead('Happy Birthday,', '$first!', Colors.white, math.min(MediaQuery.sizeOf(context).width * .098, 44), key: const Key('bday-title')),
                       const SizedBox(height: 14),
-                      m.Text('Wishing you and your family good health, happiness and success in the year ahead.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, height: 1.5, color: Color(0xFFD4DEF8))),
+                      m.Text('Wishing you and your family good health, happiness and success in the year ahead.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.5, color: C.onBrandSoft)),
                       const SizedBox(height: 10),
-                      m.Text(co.isEmpty ? 'With warm wishes from all of us' : 'With warm wishes from all of $co', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A))),
+                      m.Text(co.isEmpty ? 'With warm wishes from all of us' : 'With warm wishes from all of $co', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.goldOnBrand)),
                       const SizedBox(height: 22),
-                      if (b != null && wishes.isEmpty) m.Text('Your wishes will appear here.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFFAEBBDD))),
+                      if (b != null && wishes.isEmpty) m.Text('Your wishes will appear here.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: C.onBrandSoft)),
                       if (wishes.isNotEmpty && !see) ...[
                         Center(
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             SizedBox(width: 40.0 + 24 * (math.min(wishes.length, 4) - 1), height: 40, child: Stack(children: [for (final (i, w) in wishes.take(4).indexed) Positioned(left: i * 24, child: rkFace(_s(w['by']), _s(w['photo']), size: 40))])),
                             const SizedBox(width: 12),
-                            m.Text(wishes.length == 1 ? '1 wish for you' : '${wishes.length} wishes for you', key: const Key('bday-n'), style: const TextStyle(fontSize: 15, color: Colors.white)),
+                            m.Text(wishes.length == 1 ? '1 wish for you' : '${wishes.length} wishes for you', key: const Key('bday-n'), style: const TextStyle(fontSize: 16, color: Colors.white)),
                           ]),
                         ),
                         const SizedBox(height: 26),
                         _btn('bday-see', 'See The Wishes', () => setState(() => see = true), gold: true),
                       ],
-                      if (!see) Center(child: TextButton(key: const Key('bday-close'), onPressed: () => Navigator.of(context).pop(), child: m.Text(w3('Close', 'बंद करा', 'बंद करें'), style: const TextStyle(fontSize: 14.5, color: Color(0xFFAEBBDD))))),
+                      if (!see) Center(child: TextButton(key: const Key('bday-close'), onPressed: () => Navigator.of(context).pop(), child: m.Text(w3('Close', 'बंद करा', 'बंद करें'), style: const TextStyle(fontSize: 14, color: C.onBrandSoft)))),
                       if (wishes.isNotEmpty && see) ...[
                         m.Text(w3('${wishes.length} wished you', '${wishes.length} जणांनी शुभेच्छा दिल्या', '${wishes.length} लोगों ने शुभकामनाएँ दीं'), key: const Key('bday-n'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                         const SizedBox(height: 4),
@@ -369,7 +370,7 @@ class _BdayScreenState extends State<BdayScreen> {
                           if (context.mounted) unawaited(Cheer.i.load(widget.ask, now: true));
                         }, gold: true),
                         const SizedBox(height: 8),
-                        m.Text(all ? w3('Your thanks went to everybody.', 'तुमचे धन्यवाद सगळ्यांना गेले.', 'आपका धन्यवाद सबको गया।') : w3('Open today and tomorrow only.', 'फक्त वाढदिवसाला आणि दुसऱ्या दिवशी सुरू असते.', 'केवल जन्मदिन और अगले दिन खुला रहता है।'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: Color(0xFFB9C8F0))),
+                        m.Text(all ? w3('Your thanks went to everybody.', 'तुमचे धन्यवाद सगळ्यांना गेले.', 'आपका धन्यवाद सबको गया।') : w3('Open today and tomorrow only.', 'फक्त वाढदिवसाला आणि दुसऱ्या दिवशी सुरू असते.', 'केवल जन्मदिन और अगले दिन खुला रहता है।'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: C.onBrandSoft)),
                       ],
                     ]),
                   ),
@@ -398,12 +399,12 @@ class _BdayScreenState extends State<BdayScreen> {
         Row(children: [
           hrFace(_s(w['by']), _s(w['photo']), size: 42, radius: 21),
           const SizedBox(width: 11),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(w['by']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)), m.Text(_s(w['designation']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFB9C8F0)))])),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(w['by']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)), m.Text(_s(w['designation']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.onBrandSoft))])),
           w['thanked'] == true
-              ? Icon(Icons.done_all_rounded, color: const Color(0xFFF1D27A), semanticLabel: w3('Thanked', 'धन्यवाद दिले', 'धन्यवाद कहा'))
-              : TextButton(key: Key('wish-thank-${w['id']}'), style: TextButton.styleFrom(foregroundColor: const Color(0xFFF1D27A), minimumSize: const Size(44, 44)), onPressed: () => _thank(w), child: m.Text(w3('Say thanks', 'धन्यवाद म्हणा', 'धन्यवाद कहें'), style: const TextStyle(fontWeight: FontWeight.w600))),
+              ? Icon(Icons.done_all_rounded, color: C.goldOnBrand, semanticLabel: w3('Thanked', 'धन्यवाद दिले', 'धन्यवाद कहा'))
+              : TextButton(key: Key('wish-thank-${w['id']}'), style: TextButton.styleFrom(foregroundColor: C.brandInk, minimumSize: const Size(44, 44)), onPressed: () => _thank(w), child: m.Text(w3('Say thanks', 'धन्यवाद म्हणा', 'धन्यवाद कहें'), style: const TextStyle(fontWeight: FontWeight.w600))),
         ]),
-        if (text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 9), child: m.Text(text, style: const TextStyle(fontSize: 14.5, height: 1.45, color: Colors.white))),
+        if (text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 9), child: m.Text(text, style: const TextStyle(fontSize: 14, height: 1.45, color: Colors.white))),
         if (pic.isNotEmpty || card.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: ClipRRect(borderRadius: BorderRadius.circular(16), child: SizedBox(height: 170, child: pic.isNotEmpty ? _net(pic) : WishCard(card)))),
       ]),
     );
@@ -419,27 +420,27 @@ class VipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pic = _s(w['pic']), text = _s(w['text']);
-    const ink = Color(0xFF241A02);
+    const ink = C.ink;
     return Container(
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF3CF), Color(0xFFB9852A), Color(0xFFFCE9B4), Color(0xFF9A6C1C)]), borderRadius: BorderRadius.circular(26), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 26, offset: Offset(0, 12))]),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.inset, C.brandLift, C.inset, C.brandLift]), borderRadius: BorderRadius.circular(26), boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 26, offset: Offset(0, 12))]),
       child: Container(
         padding: EdgeInsets.fromLTRB(DS.s5, big ? DS.s8 : DS.s5, DS.s5, DS.s5),
-        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFFBF0), Color(0xFFF8E7BB)]), borderRadius: BorderRadius.circular(24)),
+        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.card, C.card]), borderRadius: BorderRadius.circular(24)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           bdayFace({'name': w['by'], 'photo': w['photo']}, big ? 128 : 84),
           const SizedBox(height: DS.s4),
-          if (text.isNotEmpty) m.Text('\u201C$text\u201D', textAlign: TextAlign.center, style: royal(big ? 23 : 18, ink).copyWith(height: 1.35, fontWeight: FontWeight.w700)),
+          if (text.isNotEmpty) m.Text('\u201C$text\u201D', textAlign: TextAlign.center, style: royal(big ? 23 : 18, ink).copyWith(height: 1.35, fontWeight: FontWeight.w600)),
           if (pic.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s4), child: ClipRRect(borderRadius: BorderRadius.circular(16), child: SizedBox(height: big ? 220 : 170, width: double.infinity, child: _net(pic)))),
           const SizedBox(height: DS.s4),
-          Container(width: 54, height: 2, color: const Color(0xFFB9852A)),
+          Container(width: 54, height: 2, color: C.brandLift),
           const SizedBox(height: DS.s3),
-          m.Text(_s(w['by']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: ink)),
-          if (_s(w['designation']).isNotEmpty) m.Text(_s(w['designation']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: Color(0xFF6B5010))),
+          m.Text(_s(w['by']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: ink)),
+          if (_s(w['designation']).isNotEmpty) m.Text(_s(w['designation']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: C.gold)),
           const SizedBox(height: DS.s4),
           onThank == null
-              ? const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.done_all_rounded, size: 19, color: Color(0xFF7A5205)), SizedBox(width: 6), m.Text('Thanked', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF7A5205)))])
-              : FilledButton(key: Key('vip-thank-${w['id']}'), onPressed: onThank, style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16296B), foregroundColor: const Color(0xFFF6DD93), minimumSize: const Size(150, 46), shape: const StadiumBorder()), child: const m.Text('Say Thank You', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+              ? const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.done_all_rounded, size: 19, color: C.gold), SizedBox(width: 6), m.Text('Thanked', style: TextStyle(fontWeight: FontWeight.w600, color: C.gold))])
+              : FilledButton(key: Key('vip-thank-${w['id']}'), onPressed: onThank, style: FilledButton.styleFrom(backgroundColor: C.brand, foregroundColor: Colors.white, minimumSize: const Size(150, 46), shape: const StadiumBorder()), child: const m.Text('Say Thank You', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
         ]),
       ),
     );
@@ -473,9 +474,9 @@ class _VipWishScreenState extends State<VipWishScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         key: const Key('vip-page'),
-        backgroundColor: const Color(0xFF0A1330),
+        backgroundColor: C.brandDeep,
         body: Stack(fit: StackFit.expand, children: [
-          const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.4), radius: 1.1, colors: [Color(0xFF1F3A8C), Color(0xFF0A1330)]))),
+          const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.4), radius: 1.1, colors: [C.brandLift, C.brandDeep]))),
           Party(run: !Mo.still(context), seed: 2),
           SafeArea(
             child: Center(
@@ -484,7 +485,7 @@ class _VipWishScreenState extends State<VipWishScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    m.Text('A Special Birthday Wish', textAlign: TextAlign.center, style: royal(25, const Color(0xFFF1D27A))),
+                    m.Text('A Special Birthday Wish', textAlign: TextAlign.center, style: royal(25, C.goldOnBrand)),
                     const SizedBox(height: DS.s5),
                     VipCard(w: w, big: true, onThank: w['thanked'] == true ? null : _thank),
                   ]),
@@ -522,12 +523,12 @@ Future<String?> _write(BuildContext context, String title, List<String> ready) {
     builder: (x) => Padding(
       padding: EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4 + MediaQuery.viewInsetsOf(x).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        m.Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink)),
+        m.Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
         const SizedBox(height: DS.s3),
         TextField(key: const Key('thank-box'), controller: c, minLines: 2, maxLines: 5, maxLength: 500, decoration: InputDecoration(filled: true, fillColor: sk.blank, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none))),
         Wrap(spacing: 8, children: [for (final r in ready) ActionChip(label: m.Text(r), onPressed: () => c.text = r)]),
         const SizedBox(height: DS.s3),
-        _btn('thank-send', w3('Send', 'पाठवा', 'भेजें'), () => Navigator.of(x).pop(c.text.trim().isEmpty ? ready.first : c.text.trim()), icon: Icons.send_rounded),
+        _btn('thank-send', w3('Send', 'पाठवा', 'भेजें'), () => Navigator.of(x).pop(c.text.trim().isEmpty ? ready.first : c.text.trim()), icon: Icons.send_outlined),
       ]),
     ),
   );
@@ -568,7 +569,7 @@ class _BdaysScreenState extends State<BdaysScreen> {
                   key: Key(key),
                   behavior: HitTestBehavior.opaque,
                   onTap: go,
-                  child: Container(constraints: const BoxConstraints(minHeight: 40), alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: DS.s4), decoration: BoxDecoration(gradient: on ? _navy : null, color: on ? null : sk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? Colors.transparent : (sk.cardLine ?? sk.line))), child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: on ? const Color(0xFFF1D27A) : sk.ink))),
+                  child: Container(constraints: const BoxConstraints(minHeight: 40), alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: DS.s4), decoration: BoxDecoration(gradient: on ? _navy : null, color: on ? null : fillOf(sk.card), borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? Colors.transparent : (sk.cardLine ?? sk.line))), child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? C.goldOnBrand : sk.ink))),
                 ),
               );
           return Scaffold(
@@ -589,7 +590,7 @@ class _BdaysScreenState extends State<BdaysScreen> {
                     ]),
                   ),
                 ],
-                if (Cheer.i.bday != null) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: _btn('bdays-mine', w3('Your birthday wishes', 'तुमच्या शुभेच्छा', 'आपकी शुभकामनाएँ'), () => Navigator.of(context).push(hrRoute<void>(BdayScreen(ask: widget.ask))), gold: true, icon: Icons.cake_rounded)),
+                if (Cheer.i.bday != null) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: _btn('bdays-mine', w3('Your birthday wishes', 'तुमच्या शुभेच्छा', 'आपकी शुभकामनाएँ'), () => Navigator.of(context).push(hrRoute<void>(BdayScreen(ask: widget.ask))), gold: true, icon: Icons.cake_outlined)),
                 if (!got && near.isEmpty) const SkeletonList(tiles: 0, rows: 4),
                 for (final p in today)
                   Container(
@@ -600,23 +601,23 @@ class _BdaysScreenState extends State<BdaysScreen> {
                       Row(children: [
                         hrFace(_s(p['name']), _s(p['photo']), size: 58, radius: 29),
                         const SizedBox(width: 14),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('Today', 'आज', 'आज'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF1D27A))), m.Text(_s(p['name']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)), m.Text([_s(p['designation']), _s(p['site_name']).isEmpty ? _s(p['site']) : _s(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: Color(0xFFC6D3F5)))])),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('Today', 'आज', 'आज'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.goldOnBrand)), m.Text(_s(p['name']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)), m.Text([_s(p['designation']), _s(p['site_name']).isEmpty ? _s(p['site']) : _s(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.onBrandSoft))])),
                       ]),
                       const SizedBox(height: 14),
                       p['wished'] == true
-                          ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.done_all_rounded, size: 19, color: Color(0xFFF1D27A)), const SizedBox(width: 7), m.Text(w3('Your wish is sent', 'तुमच्या शुभेच्छा गेल्या', 'आपकी शुभकामना गई'), key: Key('wished-${p['id']}'), style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFF1D27A)))])
-                          : _btn('wish-to-${p['id']}', w3('Send a wish', 'शुभेच्छा द्या', 'शुभकामना दें'), () => Navigator.of(context).push(hrRoute<void>(WishScreen(ask: widget.ask, who: p))), gold: true, icon: Icons.celebration_rounded),
+                          ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.done_all_rounded, size: 19, color: C.goldOnBrand), const SizedBox(width: 7), m.Text(w3('Your wish is sent', 'तुमच्या शुभेच्छा गेल्या', 'आपकी शुभकामना गई'), key: Key('wished-${p['id']}'), style: const TextStyle(fontWeight: FontWeight.w600, color: C.goldOnBrand))])
+                          : _btn('wish-to-${p['id']}', w3('Send a wish', 'शुभेच्छा द्या', 'शुभकामना दें'), () => Navigator.of(context).push(hrRoute<void>(WishScreen(ask: widget.ask, who: p))), gold: true, icon: Icons.celebration_outlined),
                     ]),
                   ),
                 if (got && near.isEmpty) InfoLine(w3('No birthday today or in the next 7 days.', 'आज किंवा पुढच्या 7 दिवसांत वाढदिवस नाही.', 'आज या अगले 7 दिनों में जन्मदिन नहीं।'), help: false),
                 if (next.isNotEmpty) ...[
-                  Padding(padding: const EdgeInsets.fromLTRB(4, DS.s2, 4, DS.s2), child: m.Text(w3('Next 7 days', 'पुढचे 7 दिवस', 'अगले 7 दिन'), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink))),
+                  Padding(padding: const EdgeInsets.fromLTRB(4, DS.s2, 4, DS.s2), child: m.Text(w3('Next 7 days', 'पुढचे 7 दिवस', 'अगले 7 दिन'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
                   Container(
                     decoration: sk.box(radius: 20),
                     child: Column(children: [
                       for (final (i, p) in next.indexed) ...[
                         if (i > 0) Divider(height: 1, indent: 70, color: sk.hair),
-                        Padding(padding: const EdgeInsets.all(12), child: Row(children: [hrFace(_s(p['name']), _s(p['photo']), size: 44, radius: 22), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(p['name']), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)), m.Text([_s(p['designation']), _s(p['site_name']).isEmpty ? _s(p['site']) : _s(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted))])), m.Text(p['in'] == 1 ? w3('Tomorrow', 'उद्या', 'कल') : dayName(_s(p['day'])), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.link))])),
+                        Padding(padding: const EdgeInsets.all(12), child: Row(children: [hrFace(_s(p['name']), _s(p['photo']), size: 44, radius: 22), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_s(p['name']), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), m.Text([_s(p['designation']), _s(p['site_name']).isEmpty ? _s(p['site']) : _s(p['site_name'])].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))])), m.Text(p['in'] == 1 ? w3('Tomorrow', 'उद्या', 'कल') : dayName(_s(p['day'])), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.link))])),
                       ],
                     ]),
                   ),
@@ -742,14 +743,14 @@ class _WishScreenState extends State<WishScreen> {
                           key: Key('card-$k'),
                           onTap: () => setState(() => card = k),
                           child: Container(
-                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: card == k ? const Color(0xFFDDAD40) : Colors.transparent, width: 3)),
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: card == k ? C.brandInk : Colors.transparent, width: 3)),
                             padding: const EdgeInsets.all(2),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(15),
                               child: Stack(fit: StackFit.expand, children: [
                                 WishCard(k, play: card == k),
-                                if (k.startsWith('g')) Positioned(left: 8, top: 8, child: Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: const Color(0x8C0A1330), borderRadius: BorderRadius.circular(8)), child: const m.Text('GIF', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)))),
-                                if (card == k) const Positioned(right: 8, top: 8, child: CircleAvatar(radius: 12, backgroundColor: Color(0xFFDDAD40), child: Icon(Icons.check_rounded, size: 16, color: Sk.goldInk))),
+                                if (k.startsWith('g')) Positioned(left: 8, top: 8, child: Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: const Color(0x8C0A112C), borderRadius: BorderRadius.circular(8)), child: const m.Text('GIF', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)))),
+                                if (card == k) const Positioned(right: 8, top: 8, child: CircleAvatar(radius: 12, backgroundColor: C.brandLift, child: Icon(Icons.check_rounded, size: 16, color: Sk.goldInk))),
                               ]),
                             ),
                           ),
@@ -764,7 +765,7 @@ class _WishScreenState extends State<WishScreen> {
         TextField(key: const Key('wish-box'), controller: c, minLines: 3, maxLines: 6, maxLength: 500, decoration: InputDecoration(filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: sk.line)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: sk.line)))),
         Wrap(spacing: 8, children: [for (final t in ['Keep smiling always!', 'When is the treat?']) ActionChip(label: m.Text(t), onPressed: () => c.text = '${c.text.trim()} $t'.trim())]),
         const SizedBox(height: DS.s4),
-        _btn('wish-send', 'Send', _send, icon: Icons.send_rounded, busy: busy),
+        _btn('wish-send', 'Send', _send, icon: Icons.send_outlined, busy: busy),
       ]),
     );
   }
@@ -833,8 +834,8 @@ class _ComposeState extends State<_Compose> {
   Widget build(BuildContext context) {
     LangScope.of(context);
     InputDecoration box(String hint) => InputDecoration(hintText: hint, filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: sk.line)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: sk.line)));
-    Widget chip(String key, String label, bool on, VoidCallback go) => ChoiceChip(key: Key(key), label: m.Text(label, style: TextStyle(fontWeight: FontWeight.w600, color: on ? sk.onAccent : sk.ink)), selected: on, showCheckmark: false, selectedColor: sk.accent, backgroundColor: sk.card, side: BorderSide(color: on ? sk.accent : sk.line), shape: const StadiumBorder(), onSelected: (_) => setState(go));
-    Widget head(String x) => Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2), child: m.Text(x, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)));
+    Widget chip(String key, String label, bool on, VoidCallback go) => ChoiceChip(key: Key(key), label: m.Text(label, style: TextStyle(fontWeight: FontWeight.w600, color: on ? sk.onAccent : sk.ink)), selected: on, showCheckmark: false, selectedColor: C.brand, backgroundColor: sk.card, side: BorderSide(color: on ? sk.accent : sk.line), shape: const StadiumBorder(), onSelected: (_) => setState(go));
+    Widget head(String x) => Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2), child: m.Text(x, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)));
     return Scaffold(
       backgroundColor: sk.bg,
       appBar: hrHead(context, sky: Sk.goldFill, title: widget.thanks ? w3('Thank everyone', 'सगळ्यांना धन्यवाद', 'सबको धन्यवाद') : w3('New message', 'नवीन संदेश', 'नया संदेश'), height: 64),
@@ -855,17 +856,17 @@ class _ComposeState extends State<_Compose> {
             Wrap(spacing: 8, runSpacing: 8, children: [chip('dep-all', w3('All', 'सगळे', 'सभी'), depts.isEmpty, depts.clear), for (final z in widget.depts) chip('dep-${z['id']}', _s(z['name']), depts.contains(_s(z['id'])), () => depts.contains(_s(z['id'])) ? depts.remove(_s(z['id'])) : depts.add(_s(z['id'])))]),
           ],
           head(w3('When', 'कधी', 'कब')),
-          Wrap(spacing: 8, runSpacing: 8, children: [chip('at-now', w3('Now', 'लगेच', 'अभी'), at == null, () => at = null), ChoiceChip(key: const Key('at-later'), label: m.Text(at == null ? w3('Choose a time', 'वेळ निवडा', 'समय चुनें') : '${at!.day}-${at!.month} · ${TimeOfDay.fromDateTime(at!).format(context)}', style: TextStyle(fontWeight: FontWeight.w600, color: at != null ? sk.onAccent : sk.ink)), selected: at != null, showCheckmark: false, selectedColor: sk.accent, backgroundColor: sk.card, side: BorderSide(color: sk.line), shape: const StadiumBorder(), onSelected: (_) => _when())]),
+          Wrap(spacing: 8, runSpacing: 8, children: [chip('at-now', w3('Now', 'लगेच', 'अभी'), at == null, () => at = null), ChoiceChip(key: const Key('at-later'), label: m.Text(at == null ? w3('Choose a time', 'वेळ निवडा', 'समय चुनें') : '${at!.day}-${at!.month} · ${TimeOfDay.fromDateTime(at!).format(context)}', style: TextStyle(fontWeight: FontWeight.w600, color: at != null ? sk.onAccent : sk.ink)), selected: at != null, showCheckmark: false, selectedColor: C.brand, backgroundColor: sk.card, side: BorderSide(color: sk.line), shape: const StadiumBorder(), onSelected: (_) => _when())]),
         ],
         const SizedBox(height: DS.s5),
         Row(children: [
           Expanded(
               child: _btn('post-look', w3('See how it looks', 'कसे दिसेल ते पाहा', 'कैसा दिखेगा देखें'), () {
             final s = SessionScope.read(context);
-            showDialog<void>(context: context, barrierColor: const Color(0xB00A1330), builder: (_) => HrLook(child: PostPop({'kind': widget.thanks ? 'thanks' : 'md', 'topic': widget.thanks ? 'wish' : topic, 'by': s.name, 'title': widget.thanks ? 'x' : t.text.trim(), 'text': c.text.trim(), 'bytes': pic.bytes}, look: true)));
+            showDialog<void>(context: context, barrierColor: const Color(0xB00A112C), builder: (_) => HrLook(child: PostPop({'kind': widget.thanks ? 'thanks' : 'md', 'topic': widget.thanks ? 'wish' : topic, 'by': s.name, 'title': widget.thanks ? 'x' : t.text.trim(), 'text': c.text.trim(), 'bytes': pic.bytes}, look: true)));
           }, soft: true)),
           const SizedBox(width: 10),
-          Expanded(child: _btn('post-send', w3('Send', 'पाठवा', 'भेजें'), _send, gold: true, icon: Icons.send_rounded, busy: busy)),
+          Expanded(child: _btn('post-send', w3('Send', 'पाठवा', 'भेजें'), _send, gold: true, icon: Icons.send_outlined, busy: busy)),
         ]),
       ]),
     );
@@ -928,13 +929,13 @@ class _PostsScreenState extends State<PostsScreen> {
                 Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    m.Text(_s(p['title']).isEmpty ? _s(p['text']) : _s(p['title']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                    m.Text(_s(p['title']).isEmpty ? _s(p['text']) : _s(p['title']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                     const SizedBox(height: 10),
-                    ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(minHeight: 9, value: (p['of'] as num? ?? 0) > 0 ? ((p['seen'] as num) / (p['of'] as num)).clamp(0, 1).toDouble() : 0, backgroundColor: sk.blank, color: const Color(0xFFDDAD40))),
+                    ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(minHeight: 9, value: (p['of'] as num? ?? 0) > 0 ? ((p['seen'] as num) / (p['of'] as num)).clamp(0, 1).toDouble() : 0, backgroundColor: sk.blank, color: C.tick)),
                     const SizedBox(height: 8),
                     Row(children: [
                       Expanded(child: m.Text(p['waits'] == true ? w3('Scheduled', 'वेळ झाल्यावर जाईल', 'समय पर जाएगा') : w3('${p['seen']} of ${p['of']} saw it', '${p['of']} पैकी ${p['seen']} जणांनी पाहिले', '${p['of']} में से ${p['seen']} ने देखा'), style: TextStyle(fontSize: 13, color: sk.muted))),
-                      if ((p['liked'] as num? ?? 0) > 0) ...[const Icon(Icons.thumb_up_rounded, size: 17, color: Color(0xFFC08E27)), const SizedBox(width: 5), m.Text('${p['liked']}', style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink))],
+                      if ((p['liked'] as num? ?? 0) > 0) ...[const Icon(Icons.thumb_up_outlined, size: 17, color: C.gold), const SizedBox(width: 5), m.Text('${p['liked']}', style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink))],
                       IconButton(
                         key: Key('post-del-${p['id']}'),
                         tooltip: w3('Take away', 'काढा', 'हटाएँ'),
@@ -947,7 +948,7 @@ class _PostsScreenState extends State<PostsScreen> {
                             if (context.mounted) toast(context, errText(e), bad: true);
                           }
                         },
-                        icon: Icon(Icons.delete_outline_rounded, color: sk.muted),
+                        icon: Icon(Icons.delete_outlined, color: sk.muted),
                       ),
                     ]),
                   ]),

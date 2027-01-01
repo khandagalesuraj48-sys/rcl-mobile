@@ -25,6 +25,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/royal.dart';
 
 const _fieldName = {'party': 'Party Name', 'work': 'Particulars', 'uom': 'Uom'};
 
@@ -319,13 +320,13 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
             child: Row(children: [
               Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: C.muted),
               const SizedBox(width: 4),
-              Expanded(child: Text(head, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600))),
+              Expanded(child: Text(head, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600))),
             ]),
           ),
         ),
         if (open) ...[
-          for (final l in lines) Padding(padding: const EdgeInsets.only(left: 22, bottom: 3), child: Text('• $l', style: const TextStyle(fontSize: 12.5, height: 1.35))),
-          if (more > 0) Padding(padding: const EdgeInsets.only(left: 22), child: Text('… and $more more', style: const TextStyle(fontSize: 12, color: C.muted))),
+          for (final l in lines) Padding(padding: const EdgeInsets.only(left: 22, bottom: 3), child: Text('• $l', style: const TextStyle(fontSize: 13, height: 1.35))),
+          if (more > 0) Padding(padding: const EdgeInsets.only(left: 22), child: Text('… and $more more', style: const TextStyle(fontSize: 13, color: C.muted))),
         ],
       ]),
     );
@@ -338,10 +339,10 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       key: Key('mli-$i'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(x.sheet, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        if (x.label.isNotEmpty) Text('${tr('Name in the file')}: ${x.label}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text(x.sheet, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        if (x.label.isNotEmpty) Text('${tr('Name in the file')}: ${x.label}', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         PickField(
           key: Key('mli-no-$i'),
@@ -374,8 +375,8 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
   }
 
   Widget _fact(String k, String v) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(k, style: const TextStyle(fontSize: 11.5, color: C.muted)),
-        Text(v, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(k, style: const TextStyle(fontSize: 13, color: C.muted)),
+        Text(v, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       ]);
 
   /// (28-10-2026) the names written in more than one way – ticked by the Admin, "Becomes" can be typed
@@ -392,9 +393,9 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
       key: const Key('mlf'),
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Names written in more than one way (Lion)', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        Text('Names written in more than one way (Lion)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         if (st == 'busy') line('Lion is looking at every name of the file…', C.muted),
         if (st == 'off') line('Lion is not set up – the names stay as in the file.', C.muted),
         if (st == 'err') line(fixErr, C.red),
@@ -417,7 +418,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
                 ),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('${tr(_fieldName[z.f] ?? z.f)}: ${z.from}', key: Key('mlf-from-$i'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                    Text('${tr(_fieldName[z.f] ?? z.f)}: ${z.from}', key: Key('mlf-from-$i'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 10),      // (the box's label above it, not over the name)
                     TextField(
                       key: Key('mlt-$i'),
@@ -431,7 +432,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
                         _fresh();
                       }),
                     ),
-                    Text('${z.n} row(s)', style: const TextStyle(fontSize: 12, color: C.muted)),
+                    Text('${z.n} row(s)', style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
               ]),
@@ -455,9 +456,9 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
     return PopScope(
       canPop: !(busy || reading),      // (not while it reads or imports)
       child: Scaffold(
-        appBar: AppBar(title: const TwoLang('Import the old log book', 'जुनी log book import करा', size: 17, weight: FontWeight.w700)),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Import the old log book', 'जुनी log book import करा', size: 17, weight: FontWeight.w600)),
         body: ListView(key: const Key('mli-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 20), children: [
-          Text(reading || readErr.isNotEmpty ? widget.name : '${widget.name} – ${sheets.length} sheet(s)', key: const Key('mli-name'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          Text(reading || readErr.isNotEmpty ? widget.name : '${widget.name} – ${sheets.length} sheet(s)', key: const Key('mli-name'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           if (reading)
             Padding(
@@ -469,18 +470,18 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
               ]),
             ),
           if (readErr.isNotEmpty) ...[
-            Text(readErr, key: const Key('mli-read-err'), style: const TextStyle(fontSize: 13.5, color: C.red, height: 1.35)),
+            Text(readErr, key: const Key('mli-read-err'), style: const TextStyle(fontSize: 14, color: C.red, height: 1.35)),
             // (3.59.0) stopped at a page: go on from there – the pages before it are kept
             if (resume != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: FilledButton.icon(key: const Key('mli-more'), onPressed: () => _start(more: true), icon: const Icon(Icons.play_arrow_rounded), label: Text('Continue reading (from page ${resume!.page})')),
+                child: FilledButton.icon(key: const Key('mli-more'), onPressed: () => _start(more: true), icon: const Icon(Icons.play_arrow_outlined), label: Text('Continue reading (from page ${resume!.page})')),
               )
             else
               Align(alignment: Alignment.centerLeft, child: TextButton(key: const Key('mli-retry'), onPressed: _start, child: Text('Try again'))),
           ],
           if (!reading && readErr.isEmpty) ...[
-            Text('Total (₹) = the lines with their GST ₹ as in the file (no GST % is made); the file total is its "Amount With GST".', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+            Text('Total (₹) = the lines with their GST ₹ as in the file (no GST % is made); the file total is its "Amount With GST".', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
             const SizedBox(height: 10),
             // (28-10-2026, "import zale nantr pn aahe as rahte") the names' list goes once everything is imported
             if (fixState != null && !(sheets.any((x) => x.done != null) && !sheets.any((x) => x.no.isNotEmpty && x.done == null))) _namesCard(),
@@ -491,7 +492,7 @@ class _MaintImportScreenState extends State<MaintImportScreen> {
         bottomNavigationBar: SafeArea(
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.line))),
+            decoration: const BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.line))),
             child: Row(children: [
               Expanded(child: OutlinedButton(key: const Key('mli-check'), onPressed: stop || ready.isEmpty ? null : _check, style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), child: Text('Check'))),
               const SizedBox(width: 10),

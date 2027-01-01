@@ -32,14 +32,14 @@ class DateField extends StatelessWidget {
                 },
           radius: 16,
           shadow: false,
-          padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+          padding: const EdgeInsets.fromLTRB(10, 10, 2, 10),
           child: Row(children: [
-            const Icon(Icons.event_rounded, color: C.blue, size: 18),
+            const Icon(Icons.event_outlined, color: C.blue, size: 18),
             const SizedBox(width: 6),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
-                Text(value.isEmpty ? '–' : showDate(value), maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value.isEmpty ? '–' : showDate(value), maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))), // (a date is never cut)
               ]),
             ),
             if (clear && value.isNotEmpty && enabled)
@@ -139,7 +139,7 @@ class _PickSheetState extends State<_PickSheet> {
     return SizedBox(
       height: MediaQuery.of(context).size.height * .75,
       child: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))),
+        Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)))),
         if (widget.options.length > 8)
           Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: TextField(autofocus: false, onChanged: (v) => setState(() => q = v), decoration: InputDecoration(hintText: tr('Search'), prefixIcon: const Icon(Icons.search_rounded)))),
         Expanded(
@@ -163,8 +163,8 @@ class InfoRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 132, child: Text(label, style: const TextStyle(fontSize: 13.5, color: C.muted))),
-          Expanded(child: Text(value.isEmpty ? '–' : value, style: TextStyle(fontSize: 14.5, color: tone, fontWeight: bold ? FontWeight.w700 : FontWeight.w500, height: 1.3))),
+          SizedBox(width: 132, child: Text(label, style: const TextStyle(fontSize: 14, color: C.muted))),
+          Expanded(child: Text(value.isEmpty ? '–' : value, style: TextStyle(fontSize: 14, color: tone, fontWeight: bold ? FontWeight.w600 : FontWeight.w500, height: 1.3))),
         ]),
       );
 }
@@ -177,8 +177,8 @@ class FormHead extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(2, 16, 2, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.3))),
+          Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3))),
         ]),
       );
 }
@@ -191,7 +191,7 @@ Future<bool> askChanges(BuildContext context, String title, List<(String, String
         title: Text(title),
         scrollable: true,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (beforeHead.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(beforeHead, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
+          if (beforeHead.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(beforeHead, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
           for (final l in before) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $l', style: const TextStyle(fontSize: 14, height: 1.35))),
           if (before.isNotEmpty) const SizedBox(height: 10),
           Text('These details will change:', style: const TextStyle(fontSize: 14, color: C.muted)),
@@ -202,10 +202,10 @@ Future<bool> askChanges(BuildContext context, String title, List<(String, String
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(12)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(r.$1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                Text(r.$1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(r.$2.isEmpty ? '–' : r.$2, style: const TextStyle(fontSize: 13.5, color: C.muted, decoration: TextDecoration.lineThrough)),
-                Text(r.$3.isEmpty ? '–' : r.$3, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: C.greenDark)),
+                Text(r.$2.isEmpty ? '–' : r.$2, style: const TextStyle(fontSize: 14, color: C.muted, decoration: TextDecoration.lineThrough)),
+                Text(r.$3.isEmpty ? '–' : r.$3, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.greenDark)),
               ]),
             ),
         ]),
@@ -224,7 +224,7 @@ Future<void> tellLines(BuildContext context, String title, List<String> lines) =
         title: Text(title),
         scrollable: true,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $l', style: const TextStyle(fontSize: 14.5, height: 1.35))),
+          for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $l', style: const TextStyle(fontSize: 14, height: 1.35))),
           FixHelpLink(lines.join('\n'), color: C.green), // (3.16.0) the web's help in every box that reports something refused
         ]),
         actions: [FilledButton(key: const Key('tell-ok'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46)), onPressed: () => Navigator.pop(c), child: const Text('OK'))],

@@ -11,6 +11,7 @@ import '../core/ds.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 import 'lion_check.dart' show lionWord;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -20,7 +21,7 @@ Future<String?> askNotAvailable(BuildContext context, String name) async {
   final yes = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+      title: Text('You don\'t have this?', mr: 'हे तुमच्याकडे नाही?', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('$name will be marked "Not available". HR will see this — you can upload it later.',
             mr: '$name "उपलब्ध नाही" असे लागेल. HR ला दिसेल — नंतर upload करता येईल.', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
@@ -29,7 +30,7 @@ Future<String?> askNotAvailable(BuildContext context, String name) async {
       ]),
       actions: [
         TextButton(key: const Key('doc-na-back'), onPressed: () => Navigator.pop(c, false), child: Text('Back', mr: 'मागे')),
-        FilledButton(key: const Key('doc-na-ok'), style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent), onPressed: () => Navigator.pop(c, true), child: Text('Mark not available', mr: 'उपलब्ध नाही')),
+        FilledButton(key: const Key('doc-na-ok'), style: FilledButton.styleFrom(backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent), onPressed: () => Navigator.pop(c, true), child: Text('Mark not available', mr: 'उपलब्ध नाही')),
       ],
     ),
   );
@@ -50,19 +51,19 @@ Future<void> showPanMonth(BuildContext context, Object? answer) async {
     barrierDismissible: false,
     builder: (c) => AlertDialog(
       key: const Key('pan-month'),
-      icon: const Icon(Icons.event_available_rounded, size: 34, color: Color(0xFFD0021B)),
-      title: Text('Give your PAN card within 1 month', mr: '1 महिन्यात PAN कार्ड द्या', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+      icon: const Icon(Icons.event_available_outlined, size: 34, color: C.bad),
+      title: Text('Give your PAN card within 1 month', mr: '1 महिन्यात PAN कार्ड द्या', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: DS.s3),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: const Color(0xFFFDE8EA), borderRadius: BorderRadius.circular(14)),
-            child: m.Text(naDate(pan['until']), key: const Key('pan-month-date'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF8A0013))),
+            decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(14)),
+            child: m.Text(naDate(pan['until']), key: const Key('pan-month-date'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: C.bad)),
           ),
           const SizedBox(height: DS.s3),
-          m.Text(lionWord(pan['words']), key: const Key('pan-month-words'), style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink)),
+          m.Text(lionWord(pan['words']), key: const Key('pan-month-words'), style: TextStyle(fontSize: 14, height: 1.45, color: sk.ink)),
         ]),
       ),
       actionsAlignment: MainAxisAlignment.center,
@@ -72,9 +73,9 @@ Future<void> showPanMonth(BuildContext context, Object? answer) async {
           height: 48,
           child: FilledButton(
             key: const Key('pan-month-ok'),
-            style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            style: FilledButton.styleFrom(backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
             onPressed: () => Navigator.pop(c),
-            child: Text('OK, I understand', mr: 'ठीक आहे, समजले', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            child: Text('OK, I understand', mr: 'ठीक आहे, समजले', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
         ),
       ],
@@ -101,11 +102,11 @@ class NaPill extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s1 + 2),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(99), border: Border.all(color: sk.line)),
+            decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(99), border: Border.all(color: sk.line)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.remove_circle_outline_rounded, size: 15, color: off ? sk.faint : sk.muted),
               const SizedBox(width: DS.s1 + 2),
-              m.Text(_t('Not available', 'उपलब्ध नाही'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: off ? sk.faint : sk.muted)),
+              Flexible(child: m.Text(_t('Not available', 'उपलब्ध नाही'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: off ? sk.faint : sk.muted))),
             ]),
           ),
         ),

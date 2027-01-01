@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart' hide Text;
 
 import 't.dart';
+import 'tokens.dart';
 
 OverlayEntry? _gooEntry;
 
@@ -19,7 +20,7 @@ final ValueNotifier<bool> gooOn = ValueNotifier<bool>(false);
 /// Shows [text] as a gooey drop at the top for [stay] (then it goes, in about half a second). [action] – a word to press
 /// ("Help") that calls [onAction] and takes the message away.
 void gooToast(BuildContext context, String text,
-    {Color color = const Color(0xFF16203A), Duration stay = const Duration(seconds: 3), String? action, Color actionColor = Colors.white, VoidCallback? onAction}) {
+    {Color color = C.brand, Duration stay = const Duration(seconds: 3), String? action, Color actionColor = Colors.white, VoidCallback? onAction}) {
   if (!context.mounted) return;
   // a context under the app's Navigator – or the Navigator's own (the call's notices, the phone-lock warning: its key)
   var ov = Overlay.maybeOf(context, rootOverlay: true);
@@ -30,7 +31,7 @@ void gooToast(BuildContext context, String text,
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(text),
-        backgroundColor: color,
+        backgroundColor: fillOf(color),
         duration: stay,
         persist: false,
         action: action == null ? null : SnackBarAction(label: action, textColor: actionColor, onPressed: () => onAction?.call()),
@@ -159,7 +160,7 @@ class _GooState extends State<_Goo> with SingleTickerProviderStateMixin {
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(widget.action!, style: TextStyle(color: widget.actionColor, fontSize: 14, fontWeight: FontWeight.w800, decoration: TextDecoration.underline, decorationColor: widget.actionColor)),
+                  child: Text(widget.action!, style: TextStyle(color: widget.actionColor, fontSize: 14, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: widget.actionColor)),
                 ),
               ),
             ],
@@ -191,7 +192,7 @@ class _GooState extends State<_Goo> with SingleTickerProviderStateMixin {
                       // decal: nothing is smeared in from the edges of the layer (a wide message near the sides of the screen)
                       inner: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.decal),
                     ),
-                    child: CustomPaint(painter: _GooPaint(ms: ms, top: top, w: w, h: h, color: widget.color, fall: _fall, spread: _spread, out: out, gone: _gone)),
+                    child: CustomPaint(painter: _GooPaint(ms: ms, top: top, w: w, h: h, color: fillOf(widget.color), fall: _fall, spread: _spread, out: out, gone: _gone)),
                   ),
                 ),
               ),
@@ -204,7 +205,7 @@ class _GooState extends State<_Goo> with SingleTickerProviderStateMixin {
                   ignoring: tx < .5,
                   child: Opacity(
                     opacity: tx.clamp(0.0, 1.0),
-                    child: still ? DecoratedBox(decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(23)), child: label) : label,
+                    child: still ? DecoratedBox(decoration: BoxDecoration(color: fillOf(widget.color), borderRadius: BorderRadius.circular(23)), child: label) : label,
                   ),
                 ),
               ),

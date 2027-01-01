@@ -15,6 +15,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import '../ui/royal.dart';
 
 /// The first day the Pending Log Book counts (as the web's LB_PFROM).
 const kPendFrom = '2026-09-01';
@@ -128,19 +129,19 @@ class _PendPrintScreenState extends State<PendPrintScreen> {
     final t0 = parseKey(today), months = [for (var i = 0; i < 13; i++) dateKey(DateTime(t0.year, t0.month - i, 1)).substring(0, 7)];
     if (!months.contains(month)) months.add(month);
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: Text('Print – Pending Log Book')),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: Text('Print – Pending Log Book')),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
           child: Row(children: [
-            Expanded(child: OutlinedButton.icon(key: const Key('pp-xl'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)), onPressed: busy ? null : _excel, icon: const Icon(Icons.table_view_rounded), label: Text('Excel'))),
+            Expanded(child: OutlinedButton.icon(key: const Key('pp-xl'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)), onPressed: busy ? null : _excel, icon: const Icon(Icons.table_view_outlined), label: Text('Excel'))),
             const SizedBox(width: 10),
-            Expanded(child: FilledButton.icon(key: const Key('pp-print'), style: FilledButton.styleFrom(minimumSize: const Size(0, 52)), onPressed: busy ? null : _print, icon: const Icon(Icons.print_rounded), label: Text(busy ? 'Working…' : 'Print'))),
+            Expanded(child: FilledButton.icon(key: const Key('pp-print'), style: FilledButton.styleFrom(minimumSize: const Size(0, 52)), onPressed: busy ? null : _print, icon: const Icon(Icons.print_outlined), label: Text(busy ? 'Working…' : 'Print'))),
           ]),
         ),
       ),
       body: ListView(key: const Key('pp-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-        Text('Each machinery with its pending days – a day it was on the site with no Log Book entry in any shift. Debit-basis parties and Ownership "Other" need no Log Book.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+        Text('Each machinery with its pending days – a day it was on the site with no Log Book entry in any shift. Debit-basis parties and Ownership "Other" need no Log Book.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 10),
         PickField(key: const Key('pp-kind'), label: 'List for', value: kind, items: const ['date', 'month', 'period'], labels: const {'date': 'One date', 'month': 'A month', 'period': 'A period (from – to)'}, onChanged: (v) => setState(() => kind = v)),
         const SizedBox(height: 8),

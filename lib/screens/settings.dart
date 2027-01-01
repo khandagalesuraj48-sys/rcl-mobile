@@ -21,6 +21,7 @@ import '../core/applock.dart';
 import 'app_lock.dart';
 import 'lock.dart' show LockScope;
 import '../ui/motion.dart';
+import '../ui/royal.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -50,10 +51,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * .7),
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 12), children: [
-              Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+              Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
               for (final it in items)
                 ListTile(
-                  leading: Icon(it.$1 == cur ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: C.green),
+                  leading: Icon(it.$1 == cur ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, color: C.green),
                   title: Text(it.$2, style: const TextStyle(fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.pop(c, it.$1),
                 ),
@@ -75,7 +76,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 10),
           TextField(controller: again, obscureText: true, decoration: InputDecoration(labelText: tr('New password again'))),
           const SizedBox(height: 8),
-          const Text('One password for the Portal and every module.', style: TextStyle(fontSize: 12.5, color: C.muted)),
+          const Text('One password for the Portal and every module.', style: TextStyle(fontSize: 13, color: C.muted)),
         ]),
         actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')), FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(110, 46)), onPressed: () => Navigator.pop(c, true), child: const Text('Change'))],
       ),
@@ -156,9 +157,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(en, mr: mr, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
-                MrLine(mr, style: const TextStyle(fontFamily: 'NotoDeva', fontSize: 12.5, color: C.muted)),
-                if (value.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(value, style: const TextStyle(fontSize: 13.5, color: C.greenDark, fontWeight: FontWeight.w600))),
+                Text(en, mr: mr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                MrLine(mr, style: const TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: C.muted)),
+                if (value.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(value, style: const TextStyle(fontSize: 14, color: C.greenDark, fontWeight: FontWeight.w600))),
               ]),
             ),
             busy == id && id.isNotEmpty ? const Padding(padding: EdgeInsets.all(6), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5))) : const Icon(Icons.chevron_right_rounded, color: C.faint),
@@ -177,7 +178,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final starts = [('', 'Dashboard (as usual)'), for (final p in startPagesFor(s)) (p.$1, p.$2)];
     final shift = s.pref('shift'), loc = s.pref('loc'), lb = s.pref('lbMode'), text = s.pref('text').isEmpty ? 'normal' : s.pref('text');
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('My settings', 'माझ्या सेटिंग्ज', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('settings')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('My settings', 'माझ्या सेटिंग्ज', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('settings')])),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
         Center(
           child: GestureDetector(
@@ -185,21 +186,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Stack(children: [
               CircleAvatar(
                 radius: 46,
-                backgroundColor: C.green,
+                backgroundColor: C.brand,
                 backgroundImage: s.pref('photo').startsWith('data:image') ? MemoryImage(base64Decode(s.pref('photo').split(',').last)) : null,
-                child: s.pref('photo').startsWith('data:image') ? null : Text(s.name.isEmpty ? '?' : s.name[0].toUpperCase(), style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: Colors.white)),
+                child: s.pref('photo').startsWith('data:image') ? null : Text(s.name.isEmpty ? '?' : s.name[0].toUpperCase(), style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w600, color: Colors.white)),
               ),
-              const Positioned(right: 0, bottom: 0, child: CircleAvatar(radius: 15, backgroundColor: Colors.white, child: Icon(Icons.edit_rounded, size: 17, color: C.green))),
+              const Positioned(right: 0, bottom: 0, child: CircleAvatar(radius: 15, backgroundColor: C.card, child: Icon(Icons.edit_outlined, size: 17, color: C.green))),
             ]),
           ),
         ),
         const SizedBox(height: 8),
-        Center(child: Text(s.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+        Center(child: Text(s.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
         Center(child: Text(s.email, style: const TextStyle(color: C.muted))),
         const SizedBox(height: 18),
         _row(
           id: 'site',
-          icon: Icons.location_on_rounded,
+          icon: Icons.location_on_outlined,
           color: C.green,
           en: 'Default site',
           mr: 'नेहमीची site',
@@ -211,7 +212,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         _row(
           id: 'shift',
-          icon: Icons.wb_twilight_rounded,
+          icon: Icons.wb_twilight_outlined,
           color: C.amber,
           en: 'My usual shift',
           mr: 'नेहमीची पाळी',
@@ -225,7 +226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (LockScope.of(context) case final lock?)
           _row(
             id: 'applock',
-            icon: Icons.lock_rounded,
+            icon: Icons.lock_outlined,
             color: C.blue,
             en: 'App lock',
             mr: 'ॲप लॉक',
@@ -237,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         _row(
           id: 'loc',
-          icon: Icons.local_gas_station_rounded,
+          icon: Icons.local_gas_station_outlined,
           color: C.green,
           en: 'My usual diesel place',
           mr: 'नेहमीचे डिझेल ठिकाण',
@@ -261,7 +262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         _row(
           id: 'lbdays',
-          icon: Icons.date_range_rounded,
+          icon: Icons.date_range_outlined,
           color: C.blue,
           en: 'Log Book list shows',
           mr: 'लॉगबुक यादी दाखवते',
@@ -273,7 +274,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         _row(
           id: 'start',
-          icon: Icons.flag_rounded,
+          icon: Icons.flag_outlined,
           color: C.green,
           en: 'Page to open after sign-in',
           mr: 'sign-in नंतर उघडणारे पान',
@@ -286,7 +287,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // (3.15.0) the assistant's daily summary (the web's Settings: "Show me the daily summary when I open the app (once a day)")
         _row(
           id: 'brief',
-          icon: Icons.wb_sunny_rounded,
+          icon: Icons.wb_sunny_outlined,
           color: C.amber,
           en: 'Daily summary when I open the app',
           mr: 'ॲप उघडल्यावर रोजचा सारांश',
@@ -299,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         _row(
           id: 'voice',
-          icon: Icons.record_voice_over_rounded,
+          icon: Icons.record_voice_over_outlined,
           color: C.blue,
           en: 'Speak the answer aloud when I ask by voice',
           mr: 'मी आवाजाने विचारल्यावर उत्तर मोठ्याने बोला',
@@ -312,7 +313,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         _row(
           id: 'text',
-          icon: Icons.format_size_rounded,
+          icon: Icons.format_size_outlined,
           color: C.purple,
           en: 'Size of the text',
           mr: 'अक्षरांचा आकार',
@@ -325,7 +326,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // (15-10-2026) the language of the whole app – the same at all his sites and on the web
         _row(
           id: 'lang',
-          icon: Icons.translate_rounded,
+          icon: Icons.translate_outlined,
           color: C.blue,
           en: 'App language',
           mr: 'ॲपची भाषा',
@@ -336,9 +337,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (v != null && v != cur) await _save('lang', () => s.setLanguage(v));
           },
         ),
-        _row(id: 'mobile', icon: Icons.phone_iphone_rounded, color: C.slate, en: 'Mobile number', mr: 'मोबाईल नंबर', value: s.pref('mobile').isEmpty ? 'Not set' : s.pref('mobile'), onTap: _mobile),
-        _row(id: 'photo', icon: Icons.account_circle_rounded, color: C.orange, en: 'My photo', mr: 'माझा फोटो', value: s.pref('photo').isEmpty ? 'Not set' : 'Set', onTap: _photo),
-        _row(id: 'pw', icon: Icons.password_rounded, color: C.red, en: 'Change password', mr: 'पासवर्ड बदला', value: '', onTap: _password),
+        _row(id: 'mobile', icon: Icons.phone_iphone_outlined, color: C.slate, en: 'Mobile number', mr: 'मोबाईल नंबर', value: s.pref('mobile').isEmpty ? 'Not set' : s.pref('mobile'), onTap: _mobile),
+        _row(id: 'photo', icon: Icons.account_circle_outlined, color: C.orange, en: 'My photo', mr: 'माझा फोटो', value: s.pref('photo').isEmpty ? 'Not set' : 'Set', onTap: _photo),
+        _row(id: 'pw', icon: Icons.password_outlined, color: C.red, en: 'Change password', mr: 'पासवर्ड बदला', value: '', onTap: _password),
         // (3.97.0, his design 12) Site mode – this phone only: bigger letters, bigger buttons, thicker lines (for the sun at a site)
         _row(
           id: 'sitemode',
@@ -358,18 +359,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           key: const Key('set-logins'),
           margin: const EdgeInsets.only(top: 4, bottom: 10),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('My last sign-ins', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+            Text('My last sign-ins', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             if (s.logins.isEmpty) Text('–', style: const TextStyle(color: C.muted)),
-            for (final x in s.logins) if (loginText(x).isNotEmpty) Text(loginText(x), style: const TextStyle(fontSize: 13.5, color: C.muted)),
+            for (final x in s.logins) if (loginText(x).isNotEmpty) Text(loginText(x), style: const TextStyle(fontSize: 14, color: C.muted)),
             const SizedBox(height: 6),
-            Text('A sign-in that was not yours? Change your password at once – that signs every other device out.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text('A sign-in that was not yours? Change your password at once – that signs every other device out.', style: const TextStyle(fontSize: 13, color: C.muted)),
           ]),
         ),
-        OutlinedButton.icon(key: const Key('set-reset'), onPressed: busy.isEmpty ? _reset : null, icon: const Icon(Icons.restart_alt_rounded), label: Text('Back to the usual settings')),
-        const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('These settings are kept with your account – the web ERP uses the same ones.', style: TextStyle(fontSize: 12.5, color: C.muted))),
+        OutlinedButton.icon(key: const Key('set-reset'), onPressed: busy.isEmpty ? _reset : null, icon: const Icon(Icons.restart_alt_outlined), label: Text('Back to the usual settings')),
+        const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('These settings are kept with your account – the web ERP uses the same ones.', style: TextStyle(fontSize: 13, color: C.muted))),
       ]),
     );
   }

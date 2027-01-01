@@ -46,16 +46,17 @@ import 'engineering.dart' show openEngineering;
 import 'purchase.dart' show openPurchase;
 import 'store.dart' show openStore;
 import '../ui/sys_bars.dart';
+import '../ui/royal.dart';
 
 /// The design's colours (boards 4 – 5b).
 class ModC {
-  static const navy = Color(0xFF0F1E3D), gold = Color(0xFFC9A227), goldPale = Color(0xFFE9D9A6), goldInk = Color(0xFF8A6A12), goldSoft = Color(0xFFFBF4DF);
-  static const page = Color(0xFFF5F6FA),
-      ink = Color(0xFF111827),
-      muted = Color(0xFF5B6475),
-      line = Color(0xFFE2E6EE),
-      red = Color(0xFFB42318),
-      redSoft = Color(0xFFFDECEA);
+  static const navy = C.ink, gold = C.gold, goldPale = C.goldOnBrand, goldInk = C.gold, goldSoft = C.inset;
+  static const page = C.bg,
+      ink = C.ink,
+      muted = C.muted,
+      line = C.inset,
+      red = C.bad,
+      redSoft = C.inset;
 }
 
 /// (tests) how a payment link is opened – the phone's browser / UPI app by itself.
@@ -295,7 +296,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
           body: ListView(padding: EdgeInsets.zero, children: [
             // ---------- the navy header: the site, the lion, the day, the greeting, the wish (or his attendance card) ----------
             Container(
-              decoration: BoxDecoration(color: ModC.navy, borderRadius: att ? null : const BorderRadius.vertical(bottom: Radius.circular(32))),
+              decoration: BoxDecoration(color: C.brand, borderRadius: att ? null : const BorderRadius.vertical(bottom: Radius.circular(32))),
               padding: EdgeInsets.fromLTRB(20, mq.padding.top + 14, 20, att ? 18 : 26),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
@@ -324,7 +325,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
                             if (canSwitch(s)) ...[
                               const SizedBox(width: 8),
-                              const Icon(Icons.grid_view_rounded, size: 17, color: ModC.goldPale)
+                              const Icon(Icons.grid_view_outlined, size: 17, color: ModC.goldPale)
                             ],
                           ]),
                         ),
@@ -335,7 +336,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                   Container(
                     width: 42,
                     height: 42,
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ModC.gold, width: 2)),
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.track, width: 1)),
                     alignment: Alignment.center,
                     child: const CrestLion(size: 30, dark: true),
                   ),
@@ -348,7 +349,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                     Text('$hello${first.isEmpty ? '' : ', $first'}',
                         mr: '$helloMr${first.isEmpty ? '' : ', $first'}',
                         key: const Key('mods-hello'),
-                        style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2))),
+                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white, height: 1.2))),
                 if (!att) const SizedBox(height: 18),
                 if (!att)
                   arrive(
@@ -356,14 +357,14 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                     decoration: BoxDecoration(
-                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [ModC.gold, ModC.goldPale]),
+                        color: C.glass, border: Border.all(color: C.glassLine),
                         borderRadius: BorderRadius.circular(18)),
                     child: const Row(children: [
-                      Icon(Icons.wb_twilight_rounded, size: 34, color: ModC.navy),
+                      Icon(Icons.wb_twilight_outlined, size: 34, color: ModC.navy),
                       SizedBox(width: 14),
                       Expanded(
                           child: Text('Have a safe and productive day',
-                              mr: 'तुमचा दिवस सुरक्षित आणि छान जावो', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ModC.navy))),
+                              mr: 'तुमचा दिवस सुरक्षित आणि छान जावो', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ModC.navy))),
                     ]),
                   ),
                 ),
@@ -377,7 +378,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
                   left: 0,
                   right: 0,
                   height: 64,
-                  child: DecoratedBox(decoration: BoxDecoration(color: ModC.navy, borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)))),
+                  child: DecoratedBox(decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)))),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -388,7 +389,7 @@ class _ModuleHomeState extends State<ModuleHome> with WidgetsBindingObserver, Si
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                const Expanded(child: Text('Your modules', mr: 'तुमचे modules', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: ModC.navy))),
+                const Expanded(child: Text('Your modules', mr: 'तुमचे modules', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: ModC.navy))),
                 Flexible(
                     child: Text('at ${s.siteName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: ModC.muted))),
               ]),
@@ -474,8 +475,8 @@ class _Tile extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFFE2C76E), width: 1.5)),
+        color: C.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: C.track, width: 1)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -486,7 +487,7 @@ class _Tile extends StatelessWidget {
                 Container(
                   width: 54,
                   height: 54,
-                  decoration: BoxDecoration(color: ModC.goldSoft, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: fillOf(ModC.goldSoft), borderRadius: BorderRadius.circular(16)),
                   child: Icon(icon, size: 30, color: ModC.goldInk),
                 ),
                 const SizedBox(width: 12),
@@ -500,11 +501,11 @@ class _Tile extends StatelessWidget {
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 32),
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(color: chipBad ? ModC.redSoft : ModC.goldSoft, borderRadius: BorderRadius.circular(999)),
+                          decoration: BoxDecoration(color: chipBad ? fillOf(ModC.redSoft) : fillOf(ModC.goldSoft), borderRadius: BorderRadius.circular(999)),
                           child: Text(chip,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: chipBad ? ModC.red : ModC.goldInk)),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: chipBad ? ModC.red : ModC.goldInk)),
                         ),
                       ),
                     ),
@@ -515,9 +516,9 @@ class _Tile extends StatelessWidget {
                 ],
               ]),
               const SizedBox(height: 14),
-              Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: .5, color: ModC.navy)),
+              Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: .5, color: ModC.navy)),
               const SizedBox(height: 4),
-              Text(sub, style: const TextStyle(fontSize: 14, color: Color(0xFF4B5565))),
+              Text(sub, style: const TextStyle(fontSize: 14, color: C.brandInk)),
             ]),
           ),
         ),
@@ -539,7 +540,7 @@ class _SmallTile extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: Colors.white,
+        color: C.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: ModC.line)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -551,7 +552,7 @@ class _SmallTile extends StatelessWidget {
                 Container(
                   width: 38,
                   height: 38,
-                  decoration: BoxDecoration(color: tone.soft, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: fillOf(tone.soft), borderRadius: BorderRadius.circular(12)),
                   child: Icon(icon, size: 22, color: tone.b),
                 ),
                 const Spacer(),
@@ -559,15 +560,15 @@ class _SmallTile extends StatelessWidget {
                   Container(
                     key: Key('mods-badge-$title'),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: const Color(0xFFE5322D), borderRadius: BorderRadius.circular(30)),
-                    child: m.Text('$badge', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                    decoration: BoxDecoration(color: C.badFill, borderRadius: BorderRadius.circular(30)),
+                    child: m.Text('$badge', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                   ),
               ]),
               const SizedBox(height: 10),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(title, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ModC.ink)),
+                child: Text(title, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ModC.ink)),
               ),
             ]),
           ),
@@ -742,13 +743,13 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     final s = SessionScope.of(context), mq = MediaQuery.of(context);
     return RoyalPage(child: Scaffold(
       backgroundColor: ModC.page,
-      appBar: AppBar(
+      appBar: AppBar(flexibleSpace: const BarGround(), 
         automaticallyImplyLeading: !widget.gate,
         leading: widget.gate && s.siteHome ? IconButton(key: const Key('pay-mods'), tooltip: tr('Your modules'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => s.pickModule(null)) : null,
-        title: m.Text('HR', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+        title: m.Text('HR', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
         actions: [
-          if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(style: TextButton.styleFrom(foregroundColor: const Color(0xFFF1D27A)), onPressed: s.pickAnotherSite, child: const Text('Change site')),
-          if (widget.gate) IconButton(tooltip: tr('Sign out'), icon: const Icon(Icons.logout_rounded), onPressed: () => s.signOut()),
+          if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(style: TextButton.styleFrom(foregroundColor: C.brandInk), onPressed: s.pickAnotherSite, child: const Text('Change site')),
+          if (widget.gate) IconButton(tooltip: tr('Sign out'), icon: const Icon(Icons.logout_outlined), onPressed: () => s.signOut()),
         ],
       ),
       body: RefreshIndicator(
@@ -758,7 +759,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
               _open ? 'HR is open for your account.' : 'HR is not open for your account at this moment. Please ask the administrator of your company.',
               mr: _open ? 'तुमच्या account साठी HR चालू आहे.' : 'सध्या तुमच्या account साठी HR चालू नाही. कृपया तुमच्या कंपनीच्या admin ला विचारा.',
               key: const Key('pay-iphone'),
-              style: const TextStyle(fontSize: 15, height: 1.45, color: ModC.ink))),
+              style: const TextStyle(fontSize: 16, height: 1.45, color: ModC.ink))),
           if (_reading)
             const Padding(padding: EdgeInsets.only(top: 16), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)))),
         ]),
@@ -781,9 +782,9 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     final state = switch (st) {
       'paused' => (self ? 'Your HR is paused' : 'HR is paused', ModC.red, ModC.redSoft),
       'due' => (grace == null ? 'Subscription due' : 'Due · $grace day${grace == 1 ? '' : 's'} of grace left', ModC.goldInk, ModC.goldSoft),
-      'trial' => (dmy(p['till']).isEmpty ? 'Free trial' : 'Free trial till ${dmy(p['till'])}', const Color(0xFF182957), const Color(0xFFE3E8F4)),
-      'ok' => (dmy(p['till']).isEmpty ? 'Paid' : 'Paid till ${dmy(p['till'])}', const Color(0xFF182957), const Color(0xFFE3E8F4)),
-      'free' => ('Free for your company', const Color(0xFF182957), const Color(0xFFE3E8F4)),
+      'trial' => (dmy(p['till']).isEmpty ? 'Free trial' : 'Free trial till ${dmy(p['till'])}', C.brandInk, C.inset),
+      'ok' => (dmy(p['till']).isEmpty ? 'Paid' : 'Paid till ${dmy(p['till'])}', C.brandInk, C.inset),
+      'free' => ('Free for your company', C.brandInk, C.inset),
       _ => ('', ModC.muted, ModC.page),
     };
     final total = a['total'];
@@ -794,17 +795,17 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
       value: SysBars.lightTop(context), // (3.203.0) ui/sys_bars.dart
       child: RoyalPage(child: Scaffold(
         backgroundColor: ModC.page,
-        appBar: AppBar(
+        appBar: AppBar(flexibleSpace: const BarGround(), 
           automaticallyImplyLeading: !widget.gate,
           leading: widget.gate && s.siteHome
               ? IconButton(
                   key: const Key('pay-mods'), tooltip: tr('Your modules'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => s.pickModule(null))
               : null,
           title: Text(self ? 'My HR plan' : 'HR subscription',
-              mr: self ? 'माझा HR plan' : 'HR subscription', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              mr: self ? 'माझा HR plan' : 'HR subscription', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
           actions: [
-            if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(style: TextButton.styleFrom(foregroundColor: const Color(0xFFF1D27A)), onPressed: s.pickAnotherSite, child: const Text('Change site')),
-            if (widget.gate) IconButton(tooltip: tr('Sign out'), icon: const Icon(Icons.logout_rounded), onPressed: () => s.signOut()),
+            if (widget.gate && !s.siteHome && s.sites.length > 1) TextButton(style: TextButton.styleFrom(foregroundColor: C.brandInk), onPressed: s.pickAnotherSite, child: const Text('Change site')),
+            if (widget.gate) IconButton(tooltip: tr('Sign out'), icon: const Icon(Icons.logout_outlined), onPressed: () => s.signOut()),
           ],
         ),
         body: RefreshIndicator(
@@ -816,7 +817,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
             if (hrWords.isNotEmpty && st == 'paused') ...[
               _box(
                   m.Text(hrWords,
-                      key: const Key('pay-words'), style: const TextStyle(fontSize: 14.5, height: 1.4, color: ModC.red, fontWeight: FontWeight.w600)),
+                      key: const Key('pay-words'), style: const TextStyle(fontSize: 14, height: 1.4, color: ModC.red, fontWeight: FontWeight.w600)),
                   color: ModC.redSoft,
                   line: ModC.redSoft),
               const SizedBox(height: 12),
@@ -824,7 +825,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
             if (self) ...[
               if (st == 'paused' || st == 'due')
                 _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(state.$1, key: const Key('pay-state'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: state.$2)),
+                  Text(state.$1, key: const Key('pay-state'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: state.$2)),
                   const SizedBox(height: 6),
                   Text('${company.isEmpty ? 'Your company' : company} has chosen that each employee pays for his own HR. Pay for $per to keep using it.',
                       style: const TextStyle(fontSize: 14, height: 1.45, color: ModC.muted)),
@@ -833,11 +834,11 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
                 _pill(state.$1, state.$2, state.$3),
               const SizedBox(height: 14),
               _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('HR – one person', mr: 'HR – एक व्यक्ती', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ModC.navy)),
+                const Text('HR – one person', mr: 'HR – एक व्यक्ती', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ModC.navy)),
                 const SizedBox(height: 6),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   m.Text(total == null ? '–' : rupees(total),
-                      key: const Key('pay-total'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: ModC.navy)),
+                      key: const Key('pay-total'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600, color: ModC.navy)),
                   const SizedBox(width: 6),
                   Padding(
                       padding: const EdgeInsets.only(bottom: 6),
@@ -856,7 +857,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Row(children: [
-                      const Icon(Icons.check_circle_rounded, size: 18, color: ModC.gold),
+                      const Icon(Icons.check_circle_outlined, size: 18, color: ModC.gold),
                       const SizedBox(width: 10),
                       Expanded(child: Text(f.$1, mr: f.$2, style: const TextStyle(fontSize: 14, color: ModC.ink))),
                     ]),
@@ -872,7 +873,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
                 if (total != null) ...[
                   const SizedBox(height: 14),
                   Text(span.isEmpty ? 'To pay' : 'To pay for $span', style: const TextStyle(fontSize: 14, color: ModC.muted)),
-                  m.Text(rupees(total), key: const Key('pay-total'), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: ModC.navy)),
+                  m.Text(rupees(total), key: const Key('pay-total'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600, color: ModC.navy)),
                   const Text('Including all taxes', key: Key('pay-taxes'), style: TextStyle(fontSize: 13, color: ModC.muted)),
                   if ((a['bySite'] as List? ?? const []).isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -885,11 +886,11 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
               if ((a['bySite'] as List? ?? const []).isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _box(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Users counted', mr: 'मोजलेले users', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ModC.navy)),
+                  const Text('Users counted', mr: 'मोजलेले users', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ModC.navy)),
                   for (final r in (a['bySite'] as List).whereType<Map>()) _line('${r['name'] ?? siteShow(r['site'])}', '${r['n'] ?? 0}'),
                   const SizedBox(height: 8),
                   const Text('Counted on the bill date: every user with HR access who is active. A user at two sites is counted once.',
-                      style: TextStyle(fontSize: 12.5, height: 1.4, color: ModC.muted)),
+                      style: TextStyle(fontSize: 13, height: 1.4, color: ModC.muted)),
                 ])),
               ],
               if (!canPay && st != 'ok' && st != 'free') ...[
@@ -902,25 +903,25 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
             ],
             if ('${p['why'] ?? ''}'.isNotEmpty) ...[
               const SizedBox(height: 12),
-              m.Text('${p['why']}', style: const TextStyle(fontSize: 13.5, color: ModC.red)),
+              m.Text('${p['why']}', style: const TextStyle(fontSize: 14, color: ModC.red)),
             ],
             // (the demo) the UPI payment by hand: the UPI ID, the amount, the remark – each copied with one tap
             if (_upi != null && !_open) ...[
               const SizedBox(height: 12),
               _box(Column(key: const Key('pay-upi-hand'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Text('Pay by UPI', mr: 'UPI ने भरा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ModC.navy)),
+                const Text('Pay by UPI', mr: 'UPI ने भरा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ModC.navy)),
                 for (final (k, label, v) in [('pa', 'UPI ID', _upi!['pa'] ?? ''), ('am', 'Amount (₹)', _upi!['am'] ?? ''), ('tn', 'Remark', _upi!['tn'] ?? '')])
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Row(children: [
-                      SizedBox(width: 96, child: Text(label, style: const TextStyle(fontSize: 13.5, color: ModC.muted))),
+                      SizedBox(width: 96, child: Text(label, style: const TextStyle(fontSize: 14, color: ModC.muted))),
                       Expanded(
                           child:
-                              SelectableText(v, key: Key('pay-upi-$k'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: ModC.ink))),
+                              SelectableText(v, key: Key('pay-upi-$k'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ModC.ink))),
                       IconButton(
                         key: Key('pay-copy-$k'),
                         tooltip: tr('Copy'),
-                        icon: const Icon(Icons.copy_rounded, size: 19, color: ModC.navy),
+                        icon: const Icon(Icons.copy_outlined, size: 19, color: ModC.navy),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: v));
                           toast(context, bi('Copied', 'Copy झाले'));
@@ -957,12 +958,12 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
                 onPressed: _busy ? null : _pay,
                 child: _busy
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white))
-                    : m.Text('${tr('Pay')} ${rupees(total)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                    : m.Text('${tr('Pay')} ${rupees(total)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               ),
             if (canPay && total != null && !_open) ...[
               const SizedBox(height: 10),
               const Text('Secure payment – including all taxes',
-                  mr: 'सुरक्षित payment – सर्व कर धरून', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: ModC.muted)),
+                  mr: 'सुरक्षित payment – सर्व कर धरून', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: ModC.muted)),
             ],
             if (_reading)
               const Padding(
@@ -973,9 +974,9 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _box(Widget child, {Color color = Colors.white, Color line = ModC.line}) => Container(
+  Widget _box(Widget child, {Color color = C.card, Color line = ModC.line}) => Container(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20), border: Border.all(color: line)),
+        decoration: BoxDecoration(color: fillOf(color), borderRadius: BorderRadius.circular(20), border: Border.all(color: line)),
         child: child,
       );
 
@@ -986,8 +987,8 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
           child: Container(
             key: key,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-            child: Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: fg)),
+            decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(999)),
+            child: Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)),
           ),
         );
 
@@ -995,7 +996,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
         padding: const EdgeInsets.only(top: 10),
         child: Row(children: [
           Expanded(child: Text(a, style: const TextStyle(fontSize: 14, color: ModC.muted))),
-          m.Text(b, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ModC.ink)),
+          m.Text(b, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ModC.ink)),
         ]),
       );
 }

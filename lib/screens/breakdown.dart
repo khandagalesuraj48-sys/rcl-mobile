@@ -17,6 +17,7 @@ import 'forms.dart' show MachinePicker;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 Future<void> openBreakdown(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BreakdownScreen()));
 
@@ -145,11 +146,11 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
-          title: const TwoLang('Breakdown', 'ब्रेकडाउन', size: 20, weight: FontWeight.w700),
+        appBar: AppBar(flexibleSpace: const BarGround(), 
+          title: const TwoLang('Breakdown', 'ब्रेकडाउन', size: 20, weight: FontWeight.w600),
           actions: withAsk([const GuideButton('brk'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
           bottom: TabBar(
-            labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+            labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             tabs: [
               Tab(key: const Key('bt-day'), child: Text('Daily status')),
               Tab(key: const Key('bt-days'), child: Text('Saved days')),
@@ -178,7 +179,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
         itemBuilder: (_, i) {
           if (i > 0) return _card(x, list[i - 1], i, can);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Every machinery on site: Working or Breakdown. A machinery under breakdown can still take diesel and have Log Book entries.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+            Text('Every machinery on site: Working or Breakdown. A machinery under breakdown can still take diesel and have Log Book entries.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
             const SizedBox(height: 10),
             DateField(key: const Key('bk-date'), label: 'Date', value: date, clear: false, last: x.today.isEmpty ? null : parseKey(x.today), onChanged: (v) {
               setState(() => date = v);
@@ -199,7 +200,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: x.report != null ? C.greenSoft : C.amberSoft, borderRadius: BorderRadius.circular(14)),
-              child: Text(x.statusText, key: const Key('bk-status'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: x.report != null ? C.greenDark : C.amber, height: 1.35)),
+              child: Text(x.statusText, key: const Key('bk-status'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: x.report != null ? C.greenDark : C.amber, height: 1.35)),
             ),
             const SizedBox(height: 8),
             Row(children: [
@@ -207,7 +208,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
               const SizedBox(width: 6),
               Pill('Breakdown $nb', color: C.red, bg: C.redSoft),
               const SizedBox(width: 8),
-              Expanded(child: Text('${list.length} machinery shown', style: const TextStyle(fontSize: 12.5, color: C.muted))),
+              Expanded(child: Text('${list.length} machinery shown', style: const TextStyle(fontSize: 13, color: C.muted))),
             ]),
             const SizedBox(height: 8),
             TextField(key: const Key('bk-q'), onChanged: (v) => setState(() => q = v), decoration: InputDecoration(hintText: tr('Search machinery / owner…'), prefixIcon: const Icon(Icons.search_rounded), isDense: true)),
@@ -220,8 +221,8 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
                   icon: const Icon(Icons.check_rounded),
                   label: Text(x.submitWord),
                 ),
-              if (can && x.report != null) OutlinedButton.icon(key: const Key('bk-del'), onPressed: busy ? null : _delete, icon: const Icon(Icons.delete_outline_rounded, color: C.red), label: Text('Delete this day')),
-              OutlinedButton.icon(key: const Key('bk-print'), onPressed: () => printDoc(context, s, x.dayDoc(list, owns)), icon: const Icon(Icons.print_rounded), label: Text('Print')),
+              if (can && x.report != null) OutlinedButton.icon(key: const Key('bk-del'), onPressed: busy ? null : _delete, icon: const Icon(Icons.delete_outlined, color: C.red), label: Text('Delete this day')),
+              OutlinedButton.icon(key: const Key('bk-print'), onPressed: () => printDoc(context, s, x.dayDoc(list, owns)), icon: const Icon(Icons.print_outlined), label: Text('Print')),
               if (can)
                 OutlinedButton(
                   key: const Key('bk-clear'),
@@ -246,21 +247,21 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
       key: ValueKey('bk-${m['id']}'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: st.bd ? const Color(0xFFFFF7F6) : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: st.bd ? C.red : C.line, width: st.bd ? 1.4 : 1)),
+      decoration: BoxDecoration(color: st.bd ? C.bg : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: st.bd ? C.red : C.line, width: st.bd ? 1.4 : 1)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 26, child: Text('$i', style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w700))),
+          SizedBox(width: 26, child: Text('$i', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600))),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${m['id']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              Text([if ('${m['owner'] ?? ''}'.isNotEmpty) '${m['owner']}', '${m['ownership'] ?? ''}'].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text('${m['id']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text([if ('${m['owner'] ?? ''}'.isNotEmpty) '${m['owner']}', '${m['ownership'] ?? ''}'].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
           if (sn != null)
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('Since ${showDate(sn.from)}', style: const TextStyle(fontSize: 12, color: C.muted)),
-              Text('${sn.days} day${sn.days == 1 ? '' : 's'}', key: Key('bk-days-${m['id']}'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sn.days >= 7 ? C.red : C.ink)),
+              Text('Since ${showDate(sn.from)}', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text('${sn.days} day${sn.days == 1 ? '' : 's'}', key: Key('bk-days-${m['id']}'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sn.days >= 7 ? C.red : C.ink)),
             ]),
         ]),
         const SizedBox(height: 8),
@@ -268,7 +269,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
           SegmentedButton<String>(
             key: Key('bk-sw-${m['id']}'),
             segments: [
-              ButtonSegment(value: 'Working', label: Text('Working'), icon: const Icon(Icons.check_circle_outline_rounded)),
+              ButtonSegment(value: 'Working', label: Text('Working'), icon: const Icon(Icons.check_circle_outlined)),
               ButtonSegment(value: 'Breakdown', label: Text('Breakdown'), icon: const Icon(Icons.build_circle_outlined)),
             ],
             selected: {st.status},
@@ -294,7 +295,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
 
   // ---------- the saved days ----------
   Widget _days(BkDay x) => ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-        Text('Tap a day to open it – change or delete it there.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text('Tap a day to open it – change or delete it there.', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         if (x.reports.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No day saved yet.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
         for (final r in x.reports)
@@ -314,8 +315,8 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(showDate('${r['date']}'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: r['date'] == x.date ? C.green : C.ink)),
-                      Text([if ('${r['by'] ?? ''}'.isNotEmpty) '${r['by']}', '${r['at'] ?? ''}'].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      Text(showDate('${r['date']}'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: r['date'] == x.date ? C.green : C.ink)),
+                      Text([if ('${r['by'] ?? ''}'.isNotEmpty) '${r['by']}', '${r['at'] ?? ''}'].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                     ]),
                   ),
                   Pill('${r['total']} machinery', color: C.slate, bg: C.slateSoft),
@@ -335,7 +336,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
     final owners = {for (final m in master) if ('${m['owner'] ?? ''}'.isNotEmpty) '${m['owner']}'}.toList()..sort();
     final tot = (site: rows.fold<int>(0, (a, r) => a + r.site), bd: rows.fold<int>(0, (a, r) => a + r.bd), work: rows.fold<int>(0, (a, r) => a + r.work), times: rows.fold<int>(0, (a, r) => a + r.times));
     return ListView(key: const Key('bp-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-      Text('How many days each machinery was under breakdown.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+      Text('How many days each machinery was under breakdown.', style: const TextStyle(fontSize: 13, color: C.muted)),
       const SizedBox(height: 10),
       Row(children: [
         Expanded(child: DateField(key: const Key('bp-from'), label: 'From', value: pFrom, clear: false, onChanged: (v) => setState(() => pFrom = v))),
@@ -345,7 +346,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
       const SizedBox(height: 8),
       SegmentedButton<String>(
         key: const Key('bp-view'),
-        segments: [for (final v in kBpViews.entries) ButtonSegment(value: v.key, label: Text(v.value, style: const TextStyle(fontSize: 12.5)))],
+        segments: [for (final v in kBpViews.entries) ButtonSegment(value: v.key, label: Text(v.value, style: const TextStyle(fontSize: 13)))],
         selected: {pView},
         onSelectionChanged: (v) => setState(() => pView = v.first),
       ),
@@ -368,7 +369,7 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
               if (m != null) setState(() => pNo = m.id);
             },
             child: Row(children: [
-              Expanded(child: Text(pNo.isEmpty ? 'All machinery' : pNo, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: pNo.isEmpty ? C.faint : C.ink))),
+              Expanded(child: Text(pNo.isEmpty ? 'All machinery' : pNo, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: pNo.isEmpty ? C.faint : C.ink))),
               if (pNo.isNotEmpty) InkWell(onTap: () => setState(() => pNo = ''), child: const Icon(Icons.close_rounded, size: 18, color: C.muted)),
             ]),
           ),
@@ -376,8 +377,8 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
       ]),
       SwitchListTile(key: const Key('bp-only'), contentPadding: EdgeInsets.zero, value: pOnly, onChanged: (v) => setState(() => pOnly = v), title: Text('Only machinery with breakdown', style: const TextStyle(fontSize: 14))),
       Wrap(spacing: 8, children: [
-        OutlinedButton.icon(key: const Key('bp-print'), onPressed: () => printDoc(context, s, bpDoc(rows, pView, pFrom, pTo, own: pOwn, owner: pOwner)), icon: const Icon(Icons.print_rounded), label: Text('Print')),
-        OutlinedButton.icon(key: const Key('bp-xls'), onPressed: () => shareDocXlsx(s, bpXlsDoc(rows, pFrom, pTo), bare: true), icon: const Icon(Icons.table_view_rounded), label: Text('Excel')),
+        OutlinedButton.icon(key: const Key('bp-print'), onPressed: () => printDoc(context, s, bpDoc(rows, pView, pFrom, pTo, own: pOwn, owner: pOwner)), icon: const Icon(Icons.print_outlined), label: Text('Print')),
+        OutlinedButton.icon(key: const Key('bp-xls'), onPressed: () => shareDocXlsx(s, bpXlsDoc(rows, pFrom, pTo), bare: true), icon: const Icon(Icons.table_view_outlined), label: Text('Excel')),
         OutlinedButton(
           key: const Key('bp-clear'),
           onPressed: () => setState(() {
@@ -418,8 +419,8 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
   }
 
   Widget _fig(String l, String v, {Color tone = C.ink}) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(l, style: const TextStyle(fontSize: 11.5, color: C.muted)),
-        Text(v, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: tone)),
+        Text(l, style: const TextStyle(fontSize: 13, color: C.muted)),
+        Text(v, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tone)),
       ]);
 
   Widget _ownerCard(String owner, String ownership, int n, int site, int bd, int work, int times) => Container(
@@ -428,8 +429,8 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(16)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(owner, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-          Text('$n machinery · $ownership', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text(owner, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Text('$n machinery · $ownership', style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 6),
           Wrap(spacing: 14, runSpacing: 4, children: [_fig('On site', '$site'), _fig('Breakdown', '$bd', tone: bd > 0 ? C.red : C.ink), _fig('Working', '$work'), _fig('%', bpPct(bd, site)), if (times > 0) _fig('Times', '$times')]),
         ]),
@@ -439,13 +440,13 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
         key: ValueKey('bpm-${r.no}'),
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: r.bd > 0 ? C.red : C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: r.bd > 0 ? C.red : C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(r.no, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-          Text([r.type, if (owner) r.owner, if (owner) r.ownership].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text(r.no, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Text([r.type, if (owner) r.owner, if (owner) r.ownership].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 6),
           Wrap(spacing: 14, runSpacing: 4, children: [_fig('On site', '${r.site}'), _fig('Breakdown', '${r.bd}', tone: r.bd > 0 ? C.red : C.ink), _fig('Working', '${r.work}'), _fig('%', bpPct(r.bd, r.site)), if (r.times > 0) _fig('Times', '${r.times}')]),
-          if (r.why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r.why.join(' · '), style: const TextStyle(fontSize: 12.5, height: 1.35))),
+          if (r.why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r.why.join(' · '), style: const TextStyle(fontSize: 13, height: 1.35))),
         ]),
       );
 }

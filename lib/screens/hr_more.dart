@@ -26,6 +26,7 @@ import '../ui/widgets.dart';
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_me.dart' show docReady, kMeSky;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? d) {
@@ -102,12 +103,12 @@ class _HrSignInState extends State<HrSignIn> {
   Widget build(BuildContext context) {
     final api = SessionScope.read(context).api;
     return ListView(key: const Key('hr-signin'), padding: const EdgeInsets.fromLTRB(20, 24, 20, 40), children: [
-      Text('Sign in to HR', mr: 'HR मध्ये sign in करा', style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: sk.ink)),
+      Text('Sign in to HR', mr: 'HR मध्ये sign in करा', style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
       const SizedBox(height: 6),
-      Text('You signed out of HR. The ERP is still open. Give your password to open HR again.', mr: 'तुम्ही HR मधून sign out केले आहे. ERP चालू आहे. HR परत उघडायला तुमचा password द्या.', style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4)),
+      Text('You signed out of HR. The ERP is still open. Give your password to open HR again.', mr: 'तुम्ही HR मधून sign out केले आहे. ERP चालू आहे. HR परत उघडायला तुमचा password द्या.', style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4)),
       const SizedBox(height: 16),
       hrCard([
-        m.Text(_mail, key: const Key('hr-signin-mail'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
+        m.Text(_mail, key: const Key('hr-signin-mail'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
         const SizedBox(height: 12),
         TextField(
           key: const Key('hr-signin-pass'),
@@ -126,7 +127,7 @@ class _HrSignInState extends State<HrSignIn> {
       if (otp) ...[
         const SizedBox(height: 12),
         hrCard([
-          Text('Or a code by e-mail', mr: 'किंवा e-mail वर code', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text('Or a code by e-mail', mr: 'किंवा e-mail वर code', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: 8),
           if (!sent)
             OutlinedButton(key: const Key('hr-signin-send'), onPressed: busy ? null : () => _run(() async {
@@ -139,7 +140,7 @@ class _HrSignInState extends State<HrSignIn> {
                   }
                 }, open: false), child: const Text('Send me a code', mr: 'मला code पाठवा')),
           if (sent) ...[
-            if (left.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: m.Text(left, key: const Key('hr-signin-left'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted, height: 1.35))),
+            if (left.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: m.Text(left, key: const Key('hr-signin-left'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted, height: 1.35))),
             TextField(key: const Key('hr-signin-code'), controller: code, keyboardType: TextInputType.number, maxLength: 6, decoration: InputDecoration(labelText: _t('The code of your e-mail', 'E-mail वर आलेला code'), border: const OutlineInputBorder())),
             FilledButton(key: const Key('hr-signin-code-go'), onPressed: busy ? null : () => _run(() async => api.auth({'action': 'otpLogin', 'email': _mail, 'code': code.text.trim()})), child: const Text('Open HR', mr: 'HR उघडा')),
           ],
@@ -220,7 +221,7 @@ class _NewEmployeesScreenState extends State<NewEmployeesScreen> {
               child: ListView(key: const Key('ne-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (setup['may'] == true)
                   FilledButton.icon(key: const Key('ne-new'), onPressed: () => _form(null), icon: const Icon(Icons.person_add_alt_1_outlined), label: const Text('Add employee', mr: 'Employee जोडा')),
-                if (goes.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: m.Text(_t('Goes to: $goes', 'कोणाकडे जाईल: $goes'), key: const Key('ne-goes'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
+                if (goes.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: m.Text(_t('Goes to: $goes', 'कोणाकडे जाईल: $goes'), key: const Key('ne-goes'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
                 const SizedBox(height: 12),
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('ne-err')),
                 if (rows.isEmpty && err.isEmpty) InfoLine(_t('You have not added anybody here yet.', 'तुम्ही अजून कोणाला जोडलेले नाही.'), help: false, key: const Key('ne-none')),
@@ -231,7 +232,7 @@ class _NewEmployeesScreenState extends State<NewEmployeesScreen> {
                       Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            m.Text('${d['name'] ?? ''}'.isEmpty ? 'Draft' : '${d['name']}', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                            m.Text('${d['name'] ?? ''}'.isEmpty ? 'Draft' : '${d['name']}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                             m.Text(
                                 switch ('${d['status']}') {
                                   'draft' => _t('Draft · saved ${_dmy(d['updated_at'])}', 'Draft · ${_dmy(d['updated_at'])} ला save'),
@@ -239,7 +240,7 @@ class _NewEmployeesScreenState extends State<NewEmployeesScreen> {
                                   'rejected' => _t('Rejected: ${d['note'] ?? ''}', 'Reject: ${d['note'] ?? ''}'),
                                   _ => _t('Approved ${_dmy(d['decided_at'])}', '${_dmy(d['decided_at'])} ला approve'),
                                 },
-                                style: TextStyle(fontSize: 12.5, color: '${d['status']}' == 'rejected' ? const Color(0xFFC22A1B) : sk.muted, height: 1.35)),
+                                style: TextStyle(fontSize: 13, color: '${d['status']}' == 'rejected' ? C.bad : sk.muted, height: 1.35)),
                           ]),
                         ),
                         () {
@@ -252,14 +253,14 @@ class _NewEmployeesScreenState extends State<NewEmployeesScreen> {
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFF4F6FB), borderRadius: BorderRadius.circular(14)),
+                          decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(14)),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            Text('Employee code', mr: 'Employee code', style: TextStyle(fontSize: 12, color: sk.muted)),
-                            m.Text('${(d['result'] as Map)['code'] ?? ''}', key: Key('ne-code-${d['id']}'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
+                            Text('Employee code', mr: 'Employee code', style: TextStyle(fontSize: 13, color: sk.muted)),
+                            m.Text('${(d['result'] as Map)['code'] ?? ''}', key: Key('ne-code-${d['id']}'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                             if ('${(d['result'] as Map)['signin_email'] ?? ''}'.isNotEmpty) ...[
                               const SizedBox(height: 6),
-                              Text('Sign-in', mr: 'Sign-in', style: TextStyle(fontSize: 12, color: sk.muted)),
-                              m.Text('${(d['result'] as Map)['signin_email']}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
+                              Text('Sign-in', mr: 'Sign-in', style: TextStyle(fontSize: 13, color: sk.muted)),
+                              m.Text('${(d['result'] as Map)['signin_email']}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                             ],
                             const SizedBox(height: 6),
                             m.Text(
@@ -268,7 +269,7 @@ class _NewEmployeesScreenState extends State<NewEmployeesScreen> {
                                   'has' => _t('He already had a sign-in.', 'त्याच्याकडे आधीच sign-in होता.'),
                                   _ => _t('Sign-in: the HR Admin gives it on the web (HR › Employees › New employees › Give sign-in).', 'Sign-in: HR Admin web वरून देतो (HR › Employees › New employees › Give sign-in).'),
                                 },
-                                style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                                style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
                           ]),
                         ),
                       ],
@@ -453,10 +454,10 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           key: const Key('nef-sent'),
           title: const Text('Sent for verification', mr: 'Verification ला पाठवले'),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (waits.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: m.Text(_t('Now: $waits', 'आता: $waits'), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))),
+            if (waits.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: m.Text(_t('Now: $waits', 'आता: $waits'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
             ..._goesTo(),
             const SizedBox(height: 10),
-            Text('You see where it stands in "Added by me". If it is rejected, the reason comes there – put it right and send again.', mr: 'तो कुठे आहे ते "मी जोडलेले" मध्ये दिसते. Reject झाला तर कारण तिथे येते – दुरुस्त करून पुन्हा पाठवा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+            Text('You see where it stands in "Added by me". If it is rejected, the reason comes there – put it right and send again.', mr: 'तो कुठे आहे ते "मी जोडलेले" मध्ये दिसते. Reject झाला तर कारण तिथे येते – दुरुस्त करून पुन्हा पाठवा.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
           ]),
           actions: [TextButton(key: const Key('nef-sent-ok'), onPressed: () => Navigator.of(dc).pop(), child: const Text('OK', mr: 'ठीक'))],
         ),
@@ -501,9 +502,9 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
   Widget _sec(String en, String mr, String subEn, String subMr) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: 2),
-          Text(subEn, mr: subMr, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Text(subEn, mr: subMr, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
         ]),
       );
   Widget _choice(String key, bool on, String title, String sub, VoidCallback tap) => InkWell(
@@ -512,14 +513,14 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
         borderRadius: BorderRadius.circular(14),
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          decoration: BoxDecoration(color: on ? const Color(0xFFE8EEFB) : null, border: Border.all(color: on ? const Color(0xFF1F5FD0) : sk.line, width: on ? 1.6 : 1), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: on ? C.inset : null, border: Border.all(color: on ? C.brandInk : sk.line, width: on ? 1.6 : 1), borderRadius: BorderRadius.circular(14)),
           child: Row(children: [
-            Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? const Color(0xFF1F5FD0) : sk.muted),
+            Icon(on ? Icons.radio_button_checked_outlined : Icons.radio_button_unchecked_outlined, size: 20, color: on ? C.muted : sk.muted),
             const SizedBox(width: 10),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              m.Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-              m.Text(sub, style: TextStyle(fontSize: 12, color: sk.muted)),
+              m.Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+              m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted)),
             ])),
           ]),
         ),
@@ -531,18 +532,18 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
     Widget row(String n, String title, String sub, Color c) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(radius: 13, backgroundColor: c, child: m.Text(n, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.white))),
+            CircleAvatar(radius: 13, backgroundColor: fillOf(c), child: m.Text(n, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white))),
             const SizedBox(width: 10),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              m.Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-              m.Text(sub, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+              m.Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+              m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
             ])),
           ]),
         );
     return [
-      for (final (i, x) in g.indexed) row('${i + 1}', '${x['name']}', x['stage'] == 'verify' ? _t('Verifies the documents and the form', 'Verify करतो – कागद आणि form तपासतो') : _t('Approves', 'Approve करतो'), x['stage'] == 'verify' ? const Color(0xFFD98A00) : const Color(0xFF1B306B)),
-      row('${g.length + 1}', _t('Employee is made', 'Employee बनतो'), _t('After the last approval: his employee code, and his sign-in goes to his e-mail.', 'शेवटच्या approval नंतर: त्याचा employee code, आणि sign-in त्याच्या e-mail वर जातो.'), const Color(0xFF14213D)),
+      for (final (i, x) in g.indexed) row('${i + 1}', '${x['name']}', x['stage'] == 'verify' ? _t('Verifies the documents and the form', 'Verify करतो – कागद आणि form तपासतो') : _t('Approves', 'Approve करतो'), x['stage'] == 'verify' ? C.gold : C.brandInk),
+      row('${g.length + 1}', _t('Employee is made', 'Employee बनतो'), _t('After the last approval: his employee code, and his sign-in goes to his e-mail.', 'शेवटच्या approval नंतर: त्याचा employee code, आणि sign-in त्याच्या e-mail वर जातो.'), C.ink),
     ];
   }
 
@@ -570,22 +571,22 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           Text(widget.setup['ai'] == true ? 'Take photos of the documents. Lion reads them and fills the form. Please check it in the next step.' : 'Attach the documents. (Lion is not switched on for you. Please fill the form manually.)',
               mr: widget.setup['ai'] == true ? 'त्याच्या कागदांचे photo काढा. Lion ते वाचून form भरतो – पुढच्या पायरीवर तपासा.' : 'त्याचे कागद जोडा. (तुमच्यासाठी Lion चालू नाही: form हाताने भरा.)', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
           const SizedBox(height: 12),
-          Text('Documents to attach', mr: 'जोडायचे कागद', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
+          Text('Documents to attach', mr: 'जोडायचे कागद', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
           const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final k in kinds.entries)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: docs.any((d) => '${d['kind']}' == k.key) ? const Color(0xFFE3E8F5) : sk.blank, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: docs.any((d) => '${d['kind']}' == k.key) ? C.inset : fillOf(sk.blank), borderRadius: BorderRadius.circular(999)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(docs.any((d) => '${d['kind']}' == k.key) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 15, color: docs.any((d) => '${d['kind']}' == k.key) ? const Color(0xFF14234E) : sk.muted),
+                  Icon(docs.any((d) => '${d['kind']}' == k.key) ? Icons.check_circle_outlined : Icons.radio_button_unchecked_outlined, size: 15, color: docs.any((d) => '${d['kind']}' == k.key) ? C.ink : sk.muted),
                   const SizedBox(width: 5),
-                  Flexible(child: m.Text(k.value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.ink))),
+                  Flexible(child: m.Text(k.value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink))),
                 ]),
               ),
           ]),
           const SizedBox(height: 6),
-          Text('One clear photo for each document, with the whole page visible. Up to 12. Remaining documents can be added later from the employee page.', mr: 'प्रत्येक कागदाचा एक photo – स्पष्ट, पूर्ण कागद चित्रात. जास्तीत जास्त 12. आत्ता नसलेला कागद नंतर त्याच्या पानावरून जोडता येतो.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Text('One clear photo for each document, with the whole page visible. Up to 12. Remaining documents can be added later from the employee page.', mr: 'प्रत्येक कागदाचा एक photo – स्पष्ट, पूर्ण कागद चित्रात. जास्तीत जास्त 12. आत्ता नसलेला कागद नंतर त्याच्या पानावरून जोडता येतो.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
           const SizedBox(height: 10),
           if (docs.isEmpty) Text('No document attached yet.', mr: 'अजून कागद जोडलेला नाही.', style: TextStyle(fontSize: 13, color: sk.muted)),
           for (final (i, d) in docs.indexed)
@@ -599,7 +600,7 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
               trailing: IconButton(key: Key('nef-doc-x-$i'), icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => docs.removeAt(i))),
             ),
           const SizedBox(height: 8),
-          if (said.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: m.Text(said, key: const Key('nef-said'), style: TextStyle(fontSize: 12.5, color: sk.muted))),
+          if (said.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: m.Text(said, key: const Key('nef-said'), style: TextStyle(fontSize: 13, color: sk.muted))),
           Row(children: [
             _src('nef-camera', Icons.photo_camera_outlined, 'Camera', 'Camera', 'camera'),
             const SizedBox(width: 8),
@@ -620,24 +621,24 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
           _pick('nef-department', 'Department', 'Department', department, [for (final x in (widget.setup['departments'] as List? ?? const []).whereType<Map>()) ('${x['id']}', '${x['name']}')], (v) => department = v),
           _txt('address', 'Address', 'पत्ता', max: 300),
           _txt('salary', 'Monthly salary (₹) – proposed', 'महिन्याचा पगार (₹) – प्रस्ताव', type: TextInputType.number, max: 9),
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('This is only a proposal. After the employee is approved, it goes to HO HR or Super Admin for approval. Leave it empty if not decided.', mr: 'फक्त प्रस्ताव: तो approve झाल्यावर पगार HO HR / Super Admin च्या approval ला जातो. ठरला नसेल तर रिकामा ठेवा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-          if (ai.isNotEmpty) Text('Fields marked Lion are read from the documents. Please check them with the original.', mr: 'Lion लिहिलेली माहिती कागदावरून वाचलेली आहे – फक्त सूचना: कागद बघून तपासा.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('This is only a proposal. After the employee is approved, it goes to HO HR or Super Admin for approval. Leave it empty if not decided.', mr: 'फक्त प्रस्ताव: तो approve झाल्यावर पगार HO HR / Super Admin च्या approval ला जातो. ठरला नसेल तर रिकामा ठेवा.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
+          if (ai.isNotEmpty) Text('Fields marked Lion are read from the documents. Please check them with the original.', mr: 'Lion लिहिलेली माहिती कागदावरून वाचलेली आहे – फक्त सूचना: कागद बघून तपासा.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
         ];
       case 3:
         final all = (widget.setup['places'] as List? ?? const []).whereType<Map>().toList();
         return [
           Row(children: [
-            Icon(Icons.apartment_rounded, size: 20, color: sk.ink),
+            Icon(Icons.apartment_outlined, size: 20, color: sk.ink),
             const SizedBox(width: 8),
-            Expanded(child: m.Text('${widget.setup['site_name'] ?? siteShow(widget.setup['site'])}', key: const Key('nef-site'), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
+            Expanded(child: m.Text('${widget.setup['site_name'] ?? siteShow(widget.setup['site'])}', key: const Key('nef-site'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
           ]),
-          Padding(padding: const EdgeInsets.only(top: 2, left: 28), child: Text('He joins this site. For another site, open that site first.', mr: 'तो या site वर येतो. दुसऱ्या site साठी आधी ती site उघडा.', style: TextStyle(fontSize: 12.5, color: sk.muted))),
+          Padding(padding: const EdgeInsets.only(top: 2, left: 28), child: Text('He joins this site. For another site, open that site first.', mr: 'तो या site वर येतो. दुसऱ्या site साठी आधी ती site उघडा.', style: TextStyle(fontSize: 13, color: sk.muted))),
           const SizedBox(height: 14),
           _sec('Where can the employee punch?', 'तो कुठे punch करू शकतो?', 'IN and OUT count only at a work location.', 'IN / OUT फक्त work place च्या आत धरला जातो.'),
           _choice('nef-all', !selected, _t('All places of the site', 'Site ची सगळी ठिकाणं'), _t('${all.length} now – and every place added later', 'आत्ता ${all.length} – आणि नंतर जोडलेली प्रत्येक'), () => setState(() => selected = false)),
           const SizedBox(height: 8),
           _choice('nef-sel', selected, _t('Selected places only', 'फक्त निवडलेली ठिकाणं'), _t(selected ? '${places.length} ticked' : 'Tick the places below', selected ? '${places.length} निवडली' : 'खाली ठिकाणं निवडा'), () => setState(() => selected = true)),
-          if (selected && all.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('No work location is added for this site yet.', mr: 'या site वर अजून work place बनवलेली नाही.', style: TextStyle(fontSize: 12.5, color: sk.muted))),
+          if (selected && all.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('No work location is added for this site yet.', mr: 'या site वर अजून work place बनवलेली नाही.', style: TextStyle(fontSize: 13, color: sk.muted))),
           if (selected)
             for (final x in all)
               CheckboxListTile(key: Key('nef-place-${x['id']}'), dense: true, contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: places.contains('${x['id']}'), title: m.Text('${x['name']}'), onChanged: (v) => setState(() => v == true ? places.add('${x['id']}') : places.remove('${x['id']}'))),
@@ -648,14 +649,14 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
               key: Key('nef-rep-$i'),
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
-              decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(14)),
               child: Row(children: [
-                CircleAvatar(radius: 13, backgroundColor: const Color(0xFF14213D), child: m.Text('${i + 1}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.white))),
+                CircleAvatar(radius: 13, backgroundColor: C.brand, child: m.Text('${i + 1}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white))),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  m.Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-                  m.Text(i == 0 ? _t('Main · ${r['code'] ?? ''}', 'मुख्य · ${r['code'] ?? ''}') : '${r['code'] ?? ''}', style: TextStyle(fontSize: 12, color: sk.muted)),
+                  m.Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                  m.Text(i == 0 ? _t('Main · ${r['code'] ?? ''}', 'मुख्य · ${r['code'] ?? ''}') : '${r['code'] ?? ''}', style: TextStyle(fontSize: 13, color: sk.muted)),
                 ])),
                 IconButton(key: Key('nef-rep-x-$i'), icon: const Icon(Icons.close_rounded, size: 20), onPressed: () => setState(() => rep.removeAt(i))),
               ]),
@@ -726,10 +727,11 @@ class _NewEmployeeFormScreenState extends State<NewEmployeeFormScreen> {
                 onTap: () => setState(() => step = i + 1),
                 child: Container(
                   margin: EdgeInsets.only(right: i == 3 ? 0 : 6),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: step == i + 1 ? const Color(0xFF0F1F3D) : i + 1 < step ? const Color(0xFFE3E8F4) : (sk.dark ? const Color(0xFF1E1E21) : const Color(0xFFE6E9F2)), borderRadius: BorderRadius.circular(10)),
-                  child: m.Text('${i + 1} ${_t(n.$1, n.$2)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: step == i + 1 ? Colors.white : i + 1 < step ? const Color(0xFF13234D) : sk.muted)),
+                  decoration: BoxDecoration(color: step == i + 1 ? C.brand : i + 1 < step ? C.inset : (C.inset), borderRadius: BorderRadius.circular(10)),
+                  child: m.Text('${i + 1}\n${_t(n.$1, n.$2)}', maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600, color: step == i + 1 ? Colors.white : i + 1 < step ? C.ink : sk.muted)),
                 ),
               ),
             ),

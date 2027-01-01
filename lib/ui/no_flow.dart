@@ -10,8 +10,8 @@ import 'package:flutter/material.dart' as m show Text;
 
 import '../core/api.dart' show ApiError;
 import '../core/lang.dart';
-import 'hr_skin.dart';
 import 'widgets.dart' show showSheet;
+import 'tokens.dart';
 
 /// the server says: nobody is set to decide it ({ ok: false, words })
 bool isNoFlow(Object? state) => state is Map && state['ok'] == false;
@@ -37,15 +37,14 @@ class NoFlowCard extends StatelessWidget {
   final EdgeInsets margin;
   @override
   Widget build(BuildContext context) {
-    final dark = identical(sk, Sk.gold);
     return Container(
       margin: margin,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: dark ? const Color(0xFF2A2418) : const Color(0xFFFFF6E5), borderRadius: BorderRadius.circular(16), border: Border.all(color: dark ? const Color(0xFF5A4A26) : const Color(0xFFF1D9A6))),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.lock_clock_rounded, size: 20, color: dark ? const Color(0xFFE6C77A) : const Color(0xFF8A5A00)),
+        Icon(Icons.lock_clock_outlined, size: 20, color: C.gold),
         const SizedBox(width: 10),
-        Expanded(child: m.Text(noFlowText(words), style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: dark ? const Color(0xFFF3E2B6) : const Color(0xFF6B4500)))),
+        Expanded(child: m.Text(noFlowText(words), style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: C.gold))),
       ]),
     );
   }

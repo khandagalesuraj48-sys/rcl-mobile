@@ -81,7 +81,7 @@ void main() {
             const Bounce(child: Holder(name: 'bounce')),
             Expanded(child: TabSlide(index: tab, child: IndexedStack(index: tab, children: const [Holder(name: 'p0'), Holder(name: 'p1')]))),
             TextButton(key: const Key('tab'), onPressed: () => set(() => tab = 1 - tab), child: const Text('Tab')),
-            Turn(on: tab == 1, child: const Icon(Icons.add)),
+            Turn(on: tab == 1, child: const Icon(Icons.add_rounded)),
           ]),
         ),
       ),

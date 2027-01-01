@@ -30,6 +30,7 @@ import 'logbook.dart' show LogForm;
 import 'report_screen.dart' show openReport, reportOfPage;
 import 'settings.dart' show SettingsScreen;
 import 'start_page.dart' show openStartPage, startPagesFor;
+import '../ui/royal.dart';
 
 /// The pages he can open (the web's aiTabs: the page's name and its title) – for the guide and the page buttons of an answer.
 List<(String, String)> assistantTabs(Session s) {
@@ -487,7 +488,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     for (final m in re.allMatches(t)) {
       if (m.start > at) spans.add(TextSpan(text: t.substring(at, m.start)));
       if (m[1] != null) {
-        spans.add(TextSpan(text: m[1], style: const TextStyle(fontWeight: FontWeight.w700)));
+        spans.add(TextSpan(text: m[1], style: const TextStyle(fontWeight: FontWeight.w600)));
       } else {
         final tab = m[2]!.toLowerCase(), label = m[3]!;
         spans.add(_open(tab)
@@ -504,7 +505,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       onTap: () => _go(tab),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                        child: mt.Text('$label →', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.greenDark)),
+                        child: mt.Text('$label →', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.greenDark)),
                       ),
                     ),
                   ),
@@ -515,10 +516,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
       at = m.end;
     }
     if (at < t.length) spans.add(TextSpan(text: t.substring(at)));
-    return mt.Text.rich(TextSpan(children: spans), style: TextStyle(fontSize: 15.5, height: 1.42, color: color));
+    return mt.Text.rich(TextSpan(children: spans), style: TextStyle(fontSize: 16, height: 1.42, color: color));
   }
 
-  Widget _bubble(Widget child, {Color color = Colors.white, Color? border, bool right = false, Key? key}) => Align(
+  Widget _bubble(Widget child, {Color color = C.card, Color? border, bool right = false, Key? key}) => Align(
         key: key,
         alignment: right ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
@@ -526,7 +527,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
           decoration: BoxDecoration(
-            color: color,
+            color: fillOf(color),
             border: border == null ? null : Border.all(color: border),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
@@ -544,7 +545,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final m = chat.msgs[i], a = chat.a;
     switch (m.kind) {
       case AiKind.me:
-        return _bubble(mt.Text(m.text, style: const TextStyle(fontSize: 15.5, color: Colors.white, height: 1.35)), color: C.green, right: true, key: Key('ai-me-$i'));
+        return _bubble(mt.Text(m.text, style: const TextStyle(fontSize: 16, color: Colors.white, height: 1.35)), color: C.green, right: true, key: Key('ai-me-$i'));
       case AiKind.bot:
         return _bubble(
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -558,7 +559,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 iconSize: 20,
                 tooltip: tr('Listen'),
                 onPressed: () => _sayMsg(i),
-                icon: Icon(saying && sayingMsg == i ? Icons.stop_circle_outlined : Icons.volume_up_rounded, color: C.faint),
+                icon: Icon(saying && sayingMsg == i ? Icons.stop_circle_outlined : Icons.volume_up_outlined, color: C.faint),
               ),
             ),
           ]),
@@ -570,12 +571,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
           key: Key('ai-src-$i'),
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
           child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            mt.Text(m.text, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
+            mt.Text(m.text, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
             for (final c in m.chips)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(10)),
-                child: mt.Text(c, style: const TextStyle(fontSize: 12, color: C.slate)),
+                child: mt.Text(c, style: const TextStyle(fontSize: 13, color: C.slate)),
               ),
             // (3.61.0, Mechanical update-186) a note it just kept in its memory: taken out at once if he does not want it
             if (m.keptId != 0)
@@ -586,9 +587,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     minimumSize: const Size(0, 34),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    foregroundColor: C.red),
+                    foregroundColor: C.bad),
                 onPressed: m.keptId > 0 ? () => _unkeep(m) : null,
-                child: mt.Text(m.button, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                child: mt.Text(m.button, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               ),
           ]),
         );
@@ -610,15 +611,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
         return _bubble(
           key: Key('ai-err-$i'),
           color: C.redSoft,
-          border: const Color(0xFFF5C2BE),
+          border: C.line,
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            mt.Text(m.text, style: const TextStyle(fontSize: 15, color: C.red, fontWeight: FontWeight.w600, height: 1.35)),
+            mt.Text(m.text, style: const TextStyle(fontSize: 16, color: C.red, fontWeight: FontWeight.w600, height: 1.35)),
             if (m.retry.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: OutlinedButton(key: const Key('ai-retry'), onPressed: chat.busy ? null : () => chat.retry(m), child: const Text('Ask again')),
               ),
-            if (m.small.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: mt.Text(m.small, style: const TextStyle(fontSize: 12.5, color: C.muted))),
+            if (m.small.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: mt.Text(m.small, style: const TextStyle(fontSize: 13, color: C.muted))),
           ]),
         );
       case AiKind.card:
@@ -628,19 +629,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
           key: Key('ai-card-$i'),
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: m.live ? C.green : C.line, width: m.live ? 1.6 : 1)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: m.live ? C.green : C.line, width: m.live ? 1.6 : 1)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             mt.Text.rich(TextSpan(children: [
-              TextSpan(text: d.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+              TextSpan(text: d.title, style: const TextStyle(fontWeight: FontWeight.w600)),
               TextSpan(text: ' – ${w(const {'en': 'check, then Save', 'mr': 'तपासा, मग Save', 'hi': 'जाँचें, फिर Save'})}'),
-            ]), style: const TextStyle(fontSize: 15.5, color: C.ink)),
+            ]), style: const TextStyle(fontSize: 16, color: C.ink)),
             const SizedBox(height: 8),
             for (final l in d.lines)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(width: 92, child: mt.Text(l.$1, style: const TextStyle(fontSize: 13.5, color: C.muted))),
-                  Expanded(child: mt.Text(l.$2, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
+                  SizedBox(width: 92, child: mt.Text(l.$1, style: const TextStyle(fontSize: 14, color: C.muted))),
+                  Expanded(child: mt.Text(l.$2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                 ]),
               ),
             for (final n in d.notes)
@@ -649,7 +650,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 margin: const EdgeInsets.only(top: 6),
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(10)),
-                child: mt.Text(n, style: const TextStyle(fontSize: 13.5, color: Color(0xFF7A4A00))),
+                child: mt.Text(n, style: const TextStyle(fontSize: 14, color: C.gold)),
               ),
             const SizedBox(height: 10),
             SizedBox(
@@ -683,9 +684,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
         return _bubble(
           key: Key('ai-warn-$i'),
           color: C.amberSoft,
-          border: const Color(0xFFF2D49A),
+          border: C.line,
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            mt.Text(m.text, style: const TextStyle(fontSize: 15, height: 1.35, color: Color(0xFF7A4A00), fontWeight: FontWeight.w600)),
+            mt.Text(m.text, style: const TextStyle(fontSize: 16, height: 1.35, color: C.gold, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, children: [
               FilledButton(key: const Key('ai-force'), onPressed: m.live && !chat.busy ? () => chat.act('save', force: true) : null, child: mt.Text(ww(const {'en': 'Save anyway', 'mr': 'तरीही Save', 'hi': 'फिर भी Save'}))),
@@ -701,10 +702,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final c = chat, s = SessionScope.of(context);
     final ready = c.busy || c.doorOn ? const <AiReady>[] : c.a.readyFor(); // (3.215.0) no ⚡ cards with Lion Ask's one door – his answer
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Assistant', 'सहाय्यक', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Assistant', 'सहाय्यक', size: 20, weight: FontWeight.w600),
         actions: [
-          TextButton.icon(key: const Key('ai-new'), onPressed: c.busy ? null : () => c.reset(), icon: const Icon(Icons.add_comment_outlined, size: 20), label: const Text('New chat')),
+          TextButton.icon(key: const Key('ai-new'), style: TextButton.styleFrom(foregroundColor: Colors.white, disabledForegroundColor: C.onBrandSoft), onPressed: c.busy ? null : () => c.reset(), icon: const Icon(Icons.add_comment_outlined, size: 20), label: const Text('New chat')),
           const SizedBox(width: 6),
         ],
       ),
@@ -719,7 +720,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   key: const Key('ai-hist'),
                   style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                   onPressed: c.busy ? null : _history,
-                  icon: const Icon(Icons.history_rounded, size: 20),
+                  icon: const Icon(Icons.history_outlined, size: 20),
                   label: const Text('History')),
               const SizedBox(width: 4),
               TextButton.icon(
@@ -743,7 +744,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         Text('answers from this app\'s data only', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
                         Text(
                             '⚡ questions are answered by the app itself. A typed question and the figures it needs go to the Lion service. The assistant saves nothing by itself – an entry it prepares is saved only when you press Save.',
-                            style: const TextStyle(fontSize: 12, color: C.faint)),
+                            style: const TextStyle(fontSize: 13, color: C.faint)),
                       ]),
                     )
                   : _msg(i - 1),
@@ -761,8 +762,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 itemBuilder: (_, i) => ActionChip(
                   key: Key('ai-ready-${ready[i].id}'),
                   backgroundColor: C.amberSoft,
-                  side: const BorderSide(color: Color(0xFFF2D49A)),
-                  label: mt.Text('⚡ ${ready[i].q()}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF6B4300))),
+                  side: const BorderSide(color: C.line),
+                  label: mt.Text('⚡ ${ready[i].q()}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.gold)),
                   onPressed: () async {
                     await c.ready(ready[i].id);
                     _resume(); // (3.61.0) in a talk: it listens again once nothing is asked or said
@@ -777,7 +778,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
               decoration: BoxDecoration(color: liveState == 'say' ? C.blueSoft : C.greenSoft, borderRadius: BorderRadius.circular(16)),
               child: Row(children: [
-                Icon(liveState == 'say' ? Icons.volume_up_rounded : liveState == 'think' ? Icons.hourglass_top_rounded : Icons.mic_rounded, color: liveState == 'say' ? C.blue : C.green, size: 20),
+                Icon(liveState == 'say' ? Icons.volume_up_outlined : liveState == 'think' ? Icons.hourglass_top_outlined : Icons.mic_outlined, color: liveState == 'say' ? C.blue : C.green, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: GestureDetector(
@@ -793,7 +794,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           : liveState == 'think'
                               ? const {'en': 'Finding the answer…', 'mr': 'उत्तर शोधतो आहे…', 'hi': 'जवाब ढूँढ रहा हूँ…'}
                               : const {'en': 'Listening… speak now', 'mr': 'ऐकतो आहे… बोला', 'hi': 'सुन रहा हूँ… बोलिए'}),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   ),
                 ),
                 TextButton(key: const Key('ai-live-stop'), onPressed: () => _liveStop(), child: const Text('Stop')),
@@ -801,16 +802,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ),
           Container(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            decoration: BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 10, offset: const Offset(0, -3))]),
+            decoration: BoxDecoration(color: C.card, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 10, offset: const Offset(0, -3))]),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 // the talk: he speaks, it answers aloud (the web's microphone button)
                 IconButton.filledTonal(
                   key: const Key('ai-mic'),
                   tooltip: tr('Talk'),
-                  style: IconButton.styleFrom(backgroundColor: live ? C.green : C.greenSoft, foregroundColor: live ? Colors.white : C.green, minimumSize: const Size(48, 48)),
+                  style: IconButton.styleFrom(backgroundColor: live ? C.brand : C.greenSoft, foregroundColor: live ? Colors.white : C.brandInk, minimumSize: const Size(48, 48)),
                   onPressed: live && saying ? _interrupt : (c.busy && !live ? null : _liveStart), // (3.61.0) while it speaks: he speaks
-                  icon: Icon(live ? Icons.mic_rounded : Icons.mic_none_rounded),
+                  icon: Icon(live ? Icons.mic_outlined : Icons.mic_none_outlined),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -871,7 +872,7 @@ class _AiHistoryScreenState extends State<AiHistoryScreen> {
   Widget build(BuildContext context) {
     final a = widget.chat.a, chats = (r?['chats'] is List ? r!['chats'] as List : const []).whereType<Map>().toList();
     return Scaffold(
-      appBar: AppBar(title: mt.Text(a.aiL(const {'en': 'Your chats', 'mr': 'तुमच्या chats', 'hi': 'आपकी chats'}))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: mt.Text(a.aiL(const {'en': 'Your chats', 'mr': 'तुमच्या chats', 'hi': 'आपकी chats'}))),
       body: ListView(key: const Key('ai-hist-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
         mt.Text(a.aiL(_kOnly), style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
@@ -884,7 +885,7 @@ class _AiHistoryScreenState extends State<AiHistoryScreen> {
             key: Key('ai-chat-$i'),
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              title: mt.Text('${c['title'] ?? ''}'.isEmpty ? '–' : '${c['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: mt.Text('${c['title'] ?? ''}'.isEmpty ? '–' : '${c['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: mt.Text('${aiWhen('${c['at'] ?? ''}')} · ${c['n'] ?? 0} ${a.aiL(const {'en': 'question(s)', 'mr': 'प्रश्न', 'hi': 'सवाल'})}'),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).pop('${c['id']}'),
@@ -939,9 +940,9 @@ class _AiMemoryScreenState extends State<AiMemoryScreen> {
   Widget build(BuildContext context) {
     final a = widget.chat.a, notes = (r?['notes'] is List ? r!['notes'] as List : const []).whereType<Map>().toList();
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppBar(flexibleSpace: const BarGround(), 
           title: mt.Text(a.aiL(const {'en': 'What the assistant remembers about you', 'mr': 'Assistant ला तुमच्याबद्दल काय लक्षात आहे', 'hi': 'Assistant को आपके बारे में क्या याद है'}),
-              maxLines: 2, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+              maxLines: 2, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('ai-mem-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
         mt.Text(a.aiL(_kOnly), style: const TextStyle(fontSize: 13, color: C.muted)),
         mt.Text(a.aiL(const {'en': 'Tell it "remember …" to add a note; × takes one out.', 'mr': 'नवीन नोंदीसाठी "लक्षात ठेव …" असे सांगा; × ने काढा.', 'hi': 'नई बात के लिए "याद रखो …" कहें; × से हटाएँ।'}), style: const TextStyle(fontSize: 13, color: C.muted)),
@@ -955,7 +956,7 @@ class _AiMemoryScreenState extends State<AiMemoryScreen> {
             key: Key('ai-note-${n['id']}'),
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              title: mt.Text('${n['note'] ?? ''}', style: const TextStyle(fontSize: 15)),
+              title: mt.Text('${n['note'] ?? ''}', style: const TextStyle(fontSize: 16)),
               trailing: IconButton(
                 key: Key('ai-forget-${n['id']}'),
                 tooltip: tr('Take this out'),

@@ -4,10 +4,11 @@
  * left, Back or a row of the menu closes it; a swipe from the left edge of Home opens it (as the drawer did). The menu keeps its
  * colours (light). The web's menu on a phone does the same (Mechanical update-209). */
 import 'package:flutter/material.dart' hide Text;
+import 'tokens.dart';
 
 /// Put around the screen that shrinks; [PushBack.maybeOf] opens a menu behind it.
 class PushBack extends StatefulWidget {
-  const PushBack({super.key, required this.child, this.color = const Color(0xFFFAF8F2)});
+  const PushBack({super.key, required this.child, this.color = C.inset});
   final Widget child;
 
   /// What is behind the page (the menu's own colour).
@@ -71,7 +72,7 @@ class PushBackState extends State<PushBack> with SingleTickerProviderStateMixin 
     final size = MediaQuery.sizeOf(context), menu = _menu;
     // the same three layers always (the page keeps its state): the menu's ground, the menu, the page
     return ColoredBox(
-      color: widget.color,
+      color: fillOf(widget.color),
       child: Stack(children: [
         Positioned(
           left: 0,

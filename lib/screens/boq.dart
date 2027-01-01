@@ -26,6 +26,7 @@ import '../ui/widgets.dart';
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
+import '../ui/royal.dart';
 
 Future<void> openBoq(BuildContext context, {String vendor = '', bool newIfNone = false}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoqScreen(vendor: vendor, newIfNone: newIfNone)));
@@ -107,10 +108,10 @@ class _BoqScreenState extends State<BoqScreen> {
     final list = boqs.where((b) => vendor.isEmpty || b['vendor'] == vendor).toList();
     final miss = _maps(missing?['rows']).where((x) => vendor.isEmpty || x['vendor'] == vendor).toList();
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Vendor BOQ', 'व्हेंडर BOQ', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Vendor BOQ', 'व्हेंडर BOQ', size: 20, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('boq'), 
-          if (can) IconButton(key: const Key('b-new'), tooltip: tr('+ New BOQ'), onPressed: () => _form('new'), icon: const Icon(Icons.post_add_rounded)),
+          if (can) IconButton(key: const Key('b-new'), tooltip: tr('+ New BOQ'), onPressed: () => _form('new'), icon: const Icon(Icons.post_add_outlined)),
           IconButton(tooltip: tr('Refresh'), onPressed: loading ? null : _load, icon: const Icon(Icons.refresh_rounded)),
         ]),
       ),
@@ -162,13 +163,13 @@ class _BoqScreenState extends State<BoqScreen> {
                 child: Container(
                   key: Key('bm-${x['no']}'),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+                  decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${i + 1}. ${x['no']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                        Text('${i + 1}. ${x['no']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                         Text([x['type'], x['ownership']].where((y) => '${y ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
-                        Text('${x['vendor'] ?? ''}'.isEmpty ? 'No vendor' : '${x['vendor']}${x['vendorSaved'] == true ? '' : ' (not in Vendor Master)'}', style: TextStyle(fontSize: 13.5, color: '${x['vendor'] ?? ''}'.isEmpty ? C.red : C.ink, fontWeight: FontWeight.w600)),
+                        Text('${x['vendor'] ?? ''}'.isEmpty ? 'No vendor' : '${x['vendor']}${x['vendorSaved'] == true ? '' : ' (not in Vendor Master)'}', style: TextStyle(fontSize: 14, color: '${x['vendor'] ?? ''}'.isEmpty ? C.red : C.ink, fontWeight: FontWeight.w600)),
                       ]),
                     ),
                     if (can && x['vendorSaved'] == true)
@@ -200,37 +201,37 @@ class _BoqScreenState extends State<BoqScreen> {
     return Container(
       key: Key('boq-$id'),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: amend ? const Color(0xFFFCFBF6) : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line), boxShadow: softShadow(.04)),
+      decoration: BoxDecoration(color: amend ? C.bg : C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line), boxShadow: softShadow(.04)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text('${amend ? '↳ ' : ''}BOQ ${b['no']}', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('${amend ? '↳ ' : ''}BOQ ${b['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
           Pill(amend ? 'Amendment ${b['amendNo']}' : 'Original', color: amend ? C.amber : C.greenDark, bg: amend ? C.amberSoft : C.greenSoft),
         ]),
-        Text('$id${amend ? ' · of ${_noOf('${b['amendOf']}')}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.faint)),
+        Text('$id${amend ? ' · of ${_noOf('${b['amendOf']}')}' : ''}', style: const TextStyle(fontSize: 13, color: C.faint)),
         const SizedBox(height: 4),
-        Text('${b['vendor']}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-        Text('${showDate('${b['from']}')} – ${'${b['to'] ?? ''}'.isEmpty ? 'open' : showDate('${b['to']}')}', style: const TextStyle(fontSize: 13.5, color: C.muted)),
+        Text('${b['vendor']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        Text('${showDate('${b['from']}')} – ${'${b['to'] ?? ''}'.isEmpty ? 'open' : showDate('${b['to']}')}', style: const TextStyle(fontSize: 14, color: C.muted)),
         const SizedBox(height: 8),
         for (final l in _maps(b['lines']))
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: mat.Text.rich(
               TextSpan(children: [
-                TextSpan(text: '${l['no']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                TextSpan(text: '${l['no']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                 TextSpan(text: ' – ${boqLineText(l)}'),
-                TextSpan(text: ' · ${boqDieselText(l)}', style: const TextStyle(color: C.muted, fontSize: 12.5)),
+                TextSpan(text: ' · ${boqDieselText(l)}', style: const TextStyle(color: C.muted, fontSize: 13)),
               ]),
-              style: const TextStyle(fontSize: 13.5, height: 1.3, color: C.ink),
+              style: const TextStyle(fontSize: 14, height: 1.3, color: C.ink),
             ),
           ),
-        Text('${'${b['gstPct'] ?? ''}'.isNotEmpty ? 'GST ${fmtNum(asNum(b['gstPct']))}%' : 'No GST'} · ${'${b['tdsPct'] ?? ''}'.isNotEmpty ? 'TDS ${fmtNum(asNum(b['tdsPct']))}%' : 'No TDS'}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-        if ('${b['enteredBy'] ?? ''}'.isNotEmpty) Text('Entered by ${b['enteredBy']}${'${b['updatedBy'] ?? ''}'.isNotEmpty && b['updatedBy'] != b['enteredBy'] ? ' · edited: ${b['updatedBy']}' : ''}', style: const TextStyle(fontSize: 12, color: C.faint)),
+        Text('${'${b['gstPct'] ?? ''}'.isNotEmpty ? 'GST ${fmtNum(asNum(b['gstPct']))}%' : 'No GST'} · ${'${b['tdsPct'] ?? ''}'.isNotEmpty ? 'TDS ${fmtNum(asNum(b['tdsPct']))}%' : 'No TDS'}', style: const TextStyle(fontSize: 13, color: C.muted)),
+        if ('${b['enteredBy'] ?? ''}'.isNotEmpty) Text('Entered by ${b['enteredBy']}${'${b['updatedBy'] ?? ''}'.isNotEmpty && b['updatedBy'] != b['enteredBy'] ? ' · edited: ${b['updatedBy']}' : ''}', style: const TextStyle(fontSize: 13, color: C.faint)),
         const SizedBox(height: 6),
         Wrap(spacing: 2, children: [
-          TextButton.icon(key: Key('bp-$id'), onPressed: () => _print(b), icon: const Icon(Icons.print_rounded, size: 18), label: Text('Print')),
-          if (can) TextButton.icon(key: Key('be-$id'), onPressed: () => _form('edit', b), icon: const Icon(Icons.edit_rounded, size: 18), label: Text('Edit')),
-          if (can && !amend) TextButton.icon(key: Key('ba-$id'), onPressed: () => _form('amend', b), icon: const Icon(Icons.call_split_rounded, size: 18), label: Text('Make amendment')),
-          if (can) TextButton.icon(key: Key('bd-$id'), style: TextButton.styleFrom(foregroundColor: C.red), onPressed: () => _delete(b), icon: const Icon(Icons.delete_outline_rounded, size: 18), label: Text('Delete')),
+          TextButton.icon(key: Key('bp-$id'), onPressed: () => _print(b), icon: const Icon(Icons.print_outlined, size: 18), label: Text('Print')),
+          if (can) TextButton.icon(key: Key('be-$id'), onPressed: () => _form('edit', b), icon: const Icon(Icons.edit_outlined, size: 18), label: Text('Edit')),
+          if (can && !amend) TextButton.icon(key: Key('ba-$id'), onPressed: () => _form('amend', b), icon: const Icon(Icons.call_split_outlined, size: 18), label: Text('Make amendment')),
+          if (can) TextButton.icon(key: Key('bd-$id'), style: TextButton.styleFrom(foregroundColor: C.bad), onPressed: () => _delete(b), icon: const Icon(Icons.delete_outlined, size: 18), label: Text('Delete')),
         ]),
       ]),
     );
@@ -248,7 +249,7 @@ class _BoqScreenState extends State<BoqScreen> {
     String txt(Map<String, dynamic> l) => '${boqLineText(l)} · ${boqDieselText(l)}';
     return [
       const SizedBox(height: 8),
-      Text('Rate history – machinery-wise', key: const Key('bh-head'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      Text('Rate history – machinery-wise', key: const Key('bh-head'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
       const SizedBox(height: 2),
       Text(tr('Each machinery of {0}: which rate from which date to which date, and which BOQ or amendment gave it. The old rate ends the day before an amendment starts. Bills take exactly these rates.').replaceFirst('{0}', vendor),
           style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
@@ -258,9 +259,9 @@ class _BoqScreenState extends State<BoqScreen> {
           key: Key('bh-${h['no']}'),
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${h['no']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+            Text('${h['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             for (final (i, p) in _maps(h['periods']).indexed)
               () {
@@ -276,14 +277,14 @@ class _BoqScreenState extends State<BoqScreen> {
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                   decoration: BoxDecoration(color: none ? C.bg : amendNo > 0 ? C.amberSoft : C.greenSoft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${showDate('${p['from']}')} – ${'${p['to'] ?? ''}'.isEmpty ? tr('open') : showDate('${p['to']}')}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                    Text('${showDate('${p['from']}')} – ${'${p['to'] ?? ''}'.isEmpty ? tr('open') : showDate('${p['to']}')}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     if (none)
-                      Text('No BOQ – no rate', style: const TextStyle(fontSize: 13.5, color: C.muted))
+                      Text('No BOQ – no rate', style: const TextStyle(fontSize: 14, color: C.muted))
                     else ...[
-                      Text(txt(line), style: const TextStyle(fontSize: 13.5)),
+                      Text(txt(line), style: const TextStyle(fontSize: 14)),
                       Text('${amendNo > 0 ? tr('Amendment {0} of BOQ {1}').replaceFirst('{0}', '$amendNo').replaceFirst('{1}', '${p['of']}') : tr('BOQ {0} – Original').replaceFirst('{0}', '${p['boqNo']}')}${'${p['woNo'] ?? ''}'.isNotEmpty ? ' · WO ${p['woNo']}' : ''}',
-                          style: const TextStyle(fontSize: 12.5, color: C.muted)),
-                      Text(chg, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: changed ? C.amber : C.greenDark)),
+                          style: const TextStyle(fontSize: 13, color: C.muted)),
+                      Text(chg, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: changed ? C.amber : C.greenDark)),
                     ],
                   ]),
                 );
@@ -297,10 +298,10 @@ class _BoqScreenState extends State<BoqScreen> {
     final ids = {for (final v in vendors) for (final m in machinesOfVendor(v)) '${m['id']}'}.toList()..sort();
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Rate check', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        Text('Which BOQ rate is in force for a machinery on a date', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text('Rate check', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        Text('Which BOQ rate is in force for a machinery on a date', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
         Press(
           key: const Key('rc-no'),
@@ -311,7 +312,7 @@ class _BoqScreenState extends State<BoqScreen> {
             final v = await pickFromList(context, 'Machinery', ids);
             if (v != null) setState(() => rcNo = v);
           },
-          child: Row(children: [const Icon(Icons.precision_manufacturing_outlined, color: C.blue, size: 18), const SizedBox(width: 8), Expanded(child: Text(rcNo.isEmpty ? 'Type or pick' : rcNo, style: TextStyle(fontWeight: FontWeight.w700, color: rcNo.isEmpty ? C.faint : C.ink)))]),
+          child: Row(children: [const Icon(Icons.precision_manufacturing_outlined, color: C.blue, size: 18), const SizedBox(width: 8), Expanded(child: Text(rcNo.isEmpty ? 'Type or pick' : rcNo, style: TextStyle(fontWeight: FontWeight.w600, color: rcNo.isEmpty ? C.faint : C.ink)))]),
         ),
         const SizedBox(height: 8),
         DateField(key: const Key('rc-date'), label: 'Date', value: rcDate.isEmpty ? s.today : rcDate, clear: false, onChanged: (v) => setState(() => rcDate = v)),
@@ -712,7 +713,7 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
     final have = lines.map((l) => l.no).toSet();
     Widget gap() => const SizedBox(height: 10);
     return Scaffold(
-      appBar: AppBar(title: Text(_title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)), actions: withAsk([const GuideButton('boq')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(_title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)), actions: withAsk([const GuideButton('boq')])),
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (mode == 'amend')
           Text(tr('Keep only the machinery whose rate changes, change its rate / rent type, and set "Valid From" = the date the new rate starts (on or after {0} – also after BOQ {1} ends: that machinery goes on at the new rate). Before that date the old rate stays; the other machinery of BOQ {2} stay as they are.').replaceFirst('{0}', showDate('${b!['from']}')).replaceFirst('{1}', '${b!['no']}').replaceFirst('{2}', '${b!['no']}'),
@@ -802,10 +803,10 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
     return Container(
       key: Key('bl-$i'),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text('Line ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+          Expanded(child: Text('Line ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
           IconButton(key: Key('bl-x-$i'), tooltip: tr('Remove line'), onPressed: () => setState(() => lines.removeAt(i)), icon: const Icon(Icons.close_rounded)),
         ]),
         PickField(
@@ -882,7 +883,7 @@ class _BoqFormScreenState extends State<BoqFormScreen> {
         _text(Key('bl-remark-$i'), 'Remark', l.remark, (x) => l.remark = x),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(key: Key('bl-same-$i'), onPressed: () => _same(l), icon: const Icon(Icons.copy_all_rounded, size: 18), label: Text('same terms → other machinery')),
+          child: TextButton.icon(key: Key('bl-same-$i'), onPressed: () => _same(l), icon: const Icon(Icons.copy_all_outlined, size: 18), label: Text('same terms → other machinery')),
         ),
       ]),
     );

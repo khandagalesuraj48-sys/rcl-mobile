@@ -22,6 +22,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/motion.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 const kCardTypes = ['Fuel card', 'Credit card', 'Debit card'];
 
@@ -97,15 +98,15 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), can = s.canEdit('Fuel Cards');
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Fuel Cards', 'फ्युएल कार्ड', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Fuel Cards', 'फ्युएल कार्ड', size: 20, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('cards'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       ),
       floatingActionButton: can ? FloatingActionButton.extended(key: const Key('fc-add'), onPressed: () => _open(const CardForm()), icon: const Icon(Icons.add_card_rounded), label: Text('Card')) : null,
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('fc-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 100), children: [
-          Text('Balance = opening + payments onto the card − the fills paid by it. A fill is entered in Diesel Issue with its card and ₹.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+          Text('Balance = opening + payments onto the card − the fills paid by it. A fill is entered in Diesel Issue with its card and ₹.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (!loading && s.cards.isEmpty) const EmptyState('No fuel card yet', 'Add the cards of this site – name, last 4 digits, opening balance.', pic: 'ledger'),
@@ -128,13 +129,13 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
                 onTap: () => _paySheet(p, can),
                 padding: const EdgeInsets.all(12),
                 child: Row(children: [
-                  const Icon(Icons.account_balance_wallet_rounded, color: C.green),
+                  const Icon(Icons.account_balance_wallet_outlined, color: C.green),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${p['card']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
-                    Text([showDate('${p['date']}'), '${p['id']}', if ('${p['ref'] ?? ''}'.isNotEmpty) '${p['ref']}', if ((asNum(p['photos']) ?? 0) > 0) '📷 ${p['photos']}'].join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Text('${p['card']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text([showDate('${p['date']}'), '${p['id']}', if ('${p['ref'] ?? ''}'.isNotEmpty) '${p['ref']}', if ((asNum(p['photos']) ?? 0) > 0) '📷 ${p['photos']}'].join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                   ])),
-                  Text(rupees(asNum(p['amount'])), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: C.greenDark)),
+                  Text(rupees(asNum(p['amount'])), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.greenDark)),
                 ]),
               ),
             ),
@@ -153,7 +154,7 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
           child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(c.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+            Text(c.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             InfoRow('Kind', [c.type, if (c.last4.isNotEmpty) '···· ${c.last4}', if (!c.active) 'Inactive'].join(' · ')),
             if (c.issuer.isNotEmpty) InfoRow('Bank / company', c.issuer),
@@ -167,10 +168,10 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
             InfoRow('Fuel', rupees(c.spent)),
             InfoRow('Balance', rupees(c.balance), tone: c.balance < 0 ? C.red : C.greenDark, bold: true),
             const SizedBox(height: 12),
-            FilledButton.icon(key: const Key('fc-st'), onPressed: () => Navigator.pop(bc, 'st'), icon: const Icon(Icons.receipt_long_rounded), label: Text('Statement')),
+            FilledButton.icon(key: const Key('fc-st'), onPressed: () => Navigator.pop(bc, 'st'), icon: const Icon(Icons.receipt_long_outlined), label: Text('Statement')),
             if (can) ...[
               const SizedBox(height: 8),
-              OutlinedButton.icon(key: const Key('fc-edit'), onPressed: () => Navigator.pop(bc, 'edit'), icon: const Icon(Icons.edit_rounded), label: Text('Change card')),
+              OutlinedButton.icon(key: const Key('fc-edit'), onPressed: () => Navigator.pop(bc, 'edit'), icon: const Icon(Icons.edit_outlined), label: Text('Change card')),
             ],
           ]),
         ),
@@ -189,19 +190,19 @@ class _FuelCardsScreenState extends State<FuelCardsScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${p['id']} · ${rupees(asNum(p['amount']))}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('${p['id']} · ${rupees(asNum(p['amount']))}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             InfoRow('Card', '${p['card']}'),
             InfoRow('Date', showDate('${p['date']}')),
             InfoRow('Reference', '${p['ref'] ?? ''}'),
             InfoRow('Remark', '${p['remark'] ?? ''}'),
             InfoRow('Entered by', '${p['enteredBy'] ?? ''}'),
             const SizedBox(height: 10),
-            if ((asNum(p['photos']) ?? 0) > 0) OutlinedButton.icon(onPressed: () => Navigator.pop(bc, 'ph'), icon: const Icon(Icons.photo_library_rounded), label: Text('Receipt photos')),
+            if ((asNum(p['photos']) ?? 0) > 0) OutlinedButton.icon(onPressed: () => Navigator.pop(bc, 'ph'), icon: const Icon(Icons.photo_library_outlined), label: Text('Receipt photos')),
             if (can) ...[
               const SizedBox(height: 8),
-              OutlinedButton.icon(key: const Key('fc-pedit'), onPressed: () => Navigator.pop(bc, 'edit'), icon: const Icon(Icons.edit_rounded), label: Text('Change')),
+              OutlinedButton.icon(key: const Key('fc-pedit'), onPressed: () => Navigator.pop(bc, 'edit'), icon: const Icon(Icons.edit_outlined), label: Text('Change')),
               const SizedBox(height: 8),
-              OutlinedButton.icon(key: const Key('fc-pdel'), style: OutlinedButton.styleFrom(foregroundColor: C.red), onPressed: () => Navigator.pop(bc, 'del'), icon: const Icon(Icons.delete_outline_rounded), label: Text('Delete')),
+              OutlinedButton.icon(key: const Key('fc-pdel'), style: OutlinedButton.styleFrom(foregroundColor: C.bad), onPressed: () => Navigator.pop(bc, 'del'), icon: const Icon(Icons.delete_outlined), label: Text('Delete')),
             ],
           ]),
         ),
@@ -246,22 +247,22 @@ class CardTile extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: c.active ? 1 : .6,
+        opacity: c.active ? 1 : .85,
         child: Press(
           key: Key('fc-c-${c.name}'),
           onTap: onTap,
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.credit_card_rounded, color: C.amber)),
+            Container(width: 48, height: 48, decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.credit_card_outlined, color: C.amber)),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              Text([c.type, if (c.last4.isNotEmpty) '···· ${c.last4}', if (c.issuer.isNotEmpty) c.issuer, if (!c.active) 'Inactive', if (c.lastFill.isNotEmpty) 'last fill ${showDate(c.lastFill)}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text([c.type, if (c.last4.isNotEmpty) '···· ${c.last4}', if (c.issuer.isNotEmpty) c.issuer, if (!c.active) 'Inactive', if (c.lastFill.isNotEmpty) 'last fill ${showDate(c.lastFill)}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
               if (cardExpNote(c) case final ex?) Padding(padding: const EdgeInsets.only(top: 4), child: Pill(ex.text, key: Key('fc-exp-${c.name}'), color: ex.fg, bg: ex.bg)),
               // (3.88.0, Mechanical update-213) below its "Alert below ₹"
               if (c.low) Padding(padding: const EdgeInsets.only(top: 4), child: Pill('${tr('Low – below')} ${rupees(c.lowAt)}', key: Key('fc-low-${c.name}'), color: C.red, bg: C.redSoft)),
             ])),
-            Text(rupees(c.balance), key: Key('fc-bal-${c.name}'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: c.balance < 0 ? C.red : C.greenDark)),
+            Text(rupees(c.balance), key: Key('fc-bal-${c.name}'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: c.balance < 0 ? C.red : C.greenDark)),
           ]),
         ),
       );
@@ -346,7 +347,7 @@ class _CardFormState extends State<CardForm> {
     final s = SessionScope.of(context);
     final list = [for (final m in s.machines) if (m.fuel != 'Electric') m.id]..sort();
     return Scaffold(
-      appBar: AppBar(title: TwoLang(widget.card == null ? 'New card' : 'Change card', 'कार्ड', size: 19, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: TwoLang(widget.card == null ? 'New card' : 'Change card', 'कार्ड', size: 19, weight: FontWeight.w600)),
       // (3.47.0) one scrolling column: a short form – every box built (its 4 details made it longer than a phone's screen)
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextBox(key: const Key('cf-name'), label: 'Card name', controller: name, hint: 'e.g. HDFC Fuel Card 1', upper: true),
@@ -492,12 +493,12 @@ class _PayFormState extends State<PayForm> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), c = s.card(card);
     return Scaffold(
-      appBar: AppBar(title: TwoLang(widget.edit == null ? 'Payment onto a card' : 'Change ${widget.edit!['id']}', 'कार्डवर भरलेले पैसे', size: 18, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: TwoLang(widget.edit == null ? 'Payment onto a card' : 'Change ${widget.edit!['id']}', 'कार्डवर भरलेले पैसे', size: 18, weight: FontWeight.w600)),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
         DateField(key: const Key('pf-date'), label: 'Date', value: date, clear: false, last: s.today.isEmpty ? null : parseKey(s.today), first: s.entryFirst(page: 'Fuel Cards'), onChanged: (v) => setState(() => date = v)),
         const SizedBox(height: 10),
         PickField(key: const Key('pf-card'), label: 'Card', value: card, items: [for (final x in s.cards) x.name], onChanged: (v) => setState(() => card = v)),
-        if (c != null) Padding(padding: const EdgeInsets.only(top: 6), child: InfoLine('${c.name} – balance now ${rupees(c.balance)}', icon: Icons.credit_card_rounded)),
+        if (c != null) Padding(padding: const EdgeInsets.only(top: 6), child: InfoLine('${c.name} – balance now ${rupees(c.balance)}', icon: Icons.credit_card_outlined)),
         const SizedBox(height: 10),
         TextBox(key: const Key('pf-amount'), label: 'Amount (₹)', controller: amount, kb: const TextInputType.numberWithOptions(decimal: true)),
         const SizedBox(height: 10),
@@ -510,11 +511,11 @@ class _PayFormState extends State<PayForm> {
             Stack(children: [
               ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 72, height: 72, child: p.jpg != null ? Image.memory(p.jpg!, fit: BoxFit.cover) : p.url.isNotEmpty ? Image.network(p.url, fit: BoxFit.cover) : const ColoredBox(color: C.bg))),
               if (p.path.isEmpty) const Positioned.fill(child: Center(child: CircularProgressIndicator(strokeWidth: 2.5))),
-              Positioned(right: 0, top: 0, child: InkWell(onTap: () => setState(() => photos.remove(p)), child: const CircleAvatar(radius: 11, backgroundColor: Colors.white, child: Icon(Icons.close_rounded, size: 15, color: C.red)))),
+              Positioned(right: 0, top: 0, child: InkWell(onTap: () => setState(() => photos.remove(p)), child: const CircleAvatar(radius: 11, backgroundColor: C.card, child: Icon(Icons.close_rounded, size: 15, color: C.red)))),
             ]),
           if (photos.length < 5) ...[
-            OutlinedButton.icon(key: const Key('pf-cam'), onPressed: picking ? null : () => _add(true), icon: const Icon(Icons.photo_camera_rounded), label: Text('Camera')),
-            OutlinedButton.icon(key: const Key('pf-gal'), onPressed: picking ? null : () => _add(false), icon: const Icon(Icons.photo_library_rounded), label: Text('Gallery')),
+            OutlinedButton.icon(key: const Key('pf-cam'), onPressed: picking ? null : () => _add(true), icon: const Icon(Icons.photo_camera_outlined), label: Text('Camera')),
+            OutlinedButton.icon(key: const Key('pf-gal'), onPressed: picking ? null : () => _add(false), icon: const Icon(Icons.photo_library_outlined), label: Text('Gallery')),
           ],
         ]),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: InfoLine(err, bad: true)),
@@ -573,7 +574,7 @@ class _StatementScreenState extends State<StatementScreen> {
         ? 'Payment${'${l['note'] ?? ''}'.isNotEmpty ? ' – ${l['note']}' : ''}'
         : 'Fill ${l['no']} · ${fmtNum(asNum(l['qty']))} ${l['unit'] == 'kg' ? 'kg' : 'L'}${'${l['driver'] ?? ''}'.isNotEmpty ? ' · ${l['driver']}' : ''}';
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Statement', 'स्टेटमेंट', size: 19, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Statement', 'स्टेटमेंट', size: 19, weight: FontWeight.w600)),
       body: ListView(key: const Key('st-list'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
         PickField(key: const Key('st-card'), label: 'Card', value: card, items: [for (final c in s.cards) c.name], onChanged: (v) {
           setState(() => card = v);
@@ -594,15 +595,15 @@ class _StatementScreenState extends State<StatementScreen> {
             Container(
               margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
               child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(what(l), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  Text('${showDate('${l['date']}')} · ${l['id']}', style: const TextStyle(fontSize: 12, color: C.muted)),
+                  Text('${showDate('${l['date']}')} · ${l['id']}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ])),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text((asNum(l['in']) ?? 0) > 0 ? '+ ${rupees(asNum(l['in']))}' : '− ${rupees(asNum(l['out']))}', style: TextStyle(fontWeight: FontWeight.w700, color: (asNum(l['in']) ?? 0) > 0 ? C.greenDark : C.ink)),
-                  Text(rupees(asNum(l['balance'])), style: TextStyle(fontSize: 12.5, color: (asNum(l['balance']) ?? 0) < 0 ? C.red : C.muted)),
+                  Text((asNum(l['in']) ?? 0) > 0 ? '+ ${rupees(asNum(l['in']))}' : '− ${rupees(asNum(l['out']))}', style: TextStyle(fontWeight: FontWeight.w600, color: (asNum(l['in']) ?? 0) > 0 ? C.greenDark : C.ink)),
+                  Text(rupees(asNum(l['balance'])), style: TextStyle(fontSize: 13, color: (asNum(l['balance']) ?? 0) < 0 ? C.red : C.muted)),
                 ]),
               ]),
             ),

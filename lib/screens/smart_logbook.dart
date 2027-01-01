@@ -42,6 +42,7 @@ import '../ui/ask_bot.dart';
 import '../ui/dictate_bar.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
+import '../ui/royal.dart';
 import '../ui/theme.dart';
 import '../ui/voice_box.dart' show NoVoiceMic;
 import 'consent_gate.dart' show lionMay;
@@ -52,7 +53,7 @@ import 'label_scan.dart' show QrScanScreen;
 import 'logbook.dart' show LogBookScreen;
 import 'scan.dart';
 
-const _purple = Color(0xFF6D2FD0), _purpleDeep = Color(0xFF5521B5), _purpleSoft = Color(0xFFEFE7FB);
+const _purple = C.muted, _purpleDeep = C.brandInk, _purpleSoft = C.inset;
 
 /// (3.132.1, asked 17-11-2026: "apan jas tharwale tashi log book entry app madhe" – "Log Book = Smart Log Book") the site's Smart Log Book
 /// is on (its step 1zo run – Home's vlMe answered); set by Home at each reading. Off: the Log Book button opens the Log Book as before.
@@ -104,7 +105,7 @@ PreferredSizeWidget slbBar(BuildContext context, String title, String sub, {Stri
       preferredSize: const Size.fromHeight(92),
       child: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A4BE8), _purpleDeep]),
+          gradient: Royal.blue,
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
         ),
         child: SafeArea(
@@ -113,11 +114,11 @@ PreferredSizeWidget slbBar(BuildContext context, String title, String sub, {Stri
             padding: const EdgeInsets.fromLTRB(4, 6, 8, 10),
             child: Row(children: [
               IconButton(key: const Key('slb-back'), tooltip: tr('Back'), onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_rounded, color: Colors.white)),
-              Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: Pic(pic, size: 30)),
+              Container(width: 46, height: 46, decoration: BoxDecoration(color: C.glass, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.glassLine)), alignment: Alignment.center, child: Pic(pic, size: 30, color: C.goldOnBrand)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white)),
                   Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF))),
                 ]),
               ),
@@ -128,11 +129,11 @@ PreferredSizeWidget slbBar(BuildContext context, String title, String sub, {Stri
       ),
     );
 
-Widget _box(Widget child, {Key? key, Color color = Colors.white, EdgeInsets? pad}) => Container(
+Widget _box(Widget child, {Key? key, Color color = C.card, EdgeInsets? pad}) => Container(
       key: key,
       margin: const EdgeInsets.only(bottom: 12),
       padding: pad ?? const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20), boxShadow: color == Colors.white ? softShadow(.05) : null),
+      decoration: BoxDecoration(color: fillOf(color), borderRadius: BorderRadius.circular(20), boxShadow: color == C.card ? softShadow(.05) : null),
       child: child,
     );
 
@@ -140,21 +141,21 @@ Widget _bigBtn(String key, String en, String mr, IconData icon, VoidCallback? on
       height: 56,
       child: FilledButton(
         key: Key(key),
-        style: FilledButton.styleFrom(backgroundColor: color, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)), padding: const EdgeInsets.symmetric(horizontal: 14)),
+        style: FilledButton.styleFrom(backgroundColor: fillOf(color), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)), padding: const EdgeInsets.symmetric(horizontal: 14)),
         onPressed: onTap,
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon),
           const SizedBox(width: 8),
-          Flexible(child: Text(bi(en, mr), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+          Flexible(child: Text(bi(en, mr), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
         ]),
       ),
     );
 
 /// A button's icon and words in one line, never wider than its place (a long Marathi label ends with …)
-Widget _iconText(IconData icon, String text, {double size = 15, FontWeight weight = FontWeight.w700}) => Row(mainAxisSize: MainAxisSize.min, children: [
+Widget _iconText(IconData icon, String text, {double size = 15, FontWeight weight = FontWeight.w600}) => Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 20),
       const SizedBox(width: 6),
-      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: weight))),
+      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: px(size), fontWeight: weight))),
     ]);
 
 // =====================================================================================================================================
@@ -304,7 +305,7 @@ class _ReadingView extends StatelessWidget {
                   key: const Key('slb-photo'),
                   width: 120,
                   height: 86,
-                  color: const Color(0xFF1E2329),
+                  color: C.brand,
                   alignment: Alignment.center,
                   child: rd.jpg == null ? const Icon(Icons.photo_camera_outlined, color: Colors.white70, size: 34) : Image.memory(rd.jpg!, width: 120, height: 86, fit: BoxFit.cover, gaplessPlayback: true),
                 ),
@@ -312,19 +313,19 @@ class _ReadingView extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(bi(label, mr), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.muted)),
+                  Text(bi(label, mr), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)),
                   const SizedBox(height: 6),
                   OutlinedButton(
                     key: const Key('slb-shoot'),
                     style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12)),
                     onPressed: rd.busy ? null : () => rd.shoot(context, label),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      rd.busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(rd.jpg == null ? Icons.photo_camera_rounded : Icons.refresh_rounded, size: 18),
+                      rd.busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(rd.jpg == null ? Icons.photo_camera_outlined : Icons.refresh_rounded, size: 18),
                       const SizedBox(width: 6),
                       Flexible(child: Text(rd.jpg == null ? bi('Take the photo', 'फोटो काढा') : bi('Retake', 'पुन्हा'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ]),
                   ),
-                  if (rd.said.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(rd.said, key: const Key('slb-said'), style: const TextStyle(fontSize: 12.5, color: C.purple, fontWeight: FontWeight.w600))),
+                  if (rd.said.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(rd.said, key: const Key('slb-said'), style: const TextStyle(fontSize: 13, color: C.purple, fontWeight: FontWeight.w600))),
                 ]),
               ),
             ]),
@@ -334,7 +335,7 @@ class _ReadingView extends StatelessWidget {
                 key: const Key('slb-km'),
                 controller: rd.km,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(labelText: tr('KM reading'), suffixText: 'km', border: const OutlineInputBorder()),
               ),
             if (rd.wantKm && rd.wantHr) const SizedBox(height: 10),
@@ -343,7 +344,7 @@ class _ReadingView extends StatelessWidget {
                 key: const Key('slb-hr'),
                 controller: rd.hr,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(labelText: tr('Hour meter (Hrs)'), suffixText: 'hr', border: const OutlineInputBorder()),
               ),
             if (!rd.any) Text(bi('This vehicle has no meter reading – the photo is enough.', 'या गाडीला meter reading नाही – फोटो पुरेसा.'), style: const TextStyle(fontSize: 13, color: C.muted)),
@@ -551,14 +552,14 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
             key: Key('slb-pend-${a['id']}'),
             color: C.amberSoft,
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(bi('Log Book pending – ${a['no']}', 'Log Book बाकी – ${a['no']}'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+              Text(bi('Log Book pending – ${a['no']}', 'Log Book बाकी – ${a['no']}'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               Text('${showDate('${a['date'] ?? ''}')} · ${tr('${a['shift'] ?? ''}')} – ${bi('your shift ended, the vehicle left you by itself', 'shift संपली, गाडी आपोआप सुटली')}', style: const TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 10),
               FilledButton.icon(
                 key: Key('slb-complete-${a['id']}'),
-                style: FilledButton.styleFrom(backgroundColor: C.amber, minimumSize: const Size(0, 46)),
+                style: FilledButton.styleFrom(backgroundColor: C.brand, minimumSize: const Size(0, 46)),
                 onPressed: () => _complete(a),
-                icon: const Icon(Icons.edit_note_rounded),
+                icon: const Icon(Icons.edit_note_outlined),
                 label: Text(bi('Complete the Log Book', 'Log Book पूर्ण करा')),
               ),
             ]),
@@ -645,8 +646,8 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
       _box(
         key: const Key('slb-hello'),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, $first', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          Text(bi('No vehicle with you now', 'आज तुमच्याकडे अजून गाडी नाही'), style: const TextStyle(fontSize: 13.5, color: C.muted)),
+          Text('${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, $first', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+          Text(bi('No vehicle with you now', 'आज तुमच्याकडे अजून गाडी नाही'), style: const TextStyle(fontSize: 14, color: C.muted)),
           const SizedBox(height: 8),
           const Pill('No vehicle with you now', color: C.amber, bg: C.amberSoft),
         ]),
@@ -656,11 +657,11 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
           key: Key('slb-in-${x['id']}'),
           color: _purpleSoft,
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(bi('${x['from']} hands ${x['no']} over to you', '${x['from']} तुम्हाला ${x['no']} देत आहेत'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+            Text(bi('${x['from']} hands ${x['no']} over to you', '${x['from']} तुम्हाला ${x['no']} देत आहेत'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             if (_read(x).isNotEmpty) Text('${bi('Reading', 'रीडिंग')} ${_read(x)} · ${slbTime(x['at'])}', style: const TextStyle(fontSize: 13, color: C.muted)),
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: FilledButton(key: Key('slb-accept-${x['id']}'), style: FilledButton.styleFrom(backgroundColor: C.green, minimumSize: const Size(0, 46)), onPressed: () => _answer('${x['id']}', true, '${x['no']}'), child: Text(bi('Accept', 'स्वीकारा')))),
+              Expanded(child: FilledButton(key: Key('slb-accept-${x['id']}'), style: FilledButton.styleFrom(backgroundColor: C.brand, minimumSize: const Size(0, 46)), onPressed: () => _answer('${x['id']}', true, '${x['no']}'), child: Text(bi('Accept', 'स्वीकारा')))),
               const SizedBox(width: 10),
               Expanded(child: OutlinedButton(key: Key('slb-refuse-${x['id']}'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)), onPressed: () => _answer('${x['id']}', false, '${x['no']}'), child: Text(bi('Refuse', 'नाकारा')))),
             ]),
@@ -668,22 +669,22 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
         ),
       ..._pending(),
       // (3.176.0, his picture of 30-11-2026) ONE scan – the QR or the number plate, whichever the driver shows – and the list as big
-      _choice('slb-scan', 'Scan the vehicle', 'QR किंवा नंबर प्लेट – जे दाखवाल ते', Icons.qr_code_scanner_rounded, const [Color(0xFF2F9A66), Color(0xFF1E6B47)], _scanQr),
-      _choice('slb-pick', 'Pick it from the list', 'यादीतून गाडी निवडा', Icons.list_rounded, const [Color(0xFF2F6FD6), Color(0xFF1E4FA8)], _pick),
+      _choice('slb-scan', 'Scan the vehicle', 'QR किंवा नंबर प्लेट – जे दाखवाल ते', Icons.qr_code_scanner_outlined, const [C.brand, C.brandLift], _scanQr),
+      _choice('slb-pick', 'Pick it from the list', 'यादीतून गाडी निवडा', Icons.list_outlined, const [C.brand, C.brand], _pick),
       _box(
         color: C.blueSoft,
-        Text(bi('The vehicle you take stays with you until you close the shift or hand it over – with a shift in HR, until 30 minutes after your shift ends.', 'गाडी तुम्ही shift बंद करेपर्यंत किंवा दुसऱ्याला देईपर्यंत तुमच्याकडे राहते – HR मध्ये shift असेल तर shift संपल्यानंतर 30 मिनिटांपर्यंत.'), style: const TextStyle(fontSize: 13.5, color: C.blue, height: 1.35)),
+        Text(bi('The vehicle you take stays with you until you close the shift or hand it over – with a shift in HR, until 30 minutes after your shift ends.', 'गाडी तुम्ही shift बंद करेपर्यंत किंवा दुसऱ्याला देईपर्यंत तुमच्याकडे राहते – HR मध्ये shift असेल तर shift संपल्यानंतर 30 मिनिटांपर्यंत.'), style: const TextStyle(fontSize: 14, color: C.blue, height: 1.35)),
       ),
       if (asks.isNotEmpty) ...[
-        Padding(padding: const EdgeInsets.fromLTRB(2, 4, 0, 8), child: TwoLang('Asked about', 'विचारले आहे', size: 16, weight: FontWeight.w800)),
+        Padding(padding: const EdgeInsets.fromLTRB(2, 4, 0, 8), child: TwoLang('Asked about', 'विचारले आहे', size: 16, weight: FontWeight.w600)),
         for (final a in asks)
           _box(
             key: Key('slb-ask-${a['id']}'),
             color: C.amberSoft,
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${a['date'] == null || '${a['date']}'.isEmpty ? '' : '${showDate('${a['date']}')} '}${tr('${a['shift'] ?? ''}')} – ${a['kind']} · ${a['no']}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+              Text('${a['date'] == null || '${a['date']}'.isEmpty ? '' : '${showDate('${a['date']}')} '}${tr('${a['shift'] ?? ''}')} – ${a['kind']} · ${a['no']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               if ('${a['note'] ?? ''}'.isNotEmpty) Text('${a['note']}', style: const TextStyle(fontSize: 13, color: C.muted)),
-              Text(bi('Tell your supervisor – he puts it right.', 'तुमच्या supervisor ला सांगा – तो दुरुस्त करेल.'), style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600)),
+              Text(bi('Tell your supervisor – he puts it right.', 'तुमच्या supervisor ला सांगा – तो दुरुस्त करेल.'), style: const TextStyle(fontSize: 13, color: C.amber, fontWeight: FontWeight.w600)),
             ]),
           ),
       ],
@@ -695,7 +696,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
             const SizedBox(height: 4),
             Row(children: [
               Expanded(child: Text('${showDate('${last['date'] ?? ''}')} · ${tr('${last['shift'] ?? ''}')}', style: const TextStyle(fontSize: 14))),
-              Text('${last['no']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+              Text('${last['no']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ]),
             if ('${last['text'] ?? ''}'.isNotEmpty) Text('${last['text']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
           ]),
@@ -722,7 +723,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(en, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                    Text(en, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
                     Text(mr, style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF))),
                   ]),
                 ),
@@ -740,14 +741,14 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
       if (rd == null) InfoLine('${ss['no']} is not in the Asset Master of this phone – pull down to read it again.', bad: true)
       else ...[
         _ReadingView(rd: rd, label: 'Opening', mr: 'सुरुवातीचे रीडिंग'),
-        Text(bi('One photo a day: the phone reads it first; Lion only when the phone is not sure.', 'दिवसात एकच फोटो: आधी फोन वाचतो; खात्री नसेल तरच Lion.'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text(bi('One photo a day: the phone reads it first; Lion only when the phone is not sure.', 'दिवसात एकच फोटो: आधी फोन वाचतो; खात्री नसेल तरच Lion.'), style: const TextStyle(fontSize: 13, color: C.muted)),
         if (openErr.isNotEmpty) InfoLine(openErr, bad: true),
         const SizedBox(height: 16),
         _bigBtn('slb-confirm', 'Confirm the opening', 'Opening नक्की करा', Icons.check_rounded, opening ? null : _confirmOpening),
       ],
       const SizedBox(height: 10),
       Center(child: TextButton(key: const Key('slb-hand0'), onPressed: _hand, child: _iconText(Icons.swap_horiz_rounded, bi('Hand over to another driver', 'दुसऱ्याला द्या'), size: 14))),
-      Center(child: TextButton(key: const Key('slb-leave'), onPressed: leaving ? null : _leave, style: TextButton.styleFrom(foregroundColor: C.red), child: _iconText(Icons.undo_rounded, bi('Wrong vehicle? Leave it', 'चुकीची गाडी? सोडा'), size: 14))),
+      Center(child: TextButton(key: const Key('slb-leave'), onPressed: leaving ? null : _leave, style: TextButton.styleFrom(foregroundColor: C.bad), child: _iconText(Icons.undo_rounded, bi('Wrong vehicle? Leave it', 'चुकीची गाडी? सोडा'), size: 14))),
     ];
   }
 
@@ -762,13 +763,13 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
               Container(
                 width: 30,
                 height: 30,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: i < at ? C.green : (i == at ? Colors.white : C.slateSoft), border: Border.all(color: i == at ? _purple : Colors.transparent, width: 2)),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: i < at ? C.brand : (i == at ? C.card : C.slateSoft), border: Border.all(color: i == at ? _purple : Colors.transparent, width: 2)),
                 alignment: Alignment.center,
-                child: i < at ? const Icon(Icons.check_rounded, color: Colors.white, size: 18) : Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w800, color: i == at ? _purple : C.faint)),
+                child: i < at ? const Icon(Icons.check_rounded, color: Colors.white, size: 18) : Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w600, color: i == at ? _purple : C.faint)),
               ),
               const SizedBox(height: 4),
-              Text(x.$1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: i < at ? C.greenDark : (i == at ? _purple : C.faint))),
-              Text(x.$2, style: const TextStyle(fontSize: 11, color: C.muted)),
+              Text(x.$1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: i < at ? C.greenDark : (i == at ? _purple : C.faint))),
+              Text(x.$2, style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
       ]),
@@ -786,7 +787,7 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
         key: const Key('slb-ongoing'),
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        decoration: BoxDecoration(color: const Color(0xFF26282C), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(16)),
         child: Text('📍 ${bi('Sketchline – on duty with ${ss['no']} · location shared', 'Sketchline – ${ss['no']} सोबत काम सुरू · location दिले जाते')}', style: const TextStyle(fontSize: 13, color: Colors.white)),
       ),
       _box(
@@ -797,8 +798,8 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${ss['no']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                Text('${bi('With you since', 'तुमच्याकडे')} ${slbTime(ss['since'])} · ${slbSince(ss['since'], s.clock())}', style: const TextStyle(fontSize: 13.5, color: C.muted)),
+                Text('${ss['no']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                Text('${bi('With you since', 'तुमच्याकडे')} ${slbTime(ss['since'])} · ${slbSince(ss['since'], s.clock())}', style: const TextStyle(fontSize: 14, color: C.muted)),
                 // (3.206.0, Mechanical update-328) his HR shift: the vehicle is his until 30 minutes after it ends
                 if ('${ss['until'] ?? ''}'.isNotEmpty)
                   Text('${bi('Yours until', 'तुमच्याकडे')} ${slbTime(ss['until'])} · ${bi('30 min after your shift', 'shift नंतर 30 मिनिटे')}', key: const Key('slb-until'), style: const TextStyle(fontSize: 13, color: C.blue, fontWeight: FontWeight.w600)),
@@ -810,13 +811,13 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
           _kv(bi('GPS so far', 'GPS आतापर्यंत'), '${fmtNum(gpsKm)} km'),
           const SizedBox(height: 4),
           Row(children: [
-            Icon(Icons.circle, size: 12, color: live ? C.green : C.red),
+            Icon(Icons.circle_outlined, size: 12, color: live ? C.green : C.red),
             const SizedBox(width: 6),
             Flexible(
               child: Text(live ? bi('GPS on – live', 'GPS चालू') : gs == 'no-permission' ? bi('Location not allowed – allow it', 'Location ची परवानगी द्या') : bi('GPS off – switch it on', 'GPS बंद – चालू करा'),
-                  key: const Key('slb-gps'), maxLines: 2, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: live ? C.greenDark : C.red)),
+                  key: const Key('slb-gps'), maxLines: 2, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: live ? C.greenDark : C.red)),
             ),
-            if (sent != null) Flexible(child: Text('  · ${bi('sent', 'पाठवले')} ${slbSince(_isoLocal(sent), s.clock())} ${bi('ago', 'आधी')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted))),
+            if (sent != null) Flexible(child: Text('  · ${bi('sent', 'पाठवले')} ${slbSince(_isoLocal(sent), s.clock())} ${bi('ago', 'आधी')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted))),
           ]),
         ]),
       ),
@@ -835,13 +836,13 @@ class _SmartLogBookScreenState extends State<SmartLogBookScreen> {
         height: 54,
         child: OutlinedButton(
           key: const Key('slb-hand'),
-          style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)), backgroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 12)),
+          style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)), backgroundColor: C.card, padding: const EdgeInsets.symmetric(horizontal: 12)),
           onPressed: _hand,
           child: _iconText(Icons.swap_horiz_rounded, bi('Hand over to another driver', 'दुसऱ्याला द्या'), size: 15.5),
         ),
       ),
       const SizedBox(height: 12),
-      _bigBtn('slb-close', 'Close the shift', 'shift बंद करा', Icons.stop_rounded, _close),
+      _bigBtn('slb-close', 'Close the shift', 'shift बंद करा', Icons.stop_outlined, _close),
     ];
   }
 }
@@ -856,7 +857,7 @@ Widget _kv(String k, String v) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(children: [
         Expanded(child: Text(k, style: const TextStyle(fontSize: 14, color: C.muted))),
-        Text(v.isEmpty ? '–' : v, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        Text(v.isEmpty ? '–' : v, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       ]),
     );
 
@@ -911,12 +912,12 @@ class _TakeVehicleScreenState extends State<TakeVehicleScreen> {
           Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
-            decoration: BoxDecoration(color: const Color(0xFF26282C), borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(22)),
             alignment: Alignment.center,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF4ADE80), width: 3)),
-              child: Text(widget.seen, key: const Key('take-seen'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(8), border: Border.all(color: C.ok, width: 3)),
+              child: Text(widget.seen, key: const Key('take-seen'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: 1.5)),
             ),
           ),
         _box(
@@ -929,8 +930,8 @@ class _TakeVehicleScreenState extends State<TakeVehicleScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(m.id, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
-                  if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 13.5, color: C.muted)),
+                  Text(m.id, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
+                  if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 14, color: C.muted)),
                 ]),
               ),
             ]),
@@ -1321,15 +1322,15 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
               controlAffinity: ListTileControlAffinity.leading,
               value: newMeter,
               onChanged: busy ? null : (v) => setState(() => newMeter = v == true),
-              title: Text(bi('Meter changed', 'Meter बदलला'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+              title: Text(bi('Meter changed', 'Meter बदलला'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               subtitle: Text(
                   newMeter
                       ? bi('Start of this shift = the opening you read today on the new meter (${_read({'km': _start(false), 'hr': _start(true)})}). The old meter is not checked.', 'या shift ची सुरुवात = आज नवीन meter वर घेतलेले opening (${_read({'km': _start(false), 'hr': _start(true)})}). जुना meter तपासला जात नाही.')
                       : bi('Tick when the vehicle got a new meter and the reading is lower than before.', 'गाडीला नवीन meter बसला असेल आणि reading आधीपेक्षा कमी असेल तर tick करा.'),
-                  style: const TextStyle(fontSize: 12.5, height: 1.3)),
+                  style: const TextStyle(fontSize: 13, height: 1.3)),
             ),
           ),
-        Text(_ho ? bi('Description (optional)', 'वर्णन (ऐच्छिक)') : bi("Tell today's work", 'आजचे काम सांगा'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(_ho ? bi('Description (optional)', 'वर्णन (ऐच्छिक)') : bi("Tell today's work", 'आजचे काम सांगा'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         if (recBar)
           DictateBar(k: 'close-mic', writing: writing, onDone: _recDone, onCancel: _recCancel)
@@ -1338,19 +1339,19 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
           Container(
             key: const Key('close-mic-on'),
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            decoration: BoxDecoration(color: C.greenDark, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                const Icon(Icons.mic_rounded, color: Colors.white, size: 22),
+                const Icon(Icons.mic_outlined, color: Colors.white, size: 22),
                 const SizedBox(width: 8),
-                Expanded(child: Text(bi('Listening… a pause is fine – press ✓ when you have finished', 'ऐकत आहे… थांबलात तरी चालते – बोलून झाले की ✓ दाबा'), style: const TextStyle(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w700, height: 1.3))),
+                Expanded(child: Text(bi('Listening… a pause is fine – press ✓ when you have finished', 'ऐकत आहे… थांबलात तरी चालते – बोलून झाले की ✓ दाबा'), style: const TextStyle(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w600, height: 1.3))),
               ]),
               if (heard.text.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(heard.text, key: const Key('close-mic-words'), style: const TextStyle(fontSize: 14, color: Color(0xE6FFFFFF), height: 1.35))),
               const SizedBox(height: 10),
               Row(children: [
                 Expanded(child: OutlinedButton.icon(key: const Key('close-mic-cancel'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54), minimumSize: const Size(0, 46)), onPressed: () => _micDone(cancel: true), icon: const Icon(Icons.close_rounded), label: Text(bi('Cancel', 'रद्द')))),
                 const SizedBox(width: 10),
-                Expanded(flex: 2, child: FilledButton.icon(key: const Key('close-mic-done'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.greenDark, minimumSize: const Size(0, 46)), onPressed: _micDone, icon: const Icon(Icons.check_rounded), label: Text(bi('Done', 'झाले'), style: const TextStyle(fontWeight: FontWeight.w800)))),
+                Expanded(flex: 2, child: FilledButton.icon(key: const Key('close-mic-done'), style: FilledButton.styleFrom(backgroundColor: C.card, foregroundColor: C.brandInk, minimumSize: const Size(0, 46)), onPressed: _micDone, icon: const Icon(Icons.check_rounded), label: Text(bi('Done', 'झाले'), style: const TextStyle(fontWeight: FontWeight.w600)))),
               ]),
             ]),
           )
@@ -1362,12 +1363,12 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
               child: Container(
                 width: 74,
                 height: 74,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFDC2626)]), boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 6))]),
-                child: const Icon(Icons.mic_rounded, color: Colors.white, size: 36),
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [C.brand, C.brandLift]), boxShadow: [BoxShadow(color: C.shadowDeep.withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 6))]),
+                child: const Icon(Icons.mic_outlined, color: Colors.white, size: 36),
               ),
             ),
             const SizedBox(width: 14),
-            Expanded(child: Text(_ho ? bi('Press and say where the car went today (Marathi, Hindi or English) – or leave it empty', 'दाबा आणि आज गाडी कुठे गेली ते सांगा (मराठी, हिंदी किंवा English) – किंवा रिकामे ठेवा') : bi('Press and say the work (Marathi, Hindi or English)', 'दाबा आणि काम सांगा (मराठी, हिंदी किंवा English)'), style: const TextStyle(fontSize: 14.5, color: C.muted, height: 1.35))),
+            Expanded(child: Text(_ho ? bi('Press and say where the car went today (Marathi, Hindi or English) – or leave it empty', 'दाबा आणि आज गाडी कुठे गेली ते सांगा (मराठी, हिंदी किंवा English) – किंवा रिकामे ठेवा') : bi('Press and say the work (Marathi, Hindi or English)', 'दाबा आणि काम सांगा (मराठी, हिंदी किंवा English)'), style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35))),
           ]),
         if (_ho)
           NoVoiceMic(child: _field('close-text', text, writing ? 'Lion is writing it…' : 'Description – change it if needed', lines: 3))      // (3.178.0) one mic: the one above
@@ -1375,7 +1376,7 @@ class _CloseShiftScreenState extends State<CloseShiftScreen> {
           NoVoiceMic(child: _field('close-heard', heard, 'Heard', lines: 2)),
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(key: const Key('close-ai'), onPressed: writing ? null : _write, child: _iconText(writing ? Icons.hourglass_top_rounded : Icons.auto_awesome_rounded, bi('Write it with Lion', 'Lion ने लिहा'), size: 14)),
+            child: TextButton(key: const Key('close-ai'), onPressed: writing ? null : _write, child: _iconText(writing ? Icons.hourglass_top_outlined : Icons.auto_awesome_outlined, bi('Write it with Lion', 'Lion ने लिहा'), size: 14)),
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -1462,7 +1463,7 @@ class _HandoverScreenState extends State<HandoverScreen> {
       appBar: slbBar(context, tr('Hand over'), '${bi('Hand over', 'गाडी सोपवा')} · ${m.id}', pic: 'left-right_arrow'),
       body: ListView(key: const Key('hand-list'), padding: const EdgeInsets.fromLTRB(Sp.edge, 16, Sp.edge, 28), children: [
         _ReadingView(rd: rd, label: 'Reading now', mr: 'आत्ताचे रीडिंग'),
-        Text(bi('To which driver', 'कोणाला'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(bi('To which driver', 'कोणाला'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         if (widget.people.isEmpty) Text(bi('No other driver on this site has Log Book (Edit).', 'या site वर दुसऱ्या कोणाला Log Book (Edit) नाही.'), style: const TextStyle(color: C.muted)),
         for (final p in widget.people)
@@ -1473,24 +1474,24 @@ class _HandoverScreenState extends State<HandoverScreen> {
               onTap: '${p['has'] ?? ''}'.isNotEmpty ? null : () => setState(() => to = '${p['email']}'),
               radius: 18,
               border: to == p['email'] ? C.green : null,
-              color: to == p['email'] ? const Color(0xFFF1FBF5) : Colors.white,
+              color: to == p['email'] ? C.inset : C.card,
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Row(children: [
-                CircleAvatar(backgroundColor: _purpleSoft, child: Text('${p['name']}'.isEmpty ? '?' : '${p['name']}'.substring(0, 1).toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, color: _purple))),
+                CircleAvatar(backgroundColor: _purpleSoft, child: Text('${p['name']}'.isEmpty ? '?' : '${p['name']}'.substring(0, 1).toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w600, color: _purple))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${p['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    Text('${p['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     Text('${p['has'] ?? ''}'.isEmpty ? bi('Free now', 'आत्ता मोकळा') : '${bi('Has', 'कडे')} ${p['has']}', style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
-                if ('${p['has'] ?? ''}'.isNotEmpty) const Pill('busy', color: C.amber, bg: C.amberSoft) else if (to == p['email']) const Icon(Icons.check_circle_rounded, color: C.green),
+                if ('${p['has'] ?? ''}'.isNotEmpty) const Pill('busy', color: C.amber, bg: C.amberSoft) else if (to == p['email']) const Icon(Icons.check_circle_outlined, color: C.green),
               ]),
             ),
           ),
         _box(
           color: C.amberSoft,
-          Text(bi('${pick['name'] ?? 'He'} accepts on his own phone – then the vehicle is his. No Log Book row now: the shift is closed by whoever has it at the end.', 'तो स्वतःच्या फोनवर स्वीकारतो – मग गाडी त्याची. आत्ता Log Book नोंद नाही.'), style: const TextStyle(fontSize: 13.5, color: C.amber, height: 1.35)),
+          Text(bi('${pick['name'] ?? 'He'} accepts on his own phone – then the vehicle is his. No Log Book row now: the shift is closed by whoever has it at the end.', 'तो स्वतःच्या फोनवर स्वीकारतो – मग गाडी त्याची. आत्ता Log Book नोंद नाही.'), style: const TextStyle(fontSize: 14, color: C.amber, height: 1.35)),
         ),
         if (err.isNotEmpty) InfoLine(err, bad: true),
         const SizedBox(height: 12),
@@ -1523,7 +1524,7 @@ class MyVehicleCard extends StatelessWidget {
     final live = VlGps.i.on && VlGps.i.state == 'on';
     Widget btn(String key, String en, String mr, IconData ic, String start, bool white) => Expanded(
           child: Material(
-            color: white ? Colors.white : Colors.white.withValues(alpha: .16),
+            color: white ? C.card : Colors.white.withValues(alpha: .16),
             borderRadius: BorderRadius.circular(18),
             child: InkWell(
               key: Key(key),
@@ -1535,9 +1536,9 @@ class MyVehicleCard extends StatelessWidget {
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(ic, size: 18, color: white ? _purple : Colors.white),
                     const SizedBox(width: 4),
-                    Flexible(child: Text(en, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: white ? _purpleDeep : Colors.white))),
+                    Flexible(child: Text(en, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: white ? _purpleDeep : Colors.white))),
                   ]),
-                  Text(mr, maxLines: 1, style: TextStyle(fontSize: 11.5, color: white ? _purple : const Color(0xE6FFFFFF))),
+                  Text(mr, maxLines: 1, style: TextStyle(fontSize: 13, color: white ? _purple : const Color(0xE6FFFFFF))),
                 ]),
               ),
             ),
@@ -1549,7 +1550,7 @@ class MyVehicleCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A4BE8), _purpleDeep]),
+        gradient: Royal.blue,
         boxShadow: [BoxShadow(color: _purple.withValues(alpha: .3), blurRadius: 22, offset: const Offset(0, 10))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -1567,11 +1568,11 @@ class MyVehicleCard extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(ss == null ? bi('My vehicle', 'माझी गाडी') : '${bi('My vehicle', 'माझी गाडी')} · ${tr(op == null ? 'Opening' : 'On duty')}', style: const TextStyle(fontSize: 13.5, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w600)),
+                Text(ss == null ? bi('My vehicle', 'माझी गाडी') : '${bi('My vehicle', 'माझी गाडी')} · ${tr(op == null ? 'Opening' : 'On duty')}', style: const TextStyle(fontSize: 14, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w600)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(ss == null ? tr('No vehicle yet') : '${ss['no']}', key: const Key('home-myveh-no'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                  child: Text(ss == null ? tr('No vehicle yet') : '${ss['no']}', key: const Key('home-myveh-no'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
                 ),
                 Text(
                     ss == null
@@ -1593,15 +1594,15 @@ class MyVehicleCard extends StatelessWidget {
         const SizedBox(height: 10),
         Row(children: [
           if (ss == null) ...[
-            btn('home-myveh-qr', inn > 0 ? 'Accept' : 'Scan the vehicle', inn > 0 ? 'स्वीकारा' : 'QR / नंबर प्लेट', inn > 0 ? Icons.check_rounded : Icons.qr_code_scanner_rounded, inn > 0 ? '' : 'qr', true),
+            btn('home-myveh-qr', inn > 0 ? 'Accept' : 'Scan the vehicle', inn > 0 ? 'स्वीकारा' : 'QR / नंबर प्लेट', inn > 0 ? Icons.check_rounded : Icons.qr_code_scanner_outlined, inn > 0 ? '' : 'qr', true),
             const SizedBox(width: 10),
-            btn('home-myveh-pick', 'From the list', 'यादीतून', Icons.list_rounded, 'pick', false),
+            btn('home-myveh-pick', 'From the list', 'यादीतून', Icons.list_outlined, 'pick', false),
           ] else if (op == null) ...[
-            btn('home-myveh-open', 'Opening photo', 'आजचा opening', Icons.photo_camera_rounded, '', true),
+            btn('home-myveh-open', 'Opening photo', 'आजचा opening', Icons.photo_camera_outlined, '', true),
             const SizedBox(width: 10),
             btn('home-myveh-hand', 'Hand over', 'दुसऱ्याला द्या', Icons.swap_horiz_rounded, 'hand', false),
           ] else ...[
-            btn('home-myveh-close', 'Close the shift', 'shift बंद करा', Icons.stop_rounded, 'close', true),
+            btn('home-myveh-close', 'Close the shift', 'shift बंद करा', Icons.stop_outlined, 'close', true),
             const SizedBox(width: 10),
             btn('home-myveh-hand', 'Hand over', 'दुसऱ्याला द्या', Icons.swap_horiz_rounded, 'hand', false),
           ],

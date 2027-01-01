@@ -33,6 +33,7 @@ import 'forms.dart' show MachinePicker, DieselHistoryCard, dieselHistoryOf;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 final _sm = OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 12));
 String _today(Session s) => s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
@@ -184,7 +185,7 @@ class _ImportCheckScreenState extends State<ImportCheckScreen> {
             ? '${fmt(qty)} Ltr, amount ₹${fmt(amt)}. All rows are saved together, or none if any row has a problem.'
             : 'Total ${fmt(qty)} Ltr. Stock is checked with all rows together; all are saved, or none.';
     return Scaffold(
-      appBar: AppBar(title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)), actions: withAsk([GuideButton(widget.kind.key == 'issue' ? 'diesel' : widget.kind.key)])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)), actions: withAsk([GuideButton(widget.kind.key == 'issue' ? 'diesel' : widget.kind.key)])),
       body: ListView(key: const Key('imp-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 120), children: [
         if (widget.file.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(widget.file, style: const TextStyle(color: C.muted, fontSize: 13))),
         InfoLine(note, bad: bad > 0, icon: bad > 0 ? Icons.error_outline_rounded : Icons.fact_check_outlined),
@@ -195,19 +196,19 @@ class _ImportCheckScreenState extends State<ImportCheckScreen> {
             child: Container(
               key: Key('imp-row-$i'),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: probs[i].isEmpty ? Colors.white : C.redSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: probs[i].isEmpty ? C.line : C.red.withValues(alpha: .4))),
+              decoration: BoxDecoration(color: probs[i].isEmpty ? C.card : C.redSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: probs[i].isEmpty ? C.line : C.red.withValues(alpha: .4))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text('Line ${r['line']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text('Line ${r['line']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(width: 10),
-                  Icon(probs[i].isEmpty ? Icons.check_circle_rounded : Icons.cancel_rounded, size: 20, color: probs[i].isEmpty ? C.greenDark : C.red),
+                  Icon(probs[i].isEmpty ? Icons.check_circle_outlined : Icons.cancel_outlined, size: 20, color: probs[i].isEmpty ? C.greenDark : C.red),
                   const SizedBox(width: 6),
-                  if (probs[i].isNotEmpty) Expanded(child: Text(probs[i].join(', '), style: const TextStyle(fontWeight: FontWeight.w700, color: C.red))),
+                  if (probs[i].isNotEmpty) Expanded(child: Text(probs[i].join(', '), style: const TextStyle(fontWeight: FontWeight.w600, color: C.red))),
                 ]),
                 const SizedBox(height: 4),
                 Wrap(spacing: 12, runSpacing: 2, children: [
                   for (final f in _fields(r))
-                    if (f.$2.isNotEmpty) Text('${tr(f.$1)}: ${f.$2}', style: const TextStyle(fontSize: 13.5, color: C.ink)),
+                    if (f.$2.isNotEmpty) Text('${tr(f.$1)}: ${f.$2}', style: const TextStyle(fontSize: 14, color: C.ink)),
                 ]),
               ]),
             ),
@@ -220,9 +221,9 @@ class _ImportCheckScreenState extends State<ImportCheckScreen> {
               ? FilledButton(key: const Key('imp-ok'), onPressed: () => Navigator.pop(context, false), child: const Text('OK'))
               : FilledButton.icon(
                   key: const Key('imp-go'),
-                  style: FilledButton.styleFrom(backgroundColor: k.color),
+                  style: FilledButton.styleFrom(backgroundColor: fillOf(k.color)),
                   onPressed: busy ? null : _go,
-                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.upload_file_rounded),
+                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.upload_file_outlined),
                   label: Text('Import ${rows.length} rows'),
                 ),
         ),
@@ -402,8 +403,8 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
     Widget box(String label, TextEditingController c, String key, {List<String> options = const []}) => TextBox(key: Key(key), label: label, controller: c, options: options, onChanged: (_) => _soon());
     final last = parseKey(today);
     return Scaffold(
-      appBar: AppBar(
-        title: TwoLang('${k.en} – all dates', '${k.mr} – सर्व तारखा', size: 19, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: TwoLang('${k.en} – all dates', '${k.mr} – सर्व तारखा', size: 19, weight: FontWeight.w600),
         actions: withAsk([GuideButton(k.key == 'issue' ? 'diesel' : k.key), IconButton(key: const Key('ef-reload'), tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       ),
       body: RefreshIndicator(
@@ -420,7 +421,7 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
             child: TextButton.icon(
               key: const Key('ef-more'),
               onPressed: () => setState(() => moreF = !moreF),
-              icon: Icon(moreF ? Icons.expand_less_rounded : Icons.tune_rounded),
+              icon: Icon(moreF ? Icons.expand_less_rounded : Icons.tune_outlined),
               label: Text(moreF ? 'Fewer filters' : (_setCount == 0 ? 'More filters' : 'More filters ($_setCount set)')),
             ),
           ),
@@ -458,7 +459,7 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
               for (final x in [('today', 'Today'), ('yesterday', 'Yesterday'), if (k.key == 'issue') ('7', 'Last 7 days'), ('month', 'This month')])
                 Padding(padding: const EdgeInsets.only(right: 6), child: OutlinedButton(key: Key('ef-r-${x.$1}'), style: _sm, onPressed: () => _range(x.$1), child: Text(x.$2))),
               Padding(padding: const EdgeInsets.only(right: 6), child: OutlinedButton(key: const Key('ef-clear'), style: _sm, onPressed: _clear, child: const Text('Clear filters'))),
-              OutlinedButton.icon(key: const Key('ef-export'), style: _sm, onPressed: _export, icon: const Icon(Icons.table_view_rounded, size: 18), label: const Text('Export to Excel')),
+              OutlinedButton.icon(key: const Key('ef-export'), style: _sm, onPressed: _export, icon: const Icon(Icons.table_view_outlined, size: 18), label: const Text('Export to Excel')),
             ]),
           ),
           const SizedBox(height: 12),
@@ -467,7 +468,7 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
           else if (err.isNotEmpty)
             InfoLine(err, bad: true)
           else ...[
-            Text(sum, key: const Key('ef-sum'), style: TextStyle(fontWeight: FontWeight.w800, color: k.color, fontSize: 15)),
+            Text(sum, key: const Key('ef-sum'), style: TextStyle(fontWeight: FontWeight.w600, color: k.color, fontSize: 16)),
             if (more.isNotEmpty) Text(more, style: const TextStyle(color: C.muted, fontSize: 13)),
             const SizedBox(height: 10),
             if (rows.isEmpty) EmptyState('No ${_what(k, 0)} match this filter.', 'Change the dates or the filter.', pic: k.pic),
@@ -485,7 +486,7 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
                   ].join(' · '),
                 ),
               ),
-            if (count > 0) Text('Total – ${fmt(count)} ${k.key == 'transfer' ? 'transfers' : 'entries'}: ${fmt(total)} Ltr', style: const TextStyle(fontWeight: FontWeight.w800)),
+            if (count > 0) Text('Total – ${fmt(count)} ${k.key == 'transfer' ? 'transfers' : 'entries'}: ${fmt(total)} Ltr', style: const TextStyle(fontWeight: FontWeight.w600)),
             if (k.key == 'issue') ...[
               const SizedBox(height: 14),
               Row(children: [
@@ -498,7 +499,7 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
                 if (shareList.isEmpty) const InfoLine('No diesel issues match this filter.'),
                 for (final (i, x) in shareList.indexed) _shareRow(i, x, total),
                 if (shareList.isNotEmpty)
-                  Padding(padding: const EdgeInsets.only(top: 6), child: Text('Total: ${fmt(total)} Ltr · 100%', style: const TextStyle(fontWeight: FontWeight.w800))),
+                  Padding(padding: const EdgeInsets.only(top: 6), child: Text('Total: ${fmt(total)} Ltr · 100%', style: const TextStyle(fontWeight: FontWeight.w600))),
               ],
             ],
           ],
@@ -513,16 +514,16 @@ class _EntryFindScreenState extends State<EntryFindScreen> {
       key: Key('ef-sh-$i'),
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text('${i + 1}. ', style: const TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
-          Expanded(child: Text('${x['no'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800))),
-          Text('${fmt(x['qty'])} Ltr · ${fmt(r2(p))}%', style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text('${i + 1}. ', style: const TextStyle(color: C.muted, fontWeight: FontWeight.w600)),
+          Expanded(child: Text('${x['no'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600))),
+          Text('${fmt(x['qty'])} Ltr · ${fmt(r2(p))}%', style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),
-        Text([x['type'], x['owner'], '${fmt(x['entries'])} entries'].where((e) => '${e ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(color: C.muted, fontSize: 12.5)),
+        Text([x['type'], x['owner'], '${fmt(x['entries'])} entries'].where((e) => '${e ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(color: C.muted, fontSize: 13)),
         const SizedBox(height: 4),
-        ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: (p > 100 ? 100 : p) / 100, minHeight: 6, color: C.green, backgroundColor: C.greenSoft)),
+        ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: (p > 100 ? 100 : p) / 100, minHeight: 6, color: C.tick, backgroundColor: C.greenSoft)),
       ]),
     );
   }
@@ -625,7 +626,7 @@ class _TransferManyScreenState extends State<TransferManyScreen> {
     final filled = vals.where((r) => r['qty'] != '').toList();
     final tot = r2(filled.fold<num>(0, (a, r) => a + (r['qty'] is num && !(r['qty'] as num).isNaN ? r['qty'] as num : 0)));
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Multiple entries', 'ट्रान्स्फर – एकाच वेळी अनेक', size: 19, weight: FontWeight.w700), actions: withAsk([const GuideButton('transfer')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Multiple entries', 'ट्रान्स्फर – एकाच वेळी अनेक', size: 19, weight: FontWeight.w600), actions: withAsk([const GuideButton('transfer')])),
       body: ListView(key: const Key('tm-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 140), children: [
         if (errors.isNotEmpty) ...[InfoLine('Nothing saved:\n${errors.join('\n')}', bad: true), const SizedBox(height: 8)],
         for (final (i, r) in rows.indexed) _row(i, r, vals[i], today, locs, mine),
@@ -638,12 +639,12 @@ class _TransferManyScreenState extends State<TransferManyScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Rows: ${filled.length}  Qty: ${fmt(tot)} Ltr', key: const Key('tm-sum'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text('Rows: ${filled.length}  Qty: ${fmt(tot)} Ltr', key: const Key('tm-sum'), style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             Row(children: [
               OutlinedButton(key: const Key('tm-clear'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)), onPressed: _reset, child: const Text('Clear')),
               const SizedBox(width: 10),
-              Expanded(child: FilledButton(key: const Key('tm-save'), style: FilledButton.styleFrom(backgroundColor: C.purple), onPressed: busy ? null : _save, child: const Text('Save all transfers'))),
+              Expanded(child: FilledButton(key: const Key('tm-save'), style: FilledButton.styleFrom(backgroundColor: C.brand), onPressed: busy ? null : _save, child: const Text('Save all transfers'))),
             ]),
           ]),
         ),
@@ -658,15 +659,15 @@ class _TransferManyScreenState extends State<TransferManyScreen> {
       key: Key('tm-row-$i'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: p.isEmpty ? Colors.white : C.redSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.isEmpty ? C.line : C.red.withValues(alpha: .4))),
+      decoration: BoxDecoration(color: p.isEmpty ? C.card : C.redSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.isEmpty ? C.line : C.red.withValues(alpha: .4))),
       child: Column(children: [
         Row(children: [
-          Text('Row ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text('Row ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w600)),
           const Spacer(),
           if (p.isNotEmpty) ...[
-            const Icon(Icons.cancel_rounded, size: 18, color: C.red),
+            const Icon(Icons.cancel_outlined, size: 18, color: C.red),
             const SizedBox(width: 4),
-            Flexible(child: Text(p.join(', '), textAlign: TextAlign.right, style: const TextStyle(color: C.red, fontWeight: FontWeight.w700))),
+            Flexible(child: Text(p.join(', '), textAlign: TextAlign.right, style: const TextStyle(color: C.red, fontWeight: FontWeight.w600))),
           ],
           IconButton(
             key: Key('tm-del-$i'),
@@ -1169,7 +1170,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), today = _today(s), locs = s.mySources('Diesel Issue');      // (3.43.0, update-162) only his own sources
     return Scaffold(
-      appBar: AppBar(title: widget.fix != null ? Text(tr('Correct {0}').replaceFirst('{0}', widget.fix!.id), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)) : const TwoLang('Multiple entries', 'डिझेल देणे – एकाच वेळी अनेक', size: 19, weight: FontWeight.w700), actions: withAsk([const GuideButton('diesel')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: widget.fix != null ? Text(tr('Correct {0}').replaceFirst('{0}', widget.fix!.id), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)) : const TwoLang('Multiple entries', 'डिझेल देणे – एकाच वेळी अनेक', size: 19, weight: FontWeight.w600), actions: withAsk([const GuideButton('diesel')])),
       body: ListView(key: const Key('im-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 150), children: [
         if (widget.fix != null) FixBar(widget.fix!)      // (3.22.0) correcting a returned entry: its own form only
         else SegmentedButton<String>(
@@ -1267,7 +1268,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
         ? 'Loading $source stock…  Rows: $filled  Total: ${fmt(total)} Ltr'
         : '$source stock on this date: ${fmt(start)} Ltr  Rows: $filled  Total: ${fmt(total)} Ltr  Closing: ${fmt(r2(start - total))} Ltr${short ? '  (can issue up to ${fmt(avail)} Ltr)' : ''}';
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(line, key: const Key('im-sum'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, color: short ? C.red : C.ink, fontSize: 13.5)),
+      Text(line, key: const Key('im-sum'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, color: short ? C.red : C.ink, fontSize: 14)),
       const SizedBox(height: 6),
       Row(children: [
         OutlinedButton(
@@ -1321,7 +1322,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
           Expanded(
             child: Text(
               m == null ? 'Pick the machinery – then one row per date.' : '${m.id}${m.kind.isNotEmpty ? ' · ${m.kind}' : ''}${m.owner.isNotEmpty ? ' · ${m.owner}' : ''} · Unit ${m.m['unit'] ?? '–'}${m.debit ? ' · Debit Basis (no reading)' : ''} – one row per date.',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
           const Icon(Icons.expand_more_rounded),
@@ -1361,7 +1362,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
     final filled = mRows.where((r) => r.qty.text.trim().isNotEmpty).toList();
     final tot = r2(filled.fold<num>(0, (a, r) => a + (double.tryParse(r.qty.text.trim()) ?? 0)));
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('Rows: ${filled.length}  ${bm != null && bm!.fuel != 'Diesel' && bm!.fuel != 'Electric' ? bm!.fuel : 'Diesel'}: ${fmt(tot)} ${bm != null && bm!.fuel == 'CNG' ? 'kg' : 'Ltr'}', key: const Key('im-msum'), style: const TextStyle(fontWeight: FontWeight.w800)),
+      Text('Rows: ${filled.length}  ${bm != null && bm!.fuel != 'Diesel' && bm!.fuel != 'Electric' ? bm!.fuel : 'Diesel'}: ${fmt(tot)} ${bm != null && bm!.fuel == 'CNG' ? 'kg' : 'Ltr'}', key: const Key('im-msum'), style: const TextStyle(fontWeight: FontWeight.w600)),
       const SizedBox(height: 6),
       Row(children: [
         OutlinedButton(
@@ -1407,33 +1408,33 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: bad ? C.redSoft : warn ? C.amberSoft : Colors.white,
+        color: bad ? C.redSoft : warn ? C.amberSoft : C.card,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: bad ? C.red.withValues(alpha: .4) : C.line),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('${i + 1}.', style: const TextStyle(fontWeight: FontWeight.w800, color: C.muted)),
+          Text('${i + 1}.', style: const TextStyle(fontWeight: FontWeight.w600, color: C.muted)),
           const SizedBox(width: 6),
           Expanded(
             child: onPick == null
-                ? Text(head, style: const TextStyle(fontWeight: FontWeight.w800))
+                ? Text(head, style: const TextStyle(fontWeight: FontWeight.w600))
                 : InkWell(
                     key: Key('$key-pick'),
                     onTap: onPick,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(children: [
-                        Expanded(child: Text(head, style: TextStyle(fontWeight: FontWeight.w800, color: m == null ? C.green : C.ink))),
+                        Expanded(child: Text(head, style: TextStyle(fontWeight: FontWeight.w600, color: m == null ? C.green : C.ink))),
                         const Icon(Icons.expand_more_rounded, size: 20),
                       ]),
                     ),
                   ),
           ),
-          if (balance.isNotEmpty) Text(balance, style: const TextStyle(fontWeight: FontWeight.w700, color: C.muted, fontSize: 13)),
+          if (balance.isNotEmpty) Text(balance, style: const TextStyle(fontWeight: FontWeight.w600, color: C.muted, fontSize: 13)),
           IconButton(key: Key('$key-del'), tooltip: tr('Remove row'), onPressed: onRemove, icon: const Icon(Icons.close_rounded)),
         ]),
-        if (last.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 20, bottom: 4), child: Text(last, key: Key('$key-last'), style: const TextStyle(fontSize: 12, color: Color(0xFF9A3412)))),
+        if (last.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 20, bottom: 4), child: Text(last, key: Key('$key-last'), style: const TextStyle(fontSize: 13, color: C.bad))),
         if (dateBox) ...[
           Row(children: [
             Expanded(
@@ -1490,7 +1491,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
             const Text('no reading', style: TextStyle(color: C.muted, fontSize: 13))
           else ...[
             Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Pill(auto, icon: Icons.verified_rounded, color: r.meterOff ? C.muted : C.greenDark, bg: r.meterOff ? C.bg : C.greenSoft),
+              Pill(auto, icon: Icons.verified_outlined, color: r.meterOff ? C.muted : C.greenDark, bg: r.meterOff ? C.bg : C.greenSoft),
               FilterChip(
                 key: Key('$key-off'),
                 label: const Text('Meter not working'),
@@ -1519,7 +1520,7 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
                   key: Key('$key-mch'),
                   label: Text(tr('Meter changed')),
                   selected: r.mch,
-                  selectedColor: C.amberSoft,
+                  selectedColor: C.brand,
                   onSelected: (on) => setState(() => r.mch = on),
                 ),
               ),
@@ -1532,10 +1533,10 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
           Container(
             key: Key('$key-tc'),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFFDBA74))),
+            decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('Tank check due – ${'${r.tcDue!['last'] ?? ''}'.isNotEmpty ? 'the last one on ${showDate('${r.tcDue!['last']}')}' : 'no check yet'}, every ${r.tcDue!['days']} days',
-                  style: const TextStyle(color: Color(0xFF9A3412), fontWeight: FontWeight.w700, fontSize: 13)),
+                  style: const TextStyle(color: C.bad, fontWeight: FontWeight.w600, fontSize: 13)),
               const SizedBox(height: 6),
               Row(children: [
                 Expanded(child: TextBox(key: Key('$key-tc-ph'), label: 'Found in the tank (L)', controller: r.tcPh, kb: const TextInputType.numberWithOptions(decimal: true))),
@@ -1549,9 +1550,9 @@ class _IssueManyScreenState extends State<IssueManyScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(bad ? Icons.cancel_rounded : Icons.error_outline_rounded, size: 17, color: bad ? C.red : C.amber),
+              Icon(bad ? Icons.cancel_outlined : Icons.error_outline_rounded, size: 17, color: bad ? C.red : C.amber),
               const SizedBox(width: 5),
-              Expanded(child: Text(note, style: TextStyle(color: bad ? C.red : C.amber, fontWeight: FontWeight.w700, fontSize: 13))),
+              Expanded(child: Text(note, style: TextStyle(color: bad ? C.red : C.amber, fontWeight: FontWeight.w600, fontSize: 13))),
             ]),
           ),
       ]),

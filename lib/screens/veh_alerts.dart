@@ -12,6 +12,7 @@ import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 import 'car_detail.dart' show carIcon, openVehicle;
 import 'fuel_cards.dart' show rupees;
+import '../ui/royal.dart';
 
 Future<void> openVehAlerts(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VehAlertsScreen()));
 
@@ -22,9 +23,9 @@ Widget vehAlertPill(VehAlert a, {Key? key, double size = 12}) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: a.bad ? C.redSoft : C.amberSoft, borderRadius: BorderRadius.circular(9)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(a.k == 'paper' ? Icons.description_rounded : a.k == 'svc' ? Icons.build_rounded : Icons.local_gas_station_rounded, size: size + 2, color: a.bad ? C.red : C.amber),
+        Icon(a.k == 'paper' ? Icons.description_outlined : a.k == 'svc' ? Icons.build_outlined : Icons.local_gas_station_outlined, size: size + 2, color: a.bad ? C.red : C.amber),
         const SizedBox(width: 4),
-        Flexible(child: Text(a.text, style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: a.bad ? C.red : const Color(0xFF8A5A00)))),
+        Flexible(child: Text(a.text, style: TextStyle(fontSize: px(size), fontWeight: FontWeight.w600, color: a.bad ? C.red : C.gold))),
       ]),
     );
 
@@ -58,7 +59,7 @@ class _VehAlertsScreenState extends State<VehAlertsScreen> {
     final counts = <(String, num)>[('papers', v.count['paper'] ?? 0), ('service', v.count['svc'] ?? 0), ('more diesel', v.count['avg'] ?? 0), ('fuel card low', v.count['card'] ?? 0)].where((x) => x.$2 > 0).toList();
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: Text('Vehicle alerts', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Vehicle alerts', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: RefreshIndicator(
         color: C.green,
         onRefresh: () => v.load(s),
@@ -67,13 +68,13 @@ class _VehAlertsScreenState extends State<VehAlertsScreen> {
           if (v.loaded && v.n == 0) const EmptyState('No alert', 'Every paper, service, average and fuel card is fine.', pic: 'shield'),
           if (counts.isNotEmpty)
             Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final c in counts) Pill('${fmtNum(c.$2)} ${tr(c.$1)}', color: C.ink, bg: Colors.white),
+              for (final c in counts) Pill('${fmtNum(c.$2)} ${tr(c.$1)}', color: C.ink, bg: C.card),
             ]),
           for (final no in nos)
             Container(
               key: Key('va-car-$no'),
               margin: const EdgeInsets.only(top: 10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: s.cardSite && s.canSee('Dashboard') ? () => openVehicle(context, no) : null,
@@ -84,7 +85,7 @@ class _VehAlertsScreenState extends State<VehAlertsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(no, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                        Text(no, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 5),
                         Wrap(children: [for (final (i, a) in v.cars[no]!.indexed) vehAlertPill(a, key: Key('va-$no-$i'))]),
                       ]),
@@ -99,13 +100,13 @@ class _VehAlertsScreenState extends State<VehAlertsScreen> {
               key: Key('va-card-${c['name']}'),
               margin: const EdgeInsets.only(top: 10),
               padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
               child: Row(children: [
-                Container(width: 38, height: 38, decoration: BoxDecoration(color: C.redSoft, borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.credit_card_rounded, color: C.red, size: 21)),
+                Container(width: 38, height: 38, decoration: BoxDecoration(color: C.redSoft, borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.credit_card_outlined, color: C.red, size: 21)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${c['name']}${'${c['last4'] ?? ''}'.isEmpty ? '' : ' ••${c['last4']}'}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                    Text('${c['name']}${'${c['last4'] ?? ''}'.isEmpty ? '' : ' ••${c['last4']}'}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     Text('${rupees(asNum(c['balance']))} – ${tr('below')} ${rupees(asNum(c['lowAt']))}', style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600)),
                   ]),
                 ),

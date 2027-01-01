@@ -22,6 +22,7 @@ import '../core/iphone.dart' show phoneWords;
 import '../core/ml_ready.dart';
 import '../core/voice.dart' show sayAloud, stopSaying;
 import '../ui/t.dart';
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -253,7 +254,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
   Widget build(BuildContext context) {
     final ask = widget.enrol ? en.ask : bl.ask, step = widget.enrol ? en.step : bl.step;
     final names = widget.enrol ? const [('Front', 'समोर'), ('Side', 'बाजू'), ('Other side', 'दुसरी बाजू'), ('Up / down', 'वर / खाली'), ('Other way', 'उलट')] : const [('Straight', 'सरळ'), ('Eyes closed', 'डोळे मिटा'), ('Eyes open', 'डोळे उघडा')];
-    final icons = widget.enrol ? const [Icons.face_rounded, Icons.switch_left_rounded, Icons.switch_right_rounded, Icons.swap_vert_rounded, Icons.swap_vert_rounded] : const [Icons.face_rounded, Icons.visibility_off_rounded, Icons.visibility_rounded];
+    final icons = widget.enrol ? const [Icons.face_outlined, Icons.switch_left_outlined, Icons.switch_right_outlined, Icons.swap_vert_rounded, Icons.swap_vert_rounded] : const [Icons.face_outlined, Icons.visibility_off_outlined, Icons.visibility_outlined];
     Widget chip(int i) {
       final on = i == step, was = i < step;
       return Expanded(
@@ -261,15 +262,15 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: was ? const Color(0xFF29489D) : on ? Colors.white : Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-          child: FittedBox(fit: BoxFit.scaleDown, child: Text(names[i].$1, mr: names[i].$2, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: was ? const Color(0xFF0B132B) : on ? const Color(0xFF0F1F3D) : Colors.white70))),
+          decoration: BoxDecoration(color: was ? C.brandLift : on ? C.card : Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(names[i].$1, mr: names[i].$2, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: was ? C.ink : on ? C.ink : Colors.white70))),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF141B2E),
-      appBar: AppBar(backgroundColor: const Color(0xFF141B2E), foregroundColor: Colors.white, elevation: 0, title: Text(widget.enrol ? 'Register your face' : 'Your face', mr: widget.enrol ? 'चेहरा नोंदवा' : 'तुमचा चेहरा', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700))),
+      backgroundColor: C.brand,
+      appBar: AppBar(backgroundColor: C.brand, foregroundColor: Colors.white, elevation: 0, title: Text(widget.enrol ? 'Register your face' : 'Your face', mr: widget.enrol ? 'चेहरा नोंदवा' : 'तुमचा चेहरा', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600))),
       body: !agreed
           ? _agree()
           : Column(children: [
@@ -280,14 +281,14 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(18), border: Border.all(color: good ? const Color(0xFF29489D) : Colors.white24, width: 2)),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(18), border: Border.all(color: good ? C.brandInk : Colors.white24, width: 2)),
                   child: Row(children: [
-                    Icon(icons[step < icons.length ? step : icons.length - 1], size: 40, color: const Color(0xFFF1D58A)),
+                    Icon(icons[step < icons.length ? step : icons.length - 1], size: 40, color: C.goldOnBrand),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text(ask.$1, mr: ask.$2, key: const Key('face-ask'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
-                        m.Text(cam != null && err.isNotEmpty ? err : hint, key: const Key('face-hint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFD98A), fontSize: 13.5, height: 1.3)),
+                        Text(ask.$1, mr: ask.$2, key: const Key('face-ask'), style: const TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white, height: 1.2)),
+                        m.Text(cam != null && err.isNotEmpty ? err : hint, key: const Key('face-hint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.goldOnBrand, fontSize: 14, height: 1.3)),
                       ]),
                     ),
                   ]),
@@ -297,24 +298,24 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
               Expanded(
                 child: Center(
                   child: cam == null
-                      ? (err.isEmpty ? const CircularProgressIndicator(color: Colors.white) : Padding(padding: const EdgeInsets.all(24), child: m.Text(err, key: const Key('face-err'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4))))
+                      ? (err.isEmpty ? const CircularProgressIndicator(color: Colors.white) : Padding(padding: const EdgeInsets.all(24), child: m.Text(err, key: const Key('face-err'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.4))))
                       : Container(
                           width: 230,
                           height: 300,
                           clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(115, 150)), border: Border.all(color: good ? const Color(0xFF29489D) : Colors.white54, width: 4)),
+                          decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.elliptical(115, 150)), border: Border.all(color: good ? C.brandInk : Colors.white54, width: 4)),
                           child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: 230, height: 230 * (cam!.value.aspectRatio > 1 ? cam!.value.aspectRatio : 1 / cam!.value.aspectRatio), child: CameraPreview(cam!))),
                         ),
                 ),
               ),
-              if (widget.stamp.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(24, 6, 24, 8), child: m.Text(widget.stamp, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12.5))),
+              if (widget.stamp.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(24, 6, 24, 8), child: m.Text(widget.stamp, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13))),
               Padding(
                 padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(14)),
-                  child: Text('No cap, helmet, mask or dark glasses. Stand in the light. Only you – nobody else in the picture.', mr: 'टोपी, helmet, mask किंवा काळा चष्मा नको. उजेडात उभे राहा. फक्त तुम्ही – दुसरे कोणी नको.', style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.4)),
+                  child: Text('No cap, helmet, mask or dark glasses. Stand in the light. Only you – nobody else in the picture.', mr: 'टोपी, helmet, mask किंवा काळा चष्मा नको. उजेडात उभे राहा. फक्त तुम्ही – दुसरे कोणी नको.', style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
                 ),
               ),
             ]),
@@ -330,15 +331,15 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
     final w = text[consentLang()] ?? text['en'];
     if (w is! Map || w['title'] == null || w['points'] is! List || w['agree'] == null) return null;
     return ListView(key: const Key('face-consent'), padding: const EdgeInsets.fromLTRB(22, 10, 22, 30), children: [
-      const Icon(Icons.face_retouching_natural_rounded, size: 64, color: Colors.white70),
+      const Icon(Icons.face_retouching_natural_outlined, size: 64, color: Colors.white70),
       const SizedBox(height: 12),
-      m.Text('${w['title']}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, height: 1.3)),
+      m.Text('${w['title']}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600, height: 1.3)),
       const SizedBox(height: 14),
       for (final l in (w['points'] as List))
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF29489D))),
+            const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_outlined, size: 18, color: C.brandInk)),
             Expanded(child: m.Text('$l', style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4))),
           ]),
         ),
@@ -347,21 +348,21 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
         height: 56,
         child: FilledButton(
           key: const Key('face-start'),
-          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF0F1F3D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+          style: FilledButton.styleFrom(backgroundColor: C.card, foregroundColor: C.brandInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
           onPressed: () {
             setState(() => agreed = true);
             _open();
           },
-          child: m.Text('${w['agree']}', textAlign: TextAlign.center, maxLines: 3, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF0F1F3D), height: 1.3)),
+          child: m.Text('${w['agree']}', textAlign: TextAlign.center, maxLines: 3, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.ink, height: 1.3)),
         ),
       ),
     ]);
   }
 
   Widget _agree() => _serverWords() ?? ListView(key: const Key('face-agree'), padding: const EdgeInsets.fromLTRB(22, 10, 22, 30), children: [
-        const Icon(Icons.face_retouching_natural_rounded, size: 72, color: Colors.white70),
+        const Icon(Icons.face_retouching_natural_outlined, size: 72, color: Colors.white70),
         const SizedBox(height: 14),
-        Text('Your face is registered once, for your attendance.', mr: 'तुमचा चेहरा हजेरीसाठी एकदाच नोंदवला जातो.', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white, height: 1.3)),
+        Text('Your face is registered once, for your attendance.', mr: 'तुमचा चेहरा हजेरीसाठी एकदाच नोंदवला जातो.', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white, height: 1.3)),
         const SizedBox(height: 14),
         for (final l in const [
           ('Five pictures are taken: from the front, to each side, up and down.', 'पाच photo काढले जातात: समोरून, दोन्ही बाजूंनी, वर आणि खाली.'),
@@ -371,7 +372,7 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF29489D))),
+              const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_outlined, size: 18, color: C.brandInk)),
               Expanded(child: Text(l.$1, mr: l.$2, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4))),
             ]),
           ),
@@ -380,12 +381,12 @@ class _FaceCamScreenState extends State<FaceCamScreen> with PopHold {
           height: 52,
           child: FilledButton(
             key: const Key('face-start'),
-            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF0F1F3D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+            style: FilledButton.styleFrom(backgroundColor: C.card, foregroundColor: C.brandInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
             onPressed: () {
               setState(() => agreed = true);
               _open();
             },
-            child: Text('I agree – register my face', mr: 'मला मान्य आहे – माझा चेहरा नोंदवा', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F1F3D))),
+            child: Text('I agree – register my face', mr: 'मला मान्य आहे – माझा चेहरा नोंदवा', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.ink)),
           ),
         ),
       ]);

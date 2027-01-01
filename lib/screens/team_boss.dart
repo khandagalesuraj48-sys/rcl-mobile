@@ -108,19 +108,19 @@ class _BossPickState extends State<_BossPick> {
             key: const Key('tb-sure'),
             backgroundColor: sk.card,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-            title: m.Text(_t('Change $_name\'s reporting manager?', '$_name चा reporting manager बदलायचा?'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+            title: m.Text(_t('Change $_name\'s reporting manager?', '$_name चा reporting manager बदलायचा?'), style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
             scrollable: true,
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              m.Text.rich(TextSpan(style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink), children: [
-                TextSpan(text: _t('Now: ', 'आता: '), style: const TextStyle(fontWeight: FontWeight.w800)),
+              m.Text.rich(TextSpan(style: TextStyle(fontSize: 14, height: 1.45, color: sk.ink), children: [
+                TextSpan(text: _t('Now: ', 'आता: '), style: const TextStyle(fontWeight: FontWeight.w600)),
                 TextSpan(text: _nowName),
                 WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward_rounded, size: 16, color: sk.ink))),
-                TextSpan(text: _t('New: ', 'नवीन: '), style: const TextStyle(fontWeight: FontWeight.w800)),
+                TextSpan(text: _t('New: ', 'नवीन: '), style: const TextStyle(fontWeight: FontWeight.w600)),
                 TextSpan(text: to),
               ])),
               const SizedBox(height: 6),
-              m.Text.rich(TextSpan(style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink), children: [
-                TextSpan(text: _t('From: ', 'कधीपासून: '), style: const TextStyle(fontWeight: FontWeight.w800)),
+              m.Text.rich(TextSpan(style: TextStyle(fontSize: 14, height: 1.45, color: sk.ink), children: [
+                TextSpan(text: _t('From: ', 'कधीपासून: '), style: const TextStyle(fontWeight: FontWeight.w600)),
                 TextSpan(text: _t('today, ${_dmy(_today)}', 'आज, ${_dmy(_today)}')),
               ])),
               const SizedBox(height: 10),
@@ -174,7 +174,7 @@ class _BossPickState extends State<_BossPick> {
           key: Key(key),
           style: OutlinedButton.styleFrom(side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
           onPressed: onTap,
-          child: Text(en, mr: mr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+          child: Text(en, mr: mr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
         ),
       );
 
@@ -182,7 +182,7 @@ class _BossPickState extends State<_BossPick> {
     final no = '${p['no'] ?? ''}', on = chosen != null && chosen!['id'] == p['id'];
     final line = ['${p['designation'] ?? ''}', '${p['code'] ?? ''}', '${p['site_name'] ?? p['site'] ?? ''}'].where((x) => x.isNotEmpty).join(' · ');
     return Opacity(
-      opacity: no.isEmpty ? 1 : .55,
+      opacity: no.isEmpty ? 1 : .8,
       child: InkWell(
         key: Key('tb-p-${p['code']}'),
         borderRadius: BorderRadius.circular(14),
@@ -196,12 +196,12 @@ class _BossPickState extends State<_BossPick> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text('${p['name'] ?? ''}${p['me'] == true ? _t(' (you)', ' (तुम्ही)') : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)),
-                m.Text(no.isNotEmpty ? no : line, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: no.isNotEmpty ? C.red : sk.muted)),
+                m.Text('${p['name'] ?? ''}${p['me'] == true ? _t(' (you)', ' (तुम्ही)') : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                m.Text(no.isNotEmpty ? no : line, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: no.isNotEmpty ? C.red : sk.muted)),
               ]),
             ),
             if (no.isEmpty)
-              Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, key: Key('tb-radio-${p['code']}'), size: 24, color: on ? sk.link : sk.blankInk),
+              Icon(on ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, key: Key('tb-radio-${p['code']}'), size: 24, color: on ? sk.link : sk.blankInk),
           ]),
         ),
       ),
@@ -218,21 +218,21 @@ class _BossPickState extends State<_BossPick> {
         child: Column(key: const Key('tb-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0), // (the sheet's own handle is above it)
-            child: Text('Change reporting manager', mr: 'Reporting person बदला', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+            child: Text('Change reporting manager', mr: 'Reporting person बदला', style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
           ),
           Container(
             key: const Key('tb-who'),
             margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
               roadFace(_name, size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  m.Text(_name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
-                  if (line.isNotEmpty) m.Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                  m.Text(_t('Reports to now: $_nowName', 'आता reporting: $_nowName'), key: const Key('tb-now'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                  m.Text(_name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                  if (line.isNotEmpty) m.Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
+                  m.Text(_t('Reports to now: $_nowName', 'आता reporting: $_nowName'), key: const Key('tb-now'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink)),
                 ]),
               ),
             ]),
@@ -281,7 +281,7 @@ class _BossPickState extends State<_BossPick> {
                     ? Padding(
                         padding: const EdgeInsets.all(20),
                         child: m.Text(q.text.trim().isEmpty ? _t('Type a name to search.', 'शोधण्यासाठी नाव टाईप करा.') : _t('Nobody of the company is called "${q.text.trim()}".', '"${q.text.trim()}" नावाचं कोणी कंपनीत नाही.'),
-                            key: const Key('tb-none'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: sk.faint)),
+                            key: const Key('tb-none'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.faint)),
                       )
                     : ListView(key: const Key('tb-list'), shrinkWrap: true, padding: const EdgeInsets.symmetric(horizontal: 8), children: [for (final r in rows) _row(r)]),
           ),
@@ -294,12 +294,12 @@ class _BossPickState extends State<_BossPick> {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text('From', mr: 'कधीपासून', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)),
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_t('Today · ${_dmy(_today)}', 'आज · ${_dmy(_today)}'), maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+                    Text('From', mr: 'कधीपासून', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_t('Today · ${_dmy(_today)}', 'आज · ${_dmy(_today)}'), maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
                   ]),
                 ),
                 const SizedBox(width: 8),
-                Text('no approval needed', mr: 'approval लागत नाही', style: TextStyle(fontSize: 12, color: sk.muted)),
+                Text('no approval needed', mr: 'approval लागत नाही', style: TextStyle(fontSize: 13, color: sk.muted)),
               ]),
             ),
           ),

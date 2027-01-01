@@ -20,7 +20,6 @@ import 'core/notes.dart' show kNoteInstall;
 import 'core/applock.dart';
 import 'core/hr_vault.dart';
 import 'core/device.dart';
-import 'core/lang.dart' show Lang, bi;
 import 'core/lock_gate.dart';
 import 'core/lost_photo.dart';
 import 'core/net.dart';
@@ -340,7 +339,7 @@ Future<bool> askShortBox(String message) async {
   return r == true;
 }
 
-final _theme = appTheme(), _siteTheme = appTheme(site: true);
+
 
 class RclApp extends StatelessWidget {
   const RclApp({super.key, required this.session, this.lock});
@@ -351,14 +350,14 @@ class RclApp extends StatelessWidget {
   Widget build(BuildContext context) => SessionScope(
         session: session,
         // (3.97.0, his design 12) Site mode: its own look (thicker lines, bigger buttons) – the app made again only when it is switched
-        child: LangScope(child: ValueListenableBuilder<bool>(valueListenable: session.siteMode, builder: (_, site, __) => ListenableBuilder(listenable: HrSkin.i, builder: (_, __) => MaterialApp(
+        child: _Mode(child: LangScope(child: ValueListenableBuilder<bool>(valueListenable: session.siteMode, builder: (_, site, __) => ListenableBuilder(listenable: HrSkin.i, builder: (_, __) => MaterialApp(
           navigatorKey: appNav,
           scaffoldMessengerKey: netMessenger, // (SNI) the network's line under the header (ui/net_chip.dart NetHost)
           navigatorObservers: [appRoutes, liveNav], // (update-155) a tab under a closed screen loads if it is old (ui/live.dart); (3.222.0) the screen on top (core/live_chan.dart)
           title: 'Sketchline', // (3.124.0) the product's name
           debugShowCheckedModeBanner: false,
           // (3.114.0) the attendance app (a person with HR only): the look he chose – Pearl or Midnight Gold (ui/hr_skin.dart)
-          theme: HrSkin.i.on ? hrTheme(sk, _theme) : (site ? _siteTheme : _theme),
+          theme: appTheme(site: site && !HrSkin.i.on), // (UI V3) one theme, Light and Dark as the phone is, for every module
           // (3.19.0) on a computer a list is also dragged with the mouse (and pulled down to refresh), as with a finger
           scrollBehavior: onComputer ? const _AnyPointerDrags() : null,
           // his "Size of the text" (Settings) – on every screen of the app
@@ -382,8 +381,42 @@ class RclApp extends StatelessWidget {
             return k == 1.0 ? app : MediaQuery(data: m.copyWith(textScaler: TextScaler.linear(m.textScaler.scale(1) * k)), child: app);
           },
           home: const Gate(),
-        )))),
+        ))))),
       );
+}
+
+/// (UI V3) The phone's dark / light mode for every module: changed while the app is open, everything is drawn again where it stands (ui/tokens.dart repaintAll) – what he typed, chose and scrolled stays.
+class _Mode extends StatefulWidget {
+  const _Mode({required this.child});
+  final Widget child;
+  @override
+  State<_Mode> createState() => _ModeState();
+}
+
+class _ModeState extends State<_Mode> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) repaintAll(context);
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _AnyPointerDrags extends MaterialScrollBehavior {
@@ -452,12 +485,12 @@ class Waiting extends StatelessWidget {
           room: 280,
           side: .07,
           bottom: (_) => SplashPanel(children: [
-            const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 28),
+            const Icon(Icons.wifi_off_outlined, color: Colors.white, size: 28),
             const SizedBox(height: 8),
-            Text(bi('No connection', 'नेटवर्क नाही'), key: const Key('wait-title'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+            Text(bi('No connection', 'नेटवर्क नाही'), key: const Key('wait-title'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white)),
             const SizedBox(height: 8),
             Text(bi('You are still signed in. The app tries again by itself.', 'तुमचा login चालू आहे. App स्वतः पुन्हा प्रयत्न करेल.', '\n'),
-                key: const Key('wait-kept'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, height: 1.35, color: Color(0xE6FFFFFF))),
+                key: const Key('wait-kept'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.35, color: Color(0xE6FFFFFF))),
             if (s.error.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(s.error, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Color(0xB3FFFFFF))),

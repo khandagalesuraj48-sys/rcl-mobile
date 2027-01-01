@@ -125,8 +125,8 @@ class _LockLayerState extends State<LockLayer> with WidgetsBindingObserver {
 
 /// The light colours of the lock (as Home), the gold of the lion
 class _L {
-  static const top = Color(0xFFFFF6DD), mid = Color(0xFFFAF8F2), end = Color(0xFFF3EFE5);
-  static const ink = Color(0xFF14181D), gold = Color(0xFFD4AF37), goldText = Color(0xFFA8821F);
+  static const top = C.bg, mid = C.bg, end = C.bg;
+  static const ink = C.ink, gold = C.gold, goldText = C.gold;
 }
 
 /// The lock screen: its own Overlay, so that the password box works above the app's pages.
@@ -150,8 +150,8 @@ class _LockScreenState extends State<_LockScreen> {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SysBars.on(darkTop: false, darkBottom: false), // (3.203.0) the lock's cream page – both bars
-        child: Material(key: const Key('lock-screen'), color: _L.mid, child: Overlay(initialEntries: [_entry])),
+        value: SysBars.lightTop(context), // the page of the mode – both bars
+        child: Material(key: const Key('lock-screen'), color: fillOf(_L.mid), child: Overlay(initialEntries: [_entry])),
       );
 }
 
@@ -233,7 +233,7 @@ class _LockBodyState extends State<_LockBody> {
                       if (l.loaded && l.unreadable && c == null) ...[
                         const Padding(
                           padding: EdgeInsets.fromLTRB(28, 0, 28, 12),
-                          child: Text('The app lock could not be read on this phone. Sign in again with your Sketchline password.', key: Key('lock-unreadable'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: C.ink)),
+                          child: Text('The app lock could not be read on this phone. Sign in again with your Sketchline password.', key: Key('lock-unreadable'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: C.ink)),
                         ),
                         _GreenButton(key: const Key('lock-signin'), label: 'Sign in again', onTap: () => widget.out(false)),
                         const SizedBox(height: 28),
@@ -256,7 +256,7 @@ class _LockBodyState extends State<_LockBody> {
       Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          boxShadow: [BoxShadow(color: _L.gold.withValues(alpha: .32), blurRadius: 46, spreadRadius: 6), BoxShadow(color: const Color(0xFF3C2D0A).withValues(alpha: .28), blurRadius: 26, offset: const Offset(0, 12))],
+          boxShadow: [BoxShadow(color: _L.gold.withValues(alpha: .32), blurRadius: 46, spreadRadius: 6), BoxShadow(color: C.shadowDeep.withValues(alpha: .28), blurRadius: 26, offset: const Offset(0, 12))],
         ),
         foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: _L.gold.withValues(alpha: .6))),
         child: const ProductMark(key: Key('lock-mark'), size: 96, radius: 28),
@@ -267,26 +267,26 @@ class _LockBodyState extends State<_LockBody> {
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 3, 24, 0),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 18, height: 1, color: _L.gold),
+            Container(width: 18, height: 1, color: fillOf(_L.gold)),
             const SizedBox(width: 8),
             // (a long line is made smaller to fit – never cut)
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(line.toUpperCase(), key: const Key('lock-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 11.5, letterSpacing: 3.2, color: _L.goldText)),
+                child: Text(line.toUpperCase(), key: const Key('lock-line'), maxLines: 1, style: const TextStyle(fontFamily: 'Inter', fontSize: 13, letterSpacing: 3.2, color: _L.goldText)),
               ),
             ),
             const SizedBox(width: 8),
-            Container(width: 18, height: 1, color: _L.gold),
+            Container(width: 18, height: 1, color: fillOf(_L.gold)),
           ]),
         ),
       if (widget.name.isNotEmpty) ...[
         const SizedBox(height: 20),
         Container(
           padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            CircleAvatar(radius: 14, backgroundColor: C.green, child: Text(widget.name[0].toUpperCase(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))),
+            CircleAvatar(radius: 14, backgroundColor: C.brand, child: Text(widget.name[0].toUpperCase(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
             const SizedBox(width: 9),
             Text(widget.name, style: const TextStyle(fontSize: 14, color: C.ink)),
           ]),
@@ -299,7 +299,7 @@ class _LockBodyState extends State<_LockBody> {
       ? const SizedBox(height: 22)
       : Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-          child: Text(widget.lock.said, key: const Key('lock-said'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: C.red, fontWeight: FontWeight.w500)),
+          child: Text(widget.lock.said, key: const Key('lock-said'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: C.red, fontWeight: FontWeight.w500)),
         );
 
   /// "Forgot …?" → asked once on the screen itself (no box: the lock is over the app's pages)
@@ -307,7 +307,7 @@ class _LockBodyState extends State<_LockBody> {
       ? Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           child: Column(children: [
-            const Text('Sign in again with your Sketchline password?', textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: C.ink)),
+            const Text('Sign in again with your Sketchline password?', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: C.ink)),
             const SizedBox(height: 8),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               // (the app's buttons are a whole line wide by themselves: here two side by side)
@@ -317,7 +317,7 @@ class _LockBodyState extends State<_LockBody> {
             ]),
           ]),
         )
-      : TextButton(key: const Key('lock-forgot'), onPressed: () => setState(() => _sure = true), child: Text(label, style: const TextStyle(fontSize: 13.5, color: C.greenDark, fontWeight: FontWeight.w500)));
+      : TextButton(key: const Key('lock-forgot'), onPressed: () => setState(() => _sure = true), child: Text(label, style: const TextStyle(fontSize: 14, color: C.greenDark, fontWeight: FontWeight.w500)));
 
   List<Widget> _pinPad(double h) {
     final k = ((h - 420) / 4.7).clamp(52.0, 68.0);
@@ -325,7 +325,7 @@ class _LockBodyState extends State<_LockBody> {
           width: k,
           height: k,
           child: Material(
-            color: Colors.white,
+            color: C.card,
             shape: const CircleBorder(side: BorderSide(color: C.line)),
             child: InkWell(key: Key('lock-key-$d'), customBorder: const CircleBorder(), onTap: () => _digit(d), child: Center(child: Text(d, style: TextStyle(fontSize: k * .4, color: C.ink)))),
           ),
@@ -350,7 +350,7 @@ class _LockBodyState extends State<_LockBody> {
             margin: const EdgeInsets.symmetric(horizontal: 9),
             width: 13,
             height: 13,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: i < _pin.length ? C.green : null, border: Border.all(color: i < _pin.length ? C.green : const Color(0xFF9DA4B8), width: 1.6)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: i < _pin.length ? C.brand : null, border: Border.all(color: i < _pin.length ? C.green : C.brandInk, width: 1.6)),
           ),
       ]),
       _said(),
@@ -375,10 +375,10 @@ class _LockBodyState extends State<_LockBody> {
             enableSuggestions: false,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _password(),
-            style: const TextStyle(fontSize: 17, color: C.ink),
+            style: const TextStyle(fontSize: 18, color: C.ink),
             decoration: InputDecoration(
               filled: true,
-              fillColor: Colors.white,
+              fillColor: C.card,
               hintText: tr('Password'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.green, width: 1.5)),
@@ -419,7 +419,7 @@ class _GreenButton extends StatelessWidget {
           height: 52,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(colors: [C.greenLight, C.green, C.greenEnd], stops: [0, .55, 1]),
+            gradient: const LinearGradient(colors: [C.brandLift, C.brand, C.brand], stops: [0, .55, 1]),
             boxShadow: [BoxShadow(color: C.green.withValues(alpha: .28), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           child: Material(

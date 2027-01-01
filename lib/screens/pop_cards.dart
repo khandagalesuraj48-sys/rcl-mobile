@@ -22,7 +22,6 @@ import '../core/ds.dart';
 import '../core/net.dart' show w3;
 import '../core/notes.dart';
 import '../core/session.dart';
-import '../core/site_show.dart';
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart' show Mo;
@@ -38,6 +37,7 @@ import 'messages.dart';
 import 'my_tasks.dart' show MyTasksScreen;
 import 'notes_screens.dart' show noteOpen, noteSign;
 import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf;
+import '../ui/tokens.dart';
 
 String _s(Object? v) => '${v ?? ''}';
 Map _m(Object? v) => v is Map ? v : const {};
@@ -153,7 +153,7 @@ class PopCards {
       if (l.isEmpty || !free() || !context.mounted) return false;
       await showGeneralDialog<void>(
         context: context,
-        barrierColor: const Color(0xD9060C22),
+        barrierColor: const Color(0xD90A112C),
         barrierDismissible: false,
         transitionDuration: Mo.still(context) ? Duration.zero : const Duration(milliseconds: 320),
         transitionBuilder: (c, a, _, child) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .08), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: child)),
@@ -273,7 +273,7 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
                   child: Stack(clipBehavior: Clip.none, children: [
                     // the ones behind it
                     for (var k = math.min(2, n - 1); k > 0; k--)
-                      Positioned(top: 22 - k * 11.0, left: 14.0 * k, right: 14.0 * k, height: 80, child: DecoratedBox(decoration: BoxDecoration(color: Color.lerp(sk.card, const Color(0xFF3A4570), k * .28), borderRadius: BorderRadius.circular(30)))),
+                      Positioned(top: 22 - k * 11.0, left: 14.0 * k, right: 14.0 * k, height: 80, child: DecoratedBox(decoration: BoxDecoration(color: Color.lerp(sk.card, C.brandInk, k * .28), borderRadius: BorderRadius.circular(30)))),
                     Positioned.fill(
                       top: 22,
                       child: Transform.translate(
@@ -286,11 +286,11 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
                             onHorizontalDragEnd: few ? _end : null,
                             child: Container(
                               clipBehavior: Clip.antiAlias,
-                              decoration: BoxDecoration(color: const Color(0xFFD9A93F), borderRadius: BorderRadius.circular(32)),
+                              decoration: BoxDecoration(color: C.brandLift, borderRadius: BorderRadius.circular(32)),
                               padding: const EdgeInsets.only(top: 4),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(30),
-                                child: ColoredBox(color: sk.card, child: _PopBody(key: ValueKey('pop-${l[at].id}'), x: l[at], ask: widget.ask, gone: () => _gone(l[at]), leave: _leave)),
+                                child: ColoredBox(color: fillOf(sk.card), child: _PopBody(key: ValueKey('pop-${l[at].id}'), x: l[at], ask: widget.ask, gone: () => _gone(l[at]), leave: _leave)),
                               ),
                             ),
                           ),
@@ -310,9 +310,9 @@ class _PopCardsViewState extends State<PopCardsView> with SingleTickerProviderSt
               const SizedBox(height: DS.s1),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (few) ...[
-                  const Icon(Icons.swipe_rounded, size: 21, color: Royal.gold),
+                  const Icon(Icons.swipe_outlined, size: 21, color: Royal.gold),
                   const SizedBox(width: 6),
-                  m.Text(w3('Swipe for next', 'पुढचे पाहण्यासाठी सरकवा', 'अगला देखने के लिए सरकाएँ'), style: const TextStyle(fontSize: 13.5, color: Colors.white)),
+                  m.Text(w3('Swipe for next', 'पुढचे पाहण्यासाठी सरकवा', 'अगला देखने के लिए सरकाएँ'), style: const TextStyle(fontSize: 14, color: Colors.white)),
                   const SizedBox(width: DS.s3),
                 ],
                 TextButton(key: const Key('pop-later'), onPressed: () => Navigator.of(context).pop(), child: m.Text(w3('View later', 'नंतर पाहतो', 'बाद में देखें'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white, decoration: TextDecoration.underline, decorationColor: Colors.white))),
@@ -445,13 +445,13 @@ class _PopBodyState extends State<_PopBody> {
         child: Row(children: [
           Icon(icon, size: 21, color: waitInk()),
           const SizedBox(width: DS.s3),
-          m.Text(t, style: TextStyle(fontSize: 13.5, color: sk.muted)),
+          m.Text(t, style: TextStyle(fontSize: 14, color: sk.muted)),
           const SizedBox(width: DS.s3),
           Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
         ]),
       );
 
-  Widget _box(List<Widget> l) => Container(width: double.infinity, margin: const EdgeInsets.only(top: DS.s4), padding: const EdgeInsets.all(DS.s3 + 2), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: l));
+  Widget _box(List<Widget> l) => Container(width: double.infinity, margin: const EdgeInsets.only(top: DS.s4), padding: const EdgeInsets.all(DS.s3 + 2), decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: l));
 
   Widget _shell(List<Widget> top, List<Widget> foot) => Column(children: [
         Expanded(
@@ -481,15 +481,15 @@ class _PopBodyState extends State<_PopBody> {
     final q = widget.x.row!, k = _s(q['kind']), free = busy.isEmpty, n = q['days'] is num ? q['days'] as num : 0;
     final lines = <Widget>[
       if (k == 'regularize') ...[
-        _line(Icons.event_rounded, w3('Date', 'तारीख', 'तारीख़'), dayName(_s(q['day']), week: true)),
-        if (_s(q['in_time']).isNotEmpty) _line(Icons.login_rounded, w3('IN (requested)', 'IN (मागितले)', 'IN (माँगा)'), ampm(_s(q['in_time']))),
-        if (_s(q['out_time']).isNotEmpty) _line(Icons.logout_rounded, w3('OUT (requested)', 'OUT (मागितले)', 'OUT (माँगा)'), ampm(_s(q['out_time']))),
+        _line(Icons.event_outlined, w3('Date', 'तारीख', 'तारीख़'), dayName(_s(q['day']), week: true)),
+        if (_s(q['in_time']).isNotEmpty) _line(Icons.login_outlined, w3('IN (requested)', 'IN (मागितले)', 'IN (माँगा)'), ampm(_s(q['in_time']))),
+        if (_s(q['out_time']).isNotEmpty) _line(Icons.logout_outlined, w3('OUT (requested)', 'OUT (मागितले)', 'OUT (माँगा)'), ampm(_s(q['out_time']))),
         if (q['ref'] ?? q['id'] case final Object id) RegKind(ask: widget.ask, q: q, id: id), // (3.268.0) Personal / Official
       ] else if (k == 'leave') ...[
-        _line(Icons.event_rounded, w3('Leave', 'रजा', 'छुट्टी'), topicDays(_s(q['from']), _s(q['to']))),
-        if (n > 0) _line(Icons.timelapse_rounded, w3('Days', 'दिवस', 'दिन'), n == n.roundToDouble() ? '${n.round()}' : '$n'),
+        _line(Icons.event_outlined, w3('Leave', 'रजा', 'छुट्टी'), topicDays(_s(q['from']), _s(q['to']))),
+        if (n > 0) _line(Icons.timelapse_outlined, w3('Days', 'दिवस', 'दिन'), n == n.roundToDouble() ? '${n.round()}' : '$n'),
       ] else
-        Padding(padding: const EdgeInsets.only(bottom: DS.s1), child: m.Text(_s(q['text']), textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.45, color: sk.ink))),
+        Padding(padding: const EdgeInsets.only(bottom: DS.s1), child: m.Text(_s(q['text']), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.45, color: sk.ink))),
     ];
     return _shell([
       rkTag('${apKind(k, _s(q['what']))} ${w3('request', 'विनंती', 'अनुरोध')}', 'y', key: const Key('pop-kind')),
@@ -500,12 +500,12 @@ class _PopBodyState extends State<_PopBody> {
       m.Text([_s(q['code']), siteShow(q['site'])].where((x) => x.isNotEmpty).join(' • '), style: TextStyle(fontSize: 13, color: sk.muted)),
       const SizedBox(height: DS.s4),
       ...lines,
-      if (_s(q['reason']).isNotEmpty) _box([m.Text(w3('Reason', 'कारण', 'कारण'), style: TextStyle(fontSize: 12, color: sk.muted)), const SizedBox(height: 2), m.Text(_s(q['reason']), style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.ink))]),
+      if (_s(q['reason']).isNotEmpty) _box([m.Text(w3('Reason', 'कारण', 'कारण'), style: TextStyle(fontSize: 13, color: sk.muted)), const SizedBox(height: 2), m.Text(_s(q['reason']), style: TextStyle(fontSize: 14, height: 1.4, color: sk.ink))]),
       if (k == 'leave') Align(alignment: Alignment.centerLeft, child: leavePapersChip(context, widget.ask, q, id: q['ref'], key: const Key('pop-papers'))),
       if (papersOf(q).isNotEmpty) Align(alignment: Alignment.centerLeft, child: ChatFiles(papersOf(q))),
       if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: TalkView(talk: talkOf(q), ask: askOf(q), fold: true)),
       if (k == 'outside_punch' || k == 'special')
-        TextButton.icon(key: const Key('pop-proof'), onPressed: () => widget.leave((nav) => nav.push(hrRoute<void>(ApprovalsScreen(ask: widget.ask)))), icon: Icon(Icons.photo_camera_rounded, size: 19, color: waitInk()), label: m.Text(w3('See the photo and place first', 'आधी photo आणि जागा पहा', 'पहले photo और जगह देखें'), style: TextStyle(fontWeight: FontWeight.w600, color: waitInk()))),
+        TextButton.icon(key: const Key('pop-proof'), onPressed: () => widget.leave((nav) => nav.push(hrRoute<void>(ApprovalsScreen(ask: widget.ask)))), icon: Icon(Icons.photo_camera_outlined, size: 19, color: waitInk()), label: m.Text(w3('See the photo and place first', 'आधी photo आणि जागा पहा', 'पहले photo और जगह देखें'), style: TextStyle(fontWeight: FontWeight.w600, color: waitInk()))),
     ], [
       rkButton(w3('Approve', 'मंजूर', 'मंज़ूर'), key: const Key('pop-yes'), height: 52, size: 16, busy: busy == 'yes', onTap: free ? () => _decide('yes') : null),
       const SizedBox(height: DS.s2 + 2),
@@ -533,9 +533,9 @@ class _PopBodyState extends State<_PopBody> {
       const SizedBox(height: DS.s5),
       m.Text(n.title, key: const Key('pop-title'), textAlign: TextAlign.center, style: royal(23, sk.ink)),
       const SizedBox(height: DS.s2 + 2),
-      m.Text(n.body, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.5, color: sk.muted)),
+      m.Text(n.body, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.5, color: sk.muted)),
       const SizedBox(height: DS.s3),
-      m.Text([if (n.module != 'hr') noteModule(n.module), chatWhen(n.at.toUtc().toIso8601String())].where((x) => x.isNotEmpty).join(' • '), style: TextStyle(fontSize: 12.5, color: sk.muted)),
+      m.Text([if (n.module != 'hr') noteModule(n.module), chatWhen(n.at.toUtc().toIso8601String())].where((x) => x.isNotEmpty).join(' • '), style: TextStyle(fontSize: 13, color: sk.muted)),
     ], [
       if (act || task) rkButton(task ? w3('Open task', 'काम उघडा', 'काम खोलें') : w3('Review', 'तपासा', 'जाँचें'), key: const Key('pop-open'), height: 52, size: 16, onTap: open) else rkButton(w3('Close', 'बंद करा', 'बंद करें'), key: const Key('pop-close'), kind: RK.navy, height: 52, size: 16, onTap: _close),
       const SizedBox(height: DS.s2 + 2),
@@ -559,8 +559,8 @@ class _PopBodyState extends State<_PopBody> {
           Container(
             margin: const EdgeInsets.only(bottom: DS.s3),
             padding: const EdgeInsets.only(left: DS.s3),
-            decoration: const BoxDecoration(border: Border(left: BorderSide(color: Color(0xFFD9A93F), width: 3))),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('You', 'तुम्ही', 'आप'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: waitInk())), m.Text(_s(q['text']), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.4, color: sk.muted))]),
+            decoration: const BoxDecoration(border: Border(left: BorderSide(color: C.track, width: 3))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('You', 'तुम्ही', 'आप'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: waitInk())), m.Text(_s(q['text']), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.4, color: sk.muted))]),
           )
         else if (t.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: TopicCard(t)),
         for (final x in msgs)
@@ -568,7 +568,7 @@ class _PopBodyState extends State<_PopBody> {
             key: Key('pop-msg-${x['id']}'),
             padding: const EdgeInsets.only(bottom: DS.s2),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (x['shut'] == true) m.Text(lockedWords(), style: TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: sk.muted)) else if (_s(x['text']).isNotEmpty) m.Text(_s(x['text']), style: TextStyle(fontSize: 16, height: 1.45, color: sk.ink)),
+              if (x['shut'] == true) m.Text(lockedWords(), style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: sk.muted)) else if (_s(x['text']).isNotEmpty) m.Text(_s(x['text']), style: TextStyle(fontSize: 16, height: 1.45, color: sk.ink)),
               ChatFiles(_l(x['files'])),
             ]),
           ),
@@ -583,7 +583,7 @@ class _PopBodyState extends State<_PopBody> {
         Row(children: [
           Expanded(
             child: rec >= 0
-                ? Container(height: 48, alignment: Alignment.centerLeft, padding: const EdgeInsets.symmetric(horizontal: DS.s4), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(24)), child: Row(children: [Icon(Icons.fiber_manual_record_rounded, size: 14, color: lateInk()), const SizedBox(width: 6), m.Text('${rec ~/ 60}:${(rec % 60).toString().padLeft(2, '0')}', style: TextStyle(color: sk.ink))]))
+                ? Container(height: 48, alignment: Alignment.centerLeft, padding: const EdgeInsets.symmetric(horizontal: DS.s4), decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(24)), child: Row(children: [Icon(Icons.fiber_manual_record_outlined, size: 14, color: lateInk()), const SizedBox(width: 6), m.Text('${rec ~/ 60}:${(rec % 60).toString().padLeft(2, '0')}', style: TextStyle(color: sk.ink))]))
                 : TextField(
                     key: const Key('pop-reply'),
                     controller: c,
@@ -591,7 +591,7 @@ class _PopBodyState extends State<_PopBody> {
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setState(() {}),
-                    decoration: hrInput(hint: w3('Type a reply', 'उत्तर लिहा', 'जवाब लिखें')).copyWith(border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: sk.line)), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: Color(0xFFD9A93F), width: 1.8))),
+                    decoration: hrInput(hint: w3('Type a reply', 'उत्तर लिहा', 'जवाब लिखें')).copyWith(border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: sk.line)), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: C.track, width: 1))),
                   ),
           ),
           const SizedBox(width: DS.s2),
@@ -599,7 +599,7 @@ class _PopBodyState extends State<_PopBody> {
             width: 50,
             child: Semantics(
               label: c.text.trim().isNotEmpty || rec >= 0 ? w3('Send', 'पाठवा', 'भेजें') : w3('Voice message', 'आवाजाचा message', 'आवाज़ का message'),
-              child: rkButton('', key: const Key('pop-send'), height: 50, icon: c.text.trim().isNotEmpty || rec >= 0 ? Icons.send_rounded : Icons.mic_rounded, busy: busy == 'reply', onTap: !free ? null : c.text.trim().isNotEmpty ? _reply : _mic),
+              child: rkButton('', key: const Key('pop-send'), height: 50, icon: c.text.trim().isNotEmpty || rec >= 0 ? Icons.send_outlined : Icons.mic_outlined, busy: busy == 'reply', onTap: !free ? null : c.text.trim().isNotEmpty ? _reply : _mic),
             ),
           ),
         ]),

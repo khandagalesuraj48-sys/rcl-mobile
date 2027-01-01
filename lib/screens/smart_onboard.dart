@@ -37,8 +37,9 @@ import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import '../ui/skeleton.dart';
-import '../ui/blue.dart' show kPresentBar, kPresentOnBlue;
+import '../ui/blue.dart' show kPresentBar;
 import '../ui/design.dart' show SkeletonList; // (3.203.0)
+import '../ui/tokens.dart';
 
 part 'smart_verify.dart';
 
@@ -86,7 +87,7 @@ Widget _card(List<Widget> kids, {Key? key, double? width}) => Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: DS.s3),
       padding: EdgeInsets.all(DS.card(width ?? 400)),
-      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.cardLine ?? sk.line)),
+      decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.cardLine ?? sk.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids),
     );
 Widget _note(String text, {required Color fg, required Color bg, Key? key}) => Container(
@@ -94,10 +95,10 @@ Widget _note(String text, {required Color fg, required Color bg, Key? key}) => C
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: DS.s3),
       padding: const EdgeInsets.all(DS.s3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(DS.rCtl)),
+      decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(DS.rCtl)),
       child: m.Text(text, style: TextStyle(fontSize: DS.fs, color: fg, height: 1.35)),
     );
-const _ok = Color(0xFF12214A), _okSoft = Color(0xFFDDE3F5), _warn = Color(0xFF8A5300), _warnSoft = Color(0xFFFFF1DA), _bad = Color(0xFFB42318), _badSoft = Color(0xFFFDECEC), _blue = Color(0xFF1F4FD8), _blueSoft = Color(0xFFEAF0FF);
+const _ok = C.ink, _okSoft = C.inset, _warn = C.gold, _warnSoft = C.inset, _bad = C.bad, _badSoft = C.inset, _blue = C.muted, _blueSoft = C.inset;
 
 /// Where it is: one line a step – done ✓, waiting now, still to come.
 Widget _road(List<Map> road) => Column(
@@ -112,13 +113,13 @@ Widget _road(List<Map> road) => Column(
                 width: 28,
                 height: 28,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: road[i]['done'] == true ? _okSoft : road[i]['here'] == true ? _warnSoft : sk.hair),
-                child: road[i]['done'] == true ? const Icon(Icons.check_rounded, size: 16, color: _ok) : m.Text('${i + 1}', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w800, color: road[i]['here'] == true ? _warn : sk.muted)),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: road[i]['done'] == true ? _okSoft : road[i]['here'] == true ? _warnSoft : fillOf(sk.hair)),
+                child: road[i]['done'] == true ? const Icon(Icons.check_rounded, size: 16, color: _ok) : m.Text('${i + 1}', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: road[i]['here'] == true ? _warn : sk.muted)),
               ),
               const SizedBox(width: DS.s3),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  m.Text('${road[i]['what']}${'${road[i]['name'] ?? ''}'.isNotEmpty && road[i]['name'] != 'You' ? ' · ${road[i]['name']}' : ''}', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: sk.ink)),
+                  m.Text('${road[i]['what']}${'${road[i]['name'] ?? ''}'.isNotEmpty && road[i]['name'] != 'You' ? ' · ${road[i]['name']}' : ''}', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink)),
                   if (road[i]['done'] == true && road[i]['at'] != null) m.Text(_when(road[i]['at']), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
                   if (road[i]['here'] == true) m.Text(_t('Waiting now', 'आता थांबले आहे'), style: const TextStyle(fontSize: DS.fsSm, color: _warn)),
                 ]),
@@ -273,12 +274,12 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       },
       child: Scaffold(
         backgroundColor: sk.bg,
-        appBar: AppBar(
+        appBar: AppBar(flexibleSpace: const BarGround(), 
           automaticallyImplyLeading: false,
           leading: screen == 'paper' || screen == 'details' ? IconButton(key: const Key('so-back'), icon: const Icon(Icons.arrow_back_rounded), onPressed: () => setState(() => screen = 'home')) : null,
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            m.Text(sub ? _t('Welcome, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत, ${'${ob['name'] ?? ''}'.split(' ').first}') : _t(title, mr), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
-            m.Text('Smart Onboarding${'${ob['company'] ?? ''}'.isNotEmpty ? ' · ${ob['company']}' : ''}', style: const TextStyle(fontSize: DS.fsSm, color: Color(0xFFF1D27A))),
+            m.Text(sub ? _t('Welcome, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत, ${'${ob['name'] ?? ''}'.split(' ').first}') : _t(title, mr), style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white)),
+            m.Text('Smart Onboarding${'${ob['company'] ?? ''}'.isNotEmpty ? ' · ${ob['company']}' : ''}', style: const TextStyle(fontSize: DS.fsSm, color: C.goldOnBrand)),
           ]),
           actions: [
             PopupMenuButton<String>(
@@ -322,12 +323,12 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       if (ob['work'] is Map)
         _card(key: const Key('so-joining-as'), [
           Text('You are joining as', mr: 'तुम्ही रुजू होत आहात', style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
-          m.Text([(ob['work'] as Map)['designation'], (ob['work'] as Map)['department'], (ob['work'] as Map)['site']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: sk.ink)),
+          m.Text([(ob['work'] as Map)['designation'], (ob['work'] as Map)['department'], (ob['work'] as Map)['site']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink)),
         ]),
       _card([
-        m.Text(_t('Your joining · $done of $all done', 'तुमचे joining · $all पैकी $done झाले'), key: const Key('so-progress'), style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        m.Text(_t('Your joining · $done of $all done', 'तुमचे joining · $all पैकी $done झाले'), key: const Key('so-progress'), style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: sk.ink)),
         const SizedBox(height: DS.s2),
-        ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: all == 0 ? 0 : done / all, minHeight: 8, color: _ok, backgroundColor: sk.hair)),
+        ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: all == 0 ? 0 : done / all, minHeight: 8, color: C.tick, backgroundColor: sk.hair)),
         const SizedBox(height: DS.s2),
         m.Text(_t('Valid until ${_when(ob['until'])}.', '${_when(ob['until'])} पर्यंत.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
       ]),
@@ -359,7 +360,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
           ),
       ]),
       _card([
-        Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        Text('Your documents', mr: 'तुमची कागदपत्रे', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: sk.ink)),
         const SizedBox(height: DS.s2),
         for (final p in papers) _paperRow(p, na, consent),
       ]),
@@ -374,7 +375,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
 
   Widget _paperRow(Map p, Map na, bool consent) {
     final d = _have(p), back = _back(p), none = na[p['kind']] != null && d == null;
-    final icon = {'aadhaar': Icons.badge_rounded, 'pan': Icons.credit_card_rounded, 'bank_passbook': Icons.account_balance_rounded, 'education': Icons.school_rounded, 'licence': Icons.directions_car_rounded, 'photo': Icons.face_rounded}[p['kind']] ?? Icons.description_outlined;
+    final icon = {'aadhaar': Icons.badge_outlined, 'pan': Icons.credit_card_outlined, 'bank_passbook': Icons.account_balance_outlined, 'education': Icons.school_outlined, 'licence': Icons.directions_car_outlined, 'photo': Icons.face_outlined}[p['kind']] ?? Icons.description_outlined;
     final key = _paperKey(p);
     return InkWell(
       key: Key('so-paper-$key'),
@@ -398,13 +399,13 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: back ? _warnSoft : d != null ? _okSoft : sk.hair),
-            child: Icon(back ? Icons.priority_high_rounded : d != null ? Icons.check_rounded : icon, size: 20, color: back ? _warn : d != null ? _ok : sk.muted),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: back ? _warnSoft : d != null ? _okSoft : fillOf(sk.hair)),
+            child: Icon(back ? Icons.priority_high_outlined : d != null ? Icons.check_rounded : icon, size: 20, color: back ? _warn : d != null ? _ok : sk.muted),
           ),
           const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              m.Text('${p['name']}', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text('${p['name']}', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink)),
               m.Text(back ? '${_t('Sent back', 'परत आले')}: ${_ret['reason']}' : d != null ? (d['lion'] == true ? _t('Read by LION', 'LION ने वाचले') : _t('Attached', 'जोडले')) : none ? '${_t('Why', 'का')}: ${na[p['kind']]}' : '${p['hint']}',
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: DS.fsSm, color: back ? _warn : sk.muted)),
             ]),
@@ -436,9 +437,9 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
         if (d != null) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('You attached it ${_when(d['at'])}.', '${_when(d['at'])} ला जोडले.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted))),
         const SizedBox(height: DS.s3),
         Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-          FilledButton.icon(key: const Key('so-camera'), style: FilledButton.styleFrom(minimumSize: Size(140, DS.ctl())), onPressed: busy.isNotEmpty ? null : () => _take(p, 'camera'), icon: const Icon(Icons.photo_camera_rounded), label: Text(p['kind'] == 'photo' ? 'Take the selfie' : 'Take a photo', mr: 'Photo काढा')),
-          OutlinedButton.icon(key: const Key('so-gallery'), style: OutlinedButton.styleFrom(minimumSize: Size(140, DS.ctl())), onPressed: busy.isNotEmpty ? null : () => _take(p, 'gallery'), icon: const Icon(Icons.photo_library_rounded), label: const Text('Choose a photo', mr: 'Photo निवडा')),
-          if (p['kind'] != 'photo') OutlinedButton.icon(key: const Key('so-pdf'), style: OutlinedButton.styleFrom(minimumSize: Size(120, DS.ctl())), onPressed: busy.isNotEmpty ? null : () => _take(p, 'pdf'), icon: const Icon(Icons.picture_as_pdf_rounded), label: const Text('A PDF', mr: 'PDF')),
+          FilledButton.icon(key: const Key('so-camera'), style: FilledButton.styleFrom(minimumSize: Size(140, DS.ctl())), onPressed: busy.isNotEmpty ? null : () => _take(p, 'camera'), icon: const Icon(Icons.photo_camera_outlined), label: Text(p['kind'] == 'photo' ? 'Take the selfie' : 'Take a photo', mr: 'Photo काढा')),
+          OutlinedButton.icon(key: const Key('so-gallery'), style: OutlinedButton.styleFrom(minimumSize: Size(140, DS.ctl())), onPressed: busy.isNotEmpty ? null : () => _take(p, 'gallery'), icon: const Icon(Icons.photo_library_outlined), label: const Text('Choose a photo', mr: 'Photo निवडा')),
+          if (p['kind'] != 'photo') OutlinedButton.icon(key: const Key('so-pdf'), style: OutlinedButton.styleFrom(minimumSize: Size(120, DS.ctl())), onPressed: busy.isNotEmpty ? null : () => _take(p, 'pdf'), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('A PDF', mr: 'PDF')),
         ]),
         if (busy.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: Row(children: [const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)), const SizedBox(width: DS.s2), m.Text(busy == 'read' ? _t('LION is reading it…', 'LION वाचत आहे…') : _t('Sending…', 'पाठवत आहे…'), style: TextStyle(color: sk.muted))])),
       ]),
@@ -643,7 +644,7 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
         }
         fs.add(Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: w));
       }
-      kids.add(_card([m.Text('${g['name']}', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)), const SizedBox(height: DS.s3), ...fs]));
+      kids.add(_card([m.Text('${g['name']}', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: sk.ink)), const SizedBox(height: DS.s3), ...fs]));
     }
     Map<String, dynamic> value() {
       final o = <String, dynamic>{};
@@ -699,9 +700,9 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
     final road = _maps(ob['road']), here = road.where((r) => r['here'] == true).firstOrNull;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _card(key: const Key('so-wait'), [
-        Container(width: 64, height: 64, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: _warnSoft), child: const Icon(Icons.hourglass_top_rounded, color: _warn, size: 30)),
+        Container(width: 64, height: 64, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: _warnSoft), child: const Icon(Icons.hourglass_top_outlined, color: _warn, size: 30)),
         const SizedBox(height: DS.s3),
-        m.Text('${ob['message'] ?? ''}'.isNotEmpty ? '${ob['message']}' : here != null ? _t('Your documents are with ${here['name']}', 'तुमची कागदपत्रे ${here['name']} कडे आहेत') : _t('Your documents are with HR', 'तुमची कागदपत्रे HR कडे आहेत'), key: const Key('so-wait-title'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        m.Text('${ob['message'] ?? ''}'.isNotEmpty ? '${ob['message']}' : here != null ? _t('Your documents are with ${here['name']}', 'तुमची कागदपत्रे ${here['name']} कडे आहेत') : _t('Your documents are with HR', 'तुमची कागदपत्रे HR कडे आहेत'), key: const Key('so-wait-title'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: sk.ink)),
         if ('${ob['message'] ?? ''}'.isNotEmpty && here != null) m.Text(_t('Now with ${here['name']}.', 'आता ${here['name']} यांच्याकडे.'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
         const SizedBox(height: DS.s1),
         m.Text(_t('You will get a message at each step. Attendance starts after approval.', 'प्रत्येक step ला message येईल. मंजुरीनंतर attendance सुरू होईल.'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
@@ -717,11 +718,11 @@ class _SmartMeScreenState extends State<SmartMeScreen> {
       _card(key: const Key('so-approved'), [
         Container(width: 64, height: 64, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: _okSoft), child: const Icon(Icons.check_rounded, color: _ok, size: 32)),
         const SizedBox(height: DS.s3),
-        m.Text(_t('Welcome aboard, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत आहे, ${'${ob['name'] ?? ''}'.split(' ').first}'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+        m.Text(_t('Welcome aboard, ${'${ob['name'] ?? ''}'.split(' ').first}', 'स्वागत आहे, ${'${ob['name'] ?? ''}'.split(' ').first}'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: sk.ink)),
         for (final x in rows)
           Padding(
             padding: const EdgeInsets.only(top: DS.s2),
-            child: Row(children: [Expanded(child: m.Text(_t(x.$1, x.$1), style: TextStyle(fontSize: DS.fsSm, color: sk.muted))), Expanded(child: m.Text('${x.$2}', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: sk.ink)))]),
+            child: Row(children: [Expanded(child: m.Text(_t(x.$1, x.$1), style: TextStyle(fontSize: DS.fsSm, color: sk.muted))), Expanded(child: m.Text('${x.$2}', style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink)))]),
           ),
       ]),
       FilledButton(key: const Key('so-open-hr'), style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())), onPressed: widget.onDone, child: const Text('Go to attendance', mr: 'Attendance वर जा')),
@@ -736,8 +737,8 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s1),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-        child: m.Text(_t(en, mr), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(999)),
+        child: m.Text(_t(en, mr), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)),
       );
 }
 
@@ -841,8 +842,8 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: DS.s1),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                m.Text('${board[k] ?? 0}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Royal.gold, height: 1.2)),
-                FittedBox(fit: BoxFit.scaleDown, child: m.Text(name, maxLines: 1, style: const TextStyle(fontSize: 12.5, color: Colors.white))),
+                m.Text('${board[k] ?? 0}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.2)),
+                FittedBox(fit: BoxFit.scaleDown, child: m.Text(name, maxLines: 1, style: const TextStyle(fontSize: 13, color: Colors.white))),
               ]),
             ),
           ),
@@ -850,7 +851,7 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
     if (board.isEmpty && !start) return const SizedBox.shrink();
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFFD9A93F), width: 1.5), boxShadow: sk.shadow),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: C.track, width: 1), boxShadow: sk.shadow),
       child: RoyalGround(
         dark: sk.dark,
         card: true,
@@ -861,12 +862,12 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
               Expanded(
                 child: board.isEmpty
                     ? m.Text(_t('Add a new employee', 'नवीन employee'), style: royal(17, Royal.gold))
-                    : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text('${board['mine'] ?? 0}', key: const Key('so-count-mine'), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: Royal.gold, height: 1.1)), m.Text(_t('waiting for you', 'तुमच्यासाठी'), style: const TextStyle(fontSize: 13.5, color: Colors.white))]),
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text('${board['mine'] ?? 0}', key: const Key('so-count-mine'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.1)), m.Text(_t('waiting for you', 'तुमच्यासाठी'), style: const TextStyle(fontSize: 14, color: Colors.white))]),
               ),
               if (start) ...[
                 const SizedBox(width: DS.s3),
                 Flexible(
-                  child: rkButton(_t('Invite employee', 'आमंत्रण द्या'), key: const Key('so-new'), icon: Icons.person_add_alt_1_rounded, height: 52, onTap: () async {
+                  child: rkButton(_t('Invite employee', 'आमंत्रण द्या'), key: const Key('so-new'), icon: Icons.person_add_alt_1_outlined, height: 52, onTap: () async {
                     final made = await Navigator.of(context).push<bool>(hrRoute<bool>(SmartStartScreen(ask: widget.ask, site: '${setup['site'] ?? ''}', setup: setup)));
                     if (made == true && mounted) {
                       setState(() => tab = 'mine');
@@ -937,9 +938,9 @@ class _SmartOfficeScreenState extends State<SmartOfficeScreen> {
                 Flexible(flex: 0, child: rkTag(word, tone)),
               ]),
               const SizedBox(height: DS.s3),
-              Row(children: [for (var i = 0; i < 5; i++) Expanded(child: Container(height: 7, margin: EdgeInsets.only(right: i < 4 ? 5 : 0), decoration: BoxDecoration(color: i < far && !shut ? const Color(0xFFD9A93F) : (sk.dark ? const Color(0xFF34353D) : const Color(0xFFE4E8F1)), borderRadius: BorderRadius.circular(4))))]),
+              Row(children: [for (var i = 0; i < 5; i++) Expanded(child: Container(height: 7, margin: EdgeInsets.only(right: i < 4 ? 5 : 0), decoration: BoxDecoration(color: i < far && !shut ? C.brandLift : (C.inset), borderRadius: BorderRadius.circular(4))))]),
               const SizedBox(height: DS.s2 + 2),
-              Row(children: [Expanded(child: m.Text(said, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.3))), Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint)]),
+              Row(children: [Expanded(child: m.Text(said, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: sk.muted, height: 1.3))), Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint)]),
             ]),
           ),
         ),
@@ -977,8 +978,8 @@ Future<void> smartSorry(BuildContext context, String title, String why) => showD
       context: context,
       builder: (c) => AlertDialog(
         key: const Key('so-sorry'),
-        icon: const Icon(Icons.error_outline, color: _bad, size: 36),
-        title: m.Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: _bad)),
+        icon: const Icon(Icons.error_outline_rounded, color: _bad, size: 36),
+        title: m.Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: _bad)),
         content: m.Text(why, style: TextStyle(fontSize: DS.fs, color: sk.ink, height: 1.4)),
         actions: [FilledButton(key: const Key('so-sorry-ok'), style: FilledButton.styleFrom(minimumSize: Size(120, DS.ctl())), onPressed: () => Navigator.of(c).pop(), child: const Text('OK', mr: 'ठीक आहे'))],
       ),
@@ -1100,7 +1101,7 @@ class _SmartStartScreenState extends State<SmartStartScreen> {
             const SizedBox(height: DS.s3),
             if (v2) ..._v2Fields(),
             _note(v2 ? _t('What happens next: the employee logs in to the app with the mobile number and OTP and uploads the documents. Lion reads each document. HR verifies the documents and work details, and then it goes for final approval. If an e-mail is given, a welcome letter with the app link is also sent.', 'पुढे काय: employee mobile number आणि OTP ने app मध्ये login करून कागदपत्रे upload करतो. Lion प्रत्येक कागद वाचतो. HR कागदपत्रे आणि काम तपासते, मग अंतिम मंजुरीसाठी जाते. E-mail दिला असेल तर app च्या link सह welcome पत्र पण जाते.') : _t('What happens next: a welcome message goes to this e-mail with the app link. He signs in with his mobile number and the one-time code by SMS, uploads his papers – LION reads them and fills his form – and sends it. Site HR checks it, Head Office HR approves it.',
-                'पुढे काय: या e-mail वर app च्या link सह welcome message जाईल. तो मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in करेल, कागदपत्रे टाकेल – LION वाचून form भरेल – आणि पाठवेल. Site HR तपासेल, Head Office HR मंजूर करेल.'), fg: const Color(0xFF18306E), bg: _blueSoft),
+                'पुढे काय: या e-mail वर app च्या link सह welcome message जाईल. तो मोबाइल नंबर आणि SMS ने आलेल्या one-time code ने sign in करेल, कागदपत्रे टाकेल – LION वाचून form भरेल – आणि पाठवेल. Site HR तपासेल, Head Office HR मंजूर करेल.'), fg: C.brandInk, bg: _blueSoft),
             if (err.isNotEmpty) _note(err, fg: _bad, bg: _badSoft, key: const Key('so-start-err')),
             FilledButton(key: const Key('so-send-welcome'), style: FilledButton.styleFrom(minimumSize: Size(double.infinity, DS.ctl())), onPressed: busy ? null : _go, child: m.Text(busy ? _t('Sending…', 'पाठवत आहे…') : _t('Send invitation', 'आमंत्रण पाठवा'))),
           ]),
@@ -1267,7 +1268,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
   List<Widget> _body(double w) {
     final back = (o['back'] as Map?) ?? const {}, road = _maps(o['road']), st = '${o['state']}';
     final head = _card(width: w, [
-      m.Text('${o['name']}', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: sk.ink)),
+      m.Text('${o['name']}', style: TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: sk.ink)),
       m.Text(full ? '${o['mobile'] ?? ''} · ${o['email'] ?? ''}' : '${o['state_text']}${'${o['waits'] ?? ''}'.isNotEmpty ? ' · ${o['waits']}' : ''}', style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
       if (full) m.Text(_t('Started by ${o['started_by_name'] ?? o['started_by']} · ${_when(o['invited_at'])}', '${o['started_by_name'] ?? o['started_by']} यांनी सुरू केले · ${_when(o['invited_at'])}'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
     ]);
@@ -1310,7 +1311,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
       return [
         head,
         if (back['reason'] != null) _note('${back['paper_name']} – ${_t('sent back', 'परत पाठवले')}: "${back['reason']}" – ${back['name']}', fg: _warn, bg: _warnSoft),
-        if (road.isNotEmpty) _card(width: w, [Text('Where it is', mr: 'कुठे आहे', style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink)), const SizedBox(height: DS.s2), _road(road)]),
+        if (road.isNotEmpty) _card(width: w, [Text('Where it is', mr: 'कुठे आहे', style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink)), const SizedBox(height: DS.s2), _road(road)]),
         m.Text(_t('You can see the name and the status, not the documents or bank details.', 'तुम्हाला नाव आणि कुठे थांबले आहे एवढेच दिसते – कागदपत्रे किंवा bank details नाही.'), style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
         const SizedBox(height: DS.s3),
         if (mine) again,
@@ -1356,7 +1357,7 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
         else if ('${d['url'] ?? ''}'.isNotEmpty)
           ClipRRect(borderRadius: BorderRadius.circular(DS.rCtl), child: Image.network('${d['url']}', key: Key('so-img-$sel'), height: 260, fit: BoxFit.contain, errorBuilder: (c, e, s) => _note(_t('The photo could not be opened.', 'Photo उघडला नाही.'), fg: _bad, bg: _badSoft))),
         const SizedBox(height: DS.s2),
-        m.Text(d['lion'] == true ? _t('Read by LION, checked by the employee', 'LION ने वाचले · employee ने तपासले') : _t('Filled by the employee', 'Employee ने भरले'), style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink)),
+        m.Text(d['lion'] == true ? _t('Read by LION, checked by the employee', 'LION ने वाचले · employee ने तपासले') : _t('Filled by the employee', 'Employee ने भरले'), style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink)),
         for (final k in saved.keys) _kv(_label['$k'] ?? '$k', _show('$k', data[k] ?? saved[k])),
         if ('${d['number'] ?? ''}'.isNotEmpty && saved.isEmpty) _kv(_t('Number', 'Number'), '${d['number']}'),
       ]);
@@ -1386,20 +1387,20 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
       ]),
       if (_maps(o['checks']).isNotEmpty)
         _card(width: w, key: const Key('so-checks'), [
-          Text('Checks', mr: 'तपासण्या', style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink)),
+          Text('Checks', mr: 'तपासण्या', style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: DS.s2),
           for (final c in _maps(o['checks']))
             Padding(
               padding: const EdgeInsets.only(bottom: DS.s2),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(c['ok'] == true ? Icons.check_circle_rounded : c['ok'] == false ? Icons.error_rounded : Icons.info_rounded, size: 20, color: c['ok'] == true ? _ok : c['ok'] == false ? _bad : _blue),
+                Icon(c['ok'] == true ? Icons.check_circle_outlined : c['ok'] == false ? Icons.error_outline_rounded : Icons.info_outlined, size: 20, color: c['ok'] == true ? _ok : c['ok'] == false ? _bad : _blue),
                 const SizedBox(width: DS.s2),
                 Expanded(child: m.Text('${c['text']}', style: TextStyle(fontSize: DS.fsSm, color: sk.ink, height: 1.35))),
               ]),
             ),
         ]),
       _card(width: w, [
-        Text('Where it is', mr: 'कुठे आहे', style: TextStyle(fontWeight: FontWeight.w800, color: sk.ink)),
+        Text('Where it is', mr: 'कुठे आहे', style: TextStyle(fontWeight: FontWeight.w600, color: sk.ink)),
         const SizedBox(height: DS.s2),
         _road(road),
         for (final t in _maps(o['steps']).where((t) => '${t['note'] ?? ''}'.isNotEmpty)) m.Text('${_when(t['at'])} · ${t['name']}: ${t['note']}', style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),

@@ -21,6 +21,7 @@ import 'leave.dart' show LeavePaper, leaveHero, leavePaperBox, pickLeavePaper, s
 import 'my_assets.dart' show rupees;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? v) {
@@ -61,17 +62,17 @@ String _inst(num n) => _t('${n.toInt()} ${n == 1 ? 'instalment' : 'instalments'}
 /// Waiting · Approved · Paid · Repaid · Refused · Taken back
 Widget _chip(Map q, {bool repaid = false, Key? key}) {
   final (String text, Color bg, Color ink) = switch ('${q['status']}') {
-    'approved' => (_t('Approved', 'मंजूर'), const Color(0xFFDDE3F3), const Color(0xFF101D42)),
-    'paid' => repaid ? (_t('Repaid', 'फेडले'), const Color(0xFFDDE3F3), const Color(0xFF101D42)) : (_t('Money paid', 'पैसे दिले'), const Color(0xFFDCE7FD), const Color(0xFF1B4DB3)),
-    'refused' => (_t('Rejected', 'नाकारले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A)),
-    'cancelled' => (_t('Closed', 'बंद'), const Color(0xFFEEF1F7), const Color(0xFF3A4356)),
-    _ => askOf(q) != null ? (_t('Answer needed', 'उत्तर द्या'), const Color(0xFFFDE2E0), const Color(0xFFA3211A)) : (_t('Waiting', 'थांबले आहे'), const Color(0xFFFFF0CC), const Color(0xFF7A5200)),
+    'approved' => (_t('Approved', 'मंजूर'), C.inset, C.ink),
+    'paid' => repaid ? (_t('Repaid', 'फेडले'), C.inset, C.ink) : (_t('Money paid', 'पैसे दिले'), C.inset, C.brandInk),
+    'refused' => (_t('Rejected', 'नाकारले'), C.badSoft, C.bad),
+    'cancelled' => (_t('Closed', 'बंद'), C.inset, C.brandInk),
+    _ => askOf(q) != null ? (_t('Answer needed', 'उत्तर द्या'), C.badSoft, C.bad) : (_t('Waiting', 'थांबले आहे'), C.inset, C.gold),
   };
   return Container(
       key: key,
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(color: sk.dark ? ink.withValues(alpha: .28) : bg, borderRadius: BorderRadius.circular(99)),
-      child: m.Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.dark ? Color.lerp(ink, Colors.white, .6) : ink)));
+      decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(99)),
+      child: m.Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)));
 }
 
 /// a running one – how much is left, how many are cut, the next cut (navy, as his salary's card)
@@ -82,23 +83,23 @@ Widget loanHero(Map a, {Key? key, VoidCallback? onTap}) {
       // a narrow phone / big letters: the count goes under the name
       Wrap(spacing: 8, runSpacing: 6, alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
         m.Text(on ? ('${a['kind']}' == 'loan' ? _t('Loan balance to repay', 'तुमचे loan, अजून फेडायचे') : _t('Advance balance to repay', 'तुमचा advance, अजून फेडायचा')) : _t('Fully repaid', 'पूर्ण फेडले'),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EA))),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.onBrandSoft)),
         Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
             decoration: BoxDecoration(color: const Color(0x2EFFFFFF), borderRadius: BorderRadius.circular(99)),
-            child: m.Text(_t('${a['paid'] ?? 0} of ${a['of'] ?? 0} paid', '${a['of'] ?? 0} पैकी ${a['paid'] ?? 0} फेडले'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white))),
+            child: m.Text(_t('${a['paid'] ?? 0} of ${a['of'] ?? 0} paid', '${a['of'] ?? 0} पैकी ${a['paid'] ?? 0} फेडले'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white))),
       ]),
       const SizedBox(height: 4),
-      Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(on ? left : amount), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFFF2CC62))))),
+      Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(on ? left : amount), style: const TextStyle(fontFamily: 'Inter', fontSize: 28, fontWeight: FontWeight.w600, color: C.goldOnBrand)))),
       const SizedBox(height: 12),
-      ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: amount > 0 ? ((amount - left) / amount).clamp(0.0, 1.0).toDouble() : 0, minHeight: 8, backgroundColor: const Color(0x33FFFFFF), color: const Color(0xFFF2CC62))),
+      ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: amount > 0 ? ((amount - left) / amount).clamp(0.0, 1.0).toDouble() : 0, minHeight: 8, backgroundColor: const Color(0x33FFFFFF), color: C.goldOnBrand)),
       if (on && next != null) ...[
         const SizedBox(height: 12),
-        m.Text(_t('Next ${rupees(_n(next['amount']))} from ${_en[_mi(next['month'])]}\'s salary', 'पुढचे ${rupees(_n(next['amount']))} ${_mr[_mi(next['month'])]}च्या पगारातून'), style: const TextStyle(fontSize: 14, color: Color(0xFFDDE5F6))),
+        m.Text(_t('Next ${rupees(_n(next['amount']))} from ${_en[_mi(next['month'])]}\'s salary', 'पुढचे ${rupees(_n(next['amount']))} ${_mr[_mi(next['month'])]}च्या पगारातून'), style: const TextStyle(fontSize: 14, color: C.onBrandSoft)),
       ],
       if (a['late'] is Map) ...[
         const SizedBox(height: 6),
-        m.Text(_t('Late: ${rupees(_n((a['late'] as Map)['amount']))} should have been paid by now', 'उशीर: ${rupees(_n((a['late'] as Map)['amount']))} आत्तापर्यंत फेडायला हवे होते'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFFFFB4A9))),
+        m.Text(_t('Late: ${rupees(_n((a['late'] as Map)['amount']))} should have been paid by now', 'उशीर: ${rupees(_n((a['late'] as Map)['amount']))} आत्तापर्यंत फेडायला हवे होते'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.badOnBrand)),
       ],
     ]),
   );
@@ -163,15 +164,15 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
       decoration: sk.box(),
       padding: const EdgeInsets.all(15),
       child: Row(children: [
-        Container(width: 46, height: 46, decoration: BoxDecoration(color: ok ? (sk.dark ? Color.alphaBlend(bg.withValues(alpha: .16), sk.card) : bg) : sk.blank, borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 25, color: ok ? (sk.dark ? Color.lerp(ink, Colors.white, .55) : ink) : sk.faint)),
+        Container(width: 46, height: 46, decoration: BoxDecoration(color: ok ? (fillOf(bg)) : fillOf(sk.blank), borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 25, color: ok ? (ink) : sk.faint)),
         const SizedBox(width: 13),
         Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(en, mr: mr, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: ok ? sk.ink : sk.muted)),
+          Text(en, mr: mr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ok ? sk.ink : sk.muted)),
           m.Text(ok ? _t(sub, subMr) : why, key: Key('ln-why-$kind'), style: TextStyle(fontSize: 14, height: 1.35, color: sk.muted)),
         ])),
         const SizedBox(width: 8),
-        Icon(ok ? Icons.chevron_right_rounded : Icons.lock_outline_rounded, color: sk.faint, size: ok ? 26 : 22, semanticLabel: ok ? null : _t('Not open', 'बंद')),
+        Icon(ok ? Icons.chevron_right_rounded : Icons.lock_outlined, color: sk.faint, size: ok ? 26 : 22, semanticLabel: ok ? null : _t('Not open', 'बंद')),
       ]),
     );
     return Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: Material(color: Colors.transparent, child: ok ? InkWell(key: Key('ln-$kind'), borderRadius: BorderRadius.circular(18), onTap: () => _apply(kind, may), child: card) : card));
@@ -193,11 +194,11 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
                   constraints: const BoxConstraints(maxWidth: 640),
                   child: ListView(key: const Key('ln-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(pad, 8, pad, 28), children: [
                     if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('ln-err')),
-                    if (j != null && j!['ready'] != true) hrCard([Text('Advance and loan are not open in the app yet.', mr: 'Advance आणि loan अजून app मध्ये सुरू नाही.', key: const Key('ln-notready'), style: TextStyle(fontSize: 15, color: sk.ink))]),
+                    if (j != null && j!['ready'] != true) hrCard([Text('Advance and loan are not open in the app yet.', mr: 'Advance आणि loan अजून app मध्ये सुरू नाही.', key: const Key('ln-notready'), style: TextStyle(fontSize: 16, color: sk.ink))]),
                     for (final a in running) Padding(padding: const EdgeInsets.only(bottom: DS.s4), child: loanHero(a, key: Key('ln-run-${a['kind']}'), onTap: reqOf(a) == null ? null : () => _open(reqOf(a)))),
                     if (j?['ready'] == true) ...[
-                      _kind('advance', 'Salary advance', 'पगार advance', 'A small amount, cut from the next salaries', 'थोडी रक्कम, पुढच्या पगारातून कापली जाते', Icons.payments_outlined, const Color(0xFFDDE3F3), const Color(0xFF13214A)),
-                      _kind('loan', 'Loan', 'Loan', 'Cut from your salary every month. No interest.', 'दर महिन्याच्या पगारातून कापले जाते. व्याज नाही.', Icons.savings_outlined, const Color(0xFFE0E9FC), const Color(0xFF1F55C4)),
+                      _kind('advance', 'Salary advance', 'पगार advance', 'A small amount, cut from the next salaries', 'थोडी रक्कम, पुढच्या पगारातून कापली जाते', Icons.payments_outlined, C.inset, C.ink),
+                      _kind('loan', 'Loan', 'Loan', 'Cut from your salary every month. No interest.', 'दर महिन्याच्या पगारातून कापले जाते. व्याज नाही.', Icons.savings_outlined, C.inset, C.muted),
                     ],
                     if (rows.isNotEmpty) ...[
                       const SizedBox(height: DS.s2),
@@ -217,7 +218,7 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
                                 child: Row(children: [
                                   Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    m.Text('${_what(q['kind'])} ${rupees(_n(q['amount']))}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: sk.ink)),
+                                    m.Text('${_what(q['kind'])} ${rupees(_n(q['amount']))}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                                     m.Text('${_inst(_n(q['months']))} • ${_day(q['at'])}', style: TextStyle(fontSize: 14, color: sk.muted)),
                                   ])),
                                   const SizedBox(width: 8),
@@ -317,8 +318,8 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
   Widget build(BuildContext context) {
     final pad = DS.page(MediaQuery.sizeOf(context).width), max = _n(widget.may['max']), gross = _n(widget.may['gross']), times = _n(widget.may['times']), pct = _n(widget.may['pct']);
     String num0(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
-    final (green, greenBg) = sk.tint(const Color(0xFF101D42), const Color(0xFFEAF0FF));
-    final (gold, goldBg) = sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF5DC));
+    final (green, greenBg) = sk.tint(C.ink, C.inset);
+    final (gold, goldBg) = sk.tint(C.gold, C.inset);
     Widget box(String text, bool on, VoidCallback tap, {required Key key, bool wide = false}) => Material(
           color: Colors.transparent,
           child: InkWell(
@@ -328,8 +329,8 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
             child: Ink(
               height: wide ? 44 : 52,
               padding: EdgeInsets.symmetric(horizontal: wide ? 18 : 4),
-              decoration: BoxDecoration(color: on ? (sk.dark ? const Color(0xFFF2CC62) : const Color(0xFF10203F)) : sk.card, borderRadius: BorderRadius.circular(wide ? 99 : 14), border: Border.all(color: on ? Colors.transparent : sk.line)),
-              child: Center(widthFactor: 1, child: m.Text(text, style: TextStyle(fontSize: wide ? 14.5 : 17, fontWeight: FontWeight.w700, color: on ? (sk.dark ? Sk.goldInk : (wide ? Colors.white : const Color(0xFFF2CC62))) : sk.ink))),
+              decoration: BoxDecoration(color: on ? (C.brand) : fillOf(sk.card), borderRadius: BorderRadius.circular(wide ? 99 : 14), border: Border.all(color: on ? Colors.transparent : sk.line)),
+              child: Center(widthFactor: 1, child: m.Text(text, style: TextStyle(fontSize: wide ? 14 : 18, fontWeight: FontWeight.w600, color: on ? Colors.white : sk.ink))),
             ),
           ),
         );
@@ -350,9 +351,9 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
             Container(
               key: const Key('ln-may'),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: greenBg, borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.dark ? Colors.transparent : const Color(0xFFC4CDE5))),
+              decoration: BoxDecoration(color: fillOf(greenBg), borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text(_t('You may ask up to ${rupees(max)}', 'तुम्ही ${rupees(max)} पर्यंत मागू शकता'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: green)),
+                m.Text(_t('You may ask up to ${rupees(max)}', 'तुम्ही ${rupees(max)} पर्यंत मागू शकता'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: green)),
                 m.Text(
                     loan
                         ? _t('${num0(times)} times your gross salary of ${rupees(gross)}. No interest.', 'तुमच्या ${rupees(gross)} gross पगाराच्या ${num0(times)} पट. व्याज नाही.')
@@ -371,7 +372,7 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8), const _Rupees()],
                   onChanged: (_) => setState(() => err = ''),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink),
                   decoration: hrInput(hint: '₹ 0'),
                 )),
             if (loan && _for.isNotEmpty) ...[
@@ -394,11 +395,11 @@ class _LoanAskScreenState extends State<LoanAskScreen> {
             Container(
               key: const Key('ln-each'),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(color: goldBg, borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.dark ? Colors.transparent : const Color(0xFFF0D691))),
+              decoration: BoxDecoration(color: fillOf(goldBg), borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
               child: Row(children: [
                 Expanded(child: Text('Cut from each month\'s salary', mr: 'दर महिन्याच्या पगारातून', style: TextStyle(fontSize: 14, color: gold))),
                 const SizedBox(width: 10),
-                m.Text(rupees(_each), style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+                m.Text(rupees(_each), style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
               ]),
             ),
             Padding(
@@ -479,7 +480,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
       builder: (_) => HrLook(child: Builder(
         builder: (c) => AlertDialog(
           title: Text('Take it back?', mr: 'परत घ्यायची?'),
-          content: Text('The request is closed. You can apply again later.', mr: 'ही request बंद होईल. नंतर पुन्हा मागता येईल.', style: const TextStyle(fontSize: 15, height: 1.4)),
+          content: Text('The request is closed. You can apply again later.', mr: 'ही request बंद होईल. नंतर पुन्हा मागता येईल.', style: const TextStyle(fontSize: 16, height: 1.4)),
           actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text('No', mr: 'नको')), FilledButton(key: const Key('ln-take-yes'), onPressed: () => Navigator.pop(c, true), child: Text('Take it back', mr: 'परत घ्या'))],
         ),
       )),
@@ -508,33 +509,33 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
       : Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 14.5, color: sk.muted))),
+            Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 14, color: sk.muted))),
             const SizedBox(width: 12),
-            Flexible(flex: 2, child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14.5, height: 1.3, fontWeight: FontWeight.w700, color: sk.ink))),
+            Flexible(flex: 2, child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600, color: sk.ink))),
           ]),
         );
 
   // one step of the road: done (✓ green) · now (gold) · still to come (grey) · no (red)
   Widget _step(String title, String sub, String state, {bool last = false, Key? key}) {
     final (Color bg, Color ink, IconData icon) = switch (state) {
-      'done' => (const Color(0xFF182B60), Colors.white, Icons.check_rounded),
-      'now' => (sk.dark ? const Color(0x55DDAD40) : const Color(0xFFFFF0CC), sk.dark ? const Color(0xFFF3D98F) : const Color(0xFF7A5200), Icons.hourglass_bottom_rounded),
-      'no' => (sk.dark ? const Color(0x66C22A1B) : const Color(0xFFFDE2E0), sk.dark ? const Color(0xFFFFB4A9) : const Color(0xFFA3211A), Icons.close_rounded),
-      _ => (sk.blank, sk.faint, Icons.schedule_rounded),
+      'done' => (C.brandInk, Colors.white, Icons.check_rounded),
+      'now' => (C.inset, C.gold, Icons.hourglass_bottom_outlined),
+      'no' => (C.badSoft, C.bad, Icons.close_rounded),
+      _ => (sk.blank, sk.faint, Icons.schedule_outlined),
     };
     return IntrinsicHeight(
       key: key,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Column(children: [
-          Container(width: 30, height: 30, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, size: 17, color: ink)),
-          if (!last) Expanded(child: Container(width: 2, constraints: const BoxConstraints(minHeight: 14), color: sk.line)),
+          Container(width: 30, height: 30, decoration: BoxDecoration(color: fillOf(bg), shape: BoxShape.circle), child: Icon(icon, size: 17, color: ink)),
+          if (!last) Expanded(child: Container(width: 2, constraints: const BoxConstraints(minHeight: 14), color: fillOf(sk.line))),
         ]),
         const SizedBox(width: 13),
         Expanded(
           child: Padding(
             padding: EdgeInsets.only(top: 3, bottom: last ? 2 : 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              m.Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
               if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 14, height: 1.35, color: sk.muted)),
             ]),
           ),
@@ -573,12 +574,12 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
       key: Key('ln-c-${c['k']}'),
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(width: 26, height: 26, decoration: BoxDecoration(color: ok ? const Color(0xFF182B60) : const Color(0xFFB97A00), shape: BoxShape.circle), child: Icon(ok ? Icons.check_rounded : Icons.priority_high_rounded, size: 16, color: Colors.white)),
+        Container(width: 26, height: 26, decoration: BoxDecoration(color: ok ? C.brand : C.brandLift, shape: BoxShape.circle), child: Icon(ok ? Icons.check_rounded : Icons.priority_high_outlined, size: 16, color: Colors.white)),
         const SizedBox(width: 12),
         Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          m.Text('${c['t']}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-          m.Text('${c['d']}', style: TextStyle(fontSize: 13.5, height: 1.35, color: sk.muted)),
+          m.Text('${c['t']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+          m.Text('${c['d']}', style: TextStyle(fontSize: 14, height: 1.35, color: sk.muted)),
         ])),
       ]),
     );
@@ -592,10 +593,10 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
               Container(
                 width: w,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                decoration: BoxDecoration(color: x.cut ? (sk.dark ? const Color(0x33294697) : const Color(0xFFE4E8F4)) : sk.blank, borderRadius: BorderRadius.circular(11)),
+                decoration: BoxDecoration(color: x.cut ? (C.inset) : fillOf(sk.blank), borderRadius: BorderRadius.circular(11)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  FittedBox(fit: BoxFit.scaleDown, child: m.Text('${x.cut ? '✓ ' : ''}${_short(x.month)}', style: TextStyle(fontSize: 12.5, color: sk.muted))),
-                  FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(x.amount), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink))),
+                  FittedBox(fit: BoxFit.scaleDown, child: m.Text('${x.cut ? '✓ ' : ''}${_short(x.month)}', style: TextStyle(fontSize: 13, color: sk.muted))),
+                  FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(x.amount), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
                 ]),
               ),
           ]);
@@ -623,7 +624,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
                       key: const Key('ln-take'),
                       style: OutlinedButton.styleFrom(backgroundColor: sk.card, side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                       onPressed: busy ? null : _take,
-                      child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : Text('Take it back', mr: 'परत घ्या', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink))),
+                      child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : Text('Take it back', mr: 'परत घ्या', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
                 ),
               ),
             )
@@ -668,7 +669,7 @@ class _LoanOneScreenState extends State<LoanOneScreen> {
                             child: Ink(
                               decoration: sk.box(),
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                              child: Row(children: [Icon(Icons.attach_file_rounded, size: 20, color: sk.muted), const SizedBox(width: 10), Expanded(child: m.Text(_t('Attachments (${files.length})', 'कागद (${files.length})'), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
+                              child: Row(children: [Icon(Icons.attach_file_outlined, size: 20, color: sk.muted), const SizedBox(width: 10), Expanded(child: m.Text(_t('Attachments (${files.length})', 'कागद (${files.length})'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
                             ),
                           ),
                         ),

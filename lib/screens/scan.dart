@@ -371,8 +371,8 @@ class _ScanScreenState extends State<ScanScreen> {
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
             child: Row(children: [
               IconButton(tooltip: tr('Close'), onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded, color: Colors.white)),
-              Expanded(child: Text(widget.title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700))),
-              IconButton(key: const Key('scan-light'), tooltip: tr('Light'), onPressed: c == null ? null : _torch, icon: Icon(torch ? Icons.flash_on_rounded : Icons.flash_off_rounded, color: torch ? C.amber : Colors.white)),
+              Expanded(child: Text(widget.title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600))),
+              IconButton(key: const Key('scan-light'), tooltip: tr('Light'), onPressed: c == null ? null : _torch, icon: Icon(torch ? Icons.flash_on_outlined : Icons.flash_off_outlined, color: torch ? C.amber : Colors.white)),
             ]),
           ),
           Expanded(
@@ -393,7 +393,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 v == null ? (slow ? 'Not read yet – come closer, keep it still, or press the button and type it.' : 'Looking for the reading…') : '${fmtNum(v)} ${widget.unit}',
                 key: const Key('scan-value'),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: agreed != null ? C.green : (v == null ? Colors.white60 : Colors.white), fontSize: v == null ? 14 : 30, fontWeight: FontWeight.w800),
+                style: TextStyle(color: agreed != null ? C.green : (v == null ? Colors.white60 : Colors.white), fontSize: v == null ? 14 : 28, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -405,9 +405,9 @@ class _ScanScreenState extends State<ScanScreen> {
               child: Container(
                 width: 74,
                 height: 74,
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 4)),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.card, width: 4)),
                 padding: const EdgeInsets.all(5),
-                child: Container(decoration: BoxDecoration(shape: BoxShape.circle, color: agreed != null ? C.green : Colors.white)),
+                child: Container(decoration: BoxDecoration(shape: BoxShape.circle, color: agreed != null ? C.brand : C.card)),
               ),
             ),
           ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' show Color, IconData, Icons;
 import 'caps.dart';
 import 'lang.dart';
 import 'tv_words.dart';
+import '../ui/tokens.dart';
 
 /// A word of these pages in the app's language: [en] is its English text; {0}, {1} … filled from [v].
 String tv(String en, [List<Object?> v = const []]) {
@@ -111,15 +112,15 @@ class Tone {
 }
 
 const tvTones = <String, Tone>{
-  'g': Tone(Color(0xFF0B7A45), Color(0xFFE4F5EC)),
-  'o': Tone(Color(0xFFB47E0B), Color(0xFFFDF4DF)),
-  'r': Tone(Color(0xFFC22A1B), Color(0xFFFDE9E6)),
-  'y': Tone(Color(0xFF8A5F00), Color(0xFFFBF1D6)),
-  'b': Tone(Color(0xFF2563C9), Color(0xFFE5EEFC)),
-  's': Tone(Color(0xFF59647E), Color(0xFFEDF0F5)),
-  'p': Tone(Color(0xFF4F8FC4), Color(0xFFEBF3FA)),
-  'h': Tone(Color(0xFF8F5B0F), Color(0xFFFBF0DC)),
-  'n': Tone(Color(0xFF1B2C55), Color(0xFFE9EEF9)),
+  'g': Tone(C.ok, C.okSoft),
+  'o': Tone(C.gold, C.inset),
+  'r': Tone(C.bad, C.badSoft),
+  'y': Tone(C.gold, C.inset),
+  'b': Tone(C.muted, C.inset),
+  's': Tone(C.muted, C.inset),
+  'p': Tone(C.muted, C.inset),
+  'h': Tone(C.gold, C.inset),
+  'n': Tone(C.brandInk, C.inset),
 };
 
 /// A group of people: its tone, its sign, its words (on a tile · as the heading of its list).
@@ -130,21 +131,21 @@ class TvGroup {
 }
 
 const tvGroups = <String, TvGroup>{
-  'all': TvGroup('all', 'n', Icons.groups_rounded, 'All', 'Everybody'),
-  'in': TvGroup('in', 'g', Icons.login_rounded, 'Currently IN', 'IN – at work now'),
-  'out': TvGroup('out', 'o', Icons.logout_rounded, 'Already OUT', 'OUT – gone for the day'),
-  'absent': TvGroup('absent', 'r', Icons.person_off_rounded, 'Absent', 'Absent'),
+  'all': TvGroup('all', 'n', Icons.groups_outlined, 'All', 'Everybody'),
+  'in': TvGroup('in', 'g', Icons.login_outlined, 'Currently IN', 'IN – at work now'),
+  'out': TvGroup('out', 'o', Icons.logout_outlined, 'Already OUT', 'OUT – gone for the day'),
+  'absent': TvGroup('absent', 'r', Icons.person_off_outlined, 'Absent', 'Absent'),
   'not': TvGroup('not', 'y', Icons.help_outline_rounded, 'Not marked', 'Not marked yet'),
-  'leave': TvGroup('leave', 'b', Icons.event_available_rounded, 'Paid leave', 'On paid leave'),
-  'unpaid': TvGroup('unpaid', 'r', Icons.event_busy_rounded, 'Unpaid leave', 'On unpaid leave'),
-  'off': TvGroup('off', 's', Icons.weekend_rounded, 'Weekly off', 'Weekly off'),
-  'holiday': TvGroup('holiday', 'p', Icons.celebration_rounded, 'Holiday', 'Holiday'),
-  'half': TvGroup('half', 'h', Icons.timelapse_rounded, 'Half day', 'Half day'),
-  'late': TvGroup('late', 'y', Icons.schedule_rounded, 'Late coming', 'Came late'),
-  'early': TvGroup('early', 'o', Icons.directions_run_rounded, 'Early going', 'Went early'),
+  'leave': TvGroup('leave', 'b', Icons.event_available_outlined, 'Paid leave', 'On paid leave'),
+  'unpaid': TvGroup('unpaid', 'r', Icons.event_busy_outlined, 'Unpaid leave', 'On unpaid leave'),
+  'off': TvGroup('off', 's', Icons.weekend_outlined, 'Weekly off', 'Weekly off'),
+  'holiday': TvGroup('holiday', 'p', Icons.celebration_outlined, 'Holiday', 'Holiday'),
+  'half': TvGroup('half', 'h', Icons.timelapse_outlined, 'Half day', 'Half day'),
+  'late': TvGroup('late', 'y', Icons.schedule_outlined, 'Late coming', 'Came late'),
+  'early': TvGroup('early', 'o', Icons.directions_run_outlined, 'Early going', 'Went early'),
   'miss': TvGroup('miss', 'r', Icons.error_outline_rounded, 'Missing OUT', 'IN without OUT'),
-  'outside': TvGroup('outside', 'p', Icons.wrong_location_rounded, 'Outside location', 'Outside location'),
-  'wait': TvGroup('wait', 'y', Icons.hourglass_bottom_rounded, 'Waits for approval', 'Waits for approval'),
+  'outside': TvGroup('outside', 'p', Icons.wrong_location_outlined, 'Outside location', 'Outside location'),
+  'wait': TvGroup('wait', 'y', Icons.hourglass_bottom_outlined, 'Waits for approval', 'Waits for approval'),
 };
 
 /// how a person stands: the word and its tone

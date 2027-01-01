@@ -46,6 +46,7 @@ import 'my_docs.dart' show FileViewer, ViewFile;      // (3.263.0) a paper of an
 import 'my_loans.dart' show LoanOneScreen;
 import 'req_talk.dart' show TalkView, kFileKinds, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? d) {
@@ -71,17 +72,17 @@ Widget _face(Map p, {double size = 48}) {
     width: size,
     height: size,
     clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(shape: BoxShape.circle, color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFE8ECF8)),
+    decoration: BoxDecoration(shape: BoxShape.circle, color: C.inset),
     alignment: Alignment.center,
     child: url.isEmpty
-        ? m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))
-        : Image(image: KeptPic(url), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontSize: size * .32, fontWeight: FontWeight.w800, color: const Color(0xFF2C5BD8)))),
+        ? m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontFamily: 'Inter', fontSize: size * .32, fontWeight: FontWeight.w600, color: C.muted))
+        : Image(image: KeptPic(url), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => m.Text(initials('${p['name'] ?? ''}'), style: TextStyle(fontSize: size * .32, fontWeight: FontWeight.w600, color: C.muted))),
   );
 }
 
 Widget _title(String en, String mr) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-      child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
+      child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
     );
 
 /// The three parts of a page: Waiting · Approved · Rejected (or any others).
@@ -96,7 +97,7 @@ Future<String?> _askReason(BuildContext context, String en, String mr, {bool mus
   final ok = await showDialog<bool>(
     context: context,
     builder: (d) => AlertDialog(
-      title: Text(en, mr: mr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      title: Text(en, mr: mr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       content: TextField(key: const Key('reason-box'), controller: c, autofocus: true, maxLength: 300, minLines: 1, maxLines: 3, decoration: InputDecoration(hintText: _t('Reason', 'कारण'))),
       actions: [
         TextButton(key: const Key('reason-no'), onPressed: () => Navigator.pop(d, false), child: const Text('Cancel', mr: 'रद्द')),
@@ -183,7 +184,7 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
           width: 36,
           height: 36,
           margin: const EdgeInsets.only(bottom: 6),
-          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFEEF1F8), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(12)),
           child: Icon(icon, size: 18, color: sk.ink),
         ),
       );
@@ -221,14 +222,14 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
                     for (final (i, b) in days.take(8).indexed)
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFF3F5FA)))),
+                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: C.line))),
                         child: Row(children: [
                           _face(b, size: 40),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              m.Text('${b['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-                              m.Text(['${b['designation'] ?? ''}', siteShow(b['site'])].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                              m.Text('${b['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                              m.Text(['${b['designation'] ?? ''}', siteShow(b['site'])].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
                             ]),
                           ),
                           stateChip(b['today'] == true ? _t('Today', 'आज') : '${b['day'] ?? ''}', b['today'] == true ? 'a' : ''),
@@ -247,18 +248,18 @@ class _OurTeamScreenState extends State<OurTeamScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-                            m.Text(['${p['designation'] ?? ''}', HrCats.name('${p['category'] ?? ''}')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            m.Text([siteShow(p['site']), '${p['department'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
-                            if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            if ('${p['email'] ?? ''}'.isNotEmpty) m.Text('${p['email']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                            m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                            m.Text(['${p['designation'] ?? ''}', HrCats.name('${p['category'] ?? ''}')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
+                            m.Text([siteShow(p['site']), '${p['department'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink, height: 1.35)),
+                            if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
+                            if ('${p['email'] ?? ''}'.isNotEmpty) m.Text('${p['email']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
                             if ('${p['birthday'] ?? ''}'.isNotEmpty)
-                              m.Text(_t('Birthday ${p['birthday']}', 'वाढदिवस ${p['birthday']}') + (p['age'] is num ? _t(' · ${p['age']} years', ' · ${p['age']} वर्षं') : ''), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                              m.Text(_t('Birthday ${p['birthday']}', 'वाढदिवस ${p['birthday']}') + (p['age'] is num ? _t(' · ${p['age']} years', ' · ${p['age']} वर्षं') : ''), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
                           ]),
                         ),
                         Column(mainAxisSize: MainAxisSize.min, children: [
                           if ('${p['mobile'] ?? ''}'.isNotEmpty) _round(Key('ourteam-call-${p['id']}'), Icons.call_outlined, () => _go('tel:${p['mobile']}')),
-                          if ('${p['email'] ?? ''}'.isNotEmpty) _round(Key('ourteam-mail-${p['id']}'), Icons.mail_outline_rounded, () => _go('mailto:${p['email']}')),
+                          if ('${p['email'] ?? ''}'.isNotEmpty) _round(Key('ourteam-mail-${p['id']}'), Icons.mail_outlined, () => _go('mailto:${p['email']}')),
                         ]),
                       ]),
                     ]),
@@ -421,10 +422,10 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         const SizedBox(width: DS.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text('${q['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
+            m.Text('${q['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
             m.Text(line, style: TextStyle(fontSize: 13, color: sk.ink, height: 1.4)),
-            if (q['official'] is! Map && '${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.4)),
-            if ('${q['code'] ?? ''}'.isNotEmpty || sub.isNotEmpty) m.Text([if ('${q['code'] ?? ''}'.isNotEmpty) '${q['code']}', if (sub.isNotEmpty) sub].join('  •  '), style: TextStyle(fontSize: 12, color: sk.muted, height: 1.45)),
+            if (q['official'] is! Map && '${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
+            if ('${q['code'] ?? ''}'.isNotEmpty || sub.isNotEmpty) m.Text([if ('${q['code'] ?? ''}'.isNotEmpty) '${q['code']}', if (sub.isNotEmpty) sub].join('  •  '), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.45)),
           ]),
         ),
         if (tag.isNotEmpty) ...[const SizedBox(width: DS.s2), rkTag(tag, 'b')],
@@ -559,13 +560,13 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' • '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text([q['name'], q['code']].where((v) => '${v ?? ''}'.isNotEmpty).join(' • '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
               m.Text('${q['what'] ?? ''}: ${q['text'] ?? ''}', style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35)),
-              if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+              if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
               m.Text([you + (when.isEmpty ? '' : ' • $when'), if (as.isNotEmpty) _t('as $as', '$as म्हणून')].join(' • '),
-                  key: Key('done-mine-$id'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ok ? const Color(0xFF12214A) : const Color(0xFFC22A1B), height: 1.4)),
-              if (note.isNotEmpty) m.Text('“$note”', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35, fontStyle: FontStyle.italic)),
-              if (now == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty) m.Text(_t('Now pending with ${q['waits']}', 'आता थांबले: ${q['waits']}'), key: Key('done-waits-$id'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                  key: Key('done-mine-$id'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ok ? C.ink : C.bad, height: 1.4)),
+              if (note.isNotEmpty) m.Text('“$note”', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35, fontStyle: FontStyle.italic)),
+              if (now == 'pending' && '${q['waits'] ?? ''}'.isNotEmpty) m.Text(_t('Now pending with ${q['waits']}', 'आता थांबले: ${q['waits']}'), key: Key('done-waits-$id'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
             ]),
           ),
           const SizedBox(width: 8),
@@ -588,7 +589,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     final why = await askNote(context, leave ? _t('Delete $who\'s leave?', '$who यांची रजा Delete करायची?') : _t('Delete $who\'s request?', '$who यांची विनंती Delete करायची?'),
         label: _t('Reason for cancelling', 'का Delete करता?'), ok: _t('Delete', 'Delete करा'), danger: true, max: 200, neededMsg: _t('Please enter the reason for cancelling.', 'का Delete करता ते लिहा.'),
         body: [m.Text(leave ? _t('Approved · ${q['text'] ?? ''}. His days then count by his punches; he is told. Only while the month is open.', 'मंजूर · ${q['text'] ?? ''}. त्याचे दिवस मग punch प्रमाणे धरले जातात; त्याला कळवले जाते. Month open असेपर्यंतच.')
-            : _t('Approved · ${q['text'] ?? ''}. The day goes back to what counted before it; he is told. Only while the month is open.', 'मंजूर · ${q['text'] ?? ''}. तो दिवस आधी जसा होता तसा धरला जातो; त्याला कळवले जाते. Month open असेपर्यंतच.'), style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4))]);
+            : _t('Approved · ${q['text'] ?? ''}. The day goes back to what counted before it; he is told. Only while the month is open.', 'मंजूर · ${q['text'] ?? ''}. तो दिवस आधी जसा होता तसा धरला जातो; त्याला कळवले जाते. Month open असेपर्यंतच.'), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4))]);
     if (why == null || !mounted) return;
     try {
       await widget.ask({'action': leave ? 'leaveRemove' : 'regRemove', 'id': q['ref'], 'reason': why});
@@ -721,7 +722,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           ],
           if (!loading && tab != 'waiting') for (final q in decided) _doneCard(q), // (3.239.0) what he decided – newest first
           if (!loading && rows.isEmpty && err.isEmpty && (tab != 'waiting' ? decided.isEmpty : steps.isEmpty && teamLeave.isEmpty && teamReg.isEmpty))
-            rkEmpty(Icons.fact_check_rounded, tab == 'waiting' ? _t('Nothing is pending', 'काही बाकी नाही') : _t('Nothing here yet', 'इथे अजून काही नाही'),
+            rkEmpty(Icons.fact_check_outlined, tab == 'waiting' ? _t('Nothing is pending', 'काही बाकी नाही') : _t('Nothing here yet', 'इथे अजून काही नाही'),
                 tab == 'waiting' ? _t('Requests of your team that need your approval come here.', 'तुमच्या मंजुरीसाठी आलेल्या विनंत्या इथे दिसतात.') : _t('What you decide is listed here.', 'तुम्ही घेतलेले निर्णय इथे दिसतात.'), key: const Key('appr-none')),
           if (!loading) for (final f in rows) if (on('${f['kind']}') || tab != 'waiting') _flowCard(f),
         ]),
@@ -752,11 +753,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         },
         child: hrCard(padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), [
           _who({'name': f['name'], 'code': f['code'], 'reason': f['reason']}, _what(f), photo: '${f['photo'] ?? ''}', tag: apKind('${f['kind']}'), sub: st == 'pending' ? [if ((f['of'] ?? 1) != 1) _t('Step $n of ${f['of']}', 'Step $n / ${f['of']}'), if ('${f['waits'] ?? ''}'.isNotEmpty) '${f['waits']}'].join('  •  ') : ''),
-          if ('${f['note'] ?? ''}'.isNotEmpty) m.Text('${f['note']}', style: TextStyle(fontSize: 12.5, color: lateInk(), height: 1.35)),
+          if ('${f['note'] ?? ''}'.isNotEmpty) m.Text('${f['note']}', style: TextStyle(fontSize: 13, color: lateInk(), height: 1.35)),
           if (st != 'pending') Padding(padding: const EdgeInsets.only(top: DS.s2), child: st == 'approved' ? rkTag(_t('Approved', 'मंजूर'), 'g') : rkTag(_t('Rejected', 'नाकारले'), 'r')),
           if (talkOf(f).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(talk: talkOf(f), ask: askOf(f), fold: true)),
           if (st == 'pending' && f['can'] == true && out) ...[
-            Padding(padding: const EdgeInsets.only(top: DS.s2), child: Row(children: [Icon(Icons.photo_camera_rounded, size: 17, color: waitInk()), const SizedBox(width: 6), m.Text(_t('Photo and place • View', 'Photo आणि जागा • पहा'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: waitInk()))])),
+            Padding(padding: const EdgeInsets.only(top: DS.s2), child: Row(children: [Icon(Icons.photo_camera_outlined, size: 17, color: waitInk()), const SizedBox(width: 6), m.Text(_t('Photo and place • View', 'Photo आणि जागा • पहा'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: waitInk()))])),
             _three(id, pre: 'appr', no: () => _flow(f, 'no'), back: f['back'] == true ? () => _flow(f, 'back') : null, yes: () => _flow(f, 'yes')),
           ] else if (st == 'pending' && f['can'] == true)
             Padding(padding: const EdgeInsets.only(top: DS.s2), child: Align(alignment: Alignment.centerRight, child: m.Text(_t('Open and review ›', 'उघडून तपासा ›'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: waitInk())))),
@@ -877,8 +878,8 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text('${f['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-                      m.Text(outside ? '${f['punch'] == 'out' ? 'PUNCH OUT' : 'PUNCH IN'} · ${_dmy(f['day'])} ${_hm(f['at'])} · ${siteShow(f['site'])}' : _t('Added by ${f['asked_by'] ?? ''} · ${siteShow(f['site'])}', '${f['asked_by'] ?? ''} ने जोडला · ${siteShow(f['site'])}'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                      m.Text('${f['name'] ?? ''}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                      m.Text(outside ? '${f['punch'] == 'out' ? 'PUNCH OUT' : 'PUNCH IN'} · ${_dmy(f['day'])} ${_hm(f['at'])} · ${siteShow(f['site'])}' : _t('Added by ${f['asked_by'] ?? ''} · ${siteShow(f['site'])}', '${f['asked_by'] ?? ''} ने जोडला · ${siteShow(f['site'])}'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
                     ]),
                   ),
                 ]),
@@ -886,38 +887,38 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
               if (outside) ...[
                 const SizedBox(height: 10),
                 hrCard(key: const Key('appr-where'), [
-                  Text('Where he was', mr: 'तो कुठे होता', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                  Text('Where he was', mr: 'तो कुठे होता', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                   const SizedBox(height: 6),
                   for (final (i, n) in near.indexed)
                     m.Text(i == 0 ? _t('Nearest work location: ${n['name']} – ${n['distance']} away', 'जवळची work place: ${n['name']} – ${n['distance']} लांब') : _t('Next: ${n['name']} – ${n['distance']}', 'पुढची: ${n['name']} – ${n['distance']}'),
-                        style: TextStyle(fontSize: 13, height: 1.4, fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w400, color: i == 0 ? const Color(0xFFC22A1B) : sk.muted)),
-                  if (near.isEmpty && '${f['place'] ?? ''}'.isNotEmpty) m.Text(_t('Nearest work location: ${f['place']} – ${f['distance']} away', 'जवळची work place: ${f['place']} – ${f['distance']} लांब'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFC22A1B))),
+                        style: TextStyle(fontSize: 13, height: 1.4, fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w400, color: i == 0 ? C.bad : sk.muted)),
+                  if (near.isEmpty && '${f['place'] ?? ''}'.isNotEmpty) m.Text(_t('Nearest work location: ${f['place']} – ${f['distance']} away', 'जवळची work place: ${f['place']} – ${f['distance']} लांब'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.bad)),
                   if (f['lat'] is num && f['lng'] is num)
                     Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('appr-map'), onPressed: () => _go('https://www.google.com/maps?q=${f['lat']},${f['lng']}'), icon: const Icon(Icons.map_outlined, size: 18), label: const Text('Open the place on the map', mr: 'नकाशावर जागा उघडा'))),
                 ]),
                 const SizedBox(height: 10),
                 hrCard(key: const Key('appr-reason'), [
-                  Text('Reason', mr: 'कारण', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                  Text('Reason', mr: 'कारण', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                   const SizedBox(height: 6),
                   m.Text('${f['reason'] ?? ''}', style: TextStyle(fontSize: 14, height: 1.4, color: sk.ink)),
                   if ('${f['voice_url'] ?? ''}'.isNotEmpty)
-                    Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('appr-voice'), onPressed: () => _go('${f['voice_url']}'), icon: const Icon(Icons.play_circle_outline_rounded, size: 20), label: const Text('Hear his voice', mr: 'त्याचा आवाज ऐका'))),
+                    Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('appr-voice'), onPressed: () => _go('${f['voice_url']}'), icon: const Icon(Icons.play_circle_outlined, size: 20), label: const Text('Hear his voice', mr: 'त्याचा आवाज ऐका'))),
                 ]),
                 const SizedBox(height: 10),
                 hrCard(key: const Key('appr-photos'), [
-                  Text('Proof photos (camera)', mr: 'Proof photo (camera)', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                  Text('Proof photos (camera)', mr: 'Proof photo (camera)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final p in photos)
-                      if ('${p['url'] ?? ''}'.isNotEmpty) GestureDetector(onTap: () => _go('${p['url']}'), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network('${p['url']}', width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: const Color(0xFFE8ECF8), alignment: Alignment.center, child: const Icon(Icons.image_outlined))))),
-                    if ('${f['selfie_url'] ?? ''}'.isNotEmpty) GestureDetector(onTap: () => _go('${f['selfie_url']}'), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network('${f['selfie_url']}', width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: const Color(0xFFE8ECF8), alignment: Alignment.center, child: const Icon(Icons.person_outline_rounded))))),
+                      if ('${p['url'] ?? ''}'.isNotEmpty) GestureDetector(onTap: () => _go('${p['url']}'), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network('${p['url']}', width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: C.inset, alignment: Alignment.center, child: const Icon(Icons.image_outlined))))),
+                    if ('${f['selfie_url'] ?? ''}'.isNotEmpty) GestureDetector(onTap: () => _go('${f['selfie_url']}'), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network('${f['selfie_url']}', width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: C.inset, alignment: Alignment.center, child: const Icon(Icons.person_outlined))))),
                   ]),
                 ]),
               ],
               if (!outside) Padding(padding: const EdgeInsets.only(top: 10), child: InfoLine(_t('The full form and documents are on the web: HR › Employees › New employees › Waiting for me.', 'त्याचा पूर्ण form आणि कागद web वर आहेत: HR › Employees › New employees › Waiting for me.'), help: false, key: const Key('appr-web'))),
               const SizedBox(height: 10),
               hrCard(key: const Key('appr-steps'), [
-                Text('Step by step', mr: 'Step by step', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                Text('Step by step', mr: 'Step by step', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                 const SizedBox(height: 6),
                 for (final (i, c) in chain.indexed)
                   Padding(
@@ -1089,7 +1090,7 @@ class _OutsideReasonScreenState extends State<OutsideReasonScreen> {
         InfoLine(_t('You are $_far from ${widget.place}. This punch is pending approval. It counts after approval.', 'तुम्ही ${widget.place} पासून $_far लांब आहात. हा punch approval साठी थांबेल – approve झाल्यावरच मोजला जाईल.'), help: false, key: const Key('outside-far')),
         const SizedBox(height: 10),
         hrCard(key: const Key('outside-reason'), [
-          Text('1 · Say the reason', mr: '1 · कारण सांगा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text('1 · Say the reason', mr: '1 · कारण सांगा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: 10),
           Center(
             child: GestureDetector(
@@ -1098,27 +1099,27 @@ class _OutsideReasonScreenState extends State<OutsideReasonScreen> {
               child: Container(
                 width: 84,
                 height: 84,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: listening ? const Color(0xFFC22A1B) : const Color(0xFF0F1F3D), boxShadow: [BoxShadow(color: (listening ? const Color(0xFFC22A1B) : const Color(0xFF0F1F3D)).withValues(alpha: .18), spreadRadius: 9)]),
-                child: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded, color: const Color(0xFFF3D27A), size: 34),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: listening ? C.badFill : C.brand, boxShadow: [BoxShadow(color: (listening ? C.shadowDeep : C.shadowDeep).withValues(alpha: .18), spreadRadius: 9)]),
+                child: Icon(listening ? Icons.stop_outlined : Icons.mic_outlined, color: C.goldOnBrand, size: 34),
               ),
             ),
           ),
           const SizedBox(height: 14),
-          Center(child: Text(listening ? 'Listening… press to stop' : 'Press and speak – or type below', mr: listening ? 'ऐकत आहे… थांबवायला दाबा' : 'दाबा आणि बोला – किंवा खाली टाइप करा', style: TextStyle(fontSize: 12.5, color: sk.muted))),
+          Center(child: Text(listening ? 'Listening… press to stop' : 'Press and speak – or type below', mr: listening ? 'ऐकत आहे… थांबवायला दाबा' : 'दाबा आणि बोला – किंवा खाली टाइप करा', style: TextStyle(fontSize: 13, color: sk.muted))),
           const SizedBox(height: 10),
           TextField(key: const Key('outside-words'), controller: words, minLines: 2, maxLines: 5, maxLength: 600, decoration: InputDecoration(labelText: _t('What you said (you can correct it)', 'तुम्ही काय सांगितलं (दुरुस्त करू शकता)'), border: const OutlineInputBorder())),
-          if (voice != null) Row(children: [const Icon(Icons.graphic_eq_rounded, size: 18, color: Color(0xFF152655)), const SizedBox(width: 6), Text('Your voice is kept', mr: 'तुमचा आवाज ठेवला आहे', key: const Key('outside-voice'), style: const TextStyle(fontSize: 12.5, color: Color(0xFF152655), fontWeight: FontWeight.w600))]),
+          if (voice != null) Row(children: [const Icon(Icons.graphic_eq_outlined, size: 18, color: C.brandInk), const SizedBox(width: 6), Text('Your voice is kept', mr: 'तुमचा आवाज ठेवला आहे', key: const Key('outside-voice'), style: const TextStyle(fontSize: 13, color: C.brandInk, fontWeight: FontWeight.w600))]),
         ]),
         const SizedBox(height: 10),
         hrCard(key: const Key('outside-photos'), [
-          Text('2 · Proof photo', mr: '2 · Proof photo', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text('2 · Proof photo', mr: '2 · Proof photo', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: 4),
-          Text('Camera only. The time and location are printed on the photo.', mr: 'फक्त camera – gallery नाही. Photo वर वेळ आणि ठिकाण लिहिले जाते.', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Text('Camera only. The time and location are printed on the photo.', mr: 'फक्त camera – gallery नाही. Photo वर वेळ आणि ठिकाण लिहिले जाते.', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final (i, p) in photos.indexed)
               Stack(children: [
-                ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(p.jpg, key: Key('outside-photo-$i'), width: 96, height: 96, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 96, height: 96, color: const Color(0xFF8FA3B8)))),
+                ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(p.jpg, key: Key('outside-photo-$i'), width: 96, height: 96, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 96, height: 96, color: C.brandLift))),
                 Positioned(right: 2, top: 2, child: GestureDetector(key: Key('outside-photo-x-$i'), onTap: () => setState(() => photos.removeAt(i)), child: const CircleAvatar(radius: 11, backgroundColor: Colors.black54, child: Icon(Icons.close_rounded, size: 14, color: Colors.white)))),
               ]),
             if (photos.length < 4)
@@ -1128,9 +1129,9 @@ class _OutsideReasonScreenState extends State<OutsideReasonScreen> {
                 child: Container(
                   width: 96,
                   height: 96,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF9AA2B8), width: 1.5)),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: C.brandInk, width: 1.5)),
                   alignment: Alignment.center,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.photo_camera_outlined, color: Color(0xFF2C5BD8)), const SizedBox(height: 4), Text('Camera', mr: 'Camera', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF2C5BD8)))]),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.photo_camera_outlined, color: C.muted), const SizedBox(height: 4), Text('Camera', mr: 'Camera', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted))]),
                 ),
               ),
           ]),
@@ -1252,14 +1253,14 @@ class _ReleasePhoneScreenState extends State<ReleasePhoneScreen> {
                       Container(
                         key: Key('phone-${d['id']}'),
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFF3F5FA)))),
+                        decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: C.line))),
                         child: Row(children: [
                           _face(d, size: 42),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              m.Text('${d['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-                              m.Text(['${d['code'] ?? ''}', '${d['model'] ?? ''}', _t('since ${_dmy(d['bound_at'])}', '${_dmy(d['bound_at'])} पासून')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                              m.Text('${d['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                              m.Text(['${d['code'] ?? ''}', '${d['model'] ?? ''}', _t('since ${_dmy(d['bound_at'])}', '${_dmy(d['bound_at'])} पासून')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
                             ]),
                           ),
                           OutlinedButton(key: Key('phone-release-${d['id']}'), onPressed: () => _release(d), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)), child: const Text('Release', mr: 'Release')),      // (the app's buttons are as wide as their place: in a row it has its own size)
@@ -1365,10 +1366,10 @@ class _TransfersScreenState extends State<TransfersScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            m.Text('${(t['employee'] as Map?)?['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
-                            m.Text('${siteShow(t['from_site'])} › ${siteShow(t['to_site'])} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : _t('permanent', 'permanent')} · ${_dmy(t['from_day'])}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            if (t['status'] == 'sent' && t['travel'] == true) Text('In transit. Can punch at any site.', mr: 'वाटेत आहे – कुठल्याही site वर punch करू शकतो', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                            if ('${t['reject_reason'] ?? ''}'.isNotEmpty) m.Text('${t['reject_reason']}', style: const TextStyle(fontSize: 12.5, color: Color(0xFFC22A1B), height: 1.35)),
+                            m.Text('${(t['employee'] as Map?)?['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                            m.Text('${siteShow(t['from_site'])} › ${siteShow(t['to_site'])} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : _t('permanent', 'permanent')} · ${_dmy(t['from_day'])}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
+                            if (t['status'] == 'sent' && t['travel'] == true) Text('In transit. Can punch at any site.', mr: 'वाटेत आहे – कुठल्याही site वर punch करू शकतो', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
+                            if ('${t['reject_reason'] ?? ''}'.isNotEmpty) m.Text('${t['reject_reason']}', style: const TextStyle(fontSize: 13, color: C.bad, height: 1.35)),
                           ]),
                         ),
                         () {
@@ -1478,7 +1479,7 @@ class _TransferSendScreenState extends State<TransferSendScreen> {
           ListTile(
             key: const Key('trs-who'),
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.person_outline_rounded),
+            leading: const Icon(Icons.person_outlined),
             title: who == null ? const Text('Select employee', mr: 'Employee निवडा') : m.Text('${who!['name']}'),
             subtitle: who == null ? null : m.Text('${who!['code']} · ${siteShow(widget.setup['site'])}'),
             trailing: const Icon(Icons.chevron_right_rounded),
@@ -1606,22 +1607,22 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
-                      m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', HrCats.name('${p['category'] ?? ''}')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                      m.Text('${siteShow(t['from_site'])} › ${siteShow(t['to_site'])} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : 'permanent'}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.35)),
-                      m.Text(_t('Left ${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} · sent by ${t['sent_by'] ?? ''}', '${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} ला निघाला · ${t['sent_by'] ?? ''} ने पाठवला'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
-                      if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+                      m.Text('${p['name'] ?? ''}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                      m.Text(['${p['code'] ?? ''}', '${p['designation'] ?? ''}', HrCats.name('${p['category'] ?? ''}')].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
+                      m.Text('${siteShow(t['from_site'])} › ${siteShow(t['to_site'])} · ${t['mode'] == 'days' ? _t('up to ${_dmy(t['to_day'])}', '${_dmy(t['to_day'])} पर्यंत') : 'permanent'}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink, height: 1.35)),
+                      m.Text(_t('Left ${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} · sent by ${t['sent_by'] ?? ''}', '${_dmy(t['from_day'])} ${_hm(t['leaves_at'])} ला निघाला · ${t['sent_by'] ?? ''} ने पाठवला'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
+                      if ('${p['mobile'] ?? ''}'.isNotEmpty) m.Text('${p['mobile']}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
                     ]),
                   ),
                 ]),
                 const SizedBox(height: 8),
-                m.Text('${t['reason'] ?? ''}', style: TextStyle(fontSize: 13.5, color: sk.ink, height: 1.4)),
+                m.Text('${t['reason'] ?? ''}', style: TextStyle(fontSize: 14, color: sk.ink, height: 1.4)),
               ]),
               const SizedBox(height: 10),
               hrCard(key: const Key('tro-papers'), [
-                Text('Attachments (${papers.length})', mr: 'कागदपत्रं (${papers.length})', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                Text('Attachments (${papers.length})', mr: 'कागदपत्रं (${papers.length})', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                 const SizedBox(height: 6),
-                if (papers.isEmpty) Text('No attachment.', mr: 'कागद जोडलेला नाही.', style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                if (papers.isEmpty) Text('No attachment.', mr: 'कागद जोडलेला नाही.', style: TextStyle(fontSize: 13, color: sk.muted)),
                 Wrap(spacing: 6, runSpacing: 6, children: [for (final d in papers) stateChip('${d['name']}', 'w', key: Key('tro-paper-${d['id']}'), onTap: () => _go('${d['url']}'))]),
               ]),
               if (accept) ...[
@@ -1638,14 +1639,14 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                       if (d != null && mounted) setState(() => start = '${d.year}-${two(d.month)}-${two(d.day)}');
                     },
                   ),
-                  Text('Where can the employee punch?', mr: 'तो कुठे punch करू शकतो?', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
+                  Text('Where can the employee punch?', mr: 'तो कुठे punch करू शकतो?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
                   const SizedBox(height: 6),
                   _tabs([('all', 'All places of ${siteShow(t['to_site'])}', '${siteShow(t['to_site'])} ची सगळी ठिकाणं'), ('sel', 'Selected', 'निवडलेली')], selected ? 'sel' : 'all', (v) => setState(() => selected = v == 'sel')),
                   if (selected)
                     for (final x in places)
                       CheckboxListTile(key: Key('tro-place-${x['id']}'), dense: true, contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: picked.contains('${x['id']}'), title: m.Text('${x['name']}'), onChanged: (v) => setState(() => v == true ? picked.add('${x['id']}') : picked.remove('${x['id']}'))),
                   const SizedBox(height: 8),
-                  Text('Reporting managers', mr: 'Reporting managers', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.muted)),
+                  Text('Reporting managers', mr: 'Reporting managers', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
                   Wrap(spacing: 6, runSpacing: 6, children: [
                     for (final (i, r) in rep.indexed) stateChip('${i + 1}. ${r['name']}  ×', '', key: Key('tro-rep-$i'), onTap: () => setState(() => rep.removeAt(i))),
                     if (rep.length < 5)
@@ -1668,7 +1669,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                               final why = await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'Reject');
                               if (why != null && mounted) await _run({'action': 'transferReject', 'id': widget.id, 'reason': why}, 'Rejected – he stays where he was.', 'Reject झाले – तो होता तिथेच राहतो.');
                             },
-                      style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B), padding: const EdgeInsets.symmetric(vertical: 14)),
+                      style: OutlinedButton.styleFrom(foregroundColor: C.bad, padding: const EdgeInsets.symmetric(vertical: 14)),
                       child: const Text('Reject', mr: 'Reject'),
                     ),
                   ),
@@ -1693,7 +1694,7 @@ class _TransferOpenScreenState extends State<TransferOpenScreen> {
                           final why = await _askReason(context, 'Reason for withdrawing', 'परत का घेताय?', yesEn: 'Take back', yesMr: 'परत घ्या');
                           if (why != null && mounted) await _run({'action': 'transferReject', 'id': widget.id, 'reason': why, 'cancel': 1}, 'Withdrawn. The employee stays at this site.', 'परत घेतले – तो इथेच राहतो.');
                         },
-                  style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFC22A1B)),
+                  style: OutlinedButton.styleFrom(foregroundColor: C.bad),
                   child: const Text('Take back', mr: 'परत घ्या'),
                 ),
               ],

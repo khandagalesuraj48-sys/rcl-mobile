@@ -94,13 +94,13 @@ mixin StoreLive<T extends StatefulWidget> on State<T> {
 
 /// The pages of the Store's work, as the web's menu: key, name, Marathi, what it is, icon.
 const kWorkPages = <(String, String, String, String, IconData)>[
-  ('req', 'Requirements', 'मटेरियल मागणी', 'Material Requirements – approved level by level', Icons.playlist_add_check_rounded),
-  ('purchase', 'Purchase – every site', 'खरेदी – सर्व साइट', 'HO Purchase: approved requirements → purchase orders', Icons.shopping_cart_rounded),
-  ('po', 'Purchase Orders', 'खरेदी ऑर्डर', 'The POs of this site and what has come', Icons.receipt_long_rounded),
-  ('grn', 'Inward (GRN)', 'आवक (GRN)', 'Material received – against a PO or direct', Icons.move_to_inbox_rounded),
-  ('issue', 'Issue & Return', 'इश्यू आणि परत', 'Material given out; what comes back', Icons.outbox_rounded),
-  ('reports', 'Stock & Reports', 'स्टॉक आणि रिपोर्ट', 'Stock, statement, ledger, registers, consumption', Icons.bar_chart_rounded),
-  ('settings', 'Opening stock & Numbers', 'ओपनिंग स्टॉक आणि नंबर', 'The stock when the Store starts here; the numbers', Icons.tune_rounded),
+  ('req', 'Requirements', 'मटेरियल मागणी', 'Material Requirements – approved level by level', Icons.playlist_add_check_outlined),
+  ('purchase', 'Purchase – every site', 'खरेदी – सर्व साइट', 'HO Purchase: approved requirements → purchase orders', Icons.shopping_cart_outlined),
+  ('po', 'Purchase Orders', 'खरेदी ऑर्डर', 'The POs of this site and what has come', Icons.receipt_long_outlined),
+  ('grn', 'Inward (GRN)', 'आवक (GRN)', 'Material received – against a PO or direct', Icons.move_to_inbox_outlined),
+  ('issue', 'Issue & Return', 'इश्यू आणि परत', 'Material given out; what comes back', Icons.outbox_outlined),
+  ('reports', 'Stock & Reports', 'स्टॉक आणि रिपोर्ट', 'Stock, statement, ledger, registers, consumption', Icons.bar_chart_outlined),
+  ('settings', 'Opening stock & Numbers', 'ओपनिंग स्टॉक आणि नंबर', 'The stock when the Store starts here; the numbers', Icons.tune_outlined),
 ];
 
 const _kFor = ['Site work', 'Machinery', 'Office', 'Other'], _kTo = ['Site work', 'Sub-contractor', 'Machinery', 'Office'], _kSides = ['LHS', 'RHS', 'Both'];
@@ -218,10 +218,10 @@ Widget? wfLine(Map x, {Key? key}) {
   final kids = <Widget>[];
   if (st == 'verify' || st == 'approve') {
     kids.add(Pill(step == 'verify' ? 'Waiting verification' : step == 'approve' ? 'Waiting approval' : 'Waiting', color: C.amber, bg: C.amberSoft));
-    kids.add(Text(step.isEmpty ? 'nobody verifies or approves it now – the Super Admin gives it in the Portal' : wait.join(', '), style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600)));
+    kids.add(Text(step.isEmpty ? 'nobody verifies or approves it now – the Super Admin gives it in the Portal' : wait.join(', '), style: const TextStyle(fontSize: 13, color: C.amber, fontWeight: FontWeight.w600)));
   } else if (st == 'returned') {
     kids.add(Pill('Sent back', color: C.red, bg: C.redSoft));
-    if (l != null) kids.add(Text('by ${l['name'] ?? ''}${'${l['note'] ?? ''}'.isNotEmpty ? ': "${l['note']}"' : ''} – the Store Admin corrects it (Change)', style: const TextStyle(fontSize: 12.5, color: C.red)));
+    if (l != null) kids.add(Text('by ${l['name'] ?? ''}${'${l['note'] ?? ''}'.isNotEmpty ? ': "${l['note']}"' : ''} – the Store Admin corrects it (Change)', style: const TextStyle(fontSize: 13, color: C.red)));
   } else if (st == 'done' && l != null) {
     kids.add(Pill(l['step'] == 'verify' ? 'Verified' : 'Approved'));
     kids.add(Text('${l['name'] ?? ''} · ${dmy(l['at'])}', style: _faint));
@@ -246,7 +246,7 @@ String checkWords(dynamic c) {
 }
 
 Widget? checkLine(Map g, {Key? key}) => g['check'] is Map
-    ? Padding(key: key, padding: const EdgeInsets.only(top: 3), child: Text('Bill with PO ${g['po_no'] ?? ''}: ${checkWords(g['check'])}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: (g['check'] as Map)['ok'] == true ? C.greenDark : C.red)))
+    ? Padding(key: key, padding: const EdgeInsets.only(top: 3), child: Text('Bill with PO ${g['po_no'] ?? ''}: ${checkWords(g['check'])}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: (g['check'] as Map)['ok'] == true ? C.greenDark : C.red)))
     : null;
 
 const _kWfName = {'grn': 'GRN', 'issue': 'Outward', 'ret': 'Return'};
@@ -283,17 +283,17 @@ int daysSince(dynamic d, String today) {
   return a == null || b == null ? 0 : b.difference(a).inDays.clamp(0, 100000);
 }
 
-const _muted = TextStyle(fontSize: 12.5, color: C.muted, height: 1.35);
-const _faint = TextStyle(fontSize: 12, color: C.faint);
-const _bold = TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800);
+const _muted = TextStyle(fontSize: 13, color: C.muted, height: 1.35);
+const _faint = TextStyle(fontSize: 13, color: C.faint);
+const _bold = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
 const _dec = TextInputType.numberWithOptions(decimal: true);
 
-Widget _card({Key? key, required List<Widget> children, Color color = Colors.white, Color border = C.line, String? status}) {
+Widget _card({Key? key, required List<Widget> children, Color color = C.card, Color border = C.line, String? status}) {
   final box = Container(
     key: key,
     margin: status == null ? const EdgeInsets.only(bottom: 10) : null,
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16), border: Border.all(color: border)),
+    decoration: BoxDecoration(color: fillOf(color), borderRadius: BorderRadius.circular(16), border: Border.all(color: border)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
   );
   // (3.97.0, his design 9) a card of a list with its state: a strip in the state's colour on its left
@@ -304,10 +304,10 @@ Widget _act(String key, String label, VoidCallback? onTap, {Color color = C.gree
       key: Key(key),
       style: TextButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 10)),
       onPressed: onTap,
-      child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+      child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
     );
 
-Widget _small(String key, String label, VoidCallback? onTap, {IconData icon = Icons.table_view_rounded}) => OutlinedButton.icon(
+Widget _small(String key, String label, VoidCallback? onTap, {IconData icon = Icons.table_view_outlined}) => OutlinedButton.icon(
       key: Key(key),
       style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 12)),
       onPressed: onTap,
@@ -318,12 +318,12 @@ Widget _small(String key, String label, VoidCallback? onTap, {IconData icon = Ic
 Widget _fab(String key, String label, VoidCallback onTap) => FloatingActionButton.extended(
       key: Key(key),
       onPressed: onTap,
-      backgroundColor: C.green,
+      backgroundColor: C.brand,
       foregroundColor: Colors.white,
       elevation: 3,
       shape: const StadiumBorder(),
       icon: const Icon(Icons.add_rounded, size: 26),
-      label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
     );
 
 Widget _saveBar(String key, String label, bool busy, VoidCallback onTap) => SafeArea(
@@ -332,7 +332,7 @@ Widget _saveBar(String key, String label, bool busy, VoidCallback onTap) => Safe
 
 PreferredSizeWidget _bar(String en, String mr, {VoidCallback? refresh}) => toneBar(
       Tone.store,      // (3.97.0, his design 2) the Store's own colour on all its screens
-      title: TwoLang(en, mr, size: 18, weight: FontWeight.w700, color: Colors.white),
+      title: TwoLang(en, mr, size: 18, weight: FontWeight.w600, color: Colors.white),
       actions: withAsk([if (refresh != null) IconButton(tooltip: tr('Refresh'), onPressed: refresh, icon: const Icon(Icons.refresh_rounded))]),
     );
 
@@ -353,7 +353,7 @@ Future<String?> _choose(BuildContext context, String title, List<String> lines, 
         title: Text(title),
         scrollable: true,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(l, style: const TextStyle(fontSize: 14.5, height: 1.35))),
+          for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(l, style: const TextStyle(fontSize: 14, height: 1.35))),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dc), child: Text('Cancel')),
@@ -612,12 +612,12 @@ class SLinesEditor extends StatelessWidget {
       key: Key('$tag-$i'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
       child: Material(
         type: MaterialType.transparency,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text('${i + 1}. ${l.name} (${l.unit})', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+            Expanded(child: Text('${i + 1}. ${l.name} (${l.unit})', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
             if (l.info.isNotEmpty) Pill(l.info, color: C.blue, bg: C.blueSoft),
             IconButton(
               key: Key('$tag-x-$i'),
@@ -634,14 +634,14 @@ class SLinesEditor extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text('PO Qty ${q3(l.poQty)} · Received before ${q3(l.poBefore ?? 0)} · ${short > 0.0005 ? 'Shortage ${q3(short)} ${l.unit}' : short < -0.0005 ? '+${q3(-short)} more than the PO' : 'Shortage 0'}',
-                  key: Key('$tag-po-$i'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: short > 0.0005 ? C.amber : short < -0.0005 ? C.red : C.muted)),
+                  key: Key('$tag-po-$i'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: short > 0.0005 ? C.amber : short < -0.0005 ? C.red : C.muted)),
             ),
           // (3.71.0) the PO's rate (after its Disc. %) beside the bill's (after its discounts on the Basic, before GST) – red when the bill's is more
           if (l.poRate != null && gm != null)
             Builder(builder: (_) {
               final q = _d(l.qty.text), bill = q > 0 ? r2(gm.taxable / q) : 0.0, over = rateOverPo(gm.taxable, q, l.poRate!), gOther = l.poGst != null && _d(l.gst.text) != l.poGst;
               return Text('PO Rate ${rs(l.poRate)} · bill ${rs(bill)}${over ? ' ⚠ more than the PO' : ''}${gOther ? ' · GST ${plainN(_d(l.gst.text))}% – PO ${plainN(l.poGst)}%' : ''}',
-                  key: Key('$tag-pr-$i'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: over || gOther ? C.red : C.muted));
+                  key: Key('$tag-pr-$i'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: over || gOther ? C.red : C.muted));
             }),
           const SizedBox(height: 6),
           Padding(
@@ -749,7 +749,7 @@ class StoreWorkTab extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  TwoLang(p.$2, p.$3, size: 16, weight: FontWeight.w800),
+                  TwoLang(p.$2, p.$3, size: 16, weight: FontWeight.w600),
                   Text(p.$4, style: _muted),
                 ]),
               ),
@@ -777,32 +777,32 @@ class StoreDashWork extends StatelessWidget {
             key: Key(key),
             width: half,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(.06)),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(.06)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Pic(pic, size: 28),
                 const SizedBox(width: 8),
-                Expanded(child: Text(label, maxLines: 2, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600, height: 1.2))),
+                Expanded(child: Text(label, maxLines: 2, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600, height: 1.2))),
               ]),
               const SizedBox(height: 6),
-              Text(n, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: c)),
-              Text(sub, maxLines: 2, style: const TextStyle(fontSize: 12, color: C.faint)),
+              Text(n, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: c)),
+              Text(sub, maxLines: 2, style: const TextStyle(fontSize: 13, color: C.faint)),
             ]),
           );
       Widget recent(String title, String mr, String pic, List<Map<String, dynamic>> l, String Function(Map) line) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SizedBox(height: 16),
-            TwoLang(title, mr, size: 17, weight: FontWeight.w800),
+            TwoLang(title, mr, size: 17, weight: FontWeight.w600),
             const SizedBox(height: 8),
             if (l.isEmpty) Text('None this month.', style: _muted),
             for (final x in l)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: softShadow(.05)),
+                decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), boxShadow: softShadow(.05)),
                 child: Row(children: [
                   Container(width: 40, height: 40, decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(12)), alignment: Alignment.center, child: Pic(pic, size: 26)),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(line(x), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.3))),
+                  Expanded(child: Text(line(x), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3))),
                 ]),
               ),
           ]);
@@ -813,15 +813,15 @@ class StoreDashWork extends StatelessWidget {
             key: const Key('sd-value'),
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF4DF), Color(0xFFFDE9C4)])),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.inset, C.inset])),
             child: Row(children: [
-              Container(width: 58, height: 58, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17)), alignment: Alignment.center, child: const Pic('package', size: 40)),
+              Container(width: 58, height: 58, decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(17)), alignment: Alignment.center, child: const Pic('package', size: 40)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Stock value', mr: 'स्टॉकची किंमत', style: const TextStyle(fontSize: 13.5, color: Color(0xFF8A5A12), fontWeight: FontWeight.w600)),
-                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFF7A4700)))),
-                  Text('at the average basic rate', style: const TextStyle(fontSize: 12, color: Color(0xFF9B7A45))),
+                  Text('Stock value', mr: 'स्टॉकची किंमत', style: const TextStyle(fontSize: 14, color: C.gold, fontWeight: FontWeight.w600)),
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: C.gold))),
+                  Text('at the average basic rate', style: const TextStyle(fontSize: 13, color: C.gold)),
                 ]),
               ),
             ]),
@@ -1052,13 +1052,13 @@ class _ReqListScreenState extends State<ReqListScreen> with StoreLive<ReqListScr
         builder: (c) => SizedBox(
           height: MediaQuery.of(c).size.height * .75,
           child: ListView(key: const Key('rq-det'), padding: const EdgeInsets.fromLTRB(18, 0, 18, 24), children: [
-            Text('Requirement ${reqRef(x)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('Requirement ${reqRef(x)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             if ('${x['contact_name'] ?? ''}${x['contact_phone'] ?? ''}'.isNotEmpty) Text('Contact: ${[x['contact_name'], x['contact_phone']].where((v) => '${v ?? ''}'.isNotEmpty).join(' – ')}', style: _muted),
             if ('${x['remark'] ?? ''}'.isNotEmpty) Text('${x['remark']}', style: _muted),
             const SizedBox(height: 8),
             for (final l in listOf(x['lines']))
               _card(children: [
-                Text('${l['name']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text('${l['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 if ('${l['brand'] ?? ''}'.isNotEmpty) InfoRow('Brand', '${l['brand']}'),
                 if ('${l['spec'] ?? ''}'.isNotEmpty) InfoRow('Material specification', '${l['spec']}'),
                 InfoRow('Asked', '${q3(l['qty'])} ${l['unit']}'),
@@ -1079,18 +1079,18 @@ class _ReqListScreenState extends State<ReqListScreen> with StoreLive<ReqListScr
     final lb = x['logbook'] is Map ? x['logbook'] as Map : null;
     // (3.70.0) Change / Delete as the server says (an older server: as before)
     final mayEdit = x.containsKey('edit') ? x['edit'] == true : (mine || k.admin) && st == 'Pending' && listOf(x['approvals']).isEmpty && k.edit('req');
-    return _card(key: Key('rq-$no'), status: x['step'] == 'verify' ? 'Pending' : st, color: may ? C.amberSoft.withValues(alpha: .35) : Colors.white, children: [
+    return _card(key: Key('rq-$no'), status: x['step'] == 'verify' ? 'Pending' : st, color: may ? C.amberSoft.withValues(alpha: .35) : C.card, children: [
       Row(children: [
         if (may) Checkbox(key: Key('rq-tick-$no'), value: ticked.contains(no), onChanged: (v) => setState(() => v == true ? ticked.add(no) : ticked.remove(no))),
         Expanded(child: Text('${reqRef(x)} · ${dmy(x['date'])}', style: _bold)),
         x['step'] == 'verify' ? Pill('Waiting verification', key: Key('rq-vf-$no'), color: C.amber, bg: C.amberSoft) : statePill(st),
       ]),
-      Text('For: ${x['for_kind'] ?? ''}${'${x['for_text'] ?? ''}'.isNotEmpty ? ' – ${x['for_text']}' : ''}${'${x['need_by'] ?? ''}'.isNotEmpty ? ' · needed by ${dmy(x['need_by'])}' : ''}', style: const TextStyle(fontSize: 13.5)),
-      for (final l in lines) Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']}${bsOf(l)}${st == 'Approved' && nOf(l['left']) < nOf(l['qty']) ? ' (ordered ${q3(l['ordered'])})' : ''}', style: const TextStyle(fontSize: 13.5)),
-      if (photos.isNotEmpty) Text('📷 ${photos.length} photo${photos.length == 1 ? '' : 's'}', key: Key('rq-phn-$no'), style: const TextStyle(fontSize: 12.5, color: C.blue, fontWeight: FontWeight.w600)),
-      if (lb != null) Text('📕 Log book up to ${dmy(lb['upto'])}', key: Key('rq-lbn-$no'), style: const TextStyle(fontSize: 12.5, color: C.blue, fontWeight: FontWeight.w600)),
+      Text('For: ${x['for_kind'] ?? ''}${'${x['for_text'] ?? ''}'.isNotEmpty ? ' – ${x['for_text']}' : ''}${'${x['need_by'] ?? ''}'.isNotEmpty ? ' · needed by ${dmy(x['need_by'])}' : ''}', style: const TextStyle(fontSize: 14)),
+      for (final l in lines) Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']}${bsOf(l)}${st == 'Approved' && nOf(l['left']) < nOf(l['qty']) ? ' (ordered ${q3(l['ordered'])})' : ''}', style: const TextStyle(fontSize: 14)),
+      if (photos.isNotEmpty) Text('📷 ${photos.length} photo${photos.length == 1 ? '' : 's'}', key: Key('rq-phn-$no'), style: const TextStyle(fontSize: 13, color: C.blue, fontWeight: FontWeight.w600)),
+      if (lb != null) Text('📕 Log book up to ${dmy(lb['upto'])}', key: Key('rq-lbn-$no'), style: const TextStyle(fontSize: 13, color: C.blue, fontWeight: FontWeight.w600)),
       if (pos.isNotEmpty) Text('In PO ${pos.join(', ')}', key: Key('rq-pos-$no'), style: _faint),
-      if (st == 'Pending') Text(x['step'] == 'verify' ? 'Verification${wait.isNotEmpty ? ' – ${wait.join(', ')}' : ''}' : 'Level ${x['level']}${wait.isNotEmpty ? ' – ${wait.join(', ')}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600)),
+      if (st == 'Pending') Text(x['step'] == 'verify' ? 'Verification${wait.isNotEmpty ? ' – ${wait.join(', ')}' : ''}' : 'Level ${x['level']}${wait.isNotEmpty ? ' – ${wait.join(', ')}' : ''}', style: const TextStyle(fontSize: 13, color: C.amber, fontWeight: FontWeight.w600)),
       Text('Asked by ${x['created_name'] ?? x['created_by'] ?? ''}', style: _faint),
       Wrap(spacing: 2, children: [
         if (may) ...[_act('rq-ok-$no', x['step'] == 'verify' ? 'Verify' : 'Approve', () => _approve([no])), _act('rq-no-$no', 'Reject', () => _reject(x), color: C.red)],
@@ -1120,7 +1120,7 @@ class _ReqListScreenState extends State<ReqListScreen> with StoreLive<ReqListScr
               child: ListView(key: const Key('rq-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 90), children: [
                 Text('What the site needs. Approved level by level (who approves: given by the Super Admin in the Portal) – then HO Purchase makes its purchase order.', style: _muted),
                 const SizedBox(height: 4),
-                Text('${verifiers.isEmpty ? '' : 'Verified by: ${verifiers.join(', ')} · '}${levels.isEmpty ? 'No approver set for this site – a requirement is approved when it is made.' : 'Approved by: ${levels.map((l) => 'Level ${l['level']} – ${(l['people'] as List? ?? const []).join(', ')}').join(' · ')}'}', key: const Key('rq-lv'), style: const TextStyle(fontSize: 12.5, color: C.blue, fontWeight: FontWeight.w600)),
+                Text('${verifiers.isEmpty ? '' : 'Verified by: ${verifiers.join(', ')} · '}${levels.isEmpty ? 'No approver set for this site – a requirement is approved when it is made.' : 'Approved by: ${levels.map((l) => 'Level ${l['level']} – ${(l['people'] as List? ?? const []).join(', ')}').join(' · ')}'}', key: const Key('rq-lv'), style: const TextStyle(fontSize: 13, color: C.blue, fontWeight: FontWeight.w600)),
                 if (err.isNotEmpty) InfoLine(err, bad: true),
                 const SizedBox(height: 8),
                 SingleChildScrollView(
@@ -1135,7 +1135,7 @@ class _ReqListScreenState extends State<ReqListScreen> with StoreLive<ReqListScr
                 ),
                 const SizedBox(height: 6),
                 Row(children: [
-                  Expanded(child: Text('${rows.length} requirement(s)', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+                  Expanded(child: Text('${rows.length} requirement(s)', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
                   _small('rq-xl', 'Export to Excel', () => storeExcel(context, k, {'kind': 'req'})),
                 ]),
                 if (tickable)
@@ -1333,7 +1333,7 @@ class _ReqFormScreenState extends State<ReqFormScreen> {
             controlAffinity: ListTileControlAffinity.leading,
             value: lbOn,
             onChanged: busy ? null : (v) => setState(() => lbOn = v == true),
-            title: Text('📕 Attach the maintenance log book of $mach', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            title: Text('📕 Attach the maintenance log book of $mach', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             subtitle: lbText.isEmpty ? null : Text(lbText, key: const Key('rqf-lbt'), style: _faint),
           )
         else if (lbText.isNotEmpty)
@@ -1349,13 +1349,13 @@ class _ReqFormScreenState extends State<ReqFormScreen> {
         ],
         TextBox(key: const Key('rqf-rem'), label: 'Remark', controller: rem),
         const SizedBox(height: 14),
-        Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         SLinesEditor(k: k, lines: lines, tag: 'rql', stock: true, brandSpec: true, noteLabel: 'Note', onChanged: () => setState(() {})),
         // (3.66.0) the photos of the material – the camera, the gallery; up to 10
         if (widget.photos) ...[
           const SizedBox(height: 16),
-          Text('Photos of the material', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          Text('Photos of the material', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           AttachStrip(key: const Key('rqf-photos'), files: photos, max: kReqPhotoMax, photosOf: 'requirement', enabled: !busy, onChanged: () => setState(() {})),
         ],
@@ -1512,9 +1512,9 @@ class _ReqPhotosScreenState extends State<ReqPhotosScreen> {
             ),
           ),
           const SizedBox(height: 3),
-          Text('${f.by}${f.at.isEmpty ? '' : ' · ${paperDmy(istOf(f.at))}'}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+          Text('${f.by}${f.at.isEmpty ? '' : ' · ${paperDmy(istOf(f.at))}'}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
           if (widget.canDel)
-            TextButton(key: Key('rqp-out-$i'), style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 30), foregroundColor: C.red), onPressed: busy ? null : () => _out(f), child: const Text('Take out', style: TextStyle(fontSize: 12.5))),
+            TextButton(key: Key('rqp-out-$i'), style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 30), foregroundColor: C.bad), onPressed: busy ? null : () => _out(f), child: const Text('Take out', style: TextStyle(fontSize: 13))),
         ]),
       );
 
@@ -1530,7 +1530,7 @@ class _ReqPhotosScreenState extends State<ReqPhotosScreen> {
                 Wrap(spacing: 10, runSpacing: 10, children: [for (final (i, f) in have.indexed) _tile(i, f)]),
                 if (widget.canAdd && have.length < kReqPhotoMax) ...[
                   const SizedBox(height: 18),
-                  Text('Add photos', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text('Add photos', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   AttachStrip(key: const Key('rqp-add'), files: add, max: kReqPhotoMax - have.length, photosOf: 'requirement', enabled: !busy, onChanged: () => setState(() {})),
                   const SizedBox(height: 10),
@@ -1616,7 +1616,7 @@ class _ReqLogbookScreenState extends State<ReqLogbookScreen> {
                 if (bills > 0) FilledButton(key: const Key('rqlb-set'), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: busy ? null : () => _set(true), child: Text(lb != null ? 'Update (as written now)' : 'Attach')),
                 if (lb != null) ...[
                   const SizedBox(height: 8),
-                  OutlinedButton(key: const Key('rqlb-off'), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: C.red), onPressed: busy ? null : () => _set(false), child: const Text('Take it out')),
+                  OutlinedButton(key: const Key('rqlb-off'), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: C.bad), onPressed: busy ? null : () => _set(false), child: const Text('Take it out')),
                 ],
               ],
             ]),
@@ -1722,7 +1722,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
                   controlAffinity: ListTileControlAffinity.leading,
                   value: ticks.contains('$site|${r['no']}|${l['line']}'),
                   onChanged: (v) => setState(() => v == true ? ticks.add('$site|${r['no']}|${l['line']}') : ticks.remove('$site|${r['no']}|${l['line']}')),
-                  title: Text('${reqRef(r)} · ${l['name']}${bsOf(l)} – to order ${q3(l['left'])} ${l['unit']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  title: Text('${reqRef(r)} · ${l['name']}${bsOf(l)} – to order ${q3(l['left'])} ${l['unit']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   subtitle: Text('${r['for_kind'] ?? ''}${'${r['for_text'] ?? ''}'.isNotEmpty ? ' – ${r['for_text']}' : ''} · ${dmy(r['date'])}${'${r['need_by'] ?? ''}'.isNotEmpty ? ' · needed by ${dmy(r['need_by'])}' : ''} · asked ${q3(l['qty'])}, ordered ${q3(l['ordered'])}${'${r['made_by'] ?? ''}'.isNotEmpty ? ' · made by ${r['made_by']}' : ''}${'${r['since'] ?? ''}'.isNotEmpty ? ' · waiting ${daysSince(r['since'], today)} day(s)' : ''}', style: _faint),      // (3.71.0) who made it, since when it waits
                 ),
               ),
@@ -1733,7 +1733,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
               child: TextButton.icon(
                 key: Key('pu-ph-$site-${r['no']}'),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReqPhotosScreen(k: k, req: r, site: site))),
-                icon: const Icon(Icons.photo_library_rounded, size: 18),
+                icon: const Icon(Icons.photo_library_outlined, size: 18),
                 label: Text('${reqRef(r)} – 📷 ${listOf(r['photos']).length} photo${listOf(r['photos']).length == 1 ? '' : 's'}'),
               ),
             ),
@@ -1769,7 +1769,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
 
     for (final s in sent) {
       final site = '${s['site']}';
-      rows.add(Padding(padding: const EdgeInsets.only(top: 8, bottom: 4), child: Text('${s['name']} (${siteShow(site)})', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800))));
+      rows.add(Padding(padding: const EdgeInsets.only(top: 8, bottom: 4), child: Text('${s['name']} (${siteShow(site)})', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))));
       if ('${s['error'] ?? ''}'.isNotEmpty) rows.add(Text('${s['error']}', style: _muted));
       final list = <(String, Map, String, String)>[]; // (kind, paper, what, items)
       for (final x in listOf(s['rows'])) {
@@ -1787,7 +1787,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
       if (list.isEmpty) rows.add(Text('Nothing here.', style: _muted));
       for (final (wk, x, what, items) in list) {
         rows.add(_card(key: Key('ho-$wk-$site-${x['no']}'), children: [
-          Text(what, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          Text(what, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           if (items.isNotEmpty) Text(items, style: const TextStyle(fontSize: 13)),
           if (checkLine(x) != null) checkLine(x)!,
           if (wfLine(x) != null) wfLine(x)!,
@@ -1799,7 +1799,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
     final off = [for (final s in listOf(d['sites'])) if (s['step9'] == false) '${s['site']}'];
     return [
       const SizedBox(height: 14),
-      Text(kind == 'grn' ? 'Bills (GRN) from the sites' : 'Issues & returns from the sites', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      Text(kind == 'grn' ? 'Bills (GRN) from the sites' : 'Issues & returns from the sites', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       SwitchListTile(key: Key('ho-done-$kind'), contentPadding: EdgeInsets.zero, value: done, onChanged: (v) { setState(() => kind == 'grn' ? doneG = v : doneI = v); _load(); }, title: Text('Show the checked ones')),
       if (sent.isEmpty) Text('No site sends ${kind == 'grn' ? 'its GRNs' : 'its issues & returns'} to Head Office (Portal → Workflow).', style: _muted),
       ...rows,
@@ -1821,7 +1821,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with StoreLive<Purchase
                   const SizedBox(height: 8),
                   for (final st in sites) _site(st),
                   const SizedBox(height: 8),
-                  Text('Purchase orders of every site', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text('Purchase orders of every site', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   Text('Each PO in full – ordered, what came (the GRNs of the site) and the balance still to come. Details: its every GRN checked with the PO.', style: _muted),
                   SwitchListTile(key: const Key('pu-pend'), contentPadding: EdgeInsets.zero, value: pend, onChanged: (v) => setState(() => pend = v), title: Text('Only what is still to come')),
                   if (pos.isEmpty) Text('No purchase order.', style: _muted),
@@ -1864,28 +1864,28 @@ class PoCard extends StatelessWidget {
       }
     }
 
-    return _card(key: Key('po-$site-$no'), status: '${p['state'] ?? p['status']}', color: may ? C.amberSoft.withValues(alpha: .35) : Colors.white, children: [
+    return _card(key: Key('po-$site-$no'), status: '${p['state'] ?? p['status']}', color: may ? C.amberSoft.withValues(alpha: .35) : C.card, children: [
       Row(children: [
         Expanded(child: Text('${sites ? '${siteShow(site)} · ' : ''}PO $no · ${dmy(p['date'])}', style: _bold)),
         statePill('${p['state'] ?? p['status']}'),
       ]),
       Text('${p['vendor'] ?? ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-      if (pur) Text('From Purchase – $purRef', key: Key('po-pur-$site-$no'), style: const TextStyle(fontSize: 12.5, color: C.purple, fontWeight: FontWeight.w700)),
+      if (pur) Text('From Purchase – $purRef', key: Key('po-pur-$site-$no'), style: const TextStyle(fontSize: 13, color: C.purple, fontWeight: FontWeight.w600)),
       // (3.71.0, the web's 29-10-2026: "PO … GRN … quantity kami hoil … HO … full … site … PO balance") ordered · came · BALANCE
       for (final l in lines)
         Wrap(key: Key('po-l-$site-$no-${l['line']}'), spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']}${bsOf(l)}${nOf(l['received']) > 0 ? ' · came ${q3(l['received'])}' : ''}', style: const TextStyle(fontSize: 13.5)),
-          if (nOf(l['received']) > 0) Text('balance ${q3(l['left'])}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: nOf(l['left']) > 0 ? C.amber : C.greenDark)),
+          Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']}${bsOf(l)}${nOf(l['received']) > 0 ? ' · came ${q3(l['received'])}' : ''}', style: const TextStyle(fontSize: 14)),
+          if (nOf(l['received']) > 0) Text('balance ${q3(l['left'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: nOf(l['left']) > 0 ? C.amber : C.greenDark)),
         ]),
-      Text('Total ${rs(p['total'])}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+      Text('Total ${rs(p['total'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       if (open && p['state'] != 'Received')
         Text('${'${p['deliver_by'] ?? ''}'.isNotEmpty && today.isNotEmpty && '${p['deliver_by']}'.compareTo(today) < 0 ? 'late – delivery by ${dmy(p['deliver_by'])} · ' : ''}${daysSince(p['date'], today.isEmpty ? k.today : today)} day(s) open${nOf(p['grns']) > 0 ? ' · ${p['grns']} GRN' : ''}', key: Key('po-age-$site-$no'), style: _faint)
       else if (nOf(p['grns']) > 0)
         Text('${p['grns']} GRN', style: _faint),
       if (open && appr == 'Waiting')
-        Text('${p['step'] == 'verify' ? 'Waiting verification' : 'Waiting approval'}${wait.isNotEmpty ? ' – ${wait.join(', ')}' : ''}', key: Key('po-appr-$site-$no'), style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600))
+        Text('${p['step'] == 'verify' ? 'Waiting verification' : 'Waiting approval'}${wait.isNotEmpty ? ' – ${wait.join(', ')}' : ''}', key: Key('po-appr-$site-$no'), style: const TextStyle(fontSize: 13, color: C.amber, fontWeight: FontWeight.w600))
       else if (open && appr == 'Rejected')
-        Text('Rejected${'${p['appr_note'] ?? ''}'.isNotEmpty ? ' – "${p['appr_note']}" – ${p['appr_name'] ?? ''}' : ''}', key: Key('po-appr-$site-$no'), style: const TextStyle(fontSize: 12.5, color: C.red, fontWeight: FontWeight.w600))
+        Text('Rejected${'${p['appr_note'] ?? ''}'.isNotEmpty ? ' – "${p['appr_note']}" – ${p['appr_name'] ?? ''}' : ''}', key: Key('po-appr-$site-$no'), style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600))
       else if (open && appr == 'Approved' && '${p['appr_name'] ?? ''}'.isNotEmpty)
         Text('Approved by ${p['appr_name']}', key: Key('po-appr-$site-$no'), style: _faint),
       Wrap(spacing: 2, children: [
@@ -1994,22 +1994,22 @@ class _PoDetailScreenState extends State<PoDetailScreen> {
               const SizedBox(height: 8),
               for (final l in lines)
                 _card(key: Key('pod-l-${l['line']}'), children: [
-                  Text('${l['name']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  Text('${l['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   InfoRow('Ordered', '${q3(l['qty'])} ${l['unit']} · ${rs(l['value'])}'),
                   InfoRow('Came', '${q3(l['came'])} · ${rs(l['cameValue'])}'),
                   InfoRow('Balance', '${q3(l['left'])} · ${rs(l['leftValue'])}'),
                   InfoRow('Rate (after Disc.)', rs(l['rate'])),
                 ]),
-              Text('Total (before GST): ordered ${rs(tot('value'))} · came ${rs(tot('cameValue'))} · balance ${rs(tot('leftValue'))}', key: const Key('pod-tot'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+              Text('Total (before GST): ordered ${rs(tot('value'))} · came ${rs(tot('cameValue'))} · balance ${rs(tot('leftValue'))}', key: const Key('pod-tot'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
-              Text('GRNs on it (the bills) – ${grns.length}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              Text('GRNs on it (the bills) – ${grns.length}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               if (grns.isEmpty) Text('No GRN on it yet.', style: _muted),
               for (final g in grns)
                 _card(key: Key('pod-g-${g['no']}'), children: [
-                  Text('GRN ${grnRef(g)} · ${dmy(g['date'])} · ${rs(g['gross'])}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  Text('GRN ${grnRef(g)} · ${dmy(g['date'])} · ${rs(g['gross'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   if ('${g['invoice_no'] ?? ''}${g['challan_no'] ?? ''}'.isNotEmpty) Text([if ('${g['invoice_no'] ?? ''}'.isNotEmpty) 'Invoice ${g['invoice_no']}${'${g['invoice_date'] ?? ''}'.isNotEmpty ? ' ${dmy(g['invoice_date'])}' : ''}', if ('${g['challan_no'] ?? ''}'.isNotEmpty) 'Challan ${g['challan_no']}'].join(' · '), style: _faint),
-                  for (final l in listOf(g['lines'])) Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']} @ ${money(l['rate'])}', style: const TextStyle(fontSize: 13.5)),
-                  Text(checkWords(g['check']), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: mapOf(g['check'])['ok'] == true ? C.greenDark : C.red)),
+                  for (final l in listOf(g['lines'])) Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']} @ ${money(l['rate'])}', style: const TextStyle(fontSize: 14)),
+                  Text(checkWords(g['check']), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: mapOf(g['check'])['ok'] == true ? C.greenDark : C.red)),
                   if (wfLine(g) != null) wfLine(g)!,
                 ]),
             ]),
@@ -2201,11 +2201,11 @@ class _PoFormScreenState extends State<PoFormScreen> {
               const SizedBox(height: 8),
               TextBox(key: const Key('pof-rem'), label: 'Remark', controller: rem),
               const SizedBox(height: 14),
-              Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               SLinesEditor(k: widget.k, lines: lines, items: items, tag: 'pol', rateLabel: 'Rate ₹ *', gst: true, gstFill: true, money: true, brandSpec: true, discHsn: true, onChanged: () => setState(() {})),
               const SizedBox(height: 10),
-              Text('Taxable ${rs(m.t)} · GST ${rs(m.g)}${fr > 0 ? ' · Freight ${rs(fr)}' : ''}${lu > 0 ? ' · Load / Unload ${rs(lu)}' : ''} · Total ${rs(r2(m.all + fr + lu))}', key: const Key('pof-total'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              Text('Taxable ${rs(m.t)} · GST ${rs(m.g)}${fr > 0 ? ' · Freight ${rs(fr)}' : ''}${lu > 0 ? ' · Load / Unload ${rs(lu)}' : ''} · Total ${rs(r2(m.all + fr + lu))}', key: const Key('pof-total'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               if (!step5) Padding(padding: const EdgeInsets.only(top: 8), child: Text('The Credit Period, Site Contact, Shipping Address, Freight, Load / Unload and the PO\'s approval come after the Store\'s database step 5 (sql/store_step5_po_format.sql) is run at this site.', key: const Key('pof-step5'), style: _muted)),
             ]),
     );
@@ -2289,10 +2289,10 @@ class _PoListScreenState extends State<PoListScreen> with StoreLive<PoListScreen
                 if (own != null) _own(own!),
                 Material(
                   type: MaterialType.transparency,
-                  child: SwitchListTile(key: const Key('pol-pend'), contentPadding: EdgeInsets.zero, value: pending, onChanged: (v) => setState(() => pending = v), title: Text('Only what is still to come', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))),
+                  child: SwitchListTile(key: const Key('pol-pend'), contentPadding: EdgeInsets.zero, value: pending, onChanged: (v) => setState(() => pending = v), title: Text('Only what is still to come', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                 ),
                 Row(children: [
-                  Expanded(child: Text('${list.length} PO(s)', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+                  Expanded(child: Text('${list.length} PO(s)', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
                   _small('pol-xl', 'Export to Excel', () => storeExcel(context, widget.k, {'kind': 'po', 'pending': pending})),
                 ]),
                 const SizedBox(height: 8),
@@ -2321,7 +2321,7 @@ class _PoListScreenState extends State<PoListScreen> with StoreLive<PoListScreen
                 controlAffinity: ListTileControlAffinity.leading,
                 value: ticks.contains('${r['no']}|${l['line']}'),
                 onChanged: (v) => setState(() => v == true ? ticks.add('${r['no']}|${l['line']}') : ticks.remove('${r['no']}|${l['line']}')),
-                title: Text('${reqRef(r)} · ${l['name']}${bsOf(l)} – to order ${q3(l['left'])} ${l['unit']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                title: Text('${reqRef(r)} · ${l['name']}${bsOf(l)} – to order ${q3(l['left'])} ${l['unit']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 subtitle: Text('${dmy(r['date'])} · made by ${r['made_by'] ?? r['created_name'] ?? ''}', style: _faint),
               ),
             ),
@@ -2496,8 +2496,8 @@ class _GrnListScreenState extends State<GrnListScreen> with StoreLive<GrnListScr
   /// GST Amount, Gross Amount, Remark; TCS, PO No
   Widget _tile(Map<String, dynamic> g, {String keyPre = 'gr'}) {
     final no = nOf(g['no']).toInt(), m = keyPre == 'gr' ? '' : 'm'; // (3.71.0) shown under "Waiting for you": its buttons' keys apart
-    return _card(key: Key('$keyPre-$no'), status: g['mayDecide'] == true ? 'Pending' : 'Received', color: g['mayDecide'] == true ? C.amberSoft.withValues(alpha: .35) : Colors.white, children: [
-      Row(children: [Expanded(child: Text('GRN ${grnRef(g)} · ${dmy(g['date'])}', style: _bold)), Text(rs(g['gross']), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800))]),
+    return _card(key: Key('$keyPre-$no'), status: g['mayDecide'] == true ? 'Pending' : 'Received', color: g['mayDecide'] == true ? C.amberSoft.withValues(alpha: .35) : C.card, children: [
+      Row(children: [Expanded(child: Text('GRN ${grnRef(g)} · ${dmy(g['date'])}', style: _bold)), Text(rs(g['gross']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))]),
       Text('${g['supplier'] ?? ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       Text(
           [
@@ -2515,7 +2515,7 @@ class _GrnListScreenState extends State<GrnListScreen> with StoreLive<GrnListScr
           padding: const EdgeInsets.only(top: 3),
           // (3.63.0) its code apart; a discount: what came off and its net rate (the stock's)
           child: Text('• ${l['code'] ?? ''} · ${l['name']} – ${q3(l['qty'])} ${l['unit']} @ ${q3(l['rate'])}${grnLineDisc(l) > 0 ? ' · Disc. ${rs(grnLineDisc(l))} · Net rate ${q3(l['net_rate'] ?? l['rate'])}' : ''} · Taxable ${rs(l['taxable'])} · GST ${rs(l['gst'])} · Gross ${rs(l['gross'])}${'${l['remark'] ?? ''}'.isNotEmpty ? ' · ${l['remark']}' : ''}',
-              key: Key('${m}gr-l-$no-${l['line']}'), style: const TextStyle(fontSize: 13.5)),
+              key: Key('${m}gr-l-$no-${l['line']}'), style: const TextStyle(fontSize: 14)),
         ),
       // (3.71.0) its bill checked with its PO; its workflow
       if (checkLine(g, key: Key('$keyPre-ck-$no')) != null) checkLine(g, key: Key('$keyPre-ck-$no'))!,
@@ -2547,19 +2547,19 @@ class _GrnListScreenState extends State<GrnListScreen> with StoreLive<GrnListScr
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   _small('gr-xl', 'GRN register (Excel)', () => storeExcel(context, k, {'kind': 'grn', 'from': from, 'to': to})),
                   if (k.admin) ...[
-                    _small('gr-imp', 'Import from Excel', () => storeRegImport(context, k, _load), icon: Icons.upload_file_rounded), // (3.57.0) his inward register – the check first
-                    _small('gr-tpl', 'Import format', () => storeDocTemplate(context, 'grn'), icon: Icons.download_rounded),
+                    _small('gr-imp', 'Import from Excel', () => storeRegImport(context, k, _load), icon: Icons.upload_file_outlined), // (3.57.0) his inward register – the check first
+                    _small('gr-tpl', 'Import format', () => storeDocTemplate(context, 'grn'), icon: Icons.download_outlined),
                   ],
                 ]),
                 const SizedBox(height: 8),
                 // (3.71.0) waiting for him – to verify or approve
                 if (mine.isNotEmpty) ...[
-                  Text('Waiting for you – to verify or approve (${mine.length})', key: const Key('gr-mine'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.amber)),
+                  Text('Waiting for you – to verify or approve (${mine.length})', key: const Key('gr-mine'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.amber)),
                   const SizedBox(height: 6),
                   for (final g in mine) _tile(g, keyPre: 'grm'),
                   const SizedBox(height: 8),
                 ],
-                Text('${grns.length} GRN(s) · ${rs(total)}', key: const Key('gr-count'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                Text('${grns.length} GRN(s) · ${rs(total)}', key: const Key('gr-count'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 if (grns.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No GRN in these dates.', textAlign: TextAlign.center, style: _muted)),
                 for (final g in grns) _tile(g),
@@ -2778,7 +2778,7 @@ class _GrnFormScreenState extends State<GrnFormScreen> {
         '${p['no']}': 'PO ${p['no']} – ${p['vendor'] ?? ''}${listOf(p['lines']).isEmpty ? '' : ' (${listOf(p['lines']).where((l) => nOf(l['left']) > 0).map((l) => '${l['name']} ${q3(l['left'])}').join(', ')})'}',
     };
     return Scaffold(
-      appBar: toneBar(Tone.store, actions: withAsk([IconButton(key: const Key('grf-clear'), tooltip: tr('Clear'), onPressed: loading || busy ? null : _clear, icon: const Icon(Icons.restart_alt_rounded))]), title: Text(widget.grn != null ? 'Change GRN ${grnRef(widget.grn!)}' : 'New GRN')),
+      appBar: toneBar(Tone.store, actions: withAsk([IconButton(key: const Key('grf-clear'), tooltip: tr('Clear'), onPressed: loading || busy ? null : _clear, icon: const Icon(Icons.restart_alt_outlined))]), title: Text(widget.grn != null ? 'Change GRN ${grnRef(widget.grn!)}' : 'New GRN')),
       bottomNavigationBar: loading ? null : _saveBar('gr-save', 'Save GRN', busy, _save),
       body: loading
           ? _loading()
@@ -2816,7 +2816,7 @@ class _GrnFormScreenState extends State<GrnFormScreen> {
               const SizedBox(height: 8),
               TextBox(key: const Key('grf-rem'), label: 'Remark', controller: rem),
               const SizedBox(height: 14),
-              Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               SLinesEditor(k: widget.k, lines: lines, tag: 'grl', qtyLabel: 'Received Qty *', rateLabel: 'Basic Rate ₹', gst: true, gstFill: true, money: true, noteLabel: 'Remark', grn: (m: gm, disc: step6), onChanged: () => setState(() {})),
               const SizedBox(height: 10),
@@ -2839,7 +2839,7 @@ class _GrnFormScreenState extends State<GrnFormScreen> {
                     'Gross ${rs(_r2e(gm.gross + t))}',
                   ].join(' · '),
                   key: const Key('grf-total'),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
     );
   }
@@ -2971,11 +2971,11 @@ class _IssueListScreenState extends State<IssueListScreen> with StoreLive<IssueL
     final no = nOf(i['no']).toInt(), lines = listOf(i['lines']), rets = listOf(i['returns']), m = keyPre == 'is' ? '' : 'm';
     final out = lines.where((l) => l['returnable'] == true && nOf(l['qty']) - nOf(l['back']) > 0.0005).length;
     final waits = i['mayDecide'] == true || rets.any((r) => r['mayDecide'] == true);
-    return _card(key: Key('$keyPre-$no'), status: waits ? 'Pending' : 'Issued', color: waits ? C.amberSoft.withValues(alpha: .35) : Colors.white, children: [
+    return _card(key: Key('$keyPre-$no'), status: waits ? 'Pending' : 'Issued', color: waits ? C.amberSoft.withValues(alpha: .35) : C.card, children: [
       Row(children: [
         Expanded(child: Text('Outward $no · ${dmy(i['date'])}', style: _bold)),
         if (i['debit'] == true) const Padding(padding: EdgeInsets.only(right: 6), child: Pill('Debit', color: C.amber, bg: C.amberSoft)),
-        Text(rs(i['amount']), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
+        Text(rs(i['amount']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       ]),
       Text(storeToWho(i), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       Text(
@@ -2987,7 +2987,7 @@ class _IssueListScreenState extends State<IssueListScreen> with StoreLive<IssueL
             if ('${i['use_for'] ?? ''}'.isNotEmpty) '${i['use_for']}',
           ].join(' · '),
           style: _faint),
-      for (final l in lines) Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']}${l['returnable'] == true ? ' (returnable${nOf(l['back']) > 0 ? ', ${q3(l['back'])} back' : ''})' : nOf(l['back']) > 0 ? ' (${q3(l['back'])} back)' : ''}', style: const TextStyle(fontSize: 13.5)),
+      for (final l in lines) Text('• ${l['name']} ${q3(l['qty'])} ${l['unit']}${l['returnable'] == true ? ' (returnable${nOf(l['back']) > 0 ? ', ${q3(l['back'])} back' : ''})' : nOf(l['back']) > 0 ? ' (${q3(l['back'])} back)' : ''}', style: const TextStyle(fontSize: 14)),
       if (wfLine(i, key: Key('$keyPre-wf-$no')) != null) wfLine(i, key: Key('$keyPre-wf-$no'))!, // (3.71.0) its workflow
       for (final r in rets) ...[
         // (3.71.0) a Wrap: its Approve / Send back beside its Delete never run out of the phone's width
@@ -2998,7 +2998,7 @@ class _IssueListScreenState extends State<IssueListScreen> with StoreLive<IssueL
         ]),
         if (wfLine(r) != null) wfLine(r)!,
       ],
-      if (out > 0) Text('$out returnable item(s) out', style: const TextStyle(fontSize: 12.5, color: C.amber, fontWeight: FontWeight.w600)),
+      if (out > 0) Text('$out returnable item(s) out', style: const TextStyle(fontSize: 13, color: C.amber, fontWeight: FontWeight.w600)),
       Wrap(spacing: 2, children: [
         ...wfButtons(context, k, 'issue', i, _load, pre: m),
         if (k.edit('issue')) _act('${m}is-ret-$no', 'Return', () => _ret(i)),
@@ -3030,19 +3030,19 @@ class _IssueListScreenState extends State<IssueListScreen> with StoreLive<IssueL
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   _small('is-xl', 'Issue register (Excel)', () => storeExcel(context, k, {'kind': 'issue', 'from': from, 'to': to})),
                   if (k.admin) ...[
-                    _small('is-imp', 'Import from Excel', () => storeDocImport(context, k, 'issue', _load), icon: Icons.upload_file_rounded),
-                    _small('is-tpl', 'Import format', () => storeDocTemplate(context, 'issue'), icon: Icons.download_rounded),
+                    _small('is-imp', 'Import from Excel', () => storeDocImport(context, k, 'issue', _load), icon: Icons.upload_file_outlined),
+                    _small('is-tpl', 'Import format', () => storeDocTemplate(context, 'issue'), icon: Icons.download_outlined),
                   ],
                 ]),
                 const SizedBox(height: 8),
                 // (3.71.0) waiting for him – to verify or approve
                 if (mine.isNotEmpty) ...[
-                  Text('Waiting for you – to verify or approve (${mine.length})', key: const Key('is-mine'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.amber)),
+                  Text('Waiting for you – to verify or approve (${mine.length})', key: const Key('is-mine'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.amber)),
                   const SizedBox(height: 6),
                   for (final i in mine) _tile(i, keyPre: 'ism'),
                   const SizedBox(height: 8),
                 ],
-                Text('${issues.length} issue(s) · ${rs(total)}', key: const Key('is-count'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                Text('${issues.length} issue(s) · ${rs(total)}', key: const Key('is-count'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 if (issues.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('No issue in these dates.', textAlign: TextAlign.center, style: _muted)),
                 for (final i in issues) _tile(i),
@@ -3171,13 +3171,13 @@ class _IssueFormScreenState extends State<IssueFormScreen> {
                   }
                 }
               }),
-              title: Text('On debit (charged to them, with GST)', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+              title: Text('On debit (charged to them, with GST)', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ),
           ),
         const SizedBox(height: 8),
         TextBox(key: const Key('isf-rem'), label: 'Remark', controller: rem),
         const SizedBox(height: 14),
-        Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        Text('Items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         SLinesEditor(k: k, lines: lines, tag: 'isl', stock: true, returnable: true, serial: true, rateLabel: deb ? 'Debit rate ₹ (blank = average)' : '', gst: deb, gstFill: deb, noteLabel: 'Remark', onChanged: () => setState(() {})),
       ]),
@@ -3244,7 +3244,7 @@ class _ReturnFormScreenState extends State<ReturnFormScreen> {
         for (var n = 0; n < left.length; n++)
           _card(key: Key('rt-$n'), children: [
             Row(children: [
-              Expanded(child: Text('${left[n]['name']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+              Expanded(child: Text('${left[n]['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
               if (left[n]['returnable'] == true) const Pill('returnable', color: C.blue, bg: C.blueSoft),
             ]),
             Text('Issued ${q3(left[n]['qty'])} ${left[n]['unit']} · back before ${q3(left[n]['back'] ?? 0)} · still out ${q3(r2(nOf(left[n]['qty']) - nOf(left[n]['back'])))}', style: _muted),
@@ -3395,13 +3395,13 @@ class _StoreDocImportScreenState extends State<StoreDocImportScreen> {
           ? (err.isEmpty ? _loading() : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
           : ListView(key: const Key('sdi-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 24), children: [
               Text('${widget.rows.length} rows → $docs ${widget.kind == 'grn' ? 'GRN(s)' : 'issue(s)'}, $errors with a mistake.${errors > 0 ? ' Correct them in the file and choose it again – nothing is imported while one is left.' : ''}',
-                  key: const Key('sdi-sum'), style: TextStyle(fontSize: 13.5, color: errors > 0 ? C.red : C.muted, height: 1.35)),
+                  key: const Key('sdi-sum'), style: TextStyle(fontSize: 14, color: errors > 0 ? C.red : C.muted, height: 1.35)),
               if (err.isNotEmpty) InfoLine(err, bad: true),
               const SizedBox(height: 10),
               for (final x in list)
                 _card(key: Key('sdi-${x['line']}'), border: x['status'] == 'error' ? C.red : C.line, children: [
                   Row(children: [
-                    Expanded(child: Text('Line ${x['line']}${'${x['ref'] ?? ''}'.isNotEmpty ? ' · No ${x['ref']}' : ''} · ${x['item'] ?? ''}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
+                    Expanded(child: Text('Line ${x['line']}${'${x['ref'] ?? ''}'.isNotEmpty ? ' · No ${x['ref']}' : ''} · ${x['item'] ?? ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                     x['status'] == 'ok' ? const Pill('OK') : const Pill('Mistake', color: C.red, bg: C.redSoft),
                   ]),
                   if ('${x['msg'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text('${x['msg']}', style: TextStyle(fontSize: 13, color: x['status'] == 'error' ? C.red : C.muted))),
@@ -3538,9 +3538,9 @@ class _StoreReportsScreenState extends State<StoreReportsScreen> {
           if (i != null) set(i);
         },
         child: Row(children: [
-          const Icon(Icons.inventory_2_rounded, color: C.blue, size: 18),
+          const Icon(Icons.inventory_2_outlined, color: C.blue, size: 18),
           const SizedBox(width: 8),
-          Expanded(child: Text(v == null ? label : storeItemLabel(v), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: v == null ? C.muted : C.ink))),
+          Expanded(child: Text(v == null ? label : storeItemLabel(v), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: v == null ? C.muted : C.ink))),
           if (v != null) InkWell(onTap: () => set(null), child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.close_rounded, size: 16, color: C.muted))),
         ]),
       );
@@ -3628,8 +3628,8 @@ class _StoreReportsScreenState extends State<StoreReportsScreen> {
               Row(children: [
                 Expanded(child: FilledButton(key: const Key('sr-go'), style: FilledButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: busy ? null : _show, child: Text(busy ? 'Working…' : 'Show'))),
                 const SizedBox(width: 8),
-                IconButton.filledTonal(key: const Key('sr-xl'), tooltip: tr('Export to Excel'), onPressed: d == null ? null : () => shareDocXlsx(s, d), icon: const Icon(Icons.table_view_rounded)),
-                IconButton.filledTonal(key: const Key('sr-pr'), tooltip: tr('Print'), onPressed: d == null ? null : () => printDoc(context, s, d), icon: const Icon(Icons.print_rounded)),
+                IconButton.filledTonal(key: const Key('sr-xl'), tooltip: tr('Export to Excel'), onPressed: d == null ? null : () => shareDocXlsx(s, d), icon: const Icon(Icons.table_view_outlined)),
+                IconButton.filledTonal(key: const Key('sr-pr'), tooltip: tr('Print'), onPressed: d == null ? null : () => printDoc(context, s, d), icon: const Icon(Icons.print_outlined)),
               ]),
               if (err.isNotEmpty) InfoLine(err, bad: true),
               if (d != null) Padding(padding: const EdgeInsets.only(top: 14), child: ReportView(d)),
@@ -3831,7 +3831,7 @@ class _OpeningScreenState extends State<OpeningScreen> {
           ? _loading()
           : ListView(key: const Key('op-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 40), children: [
               if (err.isNotEmpty) InfoLine(err, bad: true),
-              Text('Numbers', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              Text('Numbers', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               Text('Where the GRN and Outward numbers go on from (e.g. after the old register\'s last number). Only higher than the last one used.', style: _muted),
               const SizedBox(height: 8),
               Row(children: [
@@ -3840,7 +3840,7 @@ class _OpeningScreenState extends State<OpeningScreen> {
                 Expanded(child: TextBox(key: const Key('nm-out'), label: 'Next Outward No (last used ${used['OUT'] ?? 0})', controller: oNo, kb: TextInputType.number)),
               ]),
               const SizedBox(height: 6),
-              Align(alignment: Alignment.centerRight, child: _small('nm-save', 'Save the numbers', busy ? null : _numbers, icon: Icons.save_rounded)),
+              Align(alignment: Alignment.centerRight, child: _small('nm-save', 'Save the numbers', busy ? null : _numbers, icon: Icons.save_outlined)),
               const Divider(height: 28),
               // (3.62.0) the papers – closed until tapped (the opening stock's list stays where it was)
               Material(
@@ -3849,7 +3849,7 @@ class _OpeningScreenState extends State<OpeningScreen> {
                   key: const Key('pp-open'),
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: const EdgeInsets.only(bottom: 6),
-                  title: Text('Papers – Purchase Order and Requirement', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  title: Text('Papers – Purchase Order and Requirement', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                   subtitle: Text('Printed on the PO and the Purchase Requisition Form of this site. The company\'s name, address, GST, PAN and logo come from the site\'s company (Portal).', style: _muted),
                   children: [
                     TextBox(key: const Key('pp-prefix'), label: 'Numbers start with', hint: prefixNow.isEmpty ? 'RCL/VTR' : prefixNow, controller: pc['prefix']!, onChanged: (_) => setState(() {})),
@@ -3874,30 +3874,30 @@ class _OpeningScreenState extends State<OpeningScreen> {
                     const SizedBox(height: 6),
                     Builder(builder: (_) {
                       final pre = pc['prefix']!.text.trim().isNotEmpty ? pc['prefix']!.text.trim() : prefixNow, y = k.today.length >= 4 ? k.today.substring(0, 4) : '';
-                      return Align(alignment: Alignment.centerLeft, child: Text('PO No: $pre/PO/$y/0001 · Indent No: $pre/PR/$y/0001', key: const Key('pp-nos'), style: const TextStyle(fontSize: 12.5, color: C.blue, fontWeight: FontWeight.w600)));
+                      return Align(alignment: Alignment.centerLeft, child: Text('PO No: $pre/PO/$y/0001 · Indent No: $pre/PR/$y/0001', key: const Key('pp-nos'), style: const TextStyle(fontSize: 13, color: C.blue, fontWeight: FontWeight.w600)));
                     }),
-                    if (!step5) Text('The PO\'s Credit Period, Site Contact, Shipping Address, Freight, Load / Unload and its approval need the Store\'s step 5 (sql/store_step5_po_format.sql) at this site.', key: const Key('pp-step5'), style: const TextStyle(fontSize: 12.5, color: C.red, fontWeight: FontWeight.w600)),
+                    if (!step5) Text('The PO\'s Credit Period, Site Contact, Shipping Address, Freight, Load / Unload and its approval need the Store\'s step 5 (sql/store_step5_po_format.sql) at this site.', key: const Key('pp-step5'), style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
-                    Align(alignment: Alignment.centerRight, child: _small('pp-save', 'Save the papers', busy ? null : _papersSave, icon: Icons.save_rounded)),
+                    Align(alignment: Alignment.centerRight, child: _small('pp-save', 'Save the papers', busy ? null : _papersSave, icon: Icons.save_outlined)),
                   ],
                 ),
               ),
               const Divider(height: 28),
-              Text('Opening stock', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              Text('Opening stock', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               Text('The stock of each item when the Store starts here (as on a date) and its rate. Change a row and Save; 0 takes it out. Or import an Excel (Item, Qty, Rate, Date).', style: _muted),
               const SizedBox(height: 8),
               DateField(key: const Key('op-date'), label: 'As on (for new rows)', value: asOn, clear: false, onChanged: (v) => setState(() => asOn = v)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                _small('op-imp', 'Import from Excel', busy ? null : _import, icon: Icons.upload_file_rounded),
-                _small('op-tpl', 'Import format', _template, icon: Icons.download_rounded),
+                _small('op-imp', 'Import from Excel', busy ? null : _import, icon: Icons.upload_file_outlined),
+                _small('op-tpl', 'Import format', _template, icon: Icons.download_outlined),
               ]),
               const SizedBox(height: 8),
               TextField(key: const Key('op-q'), onChanged: (v) => setState(() => q = v.trim()), decoration: InputDecoration(hintText: tr('Item, code, category'), prefixIcon: const Icon(Icons.search_rounded), isDense: true)),
               const SizedBox(height: 8),
               for (final i in list)
                 _card(key: Key('op-${i['code']}'), children: [
-                  Text('${i['name']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                  Text('${i['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   Text('${i['code']} · ${i['unit']} · ${i['category']}${have['${i['code']}'] != null ? ' · as on ${dmy(have['${i['code']}']!['date'])}' : ''}', style: _faint),
                   const SizedBox(height: 6),
                   Row(children: [

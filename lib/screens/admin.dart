@@ -26,6 +26,7 @@ import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 Future<void> openAdmin(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminHub()));
 
@@ -35,12 +36,12 @@ final _small = OutlinedButton.styleFrom(minimumSize: const Size(0, 44), padding:
 Widget _card(Widget child, {Key? key, Color? bg, Color line = C.line, EdgeInsets margin = const EdgeInsets.only(bottom: 12), double radius = 18}) => Padding(
       key: key,
       padding: margin,
-      child: Material(color: bg ?? Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: BorderSide(color: line)), clipBehavior: Clip.antiAlias, child: child),
+      child: Material(color: bg ?? C.card, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: BorderSide(color: line)), clipBehavior: Clip.antiAlias, child: child),
     );
 
 Widget _panel(List<Widget> kids, {Key? key, Color? bg}) => _card(Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids)), key: key, bg: bg);
 
-Widget _note(String t) => Text(t, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35));
+Widget _note(String t) => Text(t, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35));
 
 class AdminHub extends StatelessWidget {
   const AdminHub({super.key});
@@ -56,12 +57,12 @@ class AdminHub extends StatelessWidget {
       ('Read Me', 'रीड मी', 'notebook', 'How to make the app for a new site', () => const ReadMeScreen()),
     ];
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: const TwoLang('Administration', 'प्रशासन', size: 20, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: const TwoLang('Administration', 'प्रशासन', size: 20, weight: FontWeight.w600)),
       // (3.14.0) one column (every tile built), so a tile below the screen is there to be found and tapped
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.siteName, style: const TextStyle(fontSize: 15, color: C.muted, fontWeight: FontWeight.w600)),
+        Text(s.siteName, style: const TextStyle(fontSize: 16, color: C.muted, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         if (!s.admin) const EmptyState('Admin only', 'These pages are for the Admin of the site.', pic: 'gear'),
         if (s.admin) ...[
@@ -75,7 +76,7 @@ class AdminHub extends StatelessWidget {
                 child: Row(children: [
                   Container(width: 58, height: 58, decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(p.$3, size: 40)),
                   const SizedBox(width: 14),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang(p.$1, p.$2, size: 17, weight: FontWeight.w700), const SizedBox(height: 2), Text(p.$4, style: const TextStyle(fontSize: 12.5, color: C.muted))])),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang(p.$1, p.$2, size: 17, weight: FontWeight.w600), const SizedBox(height: 2), Text(p.$4, style: const TextStyle(fontSize: 13, color: C.muted))])),
                   const Icon(Icons.chevron_right_rounded, color: C.faint),
                 ]),
               ),
@@ -89,7 +90,7 @@ class AdminHub extends StatelessWidget {
               child: Row(children: [
                 Container(width: 58, height: 58, decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic('oil_drum', size: 40)),
                 const SizedBox(width: 14),
-                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang('Database check', 'डेटाबेस तपासणी', size: 17, weight: FontWeight.w700), SizedBox(height: 2), Text('Every SQL step against the live database', style: TextStyle(fontSize: 12.5, color: C.muted))])),
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang('Database check', 'डेटाबेस तपासणी', size: 17, weight: FontWeight.w600), SizedBox(height: 2), Text('Every SQL step against the live database', style: TextStyle(fontSize: 13, color: C.muted))])),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),
               ]),
             ),
@@ -102,13 +103,13 @@ class AdminHub extends StatelessWidget {
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FaultsScreen())),
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Container(width: 58, height: 58, decoration: BoxDecoration(color: C.redSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: const Icon(Icons.report_gmailerrorred_rounded, color: C.red, size: 34)),
+                Container(width: 58, height: 58, decoration: BoxDecoration(color: C.redSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: const Icon(Icons.report_gmailerrorred_outlined, color: C.red, size: 34)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const TwoLang('Faults of the app', 'ॲपमधील चुका', size: 17, weight: FontWeight.w700),
+                    const TwoLang('Faults of the app', 'ॲपमधील चुका', size: 17, weight: FontWeight.w600),
                     const SizedBox(height: 2),
-                    Text(faultsLine(s.faults, s.today), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Text(faultsLine(s.faults, s.today), style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),
@@ -122,13 +123,13 @@ class AdminHub extends StatelessWidget {
               onTap: () => runBackup(context, s),
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Container(width: 58, height: 58, decoration: BoxDecoration(color: s.backup['ok'] == false ? C.redSoft : C.blueSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Icon(Icons.cloud_sync_rounded, color: s.backup['ok'] == false ? C.red : C.blue, size: 34)),
+                Container(width: 58, height: 58, decoration: BoxDecoration(color: s.backup['ok'] == false ? C.redSoft : C.blueSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Icon(Icons.cloud_sync_outlined, color: s.backup['ok'] == false ? C.red : C.blue, size: 34)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const TwoLang('Backup to Google Sheet', 'Google Sheet बॅकअप', size: 17, weight: FontWeight.w700),
+                    const TwoLang('Backup to Google Sheet', 'Google Sheet बॅकअप', size: 17, weight: FontWeight.w600),
                     const SizedBox(height: 2),
-                    Text(backupLine(s.backup), style: TextStyle(fontSize: 12.5, color: s.backup['ok'] == false ? C.red : C.muted)),
+                    Text(backupLine(s.backup), style: TextStyle(fontSize: 13, color: s.backup['ok'] == false ? C.red : C.muted)),
                   ]),
                 ),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),
@@ -144,7 +145,7 @@ class AdminHub extends StatelessWidget {
               child: Row(children: [
                 Container(width: 58, height: 58, decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic('bell', size: 40)),
                 const SizedBox(width: 14),
-                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang('Approvals', 'मंजुरी', size: 17, weight: FontWeight.w700), SizedBox(height: 2), Text('Entries sent for verification, changes of billed periods', style: TextStyle(fontSize: 12.5, color: C.muted))])),
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang('Approvals', 'मंजुरी', size: 17, weight: FontWeight.w600), SizedBox(height: 2), Text('Entries sent for verification, changes of billed periods', style: TextStyle(fontSize: 13, color: C.muted))])),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),
               ]),
             ),
@@ -324,14 +325,14 @@ class _UsersScreenState extends State<UsersScreen> {
   Widget build(BuildContext context) {
     final users = _users.where((u) => q.isEmpty || '${u['name']} ${u['email']}'.toLowerCase().contains(q.toLowerCase())).toList();
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Users & Access', 'युजर व access', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('users'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Users & Access', 'युजर व access', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('users'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: d == null
           ? (err.isEmpty ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5)]) : ListView(padding: const EdgeInsets.all(16), children: [InfoLine(err, bad: true)]))
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(key: const Key('ua-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
                 _note('Who can open each page: Edit (add / change / delete), View (see and print) or No access (page hidden). A change works at once for that user.'),
-                if (_ro) InfoLine('Users and their access are given by the Super Admin – this list shows them; ask the Super Admin for a change.', icon: Icons.info_outline_rounded),
+                if (_ro) InfoLine('Users and their access are given by the Super Admin – this list shows them; ask the Super Admin for a change.', icon: Icons.info_outlined),
                 const SizedBox(height: 8),
                 Text('${_users.length} users · ${_users.where((u) => u['active'] != false).length} active', key: const Key('ua-note'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
@@ -345,7 +346,7 @@ class _UsersScreenState extends State<UsersScreen> {
                         newEmail.clear();
                         newName.clear();
                       }),
-                      icon: const Icon(Icons.person_add_alt_1_rounded),
+                      icon: const Icon(Icons.person_add_alt_1_outlined),
                       label: Text('Add user'),
                     ),
                   if (!_ro) OutlinedButton(key: const Key('ua-col'), style: _small, onPressed: _column, child: Text('Set a whole column')),
@@ -376,7 +377,7 @@ class _UsersScreenState extends State<UsersScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Row(children: [
-            Expanded(child: Text('${m['label']}', style: const TextStyle(fontSize: 13.5))),
+            Expanded(child: Text('${m['label']}', style: const TextStyle(fontSize: 14))),
             if (_ro)
               _pill(e['admin'] == true ? 'Edit' : '${(e['perms'] as Map)[m['key']] ?? 'None'}')
             else
@@ -394,15 +395,15 @@ class _UsersScreenState extends State<UsersScreen> {
     return _card(
       key: Key('ua-$email'),
       margin: const EdgeInsets.only(bottom: 10),
-      bg: u['active'] == false ? C.slateSoft : Colors.white,
+      bg: u['active'] == false ? C.slateSoft : C.card,
       line: dirty ? C.amber : C.line,
       Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           key: PageStorageKey('ua-x-$email'),
-          title: Text('${u['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          title: Text('${u['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(email, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text(email, style: const TextStyle(fontSize: 13, color: C.muted)),
             const SizedBox(height: 4),
             Wrap(spacing: 6, runSpacing: 4, children: [
               if (u['admin'] == true) Pill('Admin', color: C.purple, bg: C.purpleSoft),
@@ -433,7 +434,7 @@ class _UsersScreenState extends State<UsersScreen> {
   Widget _newCard() {
     final a = adding!, pw = _pw.putIfAbsent('+new', () => TextEditingController());
     return _panel(key: const Key('ua-newcard'), bg: C.greenSoft, [
-      Text('New user', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      Text('New user', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
       TextBox(key: const Key('ua-new-email'), label: 'Email', controller: newEmail, kb: TextInputType.emailAddress),
       const SizedBox(height: 8),
@@ -512,7 +513,7 @@ class _OrgScreenState extends State<OrgScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const TwoLang('Company & site', 'कंपनी व साइट', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('users')])),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Company & site', 'कंपनी व साइट', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('users')])),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
           _note('This copy of Fleet ERP is for one company and one site. Every user belongs to this site; another site has its own users and its own data.'),
           const SizedBox(height: 10),
@@ -637,7 +638,7 @@ class _RulesScreenState extends State<RulesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const TwoLang('Rules of this site', 'साइटचे नियम', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('settings')])),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Rules of this site', 'साइटचे नियम', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('settings')])),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
           _note('Admin only – these apply to every user of this site.'),
           const SizedBox(height: 10),
@@ -658,17 +659,17 @@ class _RulesScreenState extends State<RulesScreen> {
           _note('More settings of the site: Company & site and users (Administration); Month close and company details for bills (Billing → Machinery Billing).'),
           if (vwOn) ...[
             const Divider(height: 32),
-            const Text('Voice typing – the site\'s own words', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const Text('Voice typing – the site\'s own words', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             _note('Super Admin – names the speech does not know (Arihant City …): what is heard like them is written as here. Also known by themselves: $vwAuto names and places from Asset Master, Vendor Master and the Log Book.'),
             const SizedBox(height: 8),
             TextBox(key: const Key('vw-words'), label: 'Words of this site (one per line)', controller: vwWords, maxLines: 7, hint: 'Arihant City'),
             const SizedBox(height: 10),
-            const Text('Corrected by hand after speaking (learned)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            const Text('Corrected by hand after speaking (learned)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             if (vwFixes.isEmpty) _note('Nothing yet – a spoken word corrected by hand right after speaking is shown here.'),
             for (var i = 0; i < vwFixes.length; i++)
               Row(key: Key('vw-fix-$i'), children: [
-                Expanded(child: Text('“${vwFixes[i]['h']}” → ${vwFixes[i]['f']}${(num.tryParse('${vwFixes[i]['n'] ?? 1}') ?? 1) > 1 ? '  ×${vwFixes[i]['n']}' : ''}', style: const TextStyle(fontSize: 13.5))),
+                Expanded(child: Text('“${vwFixes[i]['h']}” → ${vwFixes[i]['f']}${(num.tryParse('${vwFixes[i]['n'] ?? 1}') ?? 1) > 1 ? '  ×${vwFixes[i]['n']}' : ''}', style: const TextStyle(fontSize: 14))),
                 IconButton(key: Key('vw-del-$i'), tooltip: 'Remove', icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => setState(() => vwFixes.removeAt(i))),
               ]),
             const SizedBox(height: 8),
@@ -684,9 +685,9 @@ class _RulesScreenState extends State<RulesScreen> {
         onTap: on,
         padding: const EdgeInsets.all(12),
         child: Row(children: [
-          const Icon(Icons.schedule_rounded, color: C.blue, size: 18),
+          const Icon(Icons.schedule_outlined, color: C.blue, size: 18),
           const SizedBox(width: 6),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontSize: 12, color: C.muted)), Text(v, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))])),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontSize: 13, color: C.muted)), Text(v, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))])),
         ]),
       ), v);      // (3.209.0) 01:30 PM under it
 }
@@ -765,7 +766,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   Widget build(BuildContext context) {
     final rows = [for (final r in (d?['rows'] as List? ?? const []).whereType<Map>()) r], count = d?['count'] ?? 0;
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Activity Log', 'ॲक्टिव्हिटी लॉग', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('activity'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Activity Log', 'ॲक्टिव्हिटी लॉग', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('activity'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('act-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
@@ -826,7 +827,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
             ]),
           ),
           const SizedBox(height: 6),
-          if (d != null) Text('Entries: $count${(count is num ? count : 0) > rows.length ? '  (showing latest ${rows.length})' : ''}', key: const Key('af-sum'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          if (d != null) Text('Entries: $count${(count is num ? count : 0) > rows.length ? '  (showing latest ${rows.length})' : ''}', key: const Key('af-sum'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
           if (loading && d == null) Skeleton.detail(),
@@ -846,21 +847,21 @@ class _ActivityScreenState extends State<ActivityScreen> {
       key: Key('act-${r['id']}'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Pill('${r['action']}', color: col, bg: bg),
           const SizedBox(width: 8),
-          Expanded(child: Text('${r['module']}${'${r['record'] ?? ''}'.isNotEmpty ? ' · ${r['record']}' : ''}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
+          Expanded(child: Text('${r['module']}${'${r['record'] ?? ''}'.isNotEmpty ? ' · ${r['record']}' : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
         ]),
         const SizedBox(height: 4),
-        Text('${r['when']} · ${r['name']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-        if ('${r['email'] ?? ''}'.isNotEmpty) Text('${r['email']}', style: const TextStyle(fontSize: 12, color: C.faint)),
-        if ('${r['summary'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${r['summary']}', style: const TextStyle(fontSize: 13.5))),
+        Text('${r['when']} · ${r['name']}', style: const TextStyle(fontSize: 13, color: C.muted)),
+        if ('${r['email'] ?? ''}'.isNotEmpty) Text('${r['email']}', style: const TextStyle(fontSize: 13, color: C.faint)),
+        if ('${r['summary'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${r['summary']}', style: const TextStyle(fontSize: 14))),
         for (final l in lines)
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: mt.Text.rich(TextSpan(children: [if (l.$1.isNotEmpty) TextSpan(text: '${l.$1}: ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: l.$2)]), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            child: mt.Text.rich(TextSpan(children: [if (l.$1.isNotEmpty) TextSpan(text: '${l.$1}: ', style: const TextStyle(fontWeight: FontWeight.w600)), TextSpan(text: l.$2)]), style: const TextStyle(fontSize: 13, color: C.muted)),
           ),
       ]),
     );
@@ -939,7 +940,7 @@ class _RtcScreenState extends State<RtcScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const TwoLang('Screen share', 'स्क्रीन शेअर', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('users')])),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Screen share', 'स्क्रीन शेअर', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('users')])),
         bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: FilledButton(key: const Key('rr-save'), onPressed: busy || users.isEmpty ? null : _save, child: Text('Save screen share access')))),
         body: loading
             ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5)])
@@ -986,19 +987,19 @@ Future<void> showDbCheck(BuildContext context, Session s) async {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(x['ok'] == true ? '✔ ' : '✗ ', style: TextStyle(fontWeight: FontWeight.w800, color: x['ok'] == true ? C.greenDark : C.red)),
+              Text(x['ok'] == true ? '✔ ' : '✗ ', style: TextStyle(fontWeight: FontWeight.w600, color: x['ok'] == true ? C.greenDark : C.red)),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${x['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  if ('${x['note'] ?? ''}'.isNotEmpty) Text('${x['note']}', style: const TextStyle(fontSize: 12, color: C.muted)),
-                  Text(x['ok'] == true ? 'in place' : '${x['fix'] ?? ''}'.isNotEmpty ? 'Run: ${x['fix']}' : 'check again', style: TextStyle(fontSize: 12.5, color: x['ok'] == true ? C.greenDark : C.red)),
+                  if ('${x['note'] ?? ''}'.isNotEmpty) Text('${x['note']}', style: const TextStyle(fontSize: 13, color: C.muted)),
+                  Text(x['ok'] == true ? 'in place' : '${x['fix'] ?? ''}'.isNotEmpty ? 'Run: ${x['fix']}' : 'check again', style: TextStyle(fontSize: 13, color: x['ok'] == true ? C.greenDark : C.red)),
                 ]),
               ),
             ]),
           ),
-        if (bad > 0) Text('Where: Supabase → SQL Editor → New query → paste the file → Run. The text of every file is in Administration → Read Me. Every file only adds what is missing and can be run again.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        if (bad > 0) Text('Where: Supabase → SQL Editor → New query → paste the file → Run. The text of every file is in Administration → Read Me. Every file only adds what is missing and can be run again.', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 6),
-        Text('Checked ${whenText(at)}.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text('Checked ${whenText(at)}.', style: const TextStyle(fontSize: 13, color: C.muted)),
       ]),
       actions: [
         TextButton(key: const Key('db-again'), onPressed: () => Navigator.pop(dc, true), child: Text('Check again now')),
@@ -1078,14 +1079,14 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const TwoLang('Read Me', 'रीड मी', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('readme'), IconButton(key: const Key('rm-reload'), tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Read Me', 'रीड मी', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('readme'), IconButton(key: const Key('rm-reload'), tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
         body: loading
             ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.detail(rows: 12)])
             : SingleChildScrollView(
                 key: const Key('rm-body'),
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('Read Me – नवीन site साठी app कसं बनवायचं', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Text('Read Me – नवीन site साठी app कसं बनवायचं', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   _note('फक्त Admin ला दिसतं.'),
                   if (err.isNotEmpty) InfoLine(err, bad: true),
@@ -1100,7 +1101,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
     void flush() {
       if (inline.isEmpty) return;
       final spans = [for (final x in inline) _span(x)];
-      if (inline.any((x) => x.plain.trim().isNotEmpty || x.tag == 'input')) out.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: mt.Text.rich(TextSpan(children: spans), style: const TextStyle(fontSize: 14.5, height: 1.4))));
+      if (inline.any((x) => x.plain.trim().isNotEmpty || x.tag == 'input')) out.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: mt.Text.rich(TextSpan(children: spans), style: const TextStyle(fontSize: 14, height: 1.4))));
       inline.clear();
     }
 
@@ -1124,16 +1125,16 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
     Widget w;
     switch (n.tag) {
       case 'h1' || 'h2' || 'h3':
-        w = Padding(padding: const EdgeInsets.only(top: 16, bottom: 6), child: Text(n.plain.trim(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: C.greenDark)));
+        w = Padding(padding: const EdgeInsets.only(top: 16, bottom: 6), child: Text(n.plain.trim(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: C.greenDark)));
       case 'h4' || 'h5' || 'h6' || 'summary':
-        w = Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(n.plain.trim(), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)));
+        w = Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(n.plain.trim(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)));
       case 'p':
         final warn = n.has('rm-warn');
         w = Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: warn ? const EdgeInsets.all(10) : EdgeInsets.zero,
           decoration: warn ? BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(12)) : null,
-          child: mt.Text.rich(TextSpan(children: [for (final k in n.kids) _span(k)]), style: const TextStyle(fontSize: 14.5, height: 1.4)),
+          child: mt.Text.rich(TextSpan(children: [for (final k in n.kids) _span(k)]), style: const TextStyle(fontSize: 14, height: 1.4)),
         );
       case 'ul' || 'ol':
         var i = 0;
@@ -1144,7 +1145,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(width: 24, child: Text(n.tag == 'ol' ? '${++i}.' : '•', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
+                  SizedBox(width: 24, child: Text(n.tag == 'ol' ? '${++i}.' : '•', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _blocks(li))),
                 ]),
               ),
@@ -1158,13 +1159,13 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (var r = 0; r < rows.length; r++)
               Container(
-                color: rows[r].kids.any((c) => c.tag == 'th') ? C.slateSoft : (r.isEven ? Colors.white : const Color(0xFFFAFBFA)),
+                color: rows[r].kids.any((c) => c.tag == 'th') ? C.slateSoft : (r.isEven ? C.card : C.bg),
                 padding: const EdgeInsets.all(8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (final c in rows[r].kids.where((c) => c.tag == 'td' || c.tag == 'th'))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: c.tag == 'th' ? [Text(c.plain.trim(), style: const TextStyle(fontWeight: FontWeight.w800))] : _blocks(c)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: c.tag == 'th' ? [Text(c.plain.trim(), style: const TextStyle(fontWeight: FontWeight.w600))] : _blocks(c)),
                     ),
                 ]),
               ),
@@ -1174,7 +1175,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
         final text = id == 'rm_sql_admin' ? adminSql(adminCols, email: adEmail.text, name: adName.text, pw: adPw.text) : n.plain;
         w = Container(
           margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(color: const Color(0xFF1E272E), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Align(
               alignment: Alignment.centerRight,
@@ -1184,7 +1185,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
                   await Clipboard.setData(ClipboardData(text: text));
                   if (mounted) toast(context, 'Copied ✓');
                 },
-                icon: const Icon(Icons.copy_rounded, color: Colors.white, size: 18),
+                icon: const Icon(Icons.copy_outlined, color: Colors.white, size: 18),
                 label: Text('Copy', style: const TextStyle(color: Colors.white)),
               ),
             ),
@@ -1192,7 +1193,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
               height: text.split('\n').length > 18 ? 320 : null,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SelectableText(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5, color: Color(0xFFE8F0E8), height: 1.35))),
+                child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SelectableText(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: C.onBrandSoft, height: 1.35))),
               ),
             ),
           ]),
@@ -1203,7 +1204,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: Text(sum?.plain.trim() ?? 'More', style: const TextStyle(fontWeight: FontWeight.w700)),
+            title: Text(sum?.plain.trim() ?? 'More', style: const TextStyle(fontWeight: FontWeight.w600)),
             children: _blocks(HNode('div')..kids.addAll(n.kids.where((k) => k.tag != 'summary'))),
           ),
         );
@@ -1212,7 +1213,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
       default: // div, section, li, td …
         if (n.has('rm-toc')) {
           w = Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final a in n.kids.where((k) => k.tag == 'a')) ActionChip(label: Text(a.plain.trim(), style: const TextStyle(fontSize: 12.5)), onPressed: () => _go(a.attr('data-rmgo').isNotEmpty ? a.attr('data-rmgo') : a.attr('href').replaceFirst('#', ''))),
+            for (final a in n.kids.where((k) => k.tag == 'a')) ActionChip(label: Text(a.plain.trim(), style: const TextStyle(fontSize: 13)), onPressed: () => _go(a.attr('data-rmgo').isNotEmpty ? a.attr('data-rmgo') : a.attr('href').replaceFirst('#', ''))),
           ]);
         } else if (n.has('rm-step')) {
           final nb = n.kids.where((k) => k.has('rm-n')).firstOrNull, body = n.kids.where((k) => k.has('rm-sb')).firstOrNull;
@@ -1222,7 +1223,7 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
             Padding(
             padding: const EdgeInsets.all(10),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              CircleAvatar(radius: 14, backgroundColor: C.green, child: Text(nb?.plain.trim() ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13))),
+              CircleAvatar(radius: 14, backgroundColor: C.brand, child: Text(nb?.plain.trim() ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13))),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body == null ? const [] : _blocks(body))),
             ]),
@@ -1256,17 +1257,17 @@ class _ReadMeScreenState extends State<ReadMeScreen> {
     TextStyle? st;
     switch (n.tag) {
       case 'b' || 'strong':
-        st = const TextStyle(fontWeight: FontWeight.w800);
+        st = const TextStyle(fontWeight: FontWeight.w600);
       case 'i' || 'em':
         st = const TextStyle(fontStyle: FontStyle.italic);
       case 'code':
-        st = const TextStyle(fontFamily: 'monospace', backgroundColor: Color(0xFFEEF1F5), fontSize: 13);
+        st = const TextStyle(fontFamily: 'monospace', backgroundColor: C.inset, fontSize: 13);
       case 'small':
-        st = const TextStyle(fontSize: 12.5, color: C.muted);
+        st = const TextStyle(fontSize: 13, color: C.muted);
       case 'a':
         st = const TextStyle(color: C.blue, fontWeight: FontWeight.w600);
       case 'span':
-        st = n.has('rm-ok') ? const TextStyle(color: C.greenDark, fontWeight: FontWeight.w700) : n.has('rm-bad') ? const TextStyle(color: C.red, fontWeight: FontWeight.w700) : n.has('rm-new') ? const TextStyle(color: C.amber, fontWeight: FontWeight.w700) : null;
+        st = n.has('rm-ok') ? const TextStyle(color: C.greenDark, fontWeight: FontWeight.w600) : n.has('rm-bad') ? const TextStyle(color: C.red, fontWeight: FontWeight.w600) : n.has('rm-new') ? const TextStyle(color: C.amber, fontWeight: FontWeight.w600) : null;
     }
     return TextSpan(style: st, children: kids);
   }
@@ -1335,9 +1336,9 @@ Future<void> runBackup(BuildContext context, Session s) async {
       title: Text('Backup to Google Sheet'),
       scrollable: true,
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(l, style: const TextStyle(fontSize: 14.5, height: 1.35))),
+        for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(l, style: const TextStyle(fontSize: 14, height: 1.35))),
         if ('${info['url'] ?? ''}'.isNotEmpty)
-          TextButton.icon(key: const Key('bk-open'), onPressed: () => launchUrl(Uri.parse('${info['url']}'), mode: LaunchMode.externalApplication), icon: const Icon(Icons.open_in_new_rounded), label: Text('Open the backup Google Sheet')),
+          TextButton.icon(key: const Key('bk-open'), onPressed: () => launchUrl(Uri.parse('${info['url']}'), mode: LaunchMode.externalApplication), icon: const Icon(Icons.open_in_new_outlined), label: Text('Open the backup Google Sheet')),
       ]),
       actions: [FilledButton(key: const Key('tell-ok'), onPressed: () => Navigator.pop(c), child: const mt.Text('OK'))],
     ),
@@ -1409,7 +1410,7 @@ class _FaultsScreenState extends State<FaultsScreen> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Faults of the app – ${list.length} kept, ${(s.faults['day'] == s.today ? s.faults['n'] : 0) ?? 0} today', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700)), actions: withAsk([const GuideButton('settings')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Faults of the app – ${list.length} kept, ${(s.faults['day'] == s.today ? s.faults['n'] : 0) ?? 0} today', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)), actions: withAsk([const GuideButton('settings')])),
       body: loading
           ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 5)])
           : RefreshIndicator(
@@ -1425,17 +1426,17 @@ class _FaultsScreenState extends State<FaultsScreen> {
                       Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('${x['msg'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text('${x['msg'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
                           const SizedBox(height: 3),
                           Text([_when(x['at']), '${x['by'] ?? ''}', x['kind'] == 'page' ? 'on the page' : x['kind'] == 'database' ? 'database' : 'on the server', '${x['where'] ?? ''}'].where((v) => v.isNotEmpty).join(' · '),
-                              style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                              style: const TextStyle(fontSize: 13, color: C.muted)),
                           if ('${x['detail'] ?? ''}'.isNotEmpty)
                             Theme(
                               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                               child: ExpansionTile(
                                 tilePadding: EdgeInsets.zero,
                                 title: Text('details', style: const TextStyle(fontSize: 13)),
-                                children: [SelectableText('${x['detail']}', style: const TextStyle(fontSize: 11.5))],
+                                children: [SelectableText('${x['detail']}', style: const TextStyle(fontSize: 13))],
                               ),
                             ),
                         ]),

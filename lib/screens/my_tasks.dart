@@ -29,6 +29,7 @@ import 'attend_reqs.dart' show HrAsk;
 import 'messages.dart' show ChatScreen, FileHold, FilesRow, FoundWords, PinScreen, TopicScreen, askAttachAny, askNewWork, chatWhen, matesOf, openLast, openNewWork, searchBox, taskDue, tickIcon, topicKind, topicWhat, workPage, workState2;
 import 'my_work.dart';
 import 'work_team.dart' show GiveTaskScreen, PickPeopleScreen, TeamWorkScreen, WorkFiles, WorkSummaryScreen;
+import '../ui/tokens.dart';
 
 DateTime? _ind(String at) => DateTime.tryParse(at)?.toUtc().add(const Duration(hours: 5, minutes: 30));
 String _ymd(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -211,8 +212,8 @@ Widget taskSign({bool many = false, IconData? icon, double size = 48}) => Contai
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(size * .32)),
-      child: Icon(icon ?? (many ? Icons.groups_rounded : Icons.task_alt_rounded), size: size * .52, color: Royal.gold),
+      decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(size * .32)),
+      child: Icon(icon ?? (many ? Icons.groups_outlined : Icons.task_alt_outlined), size: size * .52, color: Royal.gold),
     );
 
 /// one line, as on WhatsApp: the face or the sign, the name, the last words with the tick, the time, what is unread – and one word of where it stands
@@ -230,15 +231,15 @@ Widget waLine({required Key key, required Widget lead, required String name, Str
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: m.Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink, height: 1.25))),
+              Expanded(child: m.Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25))),
               const SizedBox(width: DS.s2),
-              Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(chatWhen(at), style: TextStyle(fontSize: 12, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, color: hot ? waitInk() : sk.muted))),
+              Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(chatWhen(at), style: TextStyle(fontSize: 13, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, color: hot ? waitInk() : sk.muted))),
             ]),
             if (words.isNotEmpty || n > 0) ...[
               const SizedBox(height: 3),
               Row(children: [
                 if (mine) ...[tickIcon(seen: last?['seen'] == true, got: last?['got'] == true, old: last?.containsKey('got') != true), const SizedBox(width: 4)],
-                Expanded(child: m.Text(words.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.8, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, color: hot ? sk.ink : sk.muted))),
+                Expanded(child: m.Text(words.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, color: hot ? sk.ink : sk.muted))),
                 if (n > 0) Padding(padding: const EdgeInsets.only(left: DS.s2), child: countBadge(n, key: Key('${(key as ValueKey).value}-n'))),
               ]),
             ],
@@ -402,11 +403,11 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                   constraints: const BoxConstraints(minHeight: 46),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(gradient: tab == k ? (sk.dark ? Royal.graphite : Royal.blue) : null, borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(gradient: tab == k ? (Royal.blue) : null, borderRadius: BorderRadius.circular(20)),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: tab == k ? Royal.gold : sk.muted)),
+                      m.Text(name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: tab == k ? Royal.gold : sk.muted)),
                       if (n > 0) Padding(padding: const EdgeInsets.only(left: 6), child: countBadge(n, key: Key('mt-s-$k-n'))),
                     ]),
                   ),
@@ -488,15 +489,15 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
           borderRadius: BorderRadius.circular(24),
           onTap: () => _go(DailyWorkScreen(ask: widget.ask, first: j)),
           child: Ink(
-            decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(24), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6))),
+            decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.line)),
             padding: const EdgeInsets.all(DS.s3 + 1),
             child: Row(children: [
-              Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.checklist_rounded, size: 26, color: Sk.goldInk)),
+              Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.checklist_outlined, size: 26, color: Sk.goldInk)),
               const SizedBox(width: DS.s3),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   m.Text(wt('My Daily Work', 'माझे रोजचे काम', 'मेरा रोज़ का काम'), style: royal(15.5, sk.ink)),
-                  m.Text(off == 'holiday' ? wt('Holiday today', 'आज सुट्टी', 'आज छुट्टी') : off.isNotEmpty ? wt('Weekly off today', 'आज weekly off', 'आज weekly off') : done == items.length ? wt('All ${items.length} done', 'सगळी ${items.length} झाली', 'सभी ${items.length} हो गए') : by.isEmpty ? wt('$done of ${items.length} done', '${items.length} पैकी $done झाली', '${items.length} में से $done हुए') : wt('$done of ${items.length} done, send by $by', '${items.length} पैकी $done झाली, $by पर्यंत पाठवा', '${items.length} में से $done हुए, $by तक भेजें'), key: const Key('mt-daily'), style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.35)),
+                  m.Text(off == 'holiday' ? wt('Holiday today', 'आज सुट्टी', 'आज छुट्टी') : off.isNotEmpty ? wt('Weekly off today', 'आज weekly off', 'आज weekly off') : done == items.length ? wt('All ${items.length} done', 'सगळी ${items.length} झाली', 'सभी ${items.length} हो गए') : by.isEmpty ? wt('$done of ${items.length} done', '${items.length} पैकी $done झाली', '${items.length} में से $done हुए') : wt('$done of ${items.length} done, send by $by', '${items.length} पैकी $done झाली, $by पर्यंत पाठवा', '${items.length} में से $done हुए, $by तक भेजें'), key: const Key('mt-daily'), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.35)),
                 ]),
               ),
               Icon(Icons.chevron_right_rounded, size: 23, color: sk.faint),
@@ -529,16 +530,16 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                   if (l.isEmpty && q.isEmpty) _none(),
                   if (q.length >= 2) FoundWords(key: const Key('msg-found'), ask: widget.ask, q: q, j: b.chat, titles: false, onOpen: (who, r) => _go(workPage(widget.ask, who, r))),
                   if (l.isEmpty && q.length == 1) Padding(padding: const EdgeInsets.all(DS.s4), child: m.Text(wt('No one found.', 'कोणी सापडले नाही.', 'कोई नहीं मिला।'), key: const Key('msg-nobody'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted))),
-                  if (given && q.isEmpty) taskWay(context, 'mw-team', Icons.groups_rounded, wt('Daily Work Of My Team', 'माझ्या टीमचे रोजचे काम', 'मेरी टीम का रोज़ का काम'), () => TeamWorkScreen(ask: widget.ask)),
-                  if (!given && q.isEmpty && may['summary'] == true) taskWay(context, 'mw-sum', Icons.summarize_rounded, wt('Yesterday\'s Work, All Sites', 'कालचे काम, सगळ्या sites', 'कल का काम, सभी sites'), () => WorkSummaryScreen(ask: widget.ask)),
-                  if (!given && q.isEmpty) Center(child: TextButton.icon(key: const Key('msg-lock'), onPressed: () => _go(PinScreen(ask: widget.ask)), icon: Icon(Icons.lock_outline_rounded, size: 17, color: sk.muted), label: m.Text(wt('Messages Lock', 'Messages चा lock', 'Messages का lock'), style: TextStyle(fontSize: 13, color: sk.muted)))),
+                  if (given && q.isEmpty) taskWay(context, 'mw-team', Icons.groups_outlined, wt('Daily Work Of My Team', 'माझ्या टीमचे रोजचे काम', 'मेरी टीम का रोज़ का काम'), () => TeamWorkScreen(ask: widget.ask)),
+                  if (!given && q.isEmpty && may['summary'] == true) taskWay(context, 'mw-sum', Icons.summarize_outlined, wt('Yesterday\'s Work, All Sites', 'कालचे काम, सगळ्या sites', 'कल का काम, सभी sites'), () => WorkSummaryScreen(ask: widget.ask)),
+                  if (!given && q.isEmpty) Center(child: TextButton.icon(key: const Key('msg-lock'), onPressed: () => _go(PinScreen(ask: widget.ask)), icon: Icon(Icons.lock_outlined, size: 17, color: sk.muted), label: m.Text(wt('Messages Lock', 'Messages चा lock', 'Messages का lock'), style: TextStyle(fontSize: 13, color: sk.muted)))),
                 ],
               ]),
             ),
     );
   }
 
-  Widget _none() => rkEmpty(Icons.task_alt_rounded, given ? wt('You Have Not Assigned A Task', 'तुम्ही अजून काम दिले नाही', 'आपने अभी काम नहीं दिया') : wt('No Task For You Now', 'आता तुमच्यासाठी काम नाही', 'अभी आपके लिए काम नहीं'), wt('Press New to assign a task or to start a chat.', 'New दाबा: काम द्या किंवा chat सुरू करा.', 'New दबाएँ: काम दें या chat शुरू करें।'), key: const Key('mt-none'));
+  Widget _none() => rkEmpty(Icons.task_alt_outlined, given ? wt('You Have Not Assigned A Task', 'तुम्ही अजून काम दिले नाही', 'आपने अभी काम नहीं दिया') : wt('No Task For You Now', 'आता तुमच्यासाठी काम नाही', 'अभी आपके लिए काम नहीं'), wt('Press New to assign a task or to start a chat.', 'New दाबा: काम द्या किंवा chat सुरू करा.', 'New दबाएँ: काम दें या chat शुरू करें।'), key: const Key('mt-none'));
 }
 
 Widget taskWay(BuildContext context, String k, IconData i, String text, Widget Function() page, {String end = '', VoidCallback? go, Color? ink}) => Padding(
@@ -555,8 +556,8 @@ Widget taskWay(BuildContext context, String k, IconData i, String text, Widget F
             child: Row(children: [
               Icon(i, size: 24, color: ink ?? waitInk()),
               const SizedBox(width: DS.s3),
-              Expanded(child: m.Text(text, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
-              if (end.isNotEmpty) Expanded(child: m.Text(end, key: Key('$k-n'), textAlign: TextAlign.end, style: TextStyle(fontSize: 13.5, color: sk.muted))),
+              Expanded(child: m.Text(text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+              if (end.isNotEmpty) Expanded(child: m.Text(end, key: Key('$k-n'), textAlign: TextAlign.end, style: TextStyle(fontSize: 14, color: sk.muted))),
               const SizedBox(width: DS.s1),
               Icon(Icons.chevron_right_rounded, size: 22, color: sk.faint),
             ]),
@@ -617,7 +618,7 @@ class _PersonTasksScreenState extends State<PersonTasksScreen> {
     final t = wm(r['topic']), k = ws(t['kind']), over = t.isEmpty || t['closed'] is Map, st = workState2(t, over), what = topicWhat(t);
     return waLine(
       key: Key(r['req'] == true ? 'work-req-${r['kind']}-${r['id']}' : 'work-${r['id']}'),
-      lead: taskSign(icon: switch (k) { 'leave' => Icons.event_available_rounded, 'attendance' || 'regularize' || 'outside_punch' => Icons.schedule_rounded, 'document' => Icons.description_rounded, 'loan' => Icons.payments_rounded, 'task' => Icons.task_alt_rounded, _ => Icons.forum_rounded }),
+      lead: taskSign(icon: switch (k) { 'leave' => Icons.event_available_outlined, 'attendance' || 'regularize' || 'outside_punch' => Icons.schedule_outlined, 'document' => Icons.description_outlined, 'loan' => Icons.payments_outlined, 'task' => Icons.task_alt_outlined, _ => Icons.forum_outlined }),
       name: what.isEmpty ? (t.isEmpty ? wt('Old Chat', 'जुना chat', 'पुराना chat') : topicKind(k)) : k == 'task' || k == 'work' || k == 'document' ? what : '${topicKind(k)}, $what',
       words: ws(r['last']),
       last: ws(r['last']).isEmpty ? null : r,
@@ -664,10 +665,10 @@ class _PersonTasksScreenState extends State<PersonTasksScreen> {
           Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: searchBox(const Key('mate-q'), wt('Search in these tasks', 'या कामांत शोधा', 'इन कामों में खोजें'), (v) => setState(() => q = v))),
           ...list(live),
           if (live.isEmpty && q.isEmpty) Container(margin: const EdgeInsets.only(bottom: DS.s3), padding: const EdgeInsets.all(DS.s4), decoration: sk.box(radius: 22), child: m.Text(wt('No task is running.', 'कोणतेही काम चालू नाही.', 'कोई काम चालू नहीं।'), key: const Key('mate-none'), style: TextStyle(fontSize: 14, color: sk.muted))),
-          if (end.isNotEmpty) taskWay(context, 'mate-done', Icons.check_circle_rounded, wt('Completed', 'पूर्ण', 'पूरे'), () => const SizedBox(), end: '${end.length}', ink: doneInk(), go: () => setState(() => done = !done)),
+          if (end.isNotEmpty) taskWay(context, 'mate-done', Icons.check_circle_outlined, wt('Completed', 'पूर्ण', 'पूरे'), () => const SizedBox(), end: '${end.length}', ink: doneInk(), go: () => setState(() => done = !done)),
           if (done || q.isNotEmpty) ...list(end),
           if (q.length >= 2 && real) FoundWords(key: const Key('mate-found'), ask: widget.ask, q: q, j: b.chat, withId: widget.id, titles: false, onOpen: (who, r) => _go(workPage(widget.ask, who, r))),
-          if (real && q.isEmpty) taskWay(context, 'mate-quick', Icons.timer_rounded, wt('Quick Chat', 'Quick Chat', 'Quick Chat'), _quick, end: qn > 0 ? wt('$qn new', '$qn नवीन', '$qn नए') : wt('Not about a task', 'कामाबद्दल नाही', 'काम के बारे में नहीं'), go: () => _go(_quick())),
+          if (real && q.isEmpty) taskWay(context, 'mate-quick', Icons.timer_outlined, wt('Quick Chat', 'Quick Chat', 'Quick Chat'), _quick, end: qn > 0 ? wt('$qn new', '$qn नवीन', '$qn नए') : wt('Not about a task', 'कामाबद्दल नाही', 'काम के बारे में नहीं'), go: () => _go(_quick())),
         ]),
       ),
     );
@@ -729,11 +730,11 @@ class _DailyWorkScreenState extends State<DailyWorkScreen> {
         for (final i in items) workRow(key: Key('mw-i-${i['id']}'), look: workLook(i), name: dutyName(i), sub: i['rep'] is Map ? repLine(i, i['rep'] as Map) : dutyNeeds(i), end: workState(i['rep'] is Map ? i['rep'] as Map : null), onTap: () => _report(i, day: day)),
       ],
       for (final b in back) ...[
-        Padding(padding: const EdgeInsets.fromLTRB(2, DS.s2, 2, DS.s2), child: m.Text(wt('Not submitted on ${workDay(ws(b['day']))} – you can still submit it today', '${workDay(ws(b['day']))} चे राहिले – आज अजून पाठवता येईल'), key: Key('mw-back-${b['day']}'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk()))),
+        Padding(padding: const EdgeInsets.fromLTRB(2, DS.s2, 2, DS.s2), child: m.Text(wt('Not submitted on ${workDay(ws(b['day']))} – you can still submit it today', '${workDay(ws(b['day']))} चे राहिले – आज अजून पाठवता येईल'), key: Key('mw-back-${b['day']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: waitInk()))),
         for (final i in wl(b['items']).where((x) => x['rep'] is! Map)) workRow(key: Key('mw-b-${i['id']}'), look: workLook(i), name: dutyName(i), sub: dutyNeeds(i), end: workState(null), onTap: () => _report(i, day: ws(b['day']))),
       ],
       const SizedBox(height: DS.s2),
-      if (items.isNotEmpty) taskWay(context, 'mw-score', Icons.donut_large_rounded, wt('My Monthly Score', 'माझा महिन्याचा score', 'मेरा महीने का score'), () => WorkScoreScreen(ask: widget.ask)),
+      if (items.isNotEmpty) taskWay(context, 'mw-score', Icons.donut_large_outlined, wt('My Monthly Score', 'माझा महिन्याचा score', 'मेरा महीने का score'), () => WorkScoreScreen(ask: widget.ask)),
         ]),
       ),
     );
@@ -846,9 +847,9 @@ class _HandOverScreenState extends State<HandOverScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: DS.s2),
               child: Column(children: [
-                w.isEmpty ? Container(width: 74, height: 74, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: sk.blank, border: Border.all(color: const Color(0xFFD9A93F), width: 1.5)), child: Icon(Icons.person_add_alt_1_rounded, size: 30, color: waitInk())) : rkFace(ws(w['name']), ws(w['photo']), size: 74),
+                w.isEmpty ? Container(width: 74, height: 74, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: fillOf(sk.blank), border: Border.all(color: C.track, width: 1)), child: Icon(Icons.person_add_alt_1_outlined, size: 30, color: waitInk())) : rkFace(ws(w['name']), ws(w['photo']), size: 74),
                 const SizedBox(height: DS.s2),
-                m.Text(w.isEmpty ? wt('Choose A Person', 'व्यक्ती निवडा', 'व्यक्ति चुनें') : ws(w['name']), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
+                m.Text(w.isEmpty ? wt('Choose A Person', 'व्यक्ती निवडा', 'व्यक्ति चुनें') : ws(w['name']), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                 if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 13, fontWeight: go == null ? FontWeight.w400 : FontWeight.w600, color: go == null ? sk.muted : waitInk())),
               ]),
             ),
@@ -860,7 +861,7 @@ class _HandOverScreenState extends State<HandOverScreen> {
         backgroundColor: sk.bg,
         appBar: RoyalHead(title: wt('Hand Over', 'दुसऱ्याला द्या', 'दूसरे को सौंपें'), sub: ws(widget.task['what'])),
         bottomNavigationBar: Container(
-          decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? const Color(0xFFEFE6CC)))),
+          decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? C.line))),
           padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s3 + MediaQuery.viewPaddingOf(context).bottom),
           child: rkButton(p == null ? wt('Choose A Person', 'व्यक्ती निवडा', 'व्यक्ति चुनें') : wt('Hand Over To ${_first(ws(p['name']))}', '${_first(ws(p['name']))} यांना द्या', '${_first(ws(p['name']))} को सौंपें'), key: const Key('ho-go'), height: 52, size: 16, busy: busy, onTap: _go),
         ),
@@ -885,12 +886,12 @@ class _HandOverScreenState extends State<HandOverScreen> {
                 m.Text(wt('Share the old chat and files too?', 'जुना chat आणि files पण द्यायच्या?', 'पुराना chat और files भी दें?'), style: royal(15.5, sk.ink)),
                 const SizedBox(height: DS.s3),
                 rkSeg([('yes', null, wt('Yes', 'हो', 'हाँ')), ('no', null, wt('No', 'नाही', 'नहीं'))], share ? 'yes' : 'no', (k) => busy ? null : setState(() => share = k == 'yes'), prefix: 'ho-old-'),
-                if (busy && share && sent > 0) Padding(padding: const EdgeInsets.only(top: DS.s3), child: m.Text(wt('Sharing $sent of $n…', '$n पैकी $sent देत आहे…', '$n में से $sent दे रहा है…'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                if (busy && share && sent > 0) Padding(padding: const EdgeInsets.only(top: DS.s3), child: m.Text(wt('Sharing $sent of $n…', '$n पैकी $sent देत आहे…', '$n में से $sent दे रहा है…'), style: TextStyle(fontSize: 14, color: sk.muted))),
               ]),
             ),
           TextField(key: const Key('ho-note'), controller: note, enabled: !busy, minLines: 2, maxLines: 5, maxLength: 500, textCapitalization: TextCapitalization.sentences, decoration: hrInput(label: wt('Note (optional)', 'माहिती (हवी असेल तर)', 'Note (चाहें तो)')).copyWith(counterText: '')),
           const SizedBox(height: DS.s3),
-          m.Text(wt('Both get a message.', 'दोघांनाही message जातो.', 'दोनों को message जाता है।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: sk.muted)),
+          m.Text(wt('Both get a message.', 'दोघांनाही message जातो.', 'दोनों को message जाता है।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: sk.muted)),
         ]),
       ),
     );
@@ -1067,7 +1068,7 @@ class _TaskScreenState extends State<TaskScreen> {
     Widget fact(IconData i, String k, String v) => Container(
           padding: const EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.hair))),
-          child: Row(children: [Icon(i, size: 20, color: waitInk()), const SizedBox(width: DS.s3), m.Text(k, style: TextStyle(fontSize: 13.5, color: sk.muted)), const SizedBox(width: DS.s3), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)))]),
+          child: Row(children: [Icon(i, size: 20, color: waitInk()), const SizedBox(width: DS.s3), m.Text(k, style: TextStyle(fontSize: 14, color: sk.muted)), const SizedBox(width: DS.s3), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)))]),
         );
     final foot = review || (open && !widget.given) || (open && widget.given);
     return PopScope(
@@ -1078,7 +1079,7 @@ class _TaskScreenState extends State<TaskScreen> {
         bottomNavigationBar: !foot
             ? null
             : Container(
-                decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? const Color(0xFFEFE6CC)))),
+                decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? C.line))),
                 padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s3 + MediaQuery.viewPaddingOf(context).bottom),
                 child: review
                     ? Row(children: [
@@ -1091,7 +1092,7 @@ class _TaskScreenState extends State<TaskScreen> {
                             Expanded(child: rkButton(wt('Take back', 'परत घ्या', 'वापस लें'), key: const Key('mt-off'), kind: RK.red, height: 52, onTap: busy ? null : _cancel)),
                             const SizedBox(width: DS.s3),
                             Expanded(
-                                child: rkButton(wt('Remind', 'आठवण द्या', 'याद दिलाएँ'), key: const Key('mt-remind'), icon: Icons.notifications_active_rounded, height: 52, busy: busy, onTap: () async {
+                                child: rkButton(wt('Remind', 'आठवण द्या', 'याद दिलाएँ'), key: const Key('mt-remind'), icon: Icons.notifications_active_outlined, height: 52, busy: busy, onTap: () async {
                               setState(() => busy = true);
                               await remindTask(context, widget.ask, t);
                               if (mounted) setState(() => busy = false);
@@ -1110,9 +1111,9 @@ class _TaskScreenState extends State<TaskScreen> {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: m.Text(ws(t['what']), style: royal(18, sk.ink).copyWith(height: 1.3))), const SizedBox(width: DS.s2), rkTag(st.$1, st.$2)]),
             if (wn(t['papers']) > 0) Padding(padding: const EdgeInsets.only(top: DS.s3), child: WorkFiles(ask: widget.ask, of: {'task': t['id'], 'part': 'given'}, title: wt('Attached', 'जोडलेले', 'जुड़ा हुआ'))),
             const SizedBox(height: DS.s2),
-            fact(Icons.event_rounded, wt('Due', 'मुदत', 'अंतिम तारीख'), _cap(taskDay(ws(t['due']), widget.today))),
-            fact(Icons.person_rounded, widget.given ? wt('Given to', 'कोणाला दिले', 'किसे दिया') : wt('Given by', 'कोणी दिले', 'किसने दिया'), name),
-            if (at.isNotEmpty) fact(Icons.schedule_rounded, wt('Given at', 'कधी दिले', 'कब दिया'), _cap(_when(at, widget.today))),
+            fact(Icons.event_outlined, wt('Due', 'मुदत', 'अंतिम तारीख'), _cap(taskDay(ws(t['due']), widget.today))),
+            fact(Icons.person_outlined, widget.given ? wt('Given to', 'कोणाला दिले', 'किसे दिया') : wt('Given by', 'कोणी दिले', 'किसने दिया'), name),
+            if (at.isNotEmpty) fact(Icons.schedule_outlined, wt('Given at', 'कधी दिले', 'कब दिया'), _cap(_when(at, widget.today))),
             if (widget.given && open && t.containsKey('opened')) fact(Icons.done_all_rounded, wt('Opened', 'उघडले', 'खोला'), ws(t['opened']).isEmpty ? wt('Not opened yet', 'अजून उघडले नाही', 'अभी खोला नहीं') : _cap(_when(ws(t['opened']), widget.today))),
           ]),
           if (widget.chat && ws(w['id']).isNotEmpty)
@@ -1127,7 +1128,7 @@ class _TaskScreenState extends State<TaskScreen> {
                   child: Ink(
                     decoration: sk.box(radius: 22),
                     padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s3 + 3),
-                    child: Row(children: [Icon(Icons.forum_rounded, size: 22, color: waitInk()), const SizedBox(width: DS.s3), Expanded(child: m.Text(wt('Ask about this task', 'या कामाबद्दल विचारा', 'इस काम के बारे में पूछें'), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))), Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint)]),
+                    child: Row(children: [Icon(Icons.forum_outlined, size: 22, color: waitInk()), const SizedBox(width: DS.s3), Expanded(child: m.Text(wt('Ask about this task', 'या कामाबद्दल विचारा', 'इस काम के बारे में पूछें'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))), Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint)]),
                   ),
                 ),
               ),
@@ -1135,7 +1136,7 @@ class _TaskScreenState extends State<TaskScreen> {
           if (ws(d['at']).isNotEmpty)
             card(const Key('mt-update'), [
               m.Text(widget.given ? wt('Update from $first', '$first यांच्याकडून', '$first की ओर से') : wt('Your update', 'तुम्ही पाठवलेले', 'आपका update'), style: royal(16.5, sk.ink)),
-              if (ws(d['note']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(ws(d['note']), key: const Key('wa-note'), style: TextStyle(fontSize: 15, color: sk.ink, height: 1.4))),
+              if (ws(d['note']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(ws(d['note']), key: const Key('wa-note'), style: TextStyle(fontSize: 16, color: sk.ink, height: 1.4))),
               if (has) Padding(padding: const EdgeInsets.only(top: DS.s3), child: WorkFiles(ask: widget.ask, of: {'task': t['id'], 'part': 'done'}, title: ws(t['what']))),
               if (!has && ws(d['note']).isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(wt('Marked as done. No note or photo was added.', 'पूर्ण झाले असे सांगितले. माहिती किंवा photo जोडलेला नाही.', 'पूरा बताया। कोई note या photo नहीं।'), style: TextStyle(fontSize: 14, color: sk.muted))),
             ]),
@@ -1166,14 +1167,14 @@ class _TaskScreenState extends State<TaskScreen> {
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Column(children: [
-              Icon(x.$3 ? Icons.check_circle_rounded : Icons.radio_button_checked_rounded, size: 24, color: x.$3 ? const Color(0xFFD9A93F) : sk.ink),
-              if (i < l.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: const Color(0x80D9A93F))),
+              Icon(x.$3 ? Icons.check_circle_outlined : Icons.radio_button_checked_outlined, size: 24, color: x.$3 ? C.gold : sk.ink),
+              if (i < l.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: const Color(0x80F1CC78))),
             ]),
             const SizedBox(width: DS.s3),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(top: 2, bottom: i < l.length - 1 ? DS.s4 : 0),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(x.$1, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)), if (x.$2.isNotEmpty) m.Text(x.$2, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))]),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(x.$1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)), if (x.$2.isNotEmpty) m.Text(x.$2, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))]),
               ),
             ),
           ]),
@@ -1253,7 +1254,7 @@ class _AllSitesViewState extends State<AllSitesView> {
     final show = [for (final s in sites) if (f.isEmpty || '${s.$2['name']} ${s.$2['code']}'.toLowerCase().contains(f)) s], found = f.length < 2 ? const <Map>[] : [for (final t in rows) if (_siteHit(j!, t, f)) t].take(80).toList();
     Widget num(String k, String t, String v) => Expanded(
           child: Column(children: [
-            m.Text(v, key: Key('al-$k'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, color: Royal.gold, height: 1.2)),
+            m.Text(v, key: Key('al-$k'), style: const TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.2)),
             FittedBox(fit: BoxFit.scaleDown, child: m.Text(t, maxLines: 1, style: const TextStyle(fontSize: 13, color: Colors.white))),
           ]),
         );
@@ -1269,7 +1270,7 @@ class _AllSitesViewState extends State<AllSitesView> {
             Container(
               margin: const EdgeInsets.only(bottom: DS.s3),
               padding: const EdgeInsets.symmetric(vertical: DS.s4, horizontal: DS.s2),
-              decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFD9A93F), width: 1.2)),
+              decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.track, width: 1)),
               child: Row(children: [num('run', wt('Running', 'चालू', 'चालू'), '${sum('running') + sum('review')}'), num('late', wt('Late', 'उशीर', 'देर'), '${sum('late')}'), num('done', wt('Done', 'झाली', 'हुए'), '${sum('completed')}')]),
             ),
           if (show.isNotEmpty)
@@ -1277,7 +1278,7 @@ class _AllSitesViewState extends State<AllSitesView> {
               for (final (i, (t, x)) in show.indexed)
                 waLine(
                   key: Key('al-${x['code']}'),
-                  lead: taskSign(icon: Icons.apartment_rounded, size: 50),
+                  lead: taskSign(icon: Icons.apartment_outlined, size: 50),
                   name: ws(x['name']),
                   words: ws(t?['what']),
                   at: _lastAt(t ?? const {}),
@@ -1315,7 +1316,7 @@ class _SiteTasksScreenState extends State<SiteTasksScreen> {
       showDragHandle: true,
       builder: (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final (k, t) in [('', wt('All Tasks', 'सगळी कामे', 'सभी काम')), ('late', wt('Late', 'उशीर झालेली', 'देर से')), ('today', wt('Due Today', 'आजची', 'आज तक')), ('check', wt('To Check', 'तपासायची', 'जाँचने हैं'))])
-          ListTile(key: Key('al-f-$k'), contentPadding: const EdgeInsets.symmetric(horizontal: DS.s5), title: m.Text(t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)), trailing: view == k ? Icon(Icons.check_circle_rounded, color: waitInk()) : null, onTap: () => Navigator.of(c).pop(k)),
+          ListTile(key: Key('al-f-$k'), contentPadding: const EdgeInsets.symmetric(horizontal: DS.s5), title: m.Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), trailing: view == k ? Icon(Icons.check_circle_outlined, color: waitInk()) : null, onTap: () => Navigator.of(c).pop(k)),
         const SizedBox(height: DS.s4),
       ]),
     );
@@ -1330,7 +1331,7 @@ class _SiteTasksScreenState extends State<SiteTasksScreen> {
     final run = wn(widget.site['running']).round() + wn(widget.site['review']).round(), late = wn(widget.site['late']).round();
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: RoyalHead(title: ws(widget.site['name']), sub: [wt('$run running', '$run चालू', '$run चालू'), if (late > 0) wt('$late late', '$late उशीर', '$late देर')].join(', '), end: Builder(builder: (_) => hrIconBox(Icons.tune_rounded, key: const Key('al-filter'), size: 42, icon: 21, tooltip: 'Filter', onTap: _filter))),
+      appBar: RoyalHead(title: ws(widget.site['name']), sub: [wt('$run running', '$run चालू', '$run चालू'), if (late > 0) wt('$late late', '$late उशीर', '$late देर')].join(', '), end: Builder(builder: (_) => hrIconBox(Icons.tune_outlined, key: const Key('al-filter'), size: 42, icon: 21, tooltip: 'Filter', onTap: _filter))),
       body: ListView(key: const Key('al-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(pad, DS.s4, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
         Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: searchBox(const Key('al-q'), wt('Search a name or task', 'नाव किंवा काम शोधा', 'नाम या काम खोजें'), (v) => setState(() => q = v))),
         if (rows.isNotEmpty) waList([for (final (i, t) in rows.take(300).indexed) _siteTask(context, widget.ask, widget.j, t, end: i == rows.length - 1)]),
@@ -1349,16 +1350,16 @@ class SiteTaskScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     LangScope.of(context);
     final today = ws(j['today']), to = _whoOf(j, t['to']), by = {'name': t['by'], ..._whoOf(j, t['by_id'])}, pad = DS.page(MediaQuery.sizeOf(context).width), st = _sitePill(t, today), site = wl(j['sites']).where((s) => ws(s['code']) == ws(t['site'])).firstOrNull, files = wn(t['files']).round(), time = ws(t['time']);
-    Widget one(Map w, String sub) => Expanded(child: Column(children: [rkFace(ws(w['name']), ws(w['photo']), size: 74), const SizedBox(height: DS.s2), m.Text(ws(w['name']), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)), m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted))]));
+    Widget one(Map w, String sub) => Expanded(child: Column(children: [rkFace(ws(w['name']), ws(w['photo']), size: 74), const SizedBox(height: DS.s2), m.Text(ws(w['name']), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)), m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted))]));
     Widget fact(IconData i, String k, String v) => Container(
           padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(border: Border(top: BorderSide(color: sk.hair))),
-          child: Row(children: [Icon(i, size: 22, color: waitInk()), const SizedBox(width: DS.s3), m.Text(k, style: TextStyle(fontSize: 14, color: sk.muted)), const SizedBox(width: DS.s3), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))]),
+          child: Row(children: [Icon(i, size: 22, color: waitInk()), const SizedBox(width: DS.s3), m.Text(k, style: TextStyle(fontSize: 14, color: sk.muted)), const SizedBox(width: DS.s3), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)))]),
         );
     final road = [
       (Icons.add_task_rounded, waitInk(), wt('Assigned', 'दिले', 'दिया'), ws(t['given_at'])),
-      if (ws(t['opened']).isNotEmpty) (Icons.visibility_rounded, sk.link, wt('Opened by ${_first(ws(to['name']))}', '${_first(ws(to['name']))} यांनी उघडले', '${_first(ws(to['name']))} ने खोला'), ws(t['opened'])),
-      if (!_open(t)) (Icons.check_circle_rounded, doneInk(), wt('Marked Done', 'पूर्ण झाले सांगितले', 'पूरा बताया'), ws(t['done_at'])),
+      if (ws(t['opened']).isNotEmpty) (Icons.visibility_outlined, sk.link, wt('Opened by ${_first(ws(to['name']))}', '${_first(ws(to['name']))} यांनी उघडले', '${_first(ws(to['name']))} ने खोला'), ws(t['opened'])),
+      if (!_open(t)) (Icons.check_circle_outlined, doneInk(), wt('Marked Done', 'पूर्ण झाले सांगितले', 'पूरा बताया'), ws(t['done_at'])),
     ];
     return Scaffold(
       backgroundColor: sk.bg,
@@ -1371,9 +1372,9 @@ class SiteTaskScreen extends StatelessWidget {
           child: Column(children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [one(by, wt('Assigned by', 'कोणी दिले', 'किसने दिया')), Padding(padding: const EdgeInsets.only(top: 24), child: Icon(Icons.arrow_forward_rounded, size: 28, color: waitInk())), one(to, wt('Has it now', 'आता यांच्याकडे', 'अभी इनके पास'))]),
             const SizedBox(height: DS.s3),
-            fact(Icons.event_rounded, wt('Last Date', 'शेवटची तारीख', 'अंतिम तारीख'), [_cap(taskDay(ws(t['due']), today)), if (time.isNotEmpty) ampm(time)].join(', ')),
-            fact(Icons.flag_rounded, wt('Now', 'आता', 'अभी'), st.$1),
-            if (files > 0) fact(Icons.attach_file_rounded, 'Files', '$files'),
+            fact(Icons.event_outlined, wt('Last Date', 'शेवटची तारीख', 'अंतिम तारीख'), [_cap(taskDay(ws(t['due']), today)), if (time.isNotEmpty) ampm(time)].join(', ')),
+            fact(Icons.flag_outlined, wt('Now', 'आता', 'अभी'), st.$1),
+            if (files > 0) fact(Icons.attach_file_outlined, 'Files', '$files'),
             if (files > 0) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: Align(alignment: Alignment.centerLeft, child: WorkFiles(ask: ask, of: {'task': t['id'], 'part': _open(t) ? 'given' : 'done'}, title: ws(t['what'])))),
           ]),
         ),
@@ -1385,14 +1386,14 @@ class SiteTaskScreen extends StatelessWidget {
             for (final (i, x) in road.indexed)
               Padding(
                 padding: EdgeInsets.only(bottom: i == road.length - 1 ? 0 : DS.s3 + 1),
-                child: Row(children: [Icon(x.$1, size: 25, color: x.$2), const SizedBox(width: DS.s3), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(x.$3, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)), m.Text(_cap(_when(x.$4, today)), style: TextStyle(fontSize: 13, color: sk.muted))]))]),
+                child: Row(children: [Icon(x.$1, size: 25, color: x.$2), const SizedBox(width: DS.s3), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(x.$3, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)), m.Text(_cap(_when(x.$4, today)), style: TextStyle(fontSize: 13, color: sk.muted))]))]),
               ),
           ]),
         ),
         Container(
           padding: const EdgeInsets.all(DS.s4),
           decoration: sk.box(radius: 22),
-          child: Row(children: [Icon(Icons.lock_rounded, size: 21, color: sk.muted), const SizedBox(width: DS.s3), Expanded(child: m.Text(wt('Chat is seen only by the people of this task.', 'Chat फक्त या कामातल्या लोकांनाच दिसतो.', 'Chat केवल इस काम के लोगों को दिखता है।'), style: TextStyle(fontSize: 13.8, color: sk.muted, height: 1.4)))]),
+          child: Row(children: [Icon(Icons.lock_outlined, size: 21, color: sk.muted), const SizedBox(width: DS.s3), Expanded(child: m.Text(wt('Chat is seen only by the people of this task.', 'Chat फक्त या कामातल्या लोकांनाच दिसतो.', 'Chat केवल इस काम के लोगों को दिखता है।'), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4)))]),
         ),
       ]),
     );

@@ -20,6 +20,7 @@ import 'attend_reqs.dart' show HrAsk;
 import 'leave.dart' show leaveHero;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import 'messages.dart' show FileHold, FilesRow;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(Object? v) {
@@ -27,7 +28,7 @@ String _dmy(Object? v) {
   return d.length >= 10 ? '${d.substring(8, 10)}-${d.substring(5, 7)}-${d.substring(0, 4)}' : d;
 }
 
-Color get _red => sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E);
+Color get _red => C.bad;
 
 /// ₹ 1,67,500 – the Indian way; paise only when there are any
 String rupees(num v) {
@@ -59,38 +60,38 @@ String _value(Map l) => '${l['v']}' == 'Yes' ? _t('Yes', 'हो') : '${l['v']}'
 
 /// the sign of a kind of thing: icon, soft colour, ink (salary_cost.dart shows the same)
 (IconData, Color, Color) assetLook(String type) => switch (type) {
-      'laptop' => (Icons.laptop_mac_rounded, const Color(0xFFE0E9FC), const Color(0xFF1F55C4)),
-      'macbook' => (Icons.laptop_mac_rounded, const Color(0xFFE6E8EE), const Color(0xFF3A4356)),
-      'mobile' => (Icons.smartphone_rounded, const Color(0xFFDDE3F3), const Color(0xFF13214A)),
-      'sim' => (Icons.sim_card_outlined, const Color(0xFFFFF0CC), const Color(0xFF8A5A00)),
-      'bike' => (Icons.two_wheeler_rounded, const Color(0xFFFDE2E0), const Color(0xFFB4231A)),
-      'car' => (Icons.directions_car_rounded, const Color(0xFFFFF0CC), const Color(0xFF8A5A00)),      // (3.262.0) the type "Car" of rcl-hr step 45
-      _ => (Icons.devices_other_rounded, const Color(0xFFE4EEF7), const Color(0xFF3F74A0)),
+      'laptop' => (Icons.laptop_mac_outlined, C.inset, C.muted),
+      'macbook' => (Icons.laptop_mac_outlined, C.inset, C.brandInk),
+      'mobile' => (Icons.smartphone_outlined, C.inset, C.ink),
+      'sim' => (Icons.sim_card_outlined, C.inset, C.gold),
+      'bike' => (Icons.two_wheeler_outlined, C.badSoft, C.bad),
+      'car' => (Icons.directions_car_outlined, C.inset, C.gold),      // (3.262.0) the type "Car" of rcl-hr step 45
+      _ => (Icons.devices_other_outlined, C.inset, C.muted),
     };
 
 (IconData, Color, Color) _look(String type) {
   final (i, bg, ink) = assetLook(type);
-  return sk.dark ? (i, Color.alphaBlend(bg.withValues(alpha: .16), sk.card), Color.lerp(ink, Colors.white, .55)!) : (i, bg, ink);
+  return (i, bg, ink);
 }
 
 Widget _sign(String type, {double size = 46}) {
   final (i, bg, ink) = _look(type);
-  return Container(width: size, height: size, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(size * .28)), child: Icon(i, size: size * .54, color: ink));
+  return Container(width: size, height: size, decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(size * .28)), child: Icon(i, size: size * .54, color: ink));
 }
 
 Widget _chip(String text, Color bg, Color ink, {Key? key}) => Container(
     key: key,
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(color: sk.dark ? ink.withValues(alpha: .22) : bg, borderRadius: BorderRadius.circular(99)),
-    child: m.Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.dark ? Color.lerp(ink, Colors.white, .6) : ink)));
+    decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(99)),
+    child: m.Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)));
 
 /// what is said under one thing: he said something · it waits for him · its paper ends · received
 Widget? _state(Map a) {
   final told = a['told'] as Map?, k = '${a['answer'] ?? ''}', id = a['give'];
-  if (told != null) return _chip('${told['kind']}' == 'lost' ? _t('Lost. HR has been informed.', 'हरवली – HR ला कळवले') : _t('Damaged. HR has been informed.', 'बिघडली – HR ला कळवले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
-  if (k == 'no') return _chip(_t('Not received. HR has been informed.', 'मिळाली नाही – HR ला कळवले'), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
-  if (k.isEmpty) return _chip(_t('Confirm', 'Confirm करा'), const Color(0xFFFFF0CC), const Color(0xFF7A5200), key: Key('ma-st-$id'));
-  if ('${a['ends'] ?? ''}'.isNotEmpty) return _chip(_endsText(a), const Color(0xFFFDE2E0), const Color(0xFFA3211A), key: Key('ma-st-$id'));
+  if (told != null) return _chip('${told['kind']}' == 'lost' ? _t('Lost. HR has been informed.', 'हरवली – HR ला कळवले') : _t('Damaged. HR has been informed.', 'बिघडली – HR ला कळवले'), C.badSoft, C.bad, key: Key('ma-st-$id'));
+  if (k == 'no') return _chip(_t('Not received. HR has been informed.', 'मिळाली नाही – HR ला कळवले'), C.badSoft, C.bad, key: Key('ma-st-$id'));
+  if (k.isEmpty) return _chip(_t('Confirm', 'Confirm करा'), C.inset, C.gold, key: Key('ma-st-$id'));
+  if ('${a['ends'] ?? ''}'.isNotEmpty) return _chip(_endsText(a), C.badSoft, C.bad, key: Key('ma-st-$id'));
   return null;
 }
 
@@ -174,7 +175,7 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
       key: Key('ma-wait-${a['give']}'),
       margin: const EdgeInsets.only(bottom: DS.s3),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF2A2519) : const Color(0xFFFFFBEF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFDDAD40), width: 1.2)),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.track, width: 1)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         InkWell(
           onTap: () => _open(a),
@@ -183,8 +184,8 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
             const SizedBox(width: 12),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              m.Text('${a['name']}', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
-              m.Text(_t('Given to you on ${_dmy(a['since'])}', '${_dmy(a['since'])} ला तुम्हाला दिली'), style: TextStyle(fontSize: 13.5, color: sk.muted)),
+              m.Text('${a['name']}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
+              m.Text(_t('Given to you on ${_dmy(a['since'])}', '${_dmy(a['since'])} ला तुम्हाला दिली'), style: TextStyle(fontSize: 14, color: sk.muted)),
             ])),
           ]),
         ),
@@ -192,7 +193,7 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
         for (final l in (a['lines'] as List? ?? const []).whereType<Map>().take(6)) _line(_name(l), _value(l), red: l['end'] == true),
         if (worth.isNotEmpty) _line(a['rent'] != null ? _t('Rent', 'भाडे') : _t('Value', 'किंमत'), worth),
         const SizedBox(height: 6),
-        Text('Have you received it?', mr: 'तुम्हाला मिळाली का?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+        Text('Have you received it?', mr: 'तुम्हाला मिळाली का?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(flex: 3, child: hrButton('Yes, received', 'हो, मिळाली', key: Key('ma-yes-${a['give']}'), busy: on, onTap: busy != null ? null : () => _answer(a, true))),
@@ -205,7 +206,7 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
                     key: Key('ma-no-${a['give']}'),
                     style: OutlinedButton.styleFrom(backgroundColor: sk.card, side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                     onPressed: busy != null ? null : () => _answer(a, false),
-                    child: Text('No', mr: 'नाही', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _red))),
+                    child: Text('No', mr: 'नाही', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _red))),
               )),
         ]),
       ]),
@@ -233,11 +234,11 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
                   SizedBox(
                     width: double.infinity, // the value stands at the right end
                     child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, runSpacing: 2, children: [
-                      m.Text('${a['name']}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink)),
-                      if (worth.isNotEmpty) m.Text(worth, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+                      m.Text('${a['name']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                      if (worth.isNotEmpty) m.Text(worth, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
                     ]),
                   ),
-                  m.Text('${a['short'] ?? ''}'.isNotEmpty ? '${a['short']}' : _t('Since ${_dmy(a['since'])}', '${_dmy(a['since'])} पासून'), style: TextStyle(fontSize: 13.5, color: sk.muted)),
+                  m.Text('${a['short'] ?? ''}'.isNotEmpty ? '${a['short']}' : _t('Since ${_dmy(a['since'])}', '${_dmy(a['since'])} पासून'), style: TextStyle(fontSize: 14, color: sk.muted)),
                   if (st != null) Padding(padding: const EdgeInsets.only(top: 7), child: st),
                 ]),
               ),
@@ -264,7 +265,7 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
                   constraints: const BoxConstraints(maxWidth: 640),
                   child: ListView(key: const Key('ma-page'), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(pad, 8, pad, 28), children: [
                     if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('ma-err')),
-                    if (j != null && rows.isEmpty) hrCard([Text('No company asset is with you now.', mr: 'सध्या कंपनीची कोणतीही वस्तू तुमच्याकडे नाही.', key: const Key('ma-none'), style: TextStyle(fontSize: 15, height: 1.4, color: sk.ink))]),
+                    if (j != null && rows.isEmpty) hrCard([Text('No company asset is with you now.', mr: 'सध्या कंपनीची कोणतीही वस्तू तुमच्याकडे नाही.', key: const Key('ma-none'), style: TextStyle(fontSize: 16, height: 1.4, color: sk.ink))]),
                     if (top != null) _waits(top),
                     if (top == null && rows.isNotEmpty) ...[
                       leaveHero(
@@ -272,14 +273,14 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
                         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                           Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            const Text('With you now', mr: 'तुमच्याकडे सध्या', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EA))),
-                            m.Text('${rows.length}', key: const Key('ma-n'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFFF2CC62))),
+                            const Text('With you now', mr: 'तुमच्याकडे सध्या', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.onBrandSoft)),
+                            m.Text('${rows.length}', key: const Key('ma-n'), style: const TextStyle(fontFamily: 'Inter', fontSize: 28, fontWeight: FontWeight.w600, color: C.goldOnBrand)),
                           ])),
                           if (total > 0)
                             Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                              const Text('Total value', mr: 'एकूण किंमत', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EA))),
-                              FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(total), key: const Key('ma-value'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white))),
+                              const Text('Total value', mr: 'एकूण किंमत', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.onBrandSoft)),
+                              FittedBox(fit: BoxFit.scaleDown, child: m.Text(rupees(total), key: const Key('ma-value'), style: const TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white))),
                             ])),
                         ]),
                       ),
@@ -306,9 +307,9 @@ class _MyAssetsScreenState extends State<MyAssetsScreen> {
 Widget _line(String name, String v, {bool red = false}) => Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(flex: 4, child: m.Text(name, style: TextStyle(fontSize: 14.5, color: sk.muted))),
+        Expanded(flex: 4, child: m.Text(name, style: TextStyle(fontSize: 14, color: sk.muted))),
         const SizedBox(width: 10),
-        Expanded(flex: 6, child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14.5, height: 1.3, fontWeight: FontWeight.w700, color: red ? _red : sk.ink))),
+        Expanded(flex: 6, child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600, color: red ? _red : sk.ink))),
       ]),
     );
 
@@ -322,7 +323,7 @@ Future<String?> _askText(BuildContext context, {required String title, required 
         title: m.Text(title),
         scrollable: true,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          m.Text(body, style: const TextStyle(fontSize: 15, height: 1.4)),
+          m.Text(body, style: const TextStyle(fontSize: 16, height: 1.4)),
           const SizedBox(height: 14),
           TextField(key: const Key('ma-text'), controller: t, maxLength: 300, minLines: 2, maxLines: 5, onChanged: (_) => set(() {}), decoration: InputDecoration(hintText: hint, border: const OutlineInputBorder())),
           if (files != null) FilesRow(files, button: true),
@@ -383,7 +384,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
       builder: (_) => HrLook(child: Builder(builder: (c) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          m.Text('${a['name']}', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
+          m.Text('${a['name']}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: 14),
           for (final (k, en, mr, i) in [('lost', 'It is lost', 'हरवली आहे', Icons.search_off_rounded), ('damaged', 'It is damaged', 'बिघडली आहे', Icons.build_circle_outlined)])
             ListTile(key: Key('ma-$k'), contentPadding: EdgeInsets.zero, minTileHeight: 54, leading: Icon(i, color: _red), title: Text(en, mr: mr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), onTap: () => Navigator.pop(c, k)),
@@ -428,7 +429,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
                   key: const Key('ma-tell'),
                   style: OutlinedButton.styleFrom(backgroundColor: sk.card, side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   onPressed: busy ? null : _tell,
-                  child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : FittedBox(fit: BoxFit.scaleDown, child: Text('Lost or damaged? Inform HR', mr: 'हरवली किंवा बिघडली? HR ला कळवा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _red)))),
+                  child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : FittedBox(fit: BoxFit.scaleDown, child: Text('Lost or damaged? Inform HR', mr: 'हरवली किंवा बिघडली? HR ला कळवा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _red)))),
             ),
           ),
         ),
@@ -442,7 +443,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
                 child: Container(
                     height: 168,
                     clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.line)),
+                    decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.line)),
                     child: pic != null ? SizedBox.expand(child: Image.memory(pic!, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => Icon(icon, size: 76, color: sk.faint))) : Icon(icon, size: 76, color: sk.faint)),
               ),
               const SizedBox(height: DS.s3),
@@ -465,7 +466,7 @@ class _MyAssetScreenState extends State<MyAssetScreen> {
                     child: Ink(
                       decoration: sk.box(),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                      child: Row(children: [Expanded(child: m.Text(papers.map(_paper).toSet().join(' · '), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
+                      child: Row(children: [Expanded(child: m.Text(papers.map(_paper).toSet().join(' · '), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))), Icon(Icons.chevron_right_rounded, color: sk.faint)]),
                     ),
                   ),
                 ),
@@ -503,9 +504,9 @@ class _BeforeScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      m.Text('${a['name']}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink)),
-                      if ('${a['short'] ?? ''}'.isNotEmpty) m.Text('${a['short']}', style: TextStyle(fontSize: 13.5, color: sk.muted)),
-                      m.Text('${_dmy(a['since'])} – ${_dmy(a['back_on'])}, ${how(a)}', style: TextStyle(fontSize: 13.5, color: sk.muted)),
+                      m.Text('${a['name']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                      if ('${a['short'] ?? ''}'.isNotEmpty) m.Text('${a['short']}', style: TextStyle(fontSize: 14, color: sk.muted)),
+                      m.Text('${_dmy(a['since'])} – ${_dmy(a['back_on'])}, ${how(a)}', style: TextStyle(fontSize: 14, color: sk.muted)),
                     ])),
                   ]),
                 ),

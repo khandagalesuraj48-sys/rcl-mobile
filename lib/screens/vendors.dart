@@ -35,6 +35,7 @@ import 'machinery.dart' show toneOf, softOf;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 Future<void> openVendors(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VendorMasterScreen()));
 
@@ -123,10 +124,10 @@ class _VendorMasterScreenState extends State<VendorMasterScreen> {
     final list = vendorsShown(all, q, st, ty: ty), nMat = all.where((v) => v['type'] == kMatSup).length;
     final unsaved = [for (final v in all) if (v['saved'] != true) '${v['name']}'];
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Vendor Master', 'व्हेंडर मास्टर', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Vendor Master', 'व्हेंडर मास्टर', size: 20, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('vendors'), 
-          if (can) IconButton(key: const Key('v-new'), tooltip: tr('+ New vendor'), onPressed: () => _open(null), icon: const Icon(Icons.person_add_alt_1_rounded)),
+          if (can) IconButton(key: const Key('v-new'), tooltip: tr('+ New vendor'), onPressed: () => _open(null), icon: const Icon(Icons.person_add_alt_1_outlined)),
           IconButton(tooltip: tr('Refresh'), onPressed: loading ? null : _load, icon: const Icon(Icons.refresh_rounded)),
         ]),
       ),
@@ -149,7 +150,7 @@ class _VendorMasterScreenState extends State<VendorMasterScreen> {
           if (unsaved.isNotEmpty && can)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: OutlinedButton.icon(key: const Key('v-mkall'), onPressed: busy.isEmpty ? () => _mkAll(unsaved) : null, icon: const Icon(Icons.group_add_rounded), label: Text('Save all ${unsaved.length} owners as vendors')),
+              child: OutlinedButton.icon(key: const Key('v-mkall'), onPressed: busy.isEmpty ? () => _mkAll(unsaved) : null, icon: const Icon(Icons.group_add_outlined), label: Text('Save all ${unsaved.length} owners as vendors')),
             ),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 10),
@@ -173,13 +174,13 @@ class _VendorMasterScreenState extends State<VendorMasterScreen> {
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(name, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
+          Expanded(child: Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
           Pill(stt.$1, color: toneOf(stt.$2), bg: softOf(stt.$2)),
         ]),
         if (v['type'] == kMatSup) Padding(padding: const EdgeInsets.only(top: 4), child: Pill('Material Supplier', key: Key('vms-$name'), color: C.slate, bg: C.slateSoft)),
         if ('${v['ownership'] ?? ''}'.isNotEmpty) Text('${v['ownership']}', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 6),
-        Text('${ms.length} asset${ms.length == 1 ? '' : 's'}${ms.isEmpty ? '' : ': ${ms.take(3).map((m) => m['id']).join(', ')}${ms.length > 3 ? '…' : ''}'}', style: const TextStyle(fontSize: 13.5)),
+        Text('${ms.length} asset${ms.length == 1 ? '' : 's'}${ms.isEmpty ? '' : ': ${ms.take(3).map((m) => m['id']).join(', ')}${ms.length > 3 ? '…' : ''}'}', style: const TextStyle(fontSize: 14)),
         const SizedBox(height: 6),
         Wrap(spacing: 6, runSpacing: 6, children: [
           Pill('Mobile: ${'${v['phone'] ?? ''}'.isEmpty ? '–' : v['phone']}', color: C.slate, bg: C.slateSoft),
@@ -191,14 +192,14 @@ class _VendorMasterScreenState extends State<VendorMasterScreen> {
         if (vendorDocCount(v) > 0)      // (3.59.0) its documents – to see, print, download
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: TextButton.icon(key: Key('vdocs-$name'), onPressed: () => openVendorDocs(context, name), icon: const Icon(Icons.attach_file_rounded, size: 18), label: Text('Documents (${vendorDocCount(v)})')),
+            child: TextButton.icon(key: Key('vdocs-$name'), onPressed: () => openVendorDocs(context, name), icon: const Icon(Icons.attach_file_outlined, size: 18), label: Text('Documents (${vendorDocCount(v)})')),
           ),
         if (can) ...[
           const SizedBox(height: 8),
           Wrap(spacing: 4, children: [
-            TextButton.icon(key: Key('ve-$name'), onPressed: () => _open(v), icon: const Icon(Icons.edit_rounded, size: 18), label: Text(v['saved'] == true ? 'Edit' : 'Fill details')),
+            TextButton.icon(key: Key('ve-$name'), onPressed: () => _open(v), icon: const Icon(Icons.edit_outlined, size: 18), label: Text(v['saved'] == true ? 'Edit' : 'Fill details')),
             TextButton.icon(key: Key('vb-$name'), onPressed: () => _boq(v), icon: const Icon(Icons.description_outlined, size: 18), label: Text((v['boqs'] ?? 0) == 0 ? 'Make BOQ' : 'BOQs')),
-            if (v['saved'] == true) TextButton.icon(key: Key('vd-$name'), style: TextButton.styleFrom(foregroundColor: C.red), onPressed: () => _delete(v), icon: const Icon(Icons.delete_outline_rounded, size: 18), label: Text('Delete')),
+            if (v['saved'] == true) TextButton.icon(key: Key('vd-$name'), style: TextButton.styleFrom(foregroundColor: C.bad), onPressed: () => _delete(v), icon: const Icon(Icons.delete_outlined, size: 18), label: Text('Delete')),
           ]),
         ],
       ]),
@@ -227,7 +228,7 @@ class _VendorMasterScreenState extends State<VendorMasterScreen> {
         builder: (c) => SizedBox(
           height: MediaQuery.of(c).size.height * .8,
           child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${v['name']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text('${v['name']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             for (final x in [
               ('Owner Name', v['owner']),      // (3.59.0)
@@ -238,7 +239,7 @@ class _VendorMasterScreenState extends State<VendorMasterScreen> {
               InfoRow(x.$1, '${x.$2 ?? ''}'),
             if (vendorDocCount(v) > 0) ...[
               const SizedBox(height: 8),
-              OutlinedButton.icon(key: const Key('vview-docs'), onPressed: () => openVendorDocs(c, '${v['name']}'), icon: const Icon(Icons.attach_file_rounded), label: Text('Documents (${vendorDocCount(v)})')),
+              OutlinedButton.icon(key: const Key('vview-docs'), onPressed: () => openVendorDocs(c, '${v['name']}'), icon: const Icon(Icons.attach_file_outlined), label: Text('Documents (${vendorDocCount(v)})')),
             ],
             const SizedBox(height: 8),
             FormHead('Assets'),
@@ -357,11 +358,11 @@ class _VendorFormScreenState extends State<VendorFormScreen> {
       key: Key('vfd-$kind'),
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
       child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-          Text(n > 0 ? '$n file(s)' : 'none', key: Key('vfd-n-$kind'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          Text(n > 0 ? '$n file(s)' : 'none', key: Key('vfd-n-$kind'), style: const TextStyle(fontSize: 13, color: C.muted)),
         ])),
         if (n > 0) TextButton(key: Key('vfd-v-$kind'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AttViewer(files: l, title: label))), child: Text('View')),
         if (widget.docsOn && can) TextButton(key: Key('vfd-a-$kind'), onPressed: busy ? null : () => _docKind(kind), child: Text(n > 0 ? 'Add / change' : 'Add')),
@@ -507,19 +508,19 @@ class _VendorFormScreenState extends State<VendorFormScreen> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (ok) const Padding(padding: EdgeInsets.only(right: 4, top: 1), child: Icon(Icons.check_circle_rounded, size: 16, color: C.greenDark)),
-          Expanded(child: Text(ok ? h.substring(2) : h, style: TextStyle(fontSize: 12.5, color: bad ? C.red : C.greenDark, height: 1.3))),
+          if (ok) const Padding(padding: EdgeInsets.only(right: 4, top: 1), child: Icon(Icons.check_circle_outlined, size: 16, color: C.greenDark)),
+          Expanded(child: Text(ok ? h.substring(2) : h, style: TextStyle(fontSize: 13, color: bad ? C.red : C.greenDark, height: 1.3))),
         ]),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(isNew ? 'New vendor' : '${saved ? 'Vendor details – ' : 'Fill vendor details – '}${v!['name']}', maxLines: 1, overflow: TextOverflow.ellipsis), actions: withAsk([const GuideButton('vendors')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(isNew ? 'New vendor' : '${saved ? 'Vendor details – ' : 'Fill vendor details – '}${v!['name']}', maxLines: 1, overflow: TextOverflow.ellipsis), actions: withAsk([const GuideButton('vendors')])),
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(ms.isNotEmpty ? '${ms.length} asset(s): ${ms.map((m) => '${m['id']} (${m['ownership']})').join(', ')}' : 'No assets yet – in Asset Master pick this vendor for its machinery.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 12),
         // (3.59.0, Mechanical update-184, "vendor name tr tith company name as banaw ani ajun ek fild kr owner name")
         TextBox(key: const Key('vf-name'), label: 'Company Name *', controller: t['name']!, hint: "the vendor's company / firm name"),
-        if (!isNew) Padding(padding: const EdgeInsets.fromLTRB(6, 4, 6, 0), child: Text('Changing the name renames this vendor everywhere: its assets, BOQs, bills, payments, debit notes and Log Book entries follow to the new name.', style: const TextStyle(fontSize: 12, color: C.faint))),
+        if (!isNew) Padding(padding: const EdgeInsets.fromLTRB(6, 4, 6, 0), child: Text('Changing the name renames this vendor everywhere: its assets, BOQs, bills, payments, debit notes and Log Book entries follow to the new name.', style: const TextStyle(fontSize: 13, color: C.faint))),
         gap(),
         if (ownerShown) ...[
           TextBox(key: const Key('vf-owner'), label: 'Owner Name', controller: t['owner']!, enabled: widget.docsOn),
@@ -573,7 +574,7 @@ class _VendorFormScreenState extends State<VendorFormScreen> {
         if (!widget.docsOn)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text('The Owner Name and the documents cannot be kept yet at this site – the Admin runs sql/supabase_step1zj_vendor_papers.sql once in Supabase → SQL Editor (in every site).', key: const Key('vf-docs-note'), style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+            child: Text('The Owner Name and the documents cannot be kept yet at this site – the Admin runs sql/supabase_step1zj_vendor_papers.sql once in Supabase → SQL Editor (in every site).', key: const Key('vf-docs-note'), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           ),
         for (final k in kVendorDocKinds) _docRow(k.$1, k.$2, can),
         if (err.isNotEmpty) InfoLine(err, bad: true),
@@ -601,7 +602,7 @@ class _DocKindScreenState extends State<_DocKindScreen> {
   late final files = widget.files;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('${widget.title} – ${widget.sub}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: Text('${widget.title} – ${widget.sub}', maxLines: 1, overflow: TextOverflow.ellipsis)),
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
@@ -609,7 +610,7 @@ class _DocKindScreenState extends State<_DocKindScreen> {
           ),
         ),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 20), children: [
-          Text('A PDF or a photo – up to 10. They are kept when you press Save vendor.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+          Text('A PDF or a photo – up to 10. They are kept when you press Save vendor.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
           AttachStrip(files: files, max: 10, onChanged: () => setState(() {})),
         ]),
@@ -679,7 +680,7 @@ class _VendorDocsScreenState extends State<VendorDocsScreen> {
   Widget build(BuildContext context) {
     final dd = d, list = [for (final x in (dd?['docs'] as List? ?? const []).whereType<Map>()) x];
     return Scaffold(
-      appBar: AppBar(title: Text('Documents – ${dd?['name'] ?? widget.name}', maxLines: 1, overflow: TextOverflow.ellipsis), actions: [IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Documents – ${dd?['name'] ?? widget.name}', maxLines: 1, overflow: TextOverflow.ellipsis), actions: [IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       body: ListView(key: const Key('vdv-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
         if (err.isNotEmpty) InfoLine(err, bad: true),
         if (dd == null && err.isEmpty) Skeleton.list(rows: 5),
@@ -692,7 +693,7 @@ class _VendorDocsScreenState extends State<VendorDocsScreen> {
               for (final x in list.where((x) => vendorDocKindOf(x['kind']) == k.$1)) _file(x),
             ],
           const SizedBox(height: 12),
-          Text('The links work for 15 minutes – open this again after that.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('The links work for 15 minutes – open this again after that.', style: const TextStyle(fontSize: 13, color: C.muted)),
         ],
       ]),
     );
@@ -710,17 +711,17 @@ class _VendorDocsScreenState extends State<VendorDocsScreen> {
       key: Key('vdv-$sha'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(pdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded, color: pdf ? C.red : C.blue),
+          Icon(pdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, color: pdf ? C.red : C.blue),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${x['name'] ?? ''}'.isEmpty ? (pdf ? 'PDF' : 'Photo') : '${x['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            if ('${x['by'] ?? ''}'.isNotEmpty) Text('${x['by']}${at.length >= 10 ? ' · ${showDate(at.substring(0, 10))}' : ''}', style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text('${x['name'] ?? ''}'.isEmpty ? (pdf ? 'PDF' : 'Photo') : '${x['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            if ('${x['by'] ?? ''}'.isNotEmpty) Text('${x['by']}${at.length >= 10 ? ' · ${showDate(at.substring(0, 10))}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
           ])),
         ]),
-        Wrap(children: [act('open', 'Open', Icons.open_in_new_rounded), act('print', 'Print', Icons.print_rounded), act('download', 'Download', Icons.download_rounded)]),
+        Wrap(children: [act('open', 'Open', Icons.open_in_new_outlined), act('print', 'Print', Icons.print_outlined), act('download', 'Download', Icons.download_outlined)]),
       ]),
     );
   }

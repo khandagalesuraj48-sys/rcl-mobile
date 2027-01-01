@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'goo_toast.dart';
 import 'hr_skin.dart';
 import 't.dart';
+import 'tokens.dart';
 
 OverlayEntry? _doneEntry;
 
@@ -102,7 +103,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.of(context).disableAnimations, s = skApp;
-    final card = s.classic ? Colors.white : s.card, ink = s.classic ? const Color(0xFF0F1F3D) : s.ink, muted = s.classic ? const Color(0xFF59647E) : s.muted;
+    final card = s.classic ? Colors.white : s.card, ink = s.classic ? C.ink : s.ink, muted = s.classic ? C.muted : s.muted;
     return Positioned.fill(
       // nothing of it is pressed: every tap goes to the screen under it
       child: IgnorePointer(
@@ -135,10 +136,10 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
                         width: 300,
                         padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
                         decoration: BoxDecoration(
-                          color: card,
+                          color: fillOf(card),
                           borderRadius: BorderRadius.circular(28),
                           border: s.cardLine == null ? null : Border.all(color: s.cardLine!),
-                          boxShadow: const [BoxShadow(color: Color(0x33101830), blurRadius: 40, offset: Offset(0, 18))],
+                          boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 40, offset: Offset(0, 18))],
                         ),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           SizedBox(
@@ -150,7 +151,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
                                 child: Container(
                                   width: 84,
                                   height: 84,
-                                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill, boxShadow: const [BoxShadow(color: Color(0x55DDAD40), blurRadius: 18, offset: Offset(0, 6))]),
+                                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill, boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 18, offset: Offset(0, 6))]),
                                   child: TickMark(done: tick),
                                 ),
                               ),
@@ -161,7 +162,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
                             opacity: words,
                             child: Transform.translate(
                               offset: Offset(0, 8 * (1 - words)),
-                              child: Text(widget.title, textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w800, height: 1.25)),
+                              child: Text(widget.title, textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w600, height: 1.25)),
                             ),
                           ),
                           if (widget.detail.isNotEmpty)
@@ -171,7 +172,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
                                 opacity: more,
                                 child: Transform.translate(
                                   offset: Offset(0, 8 * (1 - more)),
-                                  child: Text(widget.detail, textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 14.5, fontWeight: FontWeight.w500, height: 1.35)),
+                                  child: Text(widget.detail, textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 14, fontWeight: FontWeight.w500, height: 1.35)),
                                 ),
                               ),
                             ),
@@ -194,7 +195,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
 class _TickPaint extends CustomPainter {
   _TickPaint({required this.ring, required this.wave});
   final double ring, wave;
-  static const _gold = Color(0xFFDDAD40);
+  static const _gold = C.gold;
 
   @override
   void paint(Canvas canvas, Size size) {

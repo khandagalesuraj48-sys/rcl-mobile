@@ -25,6 +25,7 @@ import 'flow_fix.dart' show openFix;
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
 import 'approval_details.dart';
+import '../ui/royal.dart';
 
 Future<void> openApprovals(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ApprovalsScreen()));
 
@@ -302,7 +303,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                   : approve
                       ? 'Each one goes to its next level, or – at the last level – is saved now with every check of a save (one that cannot be saved goes back to its sender with the reason).'
                       : '',
-              style: const TextStyle(fontSize: 13.5, color: C.muted)),
+              style: const TextStyle(fontSize: 14, color: C.muted)),
         ],
         label: back ? 'Remark or question (the senders read it)' : approve ? 'Note (optional)' : 'Why are they rejected? (the senders read it)',
         ok: back ? 'Send back' : approve ? 'Approve' : 'Reject',
@@ -336,10 +337,10 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     });
     final canTick = list.any((r) => r['canDecide'] == true), canBack = ticked.any((id) => _req(id)?['kind'] == 'Flow');
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Approvals', 'मंजुरी', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Approvals', 'मंजुरी', size: 20, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('approvals'), 
-          if (s.superAdmin) IconButton(key: const Key('flow-rules'), tooltip: tr('Verification rules'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FlowRulesScreen())), icon: const Icon(Icons.tune_rounded)),
+          if (s.superAdmin) IconButton(key: const Key('flow-rules'), tooltip: tr('Verification rules'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FlowRulesScreen())), icon: const Icon(Icons.tune_outlined)),
           IconButton(tooltip: tr('Refresh'), onPressed: loading ? null : _load, icon: const Icon(Icons.refresh_rounded)),
         ]),
       ),
@@ -399,12 +400,12 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           : SafeArea(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                decoration: BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 12, offset: const Offset(0, -4))]),
+                decoration: BoxDecoration(color: C.card, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 12, offset: const Offset(0, -4))]),
                 child: Row(children: [
                   Expanded(child: FilledButton(key: const Key('bulk-ok'), style: FilledButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: busy.isEmpty ? () => _bulk('ok') : null, child: Text(busy == 'bulk' ? '…' : '${tr('Approve')} (${ticked.length})'))),
                   if (canBack) ...[const SizedBox(width: 8), Expanded(child: OutlinedButton(key: const Key('bulk-back'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: busy.isEmpty ? () => _bulk('back') : null, child: const Text('Send back')))],
                   const SizedBox(width: 8),
-                  Expanded(child: OutlinedButton(key: const Key('bulk-no'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50), foregroundColor: C.red), onPressed: busy.isEmpty ? () => _bulk('no') : null, child: const Text('Reject'))),
+                  Expanded(child: OutlinedButton(key: const Key('bulk-no'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50), foregroundColor: C.bad), onPressed: busy.isEmpty ? () => _bulk('no') : null, child: const Text('Reject'))),
                 ]),
               ),
             ),
@@ -415,11 +416,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         key: Key(key),
         constraints: const BoxConstraints(minWidth: 104),
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(16)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(en, style: TextStyle(fontSize: 12.5, color: fg, fontWeight: FontWeight.w600)),
+          Text(en, style: TextStyle(fontSize: 13, color: fg, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(n, style: TextStyle(fontSize: 24, color: fg, fontWeight: FontWeight.w800)),
+          Text(n, style: TextStyle(fontSize: 24, color: fg, fontWeight: FontWeight.w600)),
         ]),
       );
 
@@ -456,10 +457,10 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     return Striped(
       status: head,
       radius: 20,
-      color: fg == C.amber ? const Color(0xFFE9A23B) : fg == C.greenDark ? const Color(0xFF2E8B5E) : fg == C.red ? const Color(0xFFD9443A) : const Color(0xFFB9C0BB),
+      color: fg == C.amber ? C.goldOnBrand : fg == C.greenDark ? C.ok : fg == C.red ? C.bad : C.faint,
       child: Container(
       key: Key('cr-$id'),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: ticked.contains(id) ? C.green : C.line.withValues(alpha: .7), width: ticked.contains(id) ? 2 : 1), boxShadow: softShadow(.04)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: ticked.contains(id) ? C.green : C.line.withValues(alpha: .7), width: ticked.contains(id) ? 2 : 1), boxShadow: softShadow(.04)),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -470,9 +471,9 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('$id · ${whenText('${r['at'] ?? ''}')}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+              Text('$id · ${whenText('${r['at'] ?? ''}')}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
               const SizedBox(height: 2),
-              Text('${r['by'] ?? ''} · ${flow ? '${r['task'] ?? ''}' : tr('Change of a billed period')}${(asNum(r['qty']) ?? 0) > 0 ? ' · ${fmtNum(asNum(r['qty']))} L' : ''}', style: const TextStyle(fontSize: 13.5, color: C.muted)),
+              Text('${r['by'] ?? ''} · ${flow ? '${r['task'] ?? ''}' : tr('Change of a billed period')}${(asNum(r['qty']) ?? 0) > 0 ? ' · ${fmtNum(asNum(r['qty']))} L' : ''}', style: const TextStyle(fontSize: 14, color: C.muted)),
             ]),
           ),
           Pill(tr(head), color: fg, bg: bg),
@@ -503,17 +504,17 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(12), border: Border(left: BorderSide(color: C.amber, width: 3))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${tr('Corrected by {0}').replaceFirst('{0}', '${fixed['by'] ?? ''}')}${'${fixed['note'] ?? ''}'.isNotEmpty ? ': ${fixed['note']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+              Text('${tr('Corrected by {0}').replaceFirst('{0}', '${fixed['by'] ?? ''}')}${'${fixed['note'] ?? ''}'.isNotEmpty ? ': ${fixed['note']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
               for (final c in ((fixed['changes'] as List?) ?? const []).isEmpty ? const ['(nothing changed in the entry)'] : fixed['changes'] as List) Text('• $c', style: const TextStyle(fontSize: 13)),
             ]),
           ),
         if (line.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(line, style: TextStyle(fontSize: 13, color: fg, fontWeight: FontWeight.w600))),
-        if (st == 'Reverted' && '${rv['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${rv['note']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
-        if (st == 'Pending' && (asNum(r['reminds']) ?? 0) > 0) Padding(padding: const EdgeInsets.only(top: 2), child: Text('Reminded ${r['reminds']}× by ${r['by']} · ${whenText('${r['remindedAt'] ?? ''}')}', style: const TextStyle(fontSize: 12.5, color: C.amber))),
-        if (st != 'Pending' && st != 'Reverted' && '${r['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['note']}', style: const TextStyle(fontSize: 13.5))),
-        if (st == 'Returned' && '${r['result'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['result']}', style: const TextStyle(fontSize: 13.5, color: C.red))),
-        if (st == 'Short' && '${r['short'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['short']}', key: Key('short-$id'), style: const TextStyle(fontSize: 13.5, color: C.amber))),
-        for (final l in st == 'Short' ? need : const <String>[]) Padding(padding: const EdgeInsets.only(top: 2), child: Text(l, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
+        if (st == 'Reverted' && '${rv['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${rv['note']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+        if (st == 'Pending' && (asNum(r['reminds']) ?? 0) > 0) Padding(padding: const EdgeInsets.only(top: 2), child: Text('Reminded ${r['reminds']}× by ${r['by']} · ${whenText('${r['remindedAt'] ?? ''}')}', style: const TextStyle(fontSize: 13, color: C.amber))),
+        if (st != 'Pending' && st != 'Reverted' && '${r['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['note']}', style: const TextStyle(fontSize: 14))),
+        if (st == 'Returned' && '${r['result'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['result']}', style: const TextStyle(fontSize: 14, color: C.red))),
+        if (st == 'Short' && '${r['short'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['short']}', key: Key('short-$id'), style: const TextStyle(fontSize: 14, color: C.amber))),
+        for (final l in st == 'Short' ? need : const <String>[]) Padding(padding: const EdgeInsets.only(top: 2), child: Text(l, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
         if (hist.isNotEmpty)
           Theme(
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -529,7 +530,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                     alignment: Alignment.centerLeft,
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 3),
-                      child: Text('${h['step'] ?? ''}${h['level'] != null ? ' L${h['level']}' : ''} – ${h['by'] ?? ''} · ${whenText('${h['at'] ?? ''}')}${'${h['note'] ?? ''}'.isNotEmpty ? ': ${h['note']}' : ''}${[for (final c in (h['changes'] as List? ?? const [])) '\n   $c'].join()}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      child: Text('${h['step'] ?? ''}${h['level'] != null ? ' L${h['level']}' : ''} – ${h['by'] ?? ''} · ${whenText('${h['at'] ?? ''}')}${'${h['note'] ?? ''}'.isNotEmpty ? ': ${h['note']}' : ''}${[for (final c in (h['changes'] as List? ?? const [])) '\n   $c'].join()}', style: const TextStyle(fontSize: 13, color: C.muted)),
                     ),
                   ),
               ],
@@ -563,7 +564,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     final onTap = busy.isEmpty ? go : null;
     return filled
         ? FilledButton(key: Key(key), style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 18)), onPressed: onTap, child: child)
-        : OutlinedButton(key: Key(key), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 16), foregroundColor: danger ? C.red : C.ink), onPressed: onTap, child: child);
+        : OutlinedButton(key: Key(key), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 16), foregroundColor: danger ? C.bad : C.ink), onPressed: onTap, child: child);
   }
 }
 
@@ -664,7 +665,7 @@ class _FlowRulesScreenState extends State<FlowRulesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const TwoLang('Verification rules', 'तपासणीचे नियम', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('approvals')])),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Verification rules', 'तपासणीचे नियम', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('approvals')])),
         body: loading && rules.isEmpty
             ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.cards(count: 3)])
             : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
@@ -690,7 +691,7 @@ class _FlowRulesScreenState extends State<FlowRulesScreen> {
                   child: FilledButton.icon(
                     key: const Key('fr-save'),
                     onPressed: saving ? null : _save,
-                    icon: saving ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_rounded),
+                    icon: saving ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_outlined),
                     label: const Text('Save the rules'),
                   ),
                 ),
@@ -700,15 +701,15 @@ class _FlowRulesScreenState extends State<FlowRulesScreen> {
   Widget _rule(_Rule r) => Container(
         key: Key('fr-${r.m}'),
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: r.on ? C.green : C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: r.on ? C.green : C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text(r.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+            Expanded(child: Text(r.label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
             Switch(key: Key('fr-on-${r.m}'), value: r.on, onChanged: (v) => setState(() => r.on = v)),
           ]),
           for (var i = 0; i < r.levels.length; i++) ...[
             Row(children: [
-              Text('Level ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text('Level ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w600)),
               const Spacer(),
               TextButton(
                 onPressed: () => setState(() {
@@ -718,7 +719,7 @@ class _FlowRulesScreenState extends State<FlowRulesScreen> {
                     r.levels[0].clear();
                   }
                 }),
-                style: TextButton.styleFrom(foregroundColor: C.red),
+                style: TextButton.styleFrom(foregroundColor: C.bad),
                 child: const Text('remove level'),
               ),
             ]),
@@ -742,13 +743,13 @@ class _FlowRulesScreenState extends State<FlowRulesScreen> {
             },
             child: const Text('+ add a level'),
           ),
-          const Text('Only when:', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+          const Text('Only when:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Row(children: [
             Expanded(child: TextField(controller: r.days, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('dated more than … days back')))),
             if (r.diesel) ...[const SizedBox(width: 8), Expanded(child: TextField(controller: r.qty, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('more than … litres'))))],
           ]),
-          const Padding(padding: EdgeInsets.only(top: 4), child: Text('(empty = every entry)', style: TextStyle(fontSize: 12.5, color: C.muted))),
+          const Padding(padding: EdgeInsets.only(top: 4), child: Text('(empty = every entry)', style: TextStyle(fontSize: 13, color: C.muted))),
         ]),
       );
 }

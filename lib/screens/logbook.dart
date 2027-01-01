@@ -20,6 +20,7 @@ import '../core/kinds.dart';
 import '../core/session.dart';
 import '../ui/scope.dart';
 import '../ui/design.dart';
+import '../ui/royal.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'forms.dart' show MachinePicker, DraftLine;
@@ -220,7 +221,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 8, 10),
               child: Row(children: [
-                Expanded(child: TwoLang('No Log Book yet – ${showDate(day)}', '${list.length} यंत्रांची नोंद बाकी', size: 18, weight: FontWeight.w700)),
+                Expanded(child: TwoLang('No Log Book yet – ${showDate(day)}', '${list.length} यंत्रांची नोंद बाकी', size: 18, weight: FontWeight.w600)),
                 // (3.54.0, Mechanical update-179) Print – this date's pending machinery; another date, a month or a period can be picked there
                 TextButton.icon(
                   key: const Key('lb-pend-print'),
@@ -228,7 +229,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                     Navigator.pop(c);
                     openPendPrint(context, entry: true, kind: 'date', date: day);
                   },
-                  icon: const Icon(Icons.print_rounded, size: 18),
+                  icon: const Icon(Icons.print_outlined, size: 18),
                   label: Text('Print'),
                 ),
               ]),
@@ -248,8 +249,8 @@ class _LogBookScreenState extends State<LogBookScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(no, style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text([s.machine(no)?.kind ?? '', s.machine(no)?.owner ?? ''].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                            Text(no, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text([s.machine(no)?.kind ?? '', s.machine(no)?.owner ?? ''].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                           ]),
                         ),
                         if (s.canEdit('Log Book')) const Pill('Add', icon: Icons.add_rounded),
@@ -298,17 +299,17 @@ class _LogBookScreenState extends State<LogBookScreen> {
               child: Container(
                 key: const Key('lb-selbar'),
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                decoration: const BoxDecoration(color: C.amberSoft, border: Border(top: BorderSide(color: Color(0xFFF3D9A4)))),
+                decoration: const BoxDecoration(color: C.amberSoft, border: Border(top: BorderSide(color: C.line))),
                 child: Row(children: [
                   Expanded(
                       child: sel.isEmpty
-                          ? const TwoLang('Tap the entries to tick them', 'नोंदींवर दाबून निवडा', size: 15, weight: FontWeight.w700)
-                          : TwoLang('${sel.length} ${sel.length == 1 ? 'entry' : 'entries'} ticked', '${sel.length} नोंदी निवडल्या', size: 15, weight: FontWeight.w700)),
+                          ? const TwoLang('Tap the entries to tick them', 'नोंदींवर दाबून निवडा', size: 15, weight: FontWeight.w600)
+                          : TwoLang('${sel.length} ${sel.length == 1 ? 'entry' : 'entries'} ticked', '${sel.length} नोंदी निवडल्या', size: 15, weight: FontWeight.w600)),
                   TextButton(key: const Key('lb-selclear'), onPressed: () => setState(() { sel.clear(); picking = false; }), child: Text(tr(sel.isEmpty ? 'Cancel' : 'Clear'))),
                   const SizedBox(width: 6),
                   FilledButton.icon(
                     key: const Key('lb-move'),
-                    style: FilledButton.styleFrom(backgroundColor: C.amber, minimumSize: const Size(0, 46)),
+                    style: FilledButton.styleFrom(backgroundColor: C.brand, minimumSize: const Size(0, 46)),
                     onPressed: sel.isEmpty ? null : () async {
                       final picked = [for (final r in rows) if (sel.contains('${r['key'] ?? ''}')) r];
                       final d0 = picked.isEmpty ? '' : '${picked.first['date'] ?? ''}';
@@ -328,11 +329,11 @@ class _LogBookScreenState extends State<LogBookScreen> {
       floatingActionButton: sel.isEmpty && !picking && s.canEdit('Log Book')
           ? FloatingActionButton.extended(
               onPressed: () => _new(),
-              backgroundColor: Tone.logbook.b,      // (3.97.0, his design 2) the Log Book's own colour
+              backgroundColor: Royal.flat,      // (3.97.0, his design 2) the Log Book's own colour
               foregroundColor: Colors.white,
               shape: const StadiumBorder(),
               icon: const Icon(Icons.add_rounded, size: 26),
-              label: const Text('New Entry', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              label: const Text('New Entry', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             )
           : null,
       // (3.97.0, his design 2) the Log Book's own band (purple) at the top, under the phone's status bar too
@@ -340,7 +341,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
         top: false,
         bottom: false,
         child: RefreshIndicator(
-          color: Tone.logbook.b,
+          color: Royal.flat,
           onRefresh: () => _load(pend: true),
           child: CustomScrollView(slivers: [
             SliverToBoxAdapter(
@@ -356,12 +357,12 @@ class _LogBookScreenState extends State<LogBookScreen> {
                 data: const IconThemeData(color: Colors.white),
                 child: Row(children: [
                   IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded)),
-                  Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .95), borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: const Pic('notebook', size: 30)),
+                  Container(width: 44, height: 44, decoration: BoxDecoration(color: C.glass, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.glassLine)), alignment: Alignment.center, child: const Pic('notebook', size: 30, color: C.goldOnBrand)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Log Book', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
-                      Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w600)),
+                      const Text('Log Book', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white)),
+                      Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w600)),
                     ]),
                   ),
                   if (tankers && s.canSee('Log Book'))
@@ -369,7 +370,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                       tooltip: tr('Water tanker – trip by trip'),
                       style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .18), foregroundColor: Colors.white, fixedSize: const Size(48, 48)),
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TankerScreen(date: day))).then((_) => _load()),
-                      icon: const Icon(Icons.water_drop_rounded),
+                      icon: const Icon(Icons.water_drop_outlined),
                     ),
                   const SizedBox(width: 6),
                   IconButton.filledTonal(
@@ -386,7 +387,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                         _load();
                       }
                     },
-                    icon: const Icon(Icons.calendar_month_rounded),
+                    icon: const Icon(Icons.calendar_month_outlined),
                   ),
                   // (3.5.0) the rest of the web's Log Book group, as the app's own screens
                   PopupMenuButton<String>(
@@ -427,7 +428,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 80,
+                height: 20 + MediaQuery.textScalerOf(context).scale(63), // (big letters: a taller strip)
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
@@ -449,10 +450,10 @@ class _LogBookScreenState extends State<LogBookScreen> {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           width: 62,
-                          decoration: BoxDecoration(color: all ? C.blue : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: all ? C.blue : C.line)),
+                          decoration: BoxDecoration(color: all ? C.brand : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: all ? C.blue : C.line)),
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            MrLine('सर्व', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 12, color: all ? Colors.white : C.muted)),
-                            Text('All', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: all ? Colors.white : C.ink)),
+                            MrLine('सर्व', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: all ? Colors.white : C.muted)),
+                            Text('All', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: all ? Colors.white : C.ink)),
                           ]),
                         ),
                       );
@@ -471,10 +472,10 @@ class _LogBookScreenState extends State<LogBookScreen> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         width: 56,
-                        decoration: BoxDecoration(color: on ? C.blue : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: on ? C.blue : C.line)),
+                        decoration: BoxDecoration(color: on ? C.brand : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: on ? C.blue : C.line)),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Text(weekDays[d.weekday - 1], style: TextStyle(fontSize: 12.5, color: on ? Colors.white : C.muted)),
-                          Text('${d.day}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: on ? Colors.white : C.ink)),
+                          Text(weekDays[d.weekday - 1], style: TextStyle(fontSize: 13, color: on ? Colors.white : C.muted)),
+                          Text('${d.day}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: on ? Colors.white : C.ink)),
                         ]),
                       ),
                     );
@@ -486,8 +487,8 @@ class _LogBookScreenState extends State<LogBookScreen> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                 child: Row(children: [
-                  Expanded(child: all ? const TwoLang('All dates', 'सर्व तारखा', key: Key('lb-all-head'), size: 17, weight: FontWeight.w700) : Text('${showDate(day)}, ${weekDays[parseKey(day).weekday - 1]}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-                  Text('${rows.length} ${rows.length == 1 ? 'entry' : 'entries'} · $worked worked', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: C.blue)),
+                  Expanded(child: all ? const TwoLang('All dates', 'सर्व तारखा', key: Key('lb-all-head'), size: 17, weight: FontWeight.w600) : Text('${showDate(day)}, ${weekDays[parseKey(day).weekday - 1]}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                  Text('${rows.length} ${rows.length == 1 ? 'entry' : 'entries'} · $worked worked', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.blue)),
                 ]),
               ),
             ),
@@ -498,11 +499,11 @@ class _LogBookScreenState extends State<LogBookScreen> {
                   child: Press(
                     onTap: _showPending,
                     color: C.amberSoft,
-                    border: const Color(0xFFF3D9A4),
+                    border: C.line,
                     shadow: false,
                     padding: const EdgeInsets.all(12),
                     child: Row(children: [
-                      const Icon(Icons.pending_actions_rounded, color: C.amber),
+                      const Icon(Icons.pending_actions_outlined, color: C.amber),
                       const SizedBox(width: 10),
                       Expanded(child: TwoLang('${pend.length} machinery without Log Book', 'नोंद बाकी – पाहा', size: 15, color: C.amber)),
                       const Icon(Icons.chevron_right_rounded, color: C.amber),
@@ -544,7 +545,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                     final d = '${list[i]['date'] ?? ''}';
                     if (!all || d.length < 10 || (i > 0 && '${list[i - 1]['date'] ?? ''}' == d)) return card;
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Padding(padding: EdgeInsets.fromLTRB(4, i == 0 ? 0 : 6, 4, 8), child: Text('${showDate(d)}, ${weekDays[parseKey(d).weekday - 1]}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: C.blue))),
+                      Padding(padding: EdgeInsets.fromLTRB(4, i == 0 ? 0 : 6, 4, 8), child: Text('${showDate(d)}, ${weekDays[parseKey(d).weekday - 1]}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.blue))),
                       card,
                     ]);
                   },
@@ -618,19 +619,19 @@ class LogCard extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r['no'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700)),
-            Text('${t['c']}'.isNotEmpty ? 'Challan ${t['c']}' : 'No challan', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-            if (time.isNotEmpty) Text(time, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: C.blue)),
+            Text('${r['no'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text('${t['c']}'.isNotEmpty ? 'Challan ${t['c']}' : 'No challan', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            if (time.isNotEmpty) Text(time, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.blue)),
             if ('${t['ch']}${t['u']}'.isNotEmpty) Text([t['ch'], t['u']].where((e) => '$e'.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
-            if (t['old'] == true) const Text('entered before trip by trip', style: TextStyle(fontSize: 12, color: C.muted)),
+            if (t['old'] == true) const Text('entered before trip by trip', style: TextStyle(fontSize: 13, color: C.muted)),
           ]),
         ),
         const SizedBox(width: 8),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Pill('Trip ${r['_n']}', color: C.blue, bg: C.blueSoft),
           const SizedBox(height: 6),
-          Text('${r['shift'] ?? ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-          if ((asNum(r['qty']) ?? 0) > 0) Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.local_gas_station_rounded, size: 14, color: C.green), Text(' ${fmtNum(asNum(r['qty']))} L', style: const TextStyle(fontSize: 12.5, color: C.green, fontWeight: FontWeight.w600))]),
+          Text('${r['shift'] ?? ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
+          if ((asNum(r['qty']) ?? 0) > 0) Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.local_gas_station_outlined, size: 14, color: C.green), Text(' ${fmtNum(asNum(r['qty']))} L', style: const TextStyle(fontSize: 13, color: C.green, fontWeight: FontWeight.w600))]),
         ]),
       ]),
     );
@@ -660,7 +661,7 @@ class LogCard extends StatelessWidget {
             Row(children: [
               Container(width: 58, height: 58, decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(picOfType('${r['type'] ?? ''}'), size: 44)),
               const SizedBox(width: 14),
-              Expanded(child: TwoLang('${r['no'] ?? ''}', 'टँकर फेरी', size: 20, weight: FontWeight.w700)),
+              Expanded(child: TwoLang('${r['no'] ?? ''}', 'टँकर फेरी', size: 20, weight: FontWeight.w600)),
               Pill('Trip ${r['_n']}', color: C.blue, bg: C.blueSoft, big: true),
             ]),
             const SizedBox(height: 14),
@@ -669,7 +670,7 @@ class LogCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(width: 130, child: Text(x.$1, style: const TextStyle(color: C.muted, fontSize: 14))),
-                  Expanded(child: Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
+                  Expanded(child: Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
                 ]),
               ),
             if (s.canEdit('Log Book')) ...[
@@ -677,25 +678,25 @@ class LogCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: C.red, side: const BorderSide(color: C.redSoft)),
+                    style: OutlinedButton.styleFrom(foregroundColor: C.bad, side: const BorderSide(color: C.redSoft)),
                     onPressed: () async {
                       Navigator.pop(c);
                       if (await deleteTrip(context, '${r['no']}', '${r['date']}', '${r['shift']}', r['_n'] as int, t)) onChanged?.call();
                     },
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const Icon(Icons.delete_outlined),
                     label: const Text('Delete'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: C.blue, minimumSize: const Size.fromHeight(52)),
+                    style: FilledButton.styleFrom(backgroundColor: C.brand, minimumSize: const Size.fromHeight(52)),
                     onPressed: () async {
                       Navigator.pop(c);
                       await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => TankerScreen(date: '${r['date']}', no: '${r['no']}', editShift: '${r['shift']}', editN: r['_n'] as int)));
                       onChanged?.call();
                     },
-                    icon: const Icon(Icons.edit_rounded),
+                    icon: const Icon(Icons.edit_outlined),
                     label: const Text('Change'),
                   ),
                 ),
@@ -715,15 +716,15 @@ class LogCard extends StatelessWidget {
     return Press(
       onTap: onPick ?? () => _details(context),
       padding: const EdgeInsets.all(12),
-      color: selected ? C.amberSoft : Colors.white,
+      color: selected ? C.amberSoft : C.card,
       border: selected ? C.amber : null,
       child: Row(children: [
-        if (selected) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.check_circle_rounded, color: C.amber, key: Key('lc-ticked'))),
+        if (selected) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.check_circle_outlined, color: C.amber, key: Key('lc-ticked'))),
         Container(width: 64, height: 64, decoration: BoxDecoration(color: soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(picOfType('${r['type'] ?? ''}'), size: 48)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r['no'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700)),
+            Text('${r['no'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             Text([r['type'], r['owner']].where((e) => '${e ?? ''}'.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
             if (_reads.isNotEmpty) Text(_reads, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
             if ('${r['work'] ?? ''}'.isNotEmpty || '${r['chFrom'] ?? ''}'.isNotEmpty)
@@ -734,10 +735,10 @@ class LogCard extends StatelessWidget {
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Pill(workText(r), color: color, bg: soft),
           const SizedBox(height: 6),
-          Text('${r['shift'] ?? ''}${r['half'] == true ? ' · ½' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('${r['shift'] ?? ''}${r['half'] == true ? ' · ½' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
           if (r['ap'] is Map) Padding(padding: const EdgeInsets.only(top: 3), child: Pill('✔ Approved', color: C.greenDark, bg: C.greenSoft)), // (3.33.0) approved in verification: locked
           if ((r['att'] as List?)?.isNotEmpty == true) Padding(padding: const EdgeInsets.only(top: 3), child: Pill('📎 ${(r['att'] as List).length}', color: C.blue, bg: C.blueSoft)), // (3.34.0) its photos / PDF
-          if ((asNum(r['qty']) ?? 0) > 0) Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.local_gas_station_rounded, size: 14, color: C.green), Text(' ${fmtNum(asNum(r['qty']))} L', style: const TextStyle(fontSize: 12.5, color: C.green, fontWeight: FontWeight.w600))]),
+          if ((asNum(r['qty']) ?? 0) > 0) Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.local_gas_station_outlined, size: 14, color: C.green), Text(' ${fmtNum(asNum(r['qty']))} L', style: const TextStyle(fontSize: 13, color: C.green, fontWeight: FontWeight.w600))]),
         ]),
       ]),
     );
@@ -774,7 +775,7 @@ class LogCard extends StatelessWidget {
             Row(children: [
               Container(width: 58, height: 58, decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(picOfType('${r['type'] ?? ''}'), size: 44)),
               const SizedBox(width: 14),
-              Expanded(child: TwoLang('${r['no'] ?? ''}', 'Log Book', size: 20, weight: FontWeight.w700)),
+              Expanded(child: TwoLang('${r['no'] ?? ''}', 'Log Book', size: 20, weight: FontWeight.w600)),
               Pill(workText(r), color: C.blue, bg: C.blueSoft, big: true),
             ]),
             const SizedBox(height: 14),
@@ -783,7 +784,7 @@ class LogCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(width: 118, child: Text(x.$1, style: const TextStyle(color: C.muted, fontSize: 14))),
-                  Expanded(child: Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
+                  Expanded(child: Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
                 ]),
               ),
             // (3.34.0, Mechanical update-153) its photos / PDF: opened from their 15-minute links
@@ -793,7 +794,7 @@ class LogCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   key: const Key('lc-att'),
                   onPressed: () => openLogAttachments(context, '${r['key']}'),
-                  icon: const Icon(Icons.attach_file_rounded),
+                  icon: const Icon(Icons.attach_file_outlined),
                   label: Text('Attachments (${(r['att'] as List).length})'),
                 ),
               ),
@@ -802,25 +803,25 @@ class LogCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: C.red, side: const BorderSide(color: C.redSoft)),
+                    style: OutlinedButton.styleFrom(foregroundColor: C.bad, side: const BorderSide(color: C.redSoft)),
                     onPressed: () async {
                       Navigator.pop(c);
                       if (await deleteLog(context, '${r['key']}')) onChanged?.call();
                     },
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const Icon(Icons.delete_outlined),
                     label: const Text('Delete'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: C.blue, minimumSize: const Size.fromHeight(52)),
+                    style: FilledButton.styleFrom(backgroundColor: C.brand, minimumSize: const Size.fromHeight(52)),
                     onPressed: () async {
                       Navigator.pop(c);
                       final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => LogForm(editKey: '${r['key']}')));
                       if (ok == true) onChanged?.call();
                     },
-                    icon: const Icon(Icons.edit_rounded),
+                    icon: const Icon(Icons.edit_outlined),
                     label: const Text('Change'),
                   ),
                 ),
@@ -1677,7 +1678,7 @@ class _LogFormState extends State<LogForm> {
             ),
           ),
           const SizedBox(height: 12),
-          const TwoLang('Log Book saved', 'नोंद झाली', size: 21, weight: FontWeight.w700, align: CrossAxisAlignment.center),
+          const TwoLang('Log Book saved', 'नोंद झाली', size: 21, weight: FontWeight.w600, align: CrossAxisAlignment.center),
           const SizedBox(height: 6),
           Text('${m.id} · ${showDate(date)} · $shift · ${workText({'mode': way, 'wkm': workKm, 'whr': way == 'Time' ? timeHrs : _ot && _otHrs > 0 ? _otHrs : workHr, 'trip': n('trip')})}', textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontWeight: FontWeight.w500)),
           // (3.31.2 – update-143) it went into the entry already saved for this shift, as its next work
@@ -1690,8 +1691,8 @@ class _LogFormState extends State<LogForm> {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: o == 'machine'
-                  ? FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: C.blue, minimumSize: const Size.fromHeight(52)), onPressed: () => Navigator.pop(c, 'machine'), icon: const Icon(Icons.add_rounded), label: Text('Next machinery – ${showDate(date)}'))
-                  : OutlinedButton.icon(onPressed: () => Navigator.pop(c, 'date'), icon: const Icon(Icons.skip_next_rounded), label: Text('Next date – ${m.id}')),
+                  ? FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: C.brand, minimumSize: const Size.fromHeight(52)), onPressed: () => Navigator.pop(c, 'machine'), icon: const Icon(Icons.add_rounded), label: Text('Next machinery – ${showDate(date)}'))
+                  : OutlinedButton.icon(onPressed: () => Navigator.pop(c, 'date'), icon: const Icon(Icons.skip_next_outlined), label: Text('Next date – ${m.id}')),
             ),
           TextButton(onPressed: () => Navigator.pop(c, 'done'), child: const Text('Done')),
         ]),
@@ -1745,7 +1746,7 @@ class _LogFormState extends State<LogForm> {
         padding: const EdgeInsets.only(top: Sp.block, bottom: Sp.label, left: 2),
         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Flexible(child: Text(en, mr: mr, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-          if (mr.isNotEmpty) MrLine('  $mr', style: const TextStyle(fontFamily: 'NotoDeva', fontSize: 12.5, color: C.muted)),
+          if (mr.isNotEmpty) MrLine('  $mr', style: const TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: C.muted)),
         ]),
       );
 
@@ -1757,9 +1758,9 @@ class _LogFormState extends State<LogForm> {
             onSelected: enabled ? (_) => onPick(it) : null,
             showCheckmark: false,
             labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: it == value ? Colors.white : C.ink),
-            selectedColor: kDayStatus.contains(it) ? (it == 'Idle' ? C.amber : C.red) : C.blue,
-            disabledColor: it == value ? C.blue : C.bg,
-            backgroundColor: Colors.white,
+            selectedColor: it == 'Breakdown' ? C.badFill : C.brand,
+            disabledColor: it == value ? C.brand : C.bg,
+            backgroundColor: C.card,
             side: BorderSide(color: it == value ? Colors.transparent : C.line),
             shape: const StadiumBorder(),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -1782,7 +1783,7 @@ class _LogFormState extends State<LogForm> {
           shadow: false,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(children: [
-            Icon(j == 0 ? Icons.play_circle_outline_rounded : Icons.stop_circle_outlined, color: C.blue, size: 20),
+            Icon(j == 0 ? Icons.play_circle_outlined : Icons.stop_circle_outlined, color: C.blue, size: 20),
             const SizedBox(width: 8),
             Text(slots[i][j].isEmpty ? (j == 0 ? 'From' : 'To') : slots[i][j], style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: slots[i][j].isEmpty ? C.faint : C.ink)),
           ]),
@@ -1799,7 +1800,7 @@ class _LogFormState extends State<LogForm> {
             shadow: false,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             child: Row(children: [
-              Icon(k == 'otA' ? Icons.play_circle_outline_rounded : Icons.stop_circle_outlined, color: C.blue, size: 20),
+              Icon(k == 'otA' ? Icons.play_circle_outlined : Icons.stop_circle_outlined, color: C.blue, size: 20),
               const SizedBox(width: 8),
               Flexible(child: Text(v(k).isEmpty ? lb : v(k), overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: v(k).isEmpty ? C.faint : C.ink))),
             ]),
@@ -1832,8 +1833,8 @@ class _LogFormState extends State<LogForm> {
           icon: const Icon(Icons.close_rounded, color: C.muted),
         ),
       ]),
-      if (_otH > 0) Padding(padding: const EdgeInsets.only(top: 6, left: 2), child: Text('= ${fmtNum(_otH)} hr overtime', key: const Key('lg-ot-h'), style: const TextStyle(fontWeight: FontWeight.w700, color: C.amber))),
-      if (bad != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(bad, style: const TextStyle(fontSize: 12.5, color: C.red))),
+      if (_otH > 0) Padding(padding: const EdgeInsets.only(top: 6, left: 2), child: Text('= ${fmtNum(_otH)} hr overtime', key: const Key('lg-ot-h'), style: const TextStyle(fontWeight: FontWeight.w600, color: C.amber))),
+      if (bad != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(bad, style: const TextStyle(fontSize: 13, color: C.red))),
     ]);
   }
 
@@ -1858,7 +1859,7 @@ class _LogFormState extends State<LogForm> {
                 child: InputDecorator(
                   key: Key('lg-ot-auto-${it.name}'),
                   decoration: InputDecoration(labelText: tr(it.name), suffixText: kItemWord[k], helperText: tr('From the overtime From – To – not typed'), filled: true),
-                  child: Text(_otH > 0 ? fmtNum(_otH) : '–', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  child: Text(_otH > 0 ? fmtNum(_otH) : '–', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
               ));
               continue;
@@ -1910,7 +1911,7 @@ class _LogFormState extends State<LogForm> {
           title: Row(children: [
             const PicDisc('notebook'),
             const SizedBox(width: 10),
-            Expanded(child: TwoLang(editing ? 'Change Log Book' : 'New Log Book entry', 'लॉगबुक नोंद', size: 19, weight: FontWeight.w700, color: Colors.white)),
+            Expanded(child: TwoLang(editing ? 'Change Log Book' : 'New Log Book entry', 'लॉगबुक नोंद', size: 19, weight: FontWeight.w600, color: Colors.white)),
           ]),
         ),
         // (3.99.0) the steps stay at the top while the form scrolls
@@ -1941,7 +1942,7 @@ class _LogFormState extends State<LogForm> {
                 shadow: false,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(children: [
-                  const Icon(Icons.calendar_month_rounded, color: C.blue),
+                  const Icon(Icons.calendar_month_outlined, color: C.blue),
                   const SizedBox(width: 12),
                   Expanded(child: Text(showDate(date), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
                   if (date == s.today) const Pill('Today', color: C.blue, bg: C.blueSoft),
@@ -1957,11 +1958,11 @@ class _LogFormState extends State<LogForm> {
                   label: const Text('½ day'),
                   selected: half && addTo == null,
                   onSelected: editing || addTo != null ? null : (x) => setState(() => half = x),
-                  selectedColor: C.blueSoft,
-                  checkmarkColor: C.blue,
+                  selectedColor: C.brand,
+                  checkmarkColor: Colors.white,
                   shape: const StadiumBorder(),
-                  side: const BorderSide(color: C.line),
-                  labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: C.ink),
+                  side: const BorderSide(color: C.track),
+                  labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: chipWord),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 ),
               ]),
@@ -1979,7 +1980,7 @@ class _LogFormState extends State<LogForm> {
                     child: m == null
                         ? const TwoLang('Pick the machinery', 'यंत्र निवडा', color: C.muted)
                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(m.id, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                            Text(m.id, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                             Text([m.kind, m.owner, if (m.lbFormat != 'A') 'Format ${m.lbFormat}'].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 13)),
                           ]),
                   ),
@@ -1991,9 +1992,9 @@ class _LogFormState extends State<LogForm> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6, left: 4),
                   child: Text(bi('Made on the wrong machinery? Tap it and pick the right one – only this Log Book entry moves; its diesel stays.', 'चुकीच्या machinery वर केली? त्यावर दाबून बरोबर निवडा – फक्त ही Log Book नोंद जाते; diesel तिथेच राहते.', '\n'),
-                      key: const Key('lf-move-note'), style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.3)),
+                      key: const Key('lf-move-note'), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
                 ),
-              if (loadingP) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator(minHeight: 3, color: C.blue, backgroundColor: C.blueSoft)),
+              if (loadingP) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator(minHeight: 3, color: C.tick, backgroundColor: C.blueSoft)),
               if (pErr.isNotEmpty) InfoLine(pErr, bad: true),
               if (p != null && !editing) ...[
                 if ('${p!['problem'] ?? ''}'.isNotEmpty) InfoLine('${p!['problem']}', bad: true),
@@ -2001,14 +2002,14 @@ class _LogFormState extends State<LogForm> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8, left: 4),
                     child: Text('Work ${(asNum(addTo!['rows']) ?? 1) + 1} of this ${shift == 'Night' ? 'night' : 'day'}',
-                        key: const Key('lf-addto'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: C.blue)),
+                        key: const Key('lf-addto'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.blue)),
                   ),
                 Container(
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: C.blueSoft.withValues(alpha: .6), borderRadius: BorderRadius.circular(16)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(p!['first'] == true ? 'First entry of this machinery' : 'Last entry: ${showDate('${p!['lastDate'] ?? ''}')} (${p!['lastShift'] ?? ''})', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: C.blue)),
+                    Text(p!['first'] == true ? 'First entry of this machinery' : 'Last entry: ${showDate('${p!['lastDate'] ?? ''}')} (${p!['lastShift'] ?? ''})', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.blue)),
                     Text('Diesel issued this ${shift == 'Full Day' ? 'date' : 'shift'}: ${fmtNum(asNum(p!['diesel']) ?? 0)} L${'${p!['dieselText'] ?? ''}'.isNotEmpty ? ' (${p!['dieselText']})' : ''}${addTo != null ? ' – already on the saved entry' : ''}', style: const TextStyle(fontSize: 13, color: C.blue)),
                   ]),
                 ),
@@ -2023,7 +2024,7 @@ class _LogFormState extends State<LogForm> {
                   });
                 }, enabled: !editing),
               ],
-              if (multiRows) const InfoLine('This shift has a row for each work – change its readings and works on the web (Edit Log Book).', icon: Icons.info_outline_rounded),
+              if (multiRows) const InfoLine('This shift has a row for each work – change its readings and works on the web (Edit Log Book).', icon: Icons.info_outlined),
               // ---------- the figures of the way picked ----------
               if (way.isNotEmpty && !multiRows) ...[
                 if (hasKm(way)) ...[_label('KM reading', 'KM'), _num2('okm', 'Start', 'ckm', 'Close', unit: 'km'), if (workKm != null) _work('${fmtNum(workKm)} km')],
@@ -2054,7 +2055,7 @@ class _LogFormState extends State<LogForm> {
                         _timeBox(i, 0),
                         const SizedBox(width: 8),
                         _timeBox(i, 1),
-                        SizedBox(width: 56, child: Text(slotHrs(slots[i][0], slots[i][1]) == null ? '' : '${fmtNum(slotHrs(slots[i][0], slots[i][1]))} hr', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: C.blue))),
+                        SizedBox(width: 56, child: Text(slotHrs(slots[i][0], slots[i][1]) == null ? '' : '${fmtNum(slotHrs(slots[i][0], slots[i][1]))} hr', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, color: C.blue))),
                         if (slots.length > 1) IconButton(onPressed: () => setState(() => slots.removeAt(i)), icon: const Icon(Icons.close_rounded, color: C.red)),
                       ]),
                     ),
@@ -2075,15 +2076,15 @@ class _LogFormState extends State<LogForm> {
                   ]),
                   if (timeHrs != null) _work('${fmtNum(timeHrs)} hr in all'),
                 ],
-                if (way == 'Trip' || (fmt.tripAll && !status)) ...[_label('Trips', 'फेऱ्या'), _field('trip', 'Number of trips', kb: TextInputType.number, icon: Icons.repeat_rounded)],
+                if (way == 'Trip' || (fmt.tripAll && !status)) ...[_label('Trips', 'फेऱ्या'), _field('trip', 'Number of trips', kb: TextInputType.number, icon: Icons.repeat_outlined)],
                 if (way == 'Trip' && fmt.tripTime) ...[
                   _label('In / Out time', 'वेळ'),
                   Row(children: [_timeBox(0, 0), const SizedBox(width: 8), _timeBox(0, 1)]),
                 ],
                 if (!status && (fmt.challan || way == 'Trip')) ...[_label('Challan No', 'चलन'), _field('challan', 'Challan No', icon: Icons.receipt_outlined)],
                 if (fmt.part && !status) ...[_label('Particular', 'तपशील'), _field('part', 'Particular')],
-                if (way == 'Day') const InfoLine('Worked – the day is counted (nothing to type).', icon: Icons.check_circle_outline_rounded),
-                if (status) InfoLine(way == 'Idle' ? 'Idle – no work (paid or not is chosen in the bill).' : '$way – not paid.', icon: Icons.info_outline_rounded, bad: way != 'Idle'),
+                if (way == 'Day') const InfoLine('Worked – the day is counted (nothing to type).', icon: Icons.check_circle_outlined),
+                if (status) InfoLine(way == 'Idle' ? 'Idle – no work (paid or not is chosen in the bill).' : '$way – not paid.', icon: Icons.info_outlined, bad: way != 'Idle'),
                 if (off) ...[
                   _label('Estimated work of the day', 'अंदाजे काम'),
                   Row(children: [
@@ -2100,7 +2101,7 @@ class _LogFormState extends State<LogForm> {
                               : (p!['avgWork'] as Map)['src'] == 'type'
                                   ? 'No entry yet – proposed: the average of other ${machine?.type ?? 'machinery of its type'}.'
                                   : 'No history – type the work of the day.',
-                          style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                          style: const TextStyle(fontSize: 13, color: C.muted)),
                     ),
                 ],
                 if (off || newMeter) ...[_label(off ? 'Why no reading?' : 'Why a new meter?', 'कारण'), _field('meterNote', off ? 'e.g. meter not working' : 'e.g. meter changed')],
@@ -2114,7 +2115,7 @@ class _LogFormState extends State<LogForm> {
                   ],
                 ],
                 _label('Work done', 'केलेले काम'),
-                _field('work', 'Work done', icon: Icons.construction_rounded),
+                _field('work', 'Work done', icon: Icons.construction_outlined),
                 _label('Debit to (party) – if charged to someone', 'डेबिट'),
                 Row(children: [
                   Expanded(flex: 3, child: _field('debitTo', 'Party (leave empty if none)')),
@@ -2134,9 +2135,9 @@ class _LogFormState extends State<LogForm> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             decoration: BoxDecoration(color: C.bg, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 12, offset: const Offset(0, -4))]),
             child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: C.blue),
+              style: FilledButton.styleFrom(backgroundColor: C.brand),
               onPressed: busy || multiRows ? null : _save,
-              icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_rounded),
+              icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_outlined),
               label: Text(busy ? 'Saving…' : SessionScope.read(context).flowWill('Log Book', dates: [date]) ? 'Send to verification' : editing ? 'Save the change' : 'Save Log Book'),
             ),
           ),
@@ -2147,7 +2148,7 @@ class _LogFormState extends State<LogForm> {
 
   Widget _work(String text) => Padding(
         padding: const EdgeInsets.only(top: 8, left: 2),
-        child: Row(children: [const Icon(Icons.trending_up_rounded, size: 18, color: C.blue), const SizedBox(width: 6), Text('Work: $text', style: const TextStyle(fontWeight: FontWeight.w700, color: C.blue))]),
+        child: Row(children: [const Icon(Icons.trending_up_outlined, size: 18, color: C.blue), const SizedBox(width: 6), Text('Work: $text', style: const TextStyle(fontWeight: FontWeight.w600, color: C.blue))]),
       );
 }
 
@@ -2367,7 +2368,7 @@ class _TankerScreenState extends State<TankerScreen> {
     final saved = (got?['trips'] as List? ?? []).whereType<Map>().toList();
     final canEdit = s.canEdit('Log Book');
     return Scaffold(
-      appBar: toneBar(Tone.logbook, titleSpacing: 0, title: const Row(children: [PicDisc('delivery_truck'), SizedBox(width: 10), Expanded(child: TwoLang('Water tanker – trips', 'टँकर – फेऱ्या', size: 19, weight: FontWeight.w700, color: Colors.white))]), actions: withAsk([const GuideButton('log')])),
+      appBar: toneBar(Tone.logbook, titleSpacing: 0, title: const Row(children: [PicDisc('delivery_truck'), SizedBox(width: 10), Expanded(child: TwoLang('Water tanker – trips', 'टँकर – फेऱ्या', size: 19, weight: FontWeight.w600, color: Colors.white))]), actions: withAsk([const GuideButton('log')])),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 120), children: [
         const SizedBox(height: 8),
         const VerifyStrip(module: 'Log Book', margin: EdgeInsets.only(bottom: 8)),      // (3.1.11, update-118)
@@ -2386,7 +2387,7 @@ class _TankerScreenState extends State<TankerScreen> {
               radius: 16,
               shadow: false,
               padding: const EdgeInsets.all(14),
-              child: Row(children: [const Icon(Icons.calendar_month_rounded, color: C.blue), const SizedBox(width: 10), Text(showDate(date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))]),
+              child: Row(children: [const Icon(Icons.calendar_month_outlined, color: C.blue), const SizedBox(width: 10), Text(showDate(date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))]),
             ),
           ),
           const SizedBox(width: 10),
@@ -2412,7 +2413,7 @@ class _TankerScreenState extends State<TankerScreen> {
                 if (editing != null) _editEnd();
                 _load();
               },
-              selectedColor: C.blue,
+              selectedColor: C.brand,
               labelStyle: TextStyle(color: tanker?.id == m.id ? Colors.white : C.ink, fontWeight: FontWeight.w600),
               showCheckmark: false,
               shape: const StadiumBorder(),
@@ -2430,16 +2431,16 @@ class _TankerScreenState extends State<TankerScreen> {
                 shadow: false,
                 padding: const EdgeInsets.all(12),
                 child: Row(children: [
-                  CircleAvatar(radius: 15, backgroundColor: C.blueSoft, child: Text('${i + 1}', style: const TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13))),
+                  CircleAvatar(radius: 15, backgroundColor: C.blueSoft, child: Text('${i + 1}', style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600, fontSize: 13))),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(['${t['c'] ?? ''}'.isNotEmpty ? 'Challan ${t['c']}' : 'No challan', if ('${t['a'] ?? ''}'.isNotEmpty) '${t['a']}–${t['b']}'].join(' · '), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(['${t['c'] ?? ''}'.isNotEmpty ? 'Challan ${t['c']}' : 'No challan', if ('${t['a'] ?? ''}'.isNotEmpty) '${t['a']}–${t['b']}'].join(' · '), style: const TextStyle(fontWeight: FontWeight.w600)),
                       Text([t['shift'], t['ch'], t['u'], if (t['old'] == 1 || t['old'] == true) 'entered before trip by trip'].where((e) => '${e ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(color: C.muted, fontSize: 13)),
                     ]),
                   ),
-                  if (canEdit) IconButton(tooltip: tr('Change'), onPressed: () => _edit(t), icon: const Icon(Icons.edit_rounded, color: C.blue)),
-                  if (canEdit) IconButton(tooltip: tr('Delete'), onPressed: () => _delete(t), icon: const Icon(Icons.delete_outline_rounded, color: C.red)),
+                  if (canEdit) IconButton(tooltip: tr('Change'), onPressed: () => _edit(t), icon: const Icon(Icons.edit_outlined, color: C.blue)),
+                  if (canEdit) IconButton(tooltip: tr('Delete'), onPressed: () => _delete(t), icon: const Icon(Icons.delete_outlined, color: C.red)),
                 ]),
               ),
             ),
@@ -2451,7 +2452,7 @@ class _TankerScreenState extends State<TankerScreen> {
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-                decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFF3D9A4))),
+                decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
                 child: Row(children: [
                   Expanded(child: Text('Changing trip ${ed['n']} of ${ed['shift']}${'${ed['c'] ?? ''}'.isNotEmpty ? ' – challan ${ed['c']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600))),
                   TextButton(onPressed: _editEnd, child: const Text('Cancel')),
@@ -2463,10 +2464,10 @@ class _TankerScreenState extends State<TankerScreen> {
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+                decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
                 child: Column(children: [
                   Row(children: [
-                    Text('Trip ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text('Trip ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     if (trips.length > 1)
                       IconButton(
@@ -2480,9 +2481,9 @@ class _TankerScreenState extends State<TankerScreen> {
                   TextField(controller: t.c, decoration: InputDecoration(labelText: tr('Challan No'))),
                   const SizedBox(height: 8),
                   Row(children: [
-                    Expanded(child: AmPm(OutlinedButton.icon(onPressed: () => _time(t, true), icon: const Icon(Icons.schedule_rounded), label: Text(t.a.isEmpty ? 'Dispatch' : t.a)), t.a)),
+                    Expanded(child: AmPm(OutlinedButton.icon(onPressed: () => _time(t, true), icon: const Icon(Icons.schedule_outlined), label: Text(t.a.isEmpty ? 'Dispatch' : t.a)), t.a)),
                     const SizedBox(width: 8),
-                    Expanded(child: AmPm(OutlinedButton.icon(onPressed: () => _time(t, false), icon: const Icon(Icons.schedule_rounded), label: Text(t.b.isEmpty ? 'Unload' : t.b)), t.b)),
+                    Expanded(child: AmPm(OutlinedButton.icon(onPressed: () => _time(t, false), icon: const Icon(Icons.schedule_outlined), label: Text(t.b.isEmpty ? 'Unload' : t.b)), t.b)),
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
@@ -2502,9 +2503,9 @@ class _TankerScreenState extends State<TankerScreen> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: C.blue),
+                  style: FilledButton.styleFrom(backgroundColor: C.brand),
                   onPressed: busy ? null : _save,
-                  icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_rounded),
+                  icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_outlined),
                   label: Text(busy ? 'Saving…' : SessionScope.read(context).flowWill('Log Book', dates: [date]) ? 'Send to verification' : editing != null ? 'Save change' : 'Save trips'),
                 ),
               ),

@@ -271,15 +271,15 @@ class UpdateWall extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const Spacer(),
-                const Icon(Icons.system_update_rounded, size: 76, color: C.green),
+                const Icon(Icons.system_update_outlined, size: 76, color: C.green),
                 const SizedBox(height: 18),
-                TwoLang('Update the app to go on', 'पुढे जाण्यासाठी ॲप अपडेट करा', size: 24, weight: FontWeight.w800, align: CrossAxisAlignment.center),
+                TwoLang('Update the app to go on', 'पुढे जाण्यासाठी ॲप अपडेट करा', size: 24, weight: FontWeight.w600, align: CrossAxisAlignment.center),
                 const SizedBox(height: 10),
                 Text(
                   'Version ${update.version} is ready. This older version cannot be used any more – everything new since yours comes with this one update.',
                   mr: 'Version ${update.version} तयार आहे. हे जुने version आता वापरता येणार नाही – तुमच्या version नंतरचे सगळे बदल या एकाच अपडेटमध्ये येतात.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15, color: C.muted, height: 1.45),
+                  style: const TextStyle(fontSize: 16, color: C.muted, height: 1.45),
                 ),
                 if (update.notes.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -288,8 +288,8 @@ class UpdateWall extends StatelessWidget {
                     child: SingleChildScrollView(
                       child: Container(
                         padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
-                        child: Text(update.notes, key: const Key('update-wall-notes'), style: const TextStyle(fontSize: 13.5, height: 1.45)),
+                        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+                        child: Text(update.notes, key: const Key('update-wall-notes'), style: const TextStyle(fontSize: 14, height: 1.45)),
                       ),
                     ),
                   ),
@@ -298,8 +298,8 @@ class UpdateWall extends StatelessWidget {
                 FilledButton(
                   key: const Key('update-wall-go'),
                   onPressed: () => runUpdate(context, update),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), backgroundColor: C.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                  child: const Text('Update now', mr: 'आता अपडेट करा', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), backgroundColor: C.brand, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+                  child: const Text('Update now', mr: 'आता अपडेट करा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
                 ),
               ]),
             ),
@@ -362,7 +362,7 @@ Future<void> runUpdate(BuildContext context, AppUpdate u) async {
       content: ValueListenableBuilder<String>(
         valueListenable: progress,
         builder: (_, v, __) => Column(mainAxisSize: MainAxisSize.min, children: [
-          LinearProgressIndicator(value: double.tryParse(v) == null ? null : double.parse(v) / 100, color: C.green),
+          LinearProgressIndicator(value: double.tryParse(v) == null ? null : double.parse(v) / 100, color: C.tick),
           const SizedBox(height: 12),
           Text(double.tryParse(v) == null ? v : 'Downloading… $v%'),
         ]),
@@ -657,7 +657,7 @@ void _bgDialog(BuildContext context) {
         builder: (_, s, __) {
           final p = s?.percent ?? -1;
           return Column(mainAxisSize: MainAxisSize.min, children: [
-            LinearProgressIndicator(value: p < 0 ? null : p / 100, color: C.green),
+            LinearProgressIndicator(value: p < 0 ? null : p / 100, color: C.tick),
             const SizedBox(height: 12),
             Text(p < 0 ? 'Starting…' : 'Downloading… $p%', key: const Key('upd-bg-pct')),
             const SizedBox(height: 10),
@@ -761,7 +761,7 @@ Future<void> _updateComputer(BuildContext context, AppUpdate u) async {
       content: ValueListenableBuilder<String>(
         valueListenable: progress,
         builder: (_, v, __) => Column(mainAxisSize: MainAxisSize.min, children: [
-          LinearProgressIndicator(value: double.tryParse(v) == null ? null : double.parse(v) / 100, color: C.green),
+          LinearProgressIndicator(value: double.tryParse(v) == null ? null : double.parse(v) / 100, color: C.tick),
           const SizedBox(height: 12),
           Text(double.tryParse(v) == null ? v : 'Downloading… $v%'),
         ]),

@@ -42,6 +42,7 @@ import 'store.dart' show StoreScreen;
 import 'tank_check.dart' show TankCheckScreen;
 import 'vendors.dart' show VendorMasterScreen;
 import '../ui/ask_bot.dart';
+import '../ui/royal.dart';
 
 /// One result: what it is, its two lines, where it takes him, and its buttons.
 class GsItem {
@@ -52,9 +53,9 @@ class GsItem {
 }
 
 const _icons = <String, IconData>{
-  'page': Icons.dashboard_outlined, 'action': Icons.add_circle_outline_rounded, 'mach': Icons.precision_manufacturing_outlined, 'owner': Icons.person_outline_rounded,
-  'issue': Icons.local_gas_station_outlined, 'inward': Icons.download_rounded, 'transfer': Icons.swap_horiz_rounded, 'log': Icons.menu_book_outlined,
-  'vendor': Icons.business_outlined, 'bill': Icons.receipt_long_outlined, 'note': Icons.note_alt_outlined, 'pay': Icons.currency_rupee_rounded,
+  'page': Icons.dashboard_outlined, 'action': Icons.add_circle_outline_rounded, 'mach': Icons.precision_manufacturing_outlined, 'owner': Icons.person_outlined,
+  'issue': Icons.local_gas_station_outlined, 'inward': Icons.download_outlined, 'transfer': Icons.swap_horiz_rounded, 'log': Icons.menu_book_outlined,
+  'vendor': Icons.business_outlined, 'bill': Icons.receipt_long_outlined, 'note': Icons.note_alt_outlined, 'pay': Icons.currency_rupee_outlined,
   'boq': Icons.description_outlined, 'tank': Icons.oil_barrel_outlined, 'brk': Icons.build_outlined, 'paper': Icons.article_outlined, 'item': Icons.inventory_2_outlined,
 };
 
@@ -424,15 +425,17 @@ class _SearchScreenState extends State<SearchScreen> {
     final better = gsBetter(words, fixes, groups.any((g) => g.$2.isNotEmpty));
     final waiting = words.isNotEmpty && (server == null || storeWait) && q.trim().length >= 2;
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppBar(flexibleSpace: const BarGround(), 
         titleSpacing: 0,
         title: TextField(
           key: const Key('gs-in'),
           controller: box,
           autofocus: true,
+          cursorColor: C.goldOnBrand,
+          style: const TextStyle(fontSize: 16, color: Colors.white),
           onChanged: _input,
           textInputAction: TextInputAction.search,
-          decoration: InputDecoration(hintText: tr('Search everything – machinery, IDs, readings, vendors, bills…'), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false),
+          decoration: InputDecoration(hintStyle: const TextStyle(fontSize: 14, color: C.onBrandSoft), hintText: tr('Search everything – machinery, IDs, readings, vendors, bills…'), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false),
         ),
         actions: withAsk([
           if (q.isNotEmpty)
@@ -454,13 +457,13 @@ class _SearchScreenState extends State<SearchScreen> {
               Text('Did you mean', style: const TextStyle(color: C.muted)),
               ActionChip(
                 key: const Key('gs-fix'),
-                label: Text(better, style: const TextStyle(fontWeight: FontWeight.w700)),
+                label: Text(better, style: const TextStyle(fontWeight: FontWeight.w600)),
                 onPressed: () {
                   box.text = better;
                   _input(better);
                 },
               ),
-              Text('(shown below as well)', style: const TextStyle(fontSize: 12, color: C.muted)),
+              Text('(shown below as well)', style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
         if (groups.isEmpty)
@@ -469,7 +472,7 @@ class _SearchScreenState extends State<SearchScreen> {
             child: Text(waiting ? 'Searching…' : 'Nothing found for “$q”. Try fewer words, a number (reading, bill no, challan) or a part of a name.', key: const Key('gs-none'), textAlign: TextAlign.center, style: const TextStyle(color: C.muted)),
           ),
         for (final g in groups) ...[
-          Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 6), child: Text(g.$1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: C.muted, letterSpacing: .4))),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 6), child: Text(g.$1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted, letterSpacing: .4))),
           for (final it in g.$2) _item(it),
         ],
         if (groups.isNotEmpty && waiting) Padding(padding: const EdgeInsets.all(12), child: Text('Searching entries…', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
@@ -491,8 +494,8 @@ class _SearchScreenState extends State<SearchScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(it.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                  if (it.sub.isNotEmpty) Text(it.sub, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  Text(it.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                  if (it.sub.isNotEmpty) Text(it.sub, style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
             ]),

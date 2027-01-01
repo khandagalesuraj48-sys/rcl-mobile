@@ -15,6 +15,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 import 'report_screen.dart' show openReport;
+import '../ui/royal.dart';
 
 class MaintStatusScreen extends StatefulWidget {
   const MaintStatusScreen({super.key});
@@ -61,13 +62,13 @@ class _MaintStatusScreenState extends State<MaintStatusScreen> {
     final dd = d, all = [for (final r in (dd?['rows'] as List? ?? const []).whereType<Map>()) r];
     final rows = [for (final r in all) if (show == 'all' || (show == 'none' ? (asNum(r['bills']) ?? 0) == 0 : (asNum(r['bills']) ?? 0) > 0)) r];
     return Scaffold(
-      appBar: AppBar(actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: loading ? null : _load, icon: const Icon(Icons.refresh_rounded))]), title: Text('Log book status')),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: loading ? null : _load, icon: const Icon(Icons.refresh_rounded))]), title: Text('Log book status')),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('mst-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
           if (dd != null)
             Text(dd['missing'] == true ? 'Maintenance bills cannot be kept yet at this site (its database step).' : '${dd['added'] ?? 0} added · ${dd['none'] ?? 0} not added yet (Own machinery of the Asset Master)',
-                key: const Key('mst-sum'), style: const TextStyle(fontSize: 13.5, color: C.muted, fontWeight: FontWeight.w600)),
+                key: const Key('mst-sum'), style: const TextStyle(fontSize: 14, color: C.muted, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, children: [
             for (final x in const [('all', 'All'), ('none', 'Not added yet'), ('added', 'Added')]) ChoiceChip(key: Key('mst-f-${x.$1}'), selected: show == x.$1, onSelected: (_) => setState(() => show = x.$1), label: Text(x.$2)),
@@ -93,13 +94,13 @@ class _MaintStatusScreenState extends State<MaintStatusScreen> {
         SizedBox(width: 26, child: Text('${i + 1}', style: const TextStyle(fontSize: 13, color: C.muted))),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(no, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-            if (what.isNotEmpty || r['onSite'] != true) Text('$what${r['onSite'] == true ? '' : '${what.isEmpty ? '' : ' '}${tr('(not on the site now)')}'}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text(no, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            if (what.isNotEmpty || r['onSite'] != true) Text('$what${r['onSite'] == true ? '' : '${what.isEmpty ? '' : ' '}${tr('(not on the site now)')}'}', style: const TextStyle(fontSize: 13, color: C.muted)),
             const SizedBox(height: 4),
             n > 0
-                ? Text('✓ Up to ${showDate('${r['upTo']}')}', key: Key('mst-st-$no'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: C.greenDark))
-                : Text('Not added yet', key: Key('mst-st-$no'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: C.red)),
-            if (n > 0) Text('$n bill(s) · ${showDate('${r['from']}')} – ${showDate('${r['upTo']}')} · ₹${money(r['amount'])}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                ? Text('✓ Up to ${showDate('${r['upTo']}')}', key: Key('mst-st-$no'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.greenDark))
+                : Text('Not added yet', key: Key('mst-st-$no'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.red)),
+            if (n > 0) Text('$n bill(s) · ${showDate('${r['from']}')} – ${showDate('${r['upTo']}')} · ₹${money(r['amount'])}', style: const TextStyle(fontSize: 13, color: C.muted)),
           ]),
         ),
         if (n > 0) const Icon(Icons.chevron_right_rounded, color: C.blue),

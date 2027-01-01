@@ -27,6 +27,7 @@ import 'scope.dart';
 import 'sys_bars.dart';
 import 't.dart';
 import 'widgets.dart' show showSheet;
+import 'tokens.dart';
 
 class SwitchMod {
   const SwitchMod(this.key, this.name, this.mr, this.icon, this.c);
@@ -37,11 +38,11 @@ class SwitchMod {
 }
 
 const _all = [
-  SwitchMod('hr', 'HR', 'HR', Icons.groups_rounded, Color(0xFF2B57B8)),
-  SwitchMod('mechanical', 'Vehicle', 'Vehicle', Icons.local_shipping_rounded, Color(0xFFB98A26)),
-  SwitchMod('store', 'Store', 'स्टोअर', Icons.inventory_2_rounded, Color(0xFF14275C)),
-  SwitchMod('engineering', 'Engineering', 'अभियांत्रिकी', Icons.architecture_rounded, Color(0xFF2F6FC4)),
-  SwitchMod('purchase', 'Purchase', 'खरेदी', Icons.shopping_cart_rounded, Color(0xFF94701A)),
+  SwitchMod('hr', 'HR', 'HR', Icons.groups_outlined, C.muted),
+  SwitchMod('mechanical', 'Vehicle', 'Vehicle', Icons.local_shipping_outlined, C.gold),
+  SwitchMod('store', 'Store', 'स्टोअर', Icons.inventory_2_outlined, C.brandInk),
+  SwitchMod('engineering', 'Engineering', 'अभियांत्रिकी', Icons.architecture_outlined, C.muted),
+  SwitchMod('purchase', 'Purchase', 'खरेदी', Icons.shopping_cart_outlined, C.gold),
 ];
 
 bool _has(SiteChoice x, String k) => switch (k) {
@@ -121,7 +122,7 @@ class ModuleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => !canSwitch(SessionScope.of(context))
       ? const SizedBox.shrink()
-      : IconButton(key: const Key('mod-switch'), tooltip: w3('Change module', 'Module बदला', 'Module बदलें'), onPressed: () => showModuleSwitch(context, here: here), icon: const Icon(Icons.grid_view_rounded));
+      : IconButton(key: const Key('mod-switch'), tooltip: w3('Change module', 'Module बदला', 'Module बदलें'), onPressed: () => showModuleSwitch(context, here: here), icon: const Icon(Icons.grid_view_outlined));
 }
 
 /* ───────── the sheet ───────── */
@@ -156,9 +157,9 @@ class _SheetState extends State<_Sheet> {
         key: const Key('mod-sheet'),
         constraints: BoxConstraints(maxHeight: h * .82),
         decoration: BoxDecoration(
-          color: sk.bg,
+          color: fillOf(sk.bg),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 30, offset: Offset(0, -8))],
+          boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 30, offset: Offset(0, -8))],
         ),
         clipBehavior: Clip.antiAlias,
         child: SafeArea(
@@ -166,7 +167,7 @@ class _SheetState extends State<_Sheet> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s4),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 44, height: 5, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(3))),
+              Container(width: 44, height: 5, decoration: BoxDecoration(color: fillOf(sk.line), borderRadius: BorderRadius.circular(3))),
               const SizedBox(height: DS.s4),
               still
                   ? page
@@ -190,7 +191,7 @@ class _SheetState extends State<_Sheet> {
     );
   }
 
-  Widget _title(String en, String mr, String hi, {Key? key}) => m.Text(w3(en, mr, hi), key: key, style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2));
+  Widget _title(String en, String mr, String hi, {Key? key}) => m.Text(w3(en, mr, hi), key: key, style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink, height: 1.2));
 
   Widget _mods() => Column(key: const ValueKey('mods'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         _title('Change module', 'Module बदला', 'Module बदलें'),
@@ -230,7 +231,7 @@ class _SheetState extends State<_Sheet> {
               key: const Key('mod-back'),
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => at = null),
-              child: Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.line)), child: Icon(Icons.chevron_left_rounded, size: 26, color: sk.ink)),
+              child: Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.line)), child: Icon(Icons.chevron_left_rounded, size: 26, color: sk.ink)),
             ),
           ),
           const SizedBox(width: DS.s3),
@@ -249,8 +250,8 @@ class _SheetState extends State<_Sheet> {
             order: i + 1,
             child: _line(
               key: Key('mod-site-${q.code}'),
-              icon: Icons.location_on_rounded,
-              c: sk.dark ? const Color(0xFF8A6A2A) : const Color(0xFFB8841F),
+              icon: Icons.location_on_outlined,
+              c: C.gold,
               title: q.name,
               sub: widget.here == (x.$1.key, q.code) ? w3('You are here now', 'तुम्ही आत्ता इथे आहात', 'आप अभी यहाँ हैं') : q.show,
               on: widget.here == (x.$1.key, q.code),
@@ -274,11 +275,10 @@ class _SheetState extends State<_Sheet> {
                 constraints: const BoxConstraints(minHeight: 68),
                 padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 2),
                 decoration: BoxDecoration(
-                  color: sk.card,
+                  color: fillOf(sk.card),
                   borderRadius: BorderRadius.circular(DS.s5),
-                  border: Border.all(color: on ? const Color(0xFFDDAD40) : sk.line, width: on ? 1.6 : 1),
-                  boxShadow: [BoxShadow(color: c.withValues(alpha: .14), blurRadius: 16, spreadRadius: -6, offset: const Offset(0, 8))],
-                ),
+                  border: Border.all(color: on ? C.brandInk : sk.line, width: on ? 1.6 : 1),
+                                  ),
                 child: Row(children: [
                   _Sign(icon: icon, c: c, size: 44),
                   const SizedBox(width: DS.s3 + 2),
@@ -289,7 +289,7 @@ class _SheetState extends State<_Sheet> {
                       m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
                     ]),
                   ),
-                  if (on && !more) const Icon(Icons.check_circle_rounded, size: 24, color: Color(0xFFC79A2B)) else Icon(Icons.chevron_right_rounded, size: 24, color: sk.muted),
+                  if (on && !more) const Icon(Icons.check_circle_outlined, size: 24, color: C.gold) else Icon(Icons.chevron_right_rounded, size: 24, color: sk.muted),
                 ]),
               ),
             ),
@@ -308,12 +308,8 @@ class _Sign extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .32),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, .22)!, c]),
-          boxShadow: [BoxShadow(color: c.withValues(alpha: .35), blurRadius: size * .28, offset: Offset(0, size * .12))],
-        ),
-        child: Icon(icon, size: size * .52, color: Colors.white),
+        decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(size * .32), border: Border.all(color: C.buttonEdge)),
+        child: Icon(icon, size: size * .52, color: C.goldOnBrand),
       );
 }
 
@@ -419,7 +415,7 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
                     value: SysBars.on(darkTop: true, darkBottom: true),
                     child: DecoratedBox(
                     key: const Key('mod-veil'),
-                    decoration: const BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.12), radius: 1.05, colors: [Color(0xFF1B2F74), Color(0xFF0D1740), Color(0xFF050918)], stops: [0, .5, 1])),
+                    decoration: const BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.12), radius: 1.05, colors: [C.brandLift, C.brand, C.brandDeep], stops: [0, .5, 1])),
                     child: CustomPaint(
                     painter: const _Lines(),
                     child: Material(
@@ -438,7 +434,7 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
                                     width: 92,
                                     height: 92,
                                     alignment: Alignment.center,
-                                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: Royal.blue, border: Border.all(color: const Color(0xFFDDAD40), width: 1.6), boxShadow: const [BoxShadow(color: Color(0x66E6B94E), blurRadius: 34)]),
+                                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: Royal.blue, border: Border.all(color: C.track, width: 1), boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 34)]),
                                     child: ShaderMask(shaderCallback: (r) => Sk.goldFill.createShader(r), child: Icon(widget.mod.icon, size: 44, color: Colors.white)),
                                   ),
                                 ]),
@@ -449,9 +445,9 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
                                 child: Transform.translate(
                                   offset: Offset(0, 14 * (1 - words)),
                                   child: Column(children: [
-                                    m.Text(widget.mod.say, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white)),
+                                    m.Text(widget.mod.say, style: const TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white)),
                                     const SizedBox(height: DS.s1),
-                                    ConstrainedBox(constraints: const BoxConstraints(maxWidth: 300), child: m.Text(widget.site, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: Color(0xFFF1D27A)))),
+                                    ConstrainedBox(constraints: const BoxConstraints(maxWidth: 300), child: m.Text(widget.site, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: C.goldOnBrand))),
                                   ]),
                                 ),
                               ),
@@ -474,7 +470,7 @@ class _VeilState extends State<_Veil> with TickerProviderStateMixin {
 class _Lines extends CustomPainter {
   const _Lines();
   @override
-  void paint(Canvas canvas, Size size) => CrestLines(eddy: Offset(size.width * .5, size.height * .44), ring: 250, color: const Color(0x2EE6B94E), depth: 1).paint(canvas, size);
+  void paint(Canvas canvas, Size size) => CrestLines(eddy: Offset(size.width * .5, size.height * .44), ring: 250, color: const Color(0x2EF1CC78), depth: 1).paint(canvas, size);
   @override
   bool shouldRepaint(_Lines o) => false;
 }
@@ -502,7 +498,7 @@ class _Ring extends CustomPainter {
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(r.deflate(3), 0, math.pi * 2, false, p..color = const Color(0x33FFFFFF));
-    canvas.drawArc(r.deflate(3), -math.pi / 2, math.pi * .6, false, p..color = const Color(0xFFF1D27A));
+    canvas.drawArc(r.deflate(3), -math.pi / 2, math.pi * .6, false, p..color = C.goldOnBrand);
   }
 
   @override

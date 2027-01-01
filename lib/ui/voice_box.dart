@@ -16,12 +16,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 
 import '../core/api.dart';
 import '../core/dictate.dart';
 import '../core/iphone.dart';
-import '../core/lang.dart';
 import '../core/numwords.dart';
 import '../core/sitewords.dart';
 import '../core/voice.dart' as voice;
@@ -376,10 +374,10 @@ class _VoiceLayerState extends State<VoiceLayer> {
                   constraints: const BoxConstraints(maxWidth: 360),
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                  decoration: BoxDecoration(color: const Color(0xFF101828), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Color(0x40101828), blurRadius: 14, offset: Offset(0, 4))]),
+                  decoration: BoxDecoration(color: C.brandDeep, borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 14, offset: Offset(0, 4))]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(live || rec ? '🎙 ${_t('hear')}' : msg, key: const Key('voice-msg'), style: TextStyle(color: bad ? const Color(0xFFFDA29B) : Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
-                    if (heard.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text('“$heard”', key: const Key('voice-heard'), style: const TextStyle(color: Color(0xFFE4E7EC), fontSize: 13))),
+                    Text(live || rec ? '🎙 ${_t('hear')}' : msg, key: const Key('voice-msg'), style: TextStyle(color: bad ? C.badOnBrand : Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                    if (heard.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text('“$heard”', key: const Key('voice-heard'), style: const TextStyle(color: C.onBrandSoft, fontSize: 13))),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 6, children: [
                       for (final l in _kLangs)
@@ -405,8 +403,8 @@ class _VoiceLayerState extends State<VoiceLayer> {
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
-                            decoration: BoxDecoration(color: l.$1 == lang ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(99), border: Border.all(color: l.$1 == lang ? Colors.white : const Color(0xFF475467))),
-                            child: Text(l.$2, style: TextStyle(fontSize: 13, color: l.$1 == lang ? const Color(0xFF101828) : Colors.white, fontWeight: FontWeight.w600)),
+                            decoration: BoxDecoration(color: l.$1 == lang ? C.card : Colors.transparent, borderRadius: BorderRadius.circular(99), border: Border.all(color: l.$1 == lang ? C.card : C.brandInk)),
+                            child: Text(l.$2, style: TextStyle(fontSize: 13, color: l.$1 == lang ? C.ink : Colors.white, fontWeight: FontWeight.w600)),
                           ),
                         ),
                     ]),
@@ -426,12 +424,12 @@ class _VoiceLayerState extends State<VoiceLayer> {
                     width: 50,
                     height: 50,
                     decoration: BoxDecoration(
-                      color: live ? C.red : Colors.white,
+                      color: live ? C.badFill : C.card,
                       shape: BoxShape.circle,
                       border: Border.all(color: live ? C.red : C.line),
-                      boxShadow: const [BoxShadow(color: Color(0x33101828), blurRadius: 10, offset: Offset(0, 3))],
+                      boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 10, offset: Offset(0, 3))],
                     ),
-                    child: Icon(live ? Icons.mic_rounded : Icons.mic_none_rounded, color: live ? Colors.white : C.blue, size: 26),
+                    child: Icon(live ? Icons.mic_outlined : Icons.mic_none_outlined, color: live ? Colors.white : C.blue, size: 26),
                   ),
                 ),
               ),

@@ -17,6 +17,7 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart' hide C;
 import '../ui/blue.dart';
+import '../ui/royal.dart';
 
 Future<void> openVerifyEmail(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VerifyEmailScreen()));
 
@@ -136,7 +137,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('From now on sign in with this e-mail – with your password, or with a code by e-mail:'),
           const SizedBox(height: 8),
-          SelectableText(login, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: skApp.ink)),
+          SelectableText(login, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: skApp.ink)),
           MrLine('यापुढे login साठी हाच email वापरा – password ने किंवा Email OTP ने.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: skApp.muted)),
         ]),
         actions: [FilledButton(key: const Key('ve-ok'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46)), onPressed: () => Navigator.pop(c), child: const Text('OK'))],
@@ -150,11 +151,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     final s = SessionScope.of(context);
     return RoyalPage(child: Scaffold(
       backgroundColor: skApp.bg,
-      appBar: AppBar(title: const Text('Verify your e-mail')),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const Text('Verify your e-mail')),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(Sp.edge, 16, Sp.edge, 24), children: [
-          Text('Type your OWN e-mail – one you can open. A 6-digit code is sent to it; type the code here once.', style: TextStyle(fontSize: 14.5, color: skApp.ink, height: 1.4)),
-          MrLine('तुमचा स्वतःचा, चालू असलेला email टाका. त्यावर 6 अंकी code येईल – तो इथे एकदा टाका.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13.5, color: skApp.muted)),
+          Text('Type your OWN e-mail – one you can open. A 6-digit code is sent to it; type the code here once.', style: TextStyle(fontSize: 14, color: skApp.ink, height: 1.4)),
+          MrLine('तुमचा स्वतःचा, चालू असलेला email टाका. त्यावर 6 अंकी code येईल – तो इथे एकदा टाका.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 14, color: skApp.muted)),
           const SizedBox(height: 16),
           TextField(
             key: const Key('ve-mail'),
@@ -173,14 +174,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 });
               }
             },
-            decoration: InputDecoration(labelText: tr('My e-mail'), prefixIcon: const Icon(Icons.mail_outline_rounded)),
+            decoration: InputDecoration(labelText: tr('My e-mail'), prefixIcon: const Icon(Icons.mail_outlined)),
           ),
           const SizedBox(height: 8),
-          Text('Your user ID in the ERP stays ${s.email} – nothing of your work changes.', style: TextStyle(fontSize: 12.5, color: skApp.muted, height: 1.35)),
+          Text('Your user ID in the ERP stays ${s.email} – nothing of your work changes.', style: TextStyle(fontSize: 13, color: skApp.muted, height: 1.35)),
           if (_sent) ...[
             // (25-11-2026) how many more codes may be asked for (then 15 minutes)
             if (codesLeftLine(s.codesLeft).isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 8), child: m.Text(codesLeftLine(s.codesLeft), key: const Key('ve-left'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: skApp.muted, height: 1.35))),
+              Padding(padding: const EdgeInsets.only(top: 8), child: m.Text(codesLeftLine(s.codesLeft), key: const Key('ve-left'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: skApp.muted, height: 1.35))),
             const SizedBox(height: 14),
             TextField(
               key: const Key('ve-code'),
@@ -190,7 +191,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
               textInputAction: TextInputAction.go,
               onSubmitted: (_) => _check(),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 4),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: 4),
               decoration: InputDecoration(labelText: tr('6-digit code'), prefixIcon: const Icon(Icons.pin_outlined)),
             ),
           ],

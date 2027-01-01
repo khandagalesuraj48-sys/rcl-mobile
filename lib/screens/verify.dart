@@ -67,9 +67,9 @@ Future<Map<String, dynamic>?> askSendAgain(BuildContext context, Session s, List
   final note = await askNote(context, rs.length > 1 ? 'Send ${rs.length} entries again?' : 'Send ${rs.first['id']} again?',
       body: [
         for (final r in rs) ...[
-          Text('${r['id']} · ${r['task'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-          for (final l in (r['summary'] as List? ?? []).take(3)) Text('• $l', style: const TextStyle(fontSize: 13.5)),
-          Text(notSavedWhy(r), style: const TextStyle(fontSize: 13.5, color: C.red, fontWeight: FontWeight.w600)),
+          Text('${r['id']} · ${r['task'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          for (final l in (r['summary'] as List? ?? []).take(3)) Text('• $l', style: const TextStyle(fontSize: 14)),
+          Text(notSavedWhy(r), style: const TextStyle(fontSize: 14, color: C.red, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
         ],
         Text(
@@ -112,10 +112,10 @@ class VerifyStrip extends StatelessWidget {
             const TwoLang('My entries in verification', 'माझ्या verification मधल्या एन्ट्री', size: 15),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 4, children: [
-              Pill('${tr('Waiting')} $wait', color: C.amber, bg: Colors.white),
-              if (back > 0) Pill('${tr('Sent back')} $back', color: C.red, bg: Colors.white),
-              Pill('${tr('Approved')} $ok', color: C.greenDark, bg: Colors.white),
-              if (no > 0) Pill('${tr('Not saved')} $no', color: C.slate, bg: Colors.white),
+              Pill('${tr('Waiting')} $wait', color: C.amber, bg: C.card),
+              if (back > 0) Pill('${tr('Sent back')} $back', color: C.red, bg: C.card),
+              Pill('${tr('Approved')} $ok', color: C.greenDark, bg: C.card),
+              if (no > 0) Pill('${tr('Not saved')} $no', color: C.slate, bg: C.card),
             ]),
           ]),
         ),
@@ -185,11 +185,11 @@ class _VerifySheetState extends State<VerifySheet> {
     return SizedBox(
       height: MediaQuery.of(context).size.height * .85,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Padding(padding: EdgeInsets.fromLTRB(20, 4, 20, 4), child: TwoLang('My entries in verification', 'माझ्या verification मधल्या एन्ट्री', size: 20, weight: FontWeight.w700)),
+        const Padding(padding: EdgeInsets.fromLTRB(20, 4, 20, 4), child: TwoLang('My entries in verification', 'माझ्या verification मधल्या एन्ट्री', size: 20, weight: FontWeight.w600)),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
           child: Text(bi('Not saved until approved. "Remind" tells the person it waits for at once (once in 5 minutes for the same entry).', 'मंजूर होईपर्यंत सेव्ह होत नाही. "Remind" दाबले की ज्याच्याकडे एन्ट्री थांबली आहे त्याला लगेच कळते (एकाच एन्ट्रीसाठी ५ मिनिटांत एकदा).'),
-              style: const TextStyle(color: C.muted, fontSize: 13.5)),
+              style: const TextStyle(color: C.muted, fontSize: 14)),
         ),
         if (again.length > 1)
           Padding(
@@ -197,7 +197,7 @@ class _VerifySheetState extends State<VerifySheet> {
             child: FilledButton.icon(
               key: const Key('verify-again-all'),
               onPressed: busy.isNotEmpty ? null : () => _again(s, again, '**'),
-              icon: busy == '**' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.replay_rounded),
+              icon: busy == '**' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.replay_outlined),
               label: Text(tr('Send all again ({0})').replaceFirst('{0}', '${again.length}')),
             ),
           ),
@@ -217,7 +217,7 @@ class _VerifySheetState extends State<VerifySheet> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () => openApprovals(context),
-                icon: const Icon(Icons.open_in_new_rounded),
+                icon: const Icon(Icons.open_in_new_outlined),
                 label: Text(tr('Open Approvals')),
               ),
             ),
@@ -226,7 +226,7 @@ class _VerifySheetState extends State<VerifySheet> {
               child: FilledButton.icon(
                 key: const Key('verify-remind-all'),
                 onPressed: wait == 0 || busy.isNotEmpty ? null : () => _remind(s),
-                icon: busy == '*' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.notifications_active_rounded),
+                icon: busy == '*' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.notifications_active_outlined),
                 label: Text(tr('Remind all waiting ({0})').replaceFirst('{0}', '$wait')),
               ),
             ),
@@ -277,18 +277,18 @@ class _VerifySheetState extends State<VerifySheet> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text(id, style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text(id, style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(width: 6),
-              Flexible(child: Text('${r['task'] ?? ''} · ${_when('${r['at'] ?? ''}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted))),
+              Flexible(child: Text('${r['task'] ?? ''} · ${_when('${r['at'] ?? ''}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted))),
             ]),
-            if (sum.isNotEmpty) Text(sum.first + (sum.length > 1 ? ' (+${sum.length - 1})' : ''), style: const TextStyle(fontSize: 13.5)),
+            if (sum.isNotEmpty) Text(sum.first + (sum.length > 1 ? ' (+${sum.length - 1})' : ''), style: const TextStyle(fontSize: 14)),
             const SizedBox(height: 4),
             Pill(head, color: fg, bg: bg),
             const SizedBox(height: 2),
-            Text(line, style: const TextStyle(fontSize: 12.5, color: C.muted)),
-            if (reminds > 0) Text('reminded $reminds× · ${_when('${r['remindedAt'] ?? ''}')}', style: const TextStyle(fontSize: 12, color: C.amber)),
-            if (st == 'Returned' && '${r['result'] ?? ''}'.isNotEmpty) Text('${r['result']}', key: Key('verify-why-$id'), style: const TextStyle(fontSize: 12.5, color: C.red, fontWeight: FontWeight.w600)),
-            if ((r['resent'] is num) && (r['resent'] as num) > 0) Text('sent again ${r['resent']}× before', style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text(line, style: const TextStyle(fontSize: 13, color: C.muted)),
+            if (reminds > 0) Text('reminded $reminds× · ${_when('${r['remindedAt'] ?? ''}')}', style: const TextStyle(fontSize: 13, color: C.amber)),
+            if (st == 'Returned' && '${r['result'] ?? ''}'.isNotEmpty) Text('${r['result']}', key: Key('verify-why-$id'), style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600)),
+            if ((r['resent'] is num) && (r['resent'] as num) > 0) Text('sent again ${r['resent']}× before', style: const TextStyle(fontSize: 13, color: C.muted)),
           ]),
         ),
         if (r['canRemind'] == true)

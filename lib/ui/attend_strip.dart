@@ -33,10 +33,11 @@ import 'attend_look.dart';
 import 'hr_skin.dart';
 import 'scope.dart';
 import 't.dart';
+import 'tokens.dart';
 
 /// The site home's colours (screens/module_home.dart ModC – the same values).
-const _navy = Color(0xFF0F1E3D), _goldPale = Color(0xFFE9D9A6), _goldInk = Color(0xFF8A6A12), _goldSoft = Color(0xFFFBF4DF);
-const _muted = Color(0xFF5B6475), _green = Color(0xFF182B5F), _greenInk = Color(0xFF13214A), _pill = Color(0xFFEEF1F7);
+const _navy = C.ink, _goldInk = C.gold, _goldSoft = C.inset;
+const _muted = C.muted, _green = C.brandInk, _greenInk = C.ink, _pill = C.inset;
 
 class SiteAttendCard extends StatefulWidget {
   const SiteAttendCard({super.key, required this.onHr, this.paused = false, this.onPay});
@@ -154,7 +155,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
     final since = day ? tin : '';
     final a = '${_shift['start'] ?? ''}', b = '${_shift['end'] ?? ''}';
     final shift = a.isEmpty || b.isEmpty ? '' : '$a–$b';
-    final title = dawn ? const Text('Attendance', mr: 'हजेरी', key: Key('att-title'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _navy)) : null;
+    final title = dawn ? const Text('Attendance', mr: 'हजेरी', key: Key('att-title'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _navy)) : null;
     final Widget sub;
     if (widget.paused) {
       sub = const Text('HR is paused – pay to open it', mr: 'HR बंद आहे – उघडण्यासाठी पैसे भरा', key: Key('att-sub'), style: TextStyle(fontSize: 13, color: _muted));
@@ -174,17 +175,17 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
         key: const Key('att-card'),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: C.card,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: const [BoxShadow(color: Color(0x240F1E3D), blurRadius: 30, offset: Offset(0, 12))],
+          boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 30, offset: Offset(0, 12))],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(color: dawn ? _goldSoft : _green, borderRadius: BorderRadius.circular(dawn ? 16 : 24)),
-              child: Icon(dawn ? Icons.schedule_rounded : Icons.check_rounded, size: 26, color: dawn ? _goldInk : Colors.white),
+              decoration: BoxDecoration(color: dawn ? _goldSoft : C.okFill, borderRadius: BorderRadius.circular(dawn ? 16 : 24)),
+              child: Icon(dawn ? Icons.schedule_outlined : Icons.check_rounded, size: 26, color: dawn ? _goldInk : Colors.white),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -192,10 +193,10 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
                 title ??
                     (day
                         ? Row(key: const Key('att-title'), children: [
-                            const Text('IN marked', mr: 'IN लागले', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _greenInk)),
-                            if (tin.isNotEmpty) m.Text(' · $tin', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _greenInk)),
+                            const Text('IN marked', mr: 'IN लागले', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _greenInk)),
+                            if (tin.isNotEmpty) m.Text(' · $tin', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _greenInk)),
                           ])
-                        : const Text('Attendance done', mr: 'हजेरी पूर्ण', key: Key('att-title'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _greenInk))),
+                        : const Text('Attendance done', mr: 'हजेरी पूर्ण', key: Key('att-title'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _greenInk))),
                 const SizedBox(height: 2),
                 sub,
               ]),
@@ -205,7 +206,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(color: _pill, borderRadius: BorderRadius.circular(999)),
-                child: m.Text(shift, key: const Key('att-shift'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _navy)),
+                child: m.Text(shift, key: const Key('att-shift'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _navy)),
               ),
             ],
           ]),
@@ -217,25 +218,25 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
                 key: const Key('att-hr'),
                 onPressed: widget.onHr,
                 style: TextButton.styleFrom(foregroundColor: _navy, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                child: const Text('Open HR', mr: 'HR उघडा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _navy)),
+                child: const Text('Open HR', mr: 'HR उघडा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _navy)),
               ),
             )
           else
             SizedBox(
               height: 58,
               child: Material(
-                color: dawn ? _navy : Colors.white,
+                color: dawn ? C.brand : C.card,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: dawn ? BorderSide.none : const BorderSide(color: _navy, width: 2)),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   key: const Key('att-go'),
                   onTap: _mark,
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(Icons.photo_camera_outlined, size: 24, color: dawn ? _goldPale : _navy),
+                    Icon(Icons.photo_camera_outlined, size: 24, color: dawn ? Colors.white : _navy),
                     const SizedBox(width: 10),
                     dawn
-                        ? const Text('Mark IN', mr: 'हजेरी लावा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white))
-                        : const Text('Mark OUT', mr: 'OUT लावा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _navy)),
+                        ? const Text('Mark IN', mr: 'हजेरी लावा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white))
+                        : const Text('Mark OUT', mr: 'OUT लावा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _navy)),
                   ]),
                 ),
               ),
@@ -250,7 +251,7 @@ class _SiteAttendCardState extends State<SiteAttendCard> {
               ]),
               key: const Key('att-checks'),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12.5, height: 1.35, color: _muted),
+              style: const TextStyle(fontSize: 13, height: 1.35, color: _muted),
             ),
           ],
         ]),

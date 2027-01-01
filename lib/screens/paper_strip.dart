@@ -15,6 +15,7 @@ import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -101,11 +102,11 @@ class _PaperStripState extends State<PaperStrip> {
         height: h,
         margin: const EdgeInsets.only(right: DS.s2 + 2),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line), boxShadow: [BoxShadow(color: sk.shadowColor, blurRadius: 8, offset: const Offset(0, 2))]),
+        decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line), boxShadow: [BoxShadow(color: sk.shadowColor, blurRadius: 8, offset: const Offset(0, 2))]),
         child: Column(children: [
           Expanded(
             child: f == null
-                ? Container(color: sk.blank)
+                ? Container(color: fillOf(sk.blank))
                 : pic != null
                     ? SizedBox.expand(child: Image.memory(pic, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => _sign(pdf)))
                     : _sign(pdf),
@@ -115,8 +116,8 @@ class _PaperStripState extends State<PaperStrip> {
             width: double.infinity,
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            decoration: BoxDecoration(color: sk.blank, border: Border(top: BorderSide(color: sk.line))),
-            child: m.Text(name.isEmpty ? label : '$label · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: sk.muted)),
+            decoration: BoxDecoration(color: fillOf(sk.blank), border: Border(top: BorderSide(color: sk.line))),
+            child: m.Text(name.isEmpty ? label : '$label · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
           ),
         ]),
       ),
@@ -124,9 +125,9 @@ class _PaperStripState extends State<PaperStrip> {
   }
 
   Widget _sign(bool pdf) => Container(
-        color: pdf ? const Color(0xFFFFF4F2) : sk.blank,
+        color: pdf ? C.bg : fillOf(sk.blank),
         alignment: Alignment.center,
-        child: Icon(pdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded, size: widget.size * .36, color: pdf ? const Color(0xFFC62828) : sk.link),
+        child: Icon(pdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: widget.size * .36, color: pdf ? C.bad : sk.link),
       );
 
   @override
@@ -135,9 +136,9 @@ class _PaperStripState extends State<PaperStrip> {
     return Column(key: Key('ps-${widget.request}'), crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       Padding(
         padding: const EdgeInsets.only(top: DS.s3, bottom: DS.s2),
-        child: m.Text(_t('Papers · touch one to open it', 'कागद · उघडायला touch करा'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: sk.muted)),
+        child: m.Text(_t('Papers · touch one to open it', 'कागद · उघडायला touch करा'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
       ),
-      if (err.isNotEmpty) m.Text(err, style: TextStyle(fontSize: 12, color: sk.faint))
+      if (err.isNotEmpty) m.Text(err, style: TextStyle(fontSize: 13, color: sk.faint))
       else
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

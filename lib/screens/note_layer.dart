@@ -19,7 +19,6 @@ import '../core/alerts.dart';
 import '../core/attend_remind.dart' show AttendRemind;
 import '../core/attend_send.dart' show AttendSender;
 import '../core/iphone.dart';
-import '../core/lang.dart' show Lang;
 import '../core/live_chan.dart';
 import '../core/meet.dart' show LionMeet;
 import '../core/note_kit.dart';
@@ -226,7 +225,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
       context: ctx,
       builder: (c) => AlertDialog(
         key: Key(kind == 'perm' ? 'note-perm-off' : 'note-perm-off-$kind'),
-        icon: const Icon(Icons.notifications_off_rounded, color: C.red, size: 32),
+        icon: const Icon(Icons.notifications_off_outlined, color: C.red, size: 32),
         title: Text(tEn, mr: tMr, textAlign: TextAlign.center),
         content: Text(bEn, mr: bMr, textAlign: TextAlign.center),
         actions: [
@@ -411,16 +410,16 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.system_update_rounded, size: 56, color: C.green),
+                    const Icon(Icons.system_update_outlined, size: 56, color: C.green),
                     const SizedBox(height: 16),
-                    Text('Update required', mr: 'Update आवश्यक', textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                    Text('Update required', mr: 'Update आवश्यक', textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 10),
                     Text(widget.message.isEmpty ? 'This version of Sketchline Lion is no longer supported. Update it from Google Play to go on – your entries kept on the phone stay.' : widget.message,
                         mr: widget.message.isEmpty ? 'Sketchline Lion चे हे version आता चालत नाही. पुढे जाण्यासाठी Google Play वरून update करा – phone वर ठेवलेल्या entries राहतील.' : '',
                         textAlign: TextAlign.center, style: const TextStyle(color: C.muted, height: 1.45)),
                     if (err.isNotEmpty) InfoLine(err, bad: true, help: false),
                     const SizedBox(height: 20),
-                    FilledButton.icon(key: const Key('update-now'), onPressed: busy ? null : _go, icon: const Icon(Icons.download_rounded), label: Text(busy ? 'Updating…' : 'Update now', mr: busy ? 'Update होत आहे…' : 'आत्ता update करा')),
+                    FilledButton.icon(key: const Key('update-now'), onPressed: busy ? null : _go, icon: const Icon(Icons.download_outlined), label: Text(busy ? 'Updating…' : 'Update now', mr: busy ? 'Update होत आहे…' : 'आत्ता update करा')),
                     const SizedBox(height: 8),
                     TextButton(key: const Key('update-store'), onPressed: () => PlayKit.kit.openStore(), child: Text('Open Play Store', mr: 'Play Store उघडा')),
                   ]),

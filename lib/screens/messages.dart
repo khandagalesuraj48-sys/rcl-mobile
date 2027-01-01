@@ -48,6 +48,7 @@ import 'my_docs.dart' show FileViewer, ViewFile;
 import 'my_requests.dart' show MyRequestsScreen;
 import 'my_tasks.dart' show HandOverScreen, TaskScreen, askTaskDone, remindTask, taskPill;
 import 'work_team.dart' show GiveTaskScreen, PickPeopleScreen, WorkFiles;
+import '../ui/tokens.dart';
 
 String _s(Object? v) => '${v ?? ''}';
 Map _m(Object? v) => v is Map ? v : const {};
@@ -188,11 +189,11 @@ String fileKind(String name) => switch (RegExp(r'\.([A-Za-z0-9]{2,5})$').firstMa
       _ => 'file',
     };
 IconData fileSign(String kind, [String name = '']) => switch (kind) {
-      'pdf' => Icons.picture_as_pdf_rounded,
-      'photo' => Icons.image_rounded,
-      'video' => Icons.movie_rounded,
-      'audio' || 'voice' => Icons.audio_file_rounded,
-      _ => RegExp(r'\.(xls|xlsx|csv)$', caseSensitive: false).hasMatch(name) ? Icons.table_chart_rounded : Icons.description_rounded,
+      'pdf' => Icons.picture_as_pdf_outlined,
+      'photo' => Icons.image_outlined,
+      'video' => Icons.movie_outlined,
+      'audio' || 'voice' => Icons.audio_file_outlined,
+      _ => RegExp(r'\.(xls|xlsx|csv)$', caseSensitive: false).hasMatch(name) ? Icons.table_chart_outlined : Icons.description_outlined,
     };
 String fileSize(num b) => b <= 0 ? '' : b < 1 << 20 ? '${math.max(1, (b / 1024).round())} KB' : '${(b / (1 << 20)).toStringAsFixed(1)} MB';
 
@@ -214,17 +215,17 @@ Future<String?> askAttachAny(BuildContext context, {bool place = true, bool voic
       backgroundColor: sk.card,
       showDragHandle: true,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: Color(0xFFD9A93F), width: 1.5)),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: C.track, width: 1)),
       builder: (c) {
         final l = [
-          ('camera', Icons.photo_camera_rounded, w3('Camera', 'Camera', 'Camera')),
-          ('gallery', Icons.image_rounded, w3('Photos', 'Photos', 'Photos')),
-          ('video', Icons.videocam_rounded, w3('Video', 'Video', 'Video')),
-          ('docs', Icons.description_rounded, w3('PDF, Word, Excel', 'PDF, Word, Excel', 'PDF, Word, Excel')),
-          ('audio', Icons.audio_file_rounded, w3('Audio', 'Audio', 'Audio')),
-          if (voice) ('voice', Icons.mic_rounded, w3('Voice Note', 'आवाज', 'आवाज़')),
-          if (place) ('place', Icons.place_rounded, w3('Location', 'जागा', 'जगह')),
-          ('any', Icons.folder_rounded, w3('Any File', 'कोणतीही file', 'कोई भी file')),
+          ('camera', Icons.photo_camera_outlined, w3('Camera', 'Camera', 'Camera')),
+          ('gallery', Icons.image_outlined, w3('Photos', 'Photos', 'Photos')),
+          ('video', Icons.videocam_outlined, w3('Video', 'Video', 'Video')),
+          ('docs', Icons.description_outlined, w3('PDF, Word, Excel', 'PDF, Word, Excel', 'PDF, Word, Excel')),
+          ('audio', Icons.audio_file_outlined, w3('Audio', 'Audio', 'Audio')),
+          if (voice) ('voice', Icons.mic_outlined, w3('Voice Note', 'आवाज', 'आवाज़')),
+          if (place) ('place', Icons.place_outlined, w3('Location', 'जागा', 'जगह')),
+          ('any', Icons.folder_outlined, w3('Any File', 'कोणतीही file', 'कोई भी file')),
         ];
         Widget one(int i, double w) {
           final (k, icon, t) = l[i];
@@ -238,7 +239,7 @@ Future<String?> askAttachAny(BuildContext context, {bool place = true, bool voic
                 behavior: HitTestBehavior.opaque,
                 onTap: () => Navigator.of(c).pop(k),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 62, height: 62, alignment: Alignment.center, decoration: BoxDecoration(gradient: gold ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(20)), child: Icon(icon, size: 27, color: gold ? Sk.goldInk : Royal.gold)),
+                  Container(width: 62, height: 62, alignment: Alignment.center, decoration: BoxDecoration(gradient: gold ? sk.fill : (Royal.blue), borderRadius: BorderRadius.circular(20)), child: Icon(icon, size: 27, color: gold ? Sk.goldInk : Royal.gold)),
                   const SizedBox(height: DS.s2),
                   m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.ink, height: 1.25)),
                 ]),
@@ -273,7 +274,7 @@ Future<String?> askAttach(BuildContext context, {String title = '', String sub =
       backgroundColor: sk.card,
       showDragHandle: true,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: Color(0xFFD9A93F), width: 1.5)),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: C.track, width: 1)),
       builder: (c) {
         Widget one(String k, String back, IconData icon, String t, String s, bool gold) => Expanded(
               child: Semantics(
@@ -283,10 +284,10 @@ Future<String?> askAttach(BuildContext context, {String title = '', String sub =
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.of(c).pop(back),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Container(width: 66, height: 66, alignment: Alignment.center, decoration: BoxDecoration(gradient: gold ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(22)), child: Icon(icon, size: 29, color: gold ? Sk.goldInk : Royal.gold)),
+                    Container(width: 66, height: 66, alignment: Alignment.center, decoration: BoxDecoration(gradient: gold ? sk.fill : (Royal.blue), borderRadius: BorderRadius.circular(22)), child: Icon(icon, size: 29, color: gold ? Sk.goldInk : Royal.gold)),
                     const SizedBox(height: DS.s2 + 2),
-                    m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)),
-                    m.Text(s, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: sk.muted)),
+                    m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                    m.Text(s, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: sk.muted)),
                   ]),
                 ),
               ),
@@ -297,12 +298,12 @@ Future<String?> askAttach(BuildContext context, {String title = '', String sub =
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               m.Text(title.isEmpty ? w3('Add attachment', 'Photo / PDF जोडा', 'Photo / PDF जोड़ें') : title, style: royal(20, sk.ink)),
               const SizedBox(height: 2),
-              m.Text(sub.isNotEmpty ? sub : pdf ? w3('Photo or PDF', 'Photo किंवा PDF', 'Photo या PDF') : w3('Photo', 'Photo', 'Photo'), style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.35)),
+              m.Text(sub.isNotEmpty ? sub : pdf ? w3('Photo or PDF', 'Photo किंवा PDF', 'Photo या PDF') : w3('Photo', 'Photo', 'Photo'), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.35)),
               const SizedBox(height: DS.s5),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                one('camera', 'camera', Icons.photo_camera_rounded, w3('Camera', 'Camera', 'Camera'), w3('Take a photo', 'Photo काढा', 'Photo लें'), false),
-                one('gallery', 'gallery', Icons.photo_library_rounded, w3('Gallery', 'Gallery', 'Gallery'), w3('Choose photos', 'Photo निवडा', 'Photo चुनें'), true),
-                if (pdf) one('pdf', 'files', Icons.picture_as_pdf_rounded, w3('Files', 'Files', 'Files'), w3('PDF or image', 'PDF किंवा photo', 'PDF या photo'), false),
+                one('camera', 'camera', Icons.photo_camera_outlined, w3('Camera', 'Camera', 'Camera'), w3('Take a photo', 'Photo काढा', 'Photo लें'), false),
+                one('gallery', 'gallery', Icons.photo_library_outlined, w3('Gallery', 'Gallery', 'Gallery'), w3('Choose photos', 'Photo निवडा', 'Photo चुनें'), true),
+                if (pdf) one('pdf', 'files', Icons.picture_as_pdf_outlined, w3('Files', 'Files', 'Files'), w3('PDF or image', 'PDF किंवा photo', 'PDF या photo'), false),
               ]),
               const SizedBox(height: DS.s5),
               rkButton(w3('Cancel', 'नको', 'रद्द करें'), key: const Key('att-no'), kind: RK.line, onTap: () => Navigator.of(c).pop()),
@@ -335,7 +336,7 @@ class FilesRow extends StatelessWidget {
                   Container(
                     constraints: const BoxConstraints(maxWidth: 220, minHeight: 44),
                     padding: const EdgeInsets.only(left: DS.s2),
-                    decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+                    decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(DS.s3)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       f.path.isEmpty ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(fileSign(f.kind, f.name), size: 19, color: sk.link),
                       const SizedBox(width: 7),
@@ -389,15 +390,15 @@ class AttachTiles extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20),
                         child: Container(
-                          color: f.pdf ? const Color(0xFFB9473B) : sk.blank,
+                          color: f.pdf ? C.badFill : fillOf(sk.blank),
                           alignment: Alignment.center,
                           child: !f.ready
                               ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
                               : f.pdf
-                                  ? const Icon(Icons.picture_as_pdf_rounded, size: 36, color: Colors.white)
+                                  ? const Icon(Icons.picture_as_pdf_outlined, size: 36, color: Colors.white)
                                   : f.bytes == null
                                       ? Icon(fileSign(fileKind(f.name), f.name), size: 34, color: waitInk())
-                                      : Image.memory(f.bytes!, width: 92, height: 92, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => Icon(Icons.image_rounded, size: 34, color: sk.muted)),
+                                      : Image.memory(f.bytes!, width: 92, height: 92, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => Icon(Icons.image_outlined, size: 34, color: sk.muted)),
                         ),
                       ),
                     ),
@@ -411,14 +412,14 @@ class AttachTiles extends StatelessWidget {
                           key: Key('$removeKey-$i'),
                           behavior: HitTestBehavior.opaque,
                           onTap: enabled ? () => onRemove(i) : null,
-                          child: Padding(padding: const EdgeInsets.all(4), child: Container(width: 27, height: 27, decoration: BoxDecoration(shape: BoxShape.circle, color: sk.card, border: Border.all(color: sk.line), boxShadow: sk.shadow), child: Icon(Icons.close_rounded, size: 16, color: lateInk()))),
+                          child: Padding(padding: const EdgeInsets.all(4), child: Container(width: 27, height: 27, decoration: BoxDecoration(shape: BoxShape.circle, color: fillOf(sk.card), border: Border.all(color: sk.line), boxShadow: sk.shadow), child: Icon(Icons.close_rounded, size: 16, color: lateInk()))),
                         ),
                       ),
                     ),
                   ]),
                 ),
                 const SizedBox(height: DS.s1),
-                m.Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: sk.muted)),
+                m.Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
               ]),
             ),
           if (room)
@@ -430,11 +431,11 @@ class AttachTiles extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: enabled ? onAdd : null,
                 child: CustomPaint(
-                  painter: _Dashes(need ? const Color(0xFFB3261E) : const Color(0xFFD9A93F)),
+                  painter: _Dashes(need ? C.bad : C.gold),
                   child: SizedBox(
                     width: 92,
                     height: 92,
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_rounded, size: 26, color: waitInk()), FittedBox(child: m.Text(w3('Add', 'जोडा', 'जोड़ें'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk())))]),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_rounded, size: 26, color: waitInk()), FittedBox(child: m.Text(w3('Add', 'जोडा', 'जोड़ें'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: waitInk())))]),
                   ),
                 ),
               ),
@@ -490,12 +491,12 @@ class ChatFiles extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 44),
                 margin: const EdgeInsets.only(top: DS.s1 + 2),
                 padding: const EdgeInsets.symmetric(horizontal: DS.s2 + 2, vertical: DS.s2),
-                decoration: BoxDecoration(color: light ? const Color(0x24FFFFFF) : sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+                decoration: BoxDecoration(color: light ? const Color(0x24FFFFFF) : fillOf(sk.blank), borderRadius: BorderRadius.circular(DS.s3)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(f['k'] == 'pdf' ? Icons.picture_as_pdf_rounded : Icons.image_rounded, size: 21, color: light ? const Color(0xFFF1D27A) : sk.link),
+                  Icon(f['k'] == 'pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 21, color: light ? C.goldOnBrand : sk.link),
                   const SizedBox(width: DS.s2),
-                  Flexible(child: m.Text(_s(f['n']).isEmpty ? 'Photo' : _s(f['n']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: light ? Colors.white : sk.ink))),
-                  if (f['key'] != null) IconButton(key: Key('chat-save-$i'), tooltip: w3('Download', 'Download', 'Download'), onPressed: () => saveFile(context, _s(f['n']), () => _bytes(SessionScope.read(context), f)), icon: Icon(Icons.download_rounded, size: 20, color: light ? Colors.white : sk.muted)),
+                  Flexible(child: m.Text(_s(f['n']).isEmpty ? 'Photo' : _s(f['n']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: light ? Colors.white : sk.ink))),
+                  if (f['key'] != null) IconButton(key: Key('chat-save-$i'), tooltip: w3('Download', 'Download', 'Download'), onPressed: () => saveFile(context, _s(f['n']), () => _bytes(SessionScope.read(context), f)), icon: Icon(Icons.download_outlined, size: 20, color: light ? Colors.white : sk.muted)),
                 ]),
               ),
             ),
@@ -542,13 +543,13 @@ class _FileTileState extends State<_FileTile> {
         constraints: const BoxConstraints(minHeight: 52),
         margin: const EdgeInsets.only(top: DS.s1 + 2),
         padding: const EdgeInsets.symmetric(horizontal: DS.s2 + 2, vertical: DS.s2),
-        decoration: BoxDecoration(color: widget.light ? const Color(0x24FFFFFF) : sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+        decoration: BoxDecoration(color: widget.light ? const Color(0x24FFFFFF) : fillOf(sk.blank), borderRadius: BorderRadius.circular(DS.s3)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(fileSign(_s(f['k']), n), size: 26, color: widget.light ? const Color(0xFFF1D27A) : sk.link),
+          Icon(fileSign(_s(f['k']), n), size: 26, color: widget.light ? C.goldOnBrand : sk.link),
           const SizedBox(width: DS.s2 + 2),
-          Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(n.isEmpty ? 'File' : n, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink, height: 1.25)), if (_i(f['s']) > 0) m.Text(fileSize(_i(f['s'])), style: TextStyle(fontSize: 11.8, color: soft))])),
+          Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(n.isEmpty ? 'File' : n, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ink, height: 1.25)), if (_i(f['s']) > 0) m.Text(fileSize(_i(f['s'])), style: TextStyle(fontSize: 13, color: soft))])),
           const SizedBox(width: DS.s2 + 2),
-          busy ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: soft)) : Icon(Icons.download_rounded, size: 21, color: soft),
+          busy ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: soft)) : Icon(Icons.download_outlined, size: 21, color: soft),
         ]),
       ),
     );
@@ -573,11 +574,11 @@ class _PlaceTile extends StatelessWidget {
           width: 224,
           margin: const EdgeInsets.only(top: DS.s1),
           padding: const EdgeInsets.all(DS.s2 + 2),
-          decoration: BoxDecoration(color: light ? const Color(0x24FFFFFF) : sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+          decoration: BoxDecoration(color: light ? const Color(0x24FFFFFF) : fillOf(sk.blank), borderRadius: BorderRadius.circular(DS.s3)),
           child: Row(children: [
-            Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.place_rounded, size: 24, color: Sk.goldInk)),
+            Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.place_outlined, size: 24, color: Sk.goldInk)),
             const SizedBox(width: DS.s2 + 2),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('Location', 'जागा', 'जगह'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: light ? Colors.white : sk.ink)), m.Text(w3('Open On The Map', 'Map वर उघडा', 'Map पर खोलें'), style: TextStyle(fontSize: 12, color: light ? const Color(0xB3FFFFFF) : sk.muted))])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(w3('Location', 'जागा', 'जगह'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: light ? Colors.white : sk.ink)), m.Text(w3('Open On The Map', 'Map वर उघडा', 'Map पर खोलें'), style: TextStyle(fontSize: 13, color: light ? const Color(0xB3FFFFFF) : sk.muted))])),
           ]),
         ),
       );
@@ -606,7 +607,7 @@ class _SealedPicState extends State<_SealedPic> {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: ClipRRect(borderRadius: BorderRadius.circular(14), child: SizedBox(width: 220, height: 165, child: b != null ? Image.memory(b!, fit: BoxFit.cover, gaplessPlayback: true) : ColoredBox(color: const Color(0x22808FB5), child: Icon(bad ? Icons.refresh_rounded : Icons.image_outlined, color: const Color(0xFF8FA0CC))))),
+        child: ClipRRect(borderRadius: BorderRadius.circular(14), child: SizedBox(width: 220, height: 165, child: b != null ? Image.memory(b!, fit: BoxFit.cover, gaplessPlayback: true) : ColoredBox(color: const Color(0x220A112C), child: Icon(bad ? Icons.refresh_rounded : Icons.image_outlined, color: C.faint)))),
       );
 }
 
@@ -673,13 +674,13 @@ class _VoicePlayState extends State<_VoicePlay> {
           key: const Key('voice-play'),
           tooltip: on ? w3('Stop', 'थांबवा', 'रोकें') : w3('Listen', 'ऐका', 'सुनें'),
           onPressed: _press,
-          style: IconButton.styleFrom(backgroundColor: const Color(0xFFDDAD40), foregroundColor: Sk.goldInk),
-          icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(on ? Icons.pause_rounded : Icons.play_arrow_rounded),
+          style: IconButton.styleFrom(backgroundColor: fillOf(C.brandLift), foregroundColor: Sk.goldInk),
+          icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(on ? Icons.pause_outlined : Icons.play_arrow_outlined),
         ),
         const SizedBox(width: 6),
-        Expanded(child: LinearProgressIndicator(value: len > 0 ? (v!.value.position.inMilliseconds / len).clamp(0, 1).toDouble() : 0, minHeight: 4, borderRadius: BorderRadius.circular(2), color: const Color(0xFFDDAD40), backgroundColor: ink.withValues(alpha: .2))),
+        Expanded(child: LinearProgressIndicator(value: len > 0 ? (v!.value.position.inMilliseconds / len).clamp(0, 1).toDouble() : 0, minHeight: 4, borderRadius: BorderRadius.circular(2), color: C.tick, backgroundColor: ink.withValues(alpha: .2))),
         const SizedBox(width: 8),
-        m.Text(_mmss(on ? at : all), style: TextStyle(fontSize: 12, color: ink)),
+        m.Text(_mmss(on ? at : all), style: TextStyle(fontSize: 13, color: ink)),
       ]),
     );
   }
@@ -740,13 +741,13 @@ String lockedWords() => w3('Locked – it was sent to your other phone', 'Lock �
 
 /* ───────── what a chat is about ───────── */
 IconData topicIcon(String k) => switch (k) {
-      'leave' => Icons.event_note_rounded,
-      'attendance' || 'regularize' || 'outside_punch' => Icons.edit_calendar_rounded,
-      'task' => Icons.task_alt_rounded,
-      'quick' => Icons.timer_rounded,
-      'document' => Icons.folder_rounded,
-      'loan' => Icons.account_balance_wallet_rounded,
-      _ => Icons.engineering_rounded
+      'leave' => Icons.event_note_outlined,
+      'attendance' || 'regularize' || 'outside_punch' => Icons.edit_calendar_outlined,
+      'task' => Icons.task_alt_outlined,
+      'quick' => Icons.timer_outlined,
+      'document' => Icons.folder_outlined,
+      'loan' => Icons.account_balance_wallet_outlined,
+      _ => Icons.engineering_outlined
     };
 String topicKind(String k) => switch (k) {
       'leave' => w3('Leave', 'रजा', 'छुट्टी'),
@@ -806,14 +807,14 @@ class TopicCard extends StatelessWidget {
     return Container(
       key: const Key('topic-card'),
       padding: const EdgeInsets.fromLTRB(13, 10, 11, 10),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6))),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Row(children: [
         Icon(topicIcon(k), size: 23, color: waitInk()),
         const SizedBox(width: DS.s2 + 2),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             m.Text(titled ? _s(t['title']) : k == 'leave' ? w3('Leave request', 'रजेचा अर्ज', 'छुट्टी की अर्ज़ी') : topicKind(k), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
-            if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+            if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
           ]),
         ),
         const SizedBox(width: DS.s2),
@@ -903,7 +904,7 @@ Widget searchBox(Key key, String hint, void Function(String) on, {TextEditingCon
       child: Row(children: [
         Icon(Icons.search_rounded, size: 21, color: sk.muted),
         const SizedBox(width: DS.s2 + 2),
-        Expanded(child: TextField(key: key, controller: controller, onChanged: (v) => on(v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14.5, color: sk.ink), decoration: InputDecoration(isCollapsed: true, contentPadding: const EdgeInsets.symmetric(vertical: 14), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: hint, hintStyle: TextStyle(fontSize: 14.5, color: sk.faint)))),
+        Expanded(child: TextField(key: key, controller: controller, onChanged: (v) => on(v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14, color: sk.ink), decoration: InputDecoration(isCollapsed: true, contentPadding: const EdgeInsets.symmetric(vertical: 14), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: hint, hintStyle: TextStyle(fontSize: 14, color: sk.faint)))),
       ]),
     );
 
@@ -951,8 +952,8 @@ Future<String?> askNewWork(BuildContext context) => showSheet<String>(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, DS.s3), child: m.Text(w3('New', 'नवीन', 'नया'), style: royal(20, sk.ink))),
             way('task', Icons.add_task_rounded, w3('Assign a task', 'काम द्या', 'काम दें'), w3('To any employee, with a due date', 'कोणत्याही employee ला, मुदतीसह', 'किसी भी employee को, अंतिम तारीख के साथ')),
-            way('chat', Icons.forum_rounded, w3('Work chat', 'कामाची chat', 'काम की chat'), w3('About a task, leave or attendance', 'काम, रजा किंवा हजेरीबद्दल', 'काम, छुट्टी या हाज़िरी के बारे में')),
-            way('quick', Icons.timer_rounded, w3('Quick chat', 'Quick chat', 'Quick chat'), w3('Any talk. Disappears by itself', 'कोणतेही बोलणे. आपोआप जाते', 'कोई भी बात। अपने आप हट जाती है')),
+            way('chat', Icons.forum_outlined, w3('Work chat', 'कामाची chat', 'काम की chat'), w3('About a task, leave or attendance', 'काम, रजा किंवा हजेरीबद्दल', 'काम, छुट्टी या हाज़िरी के बारे में')),
+            way('quick', Icons.timer_outlined, w3('Quick chat', 'Quick chat', 'Quick chat'), w3('Any talk. Disappears by itself', 'कोणतेही बोलणे. आपोआप जाते', 'कोई भी बात। अपने आप हट जाती है')),
           ]),
         );
       },
@@ -1031,7 +1032,7 @@ class _FoundWordsState extends State<FoundWords> {
     var i = from;
     while (at >= 0) {
       if (at > i) parts.add(TextSpan(text: t.substring(i, at)));
-      parts.add(TextSpan(text: t.substring(at, at + f.length), style: TextStyle(backgroundColor: sk.dark ? const Color(0x66C8A664) : const Color(0xFFFCE7A8))));
+      parts.add(TextSpan(text: t.substring(at, at + f.length), style: TextStyle(backgroundColor: C.brandLift)));
       i = at + f.length;
       at = low.indexOf(f, i);
     }
@@ -1057,7 +1058,7 @@ class _FoundWordsState extends State<FoundWords> {
       final file = _l(x['files']).where((y) => _s(y['n']).toLowerCase().contains(f)).firstOrNull, hit = x['shut'] != true && _s(x['text']).toLowerCase().contains(f);
       if (!hit && file == null) continue;
       final c = chats[_i(x['chat'])] ?? const {}, g = groups['c${x['chat']}'] ??= (_m(c['who']), {'id': x['chat'], 'topic': c['topic']}, []);
-      g.$3.add((hit ? Icons.chat_bubble_rounded : _s(file!['k']) == 'pdf' ? Icons.picture_as_pdf_rounded : Icons.image_rounded, hit ? _s(x['text']) : _s(file!['n']), x));
+      g.$3.add((hit ? Icons.chat_bubble_outline_rounded : _s(file!['k']) == 'pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined, hit ? _s(x['text']) : _s(file!['n']), x));
       n++;
     }
     if (all == null && groups.isEmpty) return const Padding(padding: EdgeInsets.all(DS.s5), child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.6))));
@@ -1086,8 +1087,8 @@ class _FoundWordsState extends State<FoundWords> {
                           _mark(() {
                             final t = _m(g.$2['topic']), w = topicWhat(t), k = _s(t['kind']);
                             return t.isEmpty ? w3('Old chat', 'जुना chat', 'पुराना chat') : w.isEmpty ? topicKind(k) : k == 'leave' || k == 'attendance' ? '${topicKind(k)}, $w' : w;
-                          }(), TextStyle(fontSize: 14.4, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3), lines: 2),
-                          if (widget.withId.isEmpty) m.Text(_s(g.$1['name']), style: TextStyle(fontSize: 12.3, color: sk.muted)),
+                          }(), TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3), lines: 2),
+                          if (widget.withId.isEmpty) m.Text(_s(g.$1['name']), style: TextStyle(fontSize: 13, color: sk.muted)),
                         ]),
                       ),
                       const SizedBox(width: DS.s2),
@@ -1106,8 +1107,8 @@ class _FoundWordsState extends State<FoundWords> {
                         const SizedBox(width: DS.s2 + 2),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            _mark(x.$2.replaceAll('\n', ' '), TextStyle(fontSize: 13.8, color: sk.ink, height: 1.35)),
-                            m.Text('${x.$3['mine'] == true ? w3('You', 'तुम्ही', 'आप') : _s(g.$1['name']).split(' ').first}, ${_ChatScreenState._full(_s(x.$3['at']))}', style: TextStyle(fontSize: 11.8, color: sk.muted, height: 1.4)),
+                            _mark(x.$2.replaceAll('\n', ' '), TextStyle(fontSize: 14, color: sk.ink, height: 1.35)),
+                            m.Text('${x.$3['mine'] == true ? w3('You', 'तुम्ही', 'आप') : _s(g.$1['name']).split(' ').first}, ${_ChatScreenState._full(_s(x.$3['at']))}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
                           ]),
                         ),
                       ]),
@@ -1117,7 +1118,7 @@ class _FoundWordsState extends State<FoundWords> {
             ),
           ),
         ),
-      if (more) Center(child: Padding(padding: const EdgeInsets.all(DS.s2), child: m.Text(w3('Searching older messages…', 'जुने messages शोधत आहे…', 'पुराने messages खोज रहा है…'), style: TextStyle(fontSize: 12.5, color: sk.muted)))),
+      if (more) Center(child: Padding(padding: const EdgeInsets.all(DS.s2), child: m.Text(w3('Searching older messages…', 'जुने messages शोधत आहे…', 'पुराने messages खोज रहा है…'), style: TextStyle(fontSize: 13, color: sk.muted)))),
     ]);
   }
 }
@@ -1137,7 +1138,7 @@ class _FoundWordsState extends State<FoundWords> {
 /// the ticks, as on WhatsApp: sent ✓ · delivered ✓✓ · read ✓✓ blue. [old]: an HR server of before says nothing of "delivered"
 Widget tickIcon({required bool seen, required bool got, bool old = false, bool onBlue = false, double size = 17}) => Icon(seen || got ? Icons.done_all_rounded : Icons.done_rounded,
     size: size,
-    color: seen ? (onBlue ? const Color(0xFF6EC1FF) : const Color(0xFF1E63D6)) : onBlue ? const Color(0xFFC9D3EE) : sk.faint,
+    color: seen ? (onBlue ? C.faint : C.muted) : onBlue ? C.onBrandSoft : sk.faint,
     semanticLabel: seen ? w3('Read', 'वाचले', 'पढ़ लिया') : got ? w3('Delivered', 'पोहोचले', 'पहुँच गया') : w3('Sent', 'पाठवले', 'भेजा'));
 
 /// A question he asked about somebody's request: what was said; he decides it where it stands (Regularization › To approve, Approvals).
@@ -1225,8 +1226,8 @@ class _PeopleScreenState extends State<_PeopleScreen> {
                         key: Key('who-${p['code']}'),
                         contentPadding: const EdgeInsets.symmetric(horizontal: DS.s1),
                         leading: hrFace(_s(p['name']), _s(p['photo']), size: 44, radius: 22),
-                        title: m.Text(_s(p['name']), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-                        subtitle: m.Text([_s(p['code']), _s(p['designation']), if (p['why'] == 'manager') w3('Reporting Manager', 'Reporting manager', 'Reporting manager'), if (p['why'] == 'hr') 'HR'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 12.5, color: sk.muted)),
+                        title: m.Text(_s(p['name']), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+                        subtitle: m.Text([_s(p['code']), _s(p['designation']), if (p['why'] == 'manager') w3('Reporting Manager', 'Reporting manager', 'Reporting manager'), if (p['why'] == 'hr') 'HR'].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 13, color: sk.muted)),
                         onTap: () => Navigator.of(context).pop(p),
                       ),
                     if (people != null && total > people!.length) InfoLine(w3('${total - people!.length} more – search by name.', 'अजून ${total - people!.length} – नावाने शोधा.', 'और ${total - people!.length} – नाम से खोजें।'), help: false),
@@ -1312,7 +1313,7 @@ class _TopicScreenState extends State<TopicScreen> {
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .7),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4), children: [
           for (final x in l)
-            ListTile(key: Key('topic-ref-${x['ref']}'), leading: Icon(topicIcon(kind), color: waitInk()), title: m.Text(_name(kind, x), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)), trailing: ref == _s(x['ref']) ? Icon(Icons.check_circle_rounded, color: waitInk()) : null, onTap: () => Navigator.of(c).pop(_s(x['ref']))),
+            ListTile(key: Key('topic-ref-${x['ref']}'), leading: Icon(topicIcon(kind), color: waitInk()), title: m.Text(_name(kind, x), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)), trailing: ref == _s(x['ref']) ? Icon(Icons.check_circle_outlined, color: waitInk()) : null, onTap: () => Navigator.of(c).pop(_s(x['ref']))),
         ]),
       ),
     );
@@ -1335,15 +1336,15 @@ class _TopicScreenState extends State<TopicScreen> {
           behavior: HitTestBehavior.opaque,
           onTap: got == null || none ? null : () => _pick(k),
           child: Opacity(
-            opacity: none ? .45 : 1,
+            opacity: none ? .75 : 1,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s3),
-              decoration: on ? BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFD9A93F), width: 2.2)) : sk.box(radius: 22),
+              decoration: on ? BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.track, width: 1)) : sk.box(radius: 22),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(gradient: on ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(15)), child: Icon(topicIcon(k), size: 23, color: on ? Sk.goldInk : Royal.gold)),
+                Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(gradient: on ? sk.fill : (Royal.blue), borderRadius: BorderRadius.circular(15)), child: Icon(topicIcon(k), size: 23, color: on ? Sk.goldInk : Royal.gold)),
                 const SizedBox(height: DS.s2),
-                FittedBox(child: m.Text(topicKind(k), maxLines: 1, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))),
-                FittedBox(child: m.Text(none ? w3('Nothing pending', 'काही बाकी नाही', 'कुछ बाक़ी नहीं') : sub, maxLines: 1, style: TextStyle(fontSize: 11.8, color: sk.muted))),
+                FittedBox(child: m.Text(topicKind(k), maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
+                FittedBox(child: m.Text(none ? w3('Nothing pending', 'काही बाकी नाही', 'कुछ बाक़ी नहीं') : sub, maxLines: 1, style: TextStyle(fontSize: 13, color: sk.muted))),
               ]),
             ),
           ),
@@ -1372,7 +1373,7 @@ class _TopicScreenState extends State<TopicScreen> {
               child: Row(children: [
                 rkFace(_s(who['name']), _s(who['photo'])),
                 const SizedBox(width: DS.s3),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(w3('To', 'यांना', 'इन्हें'), style: TextStyle(fontSize: 12, color: sk.muted)), m.Text(_s(who['name']), key: const Key('topic-to'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(w3('To', 'यांना', 'इन्हें'), style: TextStyle(fontSize: 13, color: sk.muted)), m.Text(_s(who['name']), key: const Key('topic-to'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))])),
                 TextButton(
                   key: const Key('topic-change'),
                   onPressed: () async {
@@ -1400,11 +1401,11 @@ class _TopicScreenState extends State<TopicScreen> {
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 56),
                   padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s2),
-                  decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: one.isEmpty ? const Color(0xFFD9A93F) : sk.line, width: one.isEmpty ? 1.8 : 1.2)),
+                  decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(18), border: Border.all(color: one.isEmpty ? C.brandInk : sk.line, width: one.isEmpty ? 1.8 : 1.2)),
                   child: Row(children: [
                     Icon(topicIcon(kind), size: 22, color: waitInk()),
                     const SizedBox(width: DS.s3),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(topicKind(kind), style: TextStyle(fontSize: 11.5, color: sk.muted)), m.Text(one.isEmpty ? w3('Choose', 'निवडा', 'चुनें') : one, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink))])),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [m.Text(topicKind(kind), style: TextStyle(fontSize: 13, color: sk.muted)), m.Text(one.isEmpty ? w3('Choose', 'निवडा', 'चुनें') : one, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))])),
                     Icon(Icons.expand_more_rounded, color: sk.muted),
                   ]),
                 ),
@@ -1414,7 +1415,7 @@ class _TopicScreenState extends State<TopicScreen> {
         ),
         Container(
           padding: EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3 + MediaQuery.paddingOf(context).bottom),
-          decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
+          decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
           child: rkButton(w3('Start chat', 'Chat सुरू करा', 'Chat शुरू करें'), key: const Key('topic-start'), onTap: _ready ? _start : null, height: 50),
         ),
       ]),
@@ -1624,7 +1625,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       backgroundColor: sk.card,
       showDragHandle: true,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: Color(0xFFD9A93F), width: 1.5)),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)), side: BorderSide(color: C.track, width: 1)),
       builder: (c) {
         Widget way(String k, IconData i, String t, String sub, {bool red = false}) => InkWell(
               key: Key('tm-$k'),
@@ -1634,7 +1635,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
                 child: Row(children: [
                   SizedBox(width: 40, child: Icon(i, size: 24, color: red ? lateInk() : waitInk())),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(t, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: red ? lateInk() : sk.ink)), if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))])),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: red ? lateInk() : sk.ink)), if (sub.isNotEmpty) m.Text(sub, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))])),
                   Icon(Icons.chevron_right_rounded, size: 21, color: sk.faint),
                 ]),
               ),
@@ -1645,14 +1646,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             m.Text(topicWhat(topic ?? const {}), maxLines: 2, overflow: TextOverflow.ellipsis, style: royal(18.5, sk.ink)),
             const SizedBox(height: DS.s2),
             if (mine) ...[
-              way('edit', Icons.edit_rounded, w3('Edit Task', 'काम बदला', 'काम बदलें'), w3('Name, details, date, files', 'नाव, माहिती, तारीख, files', 'नाम, जानकारी, तारीख, files')),
-              way('add', Icons.group_add_rounded, w3('Add People', 'आणखी लोक जोडा', 'और लोग जोड़ें'), w3('The same task for more people', 'हेच काम आणखी लोकांना', 'यही काम और लोगों को')),
+              way('edit', Icons.edit_outlined, w3('Edit Task', 'काम बदला', 'काम बदलें'), w3('Name, details, date, files', 'नाव, माहिती, तारीख, files', 'नाम, जानकारी, तारीख, files')),
+              way('add', Icons.group_add_outlined, w3('Add People', 'आणखी लोक जोडा', 'और लोग जोड़ें'), w3('The same task for more people', 'हेच काम आणखी लोकांना', 'यही काम और लोगों को')),
               way('move', Icons.swap_horiz_rounded, w3('Hand Over', 'दुसऱ्याला द्या', 'दूसरे को सौंपें'), w3('Shift it to another person', 'हे काम दुसऱ्या व्यक्तीकडे', 'यह काम दूसरे व्यक्ति को')),
-              if (_same.any((y) => _s(y['status']) == 'open')) way('remind', Icons.notifications_active_rounded, w3('Remind', 'आठवण द्या', 'याद दिलाएँ'), ''),
+              if (_same.any((y) => _s(y['status']) == 'open')) way('remind', Icons.notifications_active_outlined, w3('Remind', 'आठवण द्या', 'याद दिलाएँ'), ''),
             ],
-            if (x != null) way('details', Icons.info_outline_rounded, w3('Details', 'माहिती', 'जानकारी'), ''),
+            if (x != null) way('details', Icons.info_outlined, w3('Details', 'माहिती', 'जानकारी'), ''),
             way('find', Icons.search_rounded, w3('Search In This Chat', 'या chat मध्ये शोधा', 'इस chat में खोजें'), ''),
-            if (mine) way('off', Icons.delete_rounded, w3('Delete Task', 'काम काढा', 'काम हटाएँ'), _same.length > 1 ? w3('It goes for everyone', 'सगळ्यांसाठी जाते', 'सबके लिए हटता है') : '', red: true),
+            if (mine) way('off', Icons.delete_outlined, w3('Delete Task', 'काम काढा', 'काम हटाएँ'), _same.length > 1 ? w3('It goes for everyone', 'सगळ्यांसाठी जाते', 'सबके लिए हटता है') : '', red: true),
           ]),
         );
       },
@@ -1676,7 +1677,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   padding: const EdgeInsets.fromLTRB(DS.s4, 0, DS.s4, DS.s4),
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Padding(padding: const EdgeInsets.only(left: 4, bottom: DS.s2), child: m.Text(w3('Whose Task?', 'कोणाचे काम?', 'किसका काम?'), style: royal(19, sk.ink))),
-                    for (final z in open) ListTile(key: Key('mv-${_m(z['who'])['code']}'), leading: rkFace(_s(_m(z['who'])['name']), _s(_m(z['who'])['photo'])), title: m.Text(_s(_m(z['who'])['name']), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)), onTap: () => Navigator.of(c).pop(z)),
+                    for (final z in open) ListTile(key: Key('mv-${_m(z['who'])['code']}'), leading: rkFace(_s(_m(z['who'])['name']), _s(_m(z['who'])['photo'])), title: m.Text(_s(_m(z['who'])['name']), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), onTap: () => Navigator.of(c).pop(z)),
                   ]),
                 ));
         if (y == null || !mounted) return;
@@ -1745,13 +1746,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       onTap: x == null ? null : _details,
       child: Container(
         padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
-        decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAEE), borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6))),
+        decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line)),
         child: Row(children: [
           rkFace(name, _s(face['photo']), size: 40),
           const SizedBox(width: DS.s2 + 2),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(head, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
+              m.Text(head, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
               if (sub.isNotEmpty) m.Text(sub, key: const Key('topic-state'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: late ? lateInk() : sk.muted, height: 1.35)),
             ]),
           ),
@@ -1772,9 +1773,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         constraints: BoxConstraints(maxWidth: math.min(520, MediaQuery.sizeOf(context).width * .82)),
         margin: const EdgeInsets.only(top: DS.s2),
         padding: const EdgeInsets.fromLTRB(13, 10, 13, 10),
-        decoration: BoxDecoration(color: sk.card, border: Border.all(color: sk.line), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: fillOf(sk.card), border: Border.all(color: sk.line), borderRadius: BorderRadius.circular(18)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          if (_s(x['details']).isNotEmpty) m.Text(_s(x['details']), style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.ink)),
+          if (_s(x['details']).isNotEmpty) m.Text(_s(x['details']), style: TextStyle(fontSize: 14, height: 1.4, color: sk.ink)),
           if (_i(x['papers']) > 0) Padding(padding: EdgeInsets.only(top: _s(x['details']).isEmpty ? 0 : DS.s2), child: WorkFiles(key: ValueKey('wf-${x['id']}-${x['papers']}'), ask: widget.ask, of: {'task': x['id'], 'part': 'given'}, title: _s(x['what']))),
         ]),
       ),
@@ -1796,8 +1797,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ListTile(
               key: Key('ttl-$h'),
               contentPadding: EdgeInsets.zero,
-              leading: Icon(h == now ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: waitInk()),
-              title: m.Text(ttlWord({'info': {'ttl': h}}), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
+              leading: Icon(h == now ? Icons.radio_button_checked_outlined : Icons.radio_button_unchecked_outlined, color: waitInk()),
+              title: m.Text(ttlWord({'info': {'ttl': h}}), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
               onTap: () => Navigator.of(c).pop(h),
             ),
           m.Text(w3('It counts for new messages, for both of you. Task chats never disappear.', 'नवीन messages साठी, दोघांनाही लागू. कामाच्या chat कधीच जात नाहीत.', 'नए messages के लिए, दोनों पर लागू। काम की chat कभी नहीं हटती।'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
@@ -1819,12 +1820,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget _ttlBar() => Container(
         key: const Key('chat-ttl'),
         padding: const EdgeInsets.fromLTRB(DS.s3 + 1, 4, DS.s1, 4),
-        decoration: BoxDecoration(color: sk.dark ? const Color(0x1F8FA8E8) : const Color(0xFFEAF0FF), borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.dark ? const Color(0x448FA8E8) : const Color(0xFFC9D6F7))),
+        decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
         child: Row(children: [
-          Icon(Icons.timer_rounded, size: 21, color: sk.link),
+          Icon(Icons.timer_outlined, size: 21, color: sk.link),
           const SizedBox(width: DS.s2 + 1),
           Expanded(child: m.Text(w3('Messages disappear after ${ttlWord(topic ?? const {})}', '${ttlWord(topic ?? const {})} नंतर messages आपोआप जातात', '${ttlWord(topic ?? const {})} बाद messages हट जाते हैं'), style: TextStyle(fontSize: 13, color: sk.ink, height: 1.35))),
-          TextButton(key: const Key('ttl-change'), onPressed: write ? _ttl : null, style: TextButton.styleFrom(minimumSize: const Size(64, 40), foregroundColor: waitInk()), child: m.Text(w3('Change', 'बदला', 'बदलें'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+          TextButton(key: const Key('ttl-change'), onPressed: write ? _ttl : null, style: TextButton.styleFrom(minimumSize: const Size(64, 40), foregroundColor: waitInk()), child: m.Text(w3('Change', 'बदला', 'बदलें'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
         ]),
       );
 
@@ -2096,7 +2097,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  static const signs = {'like': Icons.thumb_up_rounded, 'love': Icons.favorite_rounded, 'laugh': Icons.sentiment_very_satisfied_rounded, 'ok': Icons.check_circle_rounded};
+  static const signs = {'like': Icons.thumb_up_outlined, 'love': Icons.favorite_outline_rounded, 'laugh': Icons.sentiment_very_satisfied_outlined, 'ok': Icons.check_circle_outlined};
 
   void _press(Map x) {
     HapticFeedback.selectionClick();
@@ -2114,7 +2115,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 key: Key('sign-${e.key}'),
                 tooltip: e.key,
                 iconSize: 29,
-                style: IconButton.styleFrom(fixedSize: const Size(56, 56), backgroundColor: _m(x['react'])['me'] == e.key ? const Color(0xFFDDAD40) : sk.blank, foregroundColor: _m(x['react'])['me'] == e.key ? Sk.goldInk : const Color(0xFFC08E27)),
+                style: IconButton.styleFrom(fixedSize: const Size(56, 56), backgroundColor: _m(x['react'])['me'] == e.key ? C.brandLift : sk.blank, foregroundColor: _m(x['react'])['me'] == e.key ? Sk.goldInk : C.brandInk),
                 onPressed: () {
                   Navigator.of(b).pop();
                   _react(x, e.key);
@@ -2125,7 +2126,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           const SizedBox(height: DS.s2),
           ListTile(
               key: const Key('msg-reply'),
-              leading: Icon(Icons.reply_rounded, color: sk.link),
+              leading: Icon(Icons.reply_outlined, color: sk.link),
               title: m.Text(w3('Reply', 'उत्तर द्या', 'जवाब दें')),
               onTap: () {
                 Navigator.of(b).pop();
@@ -2136,7 +2137,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           if (x['mine'] == true && x.containsKey('got'))
             ListTile(
                 key: const Key('chat-info'),
-                leading: Icon(Icons.info_outline_rounded, color: sk.link),
+                leading: Icon(Icons.info_outlined, color: sk.link),
                 title: m.Text(w3('Info', 'माहिती', 'जानकारी')),
                 onTap: () {
                   Navigator.of(b).pop();
@@ -2144,7 +2145,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 }),
           if (text.isNotEmpty)
             ListTile(
-                leading: Icon(Icons.copy_rounded, color: sk.link),
+                leading: Icon(Icons.copy_outlined, color: sk.link),
                 title: m.Text(w3('Copy', 'Copy करा', 'Copy करें')),
                 onTap: () {
                   Navigator.of(b).pop();
@@ -2161,7 +2162,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     Widget line(Key k, Widget sign, String t, String v) => Container(
           padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
-          child: Row(children: [sign, const SizedBox(width: DS.s3), m.Text(t, style: TextStyle(fontSize: 14.5, color: sk.muted)), const SizedBox(width: DS.s3), Expanded(child: m.Text(v, key: k, textAlign: TextAlign.end, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))]),
+          child: Row(children: [sign, const SizedBox(width: DS.s3), m.Text(t, style: TextStyle(fontSize: 14, color: sk.muted)), const SizedBox(width: DS.s3), Expanded(child: m.Text(v, key: k, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)))]),
         );
     String at(String v, bool was) => v.isNotEmpty ? _full(v) : was ? w3('Yes', 'हो', 'हाँ') : w3('Not yet', 'अजून नाही', 'अभी नहीं');
     unawaited(showSheet<void>(
@@ -2208,13 +2209,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     final asked = more ? null : _asked();
     if (asked != null) list.add(asked);
-    if (got && safe && msgs.isEmpty && (!_tm || write)) list.add(Padding(padding: const EdgeInsets.only(top: DS.s4), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 15, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(_many ? w3('Only the people of this task can read this chat.', 'हा chat फक्त या कामातले लोकच वाचू शकतात.', 'यह chat केवल इस काम के लोग पढ़ सकते हैं।') : w3('Only the two of you can read this conversation.', 'हे संभाषण फक्त तुम्ही दोघेच वाचू शकता.', 'यह बातचीत केवल आप दोनों पढ़ सकते हैं।'), style: TextStyle(fontSize: 12.5, color: sk.muted)))])));
+    if (got && safe && msgs.isEmpty && (!_tm || write)) list.add(Padding(padding: const EdgeInsets.only(top: DS.s4), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_outlined, size: 15, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(_many ? w3('Only the people of this task can read this chat.', 'हा chat फक्त या कामातले लोकच वाचू शकतात.', 'यह chat केवल इस काम के लोग पढ़ सकते हैं।') : w3('Only the two of you can read this conversation.', 'हे संभाषण फक्त तुम्ही दोघेच वाचू शकता.', 'यह बातचीत केवल आप दोनों पढ़ सकते हैं।'), style: TextStyle(fontSize: 13, color: sk.muted)))])));
     if (more) list.add(Center(child: TextButton(key: const Key('chat-older'), onPressed: older ? null : _older, child: m.Text(older ? w3('Loading…', 'उघडत आहे…', 'खुल रहा है…') : w3('Older messages', 'जुने messages', 'पुराने messages')))));
     final sub = _quick ? 'Quick chat' : online ? w3('Online', 'Online', 'Online') : seenAt.isNotEmpty ? '${w3('Last seen', 'शेवटचे दिसले', 'आख़िरी बार')} ${chatWhen(seenAt)}' : [_s(who['code']), _s(who['designation'])].where((x) => x.isNotEmpty).join(' · '), nokey = got && write && kid.isEmpty;
     final names = [for (final p in people) _s(p['name']).split(' ').first];
     if (topic?['closed'] is Map) list.insert(0, Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: rkTag(_closedLine(), _s(_m(topic?['closed'])['why']) == 'refused' ? 'r' : 'g', key: const Key('chat-closed')))));
     else if (mayClose && got && id > 0 && !_quick && _s(topic?['kind']) != 'task') {
-      list.insert(0, Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: SizedBox(width: 230, child: rkButton(w3('Mark as completed', 'पूर्ण झाले', 'पूरा हुआ'), key: const Key('chat-close'), kind: RK.line, icon: Icons.check_circle_rounded, height: 44, size: 14, busy: closing, onTap: _close)))));
+      list.insert(0, Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: DS.s3), child: SizedBox(width: 230, child: rkButton(w3('Mark as completed', 'पूर्ण झाले', 'पूरा हुआ'), key: const Key('chat-close'), kind: RK.line, icon: Icons.check_circle_outlined, height: 44, size: 14, busy: closing, onTap: _close)))));
     }
     return Scaffold(
       backgroundColor: sk.bg,
@@ -2243,10 +2244,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             key: const Key('chat-over'),
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3 + MediaQuery.paddingOf(context).bottom),
-            decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
+            decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 18, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(topic?['closed'] is Map || _tm ? w3('This chat is completed', 'हा chat पूर्ण झाला', 'यह chat पूरा हुआ') : topic == null ? w3('An old chat without a subject', 'विषय नसलेला जुना chat', 'बिना विषय का पुराना chat') : w3('No message can be sent to this person any more', 'या व्यक्तीला आता message पाठवता येत नाही', 'इस व्यक्ति को अब message नहीं भेज सकते'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))]),
-              m.Text(topic == null ? w3('You can read it. For new work start a new chat.', 'तो वाचता येतो. नवीन कामासाठी नवीन chat सुरू करा.', 'इसे पढ़ सकते हैं। नए काम के लिए नया chat शुरू करें।') : w3('You can read it. New messages are closed.', 'तो वाचता येतो. नवीन message बंद आहेत.', 'इसे पढ़ सकते हैं। नए message बंद हैं।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.4)),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_outlined, size: 18, color: sk.muted), const SizedBox(width: 6), Flexible(child: m.Text(topic?['closed'] is Map || _tm ? w3('This chat is completed', 'हा chat पूर्ण झाला', 'यह chat पूरा हुआ') : topic == null ? w3('An old chat without a subject', 'विषय नसलेला जुना chat', 'बिना विषय का पुराना chat') : w3('No message can be sent to this person any more', 'या व्यक्तीला आता message पाठवता येत नाही', 'इस व्यक्ति को अब message नहीं भेज सकते'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)))]),
+              m.Text(topic == null ? w3('You can read it. For new work start a new chat.', 'तो वाचता येतो. नवीन कामासाठी नवीन chat सुरू करा.', 'इसे पढ़ सकते हैं। नए काम के लिए नया chat शुरू करें।') : w3('You can read it. New messages are closed.', 'तो वाचता येतो. नवीन message बंद आहेत.', 'इसे पढ़ सकते हैं। नए message बंद हैं।'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4)),
             ]),
           ),
         if (got && !safe) Padding(padding: const EdgeInsets.all(DS.s3), child: InfoLine(w3('This phone did not give its safe – close the app and open it again to write.', 'फोनने key दिली नाही – app बंद करून पुन्हा उघडा, मग लिहा.', 'फ़ोन ने key नहीं दी – app बंद करके फिर खोलें, फिर लिखें।'), bad: true, help: false)),
@@ -2260,8 +2261,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         child: Container(
           margin: const EdgeInsets.only(top: DS.s3, bottom: DS.s1),
           padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: 5),
-          decoration: BoxDecoration(color: gold ? (sk.dark ? const Color(0x33C8A664) : const Color(0xFFFFF1CF)) : sk.blank, borderRadius: BorderRadius.circular(99)),
-          child: m.Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: gold ? (sk.dark ? const Color(0xFFE6CF9A) : const Color(0xFF7A5205)) : sk.muted)),
+          decoration: BoxDecoration(color: gold ? (C.inset) : fillOf(sk.blank), borderRadius: BorderRadius.circular(99)),
+          child: m.Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: gold ? (C.gold) : sk.muted)),
         ),
       );
 
@@ -2287,31 +2288,31 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Widget _foot() => Container(
-        decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.line))),
+        decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.line))),
         child: SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s2),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              if (about != null) Align(alignment: Alignment.centerLeft, child: InputChip(key: const Key('chat-about'), avatar: const Icon(Icons.schedule_rounded, size: 16), label: m.Text(aboutWords(about!), style: const TextStyle(fontSize: 12.5)), onDeleted: () => setState(() => about = null))),
+              if (about != null) Align(alignment: Alignment.centerLeft, child: InputChip(key: const Key('chat-about'), avatar: const Icon(Icons.schedule_outlined, size: 16), label: m.Text(aboutWords(about!), style: const TextStyle(fontSize: 13)), onDeleted: () => setState(() => about = null))),
               FilesRow(hold!),
               if (reply != null)
                 Container(
                   key: const Key('chat-reply'),
                   margin: const EdgeInsets.only(bottom: DS.s1),
                   padding: const EdgeInsets.only(left: DS.s3),
-                  decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12), border: const Border(left: BorderSide(color: Color(0xFFDDAD40), width: 4))),
+                  decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12), border: const Border(left: BorderSide(color: C.track, width: 4))),
                   child: Row(children: [Expanded(child: m.Text(_s(reply!['t']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))), IconButton(tooltip: w3('Remove', 'काढा', 'हटाएँ'), onPressed: () => setState(() => reply = null), icon: Icon(Icons.close_rounded, size: 18, color: sk.muted))]),
                 ),
               const SizedBox(height: DS.s1),
               if (rec >= 0)
                 Row(children: [
-                  IconButton(key: const Key('mic-x'), tooltip: w3('Delete', 'काढून टाका', 'हटाएँ'), onPressed: () => _micEnd(false), icon: Icon(Icons.delete_outline_rounded, color: Theme.of(context).colorScheme.error)),
+                  IconButton(key: const Key('mic-x'), tooltip: w3('Delete', 'काढून टाका', 'हटाएँ'), onPressed: () => _micEnd(false), icon: Icon(Icons.delete_outlined, color: Theme.of(context).colorScheme.error)),
                   const SizedBox(width: DS.s2),
-                  const Icon(Icons.mic_rounded, color: Color(0xFFDDAD40)),
+                  const Icon(Icons.mic_outlined, color: C.gold),
                   const SizedBox(width: DS.s2),
-                  Expanded(child: m.Text('${w3('Recording', 'आवाज घेत आहे', 'रिकॉर्ड हो रहा है')}  ${_mmss(rec)}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
-                  IconButton(key: const Key('mic-send'), tooltip: w3('Send', 'पाठवा', 'भेजें'), style: IconButton.styleFrom(backgroundColor: const Color(0xFFDDAD40), foregroundColor: Sk.goldInk, fixedSize: const Size(46, 46)), onPressed: () => _micEnd(true), icon: const Icon(Icons.send_rounded, size: 21)),
+                  Expanded(child: m.Text('${w3('Recording', 'आवाज घेत आहे', 'रिकॉर्ड हो रहा है')}  ${_mmss(rec)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+                  IconButton(key: const Key('mic-send'), tooltip: w3('Send', 'पाठवा', 'भेजें'), style: IconButton.styleFrom(backgroundColor: fillOf(C.brandLift), foregroundColor: Sk.goldInk, fixedSize: const Size(46, 46)), onPressed: () => _micEnd(true), icon: const Icon(Icons.send_outlined, size: 21)),
                 ])
               else Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 IconButton(
@@ -2319,7 +2320,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   tooltip: w3('Attach', 'जोडा', 'जोड़ें'),
                   style: IconButton.styleFrom(backgroundColor: sk.blank, fixedSize: const Size(46, 46)),
                   onPressed: _attach,
-                  icon: Icon(Icons.attach_file_rounded, size: 21, color: sk.ink),
+                  icon: Icon(Icons.attach_file_outlined, size: 21, color: sk.ink),
                 ),
                 const SizedBox(width: DS.s2),
                 Expanded(
@@ -2339,8 +2340,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   listenable: Listenable.merge([c, hold!]),
                   builder: (_, __) {
                     final ok = !hold!.busy && (c.text.trim().isNotEmpty || hold!.files.isNotEmpty);
-                    if (c.text.trim().isEmpty && hold!.files.isEmpty && !_box.hasFocus) return IconButton(key: const Key('chat-mic'), tooltip: w3('Voice message', 'आवाजाचा message', 'आवाज़ का message'), style: IconButton.styleFrom(backgroundColor: const Color(0xFFDDAD40), foregroundColor: Sk.goldInk, fixedSize: const Size(46, 46)), onPressed: _mic, icon: const Icon(Icons.mic_rounded, size: 22));
-                    return IconButton(key: const Key('chat-send'), tooltip: w3('Send', 'पाठवा', 'भेजें'), style: IconButton.styleFrom(backgroundColor: const Color(0xFFDDAD40), disabledBackgroundColor: sk.blank, foregroundColor: Sk.goldInk, fixedSize: const Size(46, 46)), onPressed: ok ? _send : null, icon: const Icon(Icons.send_rounded, size: 21));
+                    if (c.text.trim().isEmpty && hold!.files.isEmpty && !_box.hasFocus) return IconButton(key: const Key('chat-mic'), tooltip: w3('Voice message', 'आवाजाचा message', 'आवाज़ का message'), style: IconButton.styleFrom(backgroundColor: fillOf(C.brandLift), foregroundColor: Sk.goldInk, fixedSize: const Size(46, 46)), onPressed: _mic, icon: const Icon(Icons.mic_outlined, size: 22));
+                    return IconButton(key: const Key('chat-send'), tooltip: w3('Send', 'पाठवा', 'भेजें'), style: IconButton.styleFrom(backgroundColor: C.brandLift, disabledBackgroundColor: sk.blank, foregroundColor: Sk.goldInk, fixedSize: const Size(46, 46)), onPressed: ok ? _send : null, icon: const Icon(Icons.send_outlined, size: 21));
                   },
                 ),
               ]),
@@ -2381,53 +2382,53 @@ class _Bubble extends StatelessWidget {
           margin: const EdgeInsets.only(top: DS.s2),
           padding: const EdgeInsets.fromLTRB(13, 9, 13, 7),
           decoration: BoxDecoration(
-            color: mine ? (sk.dark ? const Color(0xFF24408A) : const Color(0xFF14275C)) : sk.card,
+            color: mine ? (C.brand) : fillOf(sk.card),
             border: mine ? null : Border.all(color: sk.line),
             borderRadius: BorderRadius.circular(18).copyWith(bottomRight: mine ? const Radius.circular(5) : null, bottomLeft: mine ? null : const Radius.circular(5)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            if (from.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 3), child: m.Text(from, key: const Key('msg-from'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.4, fontWeight: FontWeight.w600, color: mine ? const Color(0xFFF1D27A) : waitInk()))),
+            if (from.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 3), child: m.Text(from, key: const Key('msg-from'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: mine ? C.goldOnBrand : waitInk()))),
             if (reply != null)
               Container(
                 margin: const EdgeInsets.only(bottom: 6),
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                decoration: BoxDecoration(color: mine ? const Color(0x24FFFFFF) : sk.blank, borderRadius: BorderRadius.circular(9), border: const Border(left: BorderSide(color: Color(0xFFDDAD40), width: 3))),
+                decoration: BoxDecoration(color: mine ? const Color(0x24FFFFFF) : fillOf(sk.blank), borderRadius: BorderRadius.circular(9), border: const Border(left: BorderSide(color: C.track, width: 3))),
                 child: m.Text(_s(reply!['t']), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: soft)),
               ),
             if (shut)
-              Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_rounded, size: 16, color: soft), const SizedBox(width: 6), Flexible(child: m.Text(text, style: TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: soft)))])
+              Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_outlined, size: 16, color: soft), const SizedBox(width: 6), Flexible(child: m.Text(text, style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: soft)))])
             else if (text.isNotEmpty)
-              onLong == null ? SelectableText(text, style: TextStyle(fontSize: 14.5, height: 1.4, color: ink)) : m.Text(text, style: TextStyle(fontSize: 14.5, height: 1.4, color: ink)),
+              onLong == null ? SelectableText(text, style: TextStyle(fontSize: 14, height: 1.4, color: ink)) : m.Text(text, style: TextStyle(fontSize: 14, height: 1.4, color: ink)),
             if (loc != null) _PlaceTile(loc!, light: mine),
             ChatFiles(files, light: mine),
-            if (held > 0) Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.attach_file_rounded, size: 16, color: soft), m.Text('$held', style: TextStyle(fontSize: 13, color: soft))]),
+            if (held > 0) Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.attach_file_outlined, size: 16, color: soft), m.Text('$held', style: TextStyle(fontSize: 13, color: soft))]),
             const SizedBox(height: 3),
             Row(mainAxisSize: MainAxisSize.min, children: [
-              if (d != null) m.Text(_clock(d), style: TextStyle(fontSize: 11, color: soft)),
-              if (waiting) ...[m.Text(w3('Sending…', 'पाठवत आहे…', 'भेज रहा है…'), style: TextStyle(fontSize: 11, color: soft)), const SizedBox(width: 4), Icon(Icons.schedule_rounded, size: 14, color: soft)],
+              if (d != null) m.Text(_clock(d), style: TextStyle(fontSize: 13, color: soft)),
+              if (waiting) ...[m.Text(w3('Sending…', 'पाठवत आहे…', 'भेज रहा है…'), style: TextStyle(fontSize: 13, color: soft)), const SizedBox(width: 4), Icon(Icons.schedule_outlined, size: 14, color: soft)],
               if (mine && d != null) ...[const SizedBox(width: 4), tickIcon(seen: seen, got: got, onBlue: true, size: 17)],
             ]),
           ]),
         )),
-        if (left.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 3, 4, 0), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.timer_outlined, size: 13, color: sk.muted), const SizedBox(width: 3), m.Text(left, style: TextStyle(fontSize: 11.4, color: sk.muted))])),
+        if (left.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 3, 4, 0), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.timer_outlined, size: 13, color: sk.muted), const SizedBox(width: 3), m.Text(left, style: TextStyle(fontSize: 13, color: sk.muted))])),
         if (_s(react['me']).isNotEmpty || _s(react['other']).isNotEmpty)
           Transform.translate(
             offset: const Offset(0, -5),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 8),
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: sk.line)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [for (final k in {_s(react['me']), _s(react['other'])}) if (_ChatScreenState.signs[k] != null) Icon(_ChatScreenState.signs[k], key: Key('react-$k'), size: 16, color: const Color(0xFFC08E27))]),
+              decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(12), border: Border.all(color: sk.line)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [for (final k in {_s(react['me']), _s(react['other'])}) if (_ChatScreenState.signs[k] != null) Icon(_ChatScreenState.signs[k], key: Key('react-$k'), size: 16, color: C.gold)]),
             ),
           ),
-        if (fault.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(fault, textAlign: TextAlign.end, style: TextStyle(fontSize: 12, color: sk.muted))),
+        if (fault.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(fault, textAlign: TextAlign.end, style: TextStyle(fontSize: 13, color: sk.muted))),
         if (fault.isNotEmpty)
           TextButton.icon(
             key: const Key('chat-again'),
             onPressed: onAgain,
             style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
             icon: const Icon(Icons.refresh_rounded, size: 17),
-            label: m.Text(w3('Not sent – send again', 'गेले नाही – पुन्हा पाठवा', 'नहीं गया – फिर भेजें'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            label: m.Text(w3('Not sent – send again', 'गेले नाही – पुन्हा पाठवा', 'नहीं गया – फिर भेजें'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ),
       ]),
     );
@@ -2500,8 +2501,8 @@ class _PinScreenState extends State<PinScreen> {
     Widget box(String key, String t, TextEditingController c) => Padding(
         padding: const EdgeInsets.only(top: DS.s3),
         child: TextField(key: Key(key), controller: c, obscureText: true, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)], onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: t, filled: true, fillColor: sk.blank, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none))));
-    Widget btn(String key, String t, bool on, VoidCallback go) => Padding(padding: const EdgeInsets.only(top: DS.s4), child: FilledButton(key: Key(key), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: const Color(0xFF14275C), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))), onPressed: on && !busy ? go : null, child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : m.Text(t, style: const TextStyle(fontWeight: FontWeight.w600))));
-    Widget card(String t, String d, List<Widget> l) => Container(margin: const EdgeInsets.only(bottom: DS.s3), padding: const EdgeInsets.all(DS.s4), decoration: sk.box(radius: 20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [m.Text(t, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: sk.ink)), const SizedBox(height: 5), m.Text(d, style: TextStyle(fontSize: 13.5, height: 1.45, color: sk.muted)), ...l]));
+    Widget btn(String key, String t, bool on, VoidCallback go) => Padding(padding: const EdgeInsets.only(top: DS.s4), child: FilledButton(key: Key(key), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: C.brand, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))), onPressed: on && !busy ? go : null, child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : m.Text(t, style: const TextStyle(fontWeight: FontWeight.w600))));
+    Widget card(String t, String d, List<Widget> l) => Container(margin: const EdgeInsets.only(bottom: DS.s3), padding: const EdgeInsets.all(DS.s4), decoration: sk.box(radius: 20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [m.Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), const SizedBox(height: 5), m.Text(d, style: TextStyle(fontSize: 14, height: 1.45, color: sk.muted)), ...l]));
     final easy = RegExp(r'^(\d)\1{5}$').hasMatch(a.text) || a.text == '123456' || a.text == '654321';
     return Scaffold(
       backgroundColor: sk.bg,

@@ -1141,3 +1141,13 @@ Store; the short version:
 * **`lion_bday.dart`** – `BdayCards` (a card a person, his own site first), `BdayPeople` (every name), `Party` (balloons, crackers, papers – drawn; still with "Remove animations"). A NEW birthday page takes `Party`. Every birthday page and wish is in ENGLISH, whatever the app's language ("all wish english asu det").
 * **`cheer_screens.dart`** – his own birthday in ENGLISH, whatever the app's language; `VipWishScreen` / `VipCard`: a wish with `vip` (whose it is: HR → Greetings, never a name here) opens once over Home (`cheerPops`).
 * What's new 92. Tests: `test/lion_page_test.dart`, `test/cheer_test.dart`. NOT checked on a real phone.
+
+## 3.273.0 – UI V3: one look for the whole app (01-01-2027; his word: "jo new ui banwala aahe tyala pn beta war de")
+* LOOK ONLY – every key, action, access check, route and word of before stays. It replaces the looks of before (3.266.0's two colour lists, the fonts of 3.268.0, the graphite dark of 3.214.0).
+* **`lib/ui/tokens.dart`** is the ONE place of colours (`Tok` – light and dark together): text and ground colours; `fillOf(c)` for a ground under white letters; `markOf(c)` / `C.mark…` for dots, legends and the parts of a chart; `C.brand` the fixed navy. **A NEW screen** writes no colour of its own.
+  A solid button's letters are the scheme's `onPrimary`, never `Colors.white` – in the dark the button is light.
+* **`lib/ui/type.dart`** – Inter 400 / 500 / 600 for every word, Cormorant Garamond for the brand name only, Noto Sans Devanagari for मराठी / हिंदी. Rubik and Montserrat are gone.
+* **`lib/ui/float_bar.dart`** – one floating bar; a page with a button or a last row over it takes `FloatBar.over(context)`.
+* Gold is a thin accent. Papers, prints and PDFs keep their own look; FALCON keeps its own.
+* Tests: `test/ui_v3_test.dart` (320 – 430 wide, letters 100 – 200 %); `SHOT_DIR`, `SHOT_DARK=1`, `SHOT_CONTRAST=1` (flutter_test_config.dart) draw the pictures in one mode and name letters that are hard to read.
+* What's new 93. NOT checked on a real phone; the iPhone app was not built.

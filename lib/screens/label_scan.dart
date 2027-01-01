@@ -53,9 +53,9 @@ Future<void> scanMachineLabel(BuildContext context, {VoidCallback? onSaved}) asy
   }
   final ledger = kDieselReports.where((d) => d.key == 'ledger').firstOrNull;
   final acts = <(String, String, IconData)>[
-    if (s.canEdit('Diesel Issue')) ('diesel', 'Diesel Issue', Icons.local_gas_station_rounded),
+    if (s.canEdit('Diesel Issue')) ('diesel', 'Diesel Issue', Icons.local_gas_station_outlined),
     if (s.canEdit('Log Book') && !m.debit) ('log', 'Log Book entry', Icons.menu_book_rounded),
-    if (ledger != null && s.canSee('Reports')) ('ledger', 'Its diesel ledger', Icons.receipt_long_rounded),
+    if (ledger != null && s.canSee('Reports')) ('ledger', 'Its diesel ledger', Icons.receipt_long_outlined),
   ];
   final go = await showSheet<String>(
     context: context,
@@ -63,8 +63,8 @@ Future<void> scanMachineLabel(BuildContext context, {VoidCallback? onSaved}) asy
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Scanned label', style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
-          Text(m.id, key: const Key('ql-no'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text('Scanned label', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
+          Text(m.id, key: const Key('ql-no'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
           if (sub.isNotEmpty) Text(sub.join(' · '), style: const TextStyle(fontSize: 14, color: C.muted)),
           const SizedBox(height: 14),
           if (acts.isEmpty) Text('You have no page to open for this machinery.', style: const TextStyle(color: C.muted)),
@@ -157,7 +157,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
         appBar: AppBar(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
-          title: Text(widget.plate ? 'Scan the vehicle' : 'Scan the machinery label', mr: widget.plate ? 'गाडी scan करा' : 'मशीनचे QR label स्कॅन करा', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+          title: Text(widget.plate ? 'Scan the vehicle' : 'Scan the machinery label', mr: widget.plate ? 'गाडी scan करा' : 'मशीनचे QR label स्कॅन करा', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
           actions: withAsk([
             if (cam != null)
               ValueListenableBuilder<MobileScannerState>(
@@ -167,7 +167,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     : IconButton(
                         key: const Key('qr-torch'),
                         tooltip: tr('Torch'),
-                        icon: Icon(st.torchState == TorchState.on ? Icons.flash_on_rounded : Icons.flash_off_rounded, color: Colors.white),
+                        icon: Icon(st.torchState == TorchState.on ? Icons.flash_on_outlined : Icons.flash_off_outlined, color: Colors.white),
                         onPressed: () async {
                           try {
                             await cam!.toggleTorch();
@@ -189,19 +189,19 @@ class _QrScanScreenState extends State<QrScanScreen> {
               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(16)),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const Text('Hold the QR label inside the square – it is read by itself.', mr: 'QR label चौकटीत धरा – तो आपोआप वाचला जातो.',
-                    textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600, height: 1.35)),
+                    textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600, height: 1.35)),
                 if (widget.plate) ...[
                   const SizedBox(height: 10),
                   FilledButton.icon(
                     key: const Key('qr-plate'),
-                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, minimumSize: const Size(0, 50)),
+                    style: FilledButton.styleFrom(backgroundColor: C.card, foregroundColor: Colors.black, minimumSize: const Size(0, 50)),
                     onPressed: () {
                       if (done) return;
                       done = true;
                       Navigator.of(context).pop(QrScanScreen.plateAsked);
                     },
-                    icon: const Icon(Icons.photo_camera_rounded),
-                    label: const Text('No QR? Number plate', mr: 'QR नाही? नंबर प्लेट', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: const Text('No QR? Number plate', mr: 'QR नाही? नंबर प्लेट', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ]),
@@ -249,7 +249,7 @@ class _CamError extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.no_photography_rounded, color: Colors.white70, size: 48),
+            const Icon(Icons.no_photography_outlined, color: Colors.white70, size: 48),
             const SizedBox(height: 14),
             Text(
               switch (code) {
@@ -258,7 +258,7 @@ class _CamError extends StatelessWidget {
                 _ => 'The camera could not be started – close this and scan again.',
               },
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 15.5, height: 1.4),
+              style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.4),
             ),
             const SizedBox(height: 18),
             OutlinedButton(

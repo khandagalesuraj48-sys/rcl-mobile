@@ -17,12 +17,13 @@ import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk, hm12, pickHm;
 import 'leave.dart' show roadFace;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 String _dmy(String d) => d.length >= 10 ? '${d.substring(8, 10)}-${d.substring(5, 7)}-${d.substring(0, 4)}' : d;
-Color get _green => sk.dark ? const Color(0xFF7B95DC) : const Color(0xFF13224C);
-Color get _red => sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E);
-Color get _amber => sk.dark ? const Color(0xFFF3D98F) : const Color(0xFF704A00);
+Color get _green => C.ink;
+Color get _red => C.bad;
+Color get _amber => C.gold;
 
 class SmallMobileScreen extends StatefulWidget {
   const SmallMobileScreen({super.key, required this.ask, this.canMark = false});
@@ -166,7 +167,7 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
                         if (v != null && (later || v.isNotEmpty)) set(() => at[k] = v);
                       },
                       child: InputDecorator(
-                          decoration: hrInput(suffix: Icon(Icons.schedule_rounded, color: sk.muted)),
+                          decoration: hrInput(suffix: Icon(Icons.schedule_outlined, color: sk.muted)),
                           child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text('${at[k] ?? ''}'.isEmpty ? _t('Later', 'नंतर') : hm12('${at[k]}'), maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: '${at[k] ?? ''}'.isEmpty ? sk.faint : sk.ink)))),
                     )),
               );
@@ -179,8 +180,8 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      m.Text('${p['name']}', maxLines: 2, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink)),
-                      m.Text(['${p['designation'] ?? ''}', _dmy(day)].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 13.5, color: sk.muted)),
+                      m.Text('${p['name']}', maxLines: 2, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
+                      m.Text(['${p['designation'] ?? ''}', _dmy(day)].where((x) => x.isNotEmpty).join(' · '), style: TextStyle(fontSize: 14, color: sk.muted)),
                     ]),
                   ),
                 ]),
@@ -206,7 +207,7 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
                   ),
                 ],
                 const SizedBox(height: 14),
-                Text('Filled by you. It is shown in the muster as "by hand".', mr: 'तुम्ही भरले असे दिसेल. Muster मध्ये "by hand" असे येते.', style: TextStyle(fontSize: 13.5, height: 1.35, color: sk.muted)),
+                Text('Filled by you. It is shown in the muster as "by hand".', mr: 'तुम्ही भरले असे दिसेल. Muster मध्ये "by hand" असे येते.', style: TextStyle(fontSize: 14, height: 1.35, color: sk.muted)),
                 const SizedBox(height: 16),
                 hrButton('Save as present', 'हजर म्हणून save करा', key: const Key('sm-present'), onTap: () => Navigator.pop(c, at)),
                 const SizedBox(height: 10),
@@ -217,7 +218,7 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
                     key: const Key('sm-absent'),
                     style: OutlinedButton.styleFrom(side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                     onPressed: () => Navigator.pop(c, <String, dynamic>{'mark': 'A'}),
-                    child: Text('Absent', mr: 'गैरहजर', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _red)),
+                    child: Text('Absent', mr: 'गैरहजर', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _red)),
                   ),
                 ),
               ]),
@@ -272,14 +273,14 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
               width: 46,
               height: 44,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: st == k ? on : null, borderRadius: BorderRadius.horizontal(left: Radius.circular(left ? 12 : 0), right: Radius.circular(left ? 0 : 12))),
-              child: m.Text(k, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: st == k ? Colors.white : sk.muted)),
+              decoration: BoxDecoration(color: st == k ? fillOf(on) : null, borderRadius: BorderRadius.horizontal(left: Radius.circular(left ? 12 : 0), right: Radius.circular(left ? 0 : 12))),
+              child: m.Text(k, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: st == k ? Colors.white : sk.muted)),
             ),
           ),
         );
     return Container(
         decoration: BoxDecoration(border: Border.all(color: sk.line, width: 1.3), borderRadius: BorderRadius.circular(14)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [b('P', const Color(0xFF182A5E), true), Container(width: 1, height: 44, color: sk.line), b('A', const Color(0xFFC22A1B), false)]));
+        child: Row(mainAxisSize: MainAxisSize.min, children: [b('P', C.brandInk, true), Container(width: 1, height: 44, color: fillOf(sk.line)), b('A', C.bad, false)]));
   }
 
   Widget _row(Map p, bool last) => InkWell(
@@ -293,10 +294,10 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                m.Text('${p['name']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+                m.Text('${p['name']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                 m.Text(_line(p), key: Key('sm-line-${p['code']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.muted)),
-                if (w['${p['id']}'] == null && '${p['by'] ?? ''}'.isNotEmpty) m.Text(_t('Filled by ${p['by']}', '${p['by']} यांनी भरले'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.faint)),
-                if (why['${p['id']}'] != null) m.Text(why['${p['id']}']!, key: Key('sm-why-${p['code']}'), style: TextStyle(fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w600, color: _red)),
+                if (w['${p['id']}'] == null && '${p['by'] ?? ''}'.isNotEmpty) m.Text(_t('Filled by ${p['by']}', '${p['by']} यांनी भरले'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.faint)),
+                if (why['${p['id']}'] != null) m.Text(why['${p['id']}']!, key: Key('sm-why-${p['code']}'), style: TextStyle(fontSize: 13, height: 1.3, fontWeight: FontWeight.w600, color: _red)),
               ]),
             ),
             const SizedBox(width: 8),
@@ -307,8 +308,8 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
 
   Widget _figure(String key, int n, String en, String mr, Color c) => Expanded(
         child: Column(children: [
-          m.Text('$n', key: Key(key), style: TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: c)),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13.5, color: sk.muted))),
+          m.Text('$n', key: Key(key), style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: c)),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 14, color: sk.muted))),
         ]),
       );
 
@@ -368,19 +369,19 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
                               key: const Key('sm-day'),
                               style: TextButton.styleFrom(foregroundColor: sk.link, minimumSize: const Size(44, 44)),
                               onPressed: _pickDay,
-                              icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                              label: m.Text('${_dmy(day)} · ${_t('another day', 'दुसरा दिवस')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
+                              icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                              label: m.Text('${_dmy(day)} · ${_t('another day', 'दुसरा दिवस')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                         ),
                         if (l.isEmpty)
                           hrCard([
-                            Text(widget.canMark ? 'Nobody is marked as "small mobile" yet.' : 'Nobody for you to fill on this day.', mr: widget.canMark ? 'अजून कोणालाही "small mobile" अशी खूण केलेली नाही.' : 'या दिवशी तुम्हाला भरायचे कोणी नाही.', key: const Key('sm-none'), style: TextStyle(fontSize: 15, height: 1.4, color: sk.ink)),
+                            Text(widget.canMark ? 'Nobody is marked as "small mobile" yet.' : 'Nobody for you to fill on this day.', mr: widget.canMark ? 'अजून कोणालाही "small mobile" अशी खूण केलेली नाही.' : 'या दिवशी तुम्हाला भरायचे कोणी नाही.', key: const Key('sm-none'), style: TextStyle(fontSize: 16, height: 1.4, color: sk.ink)),
                             if (widget.canMark) ...[const SizedBox(height: 14), hrButton('Choose the people', 'लोक निवडा', key: const Key('sm-choose-first'), onTap: _choose), const SizedBox(height: 4)],
                           ])
                         else ...[
                           Container(padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8), decoration: sk.box(), child: Row(children: [_figure('sm-n-p', pN, 'Present', 'हजर', _green), _figure('sm-n-a', aN, 'Absent', 'गैरहजर', _red), _figure('sm-n-0', no, 'Not filled', 'भरले नाही', _amber)])),
                           const SizedBox(height: 14),
                           for (final s in sites) ...[
-                            if (sites.length > 1) Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 6), child: m.Text(s, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.muted))),
+                            if (sites.length > 1) Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 6), child: m.Text(s, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))),
                             hrCard([
                               for (final (i, p) in l.where((x) => '${x['site']}' == s).indexed) _row(p, i == l.where((x) => '${x['site']}' == s).length - 1),
                             ], padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
@@ -393,7 +394,7 @@ class _SmallMobileScreenState extends State<SmallMobileScreen> {
                                 key: const Key('sm-rest'),
                                 style: OutlinedButton.styleFrom(backgroundColor: sk.card, side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                                 onPressed: rest && !saving ? _rest : null,
-                                child: Text('All the rest present', mr: 'बाकी सर्व हजर', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: rest ? sk.ink : sk.faint))),
+                                child: Text('All the rest present', mr: 'बाकी सर्व हजर', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: rest ? sk.ink : sk.faint))),
                           ),
                         ],
                       ],
@@ -455,7 +456,7 @@ class _SmallPeopleScreenState extends State<SmallPeopleScreen> {
         title: m.Text(title),
         scrollable: true,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          m.Text(body, style: const TextStyle(fontSize: 15, height: 1.4)),
+          m.Text(body, style: const TextStyle(fontSize: 16, height: 1.4)),
           const SizedBox(height: 14),
           TextField(key: const Key('sp-why'), controller: why, maxLength: 200, decoration: InputDecoration(labelText: _t('Reason', 'कारण'), border: const OutlineInputBorder())),
         ]),
@@ -497,8 +498,8 @@ class _SmallPeopleScreenState extends State<SmallPeopleScreen> {
             child: Container(
                 constraints: const BoxConstraints(minHeight: 44),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(color: on ? (sk.dark ? sk.accent : const Color(0xFF0F1F3D)) : sk.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: on ? Colors.transparent : sk.line)),
-                child: Center(widthFactor: 1, heightFactor: 1, child: m.Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? (sk.dark ? sk.onAccent : Colors.white) : sk.ink)))),
+                decoration: BoxDecoration(color: on ? (C.brand) : fillOf(sk.card), borderRadius: BorderRadius.circular(22), border: Border.all(color: on ? Colors.transparent : sk.line)),
+                child: Center(widthFactor: 1, heightFactor: 1, child: m.Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? (Colors.white) : sk.ink)))),
           ),
         );
     return Scaffold(
@@ -513,12 +514,12 @@ class _SmallPeopleScreenState extends State<SmallPeopleScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     key: const Key('sp-mark'),
-                    style: FilledButton.styleFrom(backgroundColor: sk.dark ? sk.accent : const Color(0xFF0F1F3D), foregroundColor: sk.dark ? sk.onAccent : Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                    style: FilledButton.styleFrom(backgroundColor: C.brand, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                     onPressed: busy || tick.isEmpty
                         ? null
                         : () => _mark(tick.toList(), true, _t('Small mobile – no app for these ${tick.length}?', 'या ${tick.length} जणांकडे app नाही?'),
                             _t('They are not asked to mark IN / OUT in the app and are not in "Not signed in". Their attendance is filled by hand.', 'त्यांना app मध्ये IN / OUT लावायला सांगितले जाणार नाही आणि ते "Not signed in" मध्ये दिसणार नाहीत. त्यांची हजेरी हाताने भरायची.')),
-                    child: busy ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : m.Text(tick.isEmpty ? _t('Tick the people', 'लोकांवर खूण करा') : _t('Mark ${tick.length} as small mobile', '${tick.length} जणांना small mobile करा'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    child: busy ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : m.Text(tick.isEmpty ? _t('Tick the people', 'लोकांवर खूण करा') : _t('Mark ${tick.length} as small mobile', '${tick.length} जणांना small mobile करा'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ),
@@ -536,7 +537,7 @@ class _SmallPeopleScreenState extends State<SmallPeopleScreen> {
                     Wrap(runSpacing: 8, children: [chip('sp-quiet', _t('No punch in $days days', '$days दिवसांत punch नाही') + ' $n', !all, () => setState(() => all = false)), chip('sp-all', _t('All', 'सर्व') + ' ${l.length}', all, () => setState(() => all = true))]),
                     const SizedBox(height: 12),
                     if (show.isEmpty)
-                      hrCard([Text('Nobody here.', mr: 'इथे कोणी नाही.', style: TextStyle(fontSize: 15, color: sk.muted))])
+                      hrCard([Text('Nobody here.', mr: 'इथे कोणी नाही.', style: TextStyle(fontSize: 16, color: sk.muted))])
                     else
                       hrCard([for (final (i, p) in show.indexed) _row(p, i == show.length - 1, may)], padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
                   ],
@@ -563,7 +564,7 @@ class _SmallPeopleScreenState extends State<SmallPeopleScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              m.Text('${p['name']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text('${p['name']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
               m.Text(['${p['designation'] ?? ''}', '${p['code'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
             ]),
           ),
@@ -572,16 +573,16 @@ class _SmallPeopleScreenState extends State<SmallPeopleScreen> {
             Container(
                 key: Key('sp-is-${p['code']}'),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(color: sk.dark ? const Color(0x33DDAD40) : const Color(0xFFFFEFC7), borderRadius: BorderRadius.circular(12)),
-                child: Text('Marked', mr: 'खूण केली', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _amber)))
+                decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(12)),
+                child: Text('Marked', mr: 'खूण केली', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _amber)))
           else if (may)
             Semantics(
               checked: on,
               child: Container(
                   width: 28,
                   height: 28,
-                  decoration: BoxDecoration(color: on ? (sk.dark ? sk.accent : const Color(0xFF0F1F3D)) : null, borderRadius: BorderRadius.circular(8), border: Border.all(color: on ? Colors.transparent : sk.faint, width: 1.6)),
-                  child: on ? Icon(Icons.check_rounded, size: 20, color: sk.dark ? sk.onAccent : Colors.white) : null),
+                  decoration: BoxDecoration(color: on ? (C.brand) : null, borderRadius: BorderRadius.circular(8), border: Border.all(color: on ? Colors.transparent : sk.faint, width: 1.6)),
+                  child: on ? Icon(Icons.check_rounded, size: 20, color: Colors.white) : null),
             ),
         ]),
       ),
