@@ -42,6 +42,7 @@ import 'hr_me.dart' show kMeSky;
 import 'hr_shell.dart' show initials;
 import 'messages.dart' show ChatFiles;
 import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
+import 'my_money.dart' show MoneyOneScreen;
 import 'my_docs.dart' show FileViewer, ViewFile;      // (3.263.0) a paper of an emergency leave
 import 'my_loans.dart' show LoanOneScreen;
 import 'req_talk.dart' show AsksForMe, TalkView, kFileKinds, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
@@ -290,6 +291,8 @@ String apKind(String k, [String what = '']) => switch (k) {
       'outside_punch' => _t('Outside punch', 'बाहेरून punch'),
       'new_employee' => _t('New employee', 'नवीन employee'),
       'special' => _t('Emergency leave', 'तातडीची रजा'),
+      'pay_adjust' => _t('Salary adjustment', 'पगारातला बदल'),
+      'recovery' => _t('Change of a recovery', 'हप्त्यातील बदल'),
       'loan' => 'Loan',
       'advance' => _t('Salary advance', 'पगार advance'),
       'overtime' => 'Overtime',
@@ -525,6 +528,9 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         // (3.258.0) a loan / a salary advance: the checks of the company's rules, the months, his papers – to look
         if (q['loan'] == true)
           Padding(padding: const EdgeInsets.only(top: 6), child: stateChip((q['files'] is num ? (q['files'] as num).toInt() : 0) > 0 ? _t('Checks · documents ${q['files']}', 'तपासणी · कागद ${q['files']}') : _t('Checks', 'तपासणी'), 'w', key: Key('wf-loan-$id'), onTap: () => Navigator.of(context).push<void>(hrRoute(LoanOneScreen(ask: widget.ask, id: q['ref']))))),
+        // (3.275.0, rcl-hr step 57) a salary adjustment, a change of a recovery: before → after, its papers – to look
+        if (q['kind'] == 'pay_adjust' || q['kind'] == 'recovery')
+          Padding(padding: const EdgeInsets.only(top: 6), child: stateChip((q['files'] is num ? (q['files'] as num).toInt() : 0) > 0 ? _t('Details · documents ${q['files']}', 'माहिती · कागद ${q['files']}') : _t('Details', 'माहिती'), 'w', key: Key('wf-money-$id'), onTap: () => Navigator.of(context).push<void>(hrRoute(MoneyOneScreen(ask: widget.ask, kind: '${q['kind']}', id: q['ref']))))),
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
           teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id), give: (f, t, w) => _give(q, f, t, w, step: true))),
         if ((q['kind'] == 'leave' || q['kind'] == 'special') && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),

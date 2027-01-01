@@ -1158,3 +1158,9 @@ Store; the short version:
   **`AsksForMe`** (`req_talk.dart`; rcl-hr `myAsks`): what is asked of me and has no card of its own – on top of My Requests (emergency, bank) and of Approvals (new employee). An HR server of before: nothing of it. A bank change whose IFSC is another bank's: `wf-ifsc-…` in red (`bank_right`).
 * **Fuel Transfer** (`forms.dart` – the Photos part of Inward / Issue; `openTransferPhotos` in diesel_photos.dart; the photos need the network – an entry kept offline says they are not with it). **Edit Log Book** (`log_edit.dart` `LxRow.nm`, keys `lxnm-<i>`): the next Start does not follow this Close.
 * What's new 94. Tests: `test/ask_everywhere_test.dart`, `test/log_edit_test.dart`, `screens_test.dart` (3.274.0). NOT checked on a real phone.
+
+## 3.275.0 – Salary changes: what HR entered for his salary, his own yes with an OTP (01-01-2027, rcl-hr step 57 – live first)
+* His brief "Complete Salary Adjustment, Arrears, Loan & Advance Management System". Entering, approving rules and payroll are the web's; the app has the EMPLOYEE's side and the approver's look.
+* **`lib/screens/my_money.dart`**: Salary → **Salary changes** (`MoneyEntry`, only where rcl-hr `myMoney` says `ready`) – what waits for HIS yes first (a loan / advance HR entered, a change that cuts more a month: `moneyOtp` → `moneySign`, the SMS read by `SmsCode`; or "I do not agree"), every adjustment with "I have seen it" / "This is not right" and HR's answer, all entries. **His yes is never given
+  for him** – only the OTP he types. `MoneyOneScreen` (Approvals, kinds `pay_adjust`, `recovery`): before → after, the papers; decided on the card. My salary, the slip and its PDF show the adjustments (`adjs`, `less`). Notification route `money`.
+* What's new 95. Test: `test/my_money_test.dart` (+ pictures `s275_*`). NOT checked on a real phone, nor a real SMS.

@@ -80,6 +80,7 @@ const _goldLine = C.inset;
   return switch (p) {
     'slip' => (group: 'pay', en: 'Salary', mr: 'पगार', hi: 'वेतन'),
     'loan' => (group: 'pay', en: 'Loan', mr: 'Loan', hi: 'Loan'),
+    'money' => (group: 'pay', en: 'Salary change', mr: 'पगारातला बदल', hi: 'वेतन में बदलाव'),
     'documents' => (group: '', en: 'Document', mr: 'कागदपत्र', hi: 'कागज़ात'),
     'policies' => (group: '', en: 'Policy', mr: 'Policy', hi: 'Policy'),
     'assets' => (group: '', en: 'Asset', mr: 'Asset', hi: 'Asset'),
@@ -101,7 +102,7 @@ IconData noteSign(NoteItem n) {
     if (e.startsWith('work') || p == 'work') return e == 'work_task_done' ? Icons.assignment_turned_in_outlined : Icons.task_alt_outlined;
     if (e.contains('leave') || p == 'leave') return Icons.event_available_outlined;
     return switch (p) {
-      'slip' || 'loan' => Icons.payments_outlined,
+      'slip' || 'loan' || 'money' => Icons.payments_outlined,
       'documents' => Icons.folder_outlined,
       'policies' => Icons.policy_outlined,
       'assets' => Icons.inventory_2_outlined,

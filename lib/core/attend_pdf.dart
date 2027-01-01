@@ -369,7 +369,7 @@ Future<Uint8List> payslipPdf({required String company, required String site, req
   p.text('${slip['pay_days'] ?? ''}${extra > 0 ? '  (+ $extra extra)' : ''}', 410, 114, 9.5, ink);
   p.across(l, 122, r, navy, 1.8);
   // ---- two tables side by side: what was earned · what was deducted
-  final earn = [for (final x in (slip['earnings'] as List? ?? const []).whereType<Map>()) x], ded = [for (final x in (slip['deductions'] as List? ?? const []).whereType<Map>()) x];
+  final earn = <Map>[for (final x in (slip['earnings'] as List? ?? const []).whereType<Map>()) x, for (final x in (slip['less'] as List? ?? const []).whereType<Map>()) {'label': x['label'], 'amount': -(x['amount'] is num ? x['amount'] as num : 0)}], ded = [for (final x in (slip['deductions'] as List? ?? const []).whereType<Map>()) x];
   const top = 136.0, rowH = 17.0, headH = 18.0;
   final lines = earn.length > ded.length ? earn.length : ded.length, bodyH = (lines < 1 ? 1 : lines) * rowH, x2 = l + half + 14;
   void table(double x, String head, List<Map> rows, String totalLabel, Object? total, int tone) {

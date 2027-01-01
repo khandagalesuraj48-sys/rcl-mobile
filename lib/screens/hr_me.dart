@@ -57,6 +57,7 @@ import 'cheer_screens.dart' show BdaysScreen;
 import 'leave.dart' show leaveHero, roadFace;
 import 'pay_live.dart' show openMySalary, payTop;
 import 'my_loans.dart' show MyLoansScreen;
+import 'my_money.dart' show MoneyEntry;
 import 'salary_cost.dart' show costCard, ownCost;      // (3.262.0) direct + indirect salary
 import 'team_hist.dart' show TeamHistoryScreen;
 export 'hr_menu.dart' show HrMeTab;
@@ -1029,6 +1030,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
               style: TextStyle(fontSize: 13, color: sk.muted)),
         ),
         for (final l in earn) _line('${l['label']}', l['amount']),
+        for (final l in (s['less'] as List? ?? const []).whereType<Map>()) _line('${l['label']}', -(l['amount'] is num ? l['amount'] as num : 0), color: bad), // (3.275.0) days taken back
         _line(_t('Gross', 'एकूण'), s['gross'], bold: true),
         if (parts.isNotEmpty) ...[
           small('Parts of the earned pay', 'कमावलेल्या पगाराचे भाग'),
@@ -1072,6 +1074,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
                   if (slips.isNotEmpty) hrTitle('Salary slips', 'पगार पावत्या'),
                 ],
                 if (ownCost(pay, cost) case final c?) Padding(padding: const EdgeInsets.only(bottom: 16), child: costCard(context, c, key: const Key('slips-cost'), name: '', mine: true)),
+                MoneyEntry(ask: widget.ask), // (3.275.0) what HR entered for his salary: his own yes, every change
                 // (3.258.0 – his picture 10: "Salary › Advance & loan")
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),

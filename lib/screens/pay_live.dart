@@ -183,7 +183,7 @@ class _MySalaryState extends State<MySalaryScreen> {
      * rules for the month); zero – "₹ 0" with "nothing due this month"; an amount / the HR office's own – the amount. A server of before: as 3.233.0. */
     final tdsWhy = ap != null && ap['tds_why'] is String ? ap['tds_why'] as String : null;
     final tdsOn = tdsWhy == null ? _n(n['tds']) > 0 : tdsWhy != 'off' && tdsWhy != 'noset';
-    final year = month.length >= 4 ? month.substring(0, 4) : '', extra = _n(n['extra']) + _n(n['overtime']) + _n(n['other_earn']);
+    final year = month.length >= 4 ? month.substring(0, 4) : '', extra = _n(n['extra']) + _n(n['overtime']) + _n(n['other_earn']), adjs = ((n['adjs'] as List?) ?? const []).whereType<Map>().toList(); // (3.275.0, rcl-hr step 57) adjs: his salary adjustments
     final till = !saved && upto.length >= 10 ? ' · ${_t('TILL', 'पर्यंत')} ${int.parse(upto.substring(8, 10))} ${_monShort[(int.tryParse(month.substring(5, 7)) ?? 1) - 1].toUpperCase()}' : '';
     final red = sk.tint(C.red, C.redSoft).$1;
     String minus(Object? v) => '− ${_rs(v)}';
@@ -240,11 +240,13 @@ class _MySalaryState extends State<MySalaryScreen> {
         row('er-esic', 'ESIC – employer', 'ESIC – कंपनी', v: minus(erEsic), naOn: !esicOn, color: red, last: true),
       ],
       band('gross', 'Gross salary', 'Gross पगार', _rs(earned), sk.tint(C.gold, C.inset)),
-      for (final (i, p) in parts.indexed) row('part-$i', '${p['name']}', '${p['name']}', v: _rs(p['amount']), indent: true, last: i == parts.length - 1 && extra <= 0),
-      if (extra > 0) ...[
+      for (final (i, p) in parts.indexed) row('part-$i', '${p['name']}', '${p['name']}', v: _rs(p['amount']), indent: true, last: i == parts.length - 1 && extra <= 0 && _n(n['adj_add']) <= 0 && _n(n['adj_days_ded']) <= 0),
+      if (extra > 0 || _n(n['adj_add']) > 0 || _n(n['adj_days_ded']) > 0) ...[
         if (_n(n['extra']) > 0) row('extra', 'Extra days', 'जादा दिवस', v: '+ ${_rs(n['extra'])}'),
         if (_n(n['overtime']) > 0) row('ot', 'Overtime', 'Overtime', v: '+ ${_rs(n['overtime'])}'),
         if (_n(n['other_earn']) > 0) row('other-earn', 'Other earning', 'इतर कमाई', v: '+ ${_rs(n['other_earn'])}'),
+        for (final (i, a) in adjs.indexed)
+          if ('${a['kind']}' != 'ded_amount') row('adj-$i', '${a['name']}', '${a['name']}', v: '${a['kind'] == 'ded_days' ? '−' : '+'} ${_rs(a['amount'])}', sub: '${a['no'] ?? ''}${_n(a['days']) > 0 ? _t(' · ${a['days']} days', ' · ${a['days']} दिवस') : ''}', color: a['kind'] == 'ded_days' ? red : null),
         band('total-earned', 'Total earned', 'एकूण कमाई', _rs(n['gross']), sk.tint(C.gold, C.inset), size: 15),
       ],
       Padding(
@@ -259,6 +261,8 @@ class _MySalaryState extends State<MySalaryScreen> {
           chip: tdsWhy == 'noset' ? KeyedSubtree(key: const Key('ms-tds-noset'), child: na('Not set by HR yet', 'HR ने अजून set केले नाही')) : null,
           sub: tdsWhy == 'zero' ? _t('Nothing due this month', 'या महिन्यात काही कापले जात नाही') : ''),
       for (final (i, x) in fixed.indexed) row('fx-$i', '${x['name']}', '${x['name']}', v: minus(x['amount']), sub: _t('fixed – every month', 'ठरलेले – दर महिन्याला'), color: red),
+      for (final (i, a) in adjs.indexed)
+        if ('${a['kind']}' == 'ded_amount') row('adjd-$i', '${a['name']}', '${a['name']}', v: minus(a['amount']), sub: '${a['no'] ?? ''}', color: red),
       if (_n(n['advance']) > 0)
         row('adv', 'Salary advance', 'पगार advance', v: minus(n['advance']), sub: '${n['advance_on'] ?? ''}'.isEmpty ? '' : _t('given on ${_dmy('${n['advance_on']}')}', '${_dmy('${n['advance_on']}')} ला दिला'), color: red),
       if (_n(n['loan']) > 0) // (3.258.0 – "loan amount salary tun deduct hoil")
