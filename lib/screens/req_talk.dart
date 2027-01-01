@@ -15,6 +15,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 
 import '../core/ds.dart';
+import '../ui/hr_look.dart' show hrCard;
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
@@ -36,7 +37,7 @@ String _when(Object? at) {
 }
 
 /// the requests whose question and answer take a photo / PDF (rcl-hr lib/sendback.js)
-const kFileKinds = {'leave', 'regularize', 'outside_punch'};
+const kFileKinds = {'leave', 'regularize', 'outside_punch', 'special', 'bank', 'new_employee'};
 
 List<Map> talkOf(Map q) => [for (final t in (q['talk'] as List? ?? const []).whereType<Map>()) t];
 Map? askOf(Map q) => q['ask'] is Map ? q['ask'] as Map : null;
@@ -135,16 +136,21 @@ Widget talkLine(Map q, {Key? key}) {
 }
 
 /// The approver's question – asked first what happens after it. null = not sent. [files]: a photo / PDF may go with it (the kinds whose question the server keeps by lib/sendback.js).
-Future<String?> askSendBack(BuildContext context, String name, {bool files = true}) async {
+Future<String?> askSendBack(BuildContext context, String name, {bool files = true, bool colleagues = false}) async {
+  // (3.274.0) [colleagues]: a new employee has no record yet – who started it or checked it before is asked, and answers in Approvals
+  final whom = _t('the one who added or checked $name', '$name यांना ज्यांनी add केले / तपासले');
   final c = TextEditingController(), s = SessionScope.read(context), hold = FileHold((b) => hrAsk(s, b), s.api.hrFile);
   final ok = await showDialog<bool>(
     context: context,
     builder: (d) => AlertDialog(
       scrollable: true, // the keyboard and a long question: the window scrolls, its buttons stay
-      title: m.Text(_t('Send back to $name with a question?', '$name यांना प्रश्न विचारून परत पाठवायचे?'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+      title: m.Text(colleagues ? _t('Ask $whom?', '$whom त्यांना प्रश्न विचारायचा?') : _t('Send back to $name with a question?', '$name यांना प्रश्न विचारून परत पाठवायचे?'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         m.Text(
-          _t('$name is told at once and answers in My Requests. It keeps waiting with you – nothing is approved or refused by it. His answer comes back to you; then approve, refuse or ask again.',
+          colleagues
+              ? _t('They are told at once and any of them answers in Approvals. It keeps waiting with you – nothing is approved or refused by it.',
+                  'त्यांना लगेच कळते आणि त्यांपैकी कोणीही Approvals मध्ये उत्तर देते. हे तुमच्याकडेच थांबलेले राहते – यातून काहीही मंजूर किंवा नाकारले जात नाही.')
+              : _t('$name is told at once and answers in My Requests. It keeps waiting with you – nothing is approved or refused by it. His answer comes back to you; then approve, refuse or ask again.',
               '$name यांना लगेच कळते आणि ते "माझ्या विनंत्या" मध्ये उत्तर देतात. विनंती तुमच्याकडेच थांबते – मंजूर किंवा नकार होत नाही. उत्तर तुमच्याकडे येते; मग मंजूर, नकार किंवा परत विचारा.'),
           style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4),
         ),
@@ -239,4 +245,50 @@ class _AnswerBoxState extends State<AnswerBox> {
           child: FilledButton(key: const Key('answer-send'), onPressed: busy ? null : _send, style: FilledButton.styleFrom(minimumSize: Size(0, DS.ctl())), child: m.Text(busy ? _t('Sending…', 'पाठवत आहे…') : _t('Send answer', 'उत्तर पाठवा'))),
         ),
       ]);
+}
+
+/* (3.274.0, rcl-hr step 56 – his words: "Can't see the message and ask question back to the person") WHAT IS ASKED OF ME and has no card of its own: my emergency request and my bank change (on top of My
+ * Requests), a new employee I started or checked (on top of Approvals) – rcl-hr myAsks; answered here (myReqAnswer), any of the people asked. An HR server of before: nothing is shown. */
+class AsksForMe extends StatefulWidget {
+  const AsksForMe({super.key, required this.ask, required this.newEmployee});
+  final HrAsk ask;
+  final bool newEmployee;
+  @override
+  State<AsksForMe> createState() => AsksForMeState();
+}
+
+class AsksForMeState extends State<AsksForMe> {
+  List<Map> rows = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  void _take(Object? l) => setState(() => rows = [for (final q in (l as List? ?? const []).whereType<Map>()) if ((q['kind'] == 'new_employee') == widget.newEmployee && q['ask'] is Map) q]);
+
+  Future<void> load() async {
+    try {
+      final r = await widget.ask({'action': 'myAsks'});
+      if (mounted) _take(r['rows']);
+    } catch (_) {/* an HR server of before, or not reached now: asked again when the page is read again */}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DS.s3),
+      child: hrCard(key: const Key('asks-for-me'), [
+        m.Text(_t('A question for you', 'तुम्हाला एक प्रश्न'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+        for (final q in rows) ...[
+          const SizedBox(height: DS.s3),
+          m.Text('${q['title'] ?? ''} – ${q['text'] ?? ''}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+          TalkView(key: Key('ask-talk-${q['id']}'), talk: talkOf(q), ask: askOf(q), mine: true),
+          AnswerBox(key: Key('ask-answer-${q['id']}'), ask: widget.ask, kind: '${q['kind']}', id: q['id'], asker: '${(q['ask'] as Map)['name'] ?? ''}', onSent: (r) => r['asks'] is List ? _take(r['asks']) : load()),
+        ],
+      ]),
+    );
+  }
 }

@@ -740,6 +740,12 @@ class _LogEditScreenState extends State<LogEditScreen> {
         Text(v, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tone)),
       ]);
 
+  /// (3.274.0, Mechanical update-396) "Meter changed" / "Undo" on a row.
+  void _meter(LxRow r, bool on) {
+    ed?.meterSet(r, on);
+    _re();
+  }
+
   Widget _note(String t, {Color tone = C.red, Widget? action}) => Container(
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
@@ -933,14 +939,19 @@ class _LogEditScreenState extends State<LogEditScreen> {
         if (f.note.isNotEmpty)
           _note(f.note,
               action: f.fixable
-                  ? TextButton(
-                      key: Key('lxfix-$i'),
-                      onPressed: () {
-                        e.useFix(r);
-                        _re();
-                      },
-                      child: Text('Use it'))
+                  ? Column(mainAxisSize: MainAxisSize.min, children: [
+                      TextButton(
+                          key: Key('lxfix-$i'),
+                          onPressed: () {
+                            e.useFix(r);
+                            _re();
+                          },
+                          child: Text('Use it')),
+                      // (3.274.0, Mechanical update-396) the machinery got a new meter: this Start is the new meter's
+                      if (f.meterAsk) TextButton(key: Key('lxnm-$i'), onPressed: () => _meter(r, true), child: Text('Meter changed')),
+                    ])
                   : null),
+        if (f.meterNew) _note("Meter changed – the Start is the new meter's", tone: C.muted, action: r.lock == null ? TextButton(key: Key('lxnm-x-$i'), onPressed: () => _meter(r, false), child: Text('Undo')) : null),
         if (f.gapNote.isNotEmpty) _note(f.gapNote, tone: C.muted),
         if (f.overNote.isNotEmpty) _note(f.overNote),
         // (3.225.0, Mechanical update-357) its overtime From – To – only the time is typed

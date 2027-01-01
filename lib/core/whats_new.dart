@@ -25,6 +25,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(94, '01-01-2027', [
+    'Ask a question on every request in Approvals: emergency leave, bank change, new employee. The answer comes on the same card.',
+    'A bank change shows in red when the IFSC belongs to another bank.',
+    'Fuel Transfer: add photos, as in Issue and Inward.',
+    'Edit Log Book: “Meter changed” for a new meter.',
+  ], [
+    'Approvals मधील प्रत्येक विनंतीवर प्रश्न विचारा: emergency leave, bank change, नवीन employee. उत्तर त्याच card वर येते.',
+    'IFSC दुसऱ्या bank चा असेल तर bank change लाल रंगात दिसतो.',
+    'Fuel Transfer: Issue आणि Inward सारखे photos जोडा.',
+    'Edit Log Book: नवीन meter साठी “Meter changed”.',
+  ]),
   News(93, '01-01-2027', [
     'A new look for the whole app: one clear lettering, one blue, calmer cards.',
     'Dark mode on every page, as your phone is set.',

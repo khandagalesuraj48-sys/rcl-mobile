@@ -28,7 +28,7 @@ import 'attend_reqs.dart' show HrAsk, leaveDays, regRoad;
 import 'leave_give.dart' show GivenCard, givenLine;      // (3.262.0) the days asked and the days given
 import 'leave.dart' show LeaveRoad, fyiStep, leaveLine, leaveRoad, stepLabel;
 import 'my_docs.dart' show FileViewer, ViewFile, docWhen;
-import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;      // (3.218.0) Send back with a question
+import 'req_talk.dart' show AnswerBox, AsksForMe, AsksForMeState, TalkView, askOf, talkOf;      // (3.218.0) Send back with a question
 import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
@@ -153,6 +153,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
   String err = '', _src = '';
   late String pick = switch (widget.type) { 'leave' => 'leave', 'reg' => 'reg', _ => 'all' };
   bool loading = true, _opened = false;
+  final _asks = GlobalKey<AsksForMeState>();
 
   @override
   void initState() {
@@ -161,6 +162,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
   }
 
   Future<void> _load() async {
+    _asks.currentState?.load();
     if (r == null) {
       final k = await HrCache.read('myRequests'), f = await HrCache.read('myFlows');
       if (mounted && k != null && r == null) {
@@ -239,6 +241,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                   child: ListView(key: const Key('myreq-page'), padding: EdgeInsets.fromLTRB(pad, DS.s2, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
                     if (widget.tabs != null) ...[const SizedBox(height: DS.s2), widget.tabs!],
                     if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('myreq-err')),
+                    AsksForMe(key: _asks, ask: widget.ask, newEmployee: false), // (3.274.0) a question about an emergency request / a bank change
                     _hero(n('pending'), n('approved'), n('rejected'), n('cancelled')),
                     const SizedBox(height: DS.s4),
                     SizedBox(

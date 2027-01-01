@@ -243,7 +243,7 @@ class _EntryFormState extends State<EntryForm> {
         _balance();
         _hist();
       });
-      if (k.key == 'inward' && e != null) WidgetsBinding.instance.addPostFrameCallback((_) => _loadBills());
+      if (_billsHere && e != null) WidgetsBinding.instance.addPostFrameCallback((_) => _loadBills());
       if (k.key == 'transfer') WidgetsBinding.instance.addPostFrameCallback((_) => _balance());
       if (e == null && widget.fix == null && widget.preset.isEmpty && widget.no.isEmpty) {
         _draft = Draft(s.api.keep, '${s.site?.code ?? ''}|${s.email}|${k.key}');
@@ -859,7 +859,9 @@ class _EntryFormState extends State<EntryForm> {
   }
 
   // ---------- the bill copies of an inward (3.1.13, update-120) ----------
-  bool get _billsHere => k.key == 'inward' && ed?['open'] != true && ed?['extra'] != true;
+  /// (3.274.0, Mechanical update-396) a Fuel Transfer takes photos the same way
+  bool get _billsHere => k.key == 'transfer' || k.key == 'inward' && ed?['open'] != true && ed?['extra'] != true;
+  bool get _xfer => k.key == 'transfer';
   List<String> get _billPaths => [for (final b in bills) b.path];
 
   /// An edit: the copies the inward has.
@@ -873,7 +875,7 @@ class _EntryFormState extends State<EntryForm> {
     final s = SessionScope.read(context), tok = ++billTok;
     setState(() => billMode = 'loading');
     try {
-      final r = (await s.api.call('getInwardPhotos', [editId]) as Map).cast<String, dynamic>();
+      final r = (await s.api.call(_xfer ? 'getTransferPhotos' : 'getInwardPhotos', [editId]) as Map).cast<String, dynamic>();
       if (!mounted || tok != billTok) return;
       setState(() {
         bills
@@ -897,7 +899,7 @@ class _EntryFormState extends State<EntryForm> {
     setState(() => billPicking = true);
     var jpgs = <Uint8List>[];
     try {
-      jpgs = await pickBills(camera: camera, room: room);
+      jpgs = await pickBills(camera: camera, room: room, title: _xfer ? 'Transfer photo' : 'Bill copy');
     } catch (x) {
       if (mounted) toast(context, x is PhotoProblem ? tr(x.message) : tr(errText(x)), bad: true);
     } finally {
@@ -906,11 +908,11 @@ class _EntryFormState extends State<EntryForm> {
     if (!mounted || jpgs.isEmpty) return;
     final tok = billTok, items = [for (final j in jpgs) _Bill(jpg: j)];
     setState(() => bills.addAll(items));
-    _readBills(jpgs); // (3.28.0) read on the phone while they are being sent
+    if (!_xfer) _readBills(jpgs); // (3.28.0) read on the phone while they are being sent
     for (final b in items) {
       if (!mounted || tok != billTok) return;
       try {
-        final r = (await s.api.call('inwardPhoto', [{'data': 'data:image/jpeg;base64,${base64Encode(b.jpg!)}'}], true) as Map);
+        final r = (await s.api.call(_xfer ? 'transferPhoto' : 'inwardPhoto', [{'data': 'data:image/jpeg;base64,${base64Encode(b.jpg!)}'}], true) as Map);
         if (!mounted || tok != billTok || !bills.contains(b)) continue;
         final path = '${r['path'] ?? ''}';
         setState(() {
@@ -962,7 +964,7 @@ class _EntryFormState extends State<EntryForm> {
                   ? Image.memory(b.jpg!, fit: BoxFit.cover, gaplessPlayback: true)
                   : Image.network(b.url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: C.bg, child: Center(child: Icon(Icons.receipt_long_outlined, size: 34, color: C.faint)))),
             ),
-            Positioned(left: 0, right: 0, bottom: 0, child: Container(color: const Color(0xAA000000), padding: const EdgeInsets.symmetric(vertical: 3), child: Text('Bill copy ${i + 1}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
+            Positioned(left: 0, right: 0, bottom: 0, child: Container(color: const Color(0xAA000000), padding: const EdgeInsets.symmetric(vertical: 3), child: Text('${_xfer ? 'Photo' : 'Bill copy'} ${i + 1}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
             if (b.busy) const ColoredBox(color: Color(0x66FFFFFF), child: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3)))),
             if (!b.busy) const Positioned(right: 6, top: 6, child: CircleAvatar(radius: 11, backgroundColor: C.brand, child: Icon(Icons.check_rounded, size: 15, color: Colors.white))),
             if (!b.busy)
@@ -971,7 +973,7 @@ class _EntryFormState extends State<EntryForm> {
                 top: 2,
                 child: IconButton(
                   key: Key('bill-x-$i'),
-                  tooltip: tr('Take this copy out'),
+                  tooltip: tr(_xfer ? 'Take this photo out' : 'Take this copy out'),
                   visualDensity: VisualDensity.compact,
                   style: IconButton.styleFrom(backgroundColor: const Color(0xC80A112C), foregroundColor: Colors.white, minimumSize: const Size(30, 30), padding: EdgeInsets.zero),
                   onPressed: () => setState(() {
@@ -1013,8 +1015,8 @@ class _EntryFormState extends State<EntryForm> {
       childAspectRatio: .74, // (UI V3) room for its two lines
       children: [
         for (var i = 0; i < bills.length; i++) _billTile(i, bills[i]),
-        if (billMode == 'loading') note('Loading the bill copies'),
-        if (billMode == 'fail') note('The bill copies could not be loaded – they stay as they are. Press Edit again to change them.'),
+        if (billMode == 'loading') note(_xfer ? 'Loading the photos' : 'Loading the bill copies'),
+        if (billMode == 'fail') note(_xfer ? 'The photos could not be loaded – they stay as they are. Press Edit again to change them.' : 'The bill copies could not be loaded – they stay as they are. Press Edit again to change them.'),
         if (add && !onComputer) _billAdd(true), // (3.19.0) a computer: the files only
         if (add) _billAdd(false),
       ],
@@ -1087,7 +1089,10 @@ class _EntryFormState extends State<EntryForm> {
             'date': date, 'location': source, 'pump': pump.text.trim(), 'qty': asNum(qty.text) ?? '', 'rate': asNum(rate.text) ?? '', 'billNo': billNo.text.trim(), 'billDate': billDate,
             if (_billsHere && billsForSave(isEdit: ed != null, mode: billMode, changed: billChanged, paths: _billPaths) != null) 'photos': billsForSave(isEdit: ed != null, mode: billMode, changed: billChanged, paths: _billPaths),
           },
-        _ => {'date': date, 'shift': shift, 'from': from, 'to': to, 'qty': asNum(qty.text) ?? '', 'remark': remark.text.trim()},
+        _ => {
+            'date': date, 'shift': shift, 'from': from, 'to': to, 'qty': asNum(qty.text) ?? '', 'remark': remark.text.trim(),
+            if (_xfer && billsForSave(isEdit: ed != null, mode: billMode, changed: billChanged, paths: _billPaths) != null) 'photos': billsForSave(isEdit: ed != null, mode: billMode, changed: billChanged, paths: _billPaths),
+          },
       };
 
   String? _check() {
@@ -1124,7 +1129,7 @@ class _EntryFormState extends State<EntryForm> {
       return;
     }
     if (bills.any((b) => b.busy)) {
-      toast(context, tr('Wait until every bill copy shows ✓, then save.'), bad: true);      // (3.1.13)
+      toast(context, tr(_xfer ? 'Wait until every photo shows ✓, then save.' : 'Wait until every bill copy shows ✓, then save.'), bad: true);      // (3.1.13)
       return;
     }
     FocusScope.of(context).unfocus();
@@ -1289,10 +1294,11 @@ class _EntryFormState extends State<EntryForm> {
     draftAt = '';
     await s.keepEntry(k.save, [d2], rid, '${tr(k.en)} · ${showDate(date)}${m0 != null ? ' · ${m0.id}' : ''} · ${qty.text.trim()} ${_unit == 'kg' ? 'kg' : 'L'}', photos: local);
     if (!mounted) return;
+    final lost = bills.isNotEmpty; // (3.274.0) the pictures themselves are not kept on the phone – said, never lost in silence
     HapticFeedback.lightImpact();
     setState(() {
       busy = false;
-      err = Api.keptMsg;
+      err = lost ? '${Api.keptMsg} ${tr('Its photos are not with it – add them by "Change" after it is saved.')}' : Api.keptMsg;
       machine = null;
       way = '';
       shots.clear();
@@ -1379,7 +1385,7 @@ class _EntryFormState extends State<EntryForm> {
             const SizedBox(height: 10),
             Text([id, if ((d['no'] ?? '').toString().isNotEmpty) d['no'].toString(), '${fmtNum(asNum(d['qty']))} ${_unit == 'kg' ? 'kg' : 'L'}', if (asNum(d['amount']) != null) '₹ ${fmtNum(asNum(d['amount']))} · ${d['source']}', showDate(d['date']?.toString())].where((e) => e.isNotEmpty).join('  ·  '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: C.muted)),
             if ((d['photos'] as List?)?.isNotEmpty == true)
-              Padding(padding: const EdgeInsets.only(top: 6), child: Text(issue ? (_ho ? 'Photos: ${(d['photos'] as List).length}' : 'Photos: ${(d['photos'] as List).length} of 4') : '${tr('Bill copy')}: ${(d['photos'] as List).length}', style: const TextStyle(color: C.muted))),
+              Padding(padding: const EdgeInsets.only(top: 6), child: Text(issue ? (_ho ? 'Photos: ${(d['photos'] as List).length}' : 'Photos: ${(d['photos'] as List).length} of 4') : '${tr(_xfer ? 'Photos' : 'Bill copy')}: ${(d['photos'] as List).length}', style: const TextStyle(color: C.muted))),
             const SizedBox(height: 22),
             Row(children: [
               Expanded(
@@ -2750,6 +2756,15 @@ class _EntryFormState extends State<EntryForm> {
               _transferLive(),
             ],
             if (k.key != 'inward') ...[_label('Remark', 'शेरा'), TextField(controller: remark, decoration: InputDecoration(hintText: tr('Optional')))],
+            // (3.274.0, Mechanical update-396 – "diesel transfer la pn photo …") up to 10, as the bill copies of an inward
+            if (_xfer) ...[
+              _label('Photos', 'फोटो'),
+              _bills(),
+              Padding(
+                  padding: const EdgeInsets.only(top: 6, left: 2),
+                  child: Text(onComputer ? 'Photos of the transfer – pick several at once from the files of this computer (up to 10).' : 'Photos of the transfer – take them one after another with the camera, or pick several at once from the gallery (up to 10).',
+                      style: const TextStyle(fontSize: 13, color: C.muted))),
+            ],
             if (issue && tcDue != null && ed == null) _tcBox(),      // (3.76.0, update-203)
             if (err.isNotEmpty) InfoLine(err, bad: true),
           ]),

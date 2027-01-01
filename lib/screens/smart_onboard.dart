@@ -26,7 +26,7 @@ import '../ui/royal_kit.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart' show royal;
-import '../ui/widgets.dart' show errText, showSheet;
+import '../ui/widgets.dart' show errText, showSheet, toast;
 import 'attach_box.dart' show pickAttFiles;
 import 'hr_office.dart' show leaveIfRefused;
 import 'attend_reqs.dart' show HrAsk;
@@ -36,6 +36,7 @@ import 'hr_me.dart' show docReady, kMeSky;
 import 'hr_shell.dart' show hrAsk;
 import 'lion_check.dart' show lionWord;
 import 'my_docs.dart' show FileViewer, ViewFile;
+import 'req_talk.dart' show TalkView, askOf, askSendBack, talkOf; // (3.274.0)
 import '../ui/skeleton.dart';
 import '../ui/blue.dart' show kPresentBar;
 import '../ui/design.dart' show SkeletonList; // (3.203.0)
@@ -1176,6 +1177,20 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
     return [...out, 'work'];
   }
 
+  /// (3.274.0) a question to who started it and who checked it before (rcl-hr flowDecide `back`) – nothing is decided by it
+  Future<void> _askBack() async {
+    final n = await askSendBack(context, '${o['name'] ?? ''}', colleagues: true);
+    if (n == null || !mounted) return;
+    try {
+      await widget.ask({'action': 'flowDecide', 'id': o['flow_id'], 'back': true, 'note': n});
+      if (!mounted) return;
+      toast(context, _t('Your question is sent.', 'तुमचा प्रश्न पाठवला.'));
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => err = errText(e));
+    }
+  }
+
   Future<void> _act(Map<String, dynamic> body, String done) async {
     setState(() {
       busy = true;
@@ -1320,6 +1335,10 @@ class _SmartOpenScreenState extends State<SmartOpenScreen> {
     if (o['v'] == 2 && o['ver'] is Map) {
       return [
         if (back['reason'] != null) _note('${back['paper_name']} – ${_t('sent back', 'परत पाठवले')}: "${back['reason']}" – ${back['name']}', fg: _warn, bg: _warnSoft),
+        // (3.274.0, rcl-hr step 56) a question to who started it and who checked it before – it keeps waiting here; the answer stands here
+        if (talkOf(o).isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: hrCard(key: const Key('so-talk'), [TalkView(talk: talkOf(o), ask: askOf(o))])),
+        if (o['can_ask'] == true && '${o['flow_id'] ?? ''}'.isNotEmpty)
+          Align(alignment: Alignment.centerRight, child: TextButton.icon(key: const Key('so-ask'), onPressed: _askBack, icon: const Icon(Icons.question_answer_outlined, size: 18), label: const Text('Ask a question', mr: 'प्रश्न विचारा'))),
         // (3.245.0) one screen – what he typed stays while a paper is saved; the bar at the foot is the screen's own
         SmartVerifyV2(key: ValueKey('so-v2-${o['id']}'), o: o, ask: widget.ask, width: w, reload: _load, got: (n) => setState(() => o = n), foot: _foot, head: _head, done: (made, words) async {
           if (made != null && '${made['first_site'] ?? ''}'.isNotEmpty && made['first_site'] != made['site']) {

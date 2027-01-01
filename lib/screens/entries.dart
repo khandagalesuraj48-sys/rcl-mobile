@@ -715,7 +715,7 @@ class EntryCard extends StatelessWidget {
         ('Bill', [r['billNo'], showDate('${r['billDate'] ?? ''}')].where((e) => '${e ?? ''}'.isNotEmpty).join(' · ')),
         ('Bill copy', (asNum(r['ph']) ?? 0) == 1 ? '1 photo' : (asNum(r['ph']) ?? 0) > 1 ? '${fmtNum(asNum(r['ph']))} photos' : ''),      // (3.1.13, update-120)
       ],
-      if (kind.key == 'transfer') ...[('From', '${r['from'] ?? ''}'), ('To', '${r['to'] ?? ''}')],
+      if (kind.key == 'transfer') ...[('From', '${r['from'] ?? ''}'), ('To', '${r['to'] ?? ''}'), ('Photos', (asNum(r['ph']) ?? 0) > 0 ? fmtNum(asNum(r['ph'])) : '')],
       (u == 'kg' ? 'Kg' : 'Litres', '${fmtNum(asNum(r['qty']))} $u'),
       ('Remark', '${r['remark'] ?? ''}'),
       ('Entered by', [r['enteredBy'], if ('${r['updatedBy'] ?? ''}'.isNotEmpty) 'changed by ${r['updatedBy']}'].where((e) => '${e ?? ''}'.isNotEmpty).join(' · ')),
@@ -743,10 +743,10 @@ class EntryCard extends StatelessWidget {
                 ]),
               ),
             // (3.14.0) the photos of a fill – the web's 📷 in its list (phView)
-            if (kind.key == 'issue' && (asNum(r['ph']) ?? 0) > 0)
+            if ((kind.key == 'issue' || kind.key == 'transfer') && (asNum(r['ph']) ?? 0) > 0) // (3.274.0, Mechanical update-396) a transfer's too
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: OutlinedButton.icon(key: const Key('ed-photos'), onPressed: () => openDieselPhotos(context, '${r['id']}'), icon: const Icon(Icons.photo_library_outlined), label: Text('See the photos (${fmtNum(asNum(r['ph']))})')),
+                child: OutlinedButton.icon(key: const Key('ed-photos'), onPressed: () => kind.key == 'transfer' ? openTransferPhotos(context, '${r['id']}') : openDieselPhotos(context, '${r['id']}'), icon: const Icon(Icons.photo_library_outlined), label: Text('See the photos (${fmtNum(asNum(r['ph']))})')),
               ),
             // (14-10-2026) an entry of a submitted bill: the Super Admin changes it; anybody else sends the change for his approval
             if (r['lk'] != null) InfoLine(SessionScope.read(context).superAdmin ? 'This entry is in a saved bill – you are the Super Admin: your change is saved; the difference comes in the next bill.' : bi('This entry is in a saved bill – a change goes to the Super Admin for approval.', 'बिलमध्ये आहे – बदल Super Admin च्या मंजुरीने.'), icon: Icons.lock_outlined),

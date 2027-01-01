@@ -274,6 +274,7 @@ class FakeServer {
     {'uid': 'u-mahesh', 'name': 'Mahesh Jadhav', 'admin': false},
     {'uid': 'u-office', 'name': 'Office Admin', 'admin': true},
   ];
+  List<Map<String, dynamic>> transfers = []; // (Mechanical update-396)
   int billsSent = 0; // (3.1.13) bill copies sent (inwardPhoto)
   final decided = <Map<String, dynamic>>[]; // (3.2.0) what the Approvals screen sent (decide, several, answer)
   final flowDetails = <String, Map<String, dynamic>>{}; // (3.31.5, update-147) an entry in full, by its number
@@ -383,6 +384,9 @@ class FakeServer {
 
   /// (3.218.0) Send back with a question: his answers sent (myReqAnswer)
   final List<Map<String, dynamic>> hrAnswers = [];
+
+  /// (3.274.0) questions asked of him without a card of their own (myAsks); null = an HR server of before
+  List<Map<String, dynamic>>? hrAsks;
 
   /// (3.218.0) a question written on a request – as rcl-hr's rows carry it (`ask`, `talk`)
   void _hrBack(Map q, String note) {
@@ -761,6 +765,13 @@ class FakeServer {
         return _j({'ok': true, 'ready': true, 'back': true, 'flow': fb});
       case 'myFlows' when hrMyFlows != null:
         return _j({'ok': true, 'ready': true, 'rows': hrMyFlows});
+      // (3.274.0, rcl-hr step 56) what is asked of me and has no list of its own
+      case 'myAsks' when hrAsks != null:
+        return _j({'rows': hrAsks});
+      case 'myReqAnswer' when hrAsks != null && hrAsks!.any((q) => q['kind'] == b['kind']):
+        hrAnswers.add({'kind': b['kind'], 'id': b['id'], 'text': b['text']});
+        hrAsks = [for (final q in hrAsks!) if (q['kind'] != b['kind']) q];
+        return _j({'answered': true, 'asks': hrAsks, 'leaves': [], 'regularize': []});
       case 'myReqAnswer' when hrV198 && b['kind'] == 'outside_punch' && hrMyFlows != null:      // (3.240.0) his answer about a punch from outside
         final fq = hrMyFlows!.firstWhere((x) => '${x['id']}' == '${b['id']}', orElse: () => <String, dynamic>{});
         if (fq.isEmpty) return _j({'error': 'This request was not found.', 'code': 'notfound'}, 404);
@@ -3277,7 +3288,12 @@ class FakeServer {
           return _j({'result': {'ok': true, 'id': a[0], 'stock': stock}});
         case 'getTransfers':
           if (a.isNotEmpty && a[0] is Map) listAsked.add({'fn': action, ...(a[0] as Map).cast<String, dynamic>()});
-          return _j({'result': {'count': 0, 'qty': 0, 'rows': []}});
+          return _j({'result': {'count': transfers.length, 'qty': 0, 'rows': transfers}});
+        case 'getTransferPhotos': // (Mechanical update-396)
+          return _j({'result': {'id': a[0], 'date': '2026-10-14', 'from': 'VTR Store', 'to': 'Dispenser', 'qty': 150, 'photos': [for (final n in [1, 2]) {'p': 'transfer/2026-10/00000000-0000-0000-0000-00000000000$n.jpg', 'at': '2026-10-14T05:00:00.000Z', 'url': 'https://erp.test/storage/v1/object/sign/diesel-photos/transfer/$n.jpg?token=t'}]}});
+        case 'updateTransfer':
+          saved.add({'update': a[0], ...(a[1] as Map).cast<String, dynamic>()});
+          return _j({'result': {'ok': true, 'id': a[0], 'stock': stock}});
         // (3.9.0) Administration
         case 'usersAdmin':
           return _j({'result': {'users': adminUsers, 'modules': [{'key': 'Dashboard', 'label': 'Dashboard'}, {'key': 'Log Book', 'label': 'Log Book', 'dateAdmin': true}, {'key': 'Machinery Billing', 'label': 'Machinery Billing'}], 'managedBySuper': usersBySuper, 'canCreateSuper': false}});

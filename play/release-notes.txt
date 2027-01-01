@@ -1,19 +1,19 @@
-# 3.273.0
+# 3.274.0
 <en-US>
-• A new look for the whole app: one clear lettering, one blue, calmer cards.
-• Dark mode on every page, as your phone is set.
-• The bar at the bottom floats and is the same in every module.
-• Everything works as before. Only the look has changed.
+• Ask a question on every request in Approvals: emergency leave, bank change, new employee. The answer comes on the same card.
+• A bank change shows in red when the IFSC belongs to another bank.
+• Fuel Transfer: add photos, as in Issue and Inward.
+• Edit Log Book: “Meter changed” for a new meter.
 </en-US>
 <mr-IN>
-• संपूर्ण app ला नवीन रूप: एकच स्पष्ट अक्षर, एकच निळा रंग, साधी cards.
-• प्रत्येक page वर dark mode, तुमच्या phone च्या setting प्रमाणे.
-• खालचा bar सर्व modules मध्ये एकसारखा.
-• सगळं काम पूर्वीसारखंच. फक्त रूप बदललं आहे.
+• Approvals मधील प्रत्येक विनंतीवर प्रश्न विचारा: emergency leave, bank change, नवीन employee. उत्तर त्याच card वर येते.
+• IFSC दुसऱ्या bank चा असेल तर bank change लाल रंगात दिसतो.
+• Fuel Transfer: Issue आणि Inward सारखे photos जोडा.
+• Edit Log Book: नवीन meter साठी “Meter changed”.
 </mr-IN>
 <hi-IN>
-• पूरे app का नया रूप: एक साफ़ अक्षर, एक नीला रंग, सादे cards.
-• हर page पर dark mode, आपके phone की setting के अनुसार.
-• नीचे का bar सभी modules में एक जैसा.
-• सब काम पहले जैसा. सिर्फ़ रूप बदला है.
+• Approvals में हर request पर सवाल पूछें: emergency leave, bank change, नया employee. जवाब उसी card पर आता है.
+• IFSC किसी दूसरे bank का हो तो bank change लाल रंग में दिखता है.
+• Fuel Transfer: Issue और Inward की तरह photos जोड़ें.
+• Edit Log Book: नए meter के लिए “Meter changed”.
 </hi-IN>

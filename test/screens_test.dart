@@ -1198,6 +1198,41 @@ void main() {
     expect(srv.saved.last['photos'], [{'p': 'inward/2026-10/00000000-0000-0000-0000-000000000001.jpg'}], reason: 'the list as it is now');
   }, tags: ['golden']);
 
+  testWidgets('(3.274.0, Mechanical update-396) Fuel Transfer: its photos – "See the photos"; an edit shows them, one taken out is saved', (t) async {
+    phone(t);
+    final srv = FakeServer()
+      ..perms['Diesel Transfer'] = 'Edit'
+      ..transfers = [{'id': 'TR-000007', 'date': '2026-10-14', 'shift': 'Day', 'from': 'VTR Store', 'to': 'Dispenser', 'qty': 150, 'remark': '', 'ph': 2, 'ver': 'v7'}];
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await t.tap(find.byKey(const Key('tab-entries')));
+    await net(t);
+    await t.tap(find.byKey(const Key('entries-Transfer')));
+    await net(t);
+    await t.tap(find.textContaining('VTR Store').first);
+    await settle(t, 800);
+    await t.tap(find.byKey(const Key('ed-photos')));
+    await net(t);
+    expect(find.byKey(const Key('dp-1'), skipOffstage: false), findsOneWidget, reason: 'its two photos');
+    expect(srv.calls.where((c) => c == 'mech:getTransferPhotos').length, 1);
+    await t.pageBack();
+    await settle(t, 800);
+    await t.tap(find.text('Change'));
+    await net(t);
+    await t.scrollUntilVisible(find.byKey(const Key('bill-gallery')), 300, scrollable: find.byType(Scrollable).first);
+    await settle(t, 300);
+    expect(find.text('Photo 2'), findsOneWidget);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s274_transfer_photos.png'));
+    await t.tap(find.byKey(const Key('bill-x-1')));
+    await settle(t, 400);
+    await t.tap(find.text('Save the change'));
+    await net(t);
+    expect((srv.saved.last['update'], srv.saved.last['qty']), ('TR-000007', 150));
+    expect(srv.saved.last['photos'], [{'p': 'transfer/2026-10/00000000-0000-0000-0000-000000000001.jpg'}]);
+  }, tags: ['golden']);
+
   testWidgets('(Mechanical update-145) a Diesel Issue opened for a change sends back the version it had when it was opened', (t) async {
     phone(t);
     final srv = FakeServer()..perms['Diesel Issue'] = 'Edit';
@@ -2456,6 +2491,49 @@ void main() {
     expect([for (final r in rows) '${r['date']} ${r['openingKm']}-${r['closingKm']} ${r['same']}'], ['2026-10-12 15000-15050 false', '2026-10-13 15050-15100 false', '2026-10-14 15100-15230 true']);
     expect(srv.rids.any((r) => r.startsWith('saveLogBulk:')), true, reason: 'saved once, with its own number');
     expect(srv.logBulk.where((c) => c['fn'] == 'getLogEditData').length, 2, reason: 'opened again after the save');
+  }, tags: ['golden']);
+
+  testWidgets('(3.274.0, Mechanical update-396) Edit Log Book: a Start below the Close before it – "Meter changed" beside "Use it"; pressed, the row is right and "Undo" stands there; saved so', (t) async {
+    phone(t);
+    final srv = FakeServer()..perms['Log Book'] = 'Edit';
+    final s = await ready(t, srv);
+    await t.pumpWidget(RclApp(session: s));
+    await net(t);
+    await t.tap(find.text('Logbook').last);
+    await net(t);
+    await t.tap(find.byKey(const Key('lb-menu')));
+    await settle(t, 500);
+    await t.tap(find.text('Edit Log Book').last);
+    await net(t);
+    await tapK(t, 'lx-no');
+    await net(t);
+    await t.tap(find.text('MH-25-AJ-2169').last);
+    await net(t);
+    await tapK(t, 'lx-q-this');
+    await settle(t, 300);
+    await tapK(t, 'lx-load');
+    await net(t);
+    final list = find.descendant(of: find.byKey(const Key('lx-list')), matching: find.byType(Scrollable)).first;
+    await t.scrollUntilVisible(find.byKey(const Key('lx-okm-1')), 300, scrollable: list);
+    await t.enterText(find.byKey(const Key('lx-okm-1')), '0.8');
+    await settle(t, 500);
+    await t.enterText(find.byKey(const Key('lx-ckm-1')), '20');
+    await settle(t, 500);
+    await t.scrollUntilVisible(find.byKey(const Key('lxnm-1')), 200, scrollable: list);
+    await t.drag(list, const Offset(0, 300));
+    await settle(t, 600);
+    await pics(t);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/s274_meter_changed.png'));
+    await t.tap(find.byKey(const Key('lxnm-1')));
+    await settle(t, 500);
+    expect(find.byKey(const Key('lxnm-1')), findsNothing);
+    expect(find.byKey(const Key('lxnm-x-1')), findsOneWidget, reason: 'Undo');
+    await t.tap(find.byKey(const Key('lx-save')));
+    await settle(t, 600);
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await net(t);
+    final rows = ((srv.logBulk.firstWhere((c) => c['fn'] == 'saveLogBulk')['x'] as Map)['rows'] as List).cast<Map>();
+    expect([for (final r in rows) '${r['openingKm']}-${r['closingKm']} ${r['meter']}'], ['15000-15040 null', '0.8-20 new', '20-15230 null']);
   }, tags: ['golden']);
 
   testWidgets('(3.243.0, Mechanical update-363) Edit Log Book: a row by Time shows EACH of its times in its own boxes – no "split:" line; × takes one away, + Time adds one; saved as it is now', (t) async {

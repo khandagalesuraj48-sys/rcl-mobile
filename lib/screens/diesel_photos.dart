@@ -23,6 +23,24 @@ String photoStamp(String at) {
 
 bool _has(Object? v) => v != null && v != '';
 
+/// (3.274.0, Mechanical update-396) Opens the photos of the fuel transfer [id].
+Future<void> openTransferPhotos(BuildContext context, String id) async {
+  Map d;
+  try {
+    d = (await SessionScope.read(context).api.call('getTransferPhotos', [id])) as Map;
+  } catch (e) {
+    if (context.mounted) toast(context, errText(e), bad: true);
+    return;
+  }
+  final photos = [for (final (i, p) in (d['photos'] as List? ?? const []).whereType<Map>().indexed) {...p, 'label': '${tr('Photo')} ${i + 1}'}];
+  if (!context.mounted) return;
+  if (photos.isEmpty) {
+    toast(context, 'This entry has no photos.');
+    return;
+  }
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DieselPhotosScreen(title: 'Photos – ${d['id']} · ${showDate('${d['date'] ?? ''}')} · ${d['from']} → ${d['to']} · ${fmt(d['qty'])} L', photos: photos)));
+}
+
 /// Opens the photos of the diesel issue [id] (a message when it has none).
 Future<void> openDieselPhotos(BuildContext context, String id) async {
   final s = SessionScope.read(context);
