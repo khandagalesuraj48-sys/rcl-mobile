@@ -4,16 +4,19 @@
 • The working is shown under the average in the Log Book print and reports.
 • Without a tank check: "Estimated – Unverified", never Good.
 • Submitted bills print as they were.
+• Salary: last month beside this month.
 </en-US>
 <mr-IN>
 • Diesel average वापरलेल्या diesel वर: opening + दिलेले − tank मध्ये मोजलेले.
 • Log Book print आणि reports मध्ये average खाली हिशोब दिसतो.
 • Tank check नसेल तर "Estimated – Unverified", Good नाही.
 • Submit झालेली bills आधीसारखीच print होतात.
+• Salary: मागचा महिना आणि चालू महिना.
 </mr-IN>
 <hi-IN>
 • Diesel average अब इस्तेमाल हुए diesel पर: opening + दिया गया − tank में नापा हुआ.
 • Log Book print और reports में average के नीचे हिसाब दिखता है.
 • Tank check न हो तो "Estimated – Unverified", Good नहीं.
 • Submit हुए bills पहले जैसे ही print होते हैं.
+• Salary: पिछला महीना और चालू महीना.
 </hi-IN>

@@ -886,12 +886,69 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   Map pay = const {}; // his salary of this month so far – never kept on the phone
   Map cost = const {}; // (3.262.0) his indirect salary and the assets with him (rcl-hr myCost) – memory only, as his salary
   bool payOn = true; // it is being asked (nothing shown yet: its shape)
+  // (3.276.0 – his words of 01-01-2027: "user la last and curent month ch pn disayla haw") last month beside this one – asked when he presses it, memory only
+  bool lastOn = false, lastBusy = false, lastErr = false;
+  Map last = const {};
   Map who = const {}; // (3.119.0) his name and code, as the server says them – the PDF's head
   int making = -1; // which slip's PDF is being made
   bool loading = true;
   String err = '';
 
   static String get _month => DateTime.now().toUtc().add(const Duration(minutes: 330)).toIso8601String().substring(0, 7);
+
+  static String get _lastMonth {
+    final y = int.parse(_month.substring(0, 4)), mo = int.parse(_month.substring(5, 7));
+    return mo == 1 ? '${y - 1}-12' : '$y-${'${mo - 1}'.padLeft(2, '0')}';
+  }
+
+  Future<void> _payLast() async {
+    setState(() {
+      lastBusy = true;
+      lastErr = false;
+    });
+    try {
+      final j = await widget.ask({'action': 'myPayLive', 'month': _lastMonth});
+      if (mounted) setState(() => last = j);
+    } catch (_) {
+      if (mounted) setState(() => lastErr = last.isEmpty); // (what was shown stays)
+    } finally {
+      if (mounted) setState(() => lastBusy = false);
+    }
+  }
+
+  /// This month | last month – only where his salary is counted here at all
+  Widget _months() => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: SegmentedButton<bool>(
+          key: const Key('slips-months'),
+          showSelectedIcon: false,
+          expandedInsets: EdgeInsets.zero,
+          style: SegmentedButton.styleFrom(selectedBackgroundColor: C.brand, selectedForegroundColor: C.onBrand),
+          segments: [
+            ButtonSegment(value: true, label: FittedBox(fit: BoxFit.scaleDown, child: m.Text(monthName(_lastMonth), key: const Key('slips-m-last')))),
+            ButtonSegment(value: false, label: FittedBox(fit: BoxFit.scaleDown, child: m.Text(monthName(_month), key: const Key('slips-m-now')))),
+          ],
+          selected: {lastOn},
+          onSelectionChanged: (v) {
+            setState(() => lastOn = v.first);
+            if (v.first) unawaited(_payLast());
+          },
+        ),
+      );
+
+  Widget _lastNone() => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: lastErr
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                hrNote(_t('The salary of ${monthName(_lastMonth)} could not be read.', '${monthName(_lastMonth)} चा पगार वाचता आला नाही.'), key: const Key('slips-last-err')),
+                RetryLink(onRetry: _payLast),
+              ])
+            : hrNote(
+                last['why'] == 'joined'
+                    ? _t('You joined after ${monthName(_lastMonth)} – there is no salary for that month.', 'तुम्ही ${monthName(_lastMonth)} नंतर रुजू झालात – त्या महिन्याचा पगार नाही.')
+                    : _t('The salary of ${monthName(_lastMonth)} is not available. Please contact HR.', '${monthName(_lastMonth)} चा पगार उपलब्ध नाही. कृपया HR शी संपर्क करा.'),
+                key: const Key('slips-last-none')),
+      );
 
   @override
   void initState() {
@@ -937,6 +994,7 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
   Future<void> _load() async {
     unawaited(_pay());
     unawaited(_cost());
+    if (lastOn) unawaited(_payLast());
     final had = slips.isNotEmpty || !loading;
     try {
       final j = await widget.ask({'action': 'mySlips'});
@@ -1068,7 +1126,9 @@ class _SalarySlipsScreenState extends State<SalarySlipsScreen> {
             : ListView(key: const Key('slips-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                 if (widget.tabs != null) widget.tabs!,
                 if (pay.isEmpty && payOn) ...[Skeleton.box(key: const Key('slips-pay-wait'), height: 150), const SizedBox(height: 16)],
-                if (payTop(context, pay, onOpen: () => openMySalary(context, pay, ask: widget.ask)) case final top?) ...[
+                if (pay['on'] == true) _months(),
+                if (lastOn && lastBusy && last.isEmpty) ...[Skeleton.box(key: const Key('slips-last-wait'), height: 150), const SizedBox(height: 16)] else if (lastOn && last['on'] != true) _lastNone(),
+                if (payTop(context, lastOn ? last : pay, onOpen: () => openMySalary(context, lastOn ? last : pay, ask: widget.ask)) case final top?) ...[
                   leaveHero(key: const Key('slips-pay'), child: top),
                   const SizedBox(height: 16),
                   if (slips.isNotEmpty) hrTitle('Salary slips', 'पगार पावत्या'),

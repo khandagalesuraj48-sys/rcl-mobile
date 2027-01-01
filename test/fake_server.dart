@@ -373,6 +373,7 @@ class FakeServer {
   final List<Map<String, dynamic>> hrBossSet = [];
   Map<String, dynamic>? hrBossNow; // (3.266.0) whom he reports to now – not me
   Map<String, dynamic>? hrPayLive;
+  Map<String, dynamic>? hrPayLast; // (3.276.0) the answer of any other month than the first one asked; {'error': …} = a fault
   final List<String> hrPayAsked = [];
 
   /// (3.227.0) his record not complete: what myAttend says is missing ('dob', 'contact' – null: a server of before says nothing);
@@ -720,6 +721,7 @@ class FakeServer {
         return _j(hrCost!);
       case 'myPayLive' when hrPayLive != null:
         hrPayAsked.add('${b['month']}');
+        if (hrPayLast != null && b['month'] != hrPayAsked.first) return hrPayLast!['error'] != null ? _j(hrPayLast!, 503) : _j(hrPayLast!);
         return _j(hrPayLive!);
       // (3.261.0) the whole chain: rcl-hr's own recorded answers where a test gives them; else not on for him (409) – the My team of before
       case final String a when a.startsWith('tv'):
