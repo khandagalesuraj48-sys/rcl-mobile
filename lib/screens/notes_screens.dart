@@ -211,7 +211,7 @@ class _NotesScreenState extends State<NotesScreen> {
     if (busy.isNotEmpty) return;
     var note = '';
     if (how != 'yes') {
-      final r = how == 'ask' ? await askSendBack(context, '${q['name'] ?? ''}') : await askRejectReason(context);
+      final r = how == 'ask' ? await askSendBack(context, '${q['name'] ?? ''}', colleagues: q['kind'] == 'new_employee') : await askRejectReason(context);
       if (r == null || !mounted) return;
       note = r;
     }

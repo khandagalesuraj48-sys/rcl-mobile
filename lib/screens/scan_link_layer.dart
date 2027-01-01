@@ -226,7 +226,9 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
                   ? MyRequestsScreen(ask: hr(), type: 'outside', openId: t.id)
                   : ev.contains('leave') && !ev.contains('extra')
                       ? MyRequestsScreen(ask: hr(), type: 'leave', openId: t.id)
-                      : const NotesScreen(),
+                      : ev == 'req_back_special' || ev == 'req_back_bank'
+                          ? MyRequestsScreen(ask: hr()) // (3.274.0) a question about his emergency request / bank change – on top
+                          : const NotesScreen(),
           'documents' => MyDocsScreen(ask: hr()),
           'policies' => CompanyPoliciesScreen(ask: hr()),
           'attendance' => AttendMonthScreen(ask: hr()),

@@ -1151,3 +1151,10 @@ Store; the short version:
 * Gold is a thin accent. Papers, prints and PDFs keep their own look; FALCON keeps its own.
 * Tests: `test/ui_v3_test.dart` (320 – 430 wide, letters 100 – 200 %); `SHOT_DIR`, `SHOT_DARK=1`, `SHOT_CONTRAST=1` (flutter_test_config.dart) draw the pictures in one mode and name letters that are hard to read.
 * What's new 93. NOT checked on a real phone; the iPhone app was not built.
+
+## 3.274.0 – Ask on every request; photos with a Fuel Transfer; "Meter changed" in Edit Log Book (01-01-2027, rcl-hr step 56, Mechanical update-396 – live first)
+* His words: "Can't see the message and ask question back to the person"; "Diesel transfer la pn photo grafs jas issue and inward aahet"; "Edit log book madhe pn meter change option de".
+* **Ask** – wherever the server says `back: true`: also an emergency leave / late correction, a bank change, a new employee (`ApprovalOpenScreen`, a Smart Onboarding – `so-ask`, `so-talk`). A new employee's question goes to who started it or checked it before (`askSendBack(colleagues: true)`).
+  **`AsksForMe`** (`req_talk.dart`; rcl-hr `myAsks`): what is asked of me and has no card of its own – on top of My Requests (emergency, bank) and of Approvals (new employee). An HR server of before: nothing of it. A bank change whose IFSC is another bank's: `wf-ifsc-…` in red (`bank_right`).
+* **Fuel Transfer** (`forms.dart` – the Photos part of Inward / Issue; `openTransferPhotos` in diesel_photos.dart; the photos need the network – an entry kept offline says they are not with it). **Edit Log Book** (`log_edit.dart` `LxRow.nm`, keys `lxnm-<i>`): the next Start does not follow this Close.
+* What's new 94. Tests: `test/ask_everywhere_test.dart`, `test/log_edit_test.dart`, `screens_test.dart` (3.274.0). NOT checked on a real phone.

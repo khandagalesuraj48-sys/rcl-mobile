@@ -44,7 +44,7 @@ import 'messages.dart' show ChatFiles;
 import 'leave_give.dart' show GivenCard, giveButton, mayGive;      // (3.262.0) approve a leave with other days
 import 'my_docs.dart' show FileViewer, ViewFile;      // (3.263.0) a paper of an emergency leave
 import 'my_loans.dart' show LoanOneScreen;
-import 'req_talk.dart' show TalkView, kFileKinds, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
+import 'req_talk.dart' show AsksForMe, TalkView, kFileKinds, askOf, askSendBack, talkOf;      // (3.218.0) Send back with a question
 import 'smart_onboard.dart' show SmartOpenScreen;      // (3.201.0) a Smart Onboarding from Approvals opens its steps
 import '../ui/tokens.dart';
 
@@ -356,7 +356,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   /// (3.218.0) Send back with a question – his team's request (teamLeaveDecide / teamRegDecide 'back') or a step of an Approval Workflow
   /// (wfDecide back: true). It keeps waiting with him; the employee answers in My Requests. true = sent
   Future<bool> _back(Map q, {bool? leave, String? note}) async {
-    final n = note ?? await askSendBack(context, '${q['name'] ?? ''}', files: leave != null || kFileKinds.contains('${q['kind']}'));
+    final n = note ?? await askSendBack(context, '${q['name'] ?? ''}', files: leave != null || kFileKinds.contains('${q['kind']}'), colleagues: q['kind'] == 'new_employee');
     if (n == null || !mounted) return false;
     final id = leave == null ? '${q['kind']}:${q['ref']}' : '${leave ? 'tl' : 'tr'}:${q['id']}';
     setState(() => busy = id);
@@ -528,6 +528,12 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if ((q['kind'] == 'leave' || q['kind'] == 'regularize') && q['employee_id'] != null)
           teamStrip(q['h3'] as Map?, key: Key('wf-hist-$id'), period: '${q['h3p'] ?? '3'}', onOpen: () => _history(q, leave: q['kind'] == 'leave', decide: (yes) => _stepDecide(q, yes), back: q['back'] == true ? (note) => _back(q, note: note) : null, gone: () => !steps.any((x) => '${x['kind']}:${x['ref']}' == id), give: (f, t, w) => _give(q, f, t, w, step: true))),
         if ((q['kind'] == 'leave' || q['kind'] == 'special') && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
+        // (3.274.0) a bank change whose IFSC is another bank's – seen before it is approved
+        if ('${q['bank_right'] ?? ''}'.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: m.Text(_t('Check: this IFSC is of ${q['bank_right']}, not of the bank written. See the passbook before you approve.', 'तपासा: हा IFSC ${q['bank_right']} चा आहे, लिहिलेल्या bank चा नाही. मंजूर करण्यापूर्वी passbook पाहा.'), key: Key('wf-ifsc-$id'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: lateInk(), height: 1.35)),
+          ),
         // (3.218.0) Send back: what was asked and answered
         if (talkOf(q).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TalkView(key: Key('wf-talk-$id'), talk: talkOf(q), ask: askOf(q), fold: true)),
         if (q['kind'] == 'regularize' && q['ref'] != null) RegKind(key: Key('wf-kind-$id'), ask: widget.ask, q: q, id: q['ref'] as Object), // (3.268.0) Personal / Official
@@ -649,7 +655,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _flow(Map f, String how) async {
     var note = '';
     if (how != 'yes') {
-      final r = how == 'back' ? await askSendBack(context, '${f['name'] ?? ''}') : await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'नाकारा');
+      final r = how == 'back' ? await askSendBack(context, '${f['name'] ?? ''}', colleagues: f['kind'] == 'new_employee') : await _askReason(context, 'Why do you reject it?', 'नाकारण्याचे कारण?', yesEn: 'Reject', yesMr: 'नाकारा');
       if (r == null || !mounted) return;
       note = r;
     }
@@ -713,6 +719,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
               child: rkChips([('', '${_t('All', 'सगळे')} $total'), for (final e in kinds.entries) (e.key, '${apKind(e.key, _whatOf(e.key))} ${e.value}')], kind, (k) => setState(() => kind = k), prefix: 'apk-'),
             ),
           const SizedBox(height: DS.s3),
+          if (tab == 'waiting') AsksForMe(ask: widget.ask, newEmployee: true), // (3.274.0) a question about a new employee he started or checked
           if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('appr-err')),
           if (loading) const SkeletonList(tiles: 0, rows: 3), // (3.203.0) a tab's first look – a pull to refresh keeps what is shown
           if (!loading && tab == 'waiting') ...[
@@ -834,7 +841,7 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
   /* (3.240.0, rcl-hr #278 – his words: "chat pn krta yawa") a punch from outside: Send back with a question – it keeps waiting at its step (nothing is
    * approved or refused by it); he answers in My Requests; the question and his answer are shown here */
   Future<void> _sendBack() async {
-    final n = await askSendBack(context, '${f['name'] ?? ''}');
+    final n = await askSendBack(context, '${f['name'] ?? ''}', colleagues: f['kind'] == 'new_employee');
     if (n == null || !mounted) return;
     setState(() => busy = true);
     try {
@@ -937,7 +944,7 @@ class _ApprovalOpenScreenState extends State<ApprovalOpenScreen> {
                 Row(children: [
                   Expanded(child: rkButton(_t('Reject', 'नाकारा'), key: const Key('appr-no'), kind: RK.red, onTap: busy ? null : () => _decide(false))),
                   const SizedBox(width: DS.s2),
-                  if (outside && f['back'] == true) ...[Expanded(child: rkButton(_t('Ask', 'विचारा'), key: const Key('appr-back'), kind: RK.line, onTap: busy ? null : _sendBack)), const SizedBox(width: DS.s2)],
+                  if (f['back'] == true) ...[Expanded(child: rkButton(_t('Ask', 'विचारा'), key: const Key('appr-back'), kind: RK.line, onTap: busy ? null : _sendBack)), const SizedBox(width: DS.s2)],
                   Expanded(child: rkButton(f['stage'] == 'verify' ? 'Verify' : _t('Approve', 'मंजूर'), key: const Key('appr-yes'), busy: busy, onTap: () => _decide(true))),
                 ]),
               ],

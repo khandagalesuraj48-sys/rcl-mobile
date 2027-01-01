@@ -317,7 +317,7 @@ class Api {
 
   /// (06-12-2026) HR's questions that only read (checked in rcl-hr: no write – myAttend writes the phone's DRM number once, the same
   /// value again) and the punch, which HR keeps once by its own number (act_attend.js punch: the same client_id gives the same answer).
-  static const _hrSafe = {'cheerHome', 'postList', 'teamInsight', 'chatHome', 'chatList', 'chatOpen', 'chatPeople', 'chatFile', 'chatSend', 'myQuick', 'myWork', 'myWorkScore', 'workTeam', 'workPeople', 'workFiles', 'workSummary', 'smallDay', 'smallPeople', 'myAssets', 'myCost', 'leaveGiveTry', 'myLoans', 'loanOpen', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'punch', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', 'tvHome', 'tvPeople', 'tvLive', 'tvPerson', 'tvDay', 'tvCal', 'tvLeave', 'tvCompare', 'tvSites', 'tvDepts', 'tvTree', 'tvPay', 'tvPayOne'};      // (3.239.0) myDecided: what he decided – a read // (3.238.0) myHome: HR Home's reading actions in one request
+  static const _hrSafe = {'myAsks', 'cheerHome', 'postList', 'teamInsight', 'chatHome', 'chatList', 'chatOpen', 'chatPeople', 'chatFile', 'chatSend', 'myQuick', 'myWork', 'myWorkScore', 'workTeam', 'workPeople', 'workFiles', 'workSummary', 'smallDay', 'smallPeople', 'myAssets', 'myCost', 'leaveGiveTry', 'myLoans', 'loanOpen', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'punch', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', 'tvHome', 'tvPeople', 'tvLive', 'tvPerson', 'tvDay', 'tvCal', 'tvLeave', 'tvCompare', 'tvSites', 'tvDepts', 'tvTree', 'tvPay', 'tvPayOne'};      // (3.239.0) myDecided: what he decided – a read // (3.238.0) myHome: HR Home's reading actions in one request
 
   Map<String, dynamic> _json(http.Response r, String who) {
     try {
@@ -903,7 +903,7 @@ class Api {
   /// shows is not read again because of them ([hrWrites]) – and the same question asked twice at the same moment goes once ([_hrSame]). An action not named here
   /// counts as a change – a NEW one too: the pages are then read again, as before.
   static const hrLooks = {
-    'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', //
+    'myAsks', 'myQuick', 'myAttend', 'myRequests', 'myFlows', 'myDocState', 'myLeave', 'myRegs', 'teamLeaves', 'teamRegs', 'wfMine', 'myTrack', 'myHome', 'myDecided', 'attPolicyMine', 'myGate', 'myPolicies', 'myPolicyFile', //
     'cheerHome', 'cheerFileUrl', 'wishSend', 'wishThank', 'thanksAll', 'thanksSeen', 'postSeen', 'postList', 'postSave', 'postRemove', 'teamInsight', 'praise', 'chatKey', 'chatReact', 'chatPinSave', 'chatPinOpen', 'chatSend', 'chatFileUrl', // (3.265.0) nothing of these is on a page of HR: Home is not read again for them
     'chatHome', 'chatList', 'chatOpen', 'chatPeople', 'chatFile', // (3.265.0) Messages (chatSend carries its own number: kept once)
     'myCost', 'leaveGiveTry', // (3.262.0) his indirect salary; what other days of a leave count

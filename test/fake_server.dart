@@ -385,6 +385,9 @@ class FakeServer {
   /// (3.218.0) Send back with a question: his answers sent (myReqAnswer)
   final List<Map<String, dynamic>> hrAnswers = [];
 
+  /// (3.274.0) questions asked of him without a card of their own (myAsks); null = an HR server of before
+  List<Map<String, dynamic>>? hrAsks;
+
   /// (3.218.0) a question written on a request – as rcl-hr's rows carry it (`ask`, `talk`)
   void _hrBack(Map q, String note) {
     final t = {'who': 'asked', 'name': 'Sujit Mule', 'note': note.trim(), 'at': '2026-10-14T05:00:00.000Z'};
@@ -762,6 +765,13 @@ class FakeServer {
         return _j({'ok': true, 'ready': true, 'back': true, 'flow': fb});
       case 'myFlows' when hrMyFlows != null:
         return _j({'ok': true, 'ready': true, 'rows': hrMyFlows});
+      // (3.274.0, rcl-hr step 56) what is asked of me and has no list of its own
+      case 'myAsks' when hrAsks != null:
+        return _j({'rows': hrAsks});
+      case 'myReqAnswer' when hrAsks != null && hrAsks!.any((q) => q['kind'] == b['kind']):
+        hrAnswers.add({'kind': b['kind'], 'id': b['id'], 'text': b['text']});
+        hrAsks = [for (final q in hrAsks!) if (q['kind'] != b['kind']) q];
+        return _j({'answered': true, 'asks': hrAsks, 'leaves': [], 'regularize': []});
       case 'myReqAnswer' when hrV198 && b['kind'] == 'outside_punch' && hrMyFlows != null:      // (3.240.0) his answer about a punch from outside
         final fq = hrMyFlows!.firstWhere((x) => '${x['id']}' == '${b['id']}', orElse: () => <String, dynamic>{});
         if (fq.isEmpty) return _j({'error': 'This request was not found.', 'code': 'notfound'}, 404);

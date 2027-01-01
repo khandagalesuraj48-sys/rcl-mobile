@@ -381,7 +381,7 @@ class _PopBodyState extends State<_PopBody> {
     final q = widget.x.row!, src = widget.x.src;
     var note = '';
     if (how != 'yes') {
-      final r = how == 'ask' ? await askSendBack(context, _s(q['name'])) : await askRejectReason(context);
+      final r = how == 'ask' ? await askSendBack(context, _s(q['name']), colleagues: q['kind'] == 'new_employee') : await askRejectReason(context);
       if (r == null || !mounted) return;
       note = r;
     }
