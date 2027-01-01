@@ -20,6 +20,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/module_here.dart';
 import '../core/alerts.dart';
 import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
@@ -521,7 +522,8 @@ class _NotesScreenState extends State<NotesScreen> {
         autofocus: !_history,
         decoration: hrInput(hint: _history ? _t('Search in history', 'History मध्ये शोधा') : _t('Search', 'शोधा')).copyWith(
           prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: PopupMenuButton<String>(
+          suffixIcon: ModuleHere.now.isNotEmpty ? null : PopupMenuButton<String>( // (3.277.0) inside a module: only its own, nothing to choose
+         
             key: const Key('notes-mod'),
             icon: Icon(Icons.tune_outlined, color: module.isEmpty ? sk.ink : waitInk()),
             tooltip: _t('Module', 'Module'),

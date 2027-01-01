@@ -89,7 +89,7 @@ class PopCards {
       seen = _m(jsonDecode(await AttendKit.kit.readText(_key) ?? '{}'));
     } catch (_) {/* (never written yet) */}
     final now = AttendKit.kit.now();
-    final (chats, got) = await (q(chatPops(s, ask)), q(Notes.i.list(filter: 'unread'))).wait;
+    final (chats, got) = await (Notes.i.shown('hr') ? q(chatPops(s, ask)) : Future<List<Map>?>.value(), q(Notes.i.list(filter: 'unread'))).wait;
     final out = <PopItem>[];
     for (final c in chats ?? const <Map>[]) {
       if (_s(seen['c${c['id']}']) == _s(c['at']) || c['id'] == ChatScreen.open || ChatScreen.opens.contains(c['id'])) continue;

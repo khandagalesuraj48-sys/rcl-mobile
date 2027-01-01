@@ -13,6 +13,7 @@ class FakeServer {
   Map<String, dynamic>? hrBind;
   /// (3.196.0, the Portal's step 24) his notifications of the one engine – null: a Portal without step 24 (404, as before)
   List<Map<String, dynamic>>? notes;
+  bool noteOld = false; // a Portal of before 02-01-2027
   /// what the Portal says of this app's version rule (config) and of sending to phones (push)
   Map<String, dynamic> noteConfig = {'update': 'none'};
   bool notePush = true;
@@ -2135,10 +2136,16 @@ class FakeServer {
       noteSent.add(x);
       final list = notes;
       if (list == null) return _j({'error': 'not found'}, 404);
-      Map<String, int> cnt() => {
-            'unread': list.where((n) => n['read_at'] == null && n['archived_at'] == null && n['cleared_at'] == null).length,
-            'pending': list.where((n) => n['action'] == 'pending' && n['cleared_at'] == null).length,
-            'urgent': list.where((n) => n['read_at'] == null && n['cleared_at'] == null && (n['priority'] == 'urgent' || n['priority'] == 'approval')).length,
+      // (3.277.0, rcl-portal of 02-01-2027) `by: 1` – each module's own counts too; `skip` – the modules this page leaves out. [noteOld]: a Portal of before – neither
+      final skip = noteOld ? const <String>{} : ((x['skip'] as List?) ?? const []).map((e) => '$e').toSet();
+      Map<String, int> cntOf(Iterable<Map<String, dynamic>> l) => {
+            'unread': l.where((n) => n['read_at'] == null && n['archived_at'] == null && n['cleared_at'] == null).length,
+            'pending': l.where((n) => n['action'] == 'pending' && n['cleared_at'] == null).length,
+            'urgent': l.where((n) => n['read_at'] == null && n['cleared_at'] == null && (n['priority'] == 'urgent' || n['priority'] == 'approval')).length,
+          };
+      Map<String, dynamic> cnt() => {
+            ...cntOf(list),
+            if (x['by'] == 1 && !noteOld) 'by': {for (final m in {for (final n in list) '${n['module']}'}) m: cntOf(list.where((n) => n['module'] == m))},
           };
       final ids = ((x['ids'] as List?) ?? const []).map((e) => '$e').toSet();
       const now = '2026-10-14T05:00:00.000Z';
@@ -2164,7 +2171,7 @@ class FakeServer {
                 'action' => n['action'] == 'pending',
                 'archived' => n['archived_at'] != null,
                 _ => n['archived_at'] == null,
-              }).where((n) => mod.isEmpty || n['module'] == mod).where((n) => q.isEmpty || '${n['title']} ${n['body']}'.toLowerCase().contains(q)).toList();
+              }).where((n) => mod.isEmpty || n['module'] == mod).where((n) => !skip.contains(n['module'])).where((n) => q.isEmpty || '${n['title']} ${n['body']}'.toLowerCase().contains(q)).toList();
           final by = <String, int>{};
           for (final n in rows) {
             by['${n['module']}'] = (by['${n['module']}'] ?? 0) + 1;
@@ -2187,17 +2194,17 @@ class FakeServer {
           }
           return _j({'ok': true, 'counts': cnt()});
         case 'readAll':
-          for (final n in list) {
+          for (final n in list.where((n) => !skip.contains(n['module']))) {
             n['read_at'] ??= now;
           }
           return _j({'ok': true, 'counts': cnt()});
         case 'clearRead':
-          for (final n in list.where((n) => n['read_at'] != null && n['action'] != 'pending')) {
+          for (final n in list.where((n) => n['read_at'] != null && n['action'] != 'pending' && !skip.contains(n['module']))) {
             n['cleared_at'] = now;
           }
           return _j({'ok': true, 'counts': cnt()});
         case 'clearAll': // (3.235.0, rcl-portal #167) every one – the work that waits for him too (it stays in its module)
-          for (final n in list.where((n) => n['cleared_at'] == null)) {
+          for (final n in list.where((n) => n['cleared_at'] == null && !skip.contains(n['module']))) {
             n['cleared_at'] = now;
           }
           return _j({'ok': true, 'counts': cnt()});

@@ -25,6 +25,13 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(97, '02-01-2027', [
+    'Each module shows only its own notifications: in HR only HR\'s, in Vehicle only Vehicle\'s – the cards that open by themselves, the list, the count on the bell, “Waiting for you” and Clear all.',
+    'Another module\'s notification still comes in your phone\'s notification bar; press it and its own page opens.',
+  ], [
+    'प्रत्येक module मध्ये फक्त त्याच्याच सूचना: HR मध्ये फक्त HR च्या, Vehicle मध्ये फक्त Vehicle च्या – आपोआप उघडणारी cards, यादी, bell वरचा आकडा, “Waiting for you” आणि Clear all.',
+    'दुसऱ्या module ची सूचना phone च्या notification bar मध्ये आधीसारखीच येते; ती दाबली की तिचे page उघडते.',
+  ]),
   News(96, '01-01-2027', [
     'Diesel average is now on the diesel used: opening + issued − what was found in the tank at the end.',
     'The working is written under the average in the Log Book print and in the reports.',

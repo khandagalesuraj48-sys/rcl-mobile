@@ -24,6 +24,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/services.dart' show HapticFeedback, SystemUiOverlayStyle;
 
+import '../core/module_here.dart';
 import '../core/pop_hold.dart';
 import '../core/live_chan.dart' show LiveChan;
 import '../core/api.dart' show ApiError;
@@ -154,7 +155,10 @@ int? _hm(Object? v) {
 }
 
 
-class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
+class _HrShellState extends State<HrShell> with WidgetsBindingObserver, InModule<HrShell> {
+  @override
+  String? get moduleKey => widget.inErp ? 'hr' : null; // (not over Vehicle: the session says it – note_layer.dart)
+
   /// (3.171.0 patch 4 – SNI picture 5) Home shown from what the phone read last: 'saved' / 'live' / 'stale' / ''.
   String _src = '';
   /// (3.161.0) he signed out of HR on this phone – [HrSignIn] is shown instead of the pages

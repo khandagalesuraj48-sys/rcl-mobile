@@ -1,22 +1,16 @@
-# 3.276.0
+# 3.277.0
 <en-US>
-• Diesel average is on the diesel used: opening + issued − what was found in the tank.
-• The working is shown under the average in the Log Book print and reports.
-• Without a tank check: "Estimated – Unverified", never Good.
-• Submitted bills print as they were.
-• Salary: last month beside this month.
+• Each module shows only its own notifications: HR in HR, Vehicle in Vehicle.
+• This covers the pop-up cards, the list, the bell count, "Waiting for you" and Clear all.
+• Another module's notification still comes in the phone's notification bar and opens its own page.
 </en-US>
 <mr-IN>
-• Diesel average वापरलेल्या diesel वर: opening + दिलेले − tank मध्ये मोजलेले.
-• Log Book print आणि reports मध्ये average खाली हिशोब दिसतो.
-• Tank check नसेल तर "Estimated – Unverified", Good नाही.
-• Submit झालेली bills आधीसारखीच print होतात.
-• Salary: मागचा महिना आणि चालू महिना.
+• प्रत्येक module मध्ये फक्त त्याच्याच सूचना: HR मध्ये HR च्या, Vehicle मध्ये Vehicle च्या.
+• Pop-up cards, यादी, bell वरचा आकडा, "Waiting for you" आणि Clear all – सगळीकडे.
+• दुसऱ्या module ची सूचना phone च्या notification bar मध्ये येते आणि तिचे page उघडते.
 </mr-IN>
 <hi-IN>
-• Diesel average अब इस्तेमाल हुए diesel पर: opening + दिया गया − tank में नापा हुआ.
-• Log Book print और reports में average के नीचे हिसाब दिखता है.
-• Tank check न हो तो "Estimated – Unverified", Good नहीं.
-• Submit हुए bills पहले जैसे ही print होते हैं.
-• Salary: पिछला महीना और चालू महीना.
+• हर module में सिर्फ उसी की सूचनाएँ: HR में HR की, Vehicle में Vehicle की.
+• Pop-up cards, सूची, bell की गिनती, "Waiting for you" और Clear all – सब जगह.
+• दूसरे module की सूचना phone के notification bar में आती है और उसका page खुलता है.
 </hi-IN>

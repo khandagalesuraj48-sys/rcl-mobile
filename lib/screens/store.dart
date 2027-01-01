@@ -6,6 +6,7 @@
  * the Dashboard shows their figures (stock value, below min stock, waiting for my approval, POs open, GRN / issues today). */
 import 'package:flutter/material.dart' hide Text;
 
+import '../core/module_here.dart';
 import '../core/api.dart' show ApiError;
 import '../core/format.dart';
 import '../core/lb_io.dart' show XSheet;
@@ -94,7 +95,9 @@ class StoreScreen extends StatefulWidget {
   State<StoreScreen> createState() => _StoreScreenState();
 }
 
-class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
+class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen>, InModule<StoreScreen> {
+  @override
+  String get moduleKey => 'store';
   // (3.68.0) the Dashboard's figures of the Store's work: another person's save shows by itself (store_work.dart StoreLive)
   @override
   StoreKit? get liveKit => kit;
