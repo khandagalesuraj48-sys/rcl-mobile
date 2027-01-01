@@ -121,7 +121,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     if (!mounted || ModuleHere.now == _here) return;
     _here = ModuleHere.now;
     Notes.i.moved(); // its own counts
-    if (Notes.i.there) _popSoon(); // what waits for him in THIS module
+    if (Notes.i.there && _here != 'hr') _popSoon(); // what waits for him in THIS module (HR's Home asks for its cards itself – hr_shell.dart; asked twice, "View later" brought the next card at once)
   }
 
   void _popSoon() {
