@@ -20,6 +20,7 @@ import 'machinery.dart' show uniqOf;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
+import '../ui/royal.dart';
 
 Future<void> openLbFormats(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LbFormatScreen()));
 
@@ -136,7 +137,7 @@ class _LbFormatScreenState extends State<LbFormatScreen> {
     final fmts = [for (final f in kLbFormats) f.id];
     String label(String id) => lbName(_f(id), names);
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Log Book Format', 'लॉगबुक फॉरमॅट', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('lbf')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Log Book Format', 'लॉगबुक फॉरमॅट', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('lbf')])),
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('The Log Book of a machinery prints in the format set here. The top (Rachana / Sketchline, site, owner, machinery) is the same in every format.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         const SizedBox(height: 10),
@@ -149,12 +150,12 @@ class _LbFormatScreenState extends State<LbFormatScreen> {
                 width: 230,
                 margin: const EdgeInsets.only(right: 10),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+                decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(lbName(f, names), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                  Text(lbName(f, names), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                   const SizedBox(height: 4),
-                  Expanded(child: Text(f.about, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: C.muted, height: 1.3))),
-                  Text('${s.machines.where((m) => _of(m) == f.id).length} machinery', style: const TextStyle(fontWeight: FontWeight.w700, color: C.greenDark, fontSize: 13)),
+                  Expanded(child: Text(f.about, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3))),
+                  Text('${s.machines.where((m) => _of(m) == f.id).length} machinery', style: const TextStyle(fontWeight: FontWeight.w600, color: C.greenDark, fontSize: 13)),
                   Row(children: [
                     TextButton(key: Key('lbf-view-${f.id}'), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)), onPressed: () => _view(f), child: Text('View format')),
                     if (can) TextButton(key: Key('lbf-ren-${f.id}'), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)), onPressed: () => _rename(f), child: Text('Edit name')),
@@ -184,7 +185,7 @@ class _LbFormatScreenState extends State<LbFormatScreen> {
             decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Expanded(child: Text('${sel.length} selected', key: const Key('lbf-selinfo'), style: const TextStyle(fontWeight: FontWeight.w800))),
+                Expanded(child: Text('${sel.length} selected', key: const Key('lbf-selinfo'), style: const TextStyle(fontWeight: FontWeight.w600))),
                 TextButton(
                   key: const Key('lbf-all'),
                   onPressed: () => setState(() {
@@ -220,7 +221,7 @@ class _LbFormatScreenState extends State<LbFormatScreen> {
                   child: Text('Apply'),
                 ),
               ]),
-              Text(label(setTo), style: const TextStyle(fontSize: 12, color: C.muted)),
+              Text(label(setTo), style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
         ],
@@ -231,13 +232,13 @@ class _LbFormatScreenState extends State<LbFormatScreen> {
             key: Key('lbm-${m.id}'),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
-            decoration: BoxDecoration(color: ch[m.id] != null ? C.amberSoft : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+            decoration: BoxDecoration(color: ch[m.id] != null ? C.amberSoft : C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
             child: Row(children: [
               if (can) Checkbox(key: Key('lbt-${m.id}'), value: sel.contains(m.id), onChanged: (v) => setState(() => v == true ? sel.add(m.id) : sel.remove(m.id))),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${i + 1}. ${m.id}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text([m.kind, m.owner, m.ownership, worksOf(m.m).join(', ')].where((x) => x.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  Text('${i + 1}. ${m.id}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text([m.kind, m.owner, m.ownership, worksOf(m.m).join(', ')].where((x) => x.isNotEmpty).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -250,7 +251,7 @@ class _LbFormatScreenState extends State<LbFormatScreen> {
                     initialValue: _of(m),
                     isExpanded: true,
                     decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10)),
-                    items: [for (final f in fmts) DropdownMenuItem(value: f, child: Text(f, style: const TextStyle(fontWeight: FontWeight.w800)))],
+                    items: [for (final f in fmts) DropdownMenuItem(value: f, child: Text(f, style: const TextStyle(fontWeight: FontWeight.w600)))],
                     onChanged: (v) => setState(() => _set(m, v ?? 'A')),
                   ),
                 )

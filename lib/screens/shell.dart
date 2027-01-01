@@ -15,6 +15,7 @@ import '../ui/motion.dart';
 import '../ui/push_back.dart';
 import '../ui/scope.dart';
 import '../ui/theme.dart';
+import '../ui/float_bar.dart';
 import '../ui/widgets.dart';
 import 'breakdown.dart';
 import 'entries.dart';
@@ -170,15 +171,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, Sp.edge),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const TwoLang('New entry', 'नवीन एन्ट्री', size: 20, weight: FontWeight.w700),
+            const TwoLang('New entry', 'नवीन एन्ट्री', size: 20, weight: FontWeight.w600),
             const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: Sp.chips,
-              crossAxisSpacing: Sp.chips,
-              childAspectRatio: .95,
+            EvenGrid(
+columns: 3, gap: Sp.chips,
               children: [
                 for (final (i, x) in items.indexed)
                   Rise(order: i, child: Press(
@@ -192,7 +188,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Pic(x.$3, size: 38),
                       const SizedBox(height: 6),
-                      Text(x.$1, mr: x.$2, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.15)),
+                      Text(x.$1, mr: x.$2, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.15)),
                     ]),
                   )),
               ],
@@ -262,6 +258,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       child: PushBack(
         key: _pb,
         child: Scaffold(
+          extendBody: true, // (UI V3) the bar floats over the page; a list's end stands clear of it
           // (3.122.0) the page of the tab chosen slides in from that tab's side
           body: TabSlide(index: keys.indexOf(cur), child: IndexedStack(index: keys.indexOf(cur), children: [for (final k in keys) pages[k]!])),
           bottomNavigationBar: _Bar(
@@ -291,99 +288,42 @@ class _Bar extends StatelessWidget {
   final VoidCallback onPlus;
 
   static const _info = {
-    'home': ('Home', Icons.home_outlined, Icons.home_rounded),
-    'entries': ('Entries', Icons.list_alt_outlined, Icons.list_alt_rounded),
-    'reports': ('Reports', Icons.bar_chart_outlined, Icons.bar_chart_rounded),
-    'me': ('Me', Icons.person_outline_rounded, Icons.person_rounded),
+    'home': ('Home', Icons.home_outlined, Icons.home_outlined),
+    'entries': ('Entries', Icons.list_alt_outlined, Icons.list_alt_outlined),
+    'reports': ('Reports', Icons.bar_chart_outlined, Icons.bar_chart_outlined),
+    'me': ('Me', Icons.person_outlined, Icons.person_outlined),
   };
 
-  Widget _item(String k, {bool narrow = false}) {
-    final on = k == tab, i = _info[k]!;
-    Widget icon = AnimatedScale(scale: on ? 1.12 : 1, duration: const Duration(milliseconds: 320), curve: Curves.easeOutBack, child: Icon(on ? i.$3 : i.$2, size: 25, color: on ? C.greenDark : C.faint)); // (3.122.0) the chosen tab's picture pops
-    if (k == 'me' && meCount > 0) icon = Badge(label: Text('$meCount'), child: icon);
-    final cell = Semantics(
-      selected: on,
-      button: true,
-      label: on ? null : tr(i.$1),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutBack,
-        height: 48,
-        decoration: BoxDecoration(color: on ? C.greenSoft : C.greenSoft.withValues(alpha: 0), borderRadius: BorderRadius.circular(24)),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: Key('tab-$k'),
-            borderRadius: BorderRadius.circular(24),
-            onTap: () => onTab(k),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: on ? (narrow ? 8 : 12) : (narrow ? 5 : 8)),      // (room for the longest name – "Entries", "Reports" – on a narrow phone; 04-12-2026: a folded phone's cover (under 320) – a little closer, nothing cut)
-              child: AnimatedSize(
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.centerLeft,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  icon,
-                  if (on) ...[
-                    const SizedBox(width: 6),
-                    Flexible(child: Text(i.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.greenDark))),
-                  ],
-                ]),
-              ),
+  @override
+  Widget build(BuildContext context) => FloatBar(
+        end: Semantics(
+          button: true,
+          label: tr('New entry'),
+          child: Material(
+            key: const Key('tab-plus'),
+            shape: const CircleBorder(side: BorderSide(color: C.buttonEdge)),
+            elevation: 3,
+            shadowColor: C.shadowDeep,
+            color: C.brand,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPlus,
+              child: SizedBox(width: 60, height: 60, child: Turn(on: plusOpen, child: const Icon(Icons.add_rounded, color: C.goldOnBrand, size: 28))),
             ),
           ),
         ),
-      ),
-    );
-    return on ? Flexible(child: cell) : cell;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, 10 + bottom),
-      child: SizedBox(
-        height: 62,
-        child: Row(children: [
-          Expanded(
-            child: Container(
-              key: const Key('tab-bar-pill'),
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(31),
-                border: Border.all(color: C.line),
-                boxShadow: [BoxShadow(color: C.greenDeep.withValues(alpha: .16), blurRadius: 22, offset: const Offset(0, 8))],
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final k in tabs) _item(k, narrow: MediaQuery.sizeOf(context).width < 320)]),
-            ),
-          ),
-          const SizedBox(width: 10),
-          // the gold + (a new entry) – its own round button
-          Semantics(
-            button: true,
-            label: tr('New entry'),
-            child: Material(
-              key: const Key('tab-plus'),
-              shape: const CircleBorder(),
-              elevation: 6,
-              shadowColor: C.gold.withValues(alpha: .6),
-              color: C.gold,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onPlus,
-                child: Ink(
-                  width: 58,
-                  height: 58,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.goldLight, C.gold])),
-                  child: Turn(on: plusOpen, child: const Icon(Icons.add_rounded, color: Colors.white, size: 32)),
-                ),
+        child: Row(key: const Key('tab-bar-pill'), children: [
+          for (final k in tabs)
+            Expanded(
+              child: FloatItem(
+                key: Key('tab-$k'),
+                on: k == tab,
+                label: k == 'me' && meCount > 0 ? '${tr(_info[k]!.$1)}, $meCount' : tr(_info[k]!.$1),
+                name: tr(_info[k]!.$1),
+                onTap: () => onTab(k),
+                sign: k == 'me' && meCount > 0 ? Badge(label: Text('$meCount'), child: Icon(_info[k]!.$2, size: 24, color: k == tab ? C.goldOnBrand : C.muted)) : Icon(_info[k]!.$2, size: 24, color: k == tab ? C.goldOnBrand : C.muted),
               ),
             ),
-          ),
         ]),
-      ),
-    );
-  }
+      );
 }

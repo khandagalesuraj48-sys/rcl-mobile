@@ -13,6 +13,7 @@ import 'attend_reqs.dart' show HrAsk;
 import 'team_tv.dart';
 import 'team_tv_kit.dart';
 import 'team_tv_person.dart';
+import '../ui/tokens.dart';
 
 /* ───────── TODAY, LIVE ───────── */
 class TeamTvLive extends StatefulWidget {
@@ -46,7 +47,7 @@ class _TeamTvLiveState extends TvRead<TeamTvLive> {
             }
           }
           final mx = tvMax([for (final x in i) tvN(x), for (final x in o) tvN(x)]), latest = tvL(j['latest']);
-          final parts = <(String, num, Color)>[('IN', tvN(l['in']), tvOnNavy['g']!), ('OUT', tvN(l['out']), tvOnNavy['o']!), (tv('Absent'), tvN(l['absent']), tvOnNavy['r']!), (tv('Not marked'), tvN(l['not']), tvOnNavy['y']!), (tv('Leave'), tvN(l['leave']) + tvN(l['unpaid']), tvOnNavy['b']!), (tv('Off'), tvN(l['off']) + tvN(l['holiday']), tvOnNavy['s']!), if (tvN(l['miss']) > 0) (tv('Missing OUT'), tvN(l['miss']), const Color(0xFFB9C2D8))];
+          final parts = <(String, num, Color)>[('IN', tvN(l['in']), tvOnNavy['g']!), ('OUT', tvN(l['out']), tvOnNavy['o']!), (tv('Absent'), tvN(l['absent']), tvOnNavy['r']!), (tv('Not marked'), tvN(l['not']), tvOnNavy['y']!), (tv('Leave'), tvN(l['leave']) + tvN(l['unpaid']), tvOnNavy['b']!), (tv('Off'), tvN(l['off']) + tvN(l['holiday']), tvOnNavy['s']!), if (tvN(l['miss']) > 0) (tv('Missing OUT'), tvN(l['miss']), C.onBrandSoft)];
           return [
             tvTwo(w, [
               tvNavy(
@@ -59,12 +60,12 @@ class _TeamTvLiveState extends TvRead<TeamTvLive> {
                   const SizedBox(height: DS.s3 - 2),
                   tvSeg([for (final p in parts) (p.$2, p.$3)], h: 11, navy: true),
                   const SizedBox(height: DS.s3 - 2),
-                  Wrap(spacing: DS.s4, runSpacing: 6, children: [for (final p in parts) Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 9, height: 9, decoration: BoxDecoration(color: p.$3, borderRadius: BorderRadius.circular(3))), const SizedBox(width: 6), Text.rich(TextSpan(children: [TextSpan(text: '${p.$1} '), TextSpan(text: '${p.$2}', style: const TextStyle(fontWeight: FontWeight.w800, color: tvWhite))]), style: tvSub(const Color(0xFFD9E0EF)))])]),
+                  Wrap(spacing: DS.s4, runSpacing: 6, children: [for (final p in parts) Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 9, height: 9, decoration: BoxDecoration(color: markOf(p.$3), borderRadius: BorderRadius.circular(3))), const SizedBox(width: 6), Text.rich(TextSpan(children: [TextSpan(text: '${p.$1} '), TextSpan(text: '${p.$2}', style: const TextStyle(fontWeight: FontWeight.w600, color: tvWhite))]), style: tvSub(C.inset))])]),
                 ]),
               ),
               tvCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  tvTitle(Icons.bar_chart_rounded, tv('Who came when'), end: tvKeys([('IN', tvTone('g').$1), ('OUT', tvTone('o').$1)])),
+                  tvTitle(Icons.bar_chart_outlined, tv('Who came when'), end: tvKeys([('IN', tvTone('g').$1), ('OUT', tvTone('o').$1)])),
                   SizedBox(
                     height: 158,
                     child: Row(children: [
@@ -73,9 +74,9 @@ class _TeamTvLiveState extends TvRead<TeamTvLive> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 1.6),
                             child: Column(children: [
-                              SizedBox(height: 86, child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [if (k < i.length && tvN(i[k]) > 0) FittedBox(fit: BoxFit.scaleDown, child: Text('${tvI(i[k])}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: tvTone('g').$1))), Container(height: k < i.length ? math.max(tvN(i[k]) > 0 ? 3 : 0, tvN(i[k]) / mx * 66) : 0, decoration: const BoxDecoration(gradient: tvGreenBar, borderRadius: BorderRadius.vertical(top: Radius.circular(5))))])),
-                              Container(height: 1, color: sk.line),
-                              SizedBox(height: 50, child: Column(children: [Container(height: k < o.length ? math.max(tvN(o[k]) > 0 ? 3 : 0, tvN(o[k]) / mx * 32) : 0, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF0BC4B), Color(0xFFC2880C)]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(5)))), if (k < o.length && tvN(o[k]) > 0) FittedBox(fit: BoxFit.scaleDown, child: Text('${tvI(o[k])}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: tvTone('o').$1)))])),
+                              SizedBox(height: 86, child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [if (k < i.length && tvN(i[k]) > 0) FittedBox(fit: BoxFit.scaleDown, child: Text('${tvI(i[k])}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tvTone('g').$1))), Container(height: k < i.length ? math.max(tvN(i[k]) > 0 ? 3 : 0, tvN(i[k]) / mx * 66) : 0, decoration: const BoxDecoration(gradient: tvGreenBar, borderRadius: BorderRadius.vertical(top: Radius.circular(5))))])),
+                              Container(height: 1, color: fillOf(sk.line)),
+                              SizedBox(height: 50, child: Column(children: [Container(height: k < o.length ? math.max(tvN(o[k]) > 0 ? 3 : 0, tvN(o[k]) / mx * 32) : 0, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.brandLift, C.brandLift]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(5)))), if (k < o.length && tvN(o[k]) > 0) FittedBox(fit: BoxFit.scaleDown, child: Text('${tvI(o[k])}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tvTone('o').$1)))])),
                               Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Text('$k'.padLeft(2, '0'), style: tvSub(sk.faint, 11)))),
                             ]),
                           ),
@@ -151,7 +152,7 @@ class _TeamTvSitesState extends TvRead<TeamTvSites> {
                     Padding(
                       padding: const EdgeInsets.all(DS.s3),
                       child: Row(children: [
-                        Container(width: 40, height: 40, decoration: BoxDecoration(color: tvTone('r').$2, borderRadius: BorderRadius.circular(13)), child: Icon(Icons.person_search_rounded, size: 21, color: tvTone('r').$1)),
+                        Container(width: 40, height: 40, decoration: BoxDecoration(color: fillOf(tvTone('r').$2), borderRadius: BorderRadius.circular(13)), child: Icon(Icons.person_search_outlined, size: 21, color: tvTone('r').$1)),
                         const SizedBox(width: DS.s3 - 1),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tv('{0} without a reporting manager', [tvPeople(loose.length)]), style: tvName()), Text(tv('Set it on the HR web: Employees › his page › Reporting.'), style: tvSub())])),
                       ]),
@@ -210,7 +211,7 @@ class _TeamTvDeptsState extends TvRead<TeamTvDepts> {
               child: Row(children: [
                 tvFace({'name': head != null ? head['name'] : z['name']}, size: 50),
                 const SizedBox(width: DS.s3),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(head != null ? tv('Site head') : tv('Site head not set'), style: tvSub(tvSoft)), Text(tvS(head != null ? head['name'] : z['name']), style: tvBig(16.5, c: tvWhite)), Text('${tvPeople(tvI(z['team']))} · ${tv('{0} present', [tvI(z['present'])])}', style: tvSub(tvSoft)), const SizedBox(height: 4), Text('${tv('Open the site')} ›', key: const Key('tv-opensite'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: tvGold))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(head != null ? tv('Site head') : tv('Site head not set'), style: tvSub(tvSoft)), Text(tvS(head != null ? head['name'] : z['name']), style: tvBig(16.5, c: tvWhite)), Text('${tvPeople(tvI(z['team']))} · ${tv('{0} present', [tvI(z['present'])])}', style: tvSub(tvSoft)), const SizedBox(height: 4), Text('${tv('Open the site')} ›', key: const Key('tv-opensite'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tvGold))])),
                 tvPct(z['pct'], navy: true, size: 56),
               ]),
             ),
@@ -220,7 +221,7 @@ class _TeamTvDeptsState extends TvRead<TeamTvDepts> {
               tvCard(
                 key: const Key('tv-share'),
                 child: Column(children: [
-                  if (pay) tvTitle(Icons.payments_rounded, tv('{0} so far', [tvMonth(tvS(j['today']))]), end: tvEst('estimated')),
+                  if (pay) tvTitle(Icons.payments_outlined, tv('{0} so far', [tvMonth(tvS(j['today']))]), end: tvEst('estimated')),
                   Row(children: [
                     TvRing(parts: [for (final (i, d) in l.indexed) (v(d), tvShare(i))], size: math.min(148, w * .4), width: 22, child: Column(mainAxisSize: MainAxisSize.min, children: [Text(pay ? tv('Earned') : tv('People'), style: tvSub()), Text(pay ? '₹ ${tvLakh(sum)} L' : tvNum(sum), style: tvBig(17))])),
                     const SizedBox(width: DS.s4),
@@ -228,7 +229,7 @@ class _TeamTvDeptsState extends TvRead<TeamTvDepts> {
                   ]),
                 ]),
               ),
-            if (pay && md.length > 1) tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.auto_graph_rounded, tv('Cost of one man-day')), Text('${tv('Highest')}: ${nm(md.first)} ${tvInr(tvM(md.first['pay'])['man_day'])} · ${tv('Lowest')}: ${nm(md.last)} ${tvInr(tvM(md.last['pay'])['man_day'])}', style: tvSub())])),
+            if (pay && md.length > 1) tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.auto_graph_outlined, tv('Cost of one man-day')), Text('${tv('Highest')}: ${nm(md.first)} ${tvInr(tvM(md.first['pay'])['man_day'])} · ${tv('Lowest')}: ${nm(md.last)} ${tvInr(tvM(md.last['pay'])['man_day'])}', style: tvSub())])),
           ], [
             tvCard(
               key: const Key('tv-deptlist'),
@@ -249,7 +250,7 @@ class _TeamTvDeptsState extends TvRead<TeamTvDepts> {
                   ),
                 if (l.length > 1)
                   Container(
-                    color: sk.blank,
+                    color: fillOf(sk.blank),
                     padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s3 - 1),
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tv('Total'), style: tvName()), Text(tv('{0} of {1} present', [l.fold<int>(0, (n, d) => n + tvI(d['present'])), l.fold<int>(0, (n, d) => n + tvI(d['team']))]), style: tvSub())])),
@@ -268,7 +269,7 @@ class _TeamTvDeptsState extends TvRead<TeamTvDepts> {
 
 Color tvShare(int i) {
   final c = tvColors[i % tvColors.length];
-  return sk.dark && i % tvColors.length == 0 ? const Color(0xFF6C86C9) : c;
+  return sk.dark && i % tvColors.length == 0 ? C.muted : c;
 }
 
 /// ONE DEPARTMENT
@@ -334,8 +335,8 @@ class _TeamTvDeptState extends TvRead<TeamTvDept> {
             ], [
               tvCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  tvTitle(Icons.groups_rounded, tv('Manpower each day'), end: Text(m.isEmpty ? '' : tv('average {0}', [tvNum(m['manpower'])]), style: tvSub())),
-                  SizedBox(height: 82, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [for (final (i, p) in per.indexed) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 1.4), child: Container(height: math.max(3, tvN(p[1]) / mx * 82), decoration: BoxDecoration(gradient: i == per.length - 1 ? tvGoldBar : sk.dark ? tvFlat(const Color(0xFF6C86C9)) : tvNavyBar, borderRadius: BorderRadius.circular(4)))))])),
+                  tvTitle(Icons.groups_outlined, tv('Manpower each day'), end: Text(m.isEmpty ? '' : tv('average {0}', [tvNum(m['manpower'])]), style: tvSub())),
+                  SizedBox(height: 82, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [for (final (i, p) in per.indexed) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 1.4), child: Container(height: math.max(3, tvN(p[1]) / mx * 82), decoration: BoxDecoration(gradient: i == per.length - 1 ? tvGoldBar : tvNavyBar, borderRadius: BorderRadius.circular(4)))))])),
                   const SizedBox(height: 5),
                   Row(children: [Text('1', style: tvSub(sk.faint, 11.5)), const Spacer(), Text(tvDm(today), style: tvSub(sk.faint, 11.5))]),
                 ]),
@@ -352,7 +353,7 @@ class _TeamTvDeptState extends TvRead<TeamTvDept> {
               child: Column(children: [
                 for (final (i, p) in rows.indexed)
                   if (_amt[tvS(p['code'])] case final Map a)
-                    tvPerson(p, first: i == 0, onTap: () => _open(p), end: [a['state'] == 'none' ? tvEst('none') : Text(tvAmount(a), style: tvBig(15)), Text(tvS(p['in']).isEmpty ? tvState(tvS(p['k'])).$1 : tvS(p['out']).isEmpty ? 'IN ${p['in']}' : 'OUT ${p['out']}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: tvTone(tvState(tvS(p['k'])).$2).$1, height: 1.35))])
+                    tvPerson(p, first: i == 0, onTap: () => _open(p), end: [a['state'] == 'none' ? tvEst('none') : Text(tvAmount(a), style: tvBig(15)), Text(tvS(p['in']).isEmpty ? tvState(tvS(p['k'])).$1 : tvS(p['out']).isEmpty ? 'IN ${p['in']}' : 'OUT ${p['out']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tvTone(tvState(tvS(p['k'])).$2).$1, height: 1.35))])
                   else
                     tvPerson(p, first: i == 0, onTap: () => _open(p)),
               ]),
@@ -417,7 +418,7 @@ class _TeamTvCompareState extends TvRead<TeamTvCompare> {
   Widget build(BuildContext context) => TvPage(
         title: tv('Compare months'),
         sub: '${widget.scope.name}${j.isEmpty ? '' : full ? tv(' · whole months') : tv(' · same days: 1 – {0}', [tvI(j['days'])])}',
-        actions: [if (j.isNotEmpty) tvIcon(Icons.share_rounded, key: 'tv-share', tip: tv('Share'), onTap: _share)],
+        actions: [if (j.isNotEmpty) tvIcon(Icons.share_outlined, key: 'tv-share', tip: tv('Share'), onTap: _share)],
         child: body((w) {
           final a = tvM(j['now']), b = tvM(j['was']), wait = tvI(j['waiting']), up = a['pct'] != null && b['pct'] != null && wait == 0 ? ((tvN(a['pct']) - tvN(b['pct'])) * 10).round() / 10 : null, days = tvI(j['days']), pa = a['per'] is List ? a['per'] as List : const [], pb = b['per'] is List ? b['per'] as List : const [], pay = j['pay'] is Map ? j['pay'] as Map : null;
           num sum(List l, int f, int t) => l.whereType<List>().where((p) => tvN(p[0]) >= f && tvN(p[0]) <= t).fold<num>(0, (n, p) => n + tvN(p[1]));
@@ -429,32 +430,32 @@ class _TeamTvCompareState extends TvRead<TeamTvCompare> {
               setState(() => full = k == '1');
               load(fresh: true);
             }, key: 'tv-cmp'),
-            if (wait > 0) tvNote(tvCounting(wait), key: 'tv-counting', icon: Icons.schedule_rounded),
+            if (wait > 0) tvNote(tvCounting(wait), key: 'tv-counting', icon: Icons.schedule_outlined),
             tvTwo(w, [
               tvNavy(
                 child: Row(children: [
                   side(a, tvGold, 26, false),
-                  if (up != null) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: (up >= 0 ? tvOnNavy['g']! : tvOnNavy['r']!).withValues(alpha: .18), borderRadius: BorderRadius.circular(14)), child: Column(children: [Text.rich(TextSpan(children: [tvUp(up >= 0, up >= 0 ? const Color(0xFF7F99DF) : const Color(0xFFFFB3A6), 20), TextSpan(text: tvNum(up.abs()))]), key: const Key('tv-up'), style: tvBig(15.5, c: up >= 0 ? const Color(0xFF7F99DF) : const Color(0xFFFFB3A6))), Text(tv(up >= 0 ? 'better' : 'lower'), style: tvSub(tvSoft, 11.5))])),
+                  if (up != null) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: (up >= 0 ? tvOnNavy['g']! : tvOnNavy['r']!).withValues(alpha: .18), borderRadius: BorderRadius.circular(14)), child: Column(children: [Text.rich(TextSpan(children: [tvUp(up >= 0, up >= 0 ? C.faint : C.badSoft, 20), TextSpan(text: tvNum(up.abs()))]), key: const Key('tv-up'), style: tvBig(15.5, c: up >= 0 ? C.faint : C.badSoft)), Text(tv(up >= 0 ? 'better' : 'lower'), style: tvSub(tvSoft, 11.5))])),
                   side(b, tvWhite, 21, true),
                 ]),
               ),
-              tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.auto_graph_rounded, tv('People present each day'), end: tvKeys([(tvMon(tvS(a['month'])), tvTone('g').$1), (tvMon(tvS(b['month'])), sk.faint)])), TvLines(now: pa, was: pb, days: full ? 31 : math.max(2, days))])),
+              tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.auto_graph_outlined, tv('People present each day'), end: tvKeys([(tvMon(tvS(a['month'])), tvTone('g').$1), (tvMon(tvS(b['month'])), sk.faint)])), TvLines(now: pa, was: pb, days: full ? 31 : math.max(2, days))])),
               tvCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  tvTitle(Icons.bar_chart_rounded, tv('Present days, week by week')),
+                  tvTitle(Icons.bar_chart_outlined, tv('Present days, week by week')),
                   Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     for (final (i, x) in wk.indexed)
-                      Expanded(child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : DS.s4), child: Column(children: [tvBars([(x.$2 / mx, tvGreenBar, tvNum(x.$2), ''), (x.$3 / mx, tvFlat(sk.dark ? sk.line : const Color(0xFFC9D0DF)), tvNum(x.$3), '')], h: 88, gap: 5), Text('${x.$1.$1}–${x.$1.$2 == 31 && !full ? math.max(22, days) : x.$1.$2}', style: tvSub(null, 12))]))),
+                      Expanded(child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : DS.s4), child: Column(children: [tvBars([(x.$2 / mx, tvGreenBar, tvNum(x.$2), ''), (x.$3 / mx, tvFlat(C.track), tvNum(x.$3), '')], h: 88, gap: 5), Text('${x.$1.$1}–${x.$1.$2 == 31 && !full ? math.max(22, days) : x.$1.$2}', style: tvSub(null, 12))]))),
                   ]),
                 ]),
               ),
-              if (pay != null) tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.payments_rounded, tv('Salary cost')), for (final x in [(a, tvM(pay['now'])), (b, tvM(pay['was']))]) tvLine(tvMonth(tvS(x.$1['month'])), '', right: Row(mainAxisSize: MainAxisSize.min, children: [tvEst(tvS(x.$2['state']), hidden: x.$2['hidden'] == true), const SizedBox(width: DS.s2), Text(tvAmount(x.$2), style: tvBig(14.5))]))])),
+              if (pay != null) tvCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tvTitle(Icons.payments_outlined, tv('Salary cost')), for (final x in [(a, tvM(pay['now'])), (b, tvM(pay['was']))]) tvLine(tvMonth(tvS(x.$1['month'])), '', right: Row(mainAxisSize: MainAxisSize.min, children: [tvEst(tvS(x.$2['state']), hidden: x.$2['hidden'] == true), const SizedBox(width: DS.s2), Text(tvAmount(x.$2), style: tvBig(14.5))]))])),
             ], [
               tvCard(
                 key: const Key('tv-cmptable'),
                 pad: EdgeInsets.zero,
                 child: Column(children: [
-                  Container(color: sk.blank, padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 2), child: Row(children: [const Expanded(flex: 5, child: SizedBox()), for (final t in [tvMon(tvS(a['month'])), tvMon(tvS(b['month'])), tv('Change')]) Expanded(flex: 3, child: Text(t, textAlign: TextAlign.end, style: tvName(12.5).copyWith(color: sk.muted)))])),
+                  Container(color: fillOf(sk.blank), padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 2), child: Row(children: [const Expanded(flex: 5, child: SizedBox()), for (final t in [tvMon(tvS(a['month'])), tvMon(tvS(b['month'])), tv('Change')]) Expanded(flex: 3, child: Text(t, textAlign: TextAlign.end, style: tvName(12.5).copyWith(color: sk.muted)))])),
                   for (final r in _rows)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 2),
@@ -511,7 +512,7 @@ class _TeamTvCalState extends TvRead<TeamTvCal> {
           final d = by[pick];
           Widget box(String n, String t, String tone) => Expanded(child: tvCard(pad: const EdgeInsets.fromLTRB(DS.s3 - 1, DS.s3 - 1, DS.s1, DS.s3 - 1), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(n, style: tvBig(18.5, c: tone.isEmpty ? null : tvTone(tone).$1)), Text(t, maxLines: 2, style: tvSub(null, 11.5))])));
           return [
-            if (wait > 0) tvNote(tvCounting(wait), key: 'tv-counting', icon: Icons.schedule_rounded),
+            if (wait > 0) tvNote(tvCounting(wait), key: 'tv-counting', icon: Icons.schedule_outlined),
             tvTwo(w, [
               tvCard(
                 key: const Key('tv-teamcal'),
@@ -524,7 +525,7 @@ class _TeamTvCalState extends TvRead<TeamTvCal> {
                   tvGrid(mo, (n) {
                     final p = by[n];
                     if (p == null) return Center(child: Text('$n', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.faint)));
-                    final k = hi > lo ? (tvN(p[1]) - lo) / (hi - lo) : 1.0, deep = .16 + .84 * k * k, dark = deep > .55 || sk.dark;
+                    final k = hi > lo ? (tvN(p[1]) - lo) / (hi - lo) : 1.0, deep = .16 + .84 * k * k;
                     return Semantics(
                       button: true,
                       label: '$n ${tvMonth(mo)}',
@@ -533,26 +534,26 @@ class _TeamTvCalState extends TvRead<TeamTvCal> {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => setState(() => pick = n),
                         child: Container(
-                          decoration: BoxDecoration(color: Color.lerp(sk.card, const Color(0xFF152553), deep), borderRadius: BorderRadius.circular(12), border: n == pick || (pick == 0 && two(n) == today) ? Border.all(color: const Color(0xFFC9922A), width: 2.2) : null),
-                          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [Text('$n', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: dark ? Colors.white70 : sk.muted, height: 1.15)), Text('${tvI(p[1])}', style: tvBig(15, c: dark ? Colors.white : sk.ink))]))),
+                          decoration: BoxDecoration(color: Color.lerp(sk.card, C.brandInk, deep), borderRadius: BorderRadius.circular(12), border: n == pick || (pick == 0 && two(n) == today) ? Border.all(color: C.track, width: 1) : null),
+                          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [Text('$n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted, height: 1.15)), Text('${tvI(p[1])}', style: tvBig(15, c: sk.ink))]))),
                         ),
                       ),
                     );
                   }, h: 52),
                   const SizedBox(height: DS.s1),
-                  Row(children: [Text(tv('Few'), style: tvSub()), const SizedBox(width: DS.s2), Expanded(child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), gradient: LinearGradient(colors: [Color.lerp(sk.card, const Color(0xFF152553), .16)!, const Color(0xFF152553)])))), const SizedBox(width: DS.s2), Text(tv('Many'), style: tvSub())]),
+                  Row(children: [Text(tv('Few'), style: tvSub()), const SizedBox(width: DS.s2), Expanded(child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), gradient: LinearGradient(colors: [Color.lerp(sk.card, C.brandInk, .16)!, C.brand])))), const SizedBox(width: DS.s2), Text(tv('Many'), style: tvSub())]),
                 ]),
               ),
             ], [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [box(tvNum(m['manpower']), tv('Average a day'), ''), const SizedBox(width: DS.s2), box('$hi', '${tv('Highest')}${first(hi)}', 'g'), const SizedBox(width: DS.s2), box('$lo', '${tv('Lowest')}${first(lo)}', 'r')]),
               Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, DS.s3 - 2), child: Text(tv('An IN that waits for approval is not in these numbers until it is approved.'), style: tvSub())),
               if (d == null)
-                tvNote(tv('Press a day – that day opens.'), icon: Icons.touch_app_rounded)
+                tvNote(tv('Press a day – that day opens.'), icon: Icons.touch_app_outlined)
               else
                 tvCard(
                   key: const Key('tv-tcday'),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    tvTitle(Icons.event_rounded, tvDay(two(pick)), end: tvLink('${tv('Open the day')} ›', key: 'tv-openday', onTap: () => tvGo<void>(context, TeamTvHome(ask: ask, scope: widget.scope, day: two(pick) == today ? '' : two(pick))))),
+                    tvTitle(Icons.event_outlined, tvDay(two(pick)), end: tvLink('${tv('Open the day')} ›', key: 'tv-openday', onTap: () => tvGo<void>(context, TeamTvHome(ask: ask, scope: widget.scope, day: two(pick) == today ? '' : two(pick))))),
                     tvSeg([(tvN(d[1]), tvBar['g']!), (d.length > 2 ? tvN(d[2]) : 0, tvBar['r']!), (d.length > 3 ? tvN(d[3]) : 0, tvBar['b']!), (d.length > 4 ? tvN(d[4]) : 0, tvBar['s']!)]),
                     tvLegend([(tv('Present'), tvBar['g']!, tvNum(d[1])), (tv('Absent'), tvBar['r']!, d.length > 2 ? tvNum(d[2]) : '–'), (tv('Leave'), tvBar['b']!, d.length > 3 ? tvNum(d[3]) : '–'), (tv('Off'), tvBar['s']!, d.length > 4 ? tvNum(d[4]) : '–')]),
                   ]),
@@ -644,7 +645,7 @@ class _TeamTvPayState extends TvRead<TeamTvPay> {
           }
 
           return [
-            if (wait > 0) tvNote(tvCounting(wait), key: 'tv-counting', icon: Icons.schedule_rounded),
+            if (wait > 0) tvNote(tvCounting(wait), key: 'tv-counting', icon: Icons.schedule_outlined),
             tvTwo(w, [
               tvNavy(
                 key: const Key('tv-paycard'),
@@ -662,24 +663,24 @@ class _TeamTvPayState extends TvRead<TeamTvPay> {
               if (tvI(j['gone']) > 0) Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, DS.s3 - 2), child: Text(tv(tvI(j['gone']) == 1 ? '{0} person here left or moved during the month – the days worked here are counted.' : '{0} people here left or moved during the month – the days worked here are counted.', [tvI(j['gone'])]), key: const Key('tv-gone'), style: tvSub())),
               tvCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  tvTitle(Icons.auto_graph_rounded, tv('Month by month'), end: Text(tv('₹ lakh'), style: tvSub())),
+                  tvTitle(Icons.auto_graph_outlined, tv('Month by month'), end: Text(tv('₹ lakh'), style: tvSub())),
                   tvBars([
-                    (tvN(b['gross']) / mx, sk.dark ? tvFlat(const Color(0xFF6C86C9)) : tvNavyBar, tvN(b['gross']) > 0 ? tvLakh(tvN(b['gross'])) : '–', '${tvMon(pm)}\n${b['state'] == 'final' ? tv('Final') : b['state'] == 'estimated' ? tv('Estimated') : tv('Not counted')}'),
+                    (tvN(b['gross']) / mx, tvNavyBar, tvN(b['gross']) > 0 ? tvLakh(tvN(b['gross'])) : '–', '${tvMon(pm)}\n${b['state'] == 'final' ? tv('Final') : b['state'] == 'estimated' ? tv('Estimated') : tv('Not counted')}'),
                     (tvN(n['gross']) / mx, tvGoldBar, tvLakh(tvN(n['gross'])), '${tvMon(mo)}\n${tvDays(d)}'),
-                    (full / mx, LinearGradient(begin: Alignment.topLeft, end: const Alignment(-.86, -.86), tileMode: TileMode.repeated, stops: const [0, .5, .5, 1], colors: sk.dark ? const [Color(0xFF3A3A40), Color(0xFF3A3A40), Color(0xFF2A2A2F), Color(0xFF2A2A2F)] : const [Color(0xFFE3E8F2), Color(0xFFE3E8F2), Color(0xFFCFD7E7), Color(0xFFCFD7E7)]), full > 0 ? tvLakh(full) : '–', '${tvMon(mo)}\n${tv('full month')}'),
+                    (full / mx, LinearGradient(begin: Alignment.topLeft, end: const Alignment(-.86, -.86), tileMode: TileMode.repeated, stops: const [0, .5, .5, 1], colors: const [C.inset, C.inset, C.track, C.track]), full > 0 ? tvLakh(full) : '–', '${tvMon(mo)}\n${tv('full month')}'),
                   ], gap: 18),
                 ]),
               ),
             ], [
-              list(depts, Icons.apartment_rounded, tv('Department wise'), (x) => tvGo<void>(context, TeamTvDept(ask: ask, scope: widget.scope, id: tvS(x['id']), name: tvS(x['name']).isEmpty ? tv('No department') : tvS(x['name']))), cut: true, key: 'tv-pdepts'),
-              if (sites.length > 1) list(sites, Icons.location_city_rounded, tv('Site wise'), (x) => tvGo<void>(context, TeamTvPay(ask: ask, scope: TvScope(site: tvS(x['id']), siteName: tvS(x['name'])))), key: 'tv-psites'),
+              list(depts, Icons.apartment_outlined, tv('Department wise'), (x) => tvGo<void>(context, TeamTvDept(ask: ask, scope: widget.scope, id: tvS(x['id']), name: tvS(x['name']).isEmpty ? tv('No department') : tvS(x['name']))), cut: true, key: 'tv-pdepts'),
+              if (sites.length > 1) list(sites, Icons.location_city_outlined, tv('Site wise'), (x) => tvGo<void>(context, TeamTvPay(ask: ask, scope: TvScope(site: tvS(x['id']), siteName: tvS(x['name'])))), key: 'tv-psites'),
             ]),
             if (person) ...[
               tvSection(tv('Employee wise'), more: tvPeople(tvI(j['total']))),
               Container(
                 margin: const EdgeInsets.only(bottom: DS.s2 + 2),
-                decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.line)),
-                child: TextField(key: const Key('tv-pq'), controller: c, onSubmitted: (v) => _set(t: v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14.5, color: sk.ink), decoration: InputDecoration(hintText: tv('Name or code'), hintStyle: tvSub(null, 14), prefixIcon: Icon(Icons.search_rounded, size: 21, color: sk.link), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: const EdgeInsets.symmetric(vertical: 13))),
+                decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.line)),
+                child: TextField(key: const Key('tv-pq'), controller: c, onSubmitted: (v) => _set(t: v.trim()), textInputAction: TextInputAction.search, style: TextStyle(fontSize: 14, color: sk.ink), decoration: InputDecoration(hintText: tv('Name or code'), hintStyle: tvSub(null, 14), prefixIcon: Icon(Icons.search_rounded, size: 21, color: sk.link), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: const EdgeInsets.symmetric(vertical: 13))),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: DS.s3 - 2),
@@ -700,7 +701,7 @@ class _TeamTvPayState extends TvRead<TeamTvPay> {
                       return tvRow(
                         key: Key('tv-pp-${p['code']}'),
                         first: i == 0,
-                        color: no ? (sk.dark ? const Color(0x18DDAD40) : const Color(0xFFFFFAEC)) : null,
+                        color: no ? (C.inset) : null,
                         onTap: tvS(p['id']).isEmpty ? null : () => tvGo<void>(context, TeamTvPerson(ask: ask, id: tvS(p['id']), name: tvS(p['name']), tab: 's')),
                         lead: tvFace(p),
                         name: tvS(p['name']),
@@ -777,7 +778,7 @@ class _TeamTvChainState extends TvRead<TeamTvChain> {
         sub: j.isEmpty ? '' : map ? tv('Pinch to zoom, drag to move') : '${tvPeople(by.length)} · ${tv('{0} levels', [levels])}',
         actions: [
           tvIcon(Icons.search_rounded, key: 'tv-search', tip: tv('Search'), onTap: () => tvGo<void>(context, TeamTvSearch(ask: ask))),
-          tvIcon(map ? Icons.view_list_rounded : Icons.account_tree_rounded, key: map ? 'tv-clist' : 'tv-cmap', tip: map ? tv('List') : tv('Map'), onTap: () => setState(() => map = !map)),
+          tvIcon(map ? Icons.view_list_outlined : Icons.account_tree_outlined, key: map ? 'tv-clist' : 'tv-cmap', tip: map ? tv('List') : tv('Map'), onTap: () => setState(() => map = !map)),
         ],
         child: loading && j.isEmpty
             ? const SkeletonList(rows: 6)
@@ -844,7 +845,7 @@ class _TeamTvChainState extends TvRead<TeamTvChain> {
     final kid = Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       clipBehavior: Clip.antiAlias,
-      decoration: r ? BoxDecoration(gradient: tvDeep, borderRadius: BorderRadius.circular(16)) : BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: on && l.isNotEmpty ? const Color(0xFFD9AC45) : sk.line)),
+      decoration: r ? BoxDecoration(gradient: tvDeep, borderRadius: BorderRadius.circular(16)) : BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(16), border: Border.all(color: on && l.isNotEmpty ? C.brandInk : sk.line)),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -858,7 +859,7 @@ class _TeamTvChainState extends TvRead<TeamTvChain> {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tvS(p['name']), maxLines: 2, overflow: TextOverflow.ellipsis, style: tvName(13.5).copyWith(color: r ? tvWhite : null)), Text('${tvS(p['designation']).isEmpty ? p['code'] : p['designation']} · ${r ? tv('You') : p['site']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: tvSub(r ? tvSoft : null, 12))])),
               const SizedBox(width: DS.s1 + 2),
               if (l.isNotEmpty)
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${tvI(p['team'])}', style: tvBig(15.5, c: r ? tvGold : null)), Text(tv('{0} present', [tvI(p['present'])]), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: r ? const Color(0xFF7F99DF) : tvTone('g').$1, height: 1.3))])
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${tvI(p['team'])}', style: tvBig(15.5, c: r ? tvGold : null)), Text(tv('{0} present', [tvI(p['present'])]), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: r ? C.faint : tvTone('g').$1, height: 1.3))])
               else if (k == 'in')
                 Text(tvS(p['in']), style: tvBig(14, c: tvTone('g').$1))
               else
@@ -869,7 +870,7 @@ class _TeamTvChainState extends TvRead<TeamTvChain> {
                   tooltip: tv(on ? 'Close the team of {0}' : 'Open the team of {0}', [p['name']]),
                   onPressed: () => setState(() => on ? open.remove(id) : open.add(id)),
                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  icon: Container(width: 28, height: 28, decoration: BoxDecoration(color: r ? const Color(0x26FFFFFF) : sk.blank, borderRadius: BorderRadius.circular(9)), child: Icon(on ? Icons.remove_rounded : Icons.add_rounded, size: 19, color: r ? tvGold : sk.muted)),
+                  icon: Container(width: 28, height: 28, decoration: BoxDecoration(color: r ? const Color(0x26FFFFFF) : fillOf(sk.blank), borderRadius: BorderRadius.circular(9)), child: Icon(on ? Icons.remove_rounded : Icons.add_rounded, size: 19, color: r ? tvGold : sk.muted)),
                 )
               else
                 const SizedBox(width: DS.s2),
@@ -956,12 +957,12 @@ class _TeamTvChainState extends TvRead<TeamTvChain> {
         }),
         child: Ink(
           padding: const EdgeInsets.fromLTRB(6, 7, 6, 5),
-          decoration: BoxDecoration(gradient: on ? tvDeep : null, color: on ? null : sk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: on ? const Color(0xFFD9AC45) : sk.line, width: on ? 1.8 : 1.2)),
+          decoration: BoxDecoration(gradient: on ? tvDeep : null, color: on ? null : fillOf(sk.card), borderRadius: BorderRadius.circular(16), border: Border.all(color: on ? C.brandInk : sk.line, width: on ? 1.8 : 1.2)),
           child: Column(children: [
             tvFace(p, size: 32, ring: k == 'in' ? 'g' : k == 'absent' ? 'r' : ''),
             const SizedBox(height: 4),
-            Text(tvS(p['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? tvWhite : sk.ink, height: 1.2)),
-            Text(team > 0 ? '${tvPeople(team)}${more > 0 && open.contains(id) ? ' · +$more' : ''}' : k == 'in' ? 'IN ${p['in']}' : tvState(k).$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: on ? tvGold : sk.muted, height: 1.25)),
+            Text(tvS(p['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? tvWhite : sk.ink, height: 1.2)),
+            Text(team > 0 ? '${tvPeople(team)}${more > 0 && open.contains(id) ? ' · +$more' : ''}' : k == 'in' ? 'IN ${p['in']}' : tvState(k).$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? tvGold : sk.muted, height: 1.25)),
           ]),
         ),
       ),
@@ -983,7 +984,7 @@ class _TeamTvChainState extends TvRead<TeamTvChain> {
             if (team > 0) Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('$team', style: tvBig(18)), Text(tv('{0} present', [tvI(p['present'])]), style: tvSub(tvTone('g').$1))]) else Icon(Icons.chevron_right_rounded, color: sk.faint),
           ]),
         ),
-        if (team > 0) Padding(padding: const EdgeInsets.only(top: DS.s3), child: tvButton(tv('Open his team'), key: 'tv-openteam', icon: Icons.groups_rounded, onTap: () => tvGo<void>(context, TeamTvHome(ask: ask, scope: TvScope(boss: tvS(p['id']), bossName: tvS(p['name'])))))),
+        if (team > 0) Padding(padding: const EdgeInsets.only(top: DS.s3), child: tvButton(tv('Open his team'), key: 'tv-openteam', icon: Icons.groups_outlined, onTap: () => tvGo<void>(context, TeamTvHome(ask: ask, scope: TvScope(boss: tvS(p['id']), bossName: tvS(p['name'])))))),
       ]),
     );
   }
@@ -1004,7 +1005,7 @@ class _Edges extends CustomPainter {
               ..moveTo(a.dx, a.dy)
               ..cubicTo(a.dx, a.dy + h, b.dx, b.dy - h, b.dx, b.dy),
             Paint()
-              ..color = on ? const Color(0xFFD9AC45) : c
+              ..color = on ? C.goldOnBrand : c
               ..style = PaintingStyle.stroke
               ..strokeWidth = on ? 3 : 1.6);
       }

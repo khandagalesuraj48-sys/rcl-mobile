@@ -178,7 +178,7 @@ class _ReportsTabState extends State<ReportsTab> {
           top: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Reports', mr: 'रिपोर्ट्स', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  const Text('Reports', mr: 'रिपोर्ट्स', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
                   Row(children: [
                     Flexible(child: Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: C.muted, fontWeight: FontWeight.w500))),
                     const SizedBox(width: 6),
@@ -199,7 +199,7 @@ class _ReportsTabState extends State<ReportsTab> {
                   ],
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+                    decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.calendar_month_outlined, size: 17, color: C.greenDark),
                       const SizedBox(width: 6),
@@ -225,7 +225,7 @@ class _ReportsTabState extends State<ReportsTab> {
                   if (i > 0) const SizedBox(width: 6),
                   Expanded(
                     child: Material(
-                      color: x == cur ? C.green : Colors.white,
+                      color: x == cur ? C.brand : C.card,
                       shape: StadiumBorder(side: BorderSide(color: x == cur ? C.green : C.line)),
                       child: InkWell(
                         key: Key('rt-${x.toLowerCase()}'),
@@ -257,7 +257,7 @@ class _ReportsTabState extends State<ReportsTab> {
                     child: Row(children: [
                       Container(width: 52, height: 52, decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(15)), alignment: Alignment.center, child: Pic(r.$4, size: 34)),
                       const SizedBox(width: 14),
-                      Expanded(child: TwoLang(r.$1, r.$2, size: 16, weight: FontWeight.w700)),
+                      Expanded(child: TwoLang(r.$1, r.$2, size: 16, weight: FontWeight.w600)),
                       const Icon(Icons.chevron_right_rounded, color: C.faint),
                     ]),
                   ),
@@ -277,25 +277,24 @@ class _ReportsTabState extends State<ReportsTab> {
       final pct = (f != null && b != null && b > 0) ? (f.now - b) / b * 100 : null;
       final up = (pct ?? 0) >= 0;
       final good = lessIsGood ? !up : up;
-      final tone = pct == null ? C.muted : (good ? const Color(0xFF249556) : C.red);
+      final tone = pct == null ? C.muted : (good ? C.ok : C.red);
       return Container(
         key: Key(key),
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: 32, height: 32, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(10)), alignment: Alignment.center, child: Pic(pic, size: 21)),
+          Container(width: 32, height: 32, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(10)), alignment: Alignment.center, child: Pic(pic, size: 21)),
           const SizedBox(width: 7),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 11, color: C.muted))),
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(f == null ? (loading ? '…' : '–') : value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 13, color: C.muted))),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(f == null ? (loading ? '…' : '–') : value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
               Row(children: [
                 if (pct != null) ...[
                   Icon(up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 13, color: tone),
-                  Text('${fmtNum((pct.abs()).round())}%', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: tone)),
+                  Text('${fmtNum((pct.abs()).round())}%', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tone)),
                 ],
-                const Spacer(),
-                if ((f?.line.length ?? 0) > 1) SizedBox(width: 46, height: 16, child: CustomPaint(painter: _Spark(f!.line, tone))),
+                if ((f?.line.length ?? 0) > 1) Expanded(child: Align(alignment: Alignment.centerRight, child: SizedBox(width: 46, height: 16, child: CustomPaint(painter: _Spark(f!.line, tone))))),
               ]),
             ]),
           ),
@@ -328,15 +327,15 @@ class _ReportsTabState extends State<ReportsTab> {
       const SizedBox(height: Sp.block),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: FuelScope(fuel: _fuel(s), child: const Text('Diesel Consumption Trend', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)))),
+            Expanded(child: FuelScope(fuel: _fuel(s), child: const Text('Diesel Consumption Trend', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)))),
             TextButton(
               key: const Key('ov-details'),
               onPressed: () => openDashboard(context),
-              style: TextButton.styleFrom(foregroundColor: C.goldInk, padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 32)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [Text('View Details', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: C.goldInk)), const Icon(Icons.arrow_forward_rounded, size: 16)]),
+              style: TextButton.styleFrom(foregroundColor: C.brandInk, padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 32)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [Text('View Details', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.goldInk)), const Icon(Icons.arrow_forward_rounded, size: 16)]),
             ),
           ]),
           const SizedBox(height: 6),
@@ -346,11 +345,11 @@ class _ReportsTabState extends State<ReportsTab> {
       if (quick.isNotEmpty) ...[
         const SizedBox(height: Sp.block),
         Row(children: [
-          const Expanded(child: Text('Quick Reports', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+          const Expanded(child: Text('Quick Reports', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
           TextButton(
             onPressed: () => setState(() => tab = 'Diesel'),
-            style: TextButton.styleFrom(foregroundColor: C.goldInk, padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 32)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [Text('View All', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: C.goldInk)), const Icon(Icons.arrow_forward_rounded, size: 16)]),
+            style: TextButton.styleFrom(foregroundColor: C.brandInk, padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 32)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [Text('View All', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.goldInk)), const Icon(Icons.arrow_forward_rounded, size: 16)]),
           ),
         ]),
         const SizedBox(height: 6),
@@ -375,7 +374,7 @@ class _ReportsTabState extends State<ReportsTab> {
                 child: Column(children: [
                   Pic(q.$3, size: 30),
                   const SizedBox(height: 4),
-                  SizedBox(height: 15, child: FittedBox(fit: BoxFit.scaleDown, child: Text(q.$2, maxLines: 1, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)))),
+                  SizedBox(height: 15, child: FittedBox(fit: BoxFit.scaleDown, child: Text(q.$2, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)))),
                 ]),
               ),
             ),
@@ -427,7 +426,7 @@ class _Bars extends CustomPainter {
     const left = 38.0, bottom = 18.0, topPad = 22.0;
     final h = size.height - bottom - topPad, w = size.width - left;
     TextPainter tp(String t, double fs, Color c, {FontWeight fw = FontWeight.w400}) =>
-        TextPainter(text: TextSpan(text: t, style: TextStyle(fontFamily: 'Rubik', fontSize: fs, color: c, fontWeight: fw)), textDirection: TextDirection.ltr)..layout();
+        TextPainter(text: TextSpan(text: t, style: TextStyle(fontFamily: 'Inter', fontSize: px(fs), color: c, fontWeight: fw)), textDirection: TextDirection.ltr)..layout();
     final grid = Paint()
       ..color = C.line
       ..strokeWidth = 1;
@@ -442,11 +441,11 @@ class _Bars extends CustomPainter {
       final v = m[i].$2.toDouble(), bh = maxV <= 0 ? 0.0 : h * v / maxV;
       final x = left + slot * i + (slot - bw) / 2, y = topPad + h - bh;
       final r = RRect.fromRectAndCorners(Rect.fromLTWH(x, y, bw, bh), topLeft: const Radius.circular(6), topRight: const Radius.circular(6));
-      canvas.drawRRect(r, Paint()..color = i == hi ? C.green : const Color(0xFF61B689));
+      canvas.drawRRect(r, Paint()..color = i == hi ? C.green : C.ok);
       final l = tp(m[i].$1, 9.5, C.muted);
       l.paint(canvas, Offset(left + slot * i + (slot - l.width) / 2, size.height - bottom + 4));
       if (i == hi && v > 0) {
-        final t = tp('${fmtNum(v.round())} L', 9.5, Colors.white, fw: FontWeight.w700);
+        final t = tp('${fmtNum(v.round())} L', 9.5, Colors.white, fw: FontWeight.w600);
         final bx = Rect.fromCenter(center: Offset(x + bw / 2, y - 11), width: t.width + 10, height: t.height + 4);
         canvas.drawRRect(RRect.fromRectAndRadius(bx, const Radius.circular(6)), Paint()..color = C.greenDark);
         t.paint(canvas, Offset(bx.left + 5, bx.top + 2));

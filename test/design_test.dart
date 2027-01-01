@@ -2,6 +2,7 @@
 // and band, the chip tabs, the steps of an entry, the machinery saved last, the state strip, the grey shapes while loading, Site
 // mode, Home's "Today's work", the badges, the small bar and the centre FAB bar. Look only – every call, check and answer as before.
 import 'dart:convert';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -78,7 +79,7 @@ void main() {
   setUpAll(loadFonts);
 
   test('design 9: a state and its colour – waiting yellow, done green, refused red, anything else grey', () {
-    const wait = Color(0xFFE9A23B), ok = Color(0xFF2E8B5E), bad = Color(0xFFD9443A), grey = Color(0xFFB9C0BB);
+    const wait = C.goldOnBrand, ok = C.ok, bad = C.bad, grey = C.faint; // (UI V3: the tokens)
     for (final s in ['Pending', 'Waiting', 'Open', 'Still on', 'Draft']) {
       expect(stateLook(s).strip, wait, reason: s);
     }
@@ -152,15 +153,15 @@ void main() {
     await t.pumpWidget(RclApp(session: s));
     await net(t);
     Size? btn() => Theme.of(t.element(find.byType(Scaffold).first)).filledButtonTheme.style!.minimumSize!.resolve(const {});
-    expect(btn(), const Size.fromHeight(58));
+    expect(btn(), const Size.fromHeight(52));
     await t.runAsync(() => s.setSiteMode(true));
     await settle(t, 400);
-    expect(btn(), const Size.fromHeight(68));
+    expect(btn(), const Size.fromHeight(64));
     expect(MediaQuery.textScalerOf(t.element(find.byType(Scaffold).first)).scale(10), closeTo(11.5, .001));
     expect(await t.runAsync(() => s.api.keep.read(Session.kSiteMode)), '1');
     await t.runAsync(() => s.setSiteMode(false));
     await settle(t, 400);
-    expect(btn(), const Size.fromHeight(58));
+    expect(btn(), const Size.fromHeight(52));
     expect(await t.runAsync(() => s.api.keep.read(Session.kSiteMode)), isNull);
   });
 
@@ -205,7 +206,7 @@ void main() {
     expect(find.text('Item Master'), findsWidgets);
   });
 
-  testWidgets('3.98.0: the Pill tab bar – the chosen tab shows its name, the others their picture only; a tap changes the tab; the + as before', (t) async {
+  testWidgets('UI V3: the floating bar – every tab shows its name, the chosen one a capsule; a tap changes the tab; the + as before', (t) async {
     phone(t);
     final srv = FakeServer();
     final s = await ready(t, srv);
@@ -215,13 +216,15 @@ void main() {
     expect(bar, findsOneWidget);
     Finder name(String n) => find.descendant(of: bar, matching: find.text(n));
     expect(name('Home'), findsOneWidget);
-    expect(name('Entries'), findsNothing);
-    expect(name('Reports'), findsNothing);
-    expect(name('Me'), findsNothing);
+    expect(name('Entries'), findsOneWidget);
+    expect(name('Reports'), findsOneWidget);
+    expect(name('Me'), findsOneWidget);
+    bool on(String k) => t.getSemantics(find.byKey(Key(k))).flagsCollection.isSelected == Tristate.isTrue;
+    expect([on('tab-home'), on('tab-entries')], [true, false]);
     await t.tap(find.byKey(const Key('tab-entries')));
     await net(t);
     expect(name('Entries'), findsOneWidget);
-    expect(name('Home'), findsNothing);
+    expect([on('tab-home'), on('tab-entries')], [false, true]);
     // the name is whole on this phone (360 wide) – not cut to "Entri…"
     final para = t.renderObject<RenderParagraph>(find.descendant(of: name('Entries'), matching: find.byType(RichText)));
     expect(para.didExceedMaxLines, isFalse, reason: 'the whole word fits');

@@ -14,6 +14,7 @@ import '../core/lang.dart' show Lang, tr;
 import '../core/session.dart';
 import '../ui/scope.dart';
 import 'account_delete.dart' show AccountDeleteScreen;
+import '../ui/tokens.dart';
 
 /// The iPhone's own words (English, मराठी, हिंदी).
 String _w(String en, String mr, String hi) => switch (Lang.i.code) { 'mr' => mr, 'hi' => hi, _ => en };
@@ -112,9 +113,9 @@ class _ConsentViewState extends State<_ConsentView> {
   Widget _point(IconData icon, String text) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 20, color: const Color(0xFF245E8E)),
+          Icon(icon, size: 20, color: C.brandInk),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 14.5, height: 1.35, color: Color(0xFF26324A)))),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 14, height: 1.35, color: C.brandInk))),
         ]),
       );
 
@@ -126,7 +127,7 @@ class _ConsentViewState extends State<_ConsentView> {
         if (!didPop && !_busy) widget.onDone(false);
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF6F7FB),
+        backgroundColor: C.bg,
         body: SafeArea(
           child: Column(children: [
             Expanded(
@@ -136,45 +137,45 @@ class _ConsentViewState extends State<_ConsentView> {
                   Container(
                     width: 52,
                     height: 52,
-                    decoration: BoxDecoration(color: const Color(0xFFEDF4FA), borderRadius: BorderRadius.circular(16)),
-                    child: const Icon(Icons.verified_user_rounded, color: Color(0xFF245E8E), size: 28),
+                    decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16)),
+                    child: const Icon(Icons.verified_user_outlined, color: C.brandInk, size: 28),
                   ),
                   const SizedBox(height: 16),
                   Text(tr('Before you start'),
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF0F1830))),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: C.ink)),
                   const SizedBox(height: 8),
                   // (24-12-2026) an iPhone: this is OUR notice, not the phone's permission – its buttons say so (App Review 5.1.1 iv)
                   Text(onIphone()
                           ? _w('Please read how this app uses your information. The phone asks for each permission itself, when it is needed.', 'हे app तुमची माहिती कशी वापरते ते वाचा. प्रत्येक परवानगी phone स्वतः, गरज असेल तेव्हा विचारतो.', 'यह app आपकी जानकारी कैसे इस्तेमाल करता है, पढ़ें। हर अनुमति phone खुद, ज़रूरत पर पूछता है।')
                           : tr('Please read how this app uses your information, and allow it to continue.'),
-                      style: const TextStyle(fontSize: 14.5, height: 1.4, color: Color(0xFF59647E))),
+                      style: const TextStyle(fontSize: 14, height: 1.4, color: C.muted)),
                   const SizedBox(height: 22),
-                  _point(Icons.location_on_rounded,
+                  _point(Icons.location_on_outlined,
                       tr('Location for attendance: while you are on duty (after you mark IN, until you mark OUT), the app records your location and shares it with your HR / employer. This continues while the app is in the background.')),
-                  _point(Icons.local_shipping_rounded,
+                  _point(Icons.local_shipping_outlined,
                       tr('Live vehicle tracking: for drivers and operators, while a vehicle is with you the app shares its location, also in the background, until the vehicle is released.')),
-                  _point(Icons.photo_camera_front_rounded,
+                  _point(Icons.photo_camera_front_outlined,
                       tr('Camera and face: a photo is taken with each attendance entry, and where your site uses it, your face is checked to confirm it is you.')),
                   if (onIphone())
                     _point(
-                        Icons.smart_toy_rounded,
+                        Icons.smart_toy_outlined,
                         _w(
                             'Helper (Lion, an AI helper): what you ask, say, or let Lion read – a paper or a photo – goes to the AI services of Anthropic and Google, only to give you the result. You are asked before the first time.',
                             'मदतनीस (Lion, AI helper): तुम्ही जे विचारता, बोलता किंवा Lion ला वाचायला देता – कागद किंवा photo – ते फक्त उत्तर देण्यासाठी Anthropic आणि Google च्या AI services कडे जाते. पहिल्या वेळी आधी विचारले जाते.',
                             'सहायक (Lion, AI helper): आप जो पूछते, बोलते या Lion को पढ़ने देते हैं – कागज़ या photo – वह सिर्फ़ जवाब देने के लिए Anthropic और Google की AI services को जाता है। पहली बार से पहले पूछा जाता है।'))
                   else
-                  _point(Icons.smart_toy_rounded,
+                  _point(Icons.smart_toy_outlined,
                       tr('Helper (Lion): when you use the assistant or ask it to read a document, what you send is passed to the Lion service only to produce the result.')),
                   const SizedBox(height: 4),
                   Wrap(spacing: 18, runSpacing: 6, children: [
                     GestureDetector(
                         onTap: () => _open(_privacyUrl),
                         child: Text(tr('Privacy Policy'),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF2563EB), decoration: TextDecoration.underline))),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.muted, decoration: TextDecoration.underline))),
                     GestureDetector(
                         onTap: () => _open(_termsUrl),
                         child: Text(tr('Terms & Conditions'),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF2563EB), decoration: TextDecoration.underline))),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.muted, decoration: TextDecoration.underline))),
                   ]),
                   // (24-12-2026) his account deleted on his word – asked in the app itself (App Review 5.1.1 v); on every phone
                   if (widget.menu) ...[
@@ -182,11 +183,11 @@ class _ConsentViewState extends State<_ConsentView> {
                     GestureDetector(
                         key: const Key('acc-del'),
                         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccountDeleteScreen())),
-                        child: Text(_w('Delete my account…', 'माझे account काढून टाका…', 'मेरा account हटाएँ…'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFFB91C1C)))),
+                        child: Text(_w('Delete my account…', 'माझे account काढून टाका…', 'मेरा account हटाएँ…'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.bad))),
                   ],
                   if (_err.isNotEmpty) ...[
                     const SizedBox(height: 14),
-                    Text(_err, style: const TextStyle(fontSize: 13.5, color: Color(0xFFB91C1C))),
+                    Text(_err, style: const TextStyle(fontSize: 14, color: C.bad)),
                   ],
                 ]),
               ),
@@ -201,12 +202,12 @@ class _ConsentViewState extends State<_ConsentView> {
                     key: const Key('consent-allow'),
                     onPressed: _busy ? null : _allow,
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF245E8E),
+                        backgroundColor: C.brandLift,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                     child: _busy
                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                        : Text(onIphone() ? _w('I agree', 'मला मान्य आहे', 'मुझे मंज़ूर है') : tr('Allow'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        : Text(onIphone() ? _w('I agree', 'मला मान्य आहे', 'मुझे मंज़ूर है') : tr('Allow'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -214,7 +215,7 @@ class _ConsentViewState extends State<_ConsentView> {
                   key: const Key('consent-decline'),
                   onPressed: _busy ? null : () => widget.onDone(false),
                   child: Text(onIphone() ? _w('Not now – attendance needs this', 'आत्ता नाही – हजेरीसाठी हे लागते', 'अभी नहीं – हाज़िरी के लिए यह चाहिए') : tr('Decline – I cannot mark attendance until I allow'),
-                      style: const TextStyle(fontSize: 13.5, color: Color(0xFF59647E))),
+                      style: const TextStyle(fontSize: 14, color: C.muted)),
                 ),
               ]),
             ),
@@ -263,14 +264,14 @@ Future<bool> aiConsent(BuildContext context, Session s) async {
                       'Lion हा AI helper आहे. तुम्ही जे विचारता, जे बोलता आणि जो कागद किंवा photo Lion ला वाचायला देता, तो फक्त उत्तर देण्यासाठी Anthropic आणि Google च्या AI services कडे जातो.\n\nLion शिवाय बाकीचे app वापरता येते.',
                       'Lion एक AI helper है। आप जो पूछते हैं, जो बोलते हैं और जो कागज़ या photo Lion को पढ़ने देते हैं, वह सिर्फ़ जवाब देने के लिए Anthropic और Google की AI services को जाता है।\n\nLion के बिना बाकी app चलता है।'),
                   key: const Key('lion-consent-who'),
-                  style: const TextStyle(fontSize: 14.5, height: 1.4)),
+                  style: const TextStyle(fontSize: 14, height: 1.4)),
               const SizedBox(height: 10),
               GestureDetector(
                   onTap: () => _open(_privacyUrl),
-                  child: Text(tr('Privacy Policy'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF2563EB), decoration: TextDecoration.underline))),
+                  child: Text(tr('Privacy Policy'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.muted, decoration: TextDecoration.underline))),
             ])
           : Text(tr('To help you, what you type or the document you choose is sent to the Lion service and is not used for anything else. You can use the rest of the app without it.'),
-              style: const TextStyle(fontSize: 14.5, height: 1.4)),
+              style: const TextStyle(fontSize: 14, height: 1.4)),
       actions: [
         TextButton(key: const Key('lion-consent-no'), onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('Not now'))),
         FilledButton(key: const Key('lion-consent-yes'), onPressed: () => Navigator.of(ctx).pop(true), child: Text(ip ? _w('I agree', 'मला मान्य आहे', 'मुझे मंज़ूर है') : tr('Allow'))),

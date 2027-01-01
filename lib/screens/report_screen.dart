@@ -26,6 +26,7 @@ import '../ui/pick_file.dart' show pickSheetFile;
 import '../core/imports.dart' show readExcelRows, xlDate, Cols;
 import '../core/sheet_read.dart' show jsS, readSheets;
 import 'maint_lines.dart' show MaintLinesScreen, maintLineBills;
+import '../ui/royal.dart';
 
 /// (3.44.0) a report of one fuel at a site with more than one: not the Log Book Debit Statement, not (3.46.0, Mechanical update-165)
 /// a car's Maintenance Log Book (its car has its own fuel)
@@ -263,21 +264,21 @@ class _ReportScreenState extends State<ReportScreen> {
       builder: (c) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Share this report', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text('Share this report', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text('Only what is shown: ${sh.chips.take(3).map((x) => x.replaceFirst('Showing: ', '')).join(' · ')}', key: const Key('sh-head'), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
           for (final (key, ic, tone, t, sub) in [
-            ('pdf', Icons.picture_as_pdf_rounded, C.red, 'Share PDF', 'Straight to WhatsApp – choose the contact or group'),
-            ('text', Icons.chat_rounded, C.greenDark, 'Share WhatsApp text', 'A message in parts – Bad first, then More diesel, Good …'),
-            ('save', Icons.download_rounded, C.ink, 'Download PDF', 'Saved in Downloads'),
+            ('pdf', Icons.picture_as_pdf_outlined, C.red, 'Share PDF', 'Straight to WhatsApp – choose the contact or group'),
+            ('text', Icons.chat_outlined, C.greenDark, 'Share WhatsApp text', 'A message in parts – Bad first, then More diesel, Good …'),
+            ('save', Icons.download_outlined, C.ink, 'Download PDF', 'Saved in Downloads'),
           ])
             ListTile(
               key: Key('sh-$key'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               minVerticalPadding: 10,
               leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)), child: Icon(ic, color: tone)),
-              title: Text(t, style: const TextStyle(fontWeight: FontWeight.w800)),
+              title: Text(t, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(sub),
               onTap: () => Navigator.pop(c, key),
             ),
@@ -375,7 +376,7 @@ class _ReportScreenState extends State<ReportScreen> {
     }
   }
 
-  Widget _box(String label, String value, VoidCallback onTap, {IconData icon = Icons.event_rounded}) => Press(
+  Widget _box(String label, String value, VoidCallback onTap, {IconData icon = Icons.event_outlined}) => Press(
         onTap: onTap,
         radius: 16,
         shadow: false,
@@ -385,8 +386,8 @@ class _ReportScreenState extends State<ReportScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 12, color: C.muted)),
-              Text(value.isEmpty ? '–' : value, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text(label, style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text(value.isEmpty ? '–' : value, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
           ),
         ]),
@@ -458,7 +459,7 @@ class _ReportScreenState extends State<ReportScreen> {
       gap();
     }
     if (f.contains('months')) {
-      kids.add(Row(children: [Expanded(child: _box('First month', p.monthA, () => _month(true), icon: Icons.calendar_month_rounded)), const SizedBox(width: 8), Expanded(child: _box('Second month', p.monthB, () => _month(false), icon: Icons.calendar_month_rounded))]));
+      kids.add(Row(children: [Expanded(child: _box('First month', p.monthA, () => _month(true), icon: Icons.calendar_month_outlined)), const SizedBox(width: 8), Expanded(child: _box('Second month', p.monthB, () => _month(false), icon: Icons.calendar_month_outlined))]));
       gap();
     }
     if (f.contains('dloc') || f.contains('location')) {
@@ -523,11 +524,11 @@ class _ReportScreenState extends State<ReportScreen> {
     final s = SessionScope.of(context);
     final d = doc;
     return Scaffold(
-      appBar: AppBar(
-        title: TwoLang(def.label, def.mr, size: 18, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: TwoLang(def.label, def.mr, size: 18, weight: FontWeight.w600),
         actions: withAsk([GuideButton(const ['rdaily', 'rmonthly', 'ravg'].contains(def.key) ? def.key : 'rp-${def.key}'), 
-          if (d != null) IconButton(key: const Key('rep-xlsx'), tooltip: tr('Export to Excel'), onPressed: out.isEmpty ? _excel : null, icon: out == 'x' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : const Icon(Icons.grid_on_rounded)),
-          if (d != null) IconButton(key: const Key('rep-pdf'), tooltip: tr('Print'), onPressed: out.isEmpty ? _pdf : null, icon: out == 'p' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : const Icon(Icons.print_rounded)),
+          if (d != null) IconButton(key: const Key('rep-xlsx'), tooltip: tr('Export to Excel'), onPressed: out.isEmpty ? _excel : null, icon: out == 'x' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : const Icon(Icons.grid_on_outlined)),
+          if (d != null) IconButton(key: const Key('rep-pdf'), tooltip: tr('Print'), onPressed: out.isEmpty ? _pdf : null, icon: out == 'p' ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : const Icon(Icons.print_outlined)),
         ]),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
@@ -540,7 +541,7 @@ class _ReportScreenState extends State<ReportScreen> {
             child: OutlinedButton.icon(key: const Key('avg-actions'), onPressed: () => openAvgActions(context), icon: const Icon(Icons.fact_check_outlined), label: const Text('Average Control')),
           ),
         Container(
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line)),
           child: Material(
             type: MaterialType.transparency,
             child: ExpansionTile(
@@ -548,7 +549,7 @@ class _ReportScreenState extends State<ReportScreen> {
               initiallyExpanded: open,
               shape: const Border(),
               collapsedShape: const Border(),
-              title: Text(d == null ? 'Filters' : _summary(s), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              title: Text(d == null ? 'Filters' : _summary(s), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
               childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
               children: [
                 const SizedBox(height: 8), // the first box's label is not cut
@@ -557,7 +558,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 FilledButton.icon(
                   key: const Key('rep-go'),
                   onPressed: busy ? null : _go,
-                  icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.play_arrow_rounded),
+                  icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.play_arrow_outlined),
                   label: Text(busy ? 'Generating…' : 'Generate report'),
                 ),
               ],
@@ -570,14 +571,14 @@ class _ReportScreenState extends State<ReportScreen> {
           if (def.key == 'debit' && s.canEdit('Diesel Issue') && data != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: OutlinedButton.icon(key: const Key('debit-rates'), onPressed: () => _rates(s), icon: const Icon(Icons.edit_rounded), label: const Text('Change rates')),
+              child: OutlinedButton.icon(key: const Key('debit-rates'), onPressed: () => _rates(s), icon: const Icon(Icons.edit_outlined), label: const Text('Change rates')),
             ),
           if (def.key == 'ldebit' && s.canEdit('Log Book') && data != null)      // (3.31.7)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Wrap(spacing: 8, runSpacing: 8, children: [
-                OutlinedButton.icon(key: const Key('ldebit-rates'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _ldRates(s), icon: const Icon(Icons.edit_rounded), label: const Text('Change rates')),
-                OutlinedButton.icon(key: const Key('ldebit-import'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _ldImport(s), icon: const Icon(Icons.upload_file_rounded), label: const Text('Import party + rate (Excel)')),
+                OutlinedButton.icon(key: const Key('ldebit-rates'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _ldRates(s), icon: const Icon(Icons.edit_outlined), label: const Text('Change rates')),
+                OutlinedButton.icon(key: const Key('ldebit-import'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _ldImport(s), icon: const Icon(Icons.upload_file_outlined), label: const Text('Import party + rate (Excel)')),
               ]),
             ),
           // (3.56.0, Mechanical update-180, "ek ek entry mala edit or delet krta yawi") the log book's lines, each its Edit / Delete – Maintenance Edit
@@ -591,7 +592,7 @@ class _ReportScreenState extends State<ReportScreen> {
                   await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaintLinesScreen(log: data!, filter: made!)));
                   if (mounted) await _go();      // (what was changed shown at once)
                 },
-                icon: const Icon(Icons.edit_note_rounded),
+                icon: const Icon(Icons.edit_note_outlined),
                 label: Text('Edit / delete a line'),
               ),
             ),
@@ -602,9 +603,9 @@ class _ReportScreenState extends State<ReportScreen> {
               padding: const EdgeInsets.only(bottom: 10),
               child: OutlinedButton.icon(
                 key: const Key('mlog-delall'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: C.red, side: const BorderSide(color: C.redSoft)),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: C.bad, side: const BorderSide(color: C.redSoft)),
                 onPressed: busy ? null : () => _mlogDelete(s),
-                icon: const Icon(Icons.delete_forever_rounded),
+                icon: const Icon(Icons.delete_forever_outlined),
                 label: Text('Delete this log book'),
               ),
             ),
@@ -621,7 +622,7 @@ class _ReportScreenState extends State<ReportScreen> {
                   made = null;
                   open = true;
                 }),
-                icon: const Icon(Icons.visibility_off_rounded),
+                icon: const Icon(Icons.visibility_off_outlined),
                 label: Text('Hide log book'),
               ),
             ),
@@ -664,7 +665,7 @@ class _ReportScreenState extends State<ReportScreen> {
         neededMsg: 'Type the machinery number.',
         body: [
           Text('All ${bills.length} maintenance bill(s) of $no ${all ? 'from its first bill to today' : '${showDate(from)} to ${showDate(to)}'} – ₹${money(sum)} – are deleted. What the RCL Store issued and the fuel stay. Each bill is written in the Activity Log.',
-              key: const Key('mlog-delall-say'), style: const TextStyle(fontSize: 14.5, height: 1.4)),
+              key: const Key('mlog-delall-say'), style: const TextStyle(fontSize: 14, height: 1.4)),
           const SizedBox(height: 8),
           Text('This cannot be undone – press "Export to Excel" first to keep a copy.', style: const TextStyle(fontSize: 14, color: C.red, height: 1.4)),
         ]);
@@ -799,7 +800,7 @@ class _ManyPickerState extends State<_ManyPicker> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Row(children: [
-            Expanded(child: TwoLang('Selected machinery (${sel.length})', 'निवडलेली यंत्रे', size: 18, weight: FontWeight.w700)),
+            Expanded(child: TwoLang('Selected machinery (${sel.length})', 'निवडलेली यंत्रे', size: 18, weight: FontWeight.w600)),
             TextButton(onPressed: () => setState(() => sel.addAll(list.map((m) => m.id))), child: Text('All')),
             TextButton(onPressed: () => setState(sel.clear), child: Text('None')),
           ]),
@@ -811,7 +812,7 @@ class _ManyPickerState extends State<_ManyPicker> {
               CheckboxListTile(
                 value: sel.contains(m.id),
                 onChanged: (v) => setState(() => v == true ? sel.add(m.id) : sel.remove(m.id)),
-                title: Text(m.id, style: const TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(m.id, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text([m.kind, m.ownership].where((e) => e.isNotEmpty).join(', ')),
               ),
           ]),
@@ -850,8 +851,8 @@ class _DebitRatesState extends State<_DebitRates> {
   Widget build(BuildContext context) => SizedBox(
         height: MediaQuery.of(context).size.height * .86,
         child: Column(children: [
-          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Change rates', 'दर बदला', size: 18, weight: FontWeight.w700))),
-          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text('A changed rate is only for recovering from the vendor. Purchase (Inward) rates, stock value and other reports do not change. Clear a rate to go back to the rate of the day.', style: TextStyle(fontSize: 12.5, color: C.muted))),
+          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Change rates', 'दर बदला', size: 18, weight: FontWeight.w600))),
+          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text('A changed rate is only for recovering from the vendor. Purchase (Inward) rates, stock value and other reports do not change. Clear a rate to go back to the rate of the day.', style: TextStyle(fontSize: 13, color: C.muted))),
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -864,8 +865,8 @@ class _DebitRatesState extends State<_DebitRates> {
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${r['id']} · ${r['no']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                        Text('${dmy(r['date'])} · ${fmt(r['qty'])} L · rate of the day ₹${money(r['autoRate'])}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                        Text('${r['id']} · ${r['no']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text('${dmy(r['date'])} · ${fmt(r['qty'])} L · rate of the day ₹${money(r['autoRate'])}', style: const TextStyle(fontSize: 13, color: C.muted)),
                       ]),
                     ),
                     SizedBox(width: 110, child: TextField(controller: ctl['${r['id']}'], keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixText: '₹ ', contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12)))),
@@ -914,8 +915,8 @@ class _LdRatesState extends State<_LdRates> {
   Widget build(BuildContext context) => SizedBox(
         height: MediaQuery.of(context).size.height * .86,
         child: Column(children: [
-          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Change rates', 'दर बदला', size: 18, weight: FontWeight.w700))),
-          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text('A changed rate is only for what the party pays (the Debit Note). The bills of the machinery are not changed. An entry already in a Debit Note keeps its rate (cancel that note first).', style: TextStyle(fontSize: 12.5, color: C.muted))),
+          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Change rates', 'दर बदला', size: 18, weight: FontWeight.w600))),
+          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text('A changed rate is only for what the party pays (the Debit Note). The bills of the machinery are not changed. An entry already in a Debit Note keeps its rate (cancel that note first).', style: TextStyle(fontSize: 13, color: C.muted))),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Row(children: [
@@ -953,8 +954,8 @@ class _LdRatesState extends State<_LdRates> {
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${r['no']} · ${dmy(r['date'])} · ${r['shift']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                        Text('${fmt(r['qty'])} ${r['unit']} × ₹${money(rate)} = ₹${money(nOf(r['qty']) * rate)}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                        Text('${r['no']} · ${dmy(r['date'])} · ${r['shift']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text('${fmt(r['qty'])} ${r['unit']} × ₹${money(rate)} = ₹${money(nOf(r['qty']) * rate)}', style: const TextStyle(fontSize: 13, color: C.muted)),
                       ]),
                     ),
                     SizedBox(width: 110, child: TextField(key: Key('ld-rate-$i'), controller: ctl['${r['logId']}'], keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixText: '₹ ', contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12)))),

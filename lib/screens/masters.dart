@@ -60,13 +60,13 @@ class MastersScreen extends StatelessWidget {
               },
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Container(width: 62, height: 62, decoration: BoxDecoration(color: p.color, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(p.pic, size: 44)),
+                Container(width: 62, height: 62, decoration: BoxDecoration(color: fillOf(p.color), borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(p.pic, size: 44)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    TwoLang(p.en, p.mr, size: 17, weight: FontWeight.w700),
+                    TwoLang(p.en, p.mr, size: 17, weight: FontWeight.w600),
                     const SizedBox(height: 2),
-                    Text(p.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Text(p.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),

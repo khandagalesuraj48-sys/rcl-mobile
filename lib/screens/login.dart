@@ -681,7 +681,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   Widget _coCard(String err) => _shaken(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _title('Company code', key: const Key('co-title')),
         const SizedBox(height: 10),
-        Text('Type the code your company gave you. Only your company\'s sign-in opens.', style: TextStyle(fontSize: 15, color: _l.muted, height: 1.35)),
+        Text('Type the code your company gave you. Only your company\'s sign-in opens.', style: TextStyle(fontSize: 16, color: _l.muted, height: 1.35)),
         _lab('Company code'),
         TextField(
           key: const Key('co-code'),
@@ -693,13 +693,13 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')), LengthLimitingTextInputFormatter(20)],
           style: _typed.copyWith(letterSpacing: 2),
           onSubmitted: (_) => _coGo(),
-          decoration: _dec('e.g. RCL', Icons.apartment_rounded),
+          decoration: _dec('e.g. RCL', Icons.apartment_outlined),
         ),
         _errBox(err),
         const SizedBox(height: 18),
         _SignInButton(busy: _coBusy, onTap: _coGo, label: 'Continue', buttonKey: const Key('co-go')),
         const SizedBox(height: 12),
-        Text('No list of companies is shown – the code is the only way in.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: _l.faint, height: 1.35)),
+        Text('No list of companies is shown – the code is the only way in.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: _l.faint, height: 1.35)),
       ]));
 
   /// The company of this sign-in on the navy; a tap: "Change company?" – the code is asked again.
@@ -732,11 +732,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
           decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(22), border: Border.all(color: kCrestGold.withValues(alpha: .55))),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.apartment_rounded, size: 17, color: kCrestGold),
+            const Icon(Icons.apartment_outlined, size: 17, color: kCrestGold),
             const SizedBox(width: 7),
-            m.Text(s.companyCode, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 1)),
+            m.Text(s.companyCode, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white, letterSpacing: 1)),
             const SizedBox(width: 6),
-            const Text('Change', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kCrestGold)),
+            const Text('Change', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: kCrestGold)),
           ]),
         ),
       ),
@@ -760,9 +760,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withValues(alpha: .34))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.language_rounded, size: 17, color: Colors.white),
+          const Icon(Icons.language_outlined, size: 17, color: Colors.white),
           const SizedBox(width: 7),
-          m.Text(names[code] ?? 'English', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white)),
+          m.Text(names[code] ?? 'English', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
           const SizedBox(width: 2),
           const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Colors.white),
         ]),
@@ -834,9 +834,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Arrive(anim: _open, at: 0, scale: true, child: CrestLion(key: const Key('login-logo'), size: lion, dark: true)), // (3.124.0) the product's lion – the client is known only after the sign-in
                         SizedBox(height: small ? 8 : 14),
-                        Arrive(anim: _open, at: .12, child: ProductName(upper: true, style: brandWord(TextStyle(fontSize: small ? 25 : 34, color: Colors.white, height: 1.05, shadows: const [Shadow(color: Color(0x66000000), blurRadius: 12)])))),
+                        Arrive(anim: _open, at: .12, child: ProductName(upper: true, style: brandWord(TextStyle(fontSize: small ? 24 : 32, color: Colors.white, height: 1.05, shadows: const [Shadow(color: C.shadowDeep, blurRadius: 12)])))),
                         const SizedBox(height: 6),
-                        Arrive(anim: _open, at: .18, child: const FittedBox(fit: BoxFit.scaleDown, child: ProductName(line: true, upper: true, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13, color: kCrestGold, fontWeight: FontWeight.w800, letterSpacing: 3.6)))), // (a long line grows smaller – never cut)
+                        Arrive(anim: _open, at: .18, child: const FittedBox(fit: BoxFit.scaleDown, child: ProductName(line: true, upper: true, style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: kCrestGold, fontWeight: FontWeight.w600, letterSpacing: 3.6)))), // (a long line grows smaller – never cut)
                       ]),
                     ),
                   ]),
@@ -857,7 +857,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                         const SizedBox(height: 14),
                       ],
                       Text('Build  •  Manage  •  Move Forward', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: l.faint, letterSpacing: .6)),
-                      if (_version.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Version $_version', textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: l.faint))),
+                      if (_version.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Version $_version', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: l.faint))),
                       SizedBox(height: mq.padding.bottom),
                     ]),
                   ),
@@ -872,13 +872,13 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
   /// The title of a card with its gold line.
   Widget _title(String en, {Key? key}) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(en, key: key, style: TextStyle(fontFamily: 'Montserrat', fontSize: 28, fontWeight: FontWeight.w800, color: _l.ink, height: 1.1)),
+        Text(en, key: key, style: TextStyle(fontFamily: 'Inter', fontSize: 28, fontWeight: FontWeight.w600, color: _l.ink, height: 1.1)),
         const SizedBox(height: 8),
         Container(width: 44, height: 4, decoration: BoxDecoration(gradient: kCrestGoldFill, borderRadius: BorderRadius.circular(2))),
       ]);
 
   /// The small name above a box.
-  Widget _lab(String en) => Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 7), child: Text(en, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _l.muted)));
+  Widget _lab(String en) => Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 7), child: Text(en, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _l.muted)));
 
   /// A box of the page: round, of the page's own card colour, its sign in front.
   InputDecoration _dec(String hint, IconData icon, {Widget? suffix}) {
@@ -896,7 +896,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       suffixIconColor: l.faint,
       border: edge(l.line),
       enabledBorder: edge(l.line),
-      focusedBorder: edge(kCrestGold, 1.6),
+      focusedBorder: edge(C.brandInk, 1.6),
     );
   }
 
@@ -910,7 +910,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             : Container(
                 margin: const EdgeInsets.only(top: 14),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(color: _l.dark ? const Color(0x33E5484D) : C.redSoft, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: C.redSoft, borderRadius: BorderRadius.circular(16)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Icon(Icons.error_outline_rounded, size: 20, color: _l.bad),
                   const SizedBox(width: 10),
@@ -946,7 +946,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         key: key,
         onPressed: onTap,
         style: TextButton.styleFrom(foregroundColor: _l.gold, disabledForegroundColor: _l.faint, padding: const EdgeInsets.symmetric(horizontal: 6)),
-        child: Text(en, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        child: Text(en, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       );
 
   /// (15-10-2026) the first sign-in with a given password: his own password, here in the app
@@ -963,16 +963,16 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               key: const Key('login-pw-bycode'), style: TextStyle(fontSize: 14, color: _l.muted))
         else ...[
           Text('Type the password you were given, then your new password twice.', style: TextStyle(fontSize: 14, color: _l.muted)),
-          MrLine('दिलेला password टाका, मग तुमचा नवीन password दोन वेळा.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13.5, color: _l.muted)),
-          _pwBox(_given, 'Given password', Icons.key_rounded),
+          MrLine('दिलेला password टाका, मग तुमचा नवीन password दोन वेळा.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 14, color: _l.muted)),
+          _pwBox(_given, 'Given password', Icons.key_outlined),
         ],
-        _pwBox(_new, 'New password', Icons.lock_outline_rounded),
-        _pwBox(_again, 'New password again', Icons.lock_reset_rounded, next: TextInputAction.go, go: _setOwn),
+        _pwBox(_new, 'New password', Icons.lock_outlined),
+        _pwBox(_again, 'New password again', Icons.lock_reset_outlined, next: TextInputAction.go, go: _setOwn),
         Row(children: [
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(bi('At least 8 characters, letters and numbers.', 'किमान 8 अक्षरे – अक्षरे आणि अंक दोन्ही.', '\n'), style: TextStyle(fontSize: 12.5, color: _l.muted, height: 1.35)),
+              child: Text(bi('At least 8 characters, letters and numbers.', 'किमान 8 अक्षरे – अक्षरे आणि अंक दोन्ही.', '\n'), style: TextStyle(fontSize: 13, color: _l.muted, height: 1.35)),
             ),
           ),
           IconButton(tooltip: tr(_show ? 'Hide passwords' : 'Show passwords'), color: _l.muted, icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined), onPressed: () => setState(() => _show = !_show)),
@@ -989,7 +989,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   Widget _left({Key key = const Key('login-codes-left')}) {
     final t = codesLeftLine(SessionScope.of(context).codesLeft);
     if (t.isEmpty) return const SizedBox.shrink();
-    return Padding(padding: const EdgeInsets.only(top: 6), child: m.Text(t, key: key, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _l.muted, height: 1.35)));
+    return Padding(padding: const EdgeInsets.only(top: 6), child: m.Text(t, key: key, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _l.muted, height: 1.35)));
   }
 
   /// (25-11-2026) "Forgot password?": the e-mail and "Send code"; then the code, the new password twice and "Set the new password".
@@ -1028,7 +1028,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             onSubmitted: (_) {
               if (!_rSent) _resetAsk();
             },
-            decoration: _dec(_otpOn ? 'name@company.com' : '10-digit mobile number', _otpOn ? Icons.mail_outline_rounded : Icons.phone_iphone_rounded),
+            decoration: _dec(_otpOn ? 'name@company.com' : '10-digit mobile number', _otpOn ? Icons.mail_outlined : Icons.phone_iphone_outlined),
           ),
           if (_rSent) ...[
             const SizedBox(height: 10),
@@ -1048,16 +1048,16 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               onChanged: (_) {
                 if (_localErr.isNotEmpty) setState(() => _localErr = '');
               },
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 4, color: _l.ink),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: 4, color: _l.ink),
               decoration: _dec('', Icons.pin_outlined),
             ),
-            _pwBox(_new, 'New password', Icons.lock_outline_rounded),
-            _pwBox(_again, 'New password again', Icons.lock_reset_rounded, next: TextInputAction.go, go: _resetGo),
+            _pwBox(_new, 'New password', Icons.lock_outlined),
+            _pwBox(_again, 'New password again', Icons.lock_reset_outlined, next: TextInputAction.go, go: _resetGo),
             Row(children: [
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(bi('At least 8 characters, letters and numbers.', 'किमान 8 अक्षरे – अक्षरे आणि अंक दोन्ही.', '\n'), style: TextStyle(fontSize: 12.5, color: _l.muted, height: 1.35)),
+                  child: Text(bi('At least 8 characters, letters and numbers.', 'किमान 8 अक्षरे – अक्षरे आणि अंक दोन्ही.', '\n'), style: TextStyle(fontSize: 13, color: _l.muted, height: 1.35)),
                 ),
               ),
               IconButton(tooltip: tr(_show ? 'Hide passwords' : 'Show passwords'), color: _l.muted, icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined), onPressed: () => setState(() => _show = !_show)),
@@ -1075,7 +1075,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _title('Sign in', key: const Key('login-title')),
           const SizedBox(height: 10),
-          Text('Welcome back – sign in to continue', style: TextStyle(fontSize: 15, color: _l.muted)),
+          Text('Welcome back – sign in to continue', style: TextStyle(fontSize: 16, color: _l.muted)),
           MrLine('Portal चाच email किंवा mobile number, आणि password वापरा.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
           const SizedBox(height: 4),
           _lab('Email or mobile number'), // (3.119.0, the Portal's step 12) a mobile number signs in too – with the password
@@ -1088,7 +1088,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             autocorrect: false,
             style: _typed,
             onSubmitted: (_) => _pwFocus.requestFocus(),
-            decoration: _dec('name@company.com', Icons.person_outline_rounded),
+            decoration: _dec('name@company.com', Icons.person_outlined),
           ),
           _lab('Password'),
           TextField(
@@ -1099,7 +1099,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             textInputAction: TextInputAction.go,
             style: _typed,
             onSubmitted: (_) => _go(),
-            decoration: _dec('Enter your password', Icons.lock_outline_rounded,
+            decoration: _dec('Enter your password', Icons.lock_outlined,
                 suffix: IconButton(tooltip: tr(_show ? 'Hide password' : 'Show password'), icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined), onPressed: () => setState(() => _show = !_show))),
           ),
           const SizedBox(height: 10),
@@ -1119,11 +1119,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                       width: 22,
                       height: 22,
                       decoration: BoxDecoration(
-                        gradient: _remember ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [kCrestGoldPale, kCrestGold]) : null,
+                        color: _remember ? C.tick : null,
                         borderRadius: BorderRadius.circular(7),
-                        border: Border.all(color: _remember ? kCrestGold : _l.faint, width: 1.5),
+                        border: Border.all(color: _remember ? C.tick : _l.faint, width: 1.5),
                       ),
-                      child: _remember ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF2A1D00)) : null,
+                      child: _remember ? const Icon(Icons.check_rounded, size: 16, color: C.onBrand) : null,
                     ),
                     const SizedBox(width: 10),
                     Text('Remember me', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _l.ink)),
@@ -1142,30 +1142,30 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           if (_otpOn || _waOn || _smsOn) ...[
             const SizedBox(height: 16),
             Row(children: [
-              Expanded(child: Container(height: 1, color: _l.line)),
+              Expanded(child: Container(height: 1, color: fillOf(_l.line))),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('or', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _l.faint))),
-              Expanded(child: Container(height: 1, color: _l.line)),
+              Expanded(child: Container(height: 1, color: fillOf(_l.line))),
             ]),
             const SizedBox(height: 16),
             // (3.192.0) the code by SMS: "Login with mobile number" (beside "Email OTP": the two side by side)
             if (_smsOn && _otpOn)
               Row(children: [
-                Expanded(child: _wayBtn(const Key('login-sms'), 'Mobile OTP', Icons.phone_iphone_rounded, () => _waWay(true, sms: true))),
+                Expanded(child: _wayBtn(const Key('login-sms'), 'Mobile OTP', Icons.phone_iphone_outlined, () => _waWay(true, sms: true))),
                 const SizedBox(width: 10),
-                Expanded(child: _wayBtn(const Key('login-otp'), 'Email OTP', Icons.mail_outline_rounded, () => _way(true))),
+                Expanded(child: _wayBtn(const Key('login-otp'), 'Email OTP', Icons.mail_outlined, () => _way(true))),
               ])
             else if (_smsOn)
-              _wayBtn(const Key('login-sms'), 'Login with mobile number', Icons.phone_iphone_rounded, () => _waWay(true, sms: true))
+              _wayBtn(const Key('login-sms'), 'Login with mobile number', Icons.phone_iphone_outlined, () => _waWay(true, sms: true))
             else if (_otpOn && _waOn)
               Row(children: [
                 Expanded(child: _wayBtn(const Key('login-wa'), 'WhatsApp OTP', null, () => _waWay(true))),
                 const SizedBox(width: 10),
-                Expanded(child: _wayBtn(const Key('login-otp'), 'Email OTP', Icons.mail_outline_rounded, () => _way(true))),
+                Expanded(child: _wayBtn(const Key('login-otp'), 'Email OTP', Icons.mail_outlined, () => _way(true))),
               ])
             else if (_waOn)
               _wayBtn(const Key('login-wa'), 'Login with WhatsApp OTP', null, () => _waWay(true))
             else
-              _wayBtn(const Key('login-otp'), 'Login with Email OTP', Icons.mail_outline_rounded, () => _way(true)),
+              _wayBtn(const Key('login-otp'), 'Login with Email OTP', Icons.mail_outlined, () => _way(true)),
           ],
         ]),
       ));
@@ -1176,7 +1176,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54), padding: const EdgeInsets.symmetric(horizontal: 10), foregroundColor: _l.ink, side: BorderSide(color: _l.dark ? kCrestGold.withValues(alpha: .7) : _l.ink, width: 1.3), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))),
         onPressed: _busy ? null : go,
         icon: icon == null ? const _WaMark(size: 20) : Icon(icon, size: 20),
-        label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700))),
+        label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
       );
 
   /// (3.202.0) "The code goes in by itself": with Android's "Allow" (one tap), or with the app's hash in the SMS (no tap).
@@ -1191,12 +1191,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       key: const Key('login-sms-auto'),
       padding: const EdgeInsets.only(top: 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(Icons.bolt_rounded, size: 17, color: _l.gold)),
+        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(Icons.bolt_outlined, size: 17, color: _l.gold)),
         const SizedBox(width: 6),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(en, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: _l.ink, height: 1.35)),
-            MrLine(mr, style: TextStyle(fontFamily: 'NotoDeva', fontSize: 12.5, color: _l.muted)),
+            Text(en, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _l.ink, height: 1.35)),
+            MrLine(mr, style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
           ]),
         ),
       ]),
@@ -1211,18 +1211,18 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           alignment: Alignment.centerLeft,
           child: Container(
             padding: const EdgeInsets.fromLTRB(5, 4, 11, 4),
-            decoration: BoxDecoration(color: _l.dark ? const Color(0x261D3474) : const Color(0xFFE3E8F5), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const _WaMark(size: 20, filled: true),
               const SizedBox(width: 7),
-              Text('Code on WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: _l.dark ? const Color(0xFF3157C2) : CodeLook.good)),
+              Text('Code on WhatsApp', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _l.dark ? C.muted : CodeLook.good)),
             ]),
           ),
         ),
         if (!_bySms) const SizedBox(height: 12),
         _title(_bySms ? 'Login with mobile number' : 'Sign in', key: const Key('login-wa-title')),
         const SizedBox(height: 10),
-        Text(_bySms ? 'Enter the mobile number registered for you. We send a 6-digit code by SMS.' : 'Enter your mobile number. We send a 6-digit code on WhatsApp.', style: TextStyle(fontSize: 14.5, color: _l.muted, height: 1.35)),
+        Text(_bySms ? 'Enter the mobile number registered for you. We send a 6-digit code by SMS.' : 'Enter your mobile number. We send a 6-digit code on WhatsApp.', style: TextStyle(fontSize: 14, color: _l.muted, height: 1.35)),
         MrLine(_bySms ? 'तुमच्यासाठी नोंदलेला मोबाइल नंबर टाका – SMS ने 6 अंकी code येईल.' : 'तुमचा मोबाइल नंबर टाका – WhatsApp वर 6 अंकी code येईल.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: _l.muted)),
         _lab('Mobile number'),
         TextField(
@@ -1238,15 +1238,15 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             if (_localErr.isNotEmpty) setState(() => _localErr = '');
           },
           onSubmitted: (_) => _waAsk(),
-          decoration: _dec('10-digit number', Icons.phone_iphone_rounded).copyWith(
+          decoration: _dec('10-digit number', Icons.phone_iphone_outlined).copyWith(
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 14, right: 10),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.phone_iphone_rounded, color: _l.muted),
+                Icon(Icons.phone_iphone_outlined, color: _l.muted),
                 const SizedBox(width: 8),
                 m.Text('+91', style: _typed.copyWith(color: _l.muted)),
                 const SizedBox(width: 10),
-                Container(width: 1, height: 22, color: _l.line),
+                Container(width: 1, height: 22, color: fillOf(_l.line)),
               ]),
             ),
           ),
@@ -1262,7 +1262,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     final n = _waCode.text.length, still = MediaQuery.of(context).disableAnimations;
     final say = switch (_cs) {
       CodeState.checking => ('Verifying…', _l.muted),
-      CodeState.ok => ('Verified – signing you in', _l.dark ? const Color(0xFF3157C2) : CodeLook.good),
+      CodeState.ok => ('Verified – signing you in', _l.dark ? C.muted : CodeLook.good),
       CodeState.bad => (_waSay, _l.bad),
       CodeState.idle => ('You are signed in as soon as the 6th digit is in.', _l.muted),
     };
@@ -1275,13 +1275,13 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-        decoration: BoxDecoration(color: _l.dark ? const Color(0x1F1D3474) : const Color(0xFFEEF3FF), borderRadius: BorderRadius.circular(14), border: Border.all(color: _l.dark ? const Color(0x401D3474) : const Color(0xFFCDD5EB))),
+        decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
         child: Row(children: [
-          Icon(Icons.check_circle_rounded, size: 18, color: _l.dark ? const Color(0xFF3157C2) : CodeLook.good),
+          Icon(Icons.check_circle_outlined, size: 18, color: _l.dark ? C.muted : CodeLook.good),
           const SizedBox(width: 8),
-          Text('Sent to', style: TextStyle(fontSize: 13.5, color: _l.muted)),
+          Text('Sent to', style: TextStyle(fontSize: 14, color: _l.muted)),
           const SizedBox(width: 6),
-          Expanded(child: m.Text('+91 ${_waTo.substring(0, 5)} ${_waTo.substring(5)}', key: const Key('login-wa-to'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _l.ink, letterSpacing: .3))),
+          Expanded(child: m.Text('+91 ${_waTo.substring(0, 5)} ${_waTo.substring(5)}', key: const Key('login-wa-to'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _l.ink, letterSpacing: .3))),
           _link('Change', key: const Key('login-wa-change'), onTap: _busy && _cs != CodeState.bad ? null : _waBack),
         ]),
       ),
@@ -1291,7 +1291,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         focusNode: _waFocus,
         state: _cs,
         fieldKey: const Key('login-wa-code'),
-        look: CodeLook(card: _l.card, line: _l.line, ink: _l.ink, focus: kCrestGold, bad: _l.bad, badSoft: _l.dark ? const Color(0x33E5484D) : C.redSoft),
+        look: CodeLook(card: _l.card, line: _l.line, ink: _l.ink, focus: kCrestGold, bad: _l.bad, badSoft: C.redSoft),
       ),
       const SizedBox(height: 10),
       CodeTrack(count: n, bad: _cs == CodeState.bad, line: _l.line),
@@ -1304,10 +1304,10 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             const SizedBox(width: 8),
           ],
           if (_cs == CodeState.ok) ...[
-            Icon(Icons.verified_rounded, size: 17, color: say.$2),
+            Icon(Icons.verified_outlined, size: 17, color: say.$2),
             const SizedBox(width: 6),
           ],
-          Expanded(child: Text(say.$1, key: const Key('login-wa-state'), style: TextStyle(fontSize: 13.5, fontWeight: _cs == CodeState.idle ? FontWeight.w500 : FontWeight.w700, color: say.$2, height: 1.35))),
+          Expanded(child: Text(say.$1, key: const Key('login-wa-state'), style: TextStyle(fontSize: 14, fontWeight: _cs == CodeState.idle ? FontWeight.w500 : FontWeight.w600, color: say.$2, height: 1.35))),
         ]),
       ),
       if (_cs == CodeState.idle) _left(), // (25-11-2026) how many more codes
@@ -1315,7 +1315,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       const SizedBox(height: 6),
       Row(children: [
         if (_wait > 0)
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12), child: Text('Send again in ${_wait ~/ 60}:${(_wait % 60).toString().padLeft(2, '0')}', key: const Key('login-wa-wait'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _l.faint)))
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12), child: Text('Send again in ${_wait ~/ 60}:${(_wait % 60).toString().padLeft(2, '0')}', key: const Key('login-wa-wait'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _l.faint)))
         else
           _link('Send again', key: const Key('login-wa-again'), onTap: _busy ? null : _waAsk),
         const Spacer(),
@@ -1327,7 +1327,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
   /// "No WhatsApp code? Use email and password" – always one tap away.
   Widget _waAlt() => Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Text(_bySms ? 'No code?' : 'No WhatsApp code?', style: TextStyle(fontSize: 13.5, color: _l.muted)),
+        Text(_bySms ? 'No code?' : 'No WhatsApp code?', style: TextStyle(fontSize: 14, color: _l.muted)),
         _link('Use email and password', key: const Key('login-wa-pw'), onTap: _busy && _cs != CodeState.bad ? null : () => _waWay(false)),
       ]);
 
@@ -1353,7 +1353,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           onSubmitted: (_) {
             if (!_sent) _otpAsk();
           },
-          decoration: _dec('name@company.com', Icons.mail_outline_rounded),
+          decoration: _dec('name@company.com', Icons.mail_outlined),
         ),
         if (_sent) ...[
           const SizedBox(height: 10),
@@ -1371,7 +1371,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               if (_localErr.isNotEmpty) setState(() => _localErr = '');
             },
             onSubmitted: (_) => _otpGo(),
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 4, color: _l.ink),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: 4, color: _l.ink),
             decoration: _dec('', Icons.pin_outlined),
           ),
         ],
@@ -1390,23 +1390,23 @@ class _WaMark extends StatelessWidget {
   final bool filled;
   @override
   Widget build(BuildContext context) => filled
-      ? Container(width: size, height: size, decoration: const BoxDecoration(color: Color(0xFF27469B), shape: BoxShape.circle), child: Icon(Icons.chat_bubble_rounded, size: size * .56, color: Colors.white))
-      : Icon(Icons.chat_rounded, size: size, color: const Color(0xFF203A81));
+      ? Container(width: size, height: size, decoration: const BoxDecoration(color: C.brandLift, shape: BoxShape.circle), child: Icon(Icons.chat_bubble_outline_rounded, size: size * .56, color: Colors.white))
+      : Icon(Icons.chat_outlined, size: size, color: C.brandInk);
 }
 
 /// The colours of the sign-in: light or dark, as the phone is (the navy at the top is in both).
 class _Look {
   const _Look(this.dark);
   final bool dark;
-  Color get page => dark ? const Color(0xFF0B1024) : const Color(0xFFFAFAFC);
-  Color get card => dark ? const Color(0xFF151B33) : Colors.white;
-  Color get line => dark ? const Color(0xFF2B3454) : const Color(0xFFE1E5EF);
-  Color get ink => dark ? const Color(0xFFF4F6FC) : const Color(0xFF0F1830);
-  Color get muted => dark ? const Color(0xFFA7B0CA) : const Color(0xFF59647E);
-  Color get faint => dark ? const Color(0xFF727B9A) : const Color(0xFF98A1B8);
-  Color get gold => dark ? kCrestGold : const Color(0xFFA9741A);
-  Color get bad => dark ? const Color(0xFFFF9A92) : C.red;
-  List<Color> get head => dark ? const [Color(0xFF080B1C), Color(0xFF161B36), Color(0xFF1D2F74)] : const [Color(0xFF0E1638), Color(0xFF1A2C68), Color(0xFF21398A)];
+  Color get page => C.bg;
+  Color get card => C.card;
+  Color get line => C.track;
+  Color get ink => C.ink;
+  Color get muted => C.muted;
+  Color get faint => C.faint;
+  Color get gold => C.gold;
+  Color get bad => C.red;
+  List<Color> get head => const [Color(0xFF070D24), Color(0xFF16286A), Color(0xFF24408A)]; // the one brand gradient (Royal.blue)
 }
 
 /// The big gold button; while signing in it shows a turning ring.
@@ -1416,14 +1416,14 @@ class _SignInButton extends StatelessWidget {
   final VoidCallback onTap;
   final String label;
   final Key buttonKey;
-  static const _ink = Color(0xFF2A1D00);
+  static const _ink = C.onBrand;
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
           // (the shine: a pale streak across the gold)
-          gradient: const LinearGradient(begin: Alignment(-1, -.6), end: Alignment(1, .6), colors: [Color(0xFFF3D477), Color(0xFFE9C45A), Color(0xFFF9E7AE), Color(0xFFE2B548), Color(0xFFBE8A14)], stops: [0, .18, .26, .5, 1]),
-          boxShadow: [BoxShadow(color: kCrestGoldDeep.withValues(alpha: .35), blurRadius: 18, offset: const Offset(0, 9))],
+          gradient: const LinearGradient(begin: Alignment(-1, -.6), end: Alignment(1, .6), colors: [C.brand, C.brandLift]),
+          boxShadow: [const BoxShadow(color: C.shadow, blurRadius: 12, offset: Offset(0, 4))],
         ),
         child: FilledButton(
           key: buttonKey,
@@ -1434,7 +1434,7 @@ class _SignInButton extends StatelessWidget {
             child: busy
                 ? const SizedBox(key: ValueKey('busy'), width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3, color: _ink))
                 : Row(key: const ValueKey('go'), mainAxisSize: MainAxisSize.min, children: [
-                    Text(label, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: _ink)),
+                    Text(label, style: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: _ink)),
                     const SizedBox(width: 10),
                     const Icon(Icons.arrow_forward_rounded, color: _ink),
                   ]),

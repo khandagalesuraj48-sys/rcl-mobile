@@ -459,12 +459,12 @@ class _EntryFormState extends State<EntryForm> {
           child: Container(
             key: Key(key),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: bad ? C.redSoft : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: bad ? C.red.withValues(alpha: .4) : C.line)),
+            decoration: BoxDecoration(color: bad ? C.redSoft : C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: bad ? C.red.withValues(alpha: .4) : C.line)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(head, style: const TextStyle(fontSize: 12, color: C.muted)),
-              Text(fmt(open), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              Text('after ${fmt(after)} $_unit', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-              if (note.isNotEmpty) Text(note, style: TextStyle(fontSize: 12, color: bad ? C.red : C.muted, fontWeight: FontWeight.w700)),
+              Text(head, style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text(fmt(open), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              Text('after ${fmt(after)} $_unit', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              if (note.isNotEmpty) Text(note, style: TextStyle(fontSize: 13, color: bad ? C.red : C.muted, fontWeight: FontWeight.w600)),
             ]),
           ),
         );
@@ -503,11 +503,11 @@ class _EntryFormState extends State<EntryForm> {
       key: const Key('f-tc'),
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFDBA74))),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Tank check due', mr: 'Tank check करायचा आहे', style: const TextStyle(color: Color(0xFF9A3412), fontWeight: FontWeight.w800)),
+        Text('Tank check due', mr: 'Tank check करायचा आहे', style: const TextStyle(color: C.bad, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
-        Text('$last, a check every ${t['days']} days. Measure the tank before filling.', style: const TextStyle(color: Color(0xFF7C2D12), fontSize: 13)),
+        Text('$last, a check every ${t['days']} days. Measure the tank before filling.', style: const TextStyle(color: C.bad, fontSize: 13)),
         const SizedBox(height: 8),
         TextField(key: const Key('f-tc-ph'), controller: tcPh, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Diesel found in the tank before filling (L)'))),
         const SizedBox(height: 8),
@@ -944,7 +944,7 @@ class _EntryFormState extends State<EntryForm> {
           insetPadding: const EdgeInsets.all(12),
           clipBehavior: Clip.antiAlias,
           child: Stack(children: [
-            InteractiveViewer(maxScale: 5, child: b.jpg != null ? Image.memory(b.jpg!) : Image.network(b.url, errorBuilder: (_, __, ___) => const Padding(padding: EdgeInsets.all(40), child: Icon(Icons.receipt_long_rounded, size: 60, color: C.faint)))),
+            InteractiveViewer(maxScale: 5, child: b.jpg != null ? Image.memory(b.jpg!) : Image.network(b.url, errorBuilder: (_, __, ___) => const Padding(padding: EdgeInsets.all(40), child: Icon(Icons.receipt_long_outlined, size: 60, color: C.faint)))),
             Positioned(right: 4, top: 4, child: IconButton.filled(onPressed: () => Navigator.pop(c), icon: const Icon(Icons.close_rounded))),
           ]),
         ),
@@ -952,7 +952,7 @@ class _EntryFormState extends State<EntryForm> {
 
   Widget _billTile(int i, _Bill b) => Container(
         key: Key('bill-$i'),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: b.busy ? C.line : C.green, width: 1.5)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: b.busy ? C.line : C.green, width: 1.5)),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(14.5),
           child: Stack(fit: StackFit.expand, children: [
@@ -960,11 +960,11 @@ class _EntryFormState extends State<EntryForm> {
               onTap: () => _billBig(b),
               child: b.jpg != null
                   ? Image.memory(b.jpg!, fit: BoxFit.cover, gaplessPlayback: true)
-                  : Image.network(b.url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: C.bg, child: Center(child: Icon(Icons.receipt_long_rounded, size: 34, color: C.faint)))),
+                  : Image.network(b.url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: C.bg, child: Center(child: Icon(Icons.receipt_long_outlined, size: 34, color: C.faint)))),
             ),
-            Positioned(left: 0, right: 0, bottom: 0, child: Container(color: const Color(0xAA000000), padding: const EdgeInsets.symmetric(vertical: 3), child: Text('Bill copy ${i + 1}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)))),
+            Positioned(left: 0, right: 0, bottom: 0, child: Container(color: const Color(0xAA000000), padding: const EdgeInsets.symmetric(vertical: 3), child: Text('Bill copy ${i + 1}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
             if (b.busy) const ColoredBox(color: Color(0x66FFFFFF), child: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3)))),
-            if (!b.busy) const Positioned(right: 6, top: 6, child: CircleAvatar(radius: 11, backgroundColor: C.green, child: Icon(Icons.check_rounded, size: 15, color: Colors.white))),
+            if (!b.busy) const Positioned(right: 6, top: 6, child: CircleAvatar(radius: 11, backgroundColor: C.brand, child: Icon(Icons.check_rounded, size: 15, color: Colors.white))),
             if (!b.busy)
               Positioned(
                 left: 2,
@@ -973,7 +973,7 @@ class _EntryFormState extends State<EntryForm> {
                   key: Key('bill-x-$i'),
                   tooltip: tr('Take this copy out'),
                   visualDensity: VisualDensity.compact,
-                  style: IconButton.styleFrom(backgroundColor: const Color(0xC80F172A), foregroundColor: Colors.white, minimumSize: const Size(30, 30), padding: EdgeInsets.zero),
+                  style: IconButton.styleFrom(backgroundColor: const Color(0xC80A112C), foregroundColor: Colors.white, minimumSize: const Size(30, 30), padding: EdgeInsets.zero),
                   onPressed: () => setState(() {
                     bills.remove(b);
                     billChanged = true;
@@ -990,19 +990,19 @@ class _EntryFormState extends State<EntryForm> {
         onTap: billPicking ? null : () => _addBills(camera),
         radius: 16,
         shadow: false,
-        border: C.blue.withValues(alpha: .45),
+        border: C.track,
         padding: const EdgeInsets.all(8),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(camera ? Icons.photo_camera_rounded : Icons.photo_library_rounded, size: 30, color: C.blue),
+          Icon(camera ? Icons.photo_camera_outlined : Icons.photo_library_outlined, size: 30, color: C.blue),
           const SizedBox(height: 6),
-          Text(camera ? 'Take photo' : 'Choose photos', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-          Text(camera ? 'camera' : 'several at once', textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+          Text(camera ? 'Take photo' : 'Choose photos', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          Text(camera ? 'camera' : 'several at once', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: C.muted)),
         ]),
       );
 
   Widget _bills() {
     final add = (billMode == 'new' || billMode == 'edit') && bills.length < kBillMax;
-    Widget note(String t) => Container(alignment: Alignment.center, padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(16)), child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: C.muted)));
+    Widget note(String t) => Container(alignment: Alignment.center, padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(16)), child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: C.muted)));
     return GridView.count(
       key: const Key('bills'),
       crossAxisCount: 3,
@@ -1010,7 +1010,7 @@ class _EntryFormState extends State<EntryForm> {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
-      childAspectRatio: .82,
+      childAspectRatio: .74, // (UI V3) room for its two lines
       children: [
         for (var i = 0; i < bills.length; i++) _billTile(i, bills[i]),
         if (billMode == 'loading') note('Loading the bill copies'),
@@ -1372,12 +1372,12 @@ class _EntryFormState extends State<EntryForm> {
               duration: const Duration(milliseconds: 520),
               curve: Curves.elasticOut,
               builder: (_, v, ch) => Transform.scale(scale: v, child: ch),
-              child: Container(width: 76, height: 76, decoration: BoxDecoration(color: k.soft, shape: BoxShape.circle), child: Icon(Icons.check_rounded, color: k.color, size: 46)),
+              child: Container(width: 76, height: 76, decoration: BoxDecoration(color: fillOf(k.soft), shape: BoxShape.circle), child: Icon(Icons.check_rounded, color: k.color, size: 46)),
             ),
             const SizedBox(height: 14),
-            TwoLang('${k.en} saved', 'नोंद झाली', size: 21, weight: FontWeight.w700, align: CrossAxisAlignment.center),
+            TwoLang('${k.en} saved', 'नोंद झाली', size: 21, weight: FontWeight.w600, align: CrossAxisAlignment.center),
             const SizedBox(height: 10),
-            Text([id, if ((d['no'] ?? '').toString().isNotEmpty) d['no'].toString(), '${fmtNum(asNum(d['qty']))} ${_unit == 'kg' ? 'kg' : 'L'}', if (asNum(d['amount']) != null) '₹ ${fmtNum(asNum(d['amount']))} · ${d['source']}', showDate(d['date']?.toString())].where((e) => e.isNotEmpty).join('  ·  '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: C.muted)),
+            Text([id, if ((d['no'] ?? '').toString().isNotEmpty) d['no'].toString(), '${fmtNum(asNum(d['qty']))} ${_unit == 'kg' ? 'kg' : 'L'}', if (asNum(d['amount']) != null) '₹ ${fmtNum(asNum(d['amount']))} · ${d['source']}', showDate(d['date']?.toString())].where((e) => e.isNotEmpty).join('  ·  '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: C.muted)),
             if ((d['photos'] as List?)?.isNotEmpty == true)
               Padding(padding: const EdgeInsets.only(top: 6), child: Text(issue ? (_ho ? 'Photos: ${(d['photos'] as List).length}' : 'Photos: ${(d['photos'] as List).length} of 4') : '${tr('Bill copy')}: ${(d['photos'] as List).length}', style: const TextStyle(color: C.muted))),
             const SizedBox(height: 22),
@@ -1392,7 +1392,7 @@ class _EntryFormState extends State<EntryForm> {
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: k.color, minimumSize: const Size.fromHeight(52)), onPressed: () => Navigator.pop(c), child: const Text('One more'))),
+              Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: fillOf(k.color), minimumSize: const Size.fromHeight(52)), onPressed: () => Navigator.pop(c), child: const Text('One more'))),
             ]),
           ]),
         ),
@@ -1403,7 +1403,7 @@ class _EntryFormState extends State<EntryForm> {
         padding: const EdgeInsets.only(top: Sp.block, bottom: Sp.label, left: 2),
         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Flexible(child: Text(en, mr: mr, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.ink))),
-          if (mr.isNotEmpty) MrLine('  $mr', style: const TextStyle(fontFamily: 'NotoDeva', fontSize: 12.5, color: C.muted)),
+          if (mr.isNotEmpty) MrLine('  $mr', style: const TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: C.muted)),
         ]),
       );
 
@@ -1415,9 +1415,9 @@ class _EntryFormState extends State<EntryForm> {
             selected: it.$1 == value,
             onSelected: (_) => onPick(it.$1),
             showCheckmark: false,
-            labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5, color: it.$1 == value ? Colors.white : C.ink),
-            selectedColor: color ?? k.color,
-            backgroundColor: Colors.white,
+            labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: it.$1 == value ? Colors.white : C.ink),
+            selectedColor: C.brand,
+            backgroundColor: C.card,
             side: BorderSide(color: it.$1 == value ? (color ?? k.color) : C.line),
             shape: const StadiumBorder(),
             padding: EdgeInsets.symmetric(horizontal: dense ? 4 : 10, vertical: dense ? 6 : 8),
@@ -1458,7 +1458,7 @@ class _EntryFormState extends State<EntryForm> {
         shadow: false,
         padding: EdgeInsets.symmetric(horizontal: tight ? 12 : 16, vertical: 14),
         child: Row(children: [
-          Icon(Icons.calendar_month_rounded, color: C.green, size: tight ? 20 : 24),
+          Icon(Icons.calendar_month_outlined, color: C.green, size: tight ? 20 : 24),
           SizedBox(width: tight ? 8 : 12),
           Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(showDate(date), maxLines: 1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)))),
           if (date == SessionScope.read(context).today) ...[const SizedBox(width: 6), const Pill('Today')],
@@ -1480,8 +1480,8 @@ class _EntryFormState extends State<EntryForm> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
           onChanged: (_) => setState(() => aiPut.remove(amount)),
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-          decoration: InputDecoration(hintText: '0.00', prefixText: '₹ ', fillColor: aiPut.contains(amount) ? C.blueSoft : Colors.white, helperText: aiPut.contains(amount) ? tr('Read from the dispenser photo – check it') : null)),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          decoration: InputDecoration(hintText: '0.00', prefixText: '₹ ', fillColor: aiPut.contains(amount) ? C.blueSoft : C.card, helperText: aiPut.contains(amount) ? tr('Read from the dispenser photo – check it') : null)),
       _label(_unit == 'kg' ? 'Rate (₹ per kg)' : 'Rate (₹ per litre)', 'दर'),
       TextField(
           key: const Key('d-rate'),
@@ -1495,7 +1495,7 @@ class _EntryFormState extends State<EntryForm> {
       if (source == kCash) const InfoLine('Paid in Cash – no card balance changes.', icon: Icons.payments_outlined)
       else if (c != null)
         InfoLine(a == null ? 'Card ${c.name} – balance now ₹ ${fmtNum(base)}' : 'Card ${c.name} – balance now ₹ ${fmtNum(base)} → after this fill ₹ ${fmtNum(after)}${after < 0 ? ' – not enough on the card (the fill is still saved)' : ''}',
-            bad: a != null && after < 0, icon: Icons.credit_card_rounded),
+            bad: a != null && after < 0, icon: Icons.credit_card_outlined),
     ];
   }
 
@@ -1517,7 +1517,7 @@ class _EntryFormState extends State<EntryForm> {
               driverAuto = false;
             },
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(hintText: tr('Name (optional)'), prefixIcon: Icon(Icons.person_outline_rounded))),
+            decoration: InputDecoration(hintText: tr('Name (optional)'), prefixIcon: Icon(Icons.person_outlined))),
       );
 
   /// (3.44.0) the unit of what is typed: kg for CNG, litres for the others
@@ -1529,7 +1529,7 @@ class _EntryFormState extends State<EntryForm> {
 
   Widget _qtyField() => Container(
         padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
-        decoration: BoxDecoration(color: aiPut.contains(qty) ? C.blueSoft : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: aiPut.contains(qty) ? C.blue : C.line)),
+        decoration: BoxDecoration(color: aiPut.contains(qty) ? C.blueSoft : C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: aiPut.contains(qty) ? C.blue : C.line)),
         child: Row(children: [
           Pic(k.pic, size: 34),
           const SizedBox(width: 12),
@@ -1539,7 +1539,7 @@ class _EntryFormState extends State<EntryForm> {
               controller: qty,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
               onChanged: (_) => setState(() => aiPut.remove(qty)),
               decoration: const InputDecoration(hintText: '0', border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: EdgeInsets.symmetric(vertical: 10)),
             ),
@@ -1571,8 +1571,8 @@ class _EntryFormState extends State<EntryForm> {
                 label: RichText(textScaler: MediaQuery.textScalerOf(context), text: TextSpan(text: x.id, style: DefaultTextStyle.of(context).style.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: C.ink))),
                 selected: machine?.id == x.id,
                 showCheckmark: false,
-                selectedColor: C.greenSoft,
-                side: BorderSide(color: machine?.id == x.id ? C.green : C.line, width: machine?.id == x.id ? 2 : 1),
+                selectedColor: C.brand,
+                side: BorderSide(color: machine?.id == x.id ? C.brandInk : C.track, width: machine?.id == x.id ? 1.6 : 1),
                 onSelected: (_) {
                   HapticFeedback.selectionClick();
                   _useMachine(x);
@@ -1601,8 +1601,8 @@ class _EntryFormState extends State<EntryForm> {
           child: m == null
               ? const TwoLang('Pick the machinery', 'यंत्र निवडा', color: C.muted)
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(m.id, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                  Text([if (m.name.isNotEmpty && m.name != m.id) m.name, m.type, m.owner].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 13.5)),
+                  Text(m.id, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  Text([if (m.name.isNotEmpty && m.name != m.id) m.name, m.type, m.owner].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 14)),
                 ]),
         ),
         const Icon(Icons.unfold_more_rounded, color: C.muted),
@@ -1640,15 +1640,15 @@ class _EntryFormState extends State<EntryForm> {
     final ink = has ? Colors.white : C.ink, soft = has ? Colors.white70 : C.muted;
     return SizedBox(
       width: wide ? null : 72,
-      height: wide ? 64 : 58,
+      height: 66,
       child: Press(
         key: Key('photo-${pk.key}'),
         onTap: () => _shoot(pk),
         radius: 16,
         shadow: false,
         padding: EdgeInsets.zero,
-        color: has ? Colors.white : k.soft,
-        border: done ? C.green : has ? C.line : k.color.withValues(alpha: .55),
+        color: has ? C.card : k.soft,
+        border: done ? C.ok : C.track,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
           child: Stack(fit: StackFit.expand, children: [
@@ -1658,24 +1658,24 @@ class _EntryFormState extends State<EntryForm> {
               padding: const EdgeInsets.fromLTRB(5, 4, 5, 4),
               child: wide
                   ? Row(children: [
-                      if (!has) Icon(onComputer ? Icons.photo_library_rounded : Icons.photo_camera_rounded, size: 20, color: k.color),
+                      if (!has) Icon(onComputer ? Icons.photo_library_outlined : Icons.photo_camera_outlined, size: 20, color: k.color),
                       if (!has) const SizedBox(width: 6),
                       Expanded(
                         child: Column(mainAxisAlignment: has ? MainAxisAlignment.end : MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(pk.en, mr: pk.mr, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: ink))),
-                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(state, maxLines: 1, style: TextStyle(fontSize: 10.5, color: soft))),
+                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(pk.en, mr: pk.mr, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: ink))),
+                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(state, maxLines: 1, style: TextStyle(fontSize: 13, color: soft))),
                         ]),
                       ),
                     ])
                   : Column(mainAxisAlignment: has ? MainAxisAlignment.end : MainAxisAlignment.center, children: [
-                      if (!has) Icon(onComputer ? Icons.photo_library_rounded : Icons.photo_camera_rounded, size: 16, color: k.color),
-                      FittedBox(fit: BoxFit.scaleDown, child: Text(pk.en, mr: pk.mr, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 10.5, color: ink))),
-                      FittedBox(fit: BoxFit.scaleDown, child: Text(state, maxLines: 1, style: TextStyle(fontSize: 9, color: soft))),
+                      if (!has) Icon(onComputer ? Icons.photo_library_outlined : Icons.photo_camera_outlined, size: 16, color: k.color),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(pk.en, mr: pk.mr, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: ink))),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(state, maxLines: 1, style: TextStyle(fontSize: 13, color: soft))),
                     ]),
             ),
             if (sh?.busy == true) const Positioned(right: 5, top: 5, child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))),
-            if (done) const Positioned(right: 4, top: 4, child: CircleAvatar(radius: 9, backgroundColor: C.green, child: Icon(Icons.check_rounded, size: 13, color: Colors.white))),
-            if (here && !done) const Positioned(right: 4, top: 4, child: CircleAvatar(radius: 9, backgroundColor: C.amber, child: Icon(Icons.smartphone_rounded, size: 12, color: Colors.white))),
+            if (done) const Positioned(right: 4, top: 4, child: CircleAvatar(radius: 9, backgroundColor: C.brand, child: Icon(Icons.check_rounded, size: 13, color: Colors.white))),
+            if (here && !done) const Positioned(right: 4, top: 4, child: CircleAvatar(radius: 9, backgroundColor: C.brand, child: Icon(Icons.smartphone_outlined, size: 12, color: Colors.white))),
           ]),
         ),
       ),
@@ -1989,7 +1989,7 @@ class _EntryFormState extends State<EntryForm> {
           title: Row(children: [
             PicDisc(k.pic),
             const SizedBox(width: 10),
-            Expanded(child: TwoLang('New ${k.en}', k.mr, size: 19, weight: FontWeight.w700, color: Colors.white)),
+            Expanded(child: TwoLang('New ${k.en}', k.mr, size: 19, weight: FontWeight.w600, color: Colors.white)),
           ]),
           actions: withAsk([GuideButton('diesel')]),
         ),
@@ -2030,9 +2030,9 @@ class _EntryFormState extends State<EntryForm> {
                 flex: 3,
                 child: FilledButton.icon(
                   key: Key(last ? 'ho-save' : 'ho-next'),
-                  style: FilledButton.styleFrom(backgroundColor: C.green),
+                  style: FilledButton.styleFrom(backgroundColor: C.brand),
                   onPressed: busy ? null : (last ? _save : _hoNext),
-                  icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : Icon(last ? Icons.check_circle_rounded : Icons.arrow_forward_rounded),
+                  icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : Icon(last ? Icons.check_circle_outlined : Icons.arrow_forward_rounded),
                   label: Text(last ? (busy ? 'Saving…' : _sends ? 'Send to verification' : 'Save') : 'Next', mr: last ? '' : 'पुढे'),
                 ),
               ),
@@ -2043,11 +2043,11 @@ class _EntryFormState extends State<EntryForm> {
     );
   }
 
-  Widget _hoTitle(String en, String mr) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 4, left: 2), child: TwoLang(en, mr, size: 21, weight: FontWeight.w800));
+  Widget _hoTitle(String en, String mr) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 4, left: 2), child: TwoLang(en, mr, size: 21, weight: FontWeight.w600));
 
   Widget _sec(String en, String mr) => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 8, left: 2),
-        child: Text(en, mr: mr, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: C.muted, letterSpacing: .4)),
+        child: Text(en, mr: mr, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted, letterSpacing: .4)),
       );
 
   /// A note under the photos: blue = what was read; amber = what to check
@@ -2055,11 +2055,11 @@ class _EntryFormState extends State<EntryForm> {
         key: key,
         margin: const EdgeInsets.only(top: 10),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: warn ? const Color(0xFFFFF7E6) : C.blueSoft, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: warn ? C.inset : C.blueSoft, borderRadius: BorderRadius.circular(14)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(warn ? Icons.error_outline_rounded : Icons.auto_awesome_rounded, color: warn ? const Color(0xFF9A5B00) : C.blue, size: 20),
+          Icon(warn ? Icons.error_outline_rounded : Icons.auto_awesome_outlined, color: warn ? C.gold : C.blue, size: 20),
           const SizedBox(width: 8),
-          Expanded(child: Text(t, style: TextStyle(fontSize: 13.5, color: warn ? const Color(0xFF7A4A00) : C.blue, height: 1.35, fontWeight: FontWeight.w600))),
+          Expanded(child: Text(t, style: TextStyle(fontSize: 14, color: warn ? C.gold : C.blue, height: 1.35, fontWeight: FontWeight.w600))),
         ]),
       );
 
@@ -2067,9 +2067,9 @@ class _EntryFormState extends State<EntryForm> {
   Widget _stateDot(_Shot sh) => sh.busy
       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
       : sh.path.isNotEmpty
-          ? const CircleAvatar(radius: 11, backgroundColor: C.green, child: Icon(Icons.check_rounded, size: 15, color: Colors.white))
+          ? const CircleAvatar(radius: 11, backgroundColor: C.brand, child: Icon(Icons.check_rounded, size: 15, color: Colors.white))
           : sh.onPhone
-              ? const CircleAvatar(radius: 11, backgroundColor: C.amber, child: Icon(Icons.smartphone_rounded, size: 13, color: Colors.white))
+              ? const CircleAvatar(radius: 11, backgroundColor: C.brand, child: Icon(Icons.smartphone_outlined, size: 13, color: Colors.white))
               : const SizedBox.shrink();
 
   /// A reading box (KM / Hrs): blue while it holds what the AI read
@@ -2092,9 +2092,9 @@ class _EntryFormState extends State<EntryForm> {
                 const SizedBox(width: 2),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const TwoLang('Meter changed', 'मीटर बदलला', size: 15, weight: FontWeight.w700),
+                    const TwoLang('Meter changed', 'मीटर बदलला', size: 15, weight: FontWeight.w600),
                     Text(bi('The machinery got a new meter – type the new meter\'s reading; the old meter\'s last reading is not checked.', 'नवीन meter बसवला – नवीन meter चे reading टाका; जुन्या meter चे शेवटचे reading तपासले जात नाही.', '\n'),
-                        style: const TextStyle(fontSize: 12, color: C.muted, height: 1.3)),
+                        style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
                   ]),
                 ),
               ]),
@@ -2107,9 +2107,9 @@ class _EntryFormState extends State<EntryForm> {
         controller: c,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
         onChanged: (_) => setState(() => aiPut.remove(c)),
-        decoration: InputDecoration(hintText: hint, prefixIcon: Icon(icon), fillColor: aiPut.contains(c) ? C.blueSoft : Colors.white, helperText: aiPut.contains(c) ? tr('Read by Lion from the photo – check it') : null),
+        decoration: InputDecoration(hintText: hint, prefixIcon: Icon(icon), fillColor: aiPut.contains(c) ? C.blueSoft : C.card, helperText: aiPut.contains(c) ? tr('Read by Lion from the photo – check it') : null),
       );
 
   /// A number of the fill (litres, rate, amount): blue while it holds what the AI read; typing makes it his
@@ -2120,12 +2120,12 @@ class _EntryFormState extends State<EntryForm> {
           controller: c,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-          style: TextStyle(fontSize: big ? 26 : 21, fontWeight: FontWeight.w800),
+          style: TextStyle(fontSize: big ? 24 : 20, fontWeight: FontWeight.w600),
           onChanged: (v) => setState(() {
             aiPut.remove(c);
             then?.call(v);
           }),
-          decoration: InputDecoration(hintText: '0.00', prefixText: money ? '₹ ' : null, fillColor: aiPut.contains(c) ? C.blueSoft : Colors.white),
+          decoration: InputDecoration(hintText: '0.00', prefixText: money ? '₹ ' : null, fillColor: aiPut.contains(c) ? C.blueSoft : C.card),
         ),
       ]);
 
@@ -2137,7 +2137,7 @@ class _EntryFormState extends State<EntryForm> {
     final a = s.accountOf(c), base = a?.balance ?? c.balance, amt = asNum(amount.text), after = base - (amt ?? 0);
     final who = a != null ? 'Account balance' : 'Card ${c.name} – balance';
     final t = amt == null ? '$who ₹ ${fmtNum(base)}' : '$who ₹ ${fmtNum(base)} → after this fill ₹ ${fmtNum(after)}${after < 0 ? ' – not enough (the fill is still saved)' : ''}';
-    return InfoLine(save ? '$t\nThe entry is kept on card ${_cardWord(c)} (${machine?.id ?? ''}).' : t, key: const Key('ho-bal'), bad: amt != null && after < 0, icon: Icons.account_balance_wallet_rounded);
+    return InfoLine(save ? '$t\nThe entry is kept on card ${_cardWord(c)} (${machine?.id ?? ''}).' : t, key: const Key('ho-bal'), bad: amt != null && after < 0, icon: Icons.account_balance_wallet_outlined);
   }
 
   // ---------- step 1: the vehicle and its dashboard ----------
@@ -2167,7 +2167,7 @@ class _EntryFormState extends State<EntryForm> {
         const SizedBox(height: 12),
         _bigShot('dash', 'Dashboard photo – Lion reads the KM', 'Dashboard चा फोटो – Lion KM वाचेल'),
         if (!m.debit && m.dieselWay.isNotEmpty) ...[
-          if (hasKm(way)) ...[_label('KM reading', 'KM रीडिंग'), _readBox(km, 'ho-km', _mchHint('lastKm', tr('Odometer km')), Icons.speed_rounded)],
+          if (hasKm(way)) ...[_label('KM reading', 'KM रीडिंग'), _readBox(km, 'ho-km', _mchHint('lastKm', tr('Odometer km')), Icons.speed_outlined)],
           if (hasHr(way)) ...[_label('Hour meter', 'तास मीटर'), _readBox(hr, 'ho-hr', _mchHint('lastHr', tr('Hours')), Icons.timer_outlined)],
           if (hasKm(way) || hasHr(way)) _mchBox('ho-mch'),
           Padding(
@@ -2203,9 +2203,9 @@ class _EntryFormState extends State<EntryForm> {
             if (has) Image.memory(sh!.jpg!, fit: BoxFit.cover, gaplessPlayback: true)
             else
               Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(onComputer ? Icons.photo_library_rounded : Icons.photo_camera_rounded, size: 42, color: k.color),
+                Icon(onComputer ? Icons.photo_library_outlined : Icons.photo_camera_outlined, size: 42, color: k.color),
                 const SizedBox(height: 8),
-                Text(onComputer ? 'Choose the photo' : 'Take the photo', mr: 'फोटो काढा', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: k.color)),
+                Text(onComputer ? 'Choose the photo' : 'Take the photo', mr: 'फोटो काढा', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: k.color)),
               ]),
             Positioned(
               left: 10,
@@ -2213,8 +2213,8 @@ class _EntryFormState extends State<EntryForm> {
               bottom: 10,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                decoration: BoxDecoration(color: has ? Colors.black54 : Colors.white.withValues(alpha: .9), borderRadius: BorderRadius.circular(12)),
-                child: Text(en, mr: mr, textAlign: TextAlign.center, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: has ? Colors.white : C.ink)),
+                decoration: BoxDecoration(color: has ? Colors.black54 : C.inset, borderRadius: BorderRadius.circular(12)),
+                child: Text(en, mr: mr, textAlign: TextAlign.center, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: has ? Colors.white : C.ink)),
               ),
             ),
             if (has) Positioned(top: 10, right: 10, child: _stateDot(sh!)),
@@ -2281,13 +2281,13 @@ class _EntryFormState extends State<EntryForm> {
       },
       radius: 18,
       shadow: false,
-      color: on ? C.greenSoft : Colors.white,
+      color: on ? C.greenSoft : C.card,
       border: on ? C.green : C.line,
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(children: [
-        Icon(cash ? Icons.payments_rounded : Icons.credit_card_rounded, size: 30, color: on ? C.green : C.ink),
+        Icon(cash ? Icons.payments_outlined : Icons.credit_card_outlined, size: 30, color: on ? C.green : C.ink),
         const SizedBox(height: 6),
-        Text(acct != null ? acct.name : cash ? 'Cash' : 'Card', mr: acct != null ? acct.name : cash ? 'रोख' : 'कार्ड', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: on ? C.greenDark : C.ink)),
+        Text(acct != null ? acct.name : cash ? 'Cash' : 'Card', mr: acct != null ? acct.name : cash ? 'रोख' : 'कार्ड', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: on ? C.greenDark : C.ink)),
       ]),
     );
   }
@@ -2296,16 +2296,16 @@ class _EntryFormState extends State<EntryForm> {
         key: key,
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.greenLight, C.green, C.greenEnd])),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brand, C.brand])),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(head, style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w600)),
-              if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 13.5, color: Colors.white)),
+              if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 14, color: Colors.white)),
             ]),
           ),
           const SizedBox(width: 10),
-          Text('₹ ${fmtNum(bal)}', key: const Key('ho-acct-bal'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: bal < 0 ? const Color(0xFFFFD6D6) : Colors.white)),
+          Text('₹ ${fmtNum(bal)}', key: const Key('ho-acct-bal'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: bal < 0 ? C.badOnBrand : Colors.white)),
         ]),
       );
 
@@ -2319,22 +2319,22 @@ class _EntryFormState extends State<EntryForm> {
         onTap: () => _pickPay(c.name),
         radius: 16,
         shadow: false,
-        color: on ? C.greenSoft : Colors.white,
+        color: on ? C.greenSoft : C.card,
         border: on ? C.green : C.line,
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(_cardWord(c), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: .3)),
+                Text(_cardWord(c), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: .3)),
                 if (own) Pill(tr('this vehicle'), color: C.blue, bg: C.blueSoft),
               ]),
               const SizedBox(height: 2),
-              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, color: C.muted)),
+              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: C.muted)),
             ]),
           ),
-          if (when.isNotEmpty) Text(when == s.today ? tr('today') : showDate(when), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.greenDark)),
-          if (on) const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.check_circle_rounded, color: C.green)),
+          if (when.isNotEmpty) Text(when == s.today ? tr('today') : showDate(when), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.greenDark)),
+          if (on) const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.check_circle_outlined, color: C.green)),
         ]),
       ),
     );
@@ -2361,8 +2361,8 @@ class _EntryFormState extends State<EntryForm> {
       Padding(
         padding: const EdgeInsets.only(top: 14),
         child: Wrap(spacing: 8, runSpacing: 6, children: [
-          Pill(cash ? tr('Cash') : 'Card ${c != null ? _cardWord(c) : source}', key: const Key('ho-paid'), icon: cash ? Icons.payments_rounded : Icons.credit_card_rounded, color: C.greenDark, bg: C.greenSoft),
-          if (machine != null) Pill(machine!.id, icon: Icons.directions_car_rounded),
+          Pill(cash ? tr('Cash') : 'Card ${c != null ? _cardWord(c) : source}', key: const Key('ho-paid'), icon: cash ? Icons.payments_outlined : Icons.credit_card_outlined, color: C.greenDark, bg: C.greenSoft),
+          if (machine != null) Pill(machine!.id, icon: Icons.directions_car_outlined),
         ]),
       ),
       _hoTitle('Photos', 'फोटो'),
@@ -2416,14 +2416,14 @@ class _EntryFormState extends State<EntryForm> {
         child: Stack(fit: StackFit.expand, children: [
           if (has) Image.memory(sh!.jpg!, fit: BoxFit.cover, gaplessPlayback: true),
           if (has) const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
-          if (!has) Align(alignment: const Alignment(0, -.35), child: Icon(onComputer ? Icons.photo_library_rounded : Icons.photo_camera_rounded, size: 32, color: k.color)),
+          if (!has) Align(alignment: const Alignment(0, -.35), child: Icon(onComputer ? Icons.photo_library_outlined : Icons.photo_camera_outlined, size: 32, color: k.color)),
           Positioned(
             left: 10,
             right: 10,
             bottom: 8,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: has ? Colors.white : C.ink))),
-              Text(has ? _stateWord(sh!) : tr('Needed – tap to take'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: has ? Colors.white70 : k.color, fontWeight: FontWeight.w700)),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: has ? Colors.white : C.ink))),
+              Text(has ? _stateWord(sh!) : tr('Needed – tap to take'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: has ? Colors.white70 : k.color, fontWeight: FontWeight.w600)),
             ]),
           ),
           if (has) Positioned(top: 8, right: 8, child: _stateDot(sh!)),
@@ -2441,10 +2441,10 @@ class _EntryFormState extends State<EntryForm> {
         border: C.green.withValues(alpha: .6),
         padding: const EdgeInsets.all(8),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.add_a_photo_rounded, color: C.green, size: 30),
+          const Icon(Icons.add_a_photo_outlined, color: C.green, size: 30),
           const SizedBox(height: 6),
-          const Text('Other photos', mr: 'इतर फोटो', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: C.greenDark)),
-          Text(others.isEmpty ? tr('as many as needed') : '${others.length} / $kOtherMax', style: const TextStyle(fontSize: 12, color: C.greenDark)),
+          const Text('Other photos', mr: 'इतर फोटो', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: C.greenDark)),
+          Text(others.isEmpty ? tr('as many as needed') : '${others.length} / $kOtherMax', style: const TextStyle(fontSize: 13, color: C.greenDark)),
         ]),
       );
 
@@ -2467,7 +2467,7 @@ class _EntryFormState extends State<EntryForm> {
                       key: Key('ho-oth-x-$i'),
                       tooltip: tr('Take this photo out'),
                       visualDensity: VisualDensity.compact,
-                      style: IconButton.styleFrom(backgroundColor: const Color(0xC80F172A), foregroundColor: Colors.white, minimumSize: const Size(28, 28), padding: EdgeInsets.zero),
+                      style: IconButton.styleFrom(backgroundColor: const Color(0xC80A112C), foregroundColor: Colors.white, minimumSize: const Size(28, 28), padding: EdgeInsets.zero),
                       onPressed: o.busy ? null : () => setState(() => others.remove(o)),
                       icon: const Icon(Icons.close_rounded, size: 16),
                     ),
@@ -2504,10 +2504,10 @@ class _EntryFormState extends State<EntryForm> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           child: Row(children: [
-            Text(en, mr: mr, style: const TextStyle(fontSize: 14.5, color: C.muted)),
+            Text(en, mr: mr, style: const TextStyle(fontSize: 14, color: C.muted)),
             const SizedBox(width: 12),
-            Expanded(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700))),
-            if (go != null) const Padding(padding: EdgeInsets.only(left: 8), child: Text('edit', mr: 'बदला', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.blue))),
+            Expanded(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+            if (go != null) const Padding(padding: EdgeInsets.only(left: 8), child: Text('edit', mr: 'बदला', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.blue))),
           ]),
         ),
       ));
@@ -2525,8 +2525,8 @@ class _EntryFormState extends State<EntryForm> {
       Container(
         key: const Key('ho-sum'),
         margin: const EdgeInsets.only(top: 10),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
-        child: ClipRRect(borderRadius: BorderRadius.circular(17), child: Material(color: Colors.white, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows))),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+        child: ClipRRect(borderRadius: BorderRadius.circular(17), child: Material(color: C.card, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows))),
       ),
       _hoBalance(s, save: true),
       _label('Driver / Operator', 'चालक'),
@@ -2559,7 +2559,7 @@ class _EntryFormState extends State<EntryForm> {
           title: Row(children: [
             PicDisc(k.pic),
             const SizedBox(width: 10),
-            Expanded(child: TwoLang(widget.fix != null ? tr('Correct {0}').replaceFirst('{0}', widget.fix!.id) : ed == null ? 'New ${k.en}' : 'Change $editId', k.mr, size: 19, weight: FontWeight.w700, color: Colors.white)),
+            Expanded(child: TwoLang(widget.fix != null ? tr('Correct {0}').replaceFirst('{0}', widget.fix!.id) : ed == null ? 'New ${k.en}' : 'Change $editId', k.mr, size: 19, weight: FontWeight.w600, color: Colors.white)),
           ]), actions: withAsk([GuideButton(k.key == 'issue' ? 'diesel' : k.key)]),
         ),
         // one scrolling column (not a lazy list): every field stays built, so nothing typed is lost when it scrolls away
@@ -2607,7 +2607,7 @@ class _EntryFormState extends State<EntryForm> {
                   child: OutlinedButton.icon(
                     key: const Key('scan-plate'),
                     onPressed: plateBusy ? null : _scanPlate,
-                    icon: plateBusy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5)) : const Icon(Icons.photo_camera_rounded),
+                    icon: plateBusy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5)) : const Icon(Icons.photo_camera_outlined),
                     label: Text(plateBusy ? 'Reading the number…' : 'Photo of the number plate'),
                   ),
                 ),
@@ -2619,7 +2619,7 @@ class _EntryFormState extends State<EntryForm> {
               if (m != null && !m.debit && m.dieselWay.isNotEmpty) ...[
                 _label('Measured by', 'मोजणी'),
                 Wrap(spacing: Sp.chips, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Pill(way == kNoReading ? m.dieselWay : '${m.dieselWay} · Asset Master', icon: Icons.verified_rounded, color: way == kNoReading ? C.muted : C.greenDark, bg: way == kNoReading ? C.bg : C.greenSoft),
+                  Pill(way == kNoReading ? m.dieselWay : '${m.dieselWay} · Asset Master', icon: Icons.verified_outlined, color: way == kNoReading ? C.muted : C.greenDark, bg: way == kNoReading ? C.bg : C.greenSoft),
                   FilterChip(
                     label: Text(tr('Meter not working')),
                     selected: way == kNoReading,
@@ -2631,14 +2631,14 @@ class _EntryFormState extends State<EntryForm> {
               // cha photo tyach samorch qty") the photos are no longer a big part at the end: each one small, beside the box it
               // fills – the photo first, the number comes by itself. Only where they are placed changed: what a photo is, what is
               // read on it and what is saved are as before.
-              if (_shots) Padding(padding: const EdgeInsets.only(top: 12, left: 2), child: Text(bi('Photo first – the number is read by itself. Type over it if it is wrong.', 'आधी फोटो – आकडा आपोआप भरतो. चुकला तर टाइप करा.', '\n'), key: const Key('photo-first'), style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35))),
+              if (_shots) Padding(padding: const EdgeInsets.only(top: 12, left: 2), child: Text(bi('Photo first – the number is read by itself. Type over it if it is wrong.', 'आधी फोटो – आकडा आपोआप भरतो. चुकला तर टाइप करा.', '\n'), key: const Key('photo-first'), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35))),
               if (m != null && hasKm(way)) ...[
                 _label('KM reading', 'KM रीडिंग'),
-                _beside(_shots ? kPhotoKinds.firstWhere((p) => p.key == 'dash') : null, TextField(controller: km, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() => aiPut.remove(km)), decoration: InputDecoration(hintText: _mchHint('lastKm', tr('Odometer km')), prefixIcon: const Icon(Icons.speed_rounded), fillColor: aiPut.contains(km) ? C.blueSoft : Colors.white, helperText: aiPut.contains(km) ? tr('Read from the dashboard photo – check it') : null))),
+                _beside(_shots ? kPhotoKinds.firstWhere((p) => p.key == 'dash') : null, TextField(controller: km, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() => aiPut.remove(km)), decoration: InputDecoration(hintText: _mchHint('lastKm', tr('Odometer km')), prefixIcon: const Icon(Icons.speed_outlined), fillColor: aiPut.contains(km) ? C.blueSoft : C.card, helperText: aiPut.contains(km) ? tr('Read from the dashboard photo – check it') : null))),
               ],
               if (m != null && hasHr(way)) ...[
                 _label('Hour meter', 'तास मीटर'),
-                _beside(!_shots ? null : _both(m) ? kPhotoKinds.firstWhere((p) => p.key == 'hrs') : hasKm(way) ? null : kPhotoKinds.firstWhere((p) => p.key == 'dash'), TextField(controller: hr, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() => aiPut.remove(hr)), decoration: InputDecoration(hintText: _mchHint('lastHr', tr('Hours')), prefixIcon: const Icon(Icons.timer_outlined), fillColor: aiPut.contains(hr) ? C.blueSoft : Colors.white, helperText: aiPut.contains(hr) ? tr('Read from the dashboard photo – check it') : null))),
+                _beside(!_shots ? null : _both(m) ? kPhotoKinds.firstWhere((p) => p.key == 'hrs') : hasKm(way) ? null : kPhotoKinds.firstWhere((p) => p.key == 'dash'), TextField(controller: hr, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() => aiPut.remove(hr)), decoration: InputDecoration(hintText: _mchHint('lastHr', tr('Hours')), prefixIcon: const Icon(Icons.timer_outlined), fillColor: aiPut.contains(hr) ? C.blueSoft : C.card, helperText: aiPut.contains(hr) ? tr('Read from the dashboard photo – check it') : null))),
               ],
               if (m != null && !m.debit && (hasKm(way) || hasHr(way))) _mchBox('d-mch'),      // (3.148.0)
               _unit == 'kg' ? _label('Kg', 'किलो') : _label('Litres', 'लिटर'),
@@ -2657,15 +2657,15 @@ class _EntryFormState extends State<EntryForm> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(14)),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Icon(Icons.auto_awesome_rounded, color: C.blue, size: 20),
+                      const Icon(Icons.auto_awesome_outlined, color: C.blue, size: 20),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(_aiNote, style: const TextStyle(fontSize: 13.5, color: C.blue, height: 1.35, fontWeight: FontWeight.w500))),
+                      Expanded(child: Text(_aiNote, style: const TextStyle(fontSize: 14, color: C.blue, height: 1.35, fontWeight: FontWeight.w500))),
                     ]),
                   ),
                 Padding(
                     padding: const EdgeInsets.only(top: 6, left: 2),
                     child: Text(onComputer ? 'Chosen from a file of this computer – date, time and place are printed on each photo.' : 'Taken with the camera now – date, time and place are printed on each photo.',
-                        style: const TextStyle(fontSize: 12.5, color: C.muted))),
+                        style: const TextStyle(fontSize: 13, color: C.muted))),
               ],
               if (s.cardSite) ..._cardPart(s, q),      // (3.45.0) the ₹ and the card's balance
               if (bal != null || (s.offline && !s.cardSite))
@@ -2686,15 +2686,15 @@ class _EntryFormState extends State<EntryForm> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(14)),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Icon(Icons.document_scanner_rounded, color: C.blue, size: 20),
+                      const Icon(Icons.document_scanner_outlined, color: C.blue, size: 20),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(_billNote, style: const TextStyle(fontSize: 13.5, color: C.blue, height: 1.35, fontWeight: FontWeight.w500))),
+                      Expanded(child: Text(_billNote, style: const TextStyle(fontSize: 14, color: C.blue, height: 1.35, fontWeight: FontWeight.w500))),
                     ]),
                   ),
                 Padding(
                     padding: const EdgeInsets.only(top: 6, left: 2),
                     child: Text(onComputer ? 'Photos of the bill – pick several at once from the files of this computer (up to 10).' : 'Photos of the bill – take them one after another with the camera, or pick several at once from the gallery (up to 10).',
-                        style: const TextStyle(fontSize: 12.5, color: C.muted))),
+                        style: const TextStyle(fontSize: 13, color: C.muted))),
               ],
               if (s.locations.length > 1) ...[_label('Received at', 'कुठे आले'), _chips<String>([for (final l in s.locations) (l, l)], source, (v) => setState(() => source = v))],
               _label('Pump name', 'पंप'),
@@ -2710,18 +2710,18 @@ class _EntryFormState extends State<EntryForm> {
                   controller: rate,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => setState(() => aiPut.remove(rate)),
-                  decoration: InputDecoration(hintText: '0.00', prefixText: '₹ ', fillColor: aiPut.contains(rate) ? C.blueSoft : Colors.white, helperText: aiPut.contains(rate) ? tr('Read from the bill photo – check it') : null)),
-              if ((asNum(rate.text) ?? 0) > 0 && (q ?? 0) > 0) InfoLine('Amount ₹ ${fmtNum((asNum(rate.text) ?? 0) * (q ?? 0))}', icon: Icons.currency_rupee_rounded),
+                  decoration: InputDecoration(hintText: '0.00', prefixText: '₹ ', fillColor: aiPut.contains(rate) ? C.blueSoft : C.card, helperText: aiPut.contains(rate) ? tr('Read from the bill photo – check it') : null)),
+              if ((asNum(rate.text) ?? 0) > 0 && (q ?? 0) > 0) InfoLine('Amount ₹ ${fmtNum((asNum(rate.text) ?? 0) * (q ?? 0))}', icon: Icons.currency_rupee_outlined),
               _label('Bill number', 'बिल नंबर'),
               TextField(
                   controller: billNo,
                   onChanged: (_) => setState(() => aiPut.remove(billNo)),
-                  decoration: InputDecoration(hintText: tr('Optional'), fillColor: aiPut.contains(billNo) ? C.blueSoft : Colors.white, helperText: aiPut.contains(billNo) ? tr('Read from the bill photo – check it') : null)),
+                  decoration: InputDecoration(hintText: tr('Optional'), fillColor: aiPut.contains(billNo) ? C.blueSoft : C.card, helperText: aiPut.contains(billNo) ? tr('Read from the bill photo – check it') : null)),
               _label('Bill date', 'बिल तारीख'),
               _box(
                 onTap: () => _pickDate(bill: true),
                 child: Row(children: [
-                  const Icon(Icons.event_note_rounded, color: C.blue),
+                  const Icon(Icons.event_note_outlined, color: C.blue),
                   const SizedBox(width: 12),
                   Text(billDate.isEmpty ? 'Optional' : showDate(billDate), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: billDate.isEmpty ? C.faint : C.ink)),
                 ]),
@@ -2759,9 +2759,9 @@ class _EntryFormState extends State<EntryForm> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             decoration: BoxDecoration(color: C.bg, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 12, offset: const Offset(0, -4))]),
             child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: k.color),
+              style: FilledButton.styleFrom(backgroundColor: fillOf(k.color)),
               onPressed: busy ? null : _save,
-              icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_rounded),
+              icon: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)) : const Icon(Icons.check_circle_outlined),
               label: Text(busy ? 'Saving…' : widget.fix != null ? tr('Send again ({0})').replaceFirst('{0}', widget.fix!.id) : _sends ? 'Send to verification' : ed == null ? 'Save ${k.en}' : 'Save the change'),
             ),
           ),
@@ -2790,7 +2790,7 @@ class _MachinePickerState extends State<MachinePicker> {
     return SizedBox(
       height: MediaQuery.of(context).size.height * .86,
       child: Column(children: [
-        const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Pick the machinery', 'यंत्र निवडा', size: 20, weight: FontWeight.w700))),
+        const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Pick the machinery', 'यंत्र निवडा', size: 20, weight: FontWeight.w600))),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           child: TextField(autofocus: false, onChanged: (v) => setState(() => q = v), decoration: InputDecoration(hintText: tr('Number, name, type or owner'), prefixIcon: const Icon(Icons.search_rounded), fillColor: C.bg, enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none))),
@@ -2814,7 +2814,7 @@ class _MachinePickerState extends State<MachinePicker> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(m.id, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                            Text(m.id, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                             Text([if (m.name.isNotEmpty && m.name != m.id) m.name, m.type, m.owner].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 13)),
                           ]),
                         ),
@@ -2865,12 +2865,12 @@ class DieselHistoryCard extends StatelessWidget {
       decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.history_rounded, size: 18, color: C.amber),
+          const Icon(Icons.history_outlined, size: 18, color: C.amber),
           const SizedBox(width: 6),
-          Expanded(child: Text('Diesel history – ${h['no'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
+          Expanded(child: Text('Diesel history – ${h['no'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
         ]),
         const SizedBox(height: 4),
-        Text(dhHead(h, today), style: const TextStyle(fontSize: 12.5, height: 1.35)),
+        Text(dhHead(h, today), style: const TextStyle(fontSize: 13, height: 1.35)),
         for (final x in rows)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -2878,13 +2878,13 @@ class DieselHistoryCard extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${sd(x['date'])} · ${x['shift'] ?? ''} · ${dhRead(x)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  Text([x['source'], '${x['driver'] ?? ''}'.isEmpty ? '–' : x['driver'], x['id']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12, color: C.muted)),
+                  Text([x['source'], '${x['driver'] ?? ''}'.isEmpty ? '–' : x['driver'], x['id']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
-              Text('${fmt(x['qty'])} L', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+              Text('${fmt(x['qty'])} L', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             ]),
           ),
-        if (total > rows.length) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Last ${rows.length} of $total fills.', style: const TextStyle(fontSize: 12, color: C.muted))),
+        if (total > rows.length) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Last ${rows.length} of $total fills.', style: const TextStyle(fontSize: 13, color: C.muted))),
       ]),
     );
   }
@@ -2906,12 +2906,12 @@ class DraftLine extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
         decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
-          const Icon(Icons.history_rounded, color: C.blue),
+          const Icon(Icons.history_outlined, color: C.blue),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Half-filled entry brought back', mr: 'अर्धवट एन्ट्री परत आणली', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.blue)),
-              Text(draftTime(at, SessionScope.read(context).clock()), style: const TextStyle(fontSize: 12.5, color: C.blue)),
+              const Text('Half-filled entry brought back', mr: 'अर्धवट एन्ट्री परत आणली', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.blue)),
+              Text(draftTime(at, SessionScope.read(context).clock()), style: const TextStyle(fontSize: 13, color: C.blue)),
             ]),
           ),
           TextButton(key: const Key('draft-new'), onPressed: onNew, style: TextButton.styleFrom(foregroundColor: color), child: const Text('Start new')),

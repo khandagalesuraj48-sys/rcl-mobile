@@ -61,9 +61,9 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen, String
   Widget part(String v, String en, String mr, Color c) => Padding(
         padding: const EdgeInsets.only(right: DS.s3),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: c)),
+          m.Text(v, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: c)),
           const SizedBox(width: 3),
-          Text(en, mr: mr, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
+          Text(en, mr: mr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
         ]),
       );
   return GestureDetector(
@@ -79,8 +79,8 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen, String
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             // (3.241.0) the server says which period the line counts (h3p) – this month first
             period == 'this'
-                ? Text('His attendance this month', mr: 'त्याची या महिन्याची हजेरी', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: sk.muted))
-                : Text('His last 3 months', mr: 'त्याचे मागचे 3 महिने', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: sk.muted)),
+                ? Text('His attendance this month', mr: 'त्याची या महिन्याची हजेरी', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))
+                : Text('His last 3 months', mr: 'त्याचे मागचे 3 महिने', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
             const SizedBox(height: 3),
             Wrap(runSpacing: 2, children: [
               part(_num(h['present']), 'present', 'हजर', sk.tint(kPresent, kPresentSoft).$1),
@@ -92,7 +92,7 @@ Widget teamStrip(Map? h, {required Key key, required VoidCallback onOpen, String
           ]),
         ),
         Row(mainAxisSize: MainAxisSize.min, children: [
-          Text('History', mr: 'इतिहास', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link)),
+          Text('History', mr: 'इतिहास', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.link)),
           Icon(Icons.chevron_right_rounded, size: 19, color: sk.link),
         ]),
       ]),
@@ -189,9 +189,9 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         const SizedBox(width: DS.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text('${e['name'] ?? widget.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
+            m.Text('${e['name'] ?? widget.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
             m.Text(['${e['code'] ?? widget.code}', '${e['designation'] ?? ''}', '${e['site_name'] ?? e['site'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '),
-                maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+                maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
           ]),
         ),
       ]),
@@ -222,15 +222,15 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
       padding: const EdgeInsets.all(DS.s4 - 2),
       decoration: sk.box(radius: 22),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text('He asks', mr: 'त्याची विनंती', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sk.muted)),
+        Text('He asks', mr: 'त्याची विनंती', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
         const SizedBox(height: 3),
-        m.Text(what, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3)),
+        m.Text(what, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
         if ('${q['reason'] ?? ''}'.isNotEmpty)
           Container(
             margin: const EdgeInsets.only(top: DS.s2),
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: DS.s2),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
-            child: m.Text('${q['reason']}', style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+            decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12)),
+            child: m.Text('${q['reason']}', style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
           ),
         if (widget.leave && GivenCard.of(q)) GivenCard(given: q['given'], waiting: true),
         if (widget.leave) leavePapersChip(context, widget.ask, q, id: q['ref'] ?? q['id'], key: const Key('th-papers')),      // (3.235.0) his leave's papers – to look
@@ -240,11 +240,11 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
           key: const Key('th-fact'),
           margin: const EdgeInsets.only(top: DS.s2),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: DS.s2),
-          decoration: BoxDecoration(color: sk.tint(C.amber, C.amberSoft).$2, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: fillOf(sk.tint(C.amber, C.amberSoft).$2), borderRadius: BorderRadius.circular(12)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.info_outline_rounded, size: 16, color: sk.tint(C.amber, C.amberSoft).$1),
+            Icon(Icons.info_outlined, size: 16, color: sk.tint(C.amber, C.amberSoft).$1),
             const SizedBox(width: DS.s2),
-            Expanded(child: m.Text(fact, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3))),
+            Expanded(child: m.Text(fact, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3))),
           ]),
         ),
       ]),
@@ -291,10 +291,10 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
           duration: const Duration(milliseconds: 200),
           height: DS.ctlSmTouch,
           padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2),
-          decoration: BoxDecoration(color: on ? sk.accent : sk.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: on ? sk.accent : sk.line)),
+          decoration: BoxDecoration(color: on ? fillOf(sk.accent) : fillOf(sk.card), borderRadius: BorderRadius.circular(99), border: Border.all(color: on ? sk.accent : sk.line)),
           child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
-            if (k == 'custom') Padding(padding: const EdgeInsets.only(right: 5), child: Icon(Icons.date_range_rounded, size: 16, color: on ? sk.onAccent : sk.link)),
-            Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? sk.onAccent : sk.muted)),
+            if (k == 'custom') Padding(padding: const EdgeInsets.only(right: 5), child: Icon(Icons.date_range_outlined, size: 16, color: on ? sk.onAccent : sk.link)),
+            Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? sk.onAccent : sk.muted)),
           ]),
         ),
       );
@@ -317,7 +317,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
       if (f.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: DS.s2, left: 2),
-          child: m.Text('${_dm(f)} ${f.length >= 4 ? f.substring(0, 4) : ''} – ${_dm(t)} ${t.length >= 4 ? t.substring(0, 4) : ''}', key: const Key('th-span'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted)),
+          child: m.Text('${_dm(f)} ${f.length >= 4 ? f.substring(0, 4) : ''} – ${_dm(t)} ${t.length >= 4 ? t.substring(0, 4) : ''}', key: const Key('th-span'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
         ),
     ]);
   }
@@ -330,9 +330,9 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
           padding: const EdgeInsets.fromLTRB(DS.s3, DS.s3 - 2, DS.s2, DS.s3 - 2),
           decoration: sk.box(radius: 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(v, style: TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: c, height: 1.15)),
-            Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
-            if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: sk.faint)),
+            m.Text(v, style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: c, height: 1.15)),
+            Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
+            if (sub.isNotEmpty) m.Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.faint)),
           ]),
         );
     final list = [
@@ -380,9 +380,9 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         padding: const EdgeInsets.fromLTRB(DS.s2 + 2, DS.s2 + 2, DS.s2 + 2, DS.s2),
         decoration: sk.box(radius: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(_monFull[mm - 1], mr: _monMr[mm - 1], style: TextStyle(fontFamily: 'Montserrat', fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text(_monFull[mm - 1], mr: _monMr[mm - 1], style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: DS.s1 + 2),
-          Row(children: [for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Expanded(child: Center(child: m.Text(w, style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: sk.faint))))]),
+          Row(children: [for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Expanded(child: Center(child: m.Text(w, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.faint))))]),
           const SizedBox(height: 2),
           LayoutBuilder(builder: (c, box) {
             final cell = box.maxWidth / 7;
@@ -400,16 +400,16 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
                       child: Container(
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: inWin && code.isNotEmpty ? tone.$2 : Colors.transparent,
+                          color: inWin && code.isNotEmpty ? fillOf(tone.$2) : Colors.transparent,
                           borderRadius: BorderRadius.circular(5),
                           border: mine ? Border.all(color: sk.ink, width: 1.6) : null,
                         ),
                         child: Stack(alignment: Alignment.center, children: [
                           Padding(
                             padding: EdgeInsets.only(bottom: late && inWin ? 3 : 0),
-                            child: m.Text('$dd', style: TextStyle(fontSize: 8.5, fontWeight: inWin ? FontWeight.w700 : FontWeight.w500, color: inWin && code.isNotEmpty ? tone.$1 : sk.faint.withValues(alpha: .6))),
+                            child: m.Text('$dd', style: TextStyle(fontSize: 13, fontWeight: inWin ? FontWeight.w600 : FontWeight.w500, color: inWin && code.isNotEmpty ? tone.$1 : sk.faint)),
                           ),
-                          if (late && inWin) Positioned(bottom: 1.5, child: Container(width: 4, height: 4, decoration: const BoxDecoration(color: Color(0xFFD99E39), shape: BoxShape.circle))),
+                          if (late && inWin) Positioned(bottom: 1.5, child: Container(width: 4, height: 4, decoration: const BoxDecoration(color: C.gold, shape: BoxShape.circle))),
                         ]),
                       ),
                     ),
@@ -427,7 +427,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
               ].join(' · '),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: sk.muted)),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
         ]),
       );
     }
@@ -435,9 +435,9 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
     Widget legend(String code, String en, String mr) {
       final c = dayTone(code);
       return Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 11, height: 11, decoration: BoxDecoration(color: c.$2, borderRadius: BorderRadius.circular(3), border: Border.all(color: c.$1.withValues(alpha: .35)))),
+        Container(width: 11, height: 11, decoration: BoxDecoration(color: fillOf(c.$2), borderRadius: BorderRadius.circular(3), border: Border.all(color: c.$1.withValues(alpha: .35)))),
         const SizedBox(width: 4),
-        Text(en, mr: mr, style: TextStyle(fontSize: 11, color: sk.muted)),
+        Text(en, mr: mr, style: TextStyle(fontSize: 13, color: sk.muted)),
       ]);
     }
 
@@ -456,15 +456,15 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
           legend('L', 'Leave', 'रजा'),
           legend('WO', 'Off / holiday', 'सुट्टी'),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFFD99E39), shape: BoxShape.circle)),
+            Container(width: 6, height: 6, decoration: const BoxDecoration(color: C.gold, shape: BoxShape.circle)),
             const SizedBox(width: 4),
-            Text('Late', mr: 'उशीर', style: TextStyle(fontSize: 11, color: sk.muted)),
+            Text('Late', mr: 'उशीर', style: TextStyle(fontSize: 13, color: sk.muted)),
           ]),
           if (widget.request != null)
             Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 11, height: 11, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), border: Border.all(color: sk.ink, width: 1.6))),
               const SizedBox(width: 4),
-              Text('Asked now', mr: 'आता मागितले', style: TextStyle(fontSize: 11, color: sk.muted)),
+              Text('Asked now', mr: 'आता मागितले', style: TextStyle(fontSize: 13, color: sk.muted)),
             ]),
         ]),
       ),
@@ -520,12 +520,12 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
 
   Widget _bal(String en, String mr, Object? v) => Container(
         padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
-        decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted))),
-          m.Text(_num(v), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
+          Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))),
+          m.Text(_num(v), style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(width: 3),
-          Text('days', mr: 'दिवस', style: TextStyle(fontSize: 11, color: sk.muted)),
+          Text('days', mr: 'दिवस', style: TextStyle(fontSize: 13, color: sk.muted)),
         ]),
       );
 
@@ -533,7 +533,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
         top: false,
         child: Container(
           padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3),
-          decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.line))),
+          decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.line))),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // (3.241.0, his picture) Reject · Ask · Approve in one row – Ask = Send back with a question (it keeps waiting with him; he answers in My Requests)
           Row(children: [
@@ -542,16 +542,16 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
               child: FilledButton.icon(
                 key: const Key('th-no'),
                 onPressed: busy ? null : () => _decide(false),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), elevation: 0, backgroundColor: C.badSoft, foregroundColor: C.bad, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                 icon: const Icon(Icons.close_rounded, size: 17),
-                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Reject', mr: 'नाकारा', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Reject', mr: 'नाकारा', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
               ),
             ),
             if (widget.sendBack != null) ...[
               const SizedBox(width: DS.s2),
               Expanded(
                 flex: 9,
-                child: OutlinedButton.icon(key: const Key('th-back'), onPressed: busy ? null : _back, style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), padding: const EdgeInsets.symmetric(horizontal: 8), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17), label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Ask', mr: 'विचारा', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)))),
+                child: OutlinedButton.icon(key: const Key('th-back'), onPressed: busy ? null : _back, style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), padding: const EdgeInsets.symmetric(horizontal: 8), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17), label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Ask', mr: 'विचारा', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)))),
               ),
             ],
             const SizedBox(width: DS.s2),
@@ -564,7 +564,7 @@ class _TeamHistoryScreenState extends State<TeamHistoryScreen> {
                   onPressed: busy ? null : () => _decide(true),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), elevation: 0, backgroundColor: Colors.transparent, disabledBackgroundColor: Colors.transparent, shadowColor: Colors.transparent, foregroundColor: Sk.goldInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   icon: const Icon(Icons.check_rounded, size: 17),
-                  label: const Text('Approve', mr: 'मंजूर करा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  label: const Text('Approve', mr: 'मंजूर करा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),

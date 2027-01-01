@@ -83,15 +83,15 @@ class _MeTabState extends State<MeTab> {
           radius: 18,
           padding: const EdgeInsets.all(12),
           child: Row(children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: Pic(pic, size: 30)),
+            Container(width: 48, height: 48, decoration: BoxDecoration(color: fillOf(color), borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: Pic(pic, size: 30)),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: text)),
-                if (sub.isNotEmpty) Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: text)),
+                if (sub.isNotEmpty) Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
               ]),
             ),
-            trailing ?? const Icon(Icons.chevron_right_rounded, color: C.faint),
+            if (trailing != null) Flexible(flex: 0, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .38), child: trailing)) else const Icon(Icons.chevron_right_rounded, color: C.faint),
           ]),
         ),
       );
@@ -110,12 +110,12 @@ class _MeTabState extends State<MeTab> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: gold ? C.goldLight : Colors.white.withValues(alpha: .28)),
+              border: Border.all(color: gold ? C.goldOnBrand : Colors.white.withValues(alpha: .28)),
             ),
             child: Row(children: [
-              Icon(icon, size: 20, color: gold ? C.goldLight : Colors.white),
+              Icon(icon, size: 20, color: gold ? C.goldOnBrand : Colors.white),
               const SizedBox(width: 8),
-              Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: gold ? C.goldLight : Colors.white))),
+              Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: gold ? C.goldOnBrand : Colors.white))),
             ]),
           ),
         );
@@ -128,15 +128,15 @@ class _MeTabState extends State<MeTab> {
           key: const Key('me-mini'),
           padding: EdgeInsets.fromLTRB(Sp.edge, top + 10, 8, 10),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.greenLight, C.green, C.greenEnd]),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brand, C.brand]),
             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
             boxShadow: [BoxShadow(color: C.greenDeep.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 5))],
           ),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
-                Text('$role · ${s.siteName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xE6FFFFFF))),
+                Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
+                Text('$role · ${s.siteName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF))),
               ]),
             ),
             IconButton(tooltip: tr('My settings'), onPressed: settings, icon: const Icon(Icons.edit_outlined, color: Colors.white, size: 20)),
@@ -148,26 +148,26 @@ class _MeTabState extends State<MeTab> {
         Container(
           padding: EdgeInsets.fromLTRB(Sp.edge, top + 14, Sp.edge, 44),
           decoration: const BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.greenLight, C.green, C.greenEnd]),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brand, C.brand]),
           ),
           child: Column(children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                 width: 84,
                 height: 84,
-                decoration: BoxDecoration(color: const Color(0xFFF3E6CC), shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .85), width: 3)),
+                decoration: BoxDecoration(color: C.inset, shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .85), width: 3)),
                 alignment: Alignment.center,
                 clipBehavior: Clip.antiAlias,
                 child: s.pref('photo').startsWith('data:image')
                     ? Image.memory(base64Decode(s.pref('photo').split(',').last), fit: BoxFit.cover, width: 84, height: 84, gaplessPlayback: true)
-                    : Text(initial, style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: C.greenDark)),
+                    : Text(initial, style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w600, color: C.greenDark)),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
+                    Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white)),
                     Text(s.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xE6FFFFFF))),
                   ]),
                 ),
@@ -184,9 +184,9 @@ class _MeTabState extends State<MeTab> {
             ]),
             const SizedBox(height: 16),
             Row(children: [
-              chip(Icons.apartment_rounded, Product.name),
+              chip(Icons.apartment_outlined, Product.name),
               const SizedBox(width: Sp.chips),
-              chip(Icons.verified_user_rounded, role, gold: true),
+              chip(Icons.verified_user_outlined, role, gold: true),
             ]),
           ]),
         ),
@@ -230,7 +230,7 @@ class _MeTabState extends State<MeTab> {
                 color: C.greenSoft,
                 // (24-12-2026) an iPhone: the App Store updates the app – no "Check Update" there
                 trailing: onIphone() ? const SizedBox.shrink() : FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12), textStyle: const TextStyle(fontFamily: 'Rubik', fontSize: 13, fontWeight: FontWeight.w600)),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12), textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600)),
                   onPressed: checking ? null : _check,
                   child: checking ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Text('Check Update'),
                 ),
@@ -262,7 +262,7 @@ class _MeTabState extends State<MeTab> {
                 color: C.greenSoft,
                 trailing: s.crForMe > 0
                     ? Row(mainAxisSize: MainAxisSize.min, children: [
-                        Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: C.goldInk, borderRadius: BorderRadius.circular(10)), child: Text('${s.crForMe}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
+                        Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(10)), child: Text('${s.crForMe}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13))),
                         const Icon(Icons.chevron_right_rounded, color: C.faint),
                       ])
                     : null,
@@ -313,10 +313,10 @@ class _KeptSheetState extends State<KeptSheet> {
     return SizedBox(
       height: MediaQuery.of(context).size.height * .8,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Padding(padding: EdgeInsets.fromLTRB(20, 4, 20, 4), child: TwoLang('Waiting on this phone', 'फोनवर थांबलेल्या एन्ट्री', size: 20, weight: FontWeight.w700)),
+        const Padding(padding: EdgeInsets.fromLTRB(20, 4, 20, 4), child: TwoLang('Waiting on this phone', 'फोनवर थांबलेल्या एन्ट्री', size: 20, weight: FontWeight.w600)),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: Text(bi('Saved with no network. They are sent by themselves when the network is back (each one once).', 'नेटवर्क नसताना ठेवलेल्या. नेटवर्क आल्यावर आपोआप पाठवल्या जातात (प्रत्येक एकदाच).'), style: const TextStyle(color: C.muted, fontSize: 13.5)),
+          child: Text(bi('Saved with no network. They are sent by themselves when the network is back (each one once).', 'नेटवर्क नसताना ठेवलेल्या. नेटवर्क आल्यावर आपोआप पाठवल्या जातात (प्रत्येक एकदाच).'), style: const TextStyle(color: C.muted, fontSize: 14)),
         ),
         Expanded(
           child: list.isEmpty
@@ -331,18 +331,18 @@ class _KeptSheetState extends State<KeptSheet> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(color: bad ? C.redSoft : C.bg, borderRadius: BorderRadius.circular(16)),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Icon(bad ? Icons.error_outline_rounded : Icons.hourglass_top_rounded, color: bad ? C.red : C.amber),
+                        Icon(bad ? Icons.error_outline_rounded : Icons.hourglass_top_outlined, color: bad ? C.red : C.amber),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${x['label']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Text('${x['label']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                             Text(bad ? tr('Not saved: ${x['msg']}') : bi('Waiting for the network', 'नेटवर्कची वाट'), style: TextStyle(fontSize: 13, color: bad ? C.red : C.muted)),
                           ]),
                         ),
                         if (bad)
                           IconButton(
                             tooltip: tr('Delete'),
-                            icon: const Icon(Icons.delete_outline_rounded, color: C.red),
+                            icon: const Icon(Icons.delete_outlined, color: C.red),
                             onPressed: () async {
                               if (await ask(context, 'Delete it?', bi('This entry was not saved. Delete it from this phone? (Enter it again if it is needed.)', 'ही एन्ट्री सेव्ह झाली नाही. फोनवरून काढायची?'), yes: 'Delete', danger: true)) {
                                 await s.dropKept('${x['rid']}');
@@ -364,7 +364,7 @@ class _KeptSheetState extends State<KeptSheet> {
                     await s.sendKept(again: true);
                     if (mounted) setState(() => busy = false);
                   },
-            icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.send_rounded),
+            icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.send_outlined),
             label: Text(busy ? tr('Sending…') : tr('Send now')),
           ),
         ),

@@ -4,26 +4,26 @@ import 'package:flutter/material.dart';
 
 import 'crest.dart' show CrestLines;
 import 'royal.dart';
+import 'tokens.dart';
 
 class HomeHead extends CustomPainter {
   const HomeHead({required this.dark});
   final bool dark;
-  static const _over = 160.0, _round = 38.0;
+  static const _over = 160.0, _round = 28.0;
 
   @override
   void paint(Canvas canvas, Size z) {
     final all = Rect.fromLTRB(0, -_over, z.width, z.height), seen = Rect.fromLTRB(0, -40, z.width, z.height);
     final body = RRect.fromRectAndCorners(all, bottomLeft: const Radius.circular(_round), bottomRight: const Radius.circular(_round));
     canvas.drawRRect(body.shift(const Offset(0, 6)), Paint()
-      ..color = dark ? const Color(0x80000000) : const Color(0x330F1F3D)
+      ..color = C.shadowDeep
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9));
     canvas.save();
     canvas.clipRRect(body);
-    canvas.drawRect(all, Paint()..shader = (dark ? Royal.graphite : Royal.blue).createShader(seen));
+    canvas.drawRect(all, Paint()..shader = Royal.blue.createShader(seen));
     canvas.translate(0, -60);
-    CrestLines(eddy: Offset(z.width * .86, 120), ring: 110, color: dark ? const Color(0x24C8A664) : const Color(0x3DE6B94E), depth: 1).paint(canvas, Size(z.width, z.height + 60));
+    CrestLines(eddy: Offset(z.width * .86, 120), ring: 110, color: Royal.lines, depth: 1).paint(canvas, Size(z.width, z.height + 60));
     canvas.restore();
-    Royal.line(canvas, seen, dark: dark, radius: _round);
   }
 
   @override

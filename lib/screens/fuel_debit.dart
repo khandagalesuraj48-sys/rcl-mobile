@@ -18,6 +18,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/outputs.dart' show printDoc, shareDocXlsx;
 import 'bill_print.dart' show kSmallBtn, viewSavedBill;
+import '../ui/royal.dart';
 
 num _n(Object? v) => v is num ? v : (num.tryParse('${v ?? ''}'.trim()) ?? 0);
 String _today(Session s) => s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
@@ -29,7 +30,7 @@ Widget _big(String head, String sub, bool ok, {Key? key}) => Container(
       padding: const EdgeInsets.all(DS.s4),
       decoration: BoxDecoration(color: ok ? C.greenSoft : C.redSoft, borderRadius: BorderRadius.circular(DS.rCard)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(head, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ok ? C.greenDark : C.red)),
+        Text(head, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: ok ? C.greenDark : C.red)),
         const SizedBox(height: DS.s1),
         Text(sub, style: const TextStyle(fontSize: 13, color: C.muted)),
       ]),
@@ -100,14 +101,14 @@ class _FuelDebitScreenState extends State<FuelDebitScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(z.party, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                Text(sub, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text(z.party, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(sub, style: const TextStyle(fontSize: 13, color: C.muted)),
               ]),
             ),
             const SizedBox(width: DS.s2),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              if (big.isNotEmpty) Text(big, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: c)),
-              Text(small, style: TextStyle(fontSize: 12.5, color: big.isEmpty ? c : C.muted)),
+              if (big.isNotEmpty) Text(big, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: c)),
+              Text(small, style: TextStyle(fontSize: 13, color: big.isEmpty ? c : C.muted)),
             ]),
             const Icon(Icons.chevron_right_rounded, color: C.faint),
           ]),
@@ -116,7 +117,7 @@ class _FuelDebitScreenState extends State<FuelDebitScreen> {
 
   Widget _h(String t, String sub) => Padding(
         padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2),
-        child: Row(children: [Expanded(child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))), Text(sub, style: const TextStyle(fontSize: 12.5, color: C.muted))]),
+        child: Row(children: [Expanded(child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), Text(sub, style: const TextStyle(fontSize: 13, color: C.muted))]),
       );
 
   @override
@@ -125,7 +126,7 @@ class _FuelDebitScreenState extends State<FuelDebitScreen> {
     String pt(int n) => '$n ${n == 1 ? 'party' : 'parties'}';
     final doc = rows.isEmpty ? null : fdDoc(rows, from, to);
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Fuel Debit Check', 'इंधन डेबिट तपासणी', size: 20, weight: FontWeight.w700), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Fuel Debit Check', 'इंधन डेबिट तपासणी', size: 20, weight: FontWeight.w600), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('fd-list'), padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s6), children: [
@@ -193,8 +194,8 @@ class _FuelDebitScreenState extends State<FuelDebitScreen> {
             ],
             const SizedBox(height: DS.s4),
             Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-              OutlinedButton.icon(key: const Key('fd-print'), style: kSmallBtn, onPressed: doc == null ? null : () => printDoc(context, s, doc), icon: const Icon(Icons.print_rounded), label: Text('Print')),
-              OutlinedButton.icon(key: const Key('fd-xls'), style: kSmallBtn, onPressed: doc == null ? null : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_rounded), label: Text('Excel')),
+              OutlinedButton.icon(key: const Key('fd-print'), style: kSmallBtn, onPressed: doc == null ? null : () => printDoc(context, s, doc), icon: const Icon(Icons.print_outlined), label: Text('Print')),
+              OutlinedButton.icon(key: const Key('fd-xls'), style: kSmallBtn, onPressed: doc == null ? null : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_outlined), label: Text('Excel')),
               if (s.admin)
                 OutlinedButton.icon(
                     key: const Key('fd-rate'),
@@ -202,7 +203,7 @@ class _FuelDebitScreenState extends State<FuelDebitScreen> {
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DebitRateScreen())).then((_) {
                           if (mounted) _load();
                         }),
-                    icon: const Icon(Icons.currency_rupee_rounded),
+                    icon: const Icon(Icons.currency_rupee_outlined),
                     label: Text('Debit rate')),
             ]),
           ],
@@ -271,7 +272,7 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
       context: context,
       isScrollControlled: true,
       builder: (sc) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(DS.s4, DS.s4, DS.s4, DS.s5), children: [
-        Text('${m['no']} · ${fdMonth(k)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        Text('${m['no']} · ${fdMonth(k)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         Text(
             '${_n(c['pend']) > 0 ? '${fdL(c['pend'])} pending' : _n(c['run']) > 0 ? '${fdL(c['run'])} – month running' : _n(c['due']) > 0 ? 'debited' : 'company diesel'}${_n((c['work'] as Map?)?['days']) > 0 ? ' · work ${fdWork(c['work'])}${mapsOf(c['covered']).isNotEmpty ? ' – RA ${mapsOf(c['covered']).map((b) => b['no']).join(', ')}' : fdOpen(c) ? ' – no bill' : ''}' : ''}',
             style: const TextStyle(fontSize: 13, color: C.muted)),
@@ -285,17 +286,17 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${showDate('${i['dk']}')} · ${i['id']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                    if (!deb) Text('Company diesel', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Text('${showDate('${i['dk']}')} · ${i['id']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    if (!deb) Text('Company diesel', style: const TextStyle(fontSize: 13, color: C.muted)),
                     if (deb)
-                      for (final x in into) Text('${into.length > 1 || left ? '${fdL(x['q'])} · ' : ''}${inTxt(x)}', style: const TextStyle(fontSize: 12.5, color: C.greenDark)),
+                      for (final x in into) Text('${into.length > 1 || left ? '${fdL(x['q'])} · ' : ''}${inTxt(x)}', style: const TextStyle(fontSize: 13, color: C.greenDark)),
                     if (deb && left)
-                      Text('${into.isNotEmpty ? '${fdL(i['left'])} ' : ''}Pending${'${i['late'] ?? ''}'.isNotEmpty ? ' – entered after RA ${i['late']}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.red, fontWeight: FontWeight.w700)),
+                      Text('${into.isNotEmpty ? '${fdL(i['left'])} ' : ''}Pending${'${i['late'] ?? ''}'.isNotEmpty ? ' – entered after RA ${i['late']}' : ''}', style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600)),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(fdL(i['q']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  if (deb) Text('× ₹${n2(rate)} = ${fdR(_n(i['q']) * rate)}', style: const TextStyle(fontSize: 12, color: C.muted)),
+                  Text(fdL(i['q']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  if (deb) Text('× ₹${n2(rate)} = ${fdR(_n(i['q']) * rate)}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ]),
             );
@@ -334,7 +335,7 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
     final cells = <Map>[for (final m in mapsOf(p?['machines'])) for (final c in ((m['cells'] as Map?) ?? const {}).values) c as Map], pend = fdSum(cells, 'pend'), run = fdSum(cells, 'run');
     final live = [for (final o in mapsOf(p?['out'])) if (o['gone'] == null) o], sk = [for (final o in mapsOf(p?['skip'])) if (o['gone'] == null) o], keep = mapsOf(p?['keep']);
     return Scaffold(
-      appBar: AppBar(title: m2(widget.party), actions: withAsk()),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: m2(widget.party), actions: withAsk()),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('fdp-list'), padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s6), children: [
@@ -347,13 +348,13 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
             if (run > 0) Padding(padding: const EdgeInsets.only(top: DS.s2), child: Text('This month so far: ${fdL(run)} – comes in the next bill.', style: const TextStyle(fontSize: 13, color: C.muted))),
             Padding(
               padding: const EdgeInsets.only(top: DS.s4, bottom: DS.s1),
-              child: Text('Month by month', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              child: Text('Month by month', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ),
-            Text('Red = to be debited · Yellow = bill not made · Green = done. Press a box.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text('Red = to be debited · Yellow = bill not made · Green = done. Press a box.', style: const TextStyle(fontSize: 13, color: C.muted)),
             for (final m in mapsOf(p['machines'])) ...[
               Padding(
                 padding: const EdgeInsets.only(top: DS.s3, bottom: DS.s2),
-                child: Text('${m['no']}  ${[m['type'], m['terms']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · ')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                child: Text('${m['no']}  ${[m['type'], m['terms']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · ')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ),
               LayoutBuilder(builder: (context, cs) {
                 final cols = (cs.maxWidth / 158).floor().clamp(1, 6), w = (cs.maxWidth - DS.s2 * (cols - 1)) / cols;
@@ -364,7 +365,7 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
                       return SizedBox(
                         width: w,
                         child: Material(
-                          color: t.$2,
+                          color: fillOf(t.$2),
                           borderRadius: BorderRadius.circular(DS.rCtl),
                           child: InkWell(
                             key: Key('fd-c-${m['no']}-$k'),
@@ -373,9 +374,9 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(DS.s2),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(fdMonth(k), style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
-                                Text(b.$2, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.$1)),
-                                Text(b.$3, style: const TextStyle(fontSize: 12, color: C.ink)),
+                                Text(fdMonth(k), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
+                                Text(b.$2, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.$1)),
+                                Text(b.$3, style: const TextStyle(fontSize: 13, color: C.ink)),
                               ]),
                             ),
                           ),
@@ -388,9 +389,9 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
             if (live.isNotEmpty) _part('Outside bills'),
             for (final o in live)
               _card([
-                Text('${o['company']} · ${o['no']} · ${showDate('${o['date']}')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text('${o['company']} · ${o['no']} · ${showDate('${o['date']}')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 Text('Basic ₹${n2(o['basic'])} · GST ₹${n2(o['gst'])} · Diesel debited ₹${n2(o['amount'])}', style: const TextStyle(fontSize: 13)),
-                for (final l in mapsOf(o['lines'])) Text('${l['no']} ${fdMonth(l['m'])} – ${fdL(l['q'])}${_n(l['of']) - _n(l['amt']) >= 1 ? ' (partial: ${fdR(l['amt'])} of ${fdR(l['of'])})' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                for (final l in mapsOf(o['lines'])) Text('${l['no']} ${fdMonth(l['m'])} – ${fdL(l['q'])}${_n(l['of']) - _n(l['amt']) >= 1 ? ' (partial: ${fdR(l['amt'])} of ${fdR(l['of'])})' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 if (edit)
                   Row(children: [
                     TextButton(key: Key('fd-oe-${o['id']}'), onPressed: busy ? null : () => _outside(o, ''), child: Text('Edit')),
@@ -409,7 +410,7 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
             if (sk.isNotEmpty || keep.isNotEmpty) _part('Not to be debited · kept pending'),
             for (final o in sk)
               _card([
-                Text('${o['no']} ${fdMonth(o['m'])} · ${fdL(o['q'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text('${o['no']} ${fdMonth(o['m'])} · ${fdL(o['q'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 Text('Not to be debited – ${o['why']}', style: const TextStyle(fontSize: 13)),
                 if (p['super'] == true)
                   Align(
@@ -428,7 +429,7 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
               ]),
             for (final o in keep)
               _card([
-                Text('${o['no']} ${fdMonth(o['m'])}${_n(o['qty']) > 0 ? ' · ${fdL(o['qty'])}' : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text('${o['no']} ${fdMonth(o['m'])}${_n(o['qty']) > 0 ? ' · ${fdL(o['qty'])}' : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 Text('Kept pending in RA ${o['bill']} – ${o['why']}', style: const TextStyle(fontSize: 13)),
               ]),
           ],
@@ -437,12 +438,12 @@ class _FuelDebitPartyScreenState extends State<FuelDebitPartyScreen> {
     );
   }
 
-  Widget m2(String t) => Text(t, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis);
-  Widget _part(String t) => Padding(padding: const EdgeInsets.only(top: DS.s5, bottom: DS.s2), child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)));
+  Widget m2(String t) => Text(t, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis);
+  Widget _part(String t) => Padding(padding: const EdgeInsets.only(top: DS.s5, bottom: DS.s2), child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)));
   Widget _card(List<Widget> l) => Container(
         margin: const EdgeInsets.only(bottom: DS.s2),
         padding: const EdgeInsets.all(DS.s3),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCtl), border: Border.all(color: C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: l),
       );
 }
@@ -494,7 +495,7 @@ class _OutsideBillState extends State<_OutsideBill> {
                 ? ('Partial debit – ${fdR(sp.rest)} is still pending; it stays in the report until another bill takes it.', true)
                 : ('Debited – complete ✓', true);
     return Scaffold(
-      appBar: AppBar(title: Text(id.isEmpty ? 'In which bill was it debited?' : 'Correct the outside bill')),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(id.isEmpty ? 'In which bill was it debited?' : 'Correct the outside bill')),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.all(DS.s4), children: [
           PickField(key: const Key('fdo-co'), label: 'Company name (bill made in the name of)', value: co, items: [...cos, _other], blank: '– pick –', onChanged: (v) => setState(() => co = v)),
@@ -507,7 +508,7 @@ class _OutsideBillState extends State<_OutsideBill> {
           _num('fdo-gst', 'GST (₹)', gst),
           _num('fdo-amt', 'Diesel debited in it (₹)', amt),
           const SizedBox(height: DS.s4),
-          Text('It is of these months', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          Text('It is of these months', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           for (final l in list)
             CheckboxListTile(
               key: Key('fdo-ck-${l['key']}'),
@@ -516,7 +517,7 @@ class _OutsideBillState extends State<_OutsideBill> {
               value: on.contains(l['key']),
               onChanged: (x) => setState(() => x == true ? on.add('${l['key']}') : on.remove('${l['key']}')),
               title: Text('${l['no']} · ${fdMonth(l['m'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              subtitle: Text('${fdL(l['q'])} · to be debited ${fdR(l['amt'])}${_n(sp.by['${l['key']}']) > 0 ? ' · taken ${fdR(sp.by['${l['key']}'])}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              subtitle: Text('${fdL(l['q'])} · to be debited ${fdR(l['amt'])}${_n(sp.by['${l['key']}']) > 0 ? ' · taken ${fdR(sp.by['${l['key']}'])}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
             ),
           if (say.isNotEmpty) InfoLine(say, key: const Key('fdo-say'), bad: !ok),
           const SizedBox(height: DS.s4),
@@ -640,15 +641,15 @@ class _DebitRateScreenState extends State<DebitRateScreen> {
   Widget build(BuildContext context) {
     final r = d, all = (r?['all'] as Map?) ?? const {};
     return Scaffold(
-      appBar: AppBar(title: Text('Diesel debit rate')),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Diesel debit rate')),
       body: ListView(padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s6), children: [
         if (err.isNotEmpty) InfoLine(err, bad: true),
         if (r == null && err.isEmpty) Skeleton.list(rows: 3, lead: false),
         if (r != null) ...[
-          Text('For every party', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          Text('used by itself in the bill and in the Fuel Debit Check', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('For every party', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Text('used by itself in the bill and in the Fuel Debit Check', style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: DS.s3),
-          Text('System rate (${fdMonth(r['m'])}) ₹${n2(r['sys'])} → debit rate now ₹${n2(all['rate'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          Text('System rate (${fdMonth(r['m'])}) ₹${n2(r['sys'])} → debit rate now ₹${n2(all['rate'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: DS.s3),
           Row(children: [
             Expanded(child: TextField(key: const Key('fdr-add'), controller: add, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))], onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: tr('Extra per litre (₹)')))),
@@ -658,14 +659,14 @@ class _DebitRateScreenState extends State<DebitRateScreen> {
           const SizedBox(height: DS.s3),
           FilledButton(key: const Key('fdr-all'), onPressed: busy ? null : () => _save({'mode': 'add', 'val': add.text.trim(), 'from': from}), child: Text('Save')),
           const SizedBox(height: DS.s5),
-          Text('A different rate where needed', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          Text('A different rate where needed', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           for (final x in mapsOf(r['rules']))
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('${'${x['party'] ?? ''}'.isEmpty ? 'All parties' : x['party']} · ₹${n2(x['rate'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              subtitle: Text('${fdRuleWords(x)} · ${showDate('${x['from']}')} – ${'${x['to'] ?? ''}'.isEmpty ? '' : showDate('${x['to']}')}', style: const TextStyle(fontSize: 12.5)),
+              title: Text('${'${x['party'] ?? ''}'.isEmpty ? 'All parties' : x['party']} · ₹${n2(x['rate'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              subtitle: Text('${fdRuleWords(x)} · ${showDate('${x['from']}')} – ${'${x['to'] ?? ''}'.isEmpty ? '' : showDate('${x['to']}')}', style: const TextStyle(fontSize: 13)),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(tooltip: tr('Edit'), onPressed: busy ? null : () => _form(x), icon: const Icon(Icons.edit_rounded)),
+                IconButton(tooltip: tr('Edit'), onPressed: busy ? null : () => _form(x), icon: const Icon(Icons.edit_outlined)),
                 IconButton(
                     tooltip: tr('Remove'),
                     onPressed: busy
@@ -673,12 +674,12 @@ class _DebitRateScreenState extends State<DebitRateScreen> {
                         : () async {
                             if (await ask(context, 'Remove this rate?', '${'${x['party'] ?? ''}'.isEmpty ? 'All parties' : x['party']} – ${fdRuleWords(x)}. Bills already saved keep their rate.', yes: 'Remove')) await _save({'id': x['id'], 'remove': true});
                           },
-                    icon: const Icon(Icons.delete_outline_rounded)),
+                    icon: const Icon(Icons.delete_outlined)),
               ]),
             ),
           Align(alignment: Alignment.centerLeft, child: OutlinedButton(key: const Key('fdr-new'), onPressed: () => _form(null), child: Text('+ Add a party\'s own rate'))),
           const SizedBox(height: DS.s2),
-          Text('The rate can still be typed in a single bill. A bill already saved keeps its own rate.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('The rate can still be typed in a single bill. A bill already saved keeps its own rate.', style: const TextStyle(fontSize: 13, color: C.muted)),
         ],
       ]),
     );

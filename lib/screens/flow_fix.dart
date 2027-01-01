@@ -73,7 +73,7 @@ Future<String?> askFixNote(BuildContext context, FlowFix fx) async {
   final n = await askNote(context, tr('Send {0} again, corrected?').replaceFirst('{0}', fx.id),
       body: [
         Text('${fx.id} goes to verification again, corrected – the same request, from level 1. The people who approve it see what you changed. It is checked as a save first: what is still wrong is marked and nothing is sent.',
-            style: const TextStyle(fontSize: 13.5, color: C.muted)),
+            style: const TextStyle(fontSize: 14, color: C.muted)),
       ],
       label: 'What did you correct? (your remark goes with the entry to the people who approve it)',
       ok: 'Send again',
@@ -99,14 +99,14 @@ class FixBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
         decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.amber.withValues(alpha: .45))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${tr('Correcting {0}').replaceFirst('{0}', fx.id)} – ${tr(fx.status)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          Text('${tr('Correcting {0}').replaceFirst('{0}', fx.id)} – ${tr(fx.status)}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
           const SizedBox(height: 4),
-          Text(fx.why, key: const Key('fix-why'), style: const TextStyle(color: C.red, fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(fx.why, key: const Key('fix-why'), style: const TextStyle(color: C.red, fontWeight: FontWeight.w600, fontSize: 14)),
           if (fx.now.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(fx.now, key: const Key('fix-now'), style: const TextStyle(fontSize: 14))),
           if (fx.photos > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('Photos sent with it: {0} – they stay with it; a new photo of the same kind takes its place.').replaceFirst('{0}', '${fx.photos}'), style: const TextStyle(fontSize: 13))),
           const SizedBox(height: 4),
           Text(tr('Correct the entry below and press "Send again ({0})": it goes to verification again – the same request, from level 1 – and is saved when it is approved. Nothing is saved until then.').replaceAll('{0}', fx.id),
-              style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              style: const TextStyle(fontSize: 13, color: C.muted)),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(

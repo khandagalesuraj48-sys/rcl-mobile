@@ -33,7 +33,7 @@ class ApprovalDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = '${d['id'] ?? ''}';
-    if ('${d['error'] ?? ''}'.isNotEmpty) return Text('$id: ${tr('${d['error']}')}', style: const TextStyle(color: C.red, fontSize: 13.5));
+    if ('${d['error'] ?? ''}'.isNotEmpty) return Text('$id: ${tr('${d['error']}')}', style: const TextStyle(color: C.red, fontSize: 14));
     final fields = ((d['fields'] as List?) ?? const []).whereType<List>().toList();
     final tables = ((d['tables'] as List?) ?? const []).whereType<Map>().map((t) => t.cast<String, dynamic>()).toList();
     final now = ((d['savedNow'] as List?) ?? const []).map((e) => '$e').toList();
@@ -46,8 +46,8 @@ class ApprovalDetailsView extends StatelessWidget {
       decoration: BoxDecoration(color: C.blueSoft.withValues(alpha: .45), borderRadius: BorderRadius.circular(14), border: const Border(left: BorderSide(color: C.blue, width: 3))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (head) ...[
-          Text('$id · ${tr('${d['action'] ?? ''}')}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-          Text('${tr('${d['task'] ?? ''}')} · ${d['by'] ?? ''} · ${whenText('${d['at'] ?? ''}')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('$id · ${tr('${d['action'] ?? ''}')}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          Text('${tr('${d['task'] ?? ''}')} · ${d['by'] ?? ''} · ${whenText('${d['at'] ?? ''}')}', style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 8),
         ],
         for (final f in fields)
@@ -55,13 +55,13 @@ class ApprovalDetailsView extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 3),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: 118, child: Text('${f.isNotEmpty ? f[0] : ''}', style: const TextStyle(fontSize: 13, color: C.muted))),
-              Expanded(child: Text('${f.length > 1 ? f[1] : ''}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
+              Expanded(child: Text('${f.length > 1 ? f[1] : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
             ]),
           ),
         for (final t in tables) ...[
           const SizedBox(height: 6),
           _DetTable(t),
-          if ((asNum(t['more']) ?? 0) > 0) Text(tr('… {0} more rows').replaceFirst('{0}', '${t['more']}'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          if ((asNum(t['more']) ?? 0) > 0) Text(tr('… {0} more rows').replaceFirst('{0}', '${t['more']}'), style: const TextStyle(fontSize: 13, color: C.muted)),
         ],
         if (pics.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -69,7 +69,7 @@ class ApprovalDetailsView extends StatelessWidget {
           Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text('${d['picErr'] ?? ''}'.isNotEmpty ? tr('${d['picErr']}') : 'A picture opens full size when it is pressed. The links work for 15 minutes.',
-                  style: TextStyle(fontSize: 12.5, color: '${d['picErr'] ?? ''}'.isNotEmpty ? C.red : C.muted))),
+                  style: TextStyle(fontSize: 13, color: '${d['picErr'] ?? ''}'.isNotEmpty ? C.red : C.muted))),
         ] else if (photos > 0)
           Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Photos / bill copies with it:')} ${photos.toInt()}', style: const TextStyle(fontSize: 13, color: C.muted))),
         if (now.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Saved now (before this change):')} ${now.join('; ')}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
@@ -92,9 +92,9 @@ class _DetTable extends StatelessWidget {
     if (cols.isEmpty) return const SizedBox.shrink();
     Widget cell(String v, {bool h = false}) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Text(v, style: TextStyle(fontSize: 12.5, fontWeight: h ? FontWeight.w700 : FontWeight.w500, color: h ? C.slate : C.ink)));
+        child: Text(v, style: TextStyle(fontSize: 13, fontWeight: h ? FontWeight.w600 : FontWeight.w500, color: h ? C.slate : C.ink)));
     return Container(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: C.line)),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Table(
@@ -118,7 +118,7 @@ class _Pic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = '${x['url'] ?? ''}', label = '${x['label'] ?? ''}';
-    Widget none(String w) => Container(color: C.bg, alignment: Alignment.center, padding: const EdgeInsets.all(6), child: Text(w, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: C.muted)));
+    Widget none(String w) => Container(color: C.bg, alignment: Alignment.center, padding: const EdgeInsets.all(6), child: Text(w, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: C.muted)));
     return GestureDetector(
       onTap: url.isEmpty
           ? null
@@ -131,14 +131,14 @@ class _Pic extends StatelessWidget {
               )),
       child: Container(
         width: 132,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           SizedBox(
             height: 96,
             child: url.isEmpty ? none('The picture was not found.') : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => none('The picture could not be opened.')),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(8, 5, 8, 6), child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+          Padding(padding: const EdgeInsets.fromLTRB(8, 5, 8, 6), child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
         ]),
       ),
     );

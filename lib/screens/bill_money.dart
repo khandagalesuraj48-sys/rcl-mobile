@@ -22,6 +22,7 @@ import 'billing.dart' show openBillPage;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 String _today(Session s) => s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
 
@@ -123,11 +124,11 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
     final mSeen = [for (final r in mRows) if (vendor.isEmpty || r['party'] == vendor) r];
     final RDoc? doc = isM ? (mSeen.isEmpty ? null : mpyDoc(mach!, vendor)) : rows.isEmpty || months.isEmpty ? null : brDoc(rows, months, view, company: co, vendor: vendor);
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Bill Summary', 'बिल सारांश', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('breg'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Bill Summary', 'बिल सारांश', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('breg'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('br-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-          Text('Only submitted bills that are in force (a bill replaced by a revision is not counted twice). A bill is shown in the month its work period starts.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('Only submitted bills that are in force (a bill replaced by a revision is not counted twice). A bill is shown in the month its work period starts.', style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: MonthField(key: const Key('br-from'), label: 'From month', value: fromM, today: t, onChanged: (v) {
@@ -181,9 +182,9 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
           const SizedBox(height: 6),
           Row(children: [
             Expanded(child: Text(isM ? '${{for (final r in mSeen) r['party']}.length} parties · ${mSeen.length} machinery' : '${rows.length} bill${rows.length == 1 ? '' : 's'}${months.isEmpty ? '' : ' · ${brMonthName(months.first)}${months.length > 1 ? ' – ${brMonthName(months.last)}' : ''}'}', key: const Key('br-note'), style: const TextStyle(fontSize: 13, color: C.muted))),
-            OutlinedButton.icon(key: const Key('br-print'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to print.', bad: true) : () => printDoc(context, s, doc), icon: const Icon(Icons.print_rounded), label: Text('Print')),
+            OutlinedButton.icon(key: const Key('br-print'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to print.', bad: true) : () => printDoc(context, s, doc), icon: const Icon(Icons.print_outlined), label: Text('Print')),
             const SizedBox(width: 6),
-            OutlinedButton.icon(key: const Key('br-xls'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to export.', bad: true) : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_rounded), label: Text('Excel')),
+            OutlinedButton.icon(key: const Key('br-xls'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to export.', bad: true) : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_outlined), label: Text('Excel')),
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
@@ -192,7 +193,7 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
           if (doc != null) ReportView(doc),
           if (doc != null && view == 'net') ...[
             const SizedBox(height: 10),
-            Text('Tap a vendor for the detail of its bills:', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text('Tap a vendor for the detail of its bills:', style: const TextStyle(fontSize: 13, color: C.muted)),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final v in brVendors(rows))
                 ActionChip(
@@ -207,9 +208,9 @@ class _BillSummaryScreenState extends State<BillSummaryScreen> {
           ],
           if (doc != null && view == 'detail') ...[
             const SizedBox(height: 10),
-            Text('View a bill (its papers and Log Book):', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text('View a bill (its papers and Log Book):', style: const TextStyle(fontSize: 13, color: C.muted)),
             Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final r in rows) ActionChip(key: Key('brb-${r['id']}'), avatar: const Icon(Icons.receipt_long_rounded, size: 18), label: Text('RA ${r['billNo']} · ${r['vendor']}'), onPressed: () => viewSavedBill(context, s, '${r['id']}')),
+              for (final r in rows) ActionChip(key: Key('brb-${r['id']}'), avatar: const Icon(Icons.receipt_long_outlined, size: 18), label: Text('RA ${r['billNo']} · ${r['vendor']}'), onPressed: () => viewSavedBill(context, s, '${r['id']}')),
             ]),
           ],
         ]),
@@ -394,7 +395,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), can = s.canEdit('Machinery Payments'), open = type == 'Opening';
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Machinery Payments', 'यंत्र पेमेंट', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('pay'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Machinery Payments', 'यंत्र पेमेंट', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('pay'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('py-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
@@ -403,10 +404,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             Container(
               key: const Key('py-form'),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(editId.isNotEmpty ? 'Change entry $editId' : open ? 'Opening balance' : 'New payment', key: const Key('py-title'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                Text('A payment lowers the vendor\'s balance at once. Submitted bills come into the ledger by themselves.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text(editId.isNotEmpty ? 'Change entry $editId' : open ? 'Opening balance' : 'New payment', key: const Key('py-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                Text('A payment lowers the vendor\'s balance at once. Submitted bills come into the ledger by themselves.', style: const TextStyle(fontSize: 13, color: C.muted)),
                 const SizedBox(height: 8),
                 SegmentedButton<String>(
                   key: const Key('py-type'),
@@ -414,7 +415,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                   selected: {type},
                   onSelectionChanged: (v) => setState(() => type = v.first),
                 ),
-                if (open) Padding(padding: const EdgeInsets.only(top: 4), child: Text('(old balance before the bills in this app – once per vendor)', style: const TextStyle(fontSize: 12, color: C.muted))),
+                if (open) Padding(padding: const EdgeInsets.only(top: 4), child: Text('(old balance before the bills in this app – once per vendor)', style: const TextStyle(fontSize: 13, color: C.muted))),
                 const SizedBox(height: 8),
                 DateField(key: const Key('py-date'), label: open ? 'Balance as on' : 'Payment date', value: date, onChanged: (v) => setState(() => date = v)),
                 const SizedBox(height: 8),
@@ -439,7 +440,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 ],
                 const SizedBox(height: 8),
                 TextBox(key: const Key('py-remark'), label: 'Remark', controller: remark),
-                if (bal.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(bal, key: const Key('py-bal'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                if (bal.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(bal, key: const Key('py-bal'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                 const SizedBox(height: 10),
                 Wrap(spacing: 8, children: [
                   FilledButton(key: const Key('py-save'), onPressed: busy ? null : _save, child: Text(editId.isNotEmpty ? 'Save changes' : open ? 'Save opening balance' : 'Save payment')),
@@ -448,8 +449,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
               ]),
             ),
           const SizedBox(height: 16),
-          Text('Payments & opening balances', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-          Text(pyNote(list), key: const Key('py-note'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('Payments & opening balances', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          Text(pyNote(list), key: const Key('py-note'), style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 6),
           Row(children: [
             Expanded(child: PickField(key: const Key('pyf-vendor'), label: 'Vendor', value: fVendor, items: vendors, blank: 'All vendors', onChanged: (v) {
@@ -496,18 +497,18 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       key: Key('py-${p['id']}'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: editId == '${p['id']}' ? C.green : C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: editId == '${p['id']}' ? C.green : C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${p['vendor']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-              Text('${showDate('${p['date']}')} · ${open ? 'Opening – ${p['side']}' : 'Payment'}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              if (by.isNotEmpty) Text(by, style: const TextStyle(fontSize: 12, color: C.faint)),
+              Text('${p['vendor']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text('${showDate('${p['date']}')} · ${open ? 'Opening – ${p['side']}' : 'Payment'}', style: const TextStyle(fontSize: 13, color: C.muted)),
+              if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 13, color: C.muted)),
+              if (by.isNotEmpty) Text(by, style: const TextStyle(fontSize: 13, color: C.faint)),
             ]),
           ),
-          Text('₹${n2(p['amount'])}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: open ? C.amber : C.greenDark)),
+          Text('₹${n2(p['amount'])}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: open ? C.amber : C.greenDark)),
         ]),
         if (can)
           Wrap(spacing: 8, children: [
@@ -585,11 +586,11 @@ class _LedgerScreenState extends State<LedgerScreen> {
     final s = SessionScope.of(context), x = d, names = [...vendors, if (vendor.isNotEmpty && !vendors.contains(vendor)) vendor];
     final doc = x == null ? null : vlDoc(x, _today(s));
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Vendor Ledger', 'vendor खाते', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('vled'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Vendor Ledger', 'vendor खाते', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('vled'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('vl-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-          Text('One ledger per vendor – bills of both names (Sketchline / Rachana) and all payments together. Balance = what is still to be paid.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('One ledger per vendor – bills of both names (Sketchline / Rachana) and all payments together. Balance = what is still to be paid.', style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 8),
           PickField(key: const Key('vl-vendor'), label: 'Vendor', value: vendor, items: names, blank: '– pick –', onChanged: (v) {
             setState(() => vendor = v);
@@ -624,8 +625,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
                   vendor = from = to = '';
                   d = null;
                 })),
-            OutlinedButton.icon(key: const Key('vl-print'), style: _sm, onPressed: doc == null ? () => toast(context, 'Pick a vendor.', bad: true) : () => printDoc(context, s, doc), icon: const Icon(Icons.print_rounded), label: Text('Print')),
-            OutlinedButton.icon(key: const Key('vl-xls'), style: _sm, onPressed: doc == null ? () => toast(context, 'Pick a vendor.', bad: true) : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_rounded), label: Text('Excel')),
+            OutlinedButton.icon(key: const Key('vl-print'), style: _sm, onPressed: doc == null ? () => toast(context, 'Pick a vendor.', bad: true) : () => printDoc(context, s, doc), icon: const Icon(Icons.print_outlined), label: Text('Print')),
+            OutlinedButton.icon(key: const Key('vl-xls'), style: _sm, onPressed: doc == null ? () => toast(context, 'Pick a vendor.', bad: true) : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_outlined), label: Text('Excel')),
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
@@ -634,10 +635,10 @@ class _LedgerScreenState extends State<LedgerScreen> {
           if (doc != null) ReportView(doc),
           if (x != null && maps(x['rows']).any((r) => r['kind'] == 'bill')) ...[
             const SizedBox(height: 10),
-            Text('View a bill (its papers and Log Book):', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text('View a bill (its papers and Log Book):', style: const TextStyle(fontSize: 13, color: C.muted)),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final r in maps(x['rows']).where((r) => r['kind'] == 'bill'))
-                ActionChip(key: Key('vlb-${r['id']}'), avatar: const Icon(Icons.receipt_long_rounded, size: 18), label: Text('RA Bill ${r['billNo']}${(num.tryParse('${r['rev'] ?? 0}') ?? 0) != 0 ? ' (Rev ${r['rev']})' : ''}'), onPressed: () => viewSavedBill(context, s, '${r['id']}')),
+                ActionChip(key: Key('vlb-${r['id']}'), avatar: const Icon(Icons.receipt_long_outlined, size: 18), label: Text('RA Bill ${r['billNo']}${(num.tryParse('${r['rev'] ?? 0}') ?? 0) != 0 ? ' (Rev ${r['rev']})' : ''}'), onPressed: () => viewSavedBill(context, s, '${r['id']}')),
             ]),
           ],
         ]),
@@ -707,11 +708,11 @@ class _OutstandingScreenState extends State<OutstandingScreen> {
     final s = SessionScope.of(context), t = _today(s), x = d, rows = x == null ? const <Map<String, dynamic>>[] : maps(x['rows']);
     final doc = x == null || rows.isEmpty ? null : voDoc(x);
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Vendor Outstanding', 'vendor बाकी', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('vout'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Vendor Outstanding', 'vendor बाकी', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('vout'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('vo-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 30), children: [
-          Text('Every vendor\'s balance: opening, bills, payments and what is still to be paid – and the balance at the end of each month. Tap a vendor for the ledger.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('Every vendor\'s balance: opening, bills, payments and what is still to be paid – and the balance at the end of each month. Tap a vendor for the ledger.', style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: MonthField(key: const Key('vo-from'), label: 'From month', value: fromM, today: t, onChanged: (v) {
@@ -730,8 +731,8 @@ class _OutstandingScreenState extends State<OutstandingScreen> {
             ActionChip(key: const Key('vo-3'), label: Text('Last 3 months'), onPressed: () => _range('3')),
             ActionChip(key: const Key('vo-fy'), label: Text('This FY'), onPressed: () => _range('fy')),
             ActionChip(key: const Key('vo-clear'), label: Text('Clear filters'), onPressed: () => _range('3')),
-            OutlinedButton.icon(key: const Key('vo-print'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to print.', bad: true) : () => printDoc(context, s, doc), icon: const Icon(Icons.print_rounded), label: Text('Print')),
-            OutlinedButton.icon(key: const Key('vo-xls'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to export.', bad: true) : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_rounded), label: Text('Excel')),
+            OutlinedButton.icon(key: const Key('vo-print'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to print.', bad: true) : () => printDoc(context, s, doc), icon: const Icon(Icons.print_outlined), label: Text('Print')),
+            OutlinedButton.icon(key: const Key('vo-xls'), style: _sm, onPressed: doc == null ? () => toast(context, 'Nothing to export.', bad: true) : () => shareDocXlsx(s, doc), icon: const Icon(Icons.table_view_outlined), label: Text('Excel')),
           ]),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           const SizedBox(height: 8),
@@ -740,7 +741,7 @@ class _OutstandingScreenState extends State<OutstandingScreen> {
           if (doc != null) ReportView(doc),
           if (rows.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text('Tap a vendor for the ledger:', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text('Tap a vendor for the ledger:', style: const TextStyle(fontSize: 13, color: C.muted)),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final r in rows)
                 ActionChip(

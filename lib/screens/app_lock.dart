@@ -9,6 +9,7 @@ import '../core/applock.dart';
 import '../ui/t.dart';
 import '../ui/blue.dart';
 import '../ui/widgets.dart';
+import '../ui/royal.dart';
 
 class AppLockScreen extends StatefulWidget {
   const AppLockScreen({super.key, required this.lock});
@@ -78,14 +79,14 @@ class _AppLockScreenState extends State<AppLockScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
             child: Row(children: [
-              Icon(picked ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: picked ? C.green : C.faint),
+              Icon(picked ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, color: picked ? C.green : C.faint),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(en, mr: mr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(en, mr: mr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   can
-                      ? Text(subEn, mr: subMr, style: const TextStyle(fontSize: 12.5, color: C.muted))
-                      : Text(bios == null ? '…' : 'Not set on this phone', mr: bios == null ? '…' : 'या phone वर सेट नाही', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      ? Text(subEn, mr: subMr, style: const TextStyle(fontSize: 13, color: C.muted))
+                      : Text(bios == null ? '…' : 'Not set on this phone', mr: bios == null ? '…' : 'या phone वर सेट नाही', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
               Icon(icon, color: C.greenDark),
@@ -97,7 +98,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
 
     Widget card(List<Widget> children) => Container(
           margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
           clipBehavior: Clip.antiAlias,
           child: Column(children: [
             for (var i = 0; i < children.length; i++) ...[if (i > 0) const Divider(height: 1, color: C.line), children[i]],
@@ -105,7 +106,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
         );
 
     return RoyalPage(child: Scaffold(
-      appBar: AppBar(title: const TwoLang('App lock', 'ॲप लॉक', size: 20, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('App lock', 'ॲप लॉक', size: 20, weight: FontWeight.w600)),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 30), children: [
         card([
           Padding(
@@ -119,13 +120,13 @@ class _AppLockScreenState extends State<AppLockScreen> {
         if (on) ...[
           const Padding(
             padding: EdgeInsets.fromLTRB(6, 6, 6, 8),
-            child: Text('How should it open? (choose one)', mr: 'App कशाने उघडायचा? (एक निवडा)', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+            child: Text('How should it open? (choose one)', mr: 'App कशाने उघडायचा? (एक निवडा)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           ),
           card([
             opt('pin', 'PIN', 'PIN', '4 digits, your own (not the phone\'s)', '4 अंकी, तुमचा स्वतःचा (phone चा नाही)', Icons.pin_outlined),
-            opt('password', 'Password', 'पासवर्ड', 'Your own, for this phone', 'तुमचा स्वतःचा, या phone साठी', Icons.password_rounded),
-            opt('finger', 'Fingerprint only', 'फक्त fingerprint', 'Only the finger – not the phone\'s PIN', 'फक्त बोट – phone चा PIN नाही', Icons.fingerprint_rounded),
-            opt('face', 'Face only', 'फक्त face', 'Only the face – not the phone\'s PIN', 'फक्त चेहरा – phone चा PIN नाही', Icons.face_rounded),
+            opt('password', 'Password', 'पासवर्ड', 'Your own, for this phone', 'तुमचा स्वतःचा, या phone साठी', Icons.password_outlined),
+            opt('finger', 'Fingerprint only', 'फक्त fingerprint', 'Only the finger – not the phone\'s PIN', 'फक्त बोट – phone चा PIN नाही', Icons.fingerprint_outlined),
+            opt('face', 'Face only', 'फक्त face', 'Only the face – not the phone\'s PIN', 'फक्त चेहरा – phone चा PIN नाही', Icons.face_outlined),
           ]),
           if (c != null && c.code)
             card([
@@ -144,7 +145,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
           const Padding(
             padding: EdgeInsets.fromLTRB(8, 2, 8, 0),
             child: Text('Locked again after a minute away. Kept only on this phone – never sent anywhere.',
-                mr: 'App 1 मिनिटापेक्षा जास्त बाहेर राहिला की परत lock. फक्त या phone वर राहतो, server वर जात नाही.', style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.4)),
+                mr: 'App 1 मिनिटापेक्षा जास्त बाहेर राहिला की परत lock. फक्त या phone वर राहतो, server वर जात नाही.', style: TextStyle(fontSize: 13, color: C.muted, height: 1.4)),
           ),
         ],
       ]),
@@ -206,7 +207,7 @@ class _SetCodeScreenState extends State<SetCodeScreen> {
 
   @override
   Widget build(BuildContext context) => RoyalPage(child: Scaffold(
-        appBar: AppBar(title: widget.pin ? const TwoLang('Set app PIN', 'ॲप PIN ठेवा', size: 20, weight: FontWeight.w700) : const TwoLang('Set app password', 'ॲप पासवर्ड ठेवा', size: 20, weight: FontWeight.w700)),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: widget.pin ? const TwoLang('Set app PIN', 'ॲप PIN ठेवा', size: 20, weight: FontWeight.w600) : const TwoLang('Set app password', 'ॲप पासवर्ड ठेवा', size: 20, weight: FontWeight.w600)),
         body: widget.pin ? _pinBody() : _passBody(),
       ));
 
@@ -215,20 +216,20 @@ class _SetCodeScreenState extends State<SetCodeScreen> {
           width: 66,
           height: 66,
           child: Material(
-            color: Colors.white,
+            color: C.card,
             shape: const CircleBorder(side: BorderSide(color: C.line)),
-            child: InkWell(key: Key('set-key-$d'), customBorder: const CircleBorder(), onTap: () => _digit(d), child: Center(child: Text(d, style: const TextStyle(fontSize: 25, color: C.ink)))),
+            child: InkWell(key: Key('set-key-$d'), customBorder: const CircleBorder(), onTap: () => _digit(d), child: Center(child: Text(d, style: const TextStyle(fontSize: 24, color: C.ink)))),
           ),
         );
     Widget rowOf(List<Widget> w) => Padding(padding: const EdgeInsets.only(top: 12), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [w[0], const SizedBox(width: 24), w[1], const SizedBox(width: 24), w[2]]));
     return ListView(children: [
       const SizedBox(height: 28),
-      const Icon(Icons.lock_rounded, size: 46, color: C.greenDark),
+      const Icon(Icons.lock_outlined, size: 46, color: C.greenDark),
       const SizedBox(height: 10),
       Center(
         child: _first.isEmpty
-            ? const TwoLang('Type a 4-digit PIN', '4 अंकी PIN टाका', size: 18, weight: FontWeight.w700, align: CrossAxisAlignment.center)
-            : const TwoLang('Type the same PIN again', 'तोच PIN परत टाका', size: 18, weight: FontWeight.w700, align: CrossAxisAlignment.center),
+            ? const TwoLang('Type a 4-digit PIN', '4 अंकी PIN टाका', size: 18, weight: FontWeight.w600, align: CrossAxisAlignment.center)
+            : const TwoLang('Type the same PIN again', 'तोच PIN परत टाका', size: 18, weight: FontWeight.w600, align: CrossAxisAlignment.center),
       ),
       const SizedBox(height: 16),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -237,12 +238,12 @@ class _SetCodeScreenState extends State<SetCodeScreen> {
             margin: const EdgeInsets.symmetric(horizontal: 9),
             width: 14,
             height: 14,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: i < _now.length ? C.green : null, border: Border.all(color: C.green, width: 1.6)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: i < _now.length ? C.brand : null, border: Border.all(color: C.green, width: 1.6)),
           ),
       ]),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-        child: Text(_said, key: const Key('set-said'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: C.red)),
+        child: Text(_said, key: const Key('set-said'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: C.red)),
       ),
       rowOf([key('1'), key('2'), key('3')]),
       rowOf([key('4'), key('5'), key('6')]),
@@ -268,7 +269,7 @@ class _SetCodeScreenState extends State<SetCodeScreen> {
     InputDecoration deco(String hint) => InputDecoration(
           hintText: tr(hint),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: C.card,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           suffixIcon: IconButton(onPressed: () => setState(() => _hide = !_hide), icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined)),
         );
@@ -278,7 +279,7 @@ class _SetCodeScreenState extends State<SetCodeScreen> {
       TextField(key: const Key('set-pass-1'), controller: _a, obscureText: _hide, autocorrect: false, enableSuggestions: false, decoration: deco('New password')),
       const SizedBox(height: 12),
       TextField(key: const Key('set-pass-2'), controller: _b, obscureText: _hide, autocorrect: false, enableSuggestions: false, decoration: deco('Same password again'), onSubmitted: (_) => _savePassword()),
-      Padding(padding: const EdgeInsets.only(top: 10), child: Text(_said, key: const Key('set-said'), style: const TextStyle(fontSize: 13.5, color: C.red))),
+      Padding(padding: const EdgeInsets.only(top: 10), child: Text(_said, key: const Key('set-said'), style: const TextStyle(fontSize: 14, color: C.red))),
       const SizedBox(height: 10),
       FilledButton(key: const Key('set-save'), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), onPressed: _savePassword, child: const Text('Save')),
     ]);

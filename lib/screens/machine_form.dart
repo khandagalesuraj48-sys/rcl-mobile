@@ -20,6 +20,7 @@ import 'machinery.dart' show uniqOf, vendorNames;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
+import '../ui/royal.dart';
 
 class MachineFormScreen extends StatefulWidget {
   const MachineFormScreen({super.key, this.edit, this.vendors = const []});
@@ -149,13 +150,13 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
           title: Text('Did $editId come back to the site?'),
           scrollable: true,
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('$editId left the site on ${showDate(left)} (Inactive From).', style: const TextStyle(fontSize: 14.5)),
+            Text('$editId left the site on ${showDate(left)} (Inactive From).', style: const TextStyle(fontSize: 14)),
             const SizedBox(height: 10),
             DateField(key: const Key('m-back'), label: 'It came back on', value: back, clear: false, first: parseKey(left), onChanged: (d) => set(() => back = d)),
             const SizedBox(height: 10),
-            Text('Its time on site until then is kept as an earlier period. From this date its Log Book and diesel go on; the days between: not on site.', style: const TextStyle(fontSize: 13.5, height: 1.35)),
+            Text('Its time on site until then is kept as an earlier period. From this date its Log Book and diesel go on; the days between: not on site.', style: const TextStyle(fontSize: 14, height: 1.35)),
             const SizedBox(height: 6),
-            Text('"It never left": the Inactive was a mistake – it counts as on site for every day.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+            Text('"It never left": the Inactive was a mistake – it counts as on site for every day.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           ]),
           actions: [
             TextButton(key: const Key('m-never'), onPressed: () => Navigator.pop(c, false), child: Text('It never left')),
@@ -240,7 +241,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
     final debit = ownership == 'Debit';
     Widget gap([double h = 10]) => SizedBox(height: h);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.edit == null ? 'Add machinery' : 'Edit $editId'), actions: withAsk([const GuideButton('master')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(widget.edit == null ? 'Add machinery' : 'Edit $editId'), actions: withAsk([const GuideButton('master')])),
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Focus(
           onFocusChange: (f) {
@@ -319,7 +320,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
           }),
         ),
         if (debit)
-          InfoLine('Debit: takes diesel on debit basis – all its diesel is debited, no meter reading is asked, it is not in the Log Book. "Works on" and the standard average are not needed.', icon: Icons.info_outline_rounded),
+          InfoLine('Debit: takes diesel on debit basis – all its diesel is debited, no meter reading is asked, it is not in the Log Book. "Works on" and the standard average are not needed.', icon: Icons.info_outlined),
         gap(),
         PickField(key: const Key('mf-status'), label: 'Status', value: status, items: const ['Active', 'Inactive'], onChanged: _statusChanged),
         gap(),
@@ -340,7 +341,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
                 Expanded(child: DateField(key: Key('mp-from-$i'), label: 'From', value: p.from, onChanged: (v) => setState(() => earlier[i] = (from: v, until: p.until)))),
                 const SizedBox(width: 6),
                 Expanded(child: DateField(key: Key('mp-until-$i'), label: 'Inactive From (it left)', value: p.until, onChanged: (v) => setState(() => earlier[i] = (from: p.from, until: v)))),
-                IconButton(key: Key('mp-del-$i'), tooltip: tr('Remove'), onPressed: () => setState(() => earlier.removeAt(i)), icon: const Icon(Icons.delete_outline_rounded, color: C.red)),
+                IconButton(key: Key('mp-del-$i'), tooltip: tr('Remove'), onPressed: () => setState(() => earlier.removeAt(i)), icon: const Icon(Icons.delete_outlined, color: C.red)),
               ]),
             ),
           Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('mp-add'), onPressed: () => setState(() => earlier.add((from: '', until: ''))), icon: const Icon(Icons.add_rounded), label: Text('+ Add an earlier period'))),
@@ -376,7 +377,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Row(children: [
         Expanded(child: DateField(key: Key('md-$k'), label: label, value: na || lt ? '' : v, enabled: !na && !lt, onChanged: (x) => setState(() => docs[k] = x))),
         if (k == 'tax') _tick('Lifetime', lt, (x) => setState(() => docs[k] = x ? 'LIFETIME' : ''), Key('mlt-$k')),
@@ -468,9 +469,9 @@ class _BulkMachineryScreenState extends State<BulkMachineryScreen> {
     final s = SessionScope.of(context);
     final types = uniqOf(s.machines, 'type'), makes = uniqOf(s.machines, 'make'), owners = {...uniqOf(s.machines, 'owner'), ...widget.vendors}.toList()..sort();
     return Scaffold(
-      appBar: AppBar(title: Text('Add multiple machinery'), actions: withAsk([const GuideButton('master')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Add multiple machinery'), actions: withAsk([const GuideButton('master')])),
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('For Debit machinery only Number or Name is needed.', style: const TextStyle(fontSize: 13.5, color: C.muted)),
+        Text('For Debit machinery only Number or Name is needed.', style: const TextStyle(fontSize: 14, color: C.muted)),
         if (err.isNotEmpty) InfoLine(err, bad: true),
         const SizedBox(height: 10),
         for (final (i, r) in rows.indexed)
@@ -478,10 +479,10 @@ class _BulkMachineryScreenState extends State<BulkMachineryScreen> {
             key: Key('br-$i'),
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: r.err.isEmpty ? Colors.white : C.redSoft, borderRadius: BorderRadius.circular(18), border: Border.all(color: r.err.isEmpty ? C.line : C.red)),
+            decoration: BoxDecoration(color: r.err.isEmpty ? C.card : C.redSoft, borderRadius: BorderRadius.circular(18), border: Border.all(color: r.err.isEmpty ? C.line : C.red)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Expanded(child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                Expanded(child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
                 IconButton(
                   key: Key('br-x-$i'),
                   tooltip: tr('Remove row'),

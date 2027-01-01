@@ -18,6 +18,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/ask_bot.dart';
+import '../ui/royal.dart';
 
 List<Map<String, dynamic>> _maps(dynamic l) => [for (final x in (l as List? ?? const []).whereType<Map>()) x.cast<String, dynamic>()];
 
@@ -130,7 +131,7 @@ class _SuperDeleteScreenState extends State<SuperDeleteScreen> {
   Widget _head(String en, int n, Set<String> set, List<String> all) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 0, 6),
         child: Row(children: [
-          Expanded(child: Text('$en ($n)', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+          Expanded(child: Text('$en ($n)', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
           if (all.isNotEmpty)
             TextButton(
               key: Key('sd-all-$en'),
@@ -148,9 +149,9 @@ class _SuperDeleteScreenState extends State<SuperDeleteScreen> {
           onChanged: why.isNotEmpty || busy ? null : (v) => setState(() => v == true ? set.add(id) : set.remove(id)),
           controlAffinity: ListTileControlAffinity.leading,
           activeColor: C.red,
-          title: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final l in lines.where((l) => l.isNotEmpty)) Text(l, style: const TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),
+            for (final l in lines.where((l) => l.isNotEmpty)) Text(l, style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
             if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(why, style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600))),
           ]),
         ),
@@ -166,7 +167,7 @@ class _SuperDeleteScreenState extends State<SuperDeleteScreen> {
     final canTick = [for (final r in saved) if ('${r['bill'] ?? ''}'.isEmpty && r['closed'] != true) '${r['id']}'];
     final n = ticked.length + tickedF.length;
     return Scaffold(
-      appBar: AppBar(actions: withAsk(), title: const Text('Delete entries – Super Admin')),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: const Text('Delete entries – Super Admin')),
       body: !s.superAdmin
           ? const EmptyState('Only the Super Admin', 'Only the Super Admin deletes entries here or brings them back.', pic: 'locked_with_key')
           : ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 40), children: [
@@ -206,9 +207,9 @@ class _SuperDeleteScreenState extends State<SuperDeleteScreen> {
                 const SizedBox(height: 10),
                 FilledButton.icon(
                   key: const Key('sd-delete'),
-                  style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size.fromHeight(50)),
+                  style: FilledButton.styleFrom(backgroundColor: C.badFill, minimumSize: const Size.fromHeight(50)),
                   onPressed: busy || n == 0 ? null : _delete,
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const Icon(Icons.delete_outlined),
                   label: Text(n == 0 ? 'Delete ticked' : 'Delete ticked ($n)'),
                 ),
                 _head('Deleted entries', deleted.length, tickedD, [for (final r in deleted) '${r['id']}']),
@@ -226,7 +227,7 @@ class _SuperDeleteScreenState extends State<SuperDeleteScreen> {
                     key: const Key('sd-back'),
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                     onPressed: busy || tickedD.isEmpty ? null : _back,
-                    icon: const Icon(Icons.restore_rounded),
+                    icon: const Icon(Icons.restore_outlined),
                     label: Text(tickedD.isEmpty ? 'Bring back ticked' : 'Bring back ticked (${tickedD.length})'),
                   ),
                 ],

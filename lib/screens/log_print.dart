@@ -48,8 +48,8 @@ Future<LbPrintAsk?> askLbPrint(BuildContext context, List<String> names, {requir
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 onTap: () => set(() => head = n),
-                leading: Icon(n == head ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: n == head ? C.green : C.faint),
-                title: Text(n, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+                leading: Icon(n == head ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, color: n == head ? C.green : C.faint),
+                title: Text(n, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
             const SizedBox(height: 8),
           ],
@@ -66,7 +66,7 @@ Future<LbPrintAsk?> askLbPrint(BuildContext context, List<String> names, {requir
                 byBill
                     ? 'Empty = each bill at its own rate (the rate typed in that bill, else the automatic rate). Type a rate to debit the diesel at that rate in this print.'
                     : 'Empty = the automatic rate (the higher of the average rate of these dates and the last purchase rate). Type a rate to debit the diesel at that rate in this print.',
-                style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+                style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
             const SizedBox(height: 10),
           ],
           Text('Page', style: const TextStyle(fontSize: 13, color: C.muted)),

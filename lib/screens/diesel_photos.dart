@@ -11,6 +11,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/ask_bot.dart';
+import '../ui/royal.dart';
 
 /// The web's phStamp: dd-mm-yyyy hh:mm:ss on the phone's clock ('' = no time).
 String photoStamp(String at) {
@@ -49,10 +50,10 @@ class DieselPhotosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(actions: withAsk(), title: Text(title, maxLines: 2, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700))),
+        appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: Text(title, maxLines: 2, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
         body: ListView(key: const Key('dp-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
           for (final (i, x) in photos.indexed) _photo(context, i, x),
-          Text('A picture opens full size when it is pressed. The links work for 15 minutes.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('A picture opens full size when it is pressed. The links work for 15 minutes.', style: const TextStyle(fontSize: 13, color: C.muted)),
         ]),
       );
 
@@ -61,7 +62,7 @@ class DieselPhotosScreen extends StatelessWidget {
     return Container(
       key: Key('dp-$i'),
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (url.isEmpty)
@@ -85,15 +86,15 @@ class DieselPhotosScreen extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${x['label'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                if (photoStamp('${x['at'] ?? ''}').isNotEmpty) Text(photoStamp('${x['at']}'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text('${x['label'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (photoStamp('${x['at'] ?? ''}').isNotEmpty) Text(photoStamp('${x['at']}'), style: const TextStyle(fontSize: 13, color: C.muted)),
               ]),
             ),
             if (_has(x['lat']))
               TextButton.icon(
                 key: Key('dp-map-$i'),
                 onPressed: () => launchUrl(Uri.parse('https://www.google.com/maps?q=${Uri.encodeComponent('${x['lat']},${x['lng']}')}'), mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.place_rounded, size: 18),
+                icon: const Icon(Icons.place_outlined, size: 18),
                 label: Text('Map${_has(x['acc']) ? ' (± ${x['acc']} m)' : ''}'),
               ),
           ]),

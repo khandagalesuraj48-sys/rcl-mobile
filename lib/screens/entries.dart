@@ -7,6 +7,7 @@ import 'package:flutter/material.dart' hide Text;
 import '../core/format.dart';
 import '../core/kinds.dart';
 import '../core/session.dart';
+import '../ui/float_bar.dart';
 import '../ui/scope.dart';
 import '../ui/design.dart';
 import '../ui/theme.dart';
@@ -187,10 +188,10 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Filter by place', 'ठिकाणानुसार', size: 19, weight: FontWeight.w700))),
+          const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: TwoLang('Filter by place', 'ठिकाणानुसार', size: 19, weight: FontWeight.w600))),
           for (final l in ['', ...s.locations])
             ListTile(
-              leading: Icon(place == l ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: C.green),
+              leading: Icon(place == l ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, color: C.green),
               title: Text(l.isEmpty ? 'All places' : l, style: const TextStyle(fontWeight: FontWeight.w600)),
               onTap: () => Navigator.pop(c, l),
             ),
@@ -248,9 +249,9 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
         selected: on,
         showCheckmark: false,
         onSelected: (_) => setState(() => group = g),
-        selectedColor: C.green,
+        selectedColor: C.brand,
         labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: on ? Colors.white : C.ink),
-        side: BorderSide(color: on ? C.green : C.line),
+        side: BorderSide(color: on ? C.buttonEdge : C.track),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
       );
     }
@@ -263,7 +264,7 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
           top: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Your Entries', mr: 'तुमच्या एन्ट्री', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                const Text('Your Entries', mr: 'तुमच्या एन्ट्री', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
                 Row(children: [
                   Expanded(child: Text(s.siteName, style: const TextStyle(fontSize: 14, color: C.muted, fontWeight: FontWeight.w500))),
                   const SizedBox(width: 8),
@@ -273,7 +274,7 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
             IconButton(
               key: const Key('entries-search'),
               tooltip: tr('Search'),
-              style: IconButton.styleFrom(backgroundColor: Colors.white, side: const BorderSide(color: C.line), fixedSize: const Size(40, 40)),
+              style: IconButton.styleFrom(backgroundColor: C.card, side: const BorderSide(color: C.line), fixedSize: const Size(40, 40)),
               onPressed: () => openSearch(context, entries: shellEntries ?? (_) {}, reports: shellReports ?? () {}),
               icon: const Icon(Icons.search_rounded, size: 22),
             ),
@@ -303,15 +304,15 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
                   Container(
                     width: 52,
                     height: 52,
-                    decoration: BoxDecoration(color: x.$5, borderRadius: BorderRadius.circular(15)),
+                    decoration: BoxDecoration(color: fillOf(x.$5), borderRadius: BorderRadius.circular(15)),
                     alignment: Alignment.center,
                     child: Pic(pics[x.$1] ?? kKinds.firstWhere((k) => k.en == x.$1, orElse: () => kKinds.first).pic, size: 34),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(x.$2, mr: x.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      Text(x.$4, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      Text(x.$2, mr: x.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(x.$4, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
                     ]),
                   ),
                   const Icon(Icons.chevron_right_rounded, color: C.faint),
@@ -377,18 +378,18 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
     final today = s.today.isNotEmpty ? parseKey(s.today) : DateTime.now();
     final days = [for (var i = 0; i < 14; i++) today.subtract(Duration(days: i))];
     return Scaffold(
-      // (3.31.0) above the gold + of the bar
+      // (3.31.0) above the + of the bar (UI V3: above the whole floating bar)
       floatingActionButton: s.canEdit(k.module)
           ? Padding(
-              padding: const EdgeInsets.only(bottom: 30),
+              padding: EdgeInsets.only(bottom: FloatBar.over(context)),
               child: FloatingActionButton.extended(
               onPressed: _add,
-              backgroundColor: k.color,
+              backgroundColor: C.brand,
               foregroundColor: Colors.white,
               elevation: 3,
               shape: const StadiumBorder(),
               icon: const Icon(Icons.add_rounded, size: 26),
-              label: const Text('New Entry', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              label: const Text('New Entry', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ))
           : null,
       body: SafeArea(
@@ -408,18 +409,18 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
                       })),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(k.en, maxLines: 1, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
+                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(k.en, maxLines: 1, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600))),
                       Row(children: [
-                        Flexible(child: Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: C.muted, fontWeight: FontWeight.w600))),
+                        Flexible(child: Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, color: C.muted, fontWeight: FontWeight.w600))),
                         const SizedBox(width: 6),
                       ]),
                     ]),
                   ),
                   IconButton.filledTonal(
                     tooltip: tr('Pick a date'),
-                    style: IconButton.styleFrom(backgroundColor: C.greenSoft, foregroundColor: C.greenDark, fixedSize: const Size(50, 50)),
+                    style: IconButton.styleFrom(backgroundColor: fillOf(C.greenSoft), foregroundColor: C.brandInk, fixedSize: const Size(50, 50)),
                     onPressed: _pickDate,
-                    icon: const Icon(Icons.calendar_month_rounded),
+                    icon: const Icon(Icons.calendar_month_outlined),
                   ),
                   const SizedBox(width: 6),
                   const AskBot(size: 40),
@@ -444,7 +445,7 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
             // the days
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 86,
+                height: 26 + MediaQuery.textScalerOf(context).scale(63), // (big letters: a taller strip)
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
@@ -463,10 +464,10 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           width: 64,
-                          decoration: BoxDecoration(color: all ? k.color : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: all ? k.color : C.line)),
+                          decoration: BoxDecoration(color: all ? fillOf(k.color) : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: all ? k.color : C.line)),
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            MrLine('सर्व', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 12, color: all ? Colors.white : C.muted)),
-                            Text('All', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: all ? Colors.white : C.ink)),
+                            MrLine('सर्व', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: all ? Colors.white : C.muted)),
+                            Text('All', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: all ? Colors.white : C.ink)),
                           ]),
                         ),
                       );
@@ -484,10 +485,10 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         width: 58,
-                        decoration: BoxDecoration(color: on ? k.color : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: on ? k.color : C.line)),
+                        decoration: BoxDecoration(color: on ? fillOf(k.color) : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: on ? k.color : C.line)),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                           Text(weekDays[d.weekday - 1], style: TextStyle(fontSize: 13, color: on ? Colors.white : C.muted, fontWeight: FontWeight.w500)),
-                          Text('${d.day}', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: on ? Colors.white : C.ink)),
+                          Text('${d.day}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: on ? Colors.white : C.ink)),
                         ]),
                       ),
                     );
@@ -499,8 +500,8 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 8),
                 child: Row(children: [
-                  Expanded(child: all ? const TwoLang('All dates', 'सर्व तारखा', key: Key('en-all-head'), size: 17, weight: FontWeight.w700) : Text('${showDate(day)}, ${weekDays[parseKey(day).weekday - 1]}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-                  if (!loading) Flexible(child: Text('${list.length} ${list.length == 1 ? 'entry' : 'entries'}${totalText.isEmpty ? '' : ' · $totalText'}', textAlign: TextAlign.right, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: k.color))),
+                  Expanded(child: all ? const TwoLang('All dates', 'सर्व तारखा', key: Key('en-all-head'), size: 17, weight: FontWeight.w600) : Text('${showDate(day)}, ${weekDays[parseKey(day).weekday - 1]}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                  if (!loading) Flexible(child: Text('${list.length} ${list.length == 1 ? 'entry' : 'entries'}${totalText.isEmpty ? '' : ' · $totalText'}', textAlign: TextAlign.right, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: k.color))),
                 ]),
               ),
             ),
@@ -553,7 +554,7 @@ class _EntriesTabState extends State<EntriesTab> with LiveWhenSeen<EntriesTab> {
                     final d = '${list[i]['date'] ?? ''}';
                     if (!all || d.length < 10 || (i > 0 && '${list[i - 1]['date'] ?? ''}' == d)) return card;
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Padding(padding: EdgeInsets.fromLTRB(4, i == 0 ? 0 : 6, 4, 8), child: Text('${showDate(d)}, ${weekDays[parseKey(d).weekday - 1]}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: k.color))),
+                      Padding(padding: EdgeInsets.fromLTRB(4, i == 0 ? 0 : 6, 4, 8), child: Text('${showDate(d)}, ${weekDays[parseKey(d).weekday - 1]}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: k.color))),
                       card,
                     ]);
                   },
@@ -606,7 +607,7 @@ class EntryCard extends StatelessWidget {
         'issue' => [
             (Icons.receipt_long_outlined, '${r['id'] ?? ''}'),
             (Icons.local_shipping_outlined, [r['type'], if (asNum(r['amount']) != null) 'Paid by ${r['source']}' else r['source']].where((e) => '${e ?? ''}'.isNotEmpty).join('  |  ')),
-            if ('${r['driver'] ?? ''}'.isNotEmpty) (Icons.person_outline_rounded, 'Operator: ${r['driver']}'),
+            if ('${r['driver'] ?? ''}'.isNotEmpty) (Icons.person_outlined, 'Operator: ${r['driver']}'),
           ],
         'inward' => [
             (Icons.receipt_long_outlined, '${r['id'] ?? ''}'),
@@ -615,7 +616,7 @@ class EntryCard extends StatelessWidget {
           ],
         _ => [
             (Icons.receipt_long_outlined, '${r['id'] ?? ''}'),
-            if ('${r['remark'] ?? ''}'.isNotEmpty) (Icons.notes_rounded, '${r['remark']}'),
+            if ('${r['remark'] ?? ''}'.isNotEmpty) (Icons.notes_outlined, '${r['remark']}'),
           ],
       };
 
@@ -643,17 +644,17 @@ class EntryCard extends StatelessWidget {
           const SizedBox(height: 7),
           Row(children: [
             if (_savedAt.isNotEmpty) ...[
-              const Icon(Icons.schedule_rounded, size: 16, color: C.muted),
+              const Icon(Icons.schedule_outlined, size: 16, color: C.muted),
               const SizedBox(width: 5),
-              Text(_savedAt, key: const Key('entry_saved_at'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+              Text(_savedAt, key: const Key('entry_saved_at'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ],
             const SizedBox(width: 10),
             if (_by.isNotEmpty)
               Expanded(
                 child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  const Icon(Icons.edit_note_rounded, size: 17, color: C.muted),
+                  const Icon(Icons.edit_note_outlined, size: 17, color: C.muted),
                   const SizedBox(width: 4),
-                  Flexible(child: Text('Entry: $_by', key: const Key('entry_saved_by'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Flexible(child: Text('Entry: $_by', key: const Key('entry_saved_by'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                 ]),
               ),
           ]),
@@ -663,31 +664,32 @@ class EntryCard extends StatelessWidget {
   /// (3.44.0, Mechanical update-163) kg for an entry of a CNG place, L for the others
   String _unit(BuildContext context) => unitOfEntry(SessionScope.read(context), kind.key, r);
 
-  Widget _main(String u) => Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Container(width: 74, height: 74, decoration: BoxDecoration(color: kind.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(_pic, size: 56)),
+  /// (UI V3) the machinery's name and the quantity on the first line – the number always whole; what the entry says under it
+  Widget _main(String u) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(width: 52, height: 52, decoration: BoxDecoration(color: kind.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(16)), alignment: Alignment.center, child: Pic(_pic, size: 40)),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              for (final l in _lines)
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Text(_title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w600))),
+                const SizedBox(width: 8),
+                Pill('${fmtNum(asNum(r['qty']))} $u', color: kind.color, bg: kind.soft, big: true),
+              ]),
+              const SizedBox(height: 2),
+              for (final (i, l) in _lines.indexed)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Row(children: [
                     Icon(l.$1, size: 15, color: C.faint),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(l.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, color: C.muted))),
+                    Expanded(child: Text(l.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: C.muted))),
+                    if (i == 0 && '${r['shift'] ?? ''}'.isNotEmpty) Text('${r['shift']} shift', style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
+              if ((kind.key == 'inward' || kind.key == 'issue') && asNum(r['amount']) != null)
+                Padding(padding: const EdgeInsets.only(top: 2), child: Text('₹ ${fmtNum(asNum(r['amount']))}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 13, color: C.muted))), // (3.45.0: a card / cash fill too)
             ]),
           ),
-          const SizedBox(width: 8),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Pill('${fmtNum(asNum(r['qty']))} $u', color: kind.color, bg: kind.soft, big: true),
-            const SizedBox(height: 8),
-            if ('${r['shift'] ?? ''}'.isNotEmpty) Text('${r['shift']} shift', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-            if ((kind.key == 'inward' || kind.key == 'issue') && asNum(r['amount']) != null) Text('₹ ${fmtNum(asNum(r['amount']))}', style: const TextStyle(fontSize: 12.5, color: C.muted)),      // (3.45.0: a card / cash fill too)
-          ]),
         ]);
 
   void _details(BuildContext context) {
@@ -726,9 +728,9 @@ class EntryCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Container(width: 60, height: 60, decoration: BoxDecoration(color: kind.soft, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(_pic, size: 46)),
+              Container(width: 60, height: 60, decoration: BoxDecoration(color: fillOf(kind.soft), borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: Pic(_pic, size: 46)),
               const SizedBox(width: 14),
-              Expanded(child: TwoLang(_title, kind.en, size: 20, weight: FontWeight.w700)),
+              Expanded(child: TwoLang(_title, kind.en, size: 20, weight: FontWeight.w600)),
               Pill('${fmtNum(asNum(r['qty']))} $u', color: kind.color, bg: kind.soft, big: true),
             ]),
             const SizedBox(height: 16),
@@ -737,7 +739,7 @@ class EntryCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(width: 120, child: Text(x.$1, style: const TextStyle(color: C.muted, fontSize: 14))),
-                  Expanded(child: Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
+                  Expanded(child: Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
                 ]),
               ),
             // (3.14.0) the photos of a fill – the web's 📷 in its list (phView)
@@ -747,7 +749,7 @@ class EntryCard extends StatelessWidget {
                 child: OutlinedButton.icon(key: const Key('ed-photos'), onPressed: () => openDieselPhotos(context, '${r['id']}'), icon: const Icon(Icons.photo_library_outlined), label: Text('See the photos (${fmtNum(asNum(r['ph']))})')),
               ),
             // (14-10-2026) an entry of a submitted bill: the Super Admin changes it; anybody else sends the change for his approval
-            if (r['lk'] != null) InfoLine(SessionScope.read(context).superAdmin ? 'This entry is in a saved bill – you are the Super Admin: your change is saved; the difference comes in the next bill.' : bi('This entry is in a saved bill – a change goes to the Super Admin for approval.', 'बिलमध्ये आहे – बदल Super Admin च्या मंजुरीने.'), icon: Icons.lock_outline_rounded),
+            if (r['lk'] != null) InfoLine(SessionScope.read(context).superAdmin ? 'This entry is in a saved bill – you are the Super Admin: your change is saved; the difference comes in the next bill.' : bi('This entry is in a saved bill – a change goes to the Super Admin for approval.', 'बिलमध्ये आहे – बदल Super Admin च्या मंजुरीने.'), icon: Icons.lock_outlined),
             // (3.33.0 – Mechanical update-152) approved in verification: locked as well
             if (r['lk'] == null && r['ap'] is Map) InfoLine(SessionScope.read(context).superAdmin ? 'This entry was approved – you are the Super Admin: your change asks for the reason, kept with its history.' : bi('This entry was approved – a change goes to the Super Admin for approval.', 'Approve झालेली entry – बदल Super Admin च्या मंजुरीने.'), icon: Icons.verified_outlined),
             if (SessionScope.read(context).canEdit(kind.module) && r['open'] != true) ...[
@@ -755,7 +757,7 @@ class EntryCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: C.red, side: const BorderSide(color: C.redSoft)),
+                    style: OutlinedButton.styleFrom(foregroundColor: C.bad, side: const BorderSide(color: C.redSoft)),
                     onPressed: () async {
                       final s = SessionScope.read(context);
                       if (!await ask(c, 'Delete ${r['id']}?', '$_title – ${fmtNum(asNum(r['qty']))} L, ${showDate('${r['date'] ?? ''}')}. ${bi('This cannot be undone.', 'हे परत आणता येणार नाही.')}', yes: 'Delete', danger: true)) return;
@@ -768,19 +770,19 @@ class EntryCard extends StatelessWidget {
                         if (c.mounted) toast(c, errText(e), bad: true);
                       }
                     },
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const Icon(Icons.delete_outlined),
                     label: const Text('Delete'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: kind.color, minimumSize: const Size.fromHeight(52)),
+                    style: FilledButton.styleFrom(backgroundColor: fillOf(kind.color), minimumSize: const Size.fromHeight(52)),
                     onPressed: () async {
                       Navigator.pop(c);
                       if (await changeEntry(context, kind, r)) onChanged?.call();
                     },
-                    icon: const Icon(Icons.edit_rounded),
+                    icon: const Icon(Icons.edit_outlined),
                     label: const Text('Change'),
                   ),
                 ),

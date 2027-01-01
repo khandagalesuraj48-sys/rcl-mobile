@@ -12,13 +12,42 @@ import 't.dart';
 import 'motion.dart';
 import 'skeleton.dart';
 
-/// A 3D picture from assets/icons3d (Microsoft Fluent Emoji, MIT).
+/// (UI V3) The sign of a thing, by the name the pages have always used for it: one family of thin gold outlines (the coloured 3D pictures of before are gone).
 class Pic extends StatelessWidget {
-  const Pic(this.name, {super.key, this.size = 40});
+  const Pic(this.name, {super.key, this.size = 40, this.color});
   final String name;
   final double size;
+  final Color? color;
+  static const signs = <String, IconData>{
+    'articulated_lorry': Icons.fire_truck_outlined, 'bar_chart': Icons.bar_chart_outlined, 'bell': Icons.notifications_outlined, 'building_construction': Icons.precision_manufacturing_outlined, 'bus': Icons.directions_bus_outlined, //
+    'calendar': Icons.calendar_month_outlined, 'camera': Icons.photo_camera_outlined, 'clipboard': Icons.assignment_outlined, 'construction': Icons.construction_outlined, 'delivery_truck': Icons.local_shipping_outlined, //
+    'fuel_pump': Icons.local_gas_station_outlined, 'gear': Icons.settings_outlined, 'hammer_and_wrench': Icons.handyman_outlined, 'inbox_tray': Icons.move_to_inbox_outlined, 'ledger': Icons.receipt_long_outlined, //
+    'left-right_arrow': Icons.swap_horiz_rounded, 'locked_with_key': Icons.lock_outlined, 'mobile_phone': Icons.smartphone_outlined, 'motorcycle': Icons.two_wheeler_outlined, 'notebook': Icons.menu_book_outlined, //
+    'office_building': Icons.apartment_outlined, 'oil_drum': Icons.propane_tank_outlined, 'outbox_tray': Icons.outbox_outlined, 'package': Icons.inventory_2_outlined, 'pickup_truck': Icons.fire_truck_outlined, //
+    'receipt': Icons.receipt_outlined, 'robot': Icons.support_agent_outlined, 'round_pushpin': Icons.location_on_outlined, 'shield': Icons.shield_outlined, 'sport_utility_vehicle': Icons.directions_car_outlined, //
+    'tractor': Icons.agriculture_outlined, 'wrench': Icons.build_outlined,
+  };
   @override
-  Widget build(BuildContext context) => Image.asset('assets/icons3d/$name.png', width: size, height: size, filterQuality: FilterQuality.medium, errorBuilder: (_, __, ___) => Icon(Icons.image_not_supported_outlined, size: size * .6, color: C.faint));
+  Widget build(BuildContext context) => SizedBox(width: size, height: size, child: Icon(signs[name] ?? Icons.category_outlined, size: size > 56 ? size * .6 : size * .8 < 20 ? size : size * .8, color: color ?? C.gold));
+}
+
+/// (UI V3) Cards of one height a row – as tall as the tallest needs (long names, big letters), never cut.
+class EvenGrid extends StatelessWidget {
+  const EvenGrid({super.key, this.columns = 2, this.gap = 8, required this.children});
+  final int columns;
+  final double gap;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < children.length; i += columns) ...[
+          if (i > 0) SizedBox(height: gap),
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var c = 0; c < columns; c++) ...[if (c > 0) SizedBox(width: gap), Expanded(child: i + c < children.length ? children[i + c] : const SizedBox.shrink())],
+            ]),
+          ),
+        ],
+      ]);
 }
 
 /// English with the Marathi under it.
@@ -31,17 +60,18 @@ class TwoLang extends StatelessWidget {
   final CrossAxisAlignment align;
   @override
   Widget build(BuildContext context) {
-    final color = this.color ?? (Theme.of(context).appBarTheme.foregroundColor == Colors.white && context.findAncestorWidgetOfExactType<AppBar>() != null ? Colors.white : C.ink); // (3.266.0) the title of a page: white on the royal bar
+    final inBar = context.findAncestorWidgetOfExactType<AppBar>() != null; // (UI V3) a page's name in a bar with many signs: on two lines rather than cut
+    final color = this.color ?? (inBar ? Colors.white : C.ink); // (3.266.0) the title of a page: white on the royal bar
     return Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [
-        Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: weight, color: color, height: 1.2)),
-        if (mr.isNotEmpty) MrLine(mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'NotoDeva', fontSize: size - 3, color: color.withValues(alpha: .72), height: 1.3)),
+        Text(en, mr: mr, maxLines: inBar ? 2 : 1, softWrap: true, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: inBar && size > 18 ? 18 : px(size), fontWeight: weight, color: color, height: 1.2)),
+        if (mr.isNotEmpty) MrLine(mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'NotoDeva', fontSize: px(size - 3), color: color.withValues(alpha: .72), height: 1.3)),
       ]);
   }
 }
 
 /// A card that sinks a little under the finger.
 class Press extends StatefulWidget {
-  const Press({super.key, required this.child, this.onTap, this.radius = 22, this.color = Colors.white, this.border, this.shadow = true, this.padding});
+  const Press({super.key, required this.child, this.onTap, this.radius = 22, this.color = C.card, this.border, this.shadow = true, this.padding});
   final Widget child;
   final VoidCallback? onTap;
   final double radius;
@@ -62,7 +92,7 @@ class _PressState extends State<Press> {
         curve: _down ? Curves.easeOut : Curves.easeOutBack,
         child: Container(
           decoration: BoxDecoration(
-            color: widget.color,
+            color: fillOf(widget.color),
             borderRadius: BorderRadius.circular(widget.radius),
             border: Border.all(color: widget.border ?? C.line.withValues(alpha: .7)),
             boxShadow: widget.shadow ? softShadow(.05) : null,
@@ -93,12 +123,12 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 10), // (3.31.0) the title on the same edge as the cards
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(child: TwoLang(en, mr, size: 20, weight: FontWeight.w700)),
+          Expanded(child: TwoLang(en, mr, size: 20, weight: FontWeight.w600)),
           if (trailing != null) trailing!,
           if (action != null)
             TextButton(
               onPressed: onAction,
-              style: TextButton.styleFrom(foregroundColor: C.greenDark, padding: const EdgeInsets.symmetric(horizontal: 8)),
+              style: TextButton.styleFrom(foregroundColor: C.brandInk, padding: const EdgeInsets.symmetric(horizontal: 8)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [Text(action!, style: const TextStyle(fontWeight: FontWeight.w600)), const Icon(Icons.chevron_right_rounded, size: 22)]),
             ),
         ]),
@@ -115,10 +145,10 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: EdgeInsets.symmetric(horizontal: big ? 14 : 10, vertical: big ? 8 : 4),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(30)),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(30)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: big ? 18 : 14, color: color), const SizedBox(width: 4)],
-          Text(text, style: TextStyle(fontSize: big ? 18 : 12.5, fontWeight: big ? FontWeight.w700 : FontWeight.w600, color: color)),
+          Flexible(child: Text(text, style: TextStyle(fontSize: big ? 18 : 13, fontWeight: FontWeight.w600, color: color))),
         ]),
       );
 }
@@ -135,7 +165,7 @@ class EmptyState extends StatelessWidget {
         child: Column(children: [
           Opacity(opacity: .9, child: Pic(pic, size: 76)),
           const SizedBox(height: 14),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(sub, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
           if (action != null) ...[const SizedBox(height: 16), FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(160, 48)), onPressed: onAction, child: Text(action!))],
@@ -162,7 +192,7 @@ class InfoLine extends StatelessWidget {
         decoration: BoxDecoration(color: bad ? C.redSoft : C.greenSoft, borderRadius: BorderRadius.circular(16)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(sent ? Icons.hourglass_top_rounded : icon ?? (bad ? Icons.error_outline_rounded : Icons.local_gas_station_outlined), size: 20, color: bad ? C.red : C.greenDark),
+            Icon(sent ? Icons.hourglass_top_outlined : icon ?? (bad ? Icons.error_outline_rounded : Icons.local_gas_station_outlined), size: 20, color: bad ? C.red : C.greenDark),
             const SizedBox(width: 10),
             Expanded(child: Text(text, style: TextStyle(fontSize: 14, height: 1.35, color: bad ? C.red : C.greenDark, fontWeight: FontWeight.w500))),
           ]),
@@ -206,7 +236,7 @@ class _RetryLinkState extends State<RetryLink> {
                 }
               },
         icon: _on ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh_rounded, size: 18),
-        label: Text('Try again', mr: 'पुन्हा प्रयत्न करा', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        label: Text('Try again', mr: 'पुन्हा प्रयत्न करा', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -289,13 +319,13 @@ Future<bool> ask(BuildContext context, String title, String body, {String yes = 
         title: Text(title),
         scrollable: true,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (plain.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: mat.Text(plain, key: const Key('ask-plain'), style: const TextStyle(fontSize: 15, height: 1.45, color: C.ink))),
-          Text(body, style: const TextStyle(fontSize: 15, height: 1.4)),
+          if (plain.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: mat.Text(plain, key: const Key('ask-plain'), style: const TextStyle(fontSize: 16, height: 1.45, color: C.ink))),
+          Text(body, style: const TextStyle(fontSize: 16, height: 1.4)),
           if (askNeedsHelp('$title $yes $body')) FixHelpLink(body, color: Theme.of(context).colorScheme.primary), // (3.16.0) the web's help in such a question
         ]),
         actions: [
           TextButton(key: const Key('ask-no'), onPressed: () => Navigator.pop(c, false), child: Text(no)),
-          FilledButton(key: const Key('ask-yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
+          FilledButton(key: const Key('ask-yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.badFill : C.brand), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
         ],
       ),
     ) ??
@@ -315,14 +345,14 @@ Future<String?> askNote(BuildContext context, String title, {List<Widget> body =
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ...body,
           if (body.isNotEmpty) const SizedBox(height: 12),
-          if (label.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+          if (label.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
           TextField(key: const Key('note-box'), controller: c, maxLines: 3, minLines: 2, maxLength: max, autofocus: true, decoration: InputDecoration(errorText: err.isEmpty ? null : tr(err))),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dc), child: const Text('Cancel')),
           FilledButton(
             key: const Key('note-ok'),
-            style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary),
+            style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.badFill : C.brand),
             onPressed: () {
               final v = c.text.trim();
               if (needed && v.isEmpty) {
@@ -347,13 +377,13 @@ Future<bool> askLines(BuildContext context, String title, List<String> lines, {S
         title: Text(title),
         scrollable: true,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $l', style: const TextStyle(fontSize: 14.5, height: 1.35))),
+          for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $l', style: const TextStyle(fontSize: 14, height: 1.35))),
           if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note, style: const TextStyle(fontSize: 14, color: C.muted, height: 1.4))),
           if (askNeedsHelp('$title $yes ${lines.join(' ')} $note')) FixHelpLink([...lines, note].where((x) => x.isNotEmpty).join('\n'), color: Theme.of(context).colorScheme.primary),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(key: const Key('ask-yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.red : Theme.of(context).colorScheme.primary), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
+          FilledButton(key: const Key('ask-yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 46), backgroundColor: danger ? C.badFill : C.brand), onPressed: () => Navigator.pop(c, true), child: Text(yes)),
         ],
       ),
     ) ??

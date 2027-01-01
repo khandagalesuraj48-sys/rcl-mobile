@@ -72,22 +72,22 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page())),
             padding: const EdgeInsets.all(14),
             child: Row(children: [
-              Container(width: 46, height: 46, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(14)), child: Icon(ic, color: c, size: 25)),
+              Container(width: 46, height: 46, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(14)), child: Icon(ic, color: c, size: 25)),
               const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang(en, mr, size: 16, weight: FontWeight.w700), const SizedBox(height: 2), Text(sub, style: const TextStyle(fontSize: 12.5, color: C.muted))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TwoLang(en, mr, size: 16, weight: FontWeight.w600), const SizedBox(height: 2), Text(sub, style: const TextStyle(fontSize: 13, color: C.muted))])),
               const Icon(Icons.chevron_right_rounded, color: C.faint),
             ]),
           ),
         );
     return [
-      card('pur-inbox', 'Inbox – to order', 'Inbox – मागवायचे', 'The approved requirements of your sites', Icons.move_to_inbox_rounded, C.blue, C.blueSoft, () => PurInboxScreen(me: m)),
-      card('pur-rfq', 'Enquiries (RFQ)', 'Enquiry (RFQ)', 'Made from the Inbox, sent to the suppliers', Icons.forward_to_inbox_rounded, C.purple, C.purpleSoft, () => PurRfqListScreen(me: m)),
-      card('pur-quotes', 'Quotations', 'दरपत्रके', 'Each supplier\'s rates, as he gave them', Icons.request_quote_rounded, C.amber, C.amberSoft, () => PurRfqListScreen(me: m, mode: 'quotes')),
-      card('pur-cs', 'Comparative Statement', 'तुलनात्मक तक्ता', 'Without GST, L1 marked, given line by line', Icons.compare_arrows_rounded, C.green, C.greenSoft, () => PurRfqListScreen(me: m, mode: 'cs')),
-      if (m.admin) card('pur-approve', 'Waiting for my approval', 'माझ्या मंजुरीसाठी', 'Comparative statements to decide', Icons.how_to_reg_rounded, C.orange, C.orangeSoft, () => PurApproveScreen(me: m)),
-      card('pur-po', 'Purchase Orders', 'खरेदी आदेश (PO)', 'Made from an approved CS – its copy at the site\'s Store', Icons.receipt_long_rounded, C.blue, C.blueSoft, () => PurPoListScreen(me: m)),
-      card('pur-vendors', 'Suppliers', 'पुरवठादार', 'One list for every site', Icons.storefront_rounded, C.slate, C.slateSoft, () => PurVendorsScreen(me: m)),
-      if (m.superAdmin) card('pur-settings', 'CS approval limit', 'CS मंजुरी मर्यादा', 'Up to it a Purchase Admin, above it the Super Admin', Icons.tune_rounded, C.slate, C.slateSoft, () => const PurSettingsScreen()),
+      card('pur-inbox', 'Inbox – to order', 'Inbox – मागवायचे', 'The approved requirements of your sites', Icons.move_to_inbox_outlined, C.blue, C.blueSoft, () => PurInboxScreen(me: m)),
+      card('pur-rfq', 'Enquiries (RFQ)', 'Enquiry (RFQ)', 'Made from the Inbox, sent to the suppliers', Icons.forward_to_inbox_outlined, C.purple, C.purpleSoft, () => PurRfqListScreen(me: m)),
+      card('pur-quotes', 'Quotations', 'दरपत्रके', 'Each supplier\'s rates, as he gave them', Icons.request_quote_outlined, C.amber, C.amberSoft, () => PurRfqListScreen(me: m, mode: 'quotes')),
+      card('pur-cs', 'Comparative Statement', 'तुलनात्मक तक्ता', 'Without GST, L1 marked, given line by line', Icons.compare_arrows_outlined, C.green, C.greenSoft, () => PurRfqListScreen(me: m, mode: 'cs')),
+      if (m.admin) card('pur-approve', 'Waiting for my approval', 'माझ्या मंजुरीसाठी', 'Comparative statements to decide', Icons.how_to_reg_outlined, C.orange, C.orangeSoft, () => PurApproveScreen(me: m)),
+      card('pur-po', 'Purchase Orders', 'खरेदी आदेश (PO)', 'Made from an approved CS – its copy at the site\'s Store', Icons.receipt_long_outlined, C.blue, C.blueSoft, () => PurPoListScreen(me: m)),
+      card('pur-vendors', 'Suppliers', 'पुरवठादार', 'One list for every site', Icons.storefront_outlined, C.slate, C.slateSoft, () => PurVendorsScreen(me: m)),
+      if (m.superAdmin) card('pur-settings', 'CS approval limit', 'CS मंजुरी मर्यादा', 'Up to it a Purchase Admin, above it the Super Admin', Icons.tune_outlined, C.slate, C.slateSoft, () => const PurSettingsScreen()),
     ];
   }
 
@@ -115,11 +115,11 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
               child: ListView(key: const Key('pur-dash'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 40), children: [
                 if (err.isNotEmpty) InfoLine(err, bad: true),
                 if (me != null) ...[
-                  Text('${u['name'] ?? s.name} · $role · ${me?['siteName'] ?? s.siteName}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  Text('${u['name'] ?? s.name} · $role · ${me?['siteName'] ?? s.siteName}', style: const TextStyle(fontSize: 13, color: C.muted)),
                   const SizedBox(height: 10),
-                  const TwoLang('Purchase Department', 'खरेदी विभाग', size: 18, weight: FontWeight.w800),
+                  const TwoLang('Purchase Department', 'खरेदी विभाग', size: 18, weight: FontWeight.w600),
                   const SizedBox(height: 4),
-                  Text(bi('One Purchase for every site – the sites of today and every new one.', 'सर्व sites साठी एकच खरेदी विभाग.'), style: const TextStyle(fontSize: 13.5, color: C.muted, height: 1.35)),
+                  Text(bi('One Purchase for every site – the sites of today and every new one.', 'सर्व sites साठी एकच खरेदी विभाग.'), style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
                   const SizedBox(height: 14),
                   for (final p in _pages(PurMe('${u['role'] ?? ''}', '${u['name'] ?? ''}', '${u['email'] ?? ''}'))) p,
                   const SizedBox(height: 6),
@@ -129,8 +129,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                     decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(18)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(bi('Your sites with Purchase', 'Purchase असलेल्या तुमच्या sites'), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
-                      Text('${sites.length}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: C.blue)),
-                      Text(role, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      Text('${sites.length}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: C.blue)),
+                      Text(role, style: const TextStyle(fontSize: 13, color: C.muted)),
                     ]),
                   ),
                   const SizedBox(height: 10),
@@ -140,12 +140,12 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                       child: Container(
                         key: Key('pur-site-${x['code']}'),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+                        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
                         child: Row(children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('${x['name'] ?? x['code']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                              Text('${x['code']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                              Text('${x['name'] ?? x['code']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                              Text('${x['code']}', style: const TextStyle(fontSize: 13, color: C.muted)),
                             ]),
                           ),
                           if ('${x['code']}' == open) const Pill('Open now'),

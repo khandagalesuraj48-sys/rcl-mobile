@@ -40,6 +40,7 @@ import 'my_assets.dart' show MyAssetsScreen;
 import 'play_rows.dart';
 import 'cheer_screens.dart' show BdaysScreen, PostsScreen;
 import 'small_mobile.dart' show SmallMobileScreen;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -107,13 +108,13 @@ class HrMeTab extends StatelessWidget {
             gradient: RadialGradient(
               center: const Alignment(1, -1),
               radius: 1.3,
-              colors: dark ? const [Color(0xFF3A3328), Color(0xFF201F1D), Color(0xFF151517)] : const [Color(0xFF23386A), Color(0xFF14264D), Color(0xFF0C1A36)],
+              colors: const [C.brandLift, C.brand, C.brandDeep],
               stops: const [0, .45, 1],
             ),
           ),
           child: Stack(children: [
-            Positioned(right: -6, bottom: 6, child: CustomPaint(key: const Key('me-bridge'), size: const Size(210, 190), painter: _Bridge(dark ? const Color(0xFFC8A664) : const Color(0xFFDDAD40), dark ? .55 : .9))),
-            Positioned(left: 0, right: 0, bottom: 0, height: 1, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0x00DDAD40), (dark ? const Color(0xFFC8A664) : const Color(0xFFDDAD40)).withValues(alpha: .7), const Color(0x00DDAD40)])))),
+            Positioned(right: -6, bottom: 6, child: CustomPaint(key: const Key('me-bridge'), size: const Size(210, 190), painter: const _Bridge(C.goldOnBrand, .45))),
+            Positioned(left: 0, right: 0, bottom: 0, height: 1, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [C.glassLine, C.glassLine])))),
           ]),
         ),
       ),
@@ -122,7 +123,7 @@ class HrMeTab extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             const SizedBox(width: 4),
-            Expanded(child: Text('Menu', mr: 'Menu', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white))),
+            Expanded(child: Text('Menu', mr: 'Menu', style: const TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white))),
             if (onClose != null)
               GestureDetector(
                 key: const Key('me-close'),
@@ -151,26 +152,25 @@ class HrMeTab extends StatelessWidget {
                 padding: const EdgeInsets.all(2.5),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: dark ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFDCC48E), Color(0xFFC2A162), Color(0xFF93773D)]) : Sk.goldFill,
-                  boxShadow: const [BoxShadow(color: Color(0x8C000000), blurRadius: 22, spreadRadius: -8, offset: Offset(0, 10))],
+                  border: Border.all(color: C.goldOnBrand),
                 ),
                 child: Container(
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: dark ? const Color(0xFF1D1C1A) : const Color(0xFF0F1F3D), width: 2)),
-                  child: hrFace(name, '${mine?['photo'] ?? ''}', size: 67, radius: 34, bg: const Color(0xFF14224A), ink: const Color(0xFFF3D889), letters: 24),
+                  decoration: const BoxDecoration(shape: BoxShape.circle),
+                  child: hrFace(name, '${mine?['photo'] ?? ''}', size: 67, radius: 34, bg: C.brand, ink: C.goldOnBrand, letters: 24),
                 ),
               ),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(name, key: const Key('me-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                m.Text(name, key: const Key('me-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
                 if (role.isNotEmpty || code.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Wrap(children: [
-                      if (role.isNotEmpty) m.Text(role, key: const Key('me-role'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: dark ? const Color(0xFFD2BF8F) : const Color(0xFFD6C38F))),
-                      if (role.isNotEmpty && code.isNotEmpty) m.Text(' · ', style: TextStyle(fontSize: 12.5, color: dark ? const Color(0xFFD2BF8F) : const Color(0xFFD6C38F))),
-                      if (code.isNotEmpty) m.Text(code, key: const Key('me-code'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: dark ? const Color(0xFFD2BF8F) : const Color(0xFFD6C38F))),
+                      if (role.isNotEmpty) m.Text(role, key: const Key('me-role'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: C.goldOnBrand)),
+                      if (role.isNotEmpty && code.isNotEmpty) m.Text(' · ', style: TextStyle(fontSize: 13, color: C.goldOnBrand)),
+                      if (code.isNotEmpty) m.Text(code, key: const Key('me-code'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: C.goldOnBrand)),
                     ]),
                   ),
                 const SizedBox(height: 7),
@@ -178,9 +178,9 @@ class HrMeTab extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(7, 3, 10, 3),
                   decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0x1FFFFFFF))),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.location_on_rounded, size: 12, color: dark ? const Color(0xFFC8A664) : const Color(0xFFDDAD40)),
+                    Icon(Icons.location_on_outlined, size: 16, color: C.goldOnBrand),
                     const SizedBox(width: 4),
-                    Flexible(child: m.Text(site, key: const Key('me-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xFFC7CEE4)))), // (3.141.0) his HR site
+                    Flexible(child: m.Text(site, key: const Key('me-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.onBrandSoft))), // (3.141.0) his HR site
                   ]),
                 ),
               ]),
@@ -198,16 +198,14 @@ class HrMeTab extends StatelessWidget {
                 height: 44,
                 padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
                 decoration: BoxDecoration(
-                  gradient: dark ? null : Sk.goldFill,
-                  color: dark ? const Color(0x1AC8A664) : null,
+                  color: C.glass,
                   borderRadius: BorderRadius.circular(22),
-                  border: dark ? Border.all(color: const Color(0x8CC8A664)) : null,
-                  boxShadow: dark ? null : const [BoxShadow(color: Color(0xB3DDAD40), blurRadius: 20, spreadRadius: -10, offset: Offset(0, 10))],
+                  border: Border.all(color: C.glassLine),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('My details', mr: 'माझी माहिती', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: dark ? const Color(0xFFE9D7A8) : Sk.goldInk)),
+                  Text('My details', mr: 'माझी माहिती', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Sk.goldInk)),
                   const SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, size: 16, color: dark ? const Color(0xFFE9D7A8) : Sk.goldInk),
+                  Icon(Icons.arrow_forward_rounded, size: 16, color: Sk.goldInk),
                 ]),
               ),
             ),
@@ -257,8 +255,8 @@ class HrMeTab extends StatelessWidget {
     final office = hrModule(s)?.key == 'hr';
     final co = <Widget>[
       _round('me-ourteam', Icons.groups_outlined, false, 'Our team', 'आपली टीम', () => open(OurTeamScreen(ask: ask))), // (My team: Home)
-      _round('me-assets', Icons.devices_other_rounded, false, 'My assets', 'माझ्या वस्तू', () => open(MyAssetsScreen(ask: ask))), // (3.258.0) the company's things with him
-      if (small['may'] == true) _round('me-small', Icons.phone_android_rounded, true, 'Small mobile', 'Small mobile', () => open(SmallMobileScreen(ask: ask, canMark: small['mark'] == true))),
+      _round('me-assets', Icons.devices_other_outlined, false, 'My assets', 'माझ्या वस्तू', () => open(MyAssetsScreen(ask: ask))), // (3.258.0) the company's things with him
+      if (small['may'] == true) _round('me-small', Icons.phone_android_outlined, true, 'Small mobile', 'Small mobile', () => open(SmallMobileScreen(ask: ask, canMark: small['mark'] == true))),
       // (3.269.0 – his words: "quick action madhle smart onboarding he menu madhe jail") only for whom rcl-hr myQuick says it
       if (onboarding != null) _round('me-onb', Icons.how_to_reg_outlined, true, 'Smart Onboarding', 'Smart Onboarding', onOnboard ?? () {}, n: onboarding!['count'] is num ? (onboarding!['count'] as num).toInt() : 0),
       if (office) _round('me-newemp', Icons.person_add_alt_1_outlined, true, 'New employees', 'नवीन employees', () => open(NewEmployeesScreen(ask: ask))),
@@ -272,17 +270,17 @@ class HrMeTab extends StatelessWidget {
       if (s.superAdmin) const NetRow(),
       if (Cheer.i.on && !hasTeam) _row('me-bdays', Icons.cake_outlined, 'Birthdays', 'वाढदिवस', value: Cheer.i.today.isEmpty ? '' : '${Cheer.i.today.length}', onTap: () => open(BdaysScreen(ask: ask))), // (3.265.0)
       if (Cheer.i.mayPost) _row('me-posts', Icons.campaign_outlined, 'Message to everybody', 'सगळ्यांना संदेश', onTap: () => open(PostsScreen(ask: ask))),
-      _row('me-attpolicy', Icons.rule_rounded, 'Leave & attendance policy', 'रजा व हजेरी नियम', onTap: () => open(AttPolicyScreen(ask: ask))),      // (3.251.0)
+      _row('me-attpolicy', Icons.rule_outlined, 'Leave & attendance policy', 'रजा व हजेरी नियम', onTap: () => open(AttPolicyScreen(ask: ask))),      // (3.251.0)
       if (AttendRemind.alerts) _row('me-alerts', Icons.notifications_active_outlined, 'Attendance alerts', 'हजेरीची आठवण', onTap: () => open(const AttendAlertsScreen())), // (3.256.0) only where HR switched the reminder ON
-      _row('me-lang', Icons.language_rounded, 'Language', 'भाषा', value: lang, onTap: () => open(const LanguageScreen())),
-      if (!inErp) _row('me-account', Icons.lock_outline_rounded, 'E-mail & password', 'E-mail व password', onTap: () => open(const AccountScreen())),
+      _row('me-lang', Icons.language_outlined, 'Language', 'भाषा', value: lang, onTap: () => open(const LanguageScreen())),
+      if (!inErp) _row('me-account', Icons.lock_outlined, 'E-mail & password', 'E-mail व password', onTap: () => open(const AccountScreen())),
       // (20-11-2026) the app's terms / location notice and the Privacy Policy – always reachable; "Allow" again from here
       _row('me-privacy', Icons.shield_outlined, 'Privacy', 'Privacy', onTap: () => showConsent(context)),
       // (3.200.0 – "check update last update he ekatch kr") the version, the last update, the check – one row now
       const UpdateRow(),
     ];
 
-    final outRed = dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B);
+    final outRed = C.bad;
     Widget out(String key, String en, String mr, Future<void> Function() go) => GestureDetector(
           key: Key(key),
           behavior: HitTestBehavior.opaque,
@@ -290,9 +288,9 @@ class HrMeTab extends StatelessWidget {
           child: Container(
             height: 50,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: dark ? const Color(0x55FF7A70) : const Color(0xFFF5CFCB))),
+            decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.logout_rounded, size: 19, color: outRed),
+              Icon(Icons.logout_outlined, size: 19, color: outRed),
               const SizedBox(width: 9),
               Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: outRed)),
             ]),
@@ -302,7 +300,7 @@ class HrMeTab extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SysBars.on(darkTop: true, darkBottom: dark),
       child: Container(
-        decoration: BoxDecoration(color: dark ? sk.bg : null, gradient: dark ? null : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF6F7FB), Color(0xFFF1F3F8)])),
+        decoration: const BoxDecoration(color: C.bg),
         child: RefreshIndicator(
           onRefresh: reload,
           edgeOffset: top,
@@ -333,10 +331,10 @@ class HrMeTab extends StatelessWidget {
                 LionAskRow(
                     row: (tap) => Column(mainAxisSize: MainAxisSize.min, children: [
                           _row('me-ask', Icons.auto_awesome_outlined, 'Ask Lion', 'Lion ला विचारा', onTap: tap),
-                          Divider(height: 1, thickness: 1, color: dark ? const Color(0x0FFFFFFF) : const Color(0xFFECEFF5)),
+                          Divider(height: 1, thickness: 1, color: C.line),
                         ])),
                 for (var i = 0; i < rows.length; i++) ...[
-                  if (i > 0) Divider(height: 1, thickness: 1, color: dark ? const Color(0x0FFFFFFF) : const Color(0xFFECEFF5)),
+                  if (i > 0) Divider(height: 1, thickness: 1, color: C.line),
                   rows[i],
                 ],
               ]),
@@ -374,21 +372,21 @@ class HrMeTab extends StatelessWidget {
 
 /// (3.214.0) the box of a part of the menu – white with a fine line (graphite in the dark)
 BoxDecoration _boxOf({double radius = 20}) => BoxDecoration(
-      color: sk.card,
+      color: fillOf(sk.card),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: sk.dark ? const Color(0x12FFFFFF) : const Color(0xFFE8EBF3)),
-      boxShadow: [BoxShadow(color: sk.dark ? const Color(0x99000000) : const Color(0x590F1F3D), blurRadius: 24, spreadRadius: -18, offset: const Offset(0, 10))],
+      border: Border.all(color: C.line),
+      boxShadow: [BoxShadow(color: C.shadowDeep, blurRadius: 24, spreadRadius: -18, offset: const Offset(0, 10))],
     );
 
 /// The name of a part of the menu ("Company", "Settings").
-Widget _part(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(20, 22, 20, 10), child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink)));
+Widget _part(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(20, 22, 20, 10), child: Text(en, mr: mr, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)));
 
 enum _Mark { docs, policies }
 
 /// (3.214.0) My documents / Company policies: its sign, its name, where it stands; a red count at its corner
 Widget _card({required String key, required _Mark mark, required String en, required String mr, required String line, required bool good, bool quiet = false, int count = 0, required VoidCallback onTap}) {
   final dark = sk.dark;
-  final green = dark ? const Color(0xFF9DB4F5) : const Color(0xFF17295B), amber = dark ? const Color(0xFFE0B25A) : const Color(0xFFB7791F);
+  final green = C.brandInk, amber = C.gold;
   final c = quiet ? sk.faint : (good ? green : amber);
   return GestureDetector(
     key: Key(key),
@@ -404,12 +402,12 @@ Widget _card({required String key, required _Mark mark, required String en, requ
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             SizedBox(width: 38, height: 34, child: CustomPaint(painter: _MarkPaint(mark, dark))), // (a size of its own: the two cards are measured together)
             const SizedBox(height: 14),
-            Text(en, mr: mr, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.2)),
+            Text(en, mr: mr, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.2)),
             if (line.isNotEmpty) ...[
               const SizedBox(height: 3),
               Row(children: [
-                if (good && !quiet) ...[Icon(Icons.check_circle_outline_rounded, size: 13, color: c), const SizedBox(width: 4)],
-                Flexible(child: m.Text(line, key: Key('$key-st'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: c))),
+                if (good && !quiet) ...[Icon(Icons.check_circle_outlined, size: 13, color: c), const SizedBox(width: 4)],
+                Flexible(child: m.Text(line, key: Key('$key-st'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c))),
               ]),
             ],
           ]),
@@ -422,8 +420,8 @@ Widget _card({required String key, required _Mark mark, required String en, requ
                 height: 20,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFFE5484D), borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x59E5484D), blurRadius: 10, offset: Offset(0, 4))]),
-                child: m.Text('$count', key: Key('$key-n'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                decoration: BoxDecoration(color: C.badFill, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 10, offset: Offset(0, 4))]),
+                child: m.Text('$count', key: Key('$key-n'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
               ),
             ),
         ]),
@@ -434,7 +432,6 @@ Widget _card({required String key, required _Mark mark, required String en, requ
 
 /// (3.214.0) a round sign of Company: one size, one text size, the name on two lines at most
 Widget _round(String key, IconData icon, bool gold, String en, String mr, VoidCallback onTap, {int n = 0}) {
-  final dark = sk.dark;
   return GestureDetector(
     key: Key(key),
     behavior: HitTestBehavior.opaque,
@@ -449,20 +446,16 @@ Widget _round(String key, IconData icon, bool gold, String en, String mr, VoidCa
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: dark
-                ? null
-                : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gold ? const [Color(0xFFFFFBF0), Color(0xFFFBF1D8)] : const [Color(0xFFF7F9FD), Color(0xFFEAF0FA)]),
-            color: dark ? (gold ? const Color(0xFF2B2720) : const Color(0xFF26262A)) : null,
-            border: Border.all(color: dark ? (gold ? const Color(0x40C8A664) : const Color(0x14FFFFFF)) : (gold ? const Color(0xFFF3E5BF) : const Color(0xFFE3E9F4))),
+            color: C.inset,
           ),
-          child: Icon(icon, size: 24, color: dark ? (gold ? const Color(0xFFD9BE7E) : const Color(0xFFC9CDD6)) : (gold ? const Color(0xFFA9741A) : const Color(0xFF0F1F3D))),
+          child: Icon(icon, size: 24, color: C.gold),
         ),
           if (n > 0) Positioned(right: -3, top: -3, child: countBadge(n, key: Key('$key-n'))),
         ]),
         const SizedBox(height: 8),
-        SizedBox(
-          height: 30, // (two lines of every name: the signs stand in one line, the names of one size)
-          child: Text(en, mr: mr, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: sk.ink, height: 1.2)),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36), // (two lines of every name: the signs stand in one line, the names of one size)
+          child: Text(en, mr: mr, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: sk.ink, height: 1.35)),
         ),
       ]),
     ),
@@ -471,7 +464,6 @@ Widget _round(String key, IconData icon, bool gold, String en, String mr, VoidCa
 
 /// (3.214.0) a row of Settings: its sign, its name, a small word of where it stands, ›
 Widget _row(String key, IconData icon, String en, String mr, {String value = '', VoidCallback? onTap}) {
-  final dark = sk.dark;
   return GestureDetector(
     key: Key(key),
     behavior: HitTestBehavior.opaque,
@@ -480,15 +472,15 @@ Widget _row(String key, IconData icon, String en, String mr, {String value = '',
       constraints: const BoxConstraints(minHeight: 50),
       padding: const EdgeInsets.fromLTRB(16, 8, 14, 8),
       child: Row(children: [
-        Icon(icon, size: 20, color: dark ? const Color(0xFFC9CDD6) : const Color(0xFF0F1F3D)),
+        Icon(icon, size: 20, color: C.ink),
         const SizedBox(width: 13),
-        Expanded(child: Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: sk.ink))),
+        Expanded(child: Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: sk.ink))),
         if (value.isNotEmpty) ...[
           const SizedBox(width: 8),
-          Flexible(child: m.Text(value, key: Key('$key-st'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: sk.faint))),
+          Flexible(child: m.Text(value, key: Key('$key-st'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.faint))),
         ],
         const SizedBox(width: 4),
-        Icon(Icons.chevron_right_rounded, size: 18, color: dark ? const Color(0xFF6F6F78) : const Color(0xFFB3B9C9)),
+        Icon(Icons.chevron_right_rounded, size: 18, color: C.faint),
       ]),
     ),
   );
@@ -550,8 +542,8 @@ class _MarkPaint extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ink = dark ? const Color(0xFFC9CDD6) : const Color(0xFF0F1F3D), gold = dark ? const Color(0xFFC8A664) : const Color(0xFFC9960A);
-    final paper = dark ? const Color(0xFF26262A) : Colors.white, soft = dark ? const Color(0x33C8A664) : const Color(0xFFFBF1D8);
+    final ink = C.ink, gold = C.gold;
+    final paper = C.card, soft = C.inset;
     Paint st(Color c, double w) => Paint()
       ..color = c
       ..strokeWidth = w
@@ -606,7 +598,7 @@ class _MarkPaint extends CustomPainter {
 class NetRow extends StatelessWidget {
   const NetRow({super.key});
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: NetMonitor.i, builder: (_, __) => _row('me-net', Icons.wifi_tethering_rounded, 'Network', 'Network', value: netRowWords(), onTap: () => showNetSheet(context)));
+  Widget build(BuildContext context) => ListenableBuilder(listenable: NetMonitor.i, builder: (_, __) => _row('me-net', Icons.wifi_tethering_outlined, 'Network', 'Network', value: netRowWords(), onTap: () => showNetSheet(context)));
 }
 
 /// (3.112.0, asked 12-11-2026: "attendance app madhe app update check update as kahi nahiye te banaw") The app's version and whether a newer one is there: Google Play is asked for the Play Store's app, never a file of
@@ -720,10 +712,10 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> with _Update {
         child: SetPage(listKey: const Key('upd-page'), title: 'App update', mr: 'App update', back: 'Menu', backMr: 'Menu', children: [
           SetCard(key: const Key('me-update-card'), children: [
             SetRow('upd-now', Icons.system_update_outlined, SetC.violet, 'Version', 'Version', value: version, arrow: false),
-            SetRow('upd-state', newer ? Icons.download_for_offline_outlined : Icons.check_circle_outline_rounded, newer ? SetC.orange : SetC.green, 'Update', 'Update', value: state.$1, tone: state.$2, busy: checking, arrow: false),
+            SetRow('upd-state', newer ? Icons.download_for_offline_outlined : Icons.check_circle_outlined, newer ? SetC.orange : SetC.green, 'Update', 'Update', value: state.$1, tone: state.$2, busy: checking, arrow: false),
             SetRow('me-news', Icons.auto_awesome_outlined, SetC.gold, 'What came with it', 'त्यात काय आले', value: newsList.first.day, onTap: () => Navigator.of(context).push(hrRoute<void>(const NewsScreen()))),
             // the Play Store's app: Google Play's own auto-update – the help
-            if (onPlay()) SetRow('me-auto', Icons.autorenew_rounded, SetC.blue, 'Auto update in the Play Store', 'Play Store मध्ये auto update', onTap: () => playAutoHelp(context)),
+            if (onPlay()) SetRow('me-auto', Icons.autorenew_outlined, SetC.blue, 'Auto update in the Play Store', 'Play Store मध्ये auto update', onTap: () => playAutoHelp(context)),
           ]),
           SetButton('upd-check', newer ? 'Update now' : 'Check now', newer ? 'आता update करा' : 'आता तपासा', onTap: check),
         ]),

@@ -45,7 +45,7 @@ const _of = {
   'education': ['education'],
 };
 
-const _amber = Color(0xFFE8A100);
+const _amber = C.gold;
 String _svName(String k, String name) =>
     {
       'aadhaar:front': _t('Aadhaar card', 'आधार कार्ड'),
@@ -80,10 +80,10 @@ Widget smartSteps(String v, void Function(int) pick) {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(shape: BoxShape.circle, gradient: i == at || x[2][i] == '1' ? sk.fill : null, border: i == at || x[2][i] == '1' ? null : Border.all(color: const Color(0x66FFFFFF), width: 1.5)),
-                child: x[2][i] == '1' && i != at ? const Icon(Icons.check_rounded, size: 17, color: Sk.goldInk) : m.Text('${i + 1}', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: i == at ? Sk.goldInk : const Color(0xB3FFFFFF))),
+                child: x[2][i] == '1' && i != at ? const Icon(Icons.check_rounded, size: 17, color: Sk.goldInk) : m.Text('${i + 1}', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: i == at ? Sk.goldInk : const Color(0xB3FFFFFF))),
               ),
               const SizedBox(height: 4),
-              FittedBox(child: m.Text(smartStepName(k), maxLines: 1, textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: i == at || x[2][i] == '1' ? Royal.gold : const Color(0xB3FFFFFF)))),
+              FittedBox(child: m.Text(smartStepName(k), maxLines: 1, textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: i == at || x[2][i] == '1' ? Royal.gold : const Color(0xB3FFFFFF)))),
             ]),
           ),
         ),
@@ -98,7 +98,7 @@ String smartSub(Map o) {
   return [des.isNotEmpty ? des : '${iv['designation'] ?? ''}', _t('joins ${at.isEmpty ? site : at}', '${at.isEmpty ? site : at}')].where((x) => x.isNotEmpty).join(' • ');
 }
 
-Widget _tick(bool ok) => Icon(ok ? Icons.check_circle_rounded : Icons.error_rounded, size: 24, color: ok ? (sk.dark ? kPresentOnBlue : kPresentBar) : _amber);
+Widget _tick(bool ok) => Icon(ok ? Icons.check_circle_outlined : Icons.error_outline_rounded, size: 24, color: ok ? (kPresentBar) : _amber);
 
 class _SmartVerifyV2State extends State<SmartVerifyV2> {
   String err = '', workErr = '';
@@ -276,7 +276,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
                     value: again,
                     onChanged: (v) => set(() => again = v == true),
                     title: Text('Upload this document again', mr: 'तो हा कागद परत टाकेल')),
-              m.Text(_t('Details to be filled again (optional)', 'ही माहिती द्यावी (हवे असल्यास)'), style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: sk.ink)),
+              m.Text(_t('Details to be filled again (optional)', 'ही माहिती द्यावी (हवे असल्यास)'), style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: sk.ink)),
               Wrap(spacing: DS.s2, children: [
                 for (final f in fields)
                   FilterChip(key: Key('sv-cor-f-${f.$1}'), label: m.Text(f.$2), selected: asked.contains(f.$1), onSelected: (v) => set(() => v ? asked.add(f.$1) : asked.remove(f.$1))),
@@ -421,12 +421,12 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
         child: Container(
           width: w,
           height: h,
-          color: sk.hair,
+          color: fillOf(sk.hair),
           alignment: Alignment.center,
           child: d == null
-              ? const Icon(Icons.block_rounded, color: _bad)
+              ? const Icon(Icons.block_outlined, color: _bad)
               : '${d['mime']}'.contains('pdf')
-                  ? Icon(Icons.picture_as_pdf_rounded, size: 30, color: sk.muted)
+                  ? Icon(Icons.picture_as_pdf_outlined, size: 30, color: sk.muted)
                   : '${d['url'] ?? ''}'.isEmpty
                       ? Icon(Icons.image_outlined, size: 30, color: sk.muted)
                       : Image.network('${d['url']}', width: w, height: h, fit: BoxFit.cover, errorBuilder: (c, e, s) => Icon(Icons.image_outlined, color: sk.muted)),
@@ -447,11 +447,11 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
           m.Text(_svName(k, '${p['name']}'), style: royal(18, sk.ink)),
           if (d != null)
             ok
-                ? rkTag(_t('Verified', 'तपासले'), 'g', icon: Icons.verified_rounded)
+                ? rkTag(_t('Verified', 'तपासले'), 'g', icon: Icons.verified_outlined)
                 : p['state'] == 'correction'
                     ? rkTag(_t('Re-upload requested', 'परत मागितले'), 'r')
                     : right && !unclear || k == 'photo'
-                        ? rkTag(k == 'photo' ? _t('Compare the face', 'चेहरा पाहा') : _t('Read by Lion', 'Lion ने वाचले'), k == 'photo' ? 'b' : 'g', icon: k == 'photo' ? Icons.face_rounded : Icons.verified_rounded)
+                        ? rkTag(k == 'photo' ? _t('Compare the face', 'चेहरा पाहा') : _t('Read by Lion', 'Lion ने वाचले'), k == 'photo' ? 'b' : 'g', icon: k == 'photo' ? Icons.face_outlined : Icons.verified_outlined)
                         : rkTag(unclear ? _t('Not clear – check it', 'स्पष्ट नाही – पाहा') : _t('Not read – check it', 'वाचले नाही – पाहा'), 'y'),
         ]),
         const SizedBox(height: DS.s3),
@@ -472,22 +472,22 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
                     decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(18)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.zoom_in_rounded, size: 17, color: Royal.gold), const SizedBox(width: 5), m.Text(_t('View full', 'मोठे पाहा'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Royal.gold))]),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.zoom_in_outlined, size: 17, color: Royal.gold), const SizedBox(width: 5), m.Text(_t('View full', 'मोठे पाहा'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Royal.gold))]),
                   ),
                 ),
               ]),
             ),
           ),
         const SizedBox(height: DS.s2),
-        if (k == 'photo' && d != null) Padding(padding: const EdgeInsets.symmetric(vertical: DS.s2), child: m.Text(_t('One clear face, the same as on the Aadhaar or PAN card.', 'एक स्पष्ट चेहरा – आधार / PAN वरचाच.'), style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.35))),
+        if (k == 'photo' && d != null) Padding(padding: const EdgeInsets.symmetric(vertical: DS.s2), child: m.Text(_t('One clear face, the same as on the Aadhaar or PAN card.', 'एक स्पष्ट चेहरा – आधार / PAN वरचाच.'), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.35))),
         for (final q in rows)
           Container(
             padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
             child: Row(children: [
-              Expanded(flex: 4, child: m.Text(_label[q] ?? q, style: TextStyle(fontSize: 13.5, color: sk.muted))),
+              Expanded(flex: 4, child: m.Text(_label[q] ?? q, style: TextStyle(fontSize: 14, color: sk.muted))),
               const SizedBox(width: DS.s2),
-              Expanded(flex: 6, child: m.Text(gap.contains(q) ? _t('Not on the document', 'कागदावर नाही') : _show(q, data[q]), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: gap.contains(q) ? waitInk() : sk.ink, height: 1.3))),
+              Expanded(flex: 6, child: m.Text(gap.contains(q) ? _t('Not on the document', 'कागदावर नाही') : _show(q, data[q]), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: gap.contains(q) ? waitInk() : sk.ink, height: 1.3))),
               const SizedBox(width: DS.s2),
               _tick(!gap.contains(q)),
             ]),
@@ -511,8 +511,8 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
         arrow('sv-next', Icons.chevron_right_rounded, _t('Next document', 'पुढचे'), cur + 1),
       ]),
       // the ones behind it
-      if (l.length > cur + 2) Container(height: 8, margin: const EdgeInsets.symmetric(horizontal: DS.s6), decoration: BoxDecoration(color: sk.dark ? const Color(0xFF2B2C33) : const Color(0xFFD9DEEC), borderRadius: const BorderRadius.vertical(top: Radius.circular(16)))),
-      if (l.length > cur + 1) Container(height: 8, margin: const EdgeInsets.symmetric(horizontal: DS.s3), decoration: BoxDecoration(color: sk.dark ? const Color(0xFF34353D) : const Color(0xFFE6EAF4), borderRadius: const BorderRadius.vertical(top: Radius.circular(16)))),
+      if (l.length > cur + 2) Container(height: 8, margin: const EdgeInsets.symmetric(horizontal: DS.s6), decoration: BoxDecoration(color: C.inset, borderRadius: const BorderRadius.vertical(top: Radius.circular(16)))),
+      if (l.length > cur + 1) Container(height: 8, margin: const EdgeInsets.symmetric(horizontal: DS.s3), decoration: BoxDecoration(color: C.inset, borderRadius: const BorderRadius.vertical(top: Radius.circular(16)))),
       AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: KeyedSubtree(key: ValueKey('${l[cur]['key']}'), child: _paper(l[cur], w))),
       const SizedBox(height: DS.s3),
       if (ready.length > 1) TextButton(key: const Key('sv-all'), onPressed: busy ? null : () => _allMatch(ready), child: m.Text(_t('All ${ready.length} documents match', 'सगळी ${ready.length} कागदपत्रे बरोबर आहेत'))),
@@ -575,7 +575,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
   }
 
   InputDecoration _dec({bool miss = false, String? hint}) => InputDecoration(
-      isDense: true, hintText: hint, filled: miss, fillColor: const Color(0xFFFFFBEF), hintStyle: miss ? const TextStyle(color: _warn) : null, border: const OutlineInputBorder(), enabledBorder: miss ? const OutlineInputBorder(borderSide: BorderSide(color: _amber, width: 1.5)) : null);
+      isDense: true, hintText: hint, filled: miss, fillColor: C.bg, hintStyle: miss ? const TextStyle(color: _warn) : null, border: const OutlineInputBorder(), enabledBorder: miss ? const OutlineInputBorder(borderSide: BorderSide(color: _amber, width: 1.5)) : null);
 
   /// a field of the work: its sign, its name, what is chosen; an empty one that is needed is gold
   Widget _tile(String key, IconData icon, String name, String value, VoidCallback go, {bool miss = false, String hint = ''}) => Padding(
@@ -588,11 +588,11 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
             onTap: busy ? null : go,
             child: Ink(
               padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s3),
-              decoration: BoxDecoration(color: miss ? (sk.dark ? const Color(0xFF2E2A1E) : const Color(0xFFFFFAEB)) : sk.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: miss ? const Color(0xFFD9A93F) : sk.line, width: miss ? 1.8 : 1.2)),
+              decoration: BoxDecoration(color: miss ? (C.inset) : fillOf(sk.card), borderRadius: BorderRadius.circular(18), border: Border.all(color: miss ? C.brandInk : sk.line, width: miss ? 1.8 : 1.2)),
               child: Row(children: [
                 Icon(icon, size: 23, color: miss ? waitInk() : sk.ink),
                 const SizedBox(width: DS.s4),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(name, style: TextStyle(fontSize: 12.5, color: sk.muted)), const SizedBox(height: 1), m.Text(value.isEmpty ? hint : value, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(name, style: TextStyle(fontSize: 13, color: sk.muted)), const SizedBox(height: 1), m.Text(value.isEmpty ? hint : value, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3))])),
                 Icon(Icons.expand_more_rounded, size: 23, color: sk.muted),
               ]),
             ),
@@ -619,7 +619,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
               if (opts.length > 8) Padding(padding: const EdgeInsets.fromLTRB(DS.s5, 0, DS.s5, DS.s2), child: TextField(key: const Key('sv-pick-q'), onChanged: (x) => set(() => q = x.trim().toLowerCase()), decoration: hrInput(hint: _t('Search', 'शोधा')))),
               Flexible(
                 child: ListView(key: const Key('sv-pick'), shrinkWrap: true, padding: const EdgeInsets.only(bottom: DS.s4), children: [
-                  for (final x in l) ListTile(key: Key('sv-pick-${x.$1}'), contentPadding: const EdgeInsets.symmetric(horizontal: DS.s5), title: m.Text(x.$2, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: sk.ink)), trailing: x.$1 == now ? Icon(Icons.check_circle_rounded, color: waitInk()) : null, onTap: () => Navigator.of(c).pop(x.$1)),
+                  for (final x in l) ListTile(key: Key('sv-pick-${x.$1}'), contentPadding: const EdgeInsets.symmetric(horizontal: DS.s5), title: m.Text(x.$2, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: sk.ink)), trailing: x.$1 == now ? Icon(Icons.check_circle_outlined, color: waitInk()) : null, onTap: () => Navigator.of(c).pop(x.$1)),
                 ]),
               ),
             ]),
@@ -633,7 +633,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
   Widget _fld(String label, Widget f, {bool miss = false}) => Padding(
         padding: const EdgeInsets.only(bottom: DS.s3),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          m.Text(miss ? '$label – ${_t('choose', 'निवडा')}' : label, style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: miss ? _warn : sk.muted)),
+          m.Text(miss ? '$label – ${_t('choose', 'निवडा')}' : label, style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: miss ? _warn : sk.muted)),
           const SizedBox(height: DS.s1),
           f,
         ]),
@@ -669,13 +669,13 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [Expanded(child: m.Text(_t('Work details', 'कामाची माहिती'), style: royal(18, sk.ink))), if (saved && !dirty) m.Text(_t('Saved', 'Save झाले'), key: const Key('sv-saved'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: doneInk()))]),
           const SizedBox(height: DS.s3),
-          _tile('joined', Icons.event_rounded, _t('Joining date', 'Joining date'), joined.isEmpty ? '' : _dmy(joined), _pickDay, miss: joined.isEmpty, hint: _t('Select a date', 'तारीख निवडा')),
-          _tile('proj', Icons.engineering_rounded, _t('Project', 'Project'), proj == '__new' ? _t('New project', 'नवीन project') : _nm('projects', proj), () => _choose(_t('Project', 'Project'), proj, [for (final x in _prj) ('${x['id']}', '${x['name']}'), ('__new', _t('Add a new project', 'नवीन project जोडा'))], (x) => _set(() => proj = x)), miss: proj.isEmpty, hint: _t('Select a project', 'Project निवडा')),
+          _tile('joined', Icons.event_outlined, _t('Joining date', 'Joining date'), joined.isEmpty ? '' : _dmy(joined), _pickDay, miss: joined.isEmpty, hint: _t('Select a date', 'तारीख निवडा')),
+          _tile('proj', Icons.engineering_outlined, _t('Project', 'Project'), proj == '__new' ? _t('New project', 'नवीन project') : _nm('projects', proj), () => _choose(_t('Project', 'Project'), proj, [for (final x in _prj) ('${x['id']}', '${x['name']}'), ('__new', _t('Add a new project', 'नवीन project जोडा'))], (x) => _set(() => proj = x)), miss: proj.isEmpty, hint: _t('Select a project', 'Project निवडा')),
           if (proj == '__new') Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: TextField(key: const Key('sv-w-pnew'), controller: projNew, maxLength: 60, onChanged: (_) => _set(() {}, keep: false), decoration: _dec(miss: _pErr.isNotEmpty).copyWith(labelText: _t('Name of the new project', 'नवीन project चे नाव'), counterText: ''))),
-          _tile('dep', Icons.apartment_rounded, _t('Department', 'Department'), _nm('departments', dep), () => _choose(_t('Department', 'Department'), dep, of('departments'), (x) => _set(() => dep = x)), hint: '–'),
-          _tile('des', Icons.badge_rounded, _t('Designation', 'Designation'), _nm('designations', des), () => _choose(_t('Designation', 'Designation'), des, of('designations'), (x) => _set(() => des = x)), hint: '–'),
-          _tile('rep', Icons.supervisor_account_rounded, _t('Reporting manager', 'Reporting manager'), _repText(rep), () => _choose(_t('Reporting manager', 'Reporting manager'), rep, [('', _repText('')), for (final e in _maps(o['people'])) ('${e['id']}', '${e['name']} (${e['code']})${'${e['id']}' == head ? ' – head' : ''}')], (x) => _set(() => rep = x)), hint: '–'),
-          _tile('pm', Icons.location_on_rounded, _t('Work location', 'कामाचे ठिकाण'), _placesText(allPlaces, places), () => _choose(_t('Work location', 'कामाचे ठिकाण'), allPlaces ? 'all' : 'selected', [('all', _t('All locations of the project', 'Project ची सगळी ठिकाणे')), ('selected', _t('Only selected locations', 'फक्त निवडलेली ठिकाणे'))], (x) => _set(() => allPlaces = x != 'selected')), miss: !allPlaces && places.isEmpty, hint: _t('Select the locations below', 'खाली ठिकाणे निवडा')),
+          _tile('dep', Icons.apartment_outlined, _t('Department', 'Department'), _nm('departments', dep), () => _choose(_t('Department', 'Department'), dep, of('departments'), (x) => _set(() => dep = x)), hint: '–'),
+          _tile('des', Icons.badge_outlined, _t('Designation', 'Designation'), _nm('designations', des), () => _choose(_t('Designation', 'Designation'), des, of('designations'), (x) => _set(() => des = x)), hint: '–'),
+          _tile('rep', Icons.supervisor_account_outlined, _t('Reporting manager', 'Reporting manager'), _repText(rep), () => _choose(_t('Reporting manager', 'Reporting manager'), rep, [('', _repText('')), for (final e in _maps(o['people'])) ('${e['id']}', '${e['name']} (${e['code']})${'${e['id']}' == head ? ' – head' : ''}')], (x) => _set(() => rep = x)), hint: '–'),
+          _tile('pm', Icons.location_on_outlined, _t('Work location', 'कामाचे ठिकाण'), _placesText(allPlaces, places), () => _choose(_t('Work location', 'कामाचे ठिकाण'), allPlaces ? 'all' : 'selected', [('all', _t('All locations of the project', 'Project ची सगळी ठिकाणे')), ('selected', _t('Only selected locations', 'फक्त निवडलेली ठिकाणे'))], (x) => _set(() => allPlaces = x != 'selected')), miss: !allPlaces && places.isEmpty, hint: _t('Select the locations below', 'खाली ठिकाणे निवडा')),
           if (!allPlaces)
             for (final pl in _maps(o['places']))
               Material(type: MaterialType.transparency, child: CheckboxListTile(key: Key('sv-w-pl-${pl['id']}'), dense: true, contentPadding: EdgeInsets.zero, value: places.contains('${pl['id']}'), onChanged: busy ? null : (v) => _set(() => v == true ? places.add('${pl['id']}') : places.remove('${pl['id']}')), title: m.Text('${pl['name']}'))),
@@ -683,9 +683,9 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
       ),
       if (workErr.isNotEmpty) _note(workErr, fg: _bad, bg: _badSoft, key: const Key('sv-work-err')),
       if (noPlace)
-        _hint(Icons.warning_amber_rounded, _t('This project has no work location yet, so IN / OUT cannot be marked. Select a location above.', 'या project ला अजून work place नाही – IN / OUT लावता येणार नाही. वर ठिकाण निवडा.'))
+        _hint(Icons.warning_amber_outlined, _t('This project has no work location yet, so IN / OUT cannot be marked. Select a location above.', 'या project ला अजून work place नाही – IN / OUT लावता येणार नाही. वर ठिकाण निवडा.'))
       else
-        _hint(Icons.info_rounded, left.isEmpty ? _t('All work details are filled.', 'कामाची सगळी माहिती भरली आहे.') : _t('Still required: ${left.join(', ')}. The rest is filled from the invitation.', 'अजून हवे: ${left.join(', ')}. बाकी आमंत्रणातून भरले आहे.')),
+        _hint(Icons.info_outlined, left.isEmpty ? _t('All work details are filled.', 'कामाची सगळी माहिती भरली आहे.') : _t('Still required: ${left.join(', ')}. The rest is filled from the invitation.', 'अजून हवे: ${left.join(', ')}. बाकी आमंत्रणातून भरले आहे.')),
     ]);
   }
 
@@ -693,8 +693,8 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
         key: key,
         margin: const EdgeInsets.only(bottom: DS.s3),
         padding: const EdgeInsets.all(DS.s4),
-        decoration: BoxDecoration(color: sk.dark ? const Color(0xFF2E2A1E) : const Color(0xFFFFFAEB), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.dark ? const Color(0xFF4A422C) : const Color(0xFFF1E4BF))),
-        child: Row(children: [Icon(i, size: 24, color: waitInk()), const SizedBox(width: DS.s3), Expanded(child: m.Text(t, style: TextStyle(fontSize: 13.5, color: sk.ink, height: 1.4)))]),
+        decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line)),
+        child: Row(children: [Icon(i, size: 24, color: waitInk()), const SizedBox(width: DS.s3), Expanded(child: m.Text(t, style: TextStyle(fontSize: 14, color: sk.ink, height: 1.4)))]),
       );
 
   // ── the salary ──
@@ -714,7 +714,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
     const fn = {'pf': 'PF', 'esic': 'ESIC', 'pt': 'PT', 'lwf': 'LWF'};
     return _card(width: w, key: const Key('sv-salary'), [
       _title(_t('Salary', 'पगार'), _t('Draft', 'Draft')),
-      m.Text(_rs(s['ctc']), key: const Key('sv-ctc'), style: TextStyle(fontSize: DS.fsH1(w), fontWeight: FontWeight.w800, color: sk.ink)),
+      m.Text(_rs(s['ctc']), key: const Key('sv-ctc'), style: TextStyle(fontSize: DS.fsH1(w), fontWeight: FontWeight.w600, color: sk.ink)),
       m.Text('${_t('Monthly CTC from the invitation. No payment is made from here.', 'आमंत्रणातील Monthly CTC. इथून पैसे दिले जात नाहीत.')} ${_net(s)}', style: TextStyle(fontSize: DS.fsSm, color: sk.muted, height: 1.35)),
       if (edit)
         _fold('sv-sal-set', _t('Salary structure, PF, ESIC, PT, LWF…', 'Salary structure, PF, ESIC, PT, LWF…'), [
@@ -735,18 +735,18 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
   Widget _kv2(String k, String v) => Container(
         padding: const EdgeInsets.symmetric(vertical: DS.s2),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sk.hair))),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 4, child: m.Text(k, style: TextStyle(fontSize: DS.fsSm, color: sk.muted))), Expanded(flex: 6, child: m.Text(v.isEmpty ? '–' : v, style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: sk.ink)))]),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 4, child: m.Text(k, style: TextStyle(fontSize: DS.fsSm, color: sk.muted))), Expanded(flex: 6, child: m.Text(v.isEmpty ? '–' : v, style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink)))]),
       );
   Widget _fold(String key, String title, List<Widget> kids) => Material(
       type: MaterialType.transparency,
-      child: ExpansionTile(key: Key(key), tilePadding: EdgeInsets.zero, shape: const Border(), title: m.Text(title, style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: sk.ink)), children: kids));
+      child: ExpansionTile(key: Key(key), tilePadding: EdgeInsets.zero, shape: const Border(), title: m.Text(title, style: TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: sk.ink)), children: kids));
 
   Widget _checks(double w) {
     final all = _maps(o['checks']), no = all.where((c) => c['ok'] != true).toList(), yes = all.where((c) => c['ok'] == true).toList();
     Widget line(Map c) => Padding(
           padding: const EdgeInsets.only(bottom: DS.s2),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(c['ok'] == true ? Icons.check_circle_rounded : Icons.error_rounded, size: 20, color: c['ok'] == true ? _ok : c['ok'] == false ? _bad : _amber),
+            Icon(c['ok'] == true ? Icons.check_circle_outlined : Icons.error_outline_rounded, size: 20, color: c['ok'] == true ? _ok : c['ok'] == false ? _bad : _amber),
             const SizedBox(width: DS.s2),
             Expanded(child: m.Text('${c['text']}', style: TextStyle(fontSize: DS.fsSm, color: sk.ink, height: 1.35))),
           ]),
@@ -808,14 +808,14 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
     }
     return Container(
       key: const Key('sv-foot'),
-      decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? const Color(0xFFEFE6CC)))),
+      decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? C.line))),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: DS.page(widget.width), vertical: DS.s3),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: m.Text(err, key: const Key('sv-err'), style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: _bad))),
-            if (words.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2 + 2), child: m.Text(words, key: const Key('sv-todo'), textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: at != 'docs' && left.isNotEmpty ? waitInk() : sk.muted, height: 1.35))),
+            if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: m.Text(err, key: const Key('sv-err'), style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: _bad))),
+            if (words.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2 + 2), child: m.Text(words, key: const Key('sv-todo'), textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: at != 'docs' && left.isNotEmpty ? waitInk() : sk.muted, height: 1.35))),
             Row(children: [
               for (final (i, x) in two.indexed) ...[if (i > 0) const SizedBox(width: DS.s3), Expanded(flex: i == two.length - 1 && two.length > 1 ? 11 : 10, child: x)],
             ]),
@@ -868,9 +868,9 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
               child: Padding(
                 padding: const EdgeInsets.all(DS.s4),
                 child: Row(children: [
-                  Container(width: 46, height: 46, decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(16)), child: Icon(i, size: 23, color: Royal.gold)),
+                  Container(width: 46, height: 46, decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(16)), child: Icon(i, size: 23, color: Royal.gold)),
                   const SizedBox(width: DS.s3 + 2),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(name, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink)), if (said.isNotEmpty) m.Text(said, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3))])),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)), if (said.isNotEmpty) m.Text(said, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3))])),
                   const SizedBox(width: DS.s2),
                   _tick(ok),
                 ]),
@@ -886,7 +886,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
     final mine = verifier, names = _maps(o['checks']).where((c) => '${c['key']}'.contains('bank') || '${c['key']}' == 'names').toList(), bankOk = names.every((c) => c['ok'] != false);
     final all = mine ? allPlaces : wk['places_mode'] != 'selected', ids = mine ? places : (wk['place_ids'] as List? ?? const []).map((x) => '$x'), rp = mine ? rep : '${wk['reporting'] ?? ''}', j = mine ? joined : '${data['joined_on'] ?? ''}';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _row('papers', Icons.folder_shared_rounded, _t('Documents', 'कागदपत्रे'), ok.isEmpty ? _t('0 of ${papers.length} verified', '${papers.length} पैकी 0 तपासले') : _t('${ok.length} of ${papers.length} verified by $by', '${papers.length} पैकी ${ok.length} तपासले – $by'), papers.isNotEmpty && ok.length == papers.length, () => [
+      _row('papers', Icons.folder_shared_outlined, _t('Documents', 'कागदपत्रे'), ok.isEmpty ? _t('0 of ${papers.length} verified', '${papers.length} पैकी 0 तपासले') : _t('${ok.length} of ${papers.length} verified by $by', '${papers.length} पैकी ${ok.length} तपासले – $by'), papers.isNotEmpty && ok.length == papers.length, () => [
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -902,7 +902,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
                           _thumb(docOf(p['key']), 112, 84),
                           const SizedBox(height: DS.s1),
                           m.Text(_svName('${p['key']}', '${p['name']}'), style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: sk.ink)),
-                          m.Text(p['state'] == 'verified' ? _t('Verified', 'तपासले') : docOf(p['key']) == null ? _t('Not uploaded', 'upload नाही') : _t('Not verified', 'तपासले नाही'), style: TextStyle(fontSize: 12, color: p['state'] == 'verified' ? doneInk() : waitInk())),
+                          m.Text(p['state'] == 'verified' ? _t('Verified', 'तपासले') : docOf(p['key']) == null ? _t('Not uploaded', 'upload नाही') : _t('Not verified', 'तपासले नाही'), style: TextStyle(fontSize: 13, color: p['state'] == 'verified' ? doneInk() : waitInk())),
                         ]),
                       ),
                     ),
@@ -910,7 +910,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
               ]),
             ),
           ]),
-      _row('work', Icons.work_rounded, _t('Work details', 'कामाची माहिती'), _t('Reports to ${_repText(rp)}', '${_repText(rp)} यांना report'), mine ? _workLeft().isEmpty : j.isNotEmpty, () => [
+      _row('work', Icons.work_outlined, _t('Work details', 'कामाची माहिती'), _t('Reports to ${_repText(rp)}', '${_repText(rp)} यांना report'), mine ? _workLeft().isEmpty : j.isNotEmpty, () => [
             _kv2(_t('Designation', 'Designation'), _nm('designations', mine ? des : data['designation_id'])),
             _kv2(_t('Department', 'Department'), _nm('departments', mine ? dep : data['department_id'])),
             _kv2(_t('Project', 'Project'), mine && proj == '__new' ? projNew.text : _nm('projects', mine ? proj : data['project_id'])),
@@ -920,14 +920,14 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
             if (born != null) _kv2(_t('Date of birth', 'जन्मतारीख'), _t('${_dmy(data['dob'])} (${DateTime.now().difference(born).inDays ~/ 365.25} years)', '${_dmy(data['dob'])} (${DateTime.now().difference(born).inDays ~/ 365.25} वर्षे)')),
           ]),
       if (s != null)
-        _row('salary', Icons.payments_rounded, _t('Salary', 'पगार'), _t('${_rs(s['ctc'])} a month (CTC)', 'महिना ${_rs(s['ctc'])} (CTC)'), s['ctc'] != null, () => [
+        _row('salary', Icons.payments_outlined, _t('Salary', 'पगार'), _t('${_rs(s['ctc'])} a month (CTC)', 'महिना ${_rs(s['ctc'])} (CTC)'), s['ctc'] != null, () => [
               KeyedSubtree(
                 key: const Key('sv-salary'),
                 child: m.Text([_net(s), if (!mine) s['reviewed'] is Map ? _t('After your approval it becomes a salary proposal with its own approval.', 'तुमच्या मंजुरीनंतर salary proposal बनतो – त्याची मंजुरी वेगळी.') : _t('Not reviewed yet – no salary proposal will be created from it.', 'अजून तपासलेला नाही – यातून salary proposal बनणार नाही.')].where((x) => x.isNotEmpty).join(' '), style: TextStyle(fontSize: DS.fsSm, color: sk.muted, height: 1.35)),
               ),
               _salRows(s),
             ]),
-      if (acc.isNotEmpty) _row('bank', Icons.account_balance_rounded, _t('Bank account', 'Bank account'), bankOk ? _t('Name matches the bank document', 'नाव bank च्या कागदाप्रमाणे') : _t('Check the name on the bank document', 'Bank च्या कागदावरचे नाव पाहा'), bankOk, () => [
+      if (acc.isNotEmpty) _row('bank', Icons.account_balance_outlined, _t('Bank account', 'Bank account'), bankOk ? _t('Name matches the bank document', 'नाव bank च्या कागदाप्रमाणे') : _t('Check the name on the bank document', 'Bank च्या कागदावरचे नाव पाहा'), bankOk, () => [
             _kv2(_t('Account holder', 'खातेदार'), '${data['bank_holder'] ?? ''}'),
             _kv2('Bank', '${data['bank_name'] ?? ''}'),
             _kv2(_t('Account number', 'खाते क्रमांक'), '••••${_tail(acc)}'),
@@ -944,7 +944,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
         key: const Key('sv-card'),
         margin: const EdgeInsets.only(bottom: DS.s3),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFFD9A93F), width: 1.5), boxShadow: sk.shadow),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: C.track, width: 1), boxShadow: sk.shadow),
         child: RoyalGround(
           dark: sk.dark,
           card: true,
@@ -955,7 +955,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
               const SizedBox(height: DS.s3),
               m.Text('${o['name'] ?? ''}', textAlign: TextAlign.center, style: royal(20, Colors.white)),
               m.Text([_nm('designations', data['designation_id']), dep0].where((x) => x.isNotEmpty).join(' • '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Royal.gold, height: 1.5)),
-              m.Text([if (j.isNotEmpty) _t('Joins on ${_dmy(j)}', '${_dmy(j)} पासून'), at.isEmpty ? site : at].join(' • '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: Colors.white, height: 1.4)),
+              m.Text([if (j.isNotEmpty) _t('Joins on ${_dmy(j)}', '${_dmy(j)} पासून'), at.isEmpty ? site : at].join(' • '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Colors.white, height: 1.4)),
               if ('${o['mobile'] ?? ''}'.isNotEmpty) m.Text('${o['mobile']}', style: const TextStyle(fontSize: 13, color: Royal.soft, height: 1.5)),
             ]),
           ),
@@ -963,7 +963,7 @@ class _SmartVerifyV2State extends State<SmartVerifyV2> {
       ),
       _summary(w),
       _checks(w),
-      if (last && can) _hint(Icons.campaign_rounded, _t('On approval, the employee is created and informed. The employee can log in with OTP.', 'मंजूर केल्यावर employee तयार होतो आणि त्याला कळवले जाते. तो OTP ने login करू शकतो.')),
+      if (last && can) _hint(Icons.campaign_outlined, _t('On approval, the employee is created and informed. The employee can log in with OTP.', 'मंजूर केल्यावर employee तयार होतो आणि त्याला कळवले जाते. तो OTP ने login करू शकतो.')),
       if (can) TextButton(key: const Key('sv-reject'), onPressed: busy ? null : _reject, style: TextButton.styleFrom(foregroundColor: _bad), child: Text('Reject', mr: 'नाकारा')),
       if (!can && o['state'] == 'with_hr') m.Text(_t('Waiting for ${o['waits_for'] ?? 'HR'}.', '${o['waits_for'] ?? 'HR'} कडे थांबले आहे.'), key: const Key('sv-waits'), textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
     ];
@@ -1049,27 +1049,27 @@ class _SvPaperScreenState extends State<_SvPaperScreen> {
     final need = (p['need'] as List? ?? const []).map((x) => '$x');
     final gap = [for (final q in need) if (q == 'gender' ? gender.isEmpty : (_f[q]?.text.trim() ?? '').isEmpty) q];
     InputDecoration dec(String q) => InputDecoration(
-        isDense: true, labelText: _label[q] ?? q, border: const OutlineInputBorder(), hintText: q == 'dob' ? 'DD-MM-YYYY' : null, filled: gap.contains(q), fillColor: const Color(0xFFFFFBEF), enabledBorder: gap.contains(q) ? const OutlineInputBorder(borderSide: BorderSide(color: _amber, width: 1.5)) : null);
+        isDense: true, labelText: _label[q] ?? q, border: const OutlineInputBorder(), hintText: q == 'dob' ? 'DD-MM-YYYY' : null, filled: gap.contains(q), fillColor: C.bg, enabledBorder: gap.contains(q) ? const OutlineInputBorder(borderSide: BorderSide(color: _amber, width: 1.5)) : null);
     final kind = _lionKind['${lion['kind']}'];
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: name, mr: name, height: 64),
       bottomNavigationBar: !widget.edit
           ? null
           : Material(
-              color: sk.card,
+              color: fillOf(sk.card),
               elevation: 12,
               child: SafeArea(
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.all(DS.s3),
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (err.isNotEmpty) m.Text(err, key: const Key('svp-err'), style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: _bad)),
-                    if (gap.isNotEmpty) m.Text('${_t('Fill in from the original', 'मूळ कागदावरून लिहा')}: ${gap.map((q) => _label[q] ?? q).join(', ')}', key: const Key('svp-left'), style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: _warn)),
+                    if (err.isNotEmpty) m.Text(err, key: const Key('svp-err'), style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: _bad)),
+                    if (gap.isNotEmpty) m.Text('${_t('Fill in from the original', 'मूळ कागदावरून लिहा')}: ${gap.map((q) => _label[q] ?? q).join(', ')}', key: const Key('svp-left'), style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: _warn)),
                     if (err.isNotEmpty || gap.isNotEmpty) const SizedBox(height: DS.s2),
                     Row(children: [
-                      Expanded(flex: 2, child: OutlinedButton(key: const Key('svp-back'), style: OutlinedButton.styleFrom(minimumSize: Size(0, DS.ctl())), onPressed: busy ? null : () => Navigator.of(context).pop('back'), child: Text('Ask to re-upload', mr: 'परत पाठवा…'))),
+                      Expanded(child: OutlinedButton(key: const Key('svp-back'), style: OutlinedButton.styleFrom(minimumSize: Size(0, DS.ctl())), onPressed: busy ? null : () => Navigator.of(context).pop('back'), child: Text('Ask to re-upload', mr: 'परत पाठवा…'))),
                       const SizedBox(width: DS.s2),
-                      Expanded(flex: 3, child: FilledButton(key: const Key('svp-ok'), style: FilledButton.styleFrom(minimumSize: Size(0, DS.ctl()), backgroundColor: Royal.goldDark, foregroundColor: Sk.goldInk), onPressed: busy || gap.isNotEmpty ? null : _ok2, child: Text('Yes, it matches', mr: 'हो, बरोबर आहे'))),
+                      Expanded(child: FilledButton(key: const Key('svp-ok'), style: FilledButton.styleFrom(minimumSize: Size(0, DS.ctl()), backgroundColor: C.brand, foregroundColor: Colors.white), onPressed: busy || gap.isNotEmpty ? null : _ok2, child: Text('Yes, it matches', mr: 'हो, बरोबर आहे'))),
                     ]),
                   ]),
                 ),
@@ -1081,17 +1081,17 @@ class _SvPaperScreenState extends State<_SvPaperScreen> {
             borderRadius: BorderRadius.circular(DS.rCard),
             child: Container(
               height: 260,
-              color: sk.hair,
+              color: fillOf(sk.hair),
               alignment: Alignment.center,
               child: pdf || url.isEmpty
-                  ? Icon(pdf ? Icons.picture_as_pdf_rounded : Icons.image_outlined, size: 44, color: sk.muted)
+                  ? Icon(pdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 44, color: sk.muted)
                   : InteractiveViewer(maxScale: 5, child: Image.network(url, key: Key('sv-img-$k'), fit: BoxFit.contain, width: double.infinity, height: 260, errorBuilder: (c, e, s) => Center(child: m.Text(_t('The photo could not be opened.', 'Photo उघडला नाही.'))))),
             ),
           ),
           Align(
             child: TextButton.icon(
               key: const Key('sv-open'),
-              icon: const Icon(Icons.open_in_full_rounded, size: 18),
+              icon: const Icon(Icons.open_in_full_outlined, size: 18),
               label: Text('Pinch to zoom · Open original', mr: 'Zoom करा · Original उघडा'),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => FileViewer(title: name, files: [ViewFile(name: name, mime: '${d['mime'] ?? ''}', sub: _when(d['at']), link: () async => url)]))),
             ),

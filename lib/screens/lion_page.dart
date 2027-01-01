@@ -14,6 +14,7 @@ import '../core/ds.dart';
 import '../core/hr_track.dart' show HrAsk;
 import '../core/hr_cache.dart' show HrCache;
 import '../core/lang.dart';
+import '../ui/tokens.dart' show C;
 import '../ui/advert.dart';
 import '../ui/royal_kit.dart' show rkFace;
 import '../ui/scope.dart';
@@ -216,7 +217,7 @@ class _LionPageState extends State<LionPage> with WidgetsBindingObserver {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(DS.s6, 72, DS.s6, 72),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (b) => _goldFill.createShader(b), child: m.Text('$k', key: const Key('lion-bday-n'), style: royal(84, Colors.white).copyWith(height: 1, fontWeight: FontWeight.w800))),
+                    ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (b) => _goldFill.createShader(b), child: m.Text('$k', key: const Key('lion-bday-n'), style: royal(84, Colors.white).copyWith(height: 1, fontWeight: FontWeight.w600))),
                     const SizedBox(height: DS.s2),
                     m.Text(k == 1 ? 'Birthday Today' : 'Birthdays Today', textAlign: TextAlign.center, style: royal(27, Colors.white)),
                     const SizedBox(height: DS.s6),
@@ -227,7 +228,7 @@ class _LionPageState extends State<LionPage> with WidgetsBindingObserver {
                     FilledButton.icon(
                       key: const Key('lion-bday-go'),
                       onPressed: _people,
-                      style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDAE46), foregroundColor: const Color(0xFF241A02), minimumSize: const Size(180, 50), shape: const StadiumBorder()),
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.brand, minimumSize: const Size(180, 50), shape: const StadiumBorder()),
                       icon: const Icon(Icons.celebration_rounded, size: 20),
                       label: m.Text('Send A Wish', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
@@ -380,15 +381,15 @@ class _LionPageState extends State<LionPage> with WidgetsBindingObserver {
                 Positioned(
                   left: DS.s4,
                   top: pad.top + DS.s2,
-                  child: _round('lion-sound', muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, muted ? _t('Sound on', 'आवाज चालू करा') : _t('Sound off', 'आवाज बंद करा'), p.light, 44, () => setState(() => (p.sound ? quiet : loud).contains(p.ad.id) ? (p.sound ? quiet : loud).remove(p.ad.id) : (p.sound ? quiet : loud).add(p.ad.id))),
+                  child: _round('lion-sound', muted ? Icons.volume_off_outlined : Icons.volume_up_outlined, muted ? _t('Sound on', 'आवाज चालू करा') : _t('Sound off', 'आवाज बंद करा'), p.light, 44, () => setState(() => (p.sound ? quiet : loud).contains(p.ad.id) ? (p.sound ? quiet : loud).remove(p.ad.id) : (p.sound ? quiet : loud).add(p.ad.id))),
                 ),
             ]),
         );
       });
 
   Widget _headline(String head, String gold, Color ink, double size, {bool oneLine = false}) {
-    final st = royal(size, ink).copyWith(height: 1.08, letterSpacing: -.02 * size, fontWeight: FontWeight.w800);
-    final g = ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (b) => _goldFill.createShader(b), child: m.Text(gold, textAlign: TextAlign.center, style: st.copyWith(color: Colors.white)));
+    final st = royal(size, ink).copyWith(height: 1.08, letterSpacing: -.02 * size, fontWeight: FontWeight.w600);
+    final g = m.Text(gold, textAlign: TextAlign.center, style: st.copyWith(color: ink.computeLuminance() > .4 ? C.goldOnBrand : const Color(0xFF896519))); // (a flat gold that is read: pale on a dark picture, deep on a light one)
     if (oneLine) return FittedBox(fit: BoxFit.scaleDown, child: Row(key: const Key('lion-head'), mainAxisSize: MainAxisSize.min, children: [if (head.isNotEmpty) m.Text(head, style: st), if (head.isNotEmpty && gold.isNotEmpty) SizedBox(width: size * .26), if (gold.isNotEmpty) g]));
     return Column(key: const Key('lion-head'), mainAxisSize: MainAxisSize.min, children: [if (head.isNotEmpty) m.Text(head, textAlign: TextAlign.center, style: st), if (gold.isNotEmpty) g]);
   }

@@ -22,6 +22,7 @@ import '../ui/goo_toast.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart' show popDialog;
 import '../ui/t.dart';
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -121,7 +122,7 @@ class AppLinkPrompt {
       final c = nav.currentContext;
       if (c != null && c.mounted) {
         gooToast(c, _t('App Links are on – ERP links and QR codes open in Sketchline Lion.', 'App Links चालू झाले – ERP च्या links आणि QR codes आता Sketchline Lion मध्ये उघडतील.'),
-            color: const Color(0xFF172446));
+            color: C.ink);
       }
       return;
     }
@@ -202,7 +203,7 @@ class _AppLinkBoxState extends State<AppLinkBox> {
       'add' => ('In Settings, tap "Add link" and tick $_hostOff.', 'Settings मध्ये "Add link" दाबा आणि $_hostOff निवडा.'),
       _ => ('In Settings, open "Open by default" and choose "Open in this app".', 'Settings मध्ये "Open by default" उघडा आणि "Open in this app" निवडा.'),
     };
-    final (tint, tile) = s.tint(const Color(0xFFB07C19), const Color(0xFFFBF1DB));
+    final (tint, tile) = s.tint(C.gold, C.inset);
     return Dialog(
       key: const Key('al-box'),
       backgroundColor: s.card,
@@ -218,23 +219,23 @@ class _AppLinkBoxState extends State<AppLinkBox> {
               child: Container(
                 width: 64,
                 height: 64,
-                decoration: BoxDecoration(color: tile, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: fillOf(tile), shape: BoxShape.circle),
                 child: Stack(alignment: Alignment.center, children: [
-                  Icon(Icons.qr_code_2_rounded, size: 32, color: tint),
+                  Icon(Icons.qr_code_2_outlined, size: 32, color: tint),
                   Positioned(
                     right: 8,
                     bottom: 8,
                     child: Container(
                       padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(color: s.card, shape: BoxShape.circle),
-                      child: Icon(Icons.link_rounded, size: 15, color: tint),
+                      decoration: BoxDecoration(color: fillOf(s.card), shape: BoxShape.circle),
+                      child: Icon(Icons.link_outlined, size: 15, color: tint),
                     ),
                   ),
                 ]),
               ),
             ),
             const SizedBox(height: DS.s4),
-            Text('Enable App Links', key: const Key('al-title'), mr: 'App Links चालू करा', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: s.ink)),
+            Text('Enable App Links', key: const Key('al-title'), mr: 'App Links चालू करा', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: s.ink)),
             const SizedBox(height: DS.s2),
             Text('Enable supported links to open ERP links and QR codes directly in Sketchline Lion.',
                 key: const Key('al-msg'),
@@ -256,11 +257,11 @@ class _AppLinkBoxState extends State<AppLinkBox> {
               Container(
                 key: const Key('al-still'),
                 padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
-                decoration: BoxDecoration(color: s.dark ? const Color(0x33E0A14A) : const Color(0xFFFDF1DC), borderRadius: BorderRadius.circular(DS.rCtl)),
+                decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(DS.rCtl)),
                 child: Text('Still off on this phone – try again, or choose Not Now.',
                     mr: 'या phone वर अजून बंद आहे – पुन्हा प्रयत्न करा, किंवा "आत्ता नाही" निवडा.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: DS.fsSm, height: 1.4, fontWeight: FontWeight.w600, color: s.dark ? const Color(0xFFF0C27A) : const Color(0xFF8A5A0B))),
+                    style: TextStyle(fontSize: DS.fsSm, height: 1.4, fontWeight: FontWeight.w600, color: C.gold)),
               ),
             ],
             const SizedBox(height: DS.s5),
@@ -279,7 +280,7 @@ class _AppLinkBoxState extends State<AppLinkBox> {
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s2),
-                          child: Text('Enable Now', mr: 'आत्ता चालू करा', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Sk.goldInk)),
+                          child: Text('Enable Now', mr: 'आत्ता चालू करा', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Sk.goldInk)),
                         ),
                       ),
                     ),
@@ -292,7 +293,7 @@ class _AppLinkBoxState extends State<AppLinkBox> {
               key: const Key('al-later'),
               style: TextButton.styleFrom(minimumSize: const Size.fromHeight(DS.ctlTouch), foregroundColor: s.muted),
               onPressed: () => _close('later'),
-              child: Text('Not Now', mr: 'आत्ता नाही', style: const TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700)),
+              child: Text('Not Now', mr: 'आत्ता नाही', style: const TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600)),
             ),
           ]),
         ),

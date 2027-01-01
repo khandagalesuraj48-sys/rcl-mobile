@@ -35,6 +35,7 @@ import 'approvals.dart';
 import 'me.dart' show KeptSheet;
 import 'settings.dart';
 import '../ui/scope.dart';
+import '../ui/royal.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'assistant.dart';
@@ -115,17 +116,17 @@ List<ModuleTile> vehicleMods(Session s) => [for (final m in kModules) if (m.visi
 
 // (3.97.0, his design 2) each module's tile in the module's own colour – the same as the band at the top of its screens
 const kModules = [
-  ModuleTile('Machinery', 'यंत्रे', 'tractor', Color(0xFF1E5A40), C.greenSoft, native: 'masters'), // (3.4.0) the app's own Master screens
-  ModuleTile('Logbook', 'लॉगबुक', 'notebook', Color(0xFF5E2BAA), C.purpleSoft, native: 'logbook', perm: 'Log Book'), // (3.142.0) the Log Book entry (old)
-  ModuleTile('Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', Color(0xFF6D2FD0), Color(0xFFEFE7FB), native: 'slb', perm: 'Log Book'), // (3.142.0) the Smart Log Book (new)
-  ModuleTile('Diesel', 'डिझेल', 'fuel_pump', Color(0xFFA61E1E), C.redSoft, native: 'diesel'),
-  ModuleTile('Maintenance', 'देखभाल', 'wrench', Color(0xFFC0461A), C.orangeSoft, native: 'breakdown', perm: 'Breakdown'), // (3.7.0) the app's own Breakdown
-  ModuleTile('Billing', 'बिलिंग', 'receipt', Color(0xFF4535B0), Color(0xFFE8E5FB), native: 'billing'), // (3.8.0) the app's own Billing screens
-  ModuleTile('Store', 'स्टोअर', 'package', Color(0xFFA65E00), C.amberSoft, native: 'store', module: 'store'), // (3.10.0) the app's own Store screens
-  ModuleTile('Purchase', 'खरेदी', 'inbox_tray', Color(0xFF1A4FB0), C.blueSoft, native: 'purchase', module: 'purchase'), // (3.72.0) the Purchase Department (rcl-purchase)
-  ModuleTile('Engineering', 'अभियांत्रिकी', 'building_construction', Color(0xFF0B6870), Color(0xFFDDF2F3), native: 'engineering', module: 'engineering'), // (3.93.0) RFI, Hindrances, PPC (rcl-engineering)
-  ModuleTile('HR', 'हजेरी', 'calendar', Color(0xFF9C1F55), Color(0xFFFCE4EE), native: 'hr'), // (3.103.0) HR – my attendance (rcl-hr): 'hr' or "My HR" ('hrme')
-  ModuleTile('Reports', 'रिपोर्ट्स', 'bar_chart', Color(0xFF344054), C.slateSoft, native: 'reports'),
+  ModuleTile('Machinery', 'यंत्रे', 'tractor', C.ok, C.greenSoft, native: 'masters'), // (3.4.0) the app's own Master screens
+  ModuleTile('Logbook', 'लॉगबुक', 'notebook', C.brandInk, C.purpleSoft, native: 'logbook', perm: 'Log Book'), // (3.142.0) the Log Book entry (old)
+  ModuleTile('Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', C.muted, C.inset, native: 'slb', perm: 'Log Book'), // (3.142.0) the Smart Log Book (new)
+  ModuleTile('Diesel', 'डिझेल', 'fuel_pump', C.brandInk, C.inset, native: 'diesel'),
+  ModuleTile('Maintenance', 'देखभाल', 'wrench', C.bad, C.orangeSoft, native: 'breakdown', perm: 'Breakdown'), // (3.7.0) the app's own Breakdown
+  ModuleTile('Billing', 'बिलिंग', 'receipt', C.muted, C.inset, native: 'billing'), // (3.8.0) the app's own Billing screens
+  ModuleTile('Store', 'स्टोअर', 'package', C.gold, C.amberSoft, native: 'store', module: 'store'), // (3.10.0) the app's own Store screens
+  ModuleTile('Purchase', 'खरेदी', 'inbox_tray', C.brandInk, C.blueSoft, native: 'purchase', module: 'purchase'), // (3.72.0) the Purchase Department (rcl-purchase)
+  ModuleTile('Engineering', 'अभियांत्रिकी', 'building_construction', C.brandInk, C.inset, native: 'engineering', module: 'engineering'), // (3.93.0) RFI, Hindrances, PPC (rcl-engineering)
+  ModuleTile('HR', 'हजेरी', 'calendar', C.brandInk, C.inset, native: 'hr'), // (3.103.0) HR – my attendance (rcl-hr): 'hr' or "My HR" ('hrme')
+  ModuleTile('Reports', 'रिपोर्ट्स', 'bar_chart', C.brandInk, C.slateSoft, native: 'reports'),
   ModuleTile('Administration', 'प्रशासन', 'gear', C.slate, C.slateSoft, native: 'admin', admin: true), // (3.9.0) the app's own Admin screens
 ];
 
@@ -261,7 +262,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       final tankers = s.canSee('Log Book') && s.machines.any((m) => m.onSite(s.today) && m.waterTanker);
       return [
         if (oldLbFor(s)) ('logbook', 'Log Book', 'लॉग बुक', 'notebook', C.purpleSoft, () => then(openLogBook(context))),
-        if (smartLbFor(s)) ('slb', 'Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', const Color(0xFFEFE7FB), () => then(openSmartLogBook(context))),
+        if (smartLbFor(s)) ('slb', 'Smart Log Book', 'स्मार्ट लॉगबुक', 'pickup_truck', C.inset, () => then(openSmartLogBook(context))),
         if (s.canSee('Vehicle Allocation')) ('valloc', 'Vehicle Allocation', 'गाडी वाटप', 'articulated_lorry', C.purpleSoft, () => then(openVehicleAllocation(context))),
         if (s.canSee('Driver Master')) ('drivers', 'Driver Master', 'ड्रायव्हर मास्टर', 'sport_utility_vehicle', C.greenSoft, () => then(openDriverMaster(context))),
         if (s.canSee('Live Tracking')) ('vtrack', 'Live Tracking', 'लाइव्ह ट्रॅकिंग', 'round_pushpin', C.blueSoft, () => then(openLiveTracking(context))),
@@ -272,7 +273,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
     return [
       if (s.canSee('Maintenance')) ('mnt', 'Maintenance', 'मेंटेनन्स', 'wrench', C.orangeSoft, () => go(const MaintScreen())),
       if (s.canSee('Breakdown')) ('brk', 'Breakdown', 'ब्रेकडाऊन', 'wrench', C.orangeSoft, () => then(openBreakdown(context))),
-      if (s.canSee('Vehicle Compliance')) ('comp', 'Vehicle Compliance', 'गाडीची कागदपत्रे', 'shield', C.redSoft, () => then(openCompliance(context))),
+      if (s.canSee('Vehicle Compliance')) ('comp', 'Vehicle Compliance', 'गाडीची कागदपत्रे', 'shield', C.inset, () => then(openCompliance(context))),
       if (s.canSee('Vehicle Expenses')) ('vexp', 'Vehicle Expenses', 'गाडी खर्च', 'receipt', C.blueSoft, () => go(const VexpScreen())),
     ];
   }
@@ -570,7 +571,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, Sp.edge),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const TwoLang('For you', 'तुमच्यासाठी', size: 20, weight: FontWeight.w700),
+            const TwoLang('For you', 'तुमच्यासाठी', size: 20, weight: FontWeight.w600),
             const SizedBox(height: 12),
             if (rows.isEmpty) const EmptyState('Nothing new', 'Approvals, missed calls and entries waiting on this phone show here.', pic: 'bell'),
             for (final (i, x) in rows.indexed)
@@ -582,11 +583,11 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   shadow: false,
                   padding: const EdgeInsets.all(12),
                   child: Row(children: [
-                    Container(width: 46, height: 46, decoration: BoxDecoration(color: x.$4, borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: Pic(x.$3, size: 30)),
+                    Container(width: 46, height: 46, decoration: BoxDecoration(color: fillOf(x.$4), borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: Pic(x.$3, size: 30)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(x.$1, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                        Text(x.$1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         Text(x.$2, style: const TextStyle(fontSize: 13, color: C.muted)),
                       ]),
                     ),
@@ -646,7 +647,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24),
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.greenLight, C.green, C.greenEnd]),
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brand, C.brand]),
                     boxShadow: [BoxShadow(color: C.green.withValues(alpha: .3), blurRadius: 22, offset: const Offset(0, 10))],
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -670,9 +671,9 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: total == null
-                                    ? Text('–', key: const Key('home-stock'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15))
+                                    ? Text('–', key: const Key('home-stock'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15))
                                     // (3.122.0) the stock counts up to its value
-                                    : CountUp(value: total, textKey: const Key('home-stock'), text: (v) => '${fmtNum(v)} ${f0 == 'CNG' ? 'kg' : 'L'}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                                    : CountUp(value: total, textKey: const Key('home-stock'), text: (v) => '${fmtNum(v)} ${f0 == 'CNG' ? 'kg' : 'L'}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
                               ),
                             ),
                             if (pct != null) ...[
@@ -684,7 +685,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(pct >= 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 13, color: Colors.white),
                                   const SizedBox(width: 2),
-                                  Text('${pct >= 0 ? '+' : '−'}${fmtNum((pct.abs() * 10).round() / 10)}%', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                                  Text('${pct >= 0 ? '+' : '−'}${fmtNum((pct.abs() * 10).round() / 10)}%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                                 ]),
                               ),
                             ],
@@ -707,7 +708,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                               key: Key('home-fuel-$f'),
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
-                              child: Text('$f ${fmtNum(byFuel[f] ?? 0)} ${f == 'CNG' ? 'kg' : 'L'}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                              child: Text('$f ${fmtNum(byFuel[f] ?? 0)} ${f == 'CNG' ? 'kg' : 'L'}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                             ),
                         ]),
                       ),
@@ -730,13 +731,13 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                         Row(mainAxisSize: MainAxisSize.min, children: [
                           Container(width: 8, height: 8, decoration: BoxDecoration(color: _locTone[i % _locTone.length], shape: BoxShape.circle)),
                           const SizedBox(width: 5),
-                          Text('${l.key} ${fmtNum(l.value)} ${s.placeUnit(l.key) == 'kg' ? 'kg' : 'L'}', style: const TextStyle(fontSize: 11.5, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w500)),
+                          Text('${l.key} ${fmtNum(l.value)} ${s.placeUnit(l.key) == 'kg' ? 'kg' : 'L'}', style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w500)),
                         ]),
                       if (at != null)
                         Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.schedule_rounded, size: 13, color: Color(0xCCFFFFFF)),
+                          const Icon(Icons.schedule_outlined, size: 13, color: Color(0xCCFFFFFF)),
                           const SizedBox(width: 4),
-                          Text('Updated ${at!.hour % 12 == 0 ? 12 : at!.hour % 12}:${at!.minute.toString().padLeft(2, '0')} ${at!.hour < 12 ? 'AM' : 'PM'}', style: const TextStyle(fontSize: 11.5, color: Color(0xCCFFFFFF))),
+                          Text('Updated ${at!.hour % 12 == 0 ? 12 : at!.hour % 12}:${at!.minute.toString().padLeft(2, '0')} ${at!.hour < 12 ? 'AM' : 'PM'}', style: const TextStyle(fontSize: 13, color: Color(0xCCFFFFFF))),
                         ]),
                     ]),
                   ]),
@@ -770,7 +771,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                     child: const DecoratedBox(
                       key: Key('home-ho-head'),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE3F1E8), C.bg]),
+                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.inset, C.bg]),
                       ),
                     ),
                   )
@@ -789,7 +790,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   height: picH,
                   child: const DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [C.bg, Color(0xE6FAF8F2), Color(0x00FAF8F2)], stops: [.22, .45, .78]),
+                      gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [C.bg, C.veil, C.veilOff], stops: [.22, .45, .78]),
                     ),
                   ),
                 ),
@@ -800,7 +801,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   height: picH,
                   child: const DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xCCFAF8F2), Color(0x00FAF8F2), Color(0x00FAF8F2), C.bg], stops: [0, .28, .7, 1]),
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.veil, C.veilOff, C.veilOff, C.bg], stops: [0, .28, .7, 1]),
                     ),
                   ),
                 ),
@@ -823,7 +824,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                           return Badge(
                           isLabelVisible: n > 0,
                           label: Text('$n'),
-                          child: _RoundBtn(key: const Key('home-bell'), icon: Icons.notifications_none_rounded, tip: 'For you', onTap: _bell),
+                          child: _RoundBtn(key: const Key('home-bell'), icon: Icons.notifications_none_outlined, tip: 'For you', onTap: _bell),
                         );
                         },
                       ),
@@ -851,7 +852,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                           Expanded(child: Text(_hello, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: C.greenDark))),
                         ]),
                         Row(children: [
-                          Flexible(child: Text(first.isEmpty ? 'Namaskar' : first, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, height: 1.15))),
+                          Flexible(child: Text(first.isEmpty ? 'Namaskar' : first, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, height: 1.15))),
                           const SizedBox(width: 6),
                           const Text('👋', style: TextStyle(fontSize: 24)),
                         ]),
@@ -868,16 +869,16 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                             radius: 18,
                             padding: const EdgeInsets.fromLTRB(10, 9, 6, 9), // (3.121.0) smaller: the attendance tile stands beside it
                             child: Row(children: [
-                              const Icon(Icons.location_on_rounded, color: C.green, size: 22),
+                              const Icon(Icons.location_on_outlined, color: C.green, size: 22),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                                  Text(s.siteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                                   Text(canSwitch(s) ? nt.w3('Change module', 'Module बदला', 'Module बदलें') : (s.site?.show ?? ''),      // (3.189.0) its short name (VTR), not its code (S1)
-                                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
+                                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
                                 ]),
                               ),
-                              if (canSwitch(s)) const Icon(Icons.grid_view_rounded, color: C.greenDark, size: 18),
+                              if (canSwitch(s)) const Icon(Icons.grid_view_outlined, color: C.greenDark, size: 18),
                             ]),
                           ),
                         ),
@@ -893,8 +894,8 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                             radius: 18,
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                             child: const Column(children: [
-                              Icon(Icons.qr_code_scanner_rounded, color: C.greenDark, size: 24),
-                              Text('Scan', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: C.greenDark)),
+                              Icon(Icons.qr_code_scanner_outlined, color: C.greenDark, size: 24),
+                              Text('Scan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.greenDark)),
                             ]),
                           ),
                         ],
@@ -951,7 +952,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           width: _slbPage == i ? 22 : 8,
                           height: 8,
-                          decoration: BoxDecoration(color: _slbPage == i ? (i == 0 ? C.green : const Color(0xFF6D2FD0)) : C.line, borderRadius: BorderRadius.circular(4)),
+                          decoration: BoxDecoration(color: _slbPage == i ? (i == 0 ? C.brand : C.brandLift) : C.line, borderRadius: BorderRadius.circular(4)),
                         ),
                     ]),
                   ]),
@@ -966,8 +967,8 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(Sp.edge, 12, Sp.edge, 0),
                 child: tiles.length <= 4
-                    ? Row(children: [for (final (i, t) in tiles.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: t)]])
-                    : SizedBox(height: 96, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: tiles.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (_, i) => SizedBox(width: 80, child: tiles[i]))),
+                    ? IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final (i, t) in tiles.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: t)]]))
+                    : SingleChildScrollView(scrollDirection: Axis.horizontal, child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final (i, t) in tiles.indexed) ...[if (i > 0) const SizedBox(width: 8), SizedBox(width: 84, child: t)]]))),
               ),
               const SizedBox(height: Sp.block),
               if (update != null)
@@ -975,11 +976,11 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, Sp.block),
                   child: Press(
                     onTap: () => runUpdate(context, update!),
-                    color: C.greenDeep,
+                    color: C.brand,
                     border: C.greenDeep,
                     padding: const EdgeInsets.all(14),
                     child: Row(children: [
-                      const Icon(Icons.system_update_rounded, color: Colors.white),
+                      const Icon(Icons.system_update_outlined, color: Colors.white),
                       const SizedBox(width: 12),
                       Expanded(child: TwoLang('New version ${update!.version} – Update', 'नवीन version आली आहे', color: Colors.white, size: 15.5)),
                       const Icon(Icons.chevron_right_rounded, color: Colors.white),
@@ -994,9 +995,9 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                   decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.amber.withValues(alpha: .35))),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.campaign_rounded, color: C.amber),
+                    const Icon(Icons.campaign_outlined, color: C.amber),
                     const SizedBox(width: 10),
-                    Expanded(child: Text('${s.siteRules['announce']}'.trim(), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.35))),
+                    Expanded(child: Text('${s.siteRules['announce']}'.trim(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.35))),
                   ]),
                 ),
               // (3.196.0) the Pending Action Centre: what waits for him in every module (urgent first) – hidden when nothing waits
@@ -1013,31 +1014,18 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                 padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, 0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    const Expanded(child: TwoLang('Modules', 'विभाग', size: 19, weight: FontWeight.w800)),
+                    const Expanded(child: TwoLang('Modules', 'विभाग', size: 19, weight: FontWeight.w600)),
                     TextButton(
                       key: const Key('home-all'),
                       onPressed: () => pb == null ? Scaffold.of(context).openDrawer() : pb.open(menu()),
-                      style: TextButton.styleFrom(foregroundColor: C.goldInk, padding: const EdgeInsets.symmetric(horizontal: 6)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [Text('View All', style: const TextStyle(fontWeight: FontWeight.w700, color: C.goldInk)), const Icon(Icons.arrow_forward_rounded, size: 18)]),
+                      style: TextButton.styleFrom(foregroundColor: C.brandInk, padding: const EdgeInsets.symmetric(horizontal: 6)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [Text('View All', style: const TextStyle(fontWeight: FontWeight.w600, color: C.goldInk)), const Icon(Icons.arrow_forward_rounded, size: 18)]),
                     ),
                   ]),
                   const SizedBox(height: 8),
                   // (04-12-2026, "durust kr") a tile is as tall as its width asks (as before: width ÷ .95), but never shorter than its
                   // picture and name need (a folded phone's cover, a small phone – they overflowed) and never a tall empty box (a computer)
-                  LayoutBuilder(
-                    builder: (_, box) => GridView(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        mainAxisExtent: (((box.maxWidth - 3 * 8) / 4) / .95).clamp(76.0, 112.0).toDouble(),
-                      ),
-                      children: [for (final (i, m) in mods.indexed) Rise(order: 2 + i, child: _ModuleCard(m: m, badge: _badge(m), onTap: () => _module(m)))], // (3.122.0) one after the other
-                    ),
-                  ),
+                  EvenGrid(columns: 4, children: [for (final (i, m) in mods.indexed) Rise(order: 2 + i, child: _ModuleCard(m: m, badge: _badge(m), onTap: () => _module(m)))]),
                   // ---------- (3.97.0, his design 3) "Today's work · आज काय बाकी" – what waits for him, in one card. Under the tiles: the
                   // tiles never move under the finger when the other modules' figures come a moment later ----------
                   _todayCard(s),
@@ -1046,7 +1034,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   if (kKinds.any((k) => s.canSee(k.module)))
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.line)),
+                      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.line)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         SectionTitle("Today's Activity", mr: 'आजची कामे · ${showDate(s.today)}', action: 'View All', onAction: () => widget.onOpenEntries('')),
                         if (loading && acts.isEmpty)
@@ -1087,7 +1075,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         padding: const EdgeInsets.fromLTRB(4, 6, Sp.edge, 0),
         child: Row(children: [
           IconButton(key: const Key('three-back'), tooltip: tr('Back'), onPressed: _back3, icon: const Icon(Icons.arrow_back_rounded, color: C.greenDark)),
-          Expanded(child: Text(_names3[sec]!.$1, mr: _names3[sec]!.$2, key: Key('three-title-$sec'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800))),
+          Expanded(child: Text(_names3[sec]!.$1, mr: _names3[sec]!.$2, key: Key('three-title-$sec'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
         ]),
       ),
       if (sec == 'fuel') ...[
@@ -1127,7 +1115,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
         'log': logEntries == null ? ('Log book of the vehicles', 'गाड्यांची लॉग बुक') : ('Today $logEntries entries${lbPend == null ? '' : ' · $lbPend pending'}', 'आज $logEntries नोंदी${lbPend == null ? '' : ' · $lbPend बाकी'}'),
         'maint': VehAlerts.i.n > 0 ? ('${VehAlerts.i.n} alerts to look at', '${VehAlerts.i.n} सूचना पाहायच्या') : ('Bills, breakdown, papers', 'Bills, ब्रेकडाऊन, कागदपत्रे'),
       };
-      const looks = {'fuel': ('fuel_pump', C.greenLight, C.greenEnd), 'log': ('notebook', Color(0xFF8A4FDC), Color(0xFF5E2BAA)), 'maint': ('wrench', Color(0xFFEA6A3C), Color(0xFFC0461A))};
+      const looks = {'fuel': ('fuel_pump', C.greenLight, C.greenEnd), 'log': ('notebook', C.muted, C.brandInk), 'maint': ('wrench', C.bad, C.bad)};
       return [
         Padding(
           padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, 28),
@@ -1146,16 +1134,10 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       Padding(
         padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const TwoLang('Work', 'कामे', size: 19, weight: FontWeight.w800),
+          const TwoLang('Work', 'कामे', size: 19, weight: FontWeight.w600),
           const SizedBox(height: 8),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1.05,
+          EvenGrid(
+columns: 3, gap: 8,
             children: [
               for (final (i, x) in works.indexed)
                 Rise(order: 1 + i, child: Press(
@@ -1168,7 +1150,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
                   padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
                   child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Pic(x.$4, size: 32),
-                    Text(x.$2, mr: x.$3, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, height: 1.15)),
+                    Text(x.$2, mr: x.$3, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.15)),
                   ]),
                 )),
             ],
@@ -1178,7 +1160,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
           if (sec == 'fuel' && kKinds.any((k) => s.canSee(k.module)))
             Container(
               padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 SectionTitle("Today's Activity", mr: 'आजची कामे · ${showDate(s.today)}', action: 'View All', onAction: () => widget.onOpenEntries('')),
                 if (loading && acts.isEmpty)
@@ -1234,15 +1216,15 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
       key: const Key('home-today'),
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: softShadow(.06)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(22), boxShadow: softShadow(.06)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text("Today's work", mr: 'आज काय बाकी', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          Expanded(child: Text("Today's work", mr: 'आज काय बाकी', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
           if (total > 0)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-              decoration: BoxDecoration(color: const Color(0xFFE5322D), borderRadius: BorderRadius.circular(30)),
-              child: Text('$total', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
+              decoration: BoxDecoration(color: C.badFill, borderRadius: BorderRadius.circular(30)),
+              child: Text('$total', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
             ),
           const SizedBox(width: 4),
         ]),
@@ -1250,7 +1232,7 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 10),
             child: Row(children: [
-              const Icon(Icons.check_circle_rounded, color: C.green, size: 20),
+              const Icon(Icons.check_circle_outlined, color: C.green, size: 20),
               const SizedBox(width: 8),
               Expanded(child: Text('Nothing waiting – all clear.', mr: 'काहीच बाकी नाही.', style: const TextStyle(fontSize: 14, color: C.greenDark, fontWeight: FontWeight.w600))),
             ]),
@@ -1265,15 +1247,15 @@ class _HomeTabState extends State<HomeTab> with LiveWhenSeen<HomeTab> {
             },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 9),
-              decoration: BoxDecoration(border: i == rows.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF1ECE1)))),
+              decoration: BoxDecoration(border: i == rows.length - 1 ? null : const Border(bottom: BorderSide(color: C.line))),
               child: Row(children: [
-                Container(width: 40, height: 40, decoration: BoxDecoration(color: r.$7, borderRadius: BorderRadius.circular(12)), alignment: Alignment.center, child: Pic(r.$4, size: 26)),
+                Container(width: 40, height: 40, decoration: BoxDecoration(color: fillOf(r.$7), borderRadius: BorderRadius.circular(12)), alignment: Alignment.center, child: Pic(r.$4, size: 26)),
                 const SizedBox(width: 12),
                 Expanded(child: TwoLang(r.$2, r.$3, size: 14.5, weight: FontWeight.w600)),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                  decoration: BoxDecoration(color: r.$6, borderRadius: BorderRadius.circular(30)),
-                  child: Text('${r.$5}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                  decoration: BoxDecoration(color: fillOf(r.$6), borderRadius: BorderRadius.circular(30)),
+                  child: Text('${r.$5}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                 ),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),
               ]),
@@ -1343,7 +1325,7 @@ class _MiniBarState extends State<_MiniBar> {
                       child: Container(
                         padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 6, 8, 10),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.greenLight, C.green, C.greenEnd]),
+                          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brand, C.brand]),
                           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
                           boxShadow: [BoxShadow(color: C.greenDeep.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 5))],
                         ),
@@ -1359,9 +1341,9 @@ class _MiniBarState extends State<_MiniBar> {
                                   child: ClientLogo(key: const Key('home-mini-client'), companyId: SessionScope.of(context).site?.companyId ?? '', height: ClientLogo.fit(math.min(box.maxWidth, 280), min: 40, max: max), radius: 11),
                                 ),
                               );
-                          final siteLine = Text('$site ▾', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xF2FFFFFF)));
+                          final siteLine = Text('$site ▾', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white));
                           final search = IconButton(tooltip: tr('Search'), onPressed: onSearch, icon: const Icon(Icons.search_rounded, color: Colors.white));
-                          final bellBtn = Badge(isLabelVisible: bell() > 0, label: Text('${bell()}'), child: IconButton(tooltip: tr('For you'), onPressed: onBell, icon: const Icon(Icons.notifications_none_rounded, color: Colors.white)));
+                          final bellBtn = Badge(isLabelVisible: bell() > 0, label: Text('${bell()}'), child: IconButton(tooltip: tr('For you'), onPressed: onBell, icon: const Icon(Icons.notifications_none_outlined, color: Colors.white)));
                           if (narrow) {
                             return Column(mainAxisSize: MainAxisSize.min, children: [
                               Row(children: [Expanded(child: InkWell(onTap: onSite, child: logo(ClientLogo.barNarrowMax))), const SizedBox(width: 6), const AskBot(size: 36)]),
@@ -1418,7 +1400,7 @@ class _EdgeOpen extends StatelessWidget {
 }
 
 /// (3.31.0) the colours of the places in the stock bar (gold, light green, …)
-const _locTone = [C.goldLight, Color(0xFF90D7AE), Color(0xFFACC0F5), Color(0xFFECAA98)];
+const _locTone = [C.goldLight, C.okOnBrand, C.onBrandSoft, C.badOnBrand];
 
 /// (3.31.0) ≡ – every module he may open, Call, Approvals, My settings, Help.
 class _HomeMenu extends StatelessWidget {
@@ -1438,8 +1420,8 @@ class _HomeMenu extends StatelessWidget {
     Widget row(String key, String pic, String en, String mr, Color soft, VoidCallback onTap, {Widget? trailing}) => ListTile(
           key: Key(key),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(13)), alignment: Alignment.center, child: Pic(pic, size: 28)),
-          title: Text(en, mr: mr, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+          leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(13)), alignment: Alignment.center, child: Pic(pic, size: 28)),
+          title: Text(en, mr: mr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           trailing: trailing ?? const Icon(Icons.chevron_right_rounded, color: C.faint),
           onTap: () {
             final pb = behind ? PushBack.maybeOf(context) : null;
@@ -1458,7 +1440,7 @@ class _HomeMenu extends StatelessWidget {
           // three from the Portal's Branding (the built-in ones until then)
           const Padding(padding: EdgeInsets.fromLTRB(8, 6, 8, 0), child: ProductBlock(key: Key('menu-brand'))),
           const Divider(height: 20, indent: 12, endIndent: 12, color: C.line),
-          const Padding(padding: EdgeInsets.fromLTRB(12, 4, 12, 6), child: Text('Modules', mr: 'विभाग', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.muted))),
+          const Padding(padding: EdgeInsets.fromLTRB(12, 4, 12, 6), child: Text('Modules', mr: 'विभाग', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted))),
           for (final m in mods) row('menu-${m.en}', m.pic, m.en, m.mr, m.soft, () => onModule(m)),
           const Divider(height: 24, indent: 12, endIndent: 12),
           // (3.26.0) a call with a web or app user (Android) – the number of missed calls on it
@@ -1502,7 +1484,7 @@ Future<void> openHelp(BuildContext context) async {
     useSafeArea: true,
     builder: (c) => SafeArea(
       child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, Sp.edge), children: [
-        const TwoLang('Help & Support', 'मदत', size: 20, weight: FontWeight.w700),
+        const TwoLang('Help & Support', 'मदत', size: 20, weight: FontWeight.w600),
         const SizedBox(height: 12),
         Press(
           key: const Key('help-ask'),
@@ -1515,12 +1497,12 @@ Future<void> openHelp(BuildContext context) async {
           child: const Row(children: [
             Pic('robot', size: 36),
             SizedBox(width: 12),
-            Expanded(child: TwoLang('Ask the app', 'ॲपला विचारा', size: 16, weight: FontWeight.w700)),
+            Expanded(child: TwoLang('Ask the app', 'ॲपला विचारा', size: 16, weight: FontWeight.w600)),
             Icon(Icons.chevron_right_rounded, color: C.faint),
           ]),
         ),
         const SizedBox(height: 14),
-        const Text('Guides', mr: 'मार्गदर्शन', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.muted)),
+        const Text('Guides', mr: 'मार्गदर्शन', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)),
         const SizedBox(height: 6),
         for (final p in pages)
           ListTile(
@@ -1551,7 +1533,7 @@ class _RoundBtn extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: tip,
         child: Material(
-          color: Colors.white,
+          color: C.card,
           shape: const CircleBorder(side: BorderSide(color: C.line)),
           child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: Padding(padding: const EdgeInsets.all(7), child: Icon(icon, color: C.greenDark, size: 22))),
         ),
@@ -1588,7 +1570,7 @@ class _PhoneLine extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Material(
-              color: bg,
+              color: fillOf(bg),
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
@@ -1617,13 +1599,15 @@ class _MiniTile extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        height: 96,
+        constraints: const BoxConstraints(minHeight: 92),
         padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18)),
-        child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
           Pic(pic, size: 30),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 10.5, color: C.muted, fontWeight: FontWeight.w500))),
+          const SizedBox(height: 6),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+          const SizedBox(height: 2),
+          Text(en, mr: mr, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.2, color: C.muted, fontWeight: FontWeight.w500)),
         ]),
       );
 }
@@ -1635,25 +1619,19 @@ class _ModuleCard extends StatelessWidget {
   /// (3.97.0, his design 4) what waits in that module – a red badge on its tile
   final int badge;
   @override
-  Widget build(BuildContext context) => Stack(children: [
-        Positioned.fill(
-          child: Press(
+  Widget build(BuildContext context) => Stack(fit: StackFit.passthrough, children: [
+        Press(
             onTap: onTap,
             radius: 18,
-            color: m.soft,
-            border: m.soft,
+            border: C.line,
             shadow: false,
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
+            padding: const EdgeInsets.fromLTRB(1, 8, 1, 8),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Pic(m.pic, size: 34),
               const SizedBox(height: 6),
-              SizedBox(
-                height: 16,
-                child: FittedBox(fit: BoxFit.scaleDown, child: Text(m.en, mr: m.mr, maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color.lerp(m.color, C.ink, .45)))),
-              ),
+              Text(m.en, mr: m.mr, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w500, color: C.ink)),
             ]),
           ),
-        ),
         if (badge > 0)
           Positioned(
             top: 4,
@@ -1664,9 +1642,9 @@ class _ModuleCard extends StatelessWidget {
                 constraints: const BoxConstraints(minWidth: 22),
                 height: 22,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(color: const Color(0xFFE5322D), borderRadius: BorderRadius.circular(11), border: Border.all(color: Colors.white, width: 2)),
+                decoration: BoxDecoration(color: C.badFill, borderRadius: BorderRadius.circular(11), border: Border.all(color: C.card, width: 2)),
                 alignment: Alignment.center,
-                child: Text(badge > 99 ? '99+' : '$badge', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
+                child: Text(badge > 99 ? '99+' : '$badge', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
               ),
             ),
           ),
@@ -1698,13 +1676,13 @@ class _ActRow extends StatelessWidget {
         shadow: false,
         padding: const EdgeInsets.all(10),
         child: Row(children: [
-          Container(width: 52, height: 52, decoration: BoxDecoration(color: k.soft, borderRadius: BorderRadius.circular(15)), alignment: Alignment.center, child: Pic(k.key == 'issue' ? picOfType('${r['type'] ?? ''}') : k.pic, size: 36)),
+          Container(width: 52, height: 52, decoration: BoxDecoration(color: fillOf(k.soft), borderRadius: BorderRadius.circular(15)), alignment: Alignment.center, child: Pic(k.key == 'issue' ? picOfType('${r['type'] ?? ''}') : k.pic, size: 36)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(k.en, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5)),
-              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text(k.en, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
+              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
           if ('${r['shift'] ?? ''}'.isNotEmpty) Pill('${r['shift']}', color: k.color, bg: k.soft),
@@ -1744,7 +1722,7 @@ class _HomeCards extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.greenLight, C.green, C.greenEnd]),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brand, C.brand]),
               boxShadow: [BoxShadow(color: C.green.withValues(alpha: .3), blurRadius: 22, offset: const Offset(0, 10))],
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1754,7 +1732,7 @@ class _HomeCards extends StatelessWidget {
                   height: 56,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .1), border: Border.all(color: Colors.white.withValues(alpha: .45), width: 1.5)),
                   alignment: Alignment.center,
-                  child: const Icon(Icons.credit_card_rounded, color: Colors.white, size: 30),
+                  child: const Icon(Icons.credit_card_outlined, color: Colors.white, size: 30),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -1765,7 +1743,7 @@ class _HomeCards extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(none ? '–' : rupees(total), key: const Key('home-cards-total'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                      child: Text(none ? '–' : rupees(total), key: const Key('home-cards-total'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
                     ),
                   ]),
                 ),
@@ -1778,7 +1756,7 @@ class _HomeCards extends StatelessWidget {
               ]),
               const SizedBox(height: 8),
               if (none)
-                const Text('No fuel card yet – add them in Fuel Cards.', mr: 'अजून fuel card नाही – Fuel Cards मध्ये भरा.', style: TextStyle(fontSize: 12.5, color: Color(0xE6FFFFFF)))
+                const Text('No fuel card yet – add them in Fuel Cards.', mr: 'अजून fuel card नाही – Fuel Cards मध्ये भरा.', style: TextStyle(fontSize: 13, color: Color(0xE6FFFFFF)))
               else
                 Wrap(spacing: 8, runSpacing: 6, children: [
                   // (3.129.0) each account once, with its balance (red under its "Alert below ₹" or below 0)
@@ -1786,10 +1764,10 @@ class _HomeCards extends StatelessWidget {
                     Container(
                       key: Key('home-acct-${a.name}'),
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: a.balance < 0 || a.low ? C.red : Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: a.balance < 0 || a.low ? C.badFill : Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (a.low) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.warning_amber_rounded, size: 15, color: Colors.white)),
-                        Text('${a.name}  ${rupees(a.balance)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                        if (a.low) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.warning_amber_outlined, size: 15, color: Colors.white)),
+                        Text('${a.name}  ${rupees(a.balance)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                       ]),
                     ),
                   for (final c in act)
@@ -1797,10 +1775,10 @@ class _HomeCards extends StatelessWidget {
                       key: Key('home-card-${c.name}'),
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       // (3.88.0, Mechanical update-213) below its "Alert below ₹": red, with a mark
-                      decoration: BoxDecoration(color: c.balance < 0 || c.low ? C.red : Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: c.balance < 0 || c.low ? C.badFill : Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (c.low) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.warning_amber_rounded, size: 15, color: Colors.white)),
-                        Text('${c.name}${c.last4.isEmpty ? '' : ' ••${c.last4}'}  ${rupees(c.balance)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                        if (c.low) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.warning_amber_outlined, size: 15, color: Colors.white)),
+                        Text('${c.name}${c.last4.isEmpty ? '' : ' ••${c.last4}'}  ${rupees(c.balance)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                       ]),
                     ),
                 ]),
@@ -1808,9 +1786,9 @@ class _HomeCards extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Row(children: [
-                    const Icon(Icons.schedule_rounded, size: 13, color: Color(0xCCFFFFFF)),
+                    const Icon(Icons.schedule_outlined, size: 13, color: Color(0xCCFFFFFF)),
                     const SizedBox(width: 4),
-                    Text('Updated ${at!.hour % 12 == 0 ? 12 : at!.hour % 12}:${at!.minute.toString().padLeft(2, '0')} ${at!.hour < 12 ? 'AM' : 'PM'}', style: const TextStyle(fontSize: 11.5, color: Color(0xCCFFFFFF))),
+                    Text('Updated ${at!.hour % 12 == 0 ? 12 : at!.hour % 12}:${at!.minute.toString().padLeft(2, '0')} ${at!.hour < 12 ? 'AM' : 'PM'}', style: const TextStyle(fontSize: 13, color: Color(0xCCFFFFFF))),
                   ]),
                 ),
             ]),
@@ -1835,8 +1813,8 @@ class _Opt3 extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a, b]),
-              boxShadow: [BoxShadow(color: b.withValues(alpha: .28), blurRadius: 20, offset: const Offset(0, 9))],
+              gradient: Royal.blue,
+              boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 14, offset: Offset(0, 5))],
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(24),
@@ -1849,12 +1827,12 @@ class _Opt3 extends StatelessWidget {
                     height: 56,
                     decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .16), border: Border.all(color: Colors.white.withValues(alpha: .45), width: 1.5)),
                     alignment: Alignment.center,
-                    child: Pic(pic, size: 32),
+                    child: Pic(pic, size: 32, color: C.goldOnBrand),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                      Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white, height: 1.15)),
                       const SizedBox(height: 3),
                       Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w500)),
                     ]),

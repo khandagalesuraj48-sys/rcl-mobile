@@ -44,7 +44,7 @@ import '../ui/done_pop.dart';
 import '../ui/hill_bar.dart';
 import '../ui/hr_look.dart';
 import '../ui/mod_switch.dart' show canSwitch, showModuleSwitch;
-import '../ui/one_screen.dart';
+import '../ui/type.dart';
 import '../ui/punch_dial.dart';
 import '../ui/home_head.dart';
 import '../ui/hr_skin.dart';
@@ -53,7 +53,6 @@ import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
 import '../core/ds.dart';
 import '../ui/scope.dart';
-import '../ui/royal.dart';
 import '../ui/sys_bars.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
@@ -75,6 +74,7 @@ import 'record_fix.dart' show completeRecord, recordMissing;
 import 'smart_onboard.dart' show SmartOfficeScreen;
 import 'why_stop.dart' show stopReasons, whyStop;
 import '../ui/skeleton.dart';
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -86,7 +86,7 @@ Future<bool> askPunchOut(BuildContext context, {required List<Map> punches, Map 
     if (p['kind'] == 'in') lastIn = '${p['time'] ?? ''}';
   }
   final end = '${shift['end'] ?? ''}';
-  final (Color red, Color redSoft) = sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE9E5));
+  final (Color red, Color redSoft) = sk.tint(C.bad, C.badSoft);
   final yes = await showSheet<bool>(
     context: context,
     backgroundColor: sk.card,
@@ -96,15 +96,15 @@ Future<bool> askPunchOut(BuildContext context, {required List<Map> punches, Map 
         key: const Key('so-ask'),
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 60, height: 60, alignment: Alignment.center, decoration: BoxDecoration(color: redSoft, borderRadius: BorderRadius.circular(20)), child: Icon(Icons.logout_rounded, size: 28, color: red)),
+          Container(width: 60, height: 60, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(redSoft), borderRadius: BorderRadius.circular(20)), child: Icon(Icons.logout_outlined, size: 28, color: red)),
           const SizedBox(height: 14),
-          Text('Do you want to punch out?', mr: 'खरंच punch out करायचं आहे का?', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text('Do you want to punch out?', mr: 'खरंच punch out करायचं आहे का?', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: 8),
-          m.Text([if (lastIn.isNotEmpty) _t('You are on duty since $lastIn.', 'तुम्ही $lastIn पासून कामावर आहात.'), if (end.isNotEmpty) _t('Your shift ends at $end.', 'तुमची shift $end ला संपते.')].join(' '), key: const Key('so-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.45, color: sk.muted)),
+          m.Text([if (lastIn.isNotEmpty) _t('You are on duty since $lastIn.', 'तुम्ही $lastIn पासून कामावर आहात.'), if (end.isNotEmpty) _t('Your shift ends at $end.', 'तुमची shift $end ला संपते.')].join(' '), key: const Key('so-text'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.45, color: sk.muted)),
           const SizedBox(height: 18),
-          SizedBox(width: double.infinity, height: 54, child: FilledButton(key: const Key('so-no'), style: FilledButton.styleFrom(backgroundColor: sk.accent, foregroundColor: sk.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))), onPressed: () => Navigator.of(c).pop(false), child: Text('No, stay on duty', mr: 'नाही, कामावर आहे', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.onAccent)))),
+          SizedBox(width: double.infinity, height: 54, child: FilledButton(key: const Key('so-no'), style: FilledButton.styleFrom(backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))), onPressed: () => Navigator.of(c).pop(false), child: Text('No, stay on duty', mr: 'नाही, कामावर आहे', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.onAccent)))),
           const SizedBox(height: 10),
-          SizedBox(width: double.infinity, height: 54, child: OutlinedButton(key: const Key('so-yes'), style: OutlinedButton.styleFrom(foregroundColor: red, side: BorderSide(color: red, width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))), onPressed: () => Navigator.of(c).pop(true), child: Text('Yes, punch out', mr: 'हो, punch out करा', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: red)))),
+          SizedBox(width: double.infinity, height: 54, child: OutlinedButton(key: const Key('so-yes'), style: OutlinedButton.styleFrom(foregroundColor: red, side: BorderSide(color: red, width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))), onPressed: () => Navigator.of(c).pop(true), child: Text('Yes, punch out', mr: 'हो, punch out करा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: red)))),
         ]),
       ),
     ),
@@ -442,13 +442,13 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       context: context,
       builder: (c) => AlertDialog(
         key: const Key('gps-ask'),
-        icon: Icon(Icons.location_off_rounded, size: 34, color: sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$1),
-        title: Text('Location is off', mr: 'Location बंद आहे', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
-        content: Text('Attendance can be marked only at your work location. Please keep the phone location on.', mr: 'हजेरी फक्त तुमच्या work place च्या आत लागते – phone चे location चालू हवे.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.4, color: sk.muted)),
+        icon: Icon(Icons.location_off_outlined, size: 34, color: sk.tint(C.bad, C.badSoft).$1),
+        title: Text('Location is off', mr: 'Location बंद आहे', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
+        content: Text('Attendance can be marked only at your work location. Please keep the phone location on.', mr: 'हजेरी फक्त तुमच्या work place च्या आत लागते – phone चे location चालू हवे.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
-          TextButton(key: const Key('gps-later'), onPressed: () => Navigator.of(c).pop(false), child: Text('Not now', mr: 'आत्ता नाही', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.muted))),
-          FilledButton(key: const Key('gps-on'), style: FilledButton.styleFrom(minimumSize: const Size(170, 48), backgroundColor: sk.accent, foregroundColor: sk.onAccent), onPressed: () => Navigator.of(c).pop(true), child: Text('Turn on location', mr: 'Location चालू करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.onAccent))),
+          TextButton(key: const Key('gps-later'), onPressed: () => Navigator.of(c).pop(false), child: Text('Not now', mr: 'आत्ता नाही', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.muted))),
+          FilledButton(key: const Key('gps-on'), style: FilledButton.styleFrom(minimumSize: const Size(170, 48), backgroundColor: fillOf(sk.accent), foregroundColor: sk.onAccent), onPressed: () => Navigator.of(c).pop(true), child: Text('Turn on location', mr: 'Location चालू करा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.onAccent))),
         ],
       ),
     );
@@ -472,7 +472,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                 : w.busy || w.problem.isEmpty
                     ? (_t('Finding your location…', 'जागा शोधत आहे…'), null)
                     : (_t('Location not found. Tap here.', 'Location मिळाले नाही – दाबा'), false);
-    final (Color ink, Color bg) = ok == null ? (sk.muted, sk.blank) : ok ? sk.tint(const Color(0xFF142450), const Color(0xFFDDE3F3)) : sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3));
+    final (Color ink, Color bg) = ok == null ? (sk.muted, sk.blank) : ok ? sk.tint(C.ink, C.inset) : sk.tint(C.bad, C.badSoft);
     return GestureDetector(
       key: const Key('hh-place'),
       behavior: HitTestBehavior.opaque,
@@ -480,11 +480,11 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 190),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(ok == null ? Icons.my_location_rounded : ok ? Icons.location_on_rounded : Icons.location_off_rounded, size: 14, color: ink),
+          Icon(ok == null ? Icons.my_location_outlined : ok ? Icons.location_on_outlined : Icons.location_off_outlined, size: 14, color: ink),
           const SizedBox(width: 4),
-          Flexible(child: m.Text(text, key: const Key('hh-place-text'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: ink))),
+          Flexible(child: m.Text(text, key: const Key('hh-place-text'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink))),
         ]),
       ),
     );
@@ -862,10 +862,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
             value: SysBars.on(darkTop: true, darkBottom: sk.dark), // (3.266.0) the phone's clock and signs white on the royal head
             child: Container(
             decoration: BoxDecoration(gradient: sk.pageFill),
-            // (3.265.0) one screen: nothing scrolls – ui/one_screen.dart makes it fit; the letters of the phone at most a little bigger here
+            // (UI V3) his parts at their own size on every phone – a small one or big letters: the page scrolls, nothing is drawn smaller
             // (3.266.0 – his own picture of 29-12-2026) the greeting, Messages and the bell stand on his blue card: one royal head from the phone's clock down
             child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.15,
+              maxScaleFactor: 2,
               child: LayoutBuilder(builder: (context, box) {
                 final top = MediaQuery.paddingOf(context).top;
                 return RefreshIndicator(
@@ -879,7 +879,7 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                   child: ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false, overscroll: false),
                     child: ListView(key: const Key('hr-home'), physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()), padding: EdgeInsets.zero, children: [
-                      SizedBox(height: box.maxHeight, child: Padding(padding: EdgeInsets.only(top: top, bottom: under + DS.s1), child: _page(s, box.maxWidth, box.maxHeight - under - top))),
+                      Padding(padding: EdgeInsets.only(top: top, bottom: under + DS.s2), child: _page(s, box.maxWidth, box.maxHeight - under - top)),
                     ]),
                   ),
                 );
@@ -904,12 +904,9 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     ];
     // one part under another, clear of the sides; the head over the whole width
     Widget in_(Widget x, [String? k]) => Padding(key: k == null ? null : ValueKey('p-$k'), padding: const EdgeInsets.symmetric(horizontal: DS.s4), child: x);
-    Widget one(List<Widget> l) => OneScreen(
-          spare: wide ? 24 : 90,
-          child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < l.length; i++) Padding(key: l[i].key is ValueKey<String> ? ValueKey('o-${(l[i].key! as ValueKey<String>).value}') : null, padding: EdgeInsets.only(bottom: i == l.length - 1 ? DS.s2 : DS.s3 + 1), child: l[i]),
-          ]),
-        );
+    Widget one(List<Widget> l) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < l.length; i++) Padding(key: l[i].key is ValueKey<String> ? ValueKey('o-${(l[i].key! as ValueKey<String>).value}') : null, padding: EdgeInsets.only(bottom: i == l.length - 1 ? DS.s2 : i == 0 ? DS.s4 : DS.s3), child: l[i]),
+        ]);
     Widget side(List<Widget?> l) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             for (final x in l) if (x != null) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: x),
@@ -955,8 +952,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Widget _head(Session s, {bool card = true, bool wide = false}) => CustomPaint(
         painter: HomeHead(dark: sk.dark),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(DS.s4, wide ? DS.s2 + 2 : DS.s4, DS.s4, wide ? DS.s4 : DS.s6 + DS.s1), // (his words: "ajun thoda khali yeu de, corner rounded thew")
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_top(s), if (card) ...[SizedBox(height: wide ? DS.s3 : DS.s5), _idCard(s, wide: wide)]]),
+          padding: const EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s4),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_top(s), if (card) ...[const SizedBox(height: DS.s4), _idCard(s, wide: wide)]]),
         ),
       );
 
@@ -976,31 +973,20 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               to: .92,
               // (3.268.0, 29-12-2026 – his approved picture 1) a big round gold bell, what waits in red on its shoulder
               child: SizedBox(
-                width: 64,
-                height: 62,
+                width: 48,
+                height: 48,
                 child: Stack(clipBehavior: Clip.none, children: [
-                  Positioned(
-                    left: 0,
-                    top: 2,
-                    child: Container(
-                      width: 60,
-                      height: 60,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.dark ? Sk.goldQuiet : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF8DF90), Color(0xFFDEB04A), Color(0xFFB27D1B)], stops: [0, .55, 1]), border: Border.all(color: const Color(0x33FFFFFF), width: 3), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 5))]),
-                      child: const Icon(Icons.notifications_rounded, size: 34, color: Color(0xFF2A1C04)),
-                    ),
-                  ),
+                  Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: C.glass, border: Border.all(color: C.glassLine)), child: const Icon(Icons.notifications_outlined, size: 24, color: C.goldOnBrand)),
                   if (n > 0)
                     Positioned(
-                      right: 0,
-                      top: 0,
+                      right: -4,
+                      top: -4,
                       child: Container(
-                        constraints: const BoxConstraints(minWidth: 27),
-                        height: 27,
+                        constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: const Color(0xFFD93025), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF14235B), width: 2)),
-                        child: m.Text(n > 99 ? '99+' : '$n', key: const Key('hh-bell-n'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                        decoration: BoxDecoration(color: C.badFill, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.brand, width: 1.5)),
+                        child: m.Text(n > 99 ? '99+' : '$n', key: const Key('hh-bell-n'), textScaler: TextScaler.noScaling, style: Ty.nav.copyWith(color: Colors.white, height: 1.2)),
                       ),
                     ),
                 ]),
@@ -1011,14 +997,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     return Row(children: [
       if (widget.inErp) Padding(padding: const EdgeInsets.only(right: 10), child: hrIconBox(Icons.arrow_back_ios_new_rounded, key: const Key('hh-back'), size: 44, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
       Expanded(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
-            m.Text(longDay(t), key: const Key('hh-date'), maxLines: 1, style: const TextStyle(fontSize: 13.5, color: Color(0xFFC9D3EE), height: 1.35)),
-          ]),
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', mr: h < 12 ? 'शुभ सकाळ' : h < 17 ? 'शुभ दुपार' : 'शुभ संध्याकाळ', key: const Key('hh-hello'), style: Ty.page.copyWith(color: Colors.white)),
+          m.Text(longDay(t), key: const Key('hh-date'), style: Ty.small.copyWith(color: C.onBrandSoft)),
+        ]),
       ),
       const SizedBox(width: DS.s2),
       // (3.232.0) the bell opens the ONE Notification Centre: its count is that list's unread (the Portal's); a Portal of before: HR's own
@@ -1041,10 +1023,10 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               padding: EdgeInsets.symmetric(horizontal: small ? 0 : DS.s3),
               alignment: small ? Alignment.center : null,
               width: small ? 44 : null,
-              decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(small ? 14 : 22), boxShadow: const [BoxShadow(color: Color(0x59DDAD40), blurRadius: 14, offset: Offset(0, 5))]),
+              decoration: BoxDecoration(color: C.glass, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.glassLine)),
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.grid_view_rounded, size: 18, color: Sk.goldInk),
-                if (!small) ...[const SizedBox(width: 7), Text('Change\nmodule', mr: 'Module\nबदला', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Sk.goldInk, height: 1.15))],
+                const Icon(Icons.grid_view_outlined, size: 22, color: C.goldOnBrand),
+                if (!small) ...[const SizedBox(width: DS.s2), Text('Change\nmodule', mr: 'Module\nबदला', style: Ty.label.copyWith(color: Colors.white, height: 1.25))],
               ]),
             ),
           ),
@@ -1054,16 +1036,14 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
   Widget _idCard(Session s, {bool wide = false}) {
     final e = (mine?['employee'] as Map?) ?? (day?['employee'] as Map?) ?? const {}, name = '${(day?['employee'] as Map?)?['name'] ?? s.name}';
     final des = '${e['designation'] ?? ''}'.isNotEmpty ? '${e['designation']}' : HrCats.name('${e['category'] ?? ''}');
-    Widget cell(String key, String en, String mr, String v, int flex) => Expanded(
-          flex: flex,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 11, color: Color(0xFFB4C0E4)))),
-            const SizedBox(height: 2),
-            // (a long name is made a little smaller rather than cut)
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, key: Key(key), maxLines: 1, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white))),
-          ]),
-        );
-    Widget thin(double h) => Container(width: 1, height: h, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00FFFFFF), Color(0x8CFFFFFF), Color(0x00FFFFFF)])));
+    Widget cell(String key, String en, String mr, String v, {bool line = false}) {
+      final k = Text(en, mr: mr, style: Ty.foot.copyWith(color: C.onBrandSoft)), x = m.Text(v.isEmpty ? '–' : v, key: Key(key), style: Ty.label.copyWith(color: Colors.white, fontWeight: FontWeight.w600));
+      return line
+          ? Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 4, child: k), const SizedBox(width: DS.s2), Expanded(flex: 5, child: x)]))
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [k, x]);
+    }
+
+    Widget thin(double h) => Container(width: 1, height: h, color: C.glassLine);
     // (3.268.0 – his words: "konti pn site open kru pn maz main site ji aahe tich disaw") his OWN site always; another one opened: a gold line under it says which
     final own = e['site'] is Map ? e['site'] as Map : const {}, here = hrSite(s)?.name ?? s.siteName, code = hrSite(s)?.code ?? '', mySite = '${own['name'] ?? ''}'.trim();
     final away = mySite.isNotEmpty && code.isNotEmpty && '${own['code'] ?? ''}' != code;
@@ -1071,60 +1051,61 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
       key: const Key('hh-id'),
       color: Colors.transparent, // (touched anywhere: his card)
       child: LayoutBuilder(builder: (_, box) {
-        final tight = box.maxWidth < 270;
+        final big = MediaQuery.textScalerOf(context).scale(14) / 14, tight = box.maxWidth / big < 292;
         final who = Row(children: [
-          // his face in a ring of gold, a fine dark one inside it
+          // his face, a fine line of gold round it
           Container(
-            padding: const EdgeInsets.all(2.4),
-            decoration: BoxDecoration(shape: BoxShape.circle, gradient: sk.fill, boxShadow: const [BoxShadow(color: Color(0x4DF1D27A), blurRadius: 14)]),
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: sk.dark ? const Color(0xFF1B1B1E) : const Color(0xFF071452)),
-              child: hrFace(name, '${mine?['photo'] ?? ''}', size: tight ? 44 : 58, radius: 30, bg: const Color(0xFF14224A), ink: Royal.gold, letters: tight ? 17 : 21),
-            ),
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.goldOnBrand)),
+            child: hrFace(name, '${mine?['photo'] ?? ''}', size: tight ? 48 : 60, radius: 30, bg: C.brandDeep, ink: C.goldOnBrand, letters: tight ? 18 : 20),
           ),
-          SizedBox(width: tight ? DS.s2 : DS.s3),
-          if (!tight) ...[thin(56), const SizedBox(width: DS.s3)],
+          const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(name, key: const Key('hh-name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: tight ? 14.5 : name.length > 20 ? 15 : 18, fontWeight: FontWeight.w800, color: Colors.white, height: 1.18)),
-              if (des.isNotEmpty) m.Text(des, key: const Key('hh-desig'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.45)),
-              Row(children: [
-                Icon(mySite.isEmpty ? Icons.location_on_rounded : Icons.home_work_rounded, size: 15, color: Royal.gold),
-                const SizedBox(width: 4),
-                Flexible(child: m.Text(mySite.isEmpty ? here : mySite, key: const Key('hh-site-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFDCE4F8), height: 1.4))),
+              m.Text(name, key: const Key('hh-name'), style: Ty.title.copyWith(color: Colors.white, fontSize: name.length > 22 ? 18 : 20)),
+              if (des.isNotEmpty) m.Text(des, key: const Key('hh-desig'), style: Ty.label.copyWith(color: C.goldOnBrand)),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(top: 2), child: Icon(mySite.isEmpty ? Icons.location_on_outlined : Icons.home_work_outlined, size: 16, color: C.goldOnBrand)),
+                const SizedBox(width: 6),
+                Flexible(child: m.Text(mySite.isEmpty ? here : mySite, key: const Key('hh-site-name'), style: Ty.small.copyWith(color: C.onBrandSoft))),
               ]),
             ]),
           ),
           if (canSwitch(s)) ...[const SizedBox(width: DS.s2), _switchButton(s, small: tight)],
         ]);
+        final boss = '${e['manager'] ?? ''}', dept = '${e['department'] ?? ''}';
+        // (three in a row where they stand whole; else one under another)
+        final row = box.maxWidth / big >= 336 && boss.length <= 18 && dept.length <= 14;
         final facts = Container(
-          padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: DS.s2 + 1),
-          decoration: BoxDecoration(
-            color: const Color(0x17FFFFFF),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x47FFFFFF)),
-          ),
-          child: Row(children: [
-            cell('hh-code', 'Emp. code', 'Emp. code', '${e['code'] ?? ''}', 9),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s2), child: thin(30)),
-            cell('hh-dept', 'Department', 'Department', '${e['department'] ?? ''}', 11),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: DS.s2), child: thin(30)),
-            cell('hh-boss', 'Reporting Manager', 'Reporting Manager', '${e['manager'] ?? ''}', 13),
-          ]),
+          padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
+          decoration: BoxDecoration(color: C.glass, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.glassLine)),
+          child: row
+              ? Row(children: [
+                  Expanded(flex: 10, child: cell('hh-code', 'Emp. code', 'Emp. code', '${e['code'] ?? ''}')),
+                  Padding(padding: const EdgeInsets.only(right: DS.s3), child: thin(34)),
+                  Expanded(flex: 12, child: cell('hh-dept', 'Department', 'Department', dept)),
+                  Padding(padding: const EdgeInsets.only(right: DS.s3), child: thin(34)),
+                  Expanded(flex: 19, child: cell('hh-boss', 'Reporting Manager', 'Reporting Manager', boss)),
+                ])
+              : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  cell('hh-code', 'Emp. code', 'Emp. code', '${e['code'] ?? ''}', line: true),
+                  cell('hh-dept', 'Department', 'Department', dept, line: true),
+                  cell('hh-boss', 'Reporting Manager', 'Reporting Manager', boss, line: true),
+                ]),
         );
+        // another site is open than his own: a quiet line on the blue
         final other = !away
             ? null
             : Container(
                 key: const Key('hh-away'),
-                padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 2, vertical: 6),
-                decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
+                decoration: BoxDecoration(color: C.glass, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.glassLine)),
                 child: Row(children: [
-                  const Icon(Icons.visibility_rounded, size: 19, color: Sk.goldInk),
+                  const Icon(Icons.visibility_outlined, size: 18, color: C.goldOnBrand),
                   const SizedBox(width: DS.s2),
-                  Text('You have opened', mr: 'तुम्ही उघडली आहे', style: const TextStyle(fontSize: 12, color: Sk.goldInk, height: 1.2)),
+                  Text('You have opened', mr: 'तुम्ही उघडली आहे', style: Ty.small.copyWith(color: C.onBrandSoft)),
                   const SizedBox(width: DS.s2),
-                  Expanded(child: m.Text(here, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Sk.goldInk, height: 1.2))),
+                  Expanded(child: m.Text(here, textAlign: TextAlign.end, style: Ty.label.copyWith(color: Colors.white, fontWeight: FontWeight.w600))),
                 ]),
               );
         return wide && box.maxWidth >= 820 - DS.s4 * 2 + 1
@@ -1188,41 +1169,40 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
                     : _mark;
     Widget stat(String key, String v, String en) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: DS.s2 + 2),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(DS.s3)),
+            padding: const EdgeInsets.symmetric(vertical: DS.s2, horizontal: DS.s3),
+            decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(en, maxLines: 1, style: TextStyle(fontSize: 11.5, color: sk.muted)),
-              FittedBox(fit: BoxFit.scaleDown, child: m.Text(v.isEmpty ? '– –:– –' : v, key: Key(key), maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: v.isEmpty ? sk.faint : sk.ink))),
+              m.Text(en, style: Ty.foot),
+              m.Text(v.isEmpty ? '– –:– –' : v, key: Key(key), maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: Ty.row.copyWith(fontWeight: v.isEmpty ? FontWeight.w400 : FontWeight.w600, color: v.isEmpty ? C.faint : C.ink)),
             ]),
           ),
         );
-    // (3.265.0 – his words of 28-12-2026: "attendance card small kr jyat punch in out aahe") the circle on the left, his day beside it – what a touch does is as before
+    // the circle on the left, his day beside it – what a touch does is as before; big letters or a narrow phone: his day under the circle
+    final dial = Semantics(
+      button: true,
+      child: GestureDetector(
+        key: const Key('hh-slide'),
+        behavior: HitTestBehavior.opaque,
+        onTap: go,
+        onLongPress: go,
+        child: Bounce(to: .94, child: PunchDial(size: 112, now: at(india.hour * 60 + india.minute), big: big, under: under, dim: sky == Sky.grey || sky == Sky.dusk, tone: sky == Sky.day ? 'out' : sky == Sky.dusk || sky == Sky.grey ? null : 'in')),
+      ),
+    );
+    final said = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      m.Text(state, key: const Key('hh-big'), style: Ty.sub),
+      const SizedBox(height: 6),
+      _placeChip(),
+      const SizedBox(height: DS.s3),
+      Row(children: [stat('hh-in', tin, 'IN'), const SizedBox(width: DS.s2), stat('hh-out', tout, 'OUT')]),
+    ]);
     return Container(
       key: const Key('hh-hero'),
-      padding: const EdgeInsets.all(DS.s3),
-      decoration: sk.box(radius: 24),
-      child: Row(children: [
-        Semantics(
-          button: true,
-          child: GestureDetector(
-            key: const Key('hh-slide'),
-            behavior: HitTestBehavior.opaque,
-            onTap: go,
-            onLongPress: go,
-            child: Bounce(to: .94, child: PunchDial(size: 106, now: at(india.hour * 60 + india.minute), big: big, under: under, dim: sky == Sky.grey || sky == Sky.dusk, tone: sky == Sky.day ? 'out' : sky == Sky.dusk || sky == Sky.grey ? null : 'in')),
-          ),
-        ),
-        const SizedBox(width: DS.s3 + 2),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(state, key: const Key('hh-big'), maxLines: 1, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink))),
-            const SizedBox(height: 6),
-            _placeChip(),
-            const SizedBox(height: DS.s2 + 2),
-            Row(children: [stat('hh-in', tin, 'IN'), const SizedBox(width: DS.s2), stat('hh-out', tout, 'OUT')]),
-          ]),
-        ),
-      ]),
+      padding: const EdgeInsets.all(DS.s4),
+      decoration: sk.box(radius: 20),
+      child: LayoutBuilder(
+          builder: (context, box) => box.maxWidth / (MediaQuery.textScalerOf(context).scale(14) / 14) < 270
+              ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Center(child: dial), const SizedBox(height: DS.s4), said])
+              : Row(children: [dial, const SizedBox(width: DS.s4), Expanded(child: said)])),
     );
   }
 
@@ -1260,56 +1240,47 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(DS.s1, 0, DS.s1, DS.s2),
           child: Row(children: [
-            Expanded(child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-            m.Text(places.length == 1 ? _t('1 place', '1 ठिकाण') : _t('${places.length} places', '${places.length} ठिकाणं'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link)),
+            Expanded(child: Text('My work locations', mr: 'माझी कामाची ठिकाणं', style: Ty.sub)),
+            m.Text(places.length == 1 ? _t('1 place', '1 ठिकाण') : _t('${places.length} places', '${places.length} ठिकाणं'), style: Ty.label.copyWith(color: C.gold)),
           ]),
         ),
       ),
       Container(
         key: const Key('hh-locs'),
-        height: 148,
         clipBehavior: Clip.antiAlias,
-        // (3.269.0 – his words: "my work location je aahe tasach haway but te card style royal look madhe haway") the same card on the head's blue, its edge gold
-        decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.dark ? const Color(0x8CC8A664) : const Color(0xFFD9A93F), width: 1.4), boxShadow: sk.shadow),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        decoration: sk.box(radius: 20),
+        child: LayoutBuilder(builder: (context, box) {
           // the map of Home never moves: every touch on it opens the big one
-          Expanded(
-            flex: 45,
-            child: GestureDetector(
-              key: const Key('hh-map-open'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => Navigator.of(context).push(hrRoute<void>(PlacesMapScreen(places: places))),
-              child: Stack(children: [
-                Positioned.fill(child: IgnorePointer(child: StillMap(key: _mapKey, places: places, fix: fix))),
-                Positioned(
-                  right: DS.s2,
-                  bottom: DS.s2,
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(gradient: sk.fill, shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4))]),
-                    child: Icon(Icons.open_in_full_rounded, size: 14, color: Sk.goldInk, semanticLabel: _t('Open map', 'Map उघडा')),
-                  ),
+          final map = GestureDetector(
+            key: const Key('hh-map-open'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).push(hrRoute<void>(PlacesMapScreen(places: places))),
+            child: Stack(children: [
+              Positioned.fill(child: IgnorePointer(child: StillMap(key: _mapKey, places: places, fix: fix))),
+              Positioned(
+                right: DS.s2,
+                bottom: DS.s2,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: C.brand, shape: BoxShape.circle, border: Border.all(color: const Color(0x66FFFFFF))),
+                  child: Icon(Icons.open_in_full_outlined, size: 16, color: C.goldOnBrand, semanticLabel: _t('Open map', 'Map उघडा')),
                 ),
-              ]),
-            ),
-          ),
-          Container(width: 1.4, color: sk.dark ? const Color(0x8CC8A664) : const Color(0xFFD9A93F)),
-          Expanded(
-            flex: 55,
-            child: Scrollbar(
-              controller: _locs,
-              child: ListView(
-                key: const Key('hh-locs-list'),
-                controller: _locs,
-                primary: false,
-                padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2 + 2, DS.s2 + 2, DS.s2),
-                children: [for (var i = 0; i < places.length; i++) placeRow(places[i], hits[places[i].id], first: i == 0, compact: true, onBlue: true)],
               ),
-            ),
-          ),
-        ]),
+            ]),
+          );
+          final stack = box.maxWidth / (MediaQuery.textScalerOf(context).scale(14) / 14) < 300;
+          final rows = [for (var i = 0; i < places.length; i++) placeRow(places[i], hits[places[i].id], first: i == 0, compact: true)];
+          if (stack) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [SizedBox(height: 150, child: map), Padding(key: const Key('hh-locs-list'), padding: const EdgeInsets.all(DS.s3), child: Column(children: rows))]);
+          return SizedBox(
+            height: places.length == 1 ? 132 : 172,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(flex: 42, child: map),
+              Expanded(flex: 58, child: Scrollbar(controller: _locs, child: ListView(key: const Key('hh-locs-list'), controller: _locs, primary: false, padding: const EdgeInsets.all(DS.s3), children: rows))),
+            ]),
+          );
+        }),
       ),
     ]);
   }
@@ -1334,23 +1305,22 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
               behavior: HitTestBehavior.opaque,
               onTap: go,
               child: Bounce(
-                to: .96,
+                to: .97,
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 64),
-                  padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
-                  // (3.266.0 – his words: "my task and my team yancha colour golden mix de") gold, with the royal blue on it
-                  decoration: BoxDecoration(gradient: sk.dark ? Sk.goldQuiet : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFBEBB8), Color(0xFFEFCB6B), Color(0xFFD9A63C)], stops: <double>[0, .55, 1]), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFFFF3CF)), boxShadow: sk.shadow),
+                  constraints: const BoxConstraints(minHeight: 72),
+                  padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s3),
+                  decoration: sk.box(radius: 20),
                   child: Row(children: [
                     Stack(clipBehavior: Clip.none, children: [
-                      Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(14)), child: Icon(sign, size: 23, color: Royal.gold)),
-                      if (badge > 0) Positioned(right: -8, top: -9, child: countBadge(badge, key: Key('$key-badge'))),
+                      Icon(sign, size: 24, color: C.gold),
+                      if (badge > 0) Positioned(right: -10, top: -10, child: countBadge(badge, key: Key('$key-badge'))),
                     ]),
-                    const SizedBox(width: DS.s2 + 2),
+                    const SizedBox(width: DS.s3),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.2, fontWeight: FontWeight.w800, color: const Color(0xFF0E1C44)))),
-                        if (sub.isNotEmpty) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(sub, key: Key('$key-n'), maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF3F3413), height: 1.35))),
-                        if (part != null) Padding(padding: const EdgeInsets.only(top: 5), child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: part, minHeight: 4, color: const Color(0xFF14275C), backgroundColor: const Color(0x66FFFFFF)))),
+                        m.Text(title, style: Ty.row),
+                        if (sub.isNotEmpty) m.Text(sub, key: Key('$key-n'), style: Ty.small.copyWith(color: C.muted)),
+                        if (part != null) Padding(padding: const EdgeInsets.only(top: 6), child: ClipRRect(borderRadius: BorderRadius.circular(2), child: LinearProgressIndicator(value: part, minHeight: 3, color: C.tick, backgroundColor: C.inset))),
                       ]),
                     ),
                   ]),
@@ -1362,17 +1332,22 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
     // (3.269.0 – "nothing mhanun yet … noting nay ale pahije, je count ahe asign aso ki dilela") what waits for him and what he gave – never a bare "nothing"
     final todo = fresh > 0 ? _t('$fresh new, $pend to do', '$fresh नवीन, $pend बाकी') : given > 0 ? _t('$pend for me, $given given', '$pend माझी, $given दिलेली') : pend > 0 ? _t('$pend pending', '$pend बाकी') : said ? _t('All done', 'सगळे झाले') : _t('0 for me', 'माझी 0');
     final l = <Widget>[
-      if (team) card('hh-team', Icons.groups_rounded, _t('My team', 'माझी टीम'), _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
-      if (has) card('hh-work', Icons.task_alt_rounded, _t('My tasks', 'माझी कामे'), work == null ? _t('Today', 'आज') : todo, _workOpen, part: said ? done / all : null, badge: fresh + _unread), // (3.268.0) the new tasks and the unread messages: both are there
-      if (ap != null) card('hq-appr', Icons.fact_check_rounded, _t('My approvals', 'माझ्या मंजुऱ्या'), ap['count'] is num ? _t('$wait waiting', '$wait बाकी') : '', () => _quickOpen(ApprovalsScreen(ask: _hr)), badge: wait),
-      card('hh-att', Icons.event_available_rounded, _t('My attendance', 'माझी हजेरी'), days == null ? _t('Leave, salary', 'रजा, पगार') : _t('${days == days.roundToDouble() ? days.round() : days} ${days == 1 ? 'day' : 'days'} present', '${days == days.roundToDouble() ? days.round() : days} दिवस हजर'), _att),
+      if (team) card('hh-team', Icons.groups_outlined, _t('My team', 'माझी टीम'), _teamN > 0 ? (_teamN == 1 ? _t('1 person', '1 जण') : _t('$_teamN people', '$_teamN जण')) : (_teamOffice == 1 ? '1 site' : '$_teamOffice sites'), _team),
+      if (has) card('hh-work', Icons.task_alt_outlined, _t('My tasks', 'माझी कामे'), work == null ? _t('Today', 'आज') : todo, _workOpen, part: said ? done / all : null, badge: fresh + _unread), // (3.268.0) the new tasks and the unread messages: both are there
+      if (ap != null) card('hq-appr', Icons.fact_check_outlined, _t('My approvals', 'माझ्या मंजुऱ्या'), ap['count'] is num ? _t('$wait waiting', '$wait बाकी') : '', () => _quickOpen(ApprovalsScreen(ask: _hr)), badge: wait),
+      card('hh-att', Icons.event_available_outlined, _t('My attendance', 'माझी हजेरी'), days == null ? _t('Leave, salary', 'रजा, पगार') : _t('${days == days.roundToDouble() ? days.round() : days} ${days == 1 ? 'day' : 'days'} present', '${days == days.roundToDouble() ? days.round() : days} दिवस हजर'), _att),
     ];
-    return Column(key: const Key('hh-cards'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (var i = 0; i < l.length; i += 2) ...[
-        if (i > 0) const SizedBox(height: DS.s3),
-        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [l[i], if (i + 1 < l.length) ...[const SizedBox(width: DS.s3), l[i + 1]]])),
-      ],
-    ]);
+    return LayoutBuilder(
+        key: const Key('hh-cards'),
+        builder: (context, box) {
+          final n = box.maxWidth / (MediaQuery.textScalerOf(context).scale(14) / 14) < 318 ? 1 : 2; // (a narrow phone, big letters: one under another)
+          return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var i = 0; i < l.length; i += n) ...[
+              if (i > 0) const SizedBox(height: DS.s3),
+              IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [l[i], if (n == 2 && i + 1 < l.length) ...[const SizedBox(width: DS.s3), l[i + 1]]])),
+            ],
+          ]);
+        });
   }
 
   // (3.266.0 – his words of 29-12-2026: "remove for you section from home screen") no "For you" on Home: a day without a punch is in Attendance, his papers in the menu, what waits in the bell
@@ -1383,8 +1358,8 @@ class _HrShellState extends State<HrShell> with WidgetsBindingObserver {
         key: const Key('hr-nav'),
         at: tab == 3 ? 2 : 1,
         items: [
-          const HillItem('nav-lion', Icons.circle, 'Lion', pic: 'assets/brand/sketchline_lion.png'),
-          const HillItem('nav-home', Icons.home_rounded, 'Home'),
+          const HillItem('nav-lion', Icons.circle_outlined, 'Lion', pic: 'assets/brand/sketchline_lion.png'),
+          const HillItem('nav-home', Icons.home_outlined, 'Home'),
           HillItem('nav-me', Icons.menu_rounded, 'Menu', dot: tab != 3 && _menuWaits, dotKey: 'nav-me-dot'),
         ],
         onTap: (i) => i == 0 ? _lion() : i == 2 ? (tab == 3 ? _closeMenu() : _openMenu()) : _go(0),

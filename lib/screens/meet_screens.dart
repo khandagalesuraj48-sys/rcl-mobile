@@ -12,8 +12,9 @@ import '../core/pop_hold.dart';
 import '../core/meet.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
+import '../ui/tokens.dart';
 
-const _navy = Color(0xFF0F1F3D), _graphite = Color(0xFF0E0E10), _card = Color(0xFF1F1F23), _gold = Color(0xFFC9A25C), _red = Color(0xFFDC2626), _green = Color(0xFF1D3473);
+const _navy = Color(0xFF070D24), _graphite = Color(0xFF0B1325), _card = Color(0xFF1C2C48), _gold = C.goldOnBrand, _red = C.badFill, _green = C.okFill; // (UI V3) a call is on the brand navy, light and dark alike
 
 String _initials(String n) {
   final p = n.trim().split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
@@ -27,7 +28,7 @@ Widget _avatar(String name, double size) => Container(
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2B3A5C + (name.hashCode.abs() % 6) * 0x0A0A00)),
-      child: Text(_initials(name), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * .36)),
+      child: Text(_initials(name), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: size * .36)),
     );
 
 const _states = {
@@ -127,22 +128,22 @@ class _MeetHomeScreenState extends State<MeetHomeScreen> {
     final list = widget.meet.people.where((p) => q.isEmpty || p.name.toLowerCase().contains(q) || p.sites.any((s) => s.toLowerCase().contains(q))).toList();
     final missed = widget.meet.missed.take(5).toList();
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: C.bg,
       appBar: AppBar(backgroundColor: _navy, foregroundColor: Colors.white, title: const Text('Lion Meet')),
       body: SafeArea(
         child: ListView(key: const Key('meet-home'), padding: const EdgeInsets.all(16), children: [
           TextField(
             key: const Key('meet-search'),
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search a name or a site', border: OutlineInputBorder()),
+            decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Search a name or a site', border: OutlineInputBorder()),
             onChanged: (v) => setState(() => _q = v),
           ),
           if (missed.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Missed calls', style: TextStyle(fontWeight: FontWeight.w700, color: _red)),
+            const Text('Missed calls', style: TextStyle(fontWeight: FontWeight.w600, color: _red)),
             for (final c in missed) _row(c.peer, missed: true),
           ],
           const SizedBox(height: 16),
-          Text('People · ${list.length}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text('People · ${list.length}', style: const TextStyle(fontWeight: FontWeight.w600)),
           if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
           if (_err.isNotEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(_err, style: const TextStyle(color: _red))),
           if (!_loading && list.isEmpty && _err.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('Nobody of your company has Lion Meet yet.')),
@@ -160,8 +161,8 @@ class _MeetHomeScreenState extends State<MeetHomeScreen> {
           title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text(missed ? 'Missed call' : p.sites.take(2).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(key: Key('meet-audio-${p.uid}'), tooltip: 'Voice call', icon: const Icon(Icons.call, color: _green), onPressed: () => widget.meet.dial(p, 'audio')),
-            IconButton(key: Key('meet-video-${p.uid}'), tooltip: 'Video call', icon: const Icon(Icons.videocam, color: _navy), onPressed: () => widget.meet.dial(p, 'video')),
+            IconButton(key: Key('meet-audio-${p.uid}'), tooltip: 'Voice call', icon: const Icon(Icons.call_outlined, color: _green), onPressed: () => widget.meet.dial(p, 'audio')),
+            IconButton(key: Key('meet-video-${p.uid}'), tooltip: 'Video call', icon: const Icon(Icons.videocam_outlined, color: _navy), onPressed: () => widget.meet.dial(p, 'video')),
           ]),
         ),
       );
@@ -209,16 +210,16 @@ class _MeetIncomingScreenState extends State<MeetIncomingScreen> with PopHold {
           const Spacer(),
           _avatar(r.peer.name, 112),
           const SizedBox(height: 18),
-          Text(r.peer.name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
-          if (r.peer.sites.isNotEmpty) Text(r.peer.sites.first, style: const TextStyle(color: Color(0xFFB8C4DA))),
+          Text(r.peer.name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+          if (r.peer.sites.isNotEmpty) Text(r.peer.sites.first, style: const TextStyle(color: C.onBrandSoft)),
           const SizedBox(height: 6),
           Text(r.kind == 'video' ? 'Video call · Lion Meet' : 'Voice call · Lion Meet', style: const TextStyle(color: _gold)),
           const Spacer(),
           Padding(
             padding: const EdgeInsets.fromLTRB(32, 0, 32, 40),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-              _round(const Key('meet-decline'), Icons.call_end, _red, 'Decline', () => widget.meet.decline(r)),
-              _round(const Key('meet-accept'), r.kind == 'video' ? Icons.videocam : Icons.call, _green, 'Accept', () => widget.meet.accept(r)),
+              _round(const Key('meet-decline'), Icons.call_end_outlined, _red, 'Decline', () => widget.meet.decline(r)),
+              _round(const Key('meet-accept'), r.kind == 'video' ? Icons.videocam_outlined : Icons.call_outlined, _green, 'Accept', () => widget.meet.accept(r)),
             ]),
           ),
         ]),
@@ -231,7 +232,7 @@ Widget _round(Key k, IconData i, Color c, String label, VoidCallback f) => Colum
       SizedBox(
         width: 72,
         height: 72,
-        child: Material(color: c, shape: const CircleBorder(), child: InkWell(key: k, customBorder: const CircleBorder(), onTap: f, child: Icon(i, color: Colors.white, size: 32))),
+        child: Material(color: fillOf(c), shape: const CircleBorder(), child: InkWell(key: k, customBorder: const CircleBorder(), onTap: f, child: Icon(i, color: Colors.white, size: 32))),
       ),
       const SizedBox(height: 8),
       Text(label, style: const TextStyle(color: Colors.white)),
@@ -316,9 +317,9 @@ class _MeetCallScreenState extends State<MeetCallScreen> with PopHold {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 _avatar(c.peer.name, 112),
                 const SizedBox(height: 16),
-                Text(c.peer.name, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                Text(c.peer.name, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                Text(_status, key: const Key('meet-status'), style: const TextStyle(color: Color(0xFFA1A1AA))),
+                Text(_status, key: const Key('meet-status'), style: const TextStyle(color: C.faint)),
               ]),
             ),
           if (showVideo)
@@ -339,7 +340,7 @@ class _MeetCallScreenState extends State<MeetCallScreen> with PopHold {
                   key: const Key('meet-sharing'),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(20)),
-                  child: const Text('You are sharing your screen', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700)),
+                  child: const Text('You are sharing your screen', style: TextStyle(color: C.ink, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),
@@ -351,8 +352,8 @@ class _MeetCallScreenState extends State<MeetCallScreen> with PopHold {
               child: Container(
                 key: const Key('meet-note'),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: const Color(0xFF3A2A0A), borderRadius: BorderRadius.circular(12)),
-                child: Text(_notes[c.note] ?? c.note, style: const TextStyle(color: Color(0xFFFDE68A))),
+                decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(12)),
+                child: Text(_notes[c.note] ?? c.note, style: const TextStyle(color: C.goldOnBrand)),
               ),
             ),
           Positioned(
@@ -360,14 +361,14 @@ class _MeetCallScreenState extends State<MeetCallScreen> with PopHold {
             right: 12,
             bottom: 24,
             child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 12, children: [
-              _ctl(const Key('meet-mute'), c.muted ? Icons.mic_off : Icons.mic, c.muted, () => m.mute(c, !c.muted)),
-              _ctl(const Key('meet-speaker'), c.speaker ? Icons.volume_up : Icons.hearing, c.speaker, () => m.speaker(c, !c.speaker)),
-              _ctl(const Key('meet-cam'), c.cam == null || c.camOff ? Icons.videocam_off : Icons.videocam, c.cam == null || c.camOff, () => m.camera(c, c.cam == null || c.camOff)),
-              if (m.kit.canScreen) _ctl(const Key('meet-share'), c.sharing ? Icons.stop_screen_share : Icons.screen_share, c.sharing, () => _share(c, m)),
+              _ctl(const Key('meet-mute'), c.muted ? Icons.mic_off_outlined : Icons.mic_outlined, c.muted, () => m.mute(c, !c.muted)),
+              _ctl(const Key('meet-speaker'), c.speaker ? Icons.volume_up_outlined : Icons.hearing_outlined, c.speaker, () => m.speaker(c, !c.speaker)),
+              _ctl(const Key('meet-cam'), c.cam == null || c.camOff ? Icons.videocam_off_outlined : Icons.videocam_outlined, c.cam == null || c.camOff, () => m.camera(c, c.cam == null || c.camOff)),
+              if (m.kit.canScreen) _ctl(const Key('meet-share'), c.sharing ? Icons.stop_screen_share_outlined : Icons.screen_share_outlined, c.sharing, () => _share(c, m)),
               SizedBox(
                 width: 64,
                 height: 64,
-                child: Material(color: _red, shape: const CircleBorder(), child: InkWell(key: const Key('meet-end'), customBorder: const CircleBorder(), onTap: () => m.hangup(c), child: const Icon(Icons.call_end, color: Colors.white, size: 30))),
+                child: Material(color: _red, shape: const CircleBorder(), child: InkWell(key: const Key('meet-end'), customBorder: const CircleBorder(), onTap: () => m.hangup(c), child: const Icon(Icons.call_end_outlined, color: Colors.white, size: 30))),
               ),
             ]),
           ),
@@ -396,6 +397,6 @@ class _MeetCallScreenState extends State<MeetCallScreen> with PopHold {
   Widget _ctl(Key k, IconData i, bool on, VoidCallback f) => SizedBox(
         width: 52,
         height: 52,
-        child: Material(color: on ? Colors.white : _card, shape: const CircleBorder(), child: InkWell(key: k, customBorder: const CircleBorder(), onTap: f, child: Icon(i, color: on ? Colors.black : Colors.white))),
+        child: Material(color: on ? C.card : _card, shape: const CircleBorder(), child: InkWell(key: k, customBorder: const CircleBorder(), onTap: f, child: Icon(i, color: on ? C.ink : Colors.white))),
       );
 }

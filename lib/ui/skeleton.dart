@@ -19,17 +19,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/ds.dart';
+import 'tokens.dart';
 
 /// the bones' colours for this screen's theme
 class SkelTone {
   const SkelTone(this.base, this.shine, this.card);
   final Color base, shine, card;
-  static const light = SkelTone(Color(0xFFE6EAE7), Color(0xFFF5F7F5), Colors.white);
-  static const dark = SkelTone(Color(0xFF2E343B), Color(0xFF3E464F), Color(0xFF1F2429));
+  static const light = SkelTone(Color(0xFFE3E8F2), Color(0xFFF1F4FA), C.card);
+  static const dark = SkelTone(Color(0xFF22314F), Color(0xFF2C3E63), C.card);
   static SkelTone of(BuildContext context) {
     final t = Theme.of(context);
     if (t.brightness != Brightness.dark) return light;
-    return SkelTone(dark.base, dark.shine, t.colorScheme.surfaceContainerHigh);
+    return dark;
   }
 }
 
@@ -167,7 +168,7 @@ class Bone extends StatelessWidget {
     return SizedBox(
       width: round ? h : w,
       height: h,
-      child: DecoratedBox(decoration: BoxDecoration(color: c, borderRadius: round ? null : BorderRadius.circular(r), shape: round ? BoxShape.circle : BoxShape.rectangle)),
+      child: DecoratedBox(decoration: BoxDecoration(color: fillOf(c), borderRadius: round ? null : BorderRadius.circular(r), shape: round ? BoxShape.circle : BoxShape.rectangle)),
     );
   }
 }
@@ -182,7 +183,7 @@ class SkelCard extends StatelessWidget {
     final w = MediaQuery.sizeOf(context).width, tone = _SkelScope.of(context)?.tone ?? SkelTone.of(context);
     return Container(
       padding: EdgeInsets.all(pad ?? DS.card(w)),
-      decoration: BoxDecoration(color: tone.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: tone.base.withValues(alpha: .55))),
+      decoration: BoxDecoration(color: fillOf(tone.card), borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: tone.base.withValues(alpha: .55))),
       child: Shine(child: child),
     );
   }

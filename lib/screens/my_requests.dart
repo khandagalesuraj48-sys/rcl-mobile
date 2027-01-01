@@ -20,6 +20,7 @@ import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
+import '../ui/royal.dart';
 import '../ui/royal_kit.dart' show RoyalHead;
 import '../ui/t.dart';
 import '../ui/widgets.dart';
@@ -28,6 +29,7 @@ import 'leave_give.dart' show GivenCard, givenLine;      // (3.262.0) the days a
 import 'leave.dart' show LeaveRoad, fyiStep, leaveLine, leaveRoad, stepLabel;
 import 'my_docs.dart' show FileViewer, ViewFile, docWhen;
 import 'req_talk.dart' show AnswerBox, TalkView, askOf, talkOf;      // (3.218.0) Send back with a question
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 const _mon = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -220,7 +222,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
       final d = DateTime.tryParse(q.applied)?.toUtc().add(const Duration(hours: 5, minutes: 30)), mo = d == null ? '' : '${_mon[d.month - 1]} ${d.year}';
       if (mo != month) {
         month = mo;
-        rows.add(Padding(padding: const EdgeInsets.fromLTRB(DS.s1, DS.s5, DS.s1, DS.s2), child: m.Text(mo, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.muted))));
+        rows.add(Padding(padding: const EdgeInsets.fromLTRB(DS.s1, DS.s5, DS.s1, DS.s2), child: m.Text(mo, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.muted))));
       }
       rows.add(_card(q));
     }
@@ -252,8 +254,8 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: DS.s4),
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(color: pick == k ? const Color(0xFF13203F) : sk.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: pick == k ? const Color(0xFF13203F) : (sk.cardLine ?? sk.line))),
-                                child: m.Text.rich(TextSpan(children: [TextSpan(text: label), TextSpan(text: '  $c', style: TextStyle(color: pick == k ? const Color(0xFFB4BCD3) : sk.faint))]), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: pick == k ? Colors.white : sk.ink)),
+                                decoration: BoxDecoration(color: pick == k ? C.brand : fillOf(sk.card), borderRadius: BorderRadius.circular(22), border: Border.all(color: pick == k ? C.brandInk : (sk.cardLine ?? sk.line))),
+                                child: m.Text.rich(TextSpan(children: [TextSpan(text: label), TextSpan(text: '  $c', style: TextStyle(color: pick == k ? C.onBrandSoft : sk.faint))]), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: pick == k ? Colors.white : sk.ink)),
                               ),
                             ),
                           ),
@@ -269,14 +271,14 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
     );
   }
 
-  static const _sky = LinearGradient(colors: [Color(0xFF0B1733), Color(0xFF24408A)]);
+  static const _sky = LinearGradient(colors: [C.brand, C.brandLift]);
 
   Widget _hero(int p, int a, int x, int c) {
     Widget stat(String key, int v, Color col, String en, String mr) => Expanded(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            m.Text('$v', key: Key('myreq-n-$key'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 22, fontWeight: FontWeight.w800, color: col, height: 1.1)),
+            m.Text('$v', key: Key('myreq-n-$key'), style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: col, height: 1.1)),
             const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFFC9D3EE)))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.onBrandSoft))),
           ]),
         );
     Widget bar() => Container(width: 1, height: 34, color: const Color(0x33FFFFFF));
@@ -284,22 +286,22 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
       key: const Key('myreq-hero'),
       padding: const EdgeInsets.fromLTRB(DS.s5, DS.s4, DS.s5, DS.s4),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1733), Color(0xFF1B2F66), Color(0xFF24408A)], stops: <double>[0, .6, 1]),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brand, C.brandLift], stops: <double>[0, .6, 1]),
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x400B1733), blurRadius: 22, offset: Offset(0, 10))],
+        boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 22, offset: Offset(0, 10))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        const Text('Your HR requests', mr: 'तुमच्या HR विनंत्या', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: .4, color: Color(0xFFF2CC62))),
+        const Text('Your HR requests', mr: 'तुमच्या HR विनंत्या', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .4, color: C.goldOnBrand)),
         const SizedBox(height: DS.s3),
         Container(
           padding: const EdgeInsets.symmetric(vertical: DS.s3, horizontal: DS.s1),
           decoration: BoxDecoration(color: const Color(0x17FFFFFF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0x29FFFFFF))),
           child: Row(children: [
-            stat('pending', p, const Color(0xFFF7DE8E), 'Pending', 'प्रलंबित'),
+            stat('pending', p, C.goldOnBrand, 'Pending', 'प्रलंबित'),
             bar(),
-            stat('approved', a, const Color(0xFF7F99DF), 'Approved', 'मंजूर'),
+            stat('approved', a, C.faint, 'Approved', 'मंजूर'),
             bar(),
-            stat('rejected', x, const Color(0xFFFF9A90), 'Rejected', 'नाकारले'),
+            stat('rejected', x, C.badOnBrand, 'Rejected', 'नाकारले'),
             bar(),
             stat('cancelled', c, Colors.white, 'Cancelled', 'रद्द'),
           ]),
@@ -329,19 +331,19 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
             decoration: sk.box(radius: 22),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: sk.tint(c, soft).$2, borderRadius: BorderRadius.circular(15)), child: Icon(icon, size: 23, color: sk.tint(c, soft).$1)),
+                Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.tint(c, soft).$2), borderRadius: BorderRadius.circular(15)), child: Icon(icon, size: 23, color: sk.tint(c, soft).$1)),
                 const SizedBox(width: DS.s3),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(child: m.Text(q.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink))),
+                      Expanded(child: m.Text(q.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
                       const SizedBox(width: DS.s2),
-                      Container(key: Key('myreq-st-${q.type}-${q.id}'), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)), child: m.Text(word, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: fg))),
+                      Container(key: Key('myreq-st-${q.type}-${q.id}'), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(99)), child: m.Text(word, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg))),
                     ]),
                     const SizedBox(height: 2),
-                    m.Text(q.dates, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink)),
-                    if (q.type == 'leave' && GivenCard.of(q.raw) && q.status != 'cancelled') m.Text(givenLine(q.raw['given'], waiting: q.status == 'pending'), key: Key('myreq-given-${q.id}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.dark ? const Color(0xFFF1D79B) : const Color(0xFF7A5200))),
-                    m.Text(under, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.faint)),
+                    m.Text(q.dates, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+                    if (q.type == 'leave' && GivenCard.of(q.raw) && q.status != 'cancelled') m.Text(givenLine(q.raw['given'], waiting: q.status == 'pending'), key: Key('myreq-given-${q.id}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.gold)),
+                    m.Text(under, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.faint)),
                   ]),
                 ),
               ]),
@@ -351,11 +353,11 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                   key: Key('myreq-ask-${q.type}-${q.id}'),
                   margin: const EdgeInsets.only(top: DS.s3),
                   padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
-                  decoration: BoxDecoration(color: sk.tint(const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)).$2, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: fillOf(sk.tint(C.muted, C.inset).$2), borderRadius: BorderRadius.circular(14)),
                   child: Row(children: [
-                    Icon(Icons.question_answer_outlined, size: 18, color: sk.tint(const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)).$1),
+                    Icon(Icons.question_answer_outlined, size: 18, color: sk.tint(C.muted, C.inset).$1),
                     const SizedBox(width: DS.s2),
-                    Expanded(child: m.Text(_t('${(q.raw['ask'] as Map)['name'] ?? ''} asked a question – tap to answer', '${(q.raw['ask'] as Map)['name'] ?? ''} यांनी प्रश्न विचारला – उत्तर द्या'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)).$1))),
+                    Expanded(child: m.Text(_t('${(q.raw['ask'] as Map)['name'] ?? ''} asked a question – tap to answer', '${(q.raw['ask'] as Map)['name'] ?? ''} यांनी प्रश्न विचारला – उत्तर द्या'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.tint(C.muted, C.inset).$1))),
                   ]),
                 ),
               if (step.isNotEmpty)
@@ -363,11 +365,11 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                   key: Key('myreq-step-${q.type}-${q.id}'),
                   margin: const EdgeInsets.only(top: DS.s3),
                   padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
-                  decoration: BoxDecoration(color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF8E6)).$2, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFDDAD40).withValues(alpha: .45))),
+                  decoration: BoxDecoration(color: fillOf(sk.tint(C.gold, C.inset).$2), borderRadius: BorderRadius.circular(14), border: Border.all(color: C.gold.withValues(alpha: .45))),
                   child: Row(children: [
-                    Icon(Icons.hourglass_top_rounded, size: 18, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF8E6)).$1),
+                    Icon(Icons.hourglass_top_outlined, size: 18, color: sk.tint(C.gold, C.inset).$1),
                     const SizedBox(width: DS.s2),
-                    Expanded(child: m.Text(step, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF8E6)).$1))),
+                    Expanded(child: m.Text(step, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.tint(C.gold, C.inset).$1))),
                   ]),
                 ),
             ]),
@@ -380,16 +382,16 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
 
 /// The word of a state and its colours.
 (String, Color, Color) statusLook(String st) => switch (st) {
-      'approved' => (_t('Approved', 'मंजूर'), sk.tint(const Color(0xFF152655), const Color(0xFFE3E8F7)).$1, sk.tint(const Color(0xFF152655), const Color(0xFFE3E8F7)).$2),
-      'rejected' => (_t('Rejected', 'नाकारले'), sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$1, sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$2),
+      'approved' => (_t('Approved', 'मंजूर'), sk.tint(C.brandInk, C.inset).$1, sk.tint(C.brandInk, C.inset).$2),
+      'rejected' => (_t('Rejected', 'नाकारले'), sk.tint(C.bad, C.badSoft).$1, sk.tint(C.bad, C.badSoft).$2),
       'cancelled' => (_t('Cancelled', 'रद्द'), sk.muted, sk.blank),
-      _ => (_t('Pending', 'प्रलंबित'), sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF3D1)).$1, sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF3D1)).$2),
+      _ => (_t('Pending', 'प्रलंबित'), sk.tint(C.gold, C.inset).$1, sk.tint(C.gold, C.inset).$2),
     };
 
 (IconData, Color, Color) typeLook(String type) => switch (type) {
-      'leave' => (Icons.event_available_rounded, const Color(0xFF3E6A8E), const Color(0xFFE8F0F6)),
-      'reg' => (Icons.edit_calendar_outlined, const Color(0xFF8A5A00), const Color(0xFFFFF3D1)),
-      _ => (Icons.location_on_rounded, const Color(0xFF1F5FBF), const Color(0xFFE6EEFB)),
+      'leave' => (Icons.event_available_outlined, C.brandInk, C.inset),
+      'reg' => (Icons.edit_calendar_outlined, C.gold, C.inset),
+      _ => (Icons.location_on_outlined, C.muted, C.inset),
     };
 
 /// ONE REQUEST OF HIS (pictures 05, 06): where it stands, what was asked, its papers, and its history with every remark.
@@ -497,12 +499,6 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
       _ => road.holder.isNotEmpty ? _t('With ${road.holder}', '${road.holder} कडे') : road.sub.isNotEmpty ? road.sub : road.title,
     };
     final small = st == 'pending' ? _t('Since ${docWhen(q.updated, time: true)}', '${docWhen(q.updated, time: true)} पासून') : st == 'rejected' && '${q.raw['note'] ?? ''}'.isNotEmpty ? '“${q.raw['note']}”' : '';
-    final colors = switch (st) {
-      'approved' => const [Color(0xFF0E1A39), Color(0xFF14234E), Color(0xFF24376C)],
-      'rejected' => const [Color(0xFF3B0E0B), Color(0xFF7A1E16), Color(0xFFA2382C)],
-      'cancelled' => const [Color(0xFF2A3247), Color(0xFF3B4560), Color(0xFF4D5876)],
-      _ => const [Color(0xFF0B1733), Color(0xFF1B2F66), Color(0xFF24408A)],
-    };
     final pill = switch (q.type) {
       'leave' => '${q.raw['from'] ?? ''}' == '${q.raw['to'] ?? q.raw['from']}' ? _day('${q.raw['from']}') : '${DateTime.tryParse('${q.raw['from']}T00:00:00Z')?.day ?? ''} – ${_day('${q.raw['to']}').substring(4)}',
       _ => _day('${q.raw['day'] ?? ''}').length > 4 ? _day('${q.raw['day'] ?? ''}').substring(4) : '',
@@ -513,23 +509,23 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
           decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: w < 360 ? 96 : 118, child: Text(en, mr: mr, style: TextStyle(fontSize: 14, color: sk.muted))), Expanded(child: v)]),
         );
-    TextStyle strong = TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3);
+    TextStyle strong = TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3);
     final rec = q.raw['recorded'] is Map ? q.raw['recorded'] as Map : null;
     final timeline = _timeline(road);
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: hrHead(context, sky: _MyRequestsScreenState._sky, title: q.type == 'leave' ? 'My leave' : q.type == 'reg' ? 'Regularization' : 'Punch from outside', mr: q.type == 'leave' ? 'माझी रजा' : q.type == 'reg' ? 'Regularization' : 'बाहेरून punch', height: 64, pill: pill.isEmpty ? null : Container(padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2), decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.cardLine ?? sk.line)), child: m.Text(pill, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: sk.ink)))),
+      appBar: hrHead(context, sky: _MyRequestsScreenState._sky, title: q.type == 'leave' ? 'My leave' : q.type == 'reg' ? 'Regularization' : 'Punch from outside', mr: q.type == 'leave' ? 'माझी रजा' : q.type == 'reg' ? 'Regularization' : 'बाहेरून punch', height: 64, pill: pill.isEmpty ? null : Container(padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2), decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.cardLine ?? sk.line)), child: m.Text(pill, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink)))),
       body: ListView(key: const Key('myreq-one'), padding: EdgeInsets.fromLTRB(pad, DS.s2, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
         // where it stands
         Container(
           key: const Key('myreq-one-hero'),
           padding: const EdgeInsets.fromLTRB(DS.s5, DS.s4, DS.s5, DS.s4),
-          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors), borderRadius: BorderRadius.circular(24)),
+          decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(24)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(kicker.toUpperCase(), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: st == 'approved' ? const Color(0xFF9DB0E6) : st == 'rejected' ? const Color(0xFFFFB4AA) : const Color(0xFFF2CC62))),
+            m.Text(kicker.toUpperCase(), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .8, color: st == 'approved' ? C.okOnBrand : st == 'rejected' ? C.badOnBrand : C.goldOnBrand)),
             const SizedBox(height: DS.s1),
-            m.Text(big, key: const Key('myreq-one-big'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
-            if (small.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(small, style: const TextStyle(fontSize: 13.5, color: Color(0xFFD8DEF0), height: 1.3))),
+            m.Text(big, key: const Key('myreq-one-big'), style: const TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
+            if (small.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(small, style: const TextStyle(fontSize: 14, color: C.onBrandSoft, height: 1.3))),
             if (st == 'pending' && n > 1) ...[
               const SizedBox(height: DS.s4),
               Row(children: [
@@ -538,9 +534,9 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
                     child: Padding(
                       padding: EdgeInsets.only(right: i == n - 1 ? 0 : DS.s2),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Container(height: 6, decoration: BoxDecoration(color: s.state == 'done' ? const Color(0xFFE9C46A) : s.state == 'now' ? const Color(0xFF9C8A5A) : const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(3))),
+                        Container(height: 6, decoration: BoxDecoration(color: s.state == 'done' ? C.brandLift : s.state == 'now' ? C.brandLift : const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(3))),
                         const SizedBox(height: DS.s2),
-                        m.Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                        m.Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                       ]),
                     ),
                   ),
@@ -558,7 +554,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
             padding: EdgeInsets.fromLTRB(DS.card(w) + 3, DS.s4, DS.card(w) + 3, DS.s3),
             decoration: sk.box(radius: 22),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              Text('Questions and answers', mr: 'प्रश्न आणि उत्तरे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+              Text('Questions and answers', mr: 'प्रश्न आणि उत्तरे', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
               const SizedBox(height: DS.s3),
               TalkView(talk: talkOf(q.raw), ask: askOf(q.raw), mine: true),
               // (3.240.0, rcl-hr #278) a punch from outside asked about too – his answer (myReqAnswer kind outside_punch)
@@ -586,17 +582,17 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: DS.s1, bottom: DS.s3),
                 child: Row(children: [
-                  Container(width: 50, height: 50, alignment: Alignment.center, decoration: BoxDecoration(color: sk.tint(c, soft).$2, borderRadius: BorderRadius.circular(15)), child: Icon(icon, size: 24, color: sk.tint(c, soft).$1)),
+                  Container(width: 50, height: 50, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.tint(c, soft).$2), borderRadius: BorderRadius.circular(15)), child: Icon(icon, size: 24, color: sk.tint(c, soft).$1)),
                   const SizedBox(width: DS.s3),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(q.type == 'leave' ? '${q.title} · ${leaveDays(q.raw).split(' · ').last}' : q.title, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                      m.Text(q.type == 'leave' ? '${q.title} · ${leaveDays(q.raw).split(' · ').last}' : q.title, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                       m.Text(q.type == 'leave' ? _range() : q.dates, style: TextStyle(fontSize: 14, color: sk.muted)),
                     ]),
                   ),
                 ]),
               ),
-            Container(height: 1, color: sk.hair),
+            Container(height: 1, color: fillOf(sk.hair)),
             row('myreq-applied', 'Applied on', 'अर्जाची तारीख', m.Text(docWhen(q.applied, time: true), style: strong)),
             if (q.type == 'outside' && '${q.raw['place'] ?? ''}'.isNotEmpty) row('myreq-place', 'Place', 'ठिकाण', m.Text('${q.raw['distance'] ?? ''}'.isEmpty ? '${q.raw['place']}' : _t('${q.raw['distance']} from ${q.raw['place']}', '${q.raw['place']} पासून ${q.raw['distance']}'), style: strong)),
             row('myreq-reason', 'Reason', 'कारण', m.Text('${q.raw['reason'] ?? ''}'.isEmpty ? '–' : '${q.raw['reason']}', style: strong), last: q.type == 'outside'),
@@ -608,7 +604,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
                 q.type == 'leave' && !filesRead
                     ? const Align(alignment: Alignment.centerLeft, child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
                     : files.isEmpty
-                        ? Text('None', mr: 'नाही', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.faint))
+                        ? Text('None', mr: 'नाही', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.faint))
                         : Column(mainAxisSize: MainAxisSize.min, children: [
                             for (final (i, f) in files.indexed)
                               GestureDetector(
@@ -618,10 +614,10 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
                                 child: Padding(
                                   padding: EdgeInsets.only(bottom: i == files.length - 1 ? 0 : DS.s2),
                                   child: Row(children: [
-                                    Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(10)), child: Icon('${f['mime']}'.contains('pdf') ? Icons.picture_as_pdf_rounded : Icons.image_outlined, size: 20, color: sk.muted)),
+                                    Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(10)), child: Icon('${f['mime']}'.contains('pdf') ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 20, color: sk.muted)),
                                     const SizedBox(width: DS.s2),
                                     Expanded(child: m.Text('${f['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: strong)),
-                                    Text('View', mr: 'पहा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A))),
+                                    Text('View', mr: 'पहा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.gold)),
                                   ]),
                                 ),
                               ),
@@ -638,7 +634,7 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
           padding: EdgeInsets.fromLTRB(DS.card(w) + 3, DS.s4, DS.card(w) + 3, DS.s2),
           decoration: sk.box(radius: 22),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Text(q.type == 'leave' ? 'Approval history' : 'Status timeline', mr: q.type == 'leave' ? 'मंजुरीचा इतिहास' : 'स्थिती', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+            Text(q.type == 'leave' ? 'Approval history' : 'Status timeline', mr: q.type == 'leave' ? 'मंजुरीचा इतिहास' : 'स्थिती', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(height: DS.s3),
             for (final (i, e) in timeline.indexed) _step(e, i == timeline.length - 1),
           ]),
@@ -653,21 +649,21 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
   }
 
   Widget _box(String key, String label, String v, bool asked) {
-    final (Color c, Color bg) = asked ? sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF8E6)) : (sk.muted, sk.blank);
+    final (Color c, Color bg) = asked ? sk.tint(C.gold, C.inset) : (sk.muted, sk.blank);
     return Container(
       key: Key(key),
       padding: const EdgeInsets.all(DS.s3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16), border: asked ? Border.all(color: const Color(0xFFDDAD40).withValues(alpha: .55)) : null),
+      decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(16), border: asked ? Border.all(color: C.gold.withValues(alpha: .55)) : null),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        m.Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c)),
+        m.Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c)),
         const SizedBox(height: 2),
-        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(v.isEmpty ? '–' : v, maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
       ]),
     );
   }
 
   Widget _step(({String title, String sub, String note, String state}) e, bool last) {
-    const gold = Color(0xFFDDAD40);
+    const gold = C.gold;
     final bad = e.state == 'bad', now = e.state == 'now', todo = e.state == 'todo';
     final dot = Container(
       width: 30,
@@ -676,27 +672,27 @@ class _MyRequestScreenState extends State<MyRequestScreen> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: e.state == 'done' ? sk.fill : null,
-        color: bad ? const Color(0xFFE5484D) : e.state == 'done' ? null : sk.card,
-        border: Border.all(color: todo ? (sk.cardLine ?? sk.line) : bad ? const Color(0xFFE5484D) : gold, width: 2),
+        color: bad ? C.badFill : e.state == 'done' ? null : fillOf(sk.card),
+        border: Border.all(color: todo ? (sk.cardLine ?? sk.line) : bad ? C.bad : gold, width: 2),
       ),
-      child: Icon(e.state == 'done' ? Icons.check_rounded : bad ? Icons.close_rounded : now ? Icons.schedule_rounded : Icons.circle_outlined, size: 16, color: e.state == 'done' ? Sk.goldInk : bad ? Colors.white : now ? gold : sk.faint),
+      child: Icon(e.state == 'done' ? Icons.check_rounded : bad ? Icons.close_rounded : now ? Icons.schedule_outlined : Icons.circle_outlined, size: 16, color: e.state == 'done' ? Sk.goldInk : bad ? Colors.white : now ? gold : sk.faint),
     );
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(width: 30, child: Column(children: [dot, if (!last) Expanded(child: Container(width: 2, color: todo || now ? sk.hair : gold.withValues(alpha: .7)))])),
+        SizedBox(width: 30, child: Column(children: [dot, if (!last) Expanded(child: Container(width: 2, color: todo || now ? fillOf(sk.hair) : gold.withValues(alpha: .7)))])),
         const SizedBox(width: DS.s3),
         Expanded(
           child: Padding(
             padding: EdgeInsets.only(bottom: last ? DS.s2 : DS.s4, top: 3),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(e.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: now ? (sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)) : bad ? (sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B)) : todo ? sk.faint : sk.ink)),
+              m.Text(e.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: now ? (C.gold) : bad ? (C.bad) : todo ? sk.faint : sk.ink)),
               if (e.sub.isNotEmpty) m.Text(e.sub, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
               if (e.note.isNotEmpty)
                 Container(
                   margin: const EdgeInsets.only(top: DS.s2),
                   padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2 + 2),
-                  decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
-                  child: m.Text('“${e.note}”', style: TextStyle(fontSize: 13.5, height: 1.35, color: sk.ink)),
+                  decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(14)),
+                  child: m.Text('“${e.note}”', style: TextStyle(fontSize: 14, height: 1.35, color: sk.ink)),
                 ),
             ]),
           ),

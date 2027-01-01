@@ -225,9 +225,17 @@ Future<void> seen(WidgetTester t, Finder f) async {
   // (3.267.0) a long list builds only what is near the screen: what is not built yet is scrolled to – up first, then down
   for (final way in [250.0, -250.0]) {
     for (var i = 0; i < 24 && f.evaluate().isEmpty; i++) {
-      final list = find.byType(Scrollable).hitTestable();
+      final list = find.byElementPredicate((e) => e.widget is Scrollable && e.findAncestorWidgetOfExactType<EditableText>() == null && (e.size?.height ?? 0) > 120).hitTestable(); // (never the inside of a box typed in)
       if (list.evaluate().isEmpty) break;
-      await t.drag(list.last, Offset(0, way), warnIfMissed: false);
+      final across = axisDirectionToAxis(t.widget<Scrollable>(list.last).axisDirection) == Axis.horizontal; // (a row of chips runs across)
+      await t.drag(list.last, across ? Offset(way, 0) : Offset(0, way), warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 50));
+    }
+  }
+  // a row of chips runs across
+  for (final e in find.byElementPredicate((e) => e.widget is Scrollable && axisDirectionToAxis((e.widget as Scrollable).axisDirection) == Axis.horizontal && e.findAncestorWidgetOfExactType<EditableText>() == null).hitTestable().evaluate().toList()) {
+    for (var i = 0; i < 6 && f.evaluate().isEmpty; i++) {
+      await t.drag(find.byElementPredicate((x) => identical(x, e)), const Offset(-200, 0), warnIfMissed: false);
       await t.pump(const Duration(milliseconds: 50));
     }
   }
@@ -311,7 +319,7 @@ void main() {
     await pics(t);
     expect(find.byKey(const Key('login-title')), findsOneWidget);
     expect(find.byKey(const Key('login-logo')), findsOneWidget);
-    expect(t.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor, const Color(0xFF0B1024));
+    expect(t.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor, isSameColorAs(const Color(0xFF0B1325)), reason: '(UI V3) the dark canvas');
     expect(t.widget<TextField>(find.byType(TextField).at(1)).obscureText, true);
     await t.tap(find.byTooltip('Show password'));
     await t.pump();
@@ -1200,8 +1208,10 @@ void main() {
     await net(t);
     await t.tap(find.byKey(const Key('entries-Diesel Issue')));
     await net(t);
+    await seen(t, find.text('MH-25-AJ-2169').first); // (UI V3: clear of the floating bar)
     await t.tap(find.text('MH-25-AJ-2169').first);      // (a machinery of this site's Master: the form can be saved)
     await settle(t, 800);
+    await seen(t, find.text('Change'));
     await t.tap(find.text('Change'));
     await net(t);
     await seen(t, find.text('Save the change'));
@@ -2102,6 +2112,7 @@ void main() {
     await net(t);
     expect(srv.sdAsked.last, {'fn': 'superDelList', 'from': '2026-10-14', 'to': '', 'by': '', 'no': ''});
     expect(find.text('Saved entries (2)'), findsOneWidget);
+    await seen(t, find.text('Waiting for verification, returned or rejected (1)'));
     expect(find.text('Waiting for verification, returned or rejected (1)'), findsOneWidget);
     expect(find.text('In the submitted RA Bill RA-7 – delete that bill first'), findsOneWidget);
     expect(t.widget<CheckboxListTile>(find.byKey(const Key('sd-s-DI-000102'))).onChanged, isNull, reason: 'an entry of a submitted bill cannot be ticked');
@@ -2121,7 +2132,9 @@ void main() {
     final del = srv.sdAsked.firstWhere((x) => x['fn'] == 'superDelete');
     expect(del['ids'], ['DI-000101']);
     expect(del['flows'], ['VF-00009']);
+    await seen(t, find.text('Saved entries (1)'));
     expect(find.text('Saved entries (1)'), findsOneWidget);
+    await seen(t, find.text('Deleted entries (2)'));
     expect(find.text('Deleted entries (2)'), findsOneWidget);
     ScaffoldMessenger.of(t.element(find.byType(SuperDeleteScreen))).hideCurrentSnackBar();      // (the "deleted" message would lie over the list)
     await settle(t, 600);
@@ -4576,6 +4589,7 @@ void main() {
     expect([for (final x in imps) jsonEncode([x['check'], x['confirm']])], ['[true,{}]', '[null,{}]', '[true,{}]', '[null,{"3":["ITM-0002"]}]']);
     expect((imps.first['rows'] as List)[1], {'line': 3, 'name': 'Sugaar', 'unit': 'Kg', 'category': 'Canteen', 'hsn': '', 'gst': '1,000', 'minStock': ''});
     expect(find.text('2 items imported, 1 already there (left out).'), findsOneWidget);
+    await seen(t, find.text('5 of 5 items'));
     expect(find.text('5 of 5 items'), findsOneWidget);
   }, tags: ['golden']);
 
@@ -5378,8 +5392,8 @@ void main() {
     expect([s.card('HDFC FUEL')!.lowAt, s.card('HDFC FUEL')!.low, s.card('SBI CREDIT')!.low], [25000, true, false]);
     await t.pumpWidget(RclApp(session: s));
     await net(t);
-    expect(find.descendant(of: find.byKey(const Key('home-card-HDFC FUEL')), matching: find.byIcon(Icons.warning_amber_rounded)), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('home-card-SBI CREDIT')), matching: find.byIcon(Icons.warning_amber_rounded)), findsNothing);
+    expect(find.descendant(of: find.byKey(const Key('home-card-HDFC FUEL')), matching: find.byIcon(Icons.warning_amber_outlined)), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('home-card-SBI CREDIT')), matching: find.byIcon(Icons.warning_amber_outlined)), findsNothing);
     await t.scrollUntilVisible(find.byKey(const Key('hf-car-MH-12-HO-1163')), 200, scrollable: homeList());
     await net(t);
     final va = find.byKey(const Key('hf-va-MH-12-HO-1163'));
@@ -5582,6 +5596,7 @@ void main() {
     await net(t);
     expect(srv.maintCalls.first, {'fn': 'getMaint', 'x': {'from': '2026-10-01', 'to': '2026-10-14', 'no': ''}}, reason: 'this month to start with');
     expect(find.byKey(const Key('mt-r-MT-000002')), findsOneWidget);
+    await seen(t, find.byKey(const Key('mt-r-MT-000001')));
     expect(find.byKey(const Key('mt-r-MT-000001')), findsOneWidget);
     expect(find.textContaining('· 2 · ₹ 8,660'), findsOneWidget);
     expect(find.byKey(const Key('mt-import')), findsOneWidget, reason: '(3.53.0, "user la pn disu de") everyone with Maintenance Edit imports the old log book');
@@ -6578,7 +6593,7 @@ void main() {
     expect(said[1][0], startsWith('Save झाले ✔ Diesel Issue DI-000526 – MH-25-AJ-2169'));
     expect(heard, isEmpty);
     expect(find.byKey(const Key('ai-live')), findsNothing, reason: '3 silences: the talk ends');
-    await t.tap(find.byIcon(Icons.volume_up_rounded).last);
+    await t.tap(find.byIcon(Icons.volume_up_outlined).last);
     await net(t);
     expect(said.last[1], 'mr');
     expect(said.last[0], startsWith('Save झाले ✔'));
@@ -7654,7 +7669,7 @@ void main() {
     expect(find.byKey(const Key('lock-screen')), findsOneWidget);
     expect(find.byKey(const Key('lock-unlock')), findsOneWidget);
     expect(find.text('Use password instead'), findsOneWidget);
-    expect(find.byIcon(Icons.fingerprint_rounded), findsNothing, reason: 'the phone shows its own');
+    expect(find.byIcon(Icons.fingerprint_outlined), findsNothing, reason: 'the phone shows its own');
     final mid = t.getSize(find.byKey(const Key('lock-screen'))).width / 2;
     expect(t.getCenter(find.byKey(const Key('lock-unlock'))).dx, moreOrLessEquals(mid, epsilon: 1), reason: '(3.127.1) the whole screen, not the left of it');
     await pics(t);
@@ -11837,7 +11852,7 @@ void main() {
     // Back keeps everything: the card picked, the KM; forward again – the photos and the typed ₹ are there
     await tapK(t, 'ho-back');
     await net(t);
-    expect(find.descendant(of: find.byKey(const Key('ho-card-HDFC FUEL')), matching: find.byIcon(Icons.check_circle_rounded)), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ho-card-HDFC FUEL')), matching: find.byIcon(Icons.check_circle_outlined)), findsOneWidget);
     await tapK(t, 'ho-back');
     await net(t);
     expect(hoBox(t, 'ho-km'), '45900');
@@ -13475,7 +13490,7 @@ void main() {
     Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
     await net(t);
     Future<void> away(String id) async {
-      await t.ensureVisible(find.byKey(Key('note-swipe-$id')));
+      await seen(t, find.byKey(Key('note-swipe-$id')));
       await settle(t, 300);
       await t.drag(find.byKey(Key('note-swipe-$id')), const Offset(-600, 0));
       await settle(t, 800);

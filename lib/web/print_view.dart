@@ -41,19 +41,19 @@ class _PrintViewState extends State<PrintView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: C.card,
         appBar: AppBar(
-          backgroundColor: C.greenDark,
+          backgroundColor: C.brand,
           foregroundColor: Colors.white,
-          titleTextStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white),
+          titleTextStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
           title: Text(widget.title.isEmpty ? 'Print' : widget.title, overflow: TextOverflow.ellipsis),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.greenDark, minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 16)),
+                style: FilledButton.styleFrom(backgroundColor: C.card, foregroundColor: C.brandInk, minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 16)),
                 onPressed: _ready ? _print : null,
-                icon: const Icon(Icons.print_rounded, size: 20),
+                icon: const Icon(Icons.print_outlined, size: 20),
                 label: const Text('Print / PDF'),
               ),
             ),
@@ -78,7 +78,7 @@ class _PrintViewState extends State<PrintView> {
               await _print();
             },
           ),
-          if (!_ready) const LinearProgressIndicator(minHeight: 3, color: C.green, backgroundColor: Colors.transparent),
+          if (!_ready) const LinearProgressIndicator(minHeight: 3, color: C.tick, backgroundColor: Colors.transparent),
         ]),
       );
 }

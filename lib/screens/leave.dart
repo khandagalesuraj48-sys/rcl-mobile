@@ -199,17 +199,17 @@ class _LeaveScreenState extends State<LeaveScreen> {
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(_t('Leave balance', 'रजा शिल्लक'), style: const TextStyle(fontSize: 13.5, color: Color(0xFFDCE4F8))),
+                m.Text(_t('Leave balance', 'रजा शिल्लक'), style: const TextStyle(fontSize: 14, color: C.onBrandSoft)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                     me == null ? m.Text('–', key: const Key('leave-bal'), style: royal(40, Royal.gold)) : CountUp(value: _num(me?['balance']), ms: 500, textKey: const Key('leave-bal'), text: (x) => _n(x), style: royal(40, Royal.gold)),
                     const SizedBox(width: DS.s2),
-                    m.Text(_t(_num(me?['balance']) == 1 ? 'day' : 'days', 'दिवस'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
+                    m.Text(_t(_num(me?['balance']) == 1 ? 'day' : 'days', 'दिवस'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                   ]),
                 ),
-                if (book) m.Text(_t('Paid leave ${_n(me?['paid'])} • Comp-off ${_n(me?['comp'])}', 'Paid रजा ${_n(me?['paid'])} • Comp-off ${_n(me?['comp'])}'), key: const Key('leave-two'), style: const TextStyle(fontSize: 12.5, color: Color(0xFFDCE4F8))),
+                if (book) m.Text(_t('Paid leave ${_n(me?['paid'])} • Comp-off ${_n(me?['comp'])}', 'Paid रजा ${_n(me?['paid'])} • Comp-off ${_n(me?['comp'])}'), key: const Key('leave-two'), style: const TextStyle(fontSize: 13, color: C.onBrandSoft)),
               ]),
             ),
             // (3.236.0) Apply at once – also on what was read before; the form takes the live balance when it comes (LeaveAskScreen.live)
@@ -217,9 +217,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
           ]),
           const SizedBox(height: DS.s4),
           rkStrip([
-            (const Key('leave-add'), num_(month['credit']), _t('Added this month', 'या महिन्यात जमा'), const Color(0xFFF7DE8E)),
-            (const Key('leave-used'), num_(month['used']), _t('Used', 'वापरली'), const Color(0xFFF7DE8E)),
-            (const Key('leave-n'), me == null ? '–' : '$wait', _t('Pending', 'बाकी'), const Color(0xFFF7DE8E)),
+            (const Key('leave-add'), num_(month['credit']), _t('Added this month', 'या महिन्यात जमा'), C.goldOnBrand),
+            (const Key('leave-used'), num_(month['used']), _t('Used', 'वापरली'), C.goldOnBrand),
+            (const Key('leave-n'), me == null ? '–' : '$wait', _t('Pending', 'बाकी'), C.goldOnBrand),
           ]),
         ]),
         children: [
@@ -239,7 +239,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                 if (('${q['status']}' == 'pending' ? 0 : '${q['status']}' == 'approved' ? 1 : 2) == part) specialCard(context, widget.ask, q, _load),
               if (shown.isEmpty && !(part == 0 && wait > 0))
                 hrCard([
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved leave.', 'मंजूर रजा नाही.') : part == 2 ? _t('No rejected requests.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('leave-none'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                  Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved leave.', 'मंजूर रजा नाही.') : part == 2 ? _t('No rejected requests.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('leave-none'), style: TextStyle(fontSize: 14, color: sk.muted))),
                 ]),
               for (final (i, q) in shown.indexed)
                 // (3.147.0) a touch opens the request: where it stands and who it waits for, its history, change, delete
@@ -271,7 +271,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
-            if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${q['reason']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, color: sk.muted)),
+            if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${q['reason']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
           ]),
         ),
         const SizedBox(width: DS.s2),
@@ -297,9 +297,9 @@ Widget goesTo(List<String> to, {Key? key}) => Container(
         const SizedBox(width: DS.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(_t('Goes for approval to', 'मंजुरीसाठी जाईल'), style: TextStyle(fontSize: 12.8, color: sk.muted)),
-            m.Text(to.first, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink)),
-            if (to.length > 1) m.Text(_t('then ${to.skip(1).join(', ')}', 'नंतर ${to.skip(1).join(', ')}'), style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.35)),
+            m.Text(_t('Goes for approval to', 'मंजुरीसाठी जाईल'), style: TextStyle(fontSize: 13, color: sk.muted)),
+            m.Text(to.first, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
+            if (to.length > 1) m.Text(_t('then ${to.skip(1).join(', ')}', 'नंतर ${to.skip(1).join(', ')}'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
           ]),
         ),
       ]),
@@ -460,8 +460,8 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
           onTap: busy ? null : () => _pick(isFrom),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
-            child: Row(children: [Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text('${dayName(ymd, week: true)} ${ymd.substring(0, 4)}', maxLines: 1, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)))), const SizedBox(width: 4), Icon(Icons.calendar_month_rounded, size: 18, color: waitInk())]),
+            decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
+            child: Row(children: [Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text('${dayName(ymd, week: true)} ${ymd.substring(0, 4)}', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)))), const SizedBox(width: 4), Icon(Icons.calendar_month_outlined, size: 18, color: waitInk())]),
           ),
         );
     Widget seg(String v, String en, String mr) => Expanded(
@@ -479,13 +479,13 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 3),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
-              decoration: BoxDecoration(gradient: part == v ? (sk.dark ? Royal.graphite : Royal.blue) : null, color: part == v ? null : sk.card, borderRadius: BorderRadius.circular(21), border: part == v ? null : Border.all(color: sk.line)),
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: part == v ? Royal.gold : sk.ink))),
+              decoration: BoxDecoration(gradient: part == v ? (Royal.blue) : null, color: part == v ? null : fillOf(sk.card), borderRadius: BorderRadius.circular(21), border: part == v ? null : Border.all(color: sk.line)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: part == v ? Royal.gold : sk.ink))),
             ),
           ),
         );
     Widget head(String t) => Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: m.Text(t, style: royal(17, sk.ink)));
-    Widget sum(String t, Key k, String v) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [FittedBox(fit: BoxFit.scaleDown, child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 12.8, color: sk.muted))), m.Text(v, key: k, style: TextStyle(fontSize: 18.5, fontWeight: FontWeight.w700, color: sk.ink))]));
+    Widget sum(String t, Key k, String v) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [FittedBox(fit: BoxFit.scaleDown, child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 13, color: sk.muted))), m.Text(v, key: k, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink))]));
     String nDays(num v) => '${_n(v)} ${_t(v == 1 || v == .5 ? 'day' : 'days', 'दिवस')}';
     return Scaffold(
       backgroundColor: sk.bg,
@@ -518,7 +518,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
                   ),
                   if (said != null) Padding(padding: const EdgeInsets.only(top: 10), child: bothWords(said, key: const Key('leave-said'))),
                   emergencyLink(context, widget.ask, widget.today, done: () => Navigator.of(context).maybePop()),
-                  Padding(padding: const EdgeInsets.only(bottom: 2), child: m.Text(picked ? '${_t('Chosen', 'निवडले')}: ${_range(from, to, null)}' : _t('Select the first day, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस.'), key: const Key('leave-chosen'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: picked ? sk.ink : sk.muted))),
+                  Padding(padding: const EdgeInsets.only(bottom: 2), child: m.Text(picked ? '${_t('Chosen', 'निवडले')}: ${_range(from, to, null)}' : _t('Select the first day, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस.'), key: const Key('leave-chosen'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: picked ? sk.ink : sk.muted))),
                 ] else
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(child: hrField('From', 'पासून', day('leave-from', from, true))),
@@ -531,7 +531,7 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
               const SizedBox(height: DS.s3),
               hrCard(padding: const EdgeInsets.all(DS.s4), [
                 head(_t('Reason', 'कारण')),
-                TextField(key: const Key('leave-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('Why do you need leave?', 'रजा कशासाठी?')).copyWith(counterText: '')),
+                TextField(key: const Key('leave-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 16), decoration: hrInput(hint: _t('Why do you need leave?', 'रजा कशासाठी?')).copyWith(counterText: '')),
                 // (3.147.0) the paper – where the server asks it
                 if (widget.paper) ...[
                   const SizedBox(height: 14),
@@ -543,18 +543,18 @@ class _LeaveAskScreenState extends State<LeaveAskScreen> {
               Container(
                 key: const Key('leave-after'),
                 padding: const EdgeInsets.all(DS.s4),
-                decoration: BoxDecoration(color: sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFF9EC), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.dark ? const Color(0x55C8A664) : const Color(0xFFF0E2BC))),
+                decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line)),
                 child: Row(children: [sum(_t('You are applying for', 'तुम्ही मागत आहात'), const Key('la-days'), nDays(days)), const SizedBox(width: DS.s3), sum(_t('Balance after approval', 'मंजुरीनंतर शिल्लक'), const Key('la-after'), nDays(have - days))]),
               ),
               if (to != from) Padding(padding: const EdgeInsets.only(top: DS.s2), child: hrNote(key: const Key('leave-note'), _t('Weekly offs and holidays between these days are counted too.', 'या दिवसांमधील साप्ताहिक सुट्टी आणि holiday पण मोजले जातात.'))),
               if (to_.isNotEmpty) goesTo(to_, key: const Key('leave-goes')),
-              if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('leave-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
+              if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('leave-err'), style: const TextStyle(color: C.red, fontSize: 14, height: 1.35))),
             ]),
           ),
         ),
         Container(
           padding: EdgeInsets.fromLTRB(DS.s4, DS.s3, DS.s4, DS.s3 + MediaQuery.paddingOf(context).bottom),
-          decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
+          decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? sk.line))),
           // (3.236.0) the live answer says nobody is set to decide a leave on his site: the words, no Send
           child: noFlow != null ? NoFlowCard(noFlow, key: const Key('leave-ask-noflow'), margin: EdgeInsets.zero) : rkButton(_t('Submit request', 'अर्ज पाठवा'), key: const Key('leave-send'), height: 52, size: 16, onTap: _send, busy: busy),
         ),
@@ -691,7 +691,7 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
               const SizedBox(height: 12),
               hrCard(key: const Key('lf-list'), [
                 hrTitle('Attached', 'जोडलेले'),
-                if (files.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('No attachment.', mr: 'कागद जोडलेला नाही.', style: TextStyle(fontSize: 13.5, color: sk.faint, height: 1.4))),
+                if (files.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('No attachment.', mr: 'कागद जोडलेला नाही.', style: TextStyle(fontSize: 14, color: sk.faint, height: 1.4))),
                 for (final (i, f) in files.indexed)
                   reqRow(
                       key: Key('lf-${f['id']}'),
@@ -703,7 +703,7 @@ class _LeavePapersScreenState extends State<LeavePapersScreen> {
                       ],
                       last: i == files.length - 1),
               ]),
-              if (got != null && !room && got?['canAdd'] == true) Padding(padding: const EdgeInsets.only(top: 10), child: Text('This request holds ${_n(max)} attachments. No more can be added.', mr: 'या अर्जाला ${_n(max)} कागद आहेत – आणखी जोडता येत नाही.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
+              if (got != null && !room && got?['canAdd'] == true) Padding(padding: const EdgeInsets.only(top: 10), child: Text('This request holds ${_n(max)} attachments. No more can be added.', mr: 'या अर्जाला ${_n(max)} कागद आहेत – आणखी जोडता येत नाही.', style: TextStyle(fontSize: 13, color: sk.faint))),
             ]),
     );
   }
@@ -762,7 +762,7 @@ Widget leavePaperBox({required List<LeavePaper> papers, required bool busy, requ
         onAdd: onAdd,
         onRemove: onRemove,
       ),
-      if (papers.isEmpty && !special) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Photo or PDF, for example a doctor\'s note, an invitation or a ticket. An attachment is required for every leave.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 12, color: sk.faint, height: 1.35))),
+      if (papers.isEmpty && !special) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Photo or PDF, for example a doctor\'s note, an invitation or a ticket. An attachment is required for every leave.', mr: 'Photo किंवा PDF – डॉक्टरची चिठ्ठी, पत्रिका, तिकीट. त्याशिवाय रजा पाठवली जात नाही.', style: TextStyle(fontSize: 13, color: sk.faint, height: 1.35))),
     ]));
 
 String _role(String r) => switch (r) { 'reporting' => _t('Reporting manager', 'Reporting manager'), 'site_hr' => 'Site HR Admin', 'ho_hr' => 'HO HR', 'super' => 'Super Admin', 'office' => 'HR office', _ => r };
@@ -814,21 +814,18 @@ String leaveSmall(Map q) {
 }
 
 /// The navy card with gold survey lines (the Leave page's balance, the form's "now → after", a request's head).
-Widget leaveHero({Key? key, required Widget child, Color edge = const Color(0x8CE6B94E), EdgeInsets padding = const EdgeInsets.fromLTRB(18, 16, 16, 16)}) => Container(
+Widget leaveHero({Key? key, required Widget child, Color edge = const Color(0x8CF1CC78), EdgeInsets padding = const EdgeInsets.fromLTRB(18, 16, 16, 16)}) => Container(
       key: key,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        // (3.214.0) on the dark look a graphite card – no blue – with its gold quieter
-        gradient: sk.dark
-            ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF18181B), Color(0xFF242428), Color(0xFF2E2D2A)], stops: <double>[0, .62, 1])
-            : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF070D24), Color(0xFF16286A), Color(0xFF24408A)], stops: <double>[0, .62, 1]),
+        gradient: Royal.blue, // (UI V3) the one brand gradient, light and dark alike
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: sk.dark && edge == const Color(0x8CE6B94E) ? const Color(0x59C8A664) : edge),
-        boxShadow: const [BoxShadow(color: Color(0x520B1733), blurRadius: 30, offset: Offset(0, 16))],
+        border: Border.all(color: edge == const Color(0x8CF1CC78) ? C.glassLine : edge),
+        boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 30, offset: Offset(0, 16))],
       ),
       child: LayoutBuilder(
         builder: (_, box) => CustomPaint(
-          painter: CrestLines(eddy: Offset(box.maxWidth * .84, 44), ring: 92, color: sk.dark ? const Color(0x2EC8A664) : const Color(0x47E6B94E), depth: 1),
+          painter: CrestLines(eddy: Offset(box.maxWidth * .84, 44), ring: 92, color: const Color(0x47F1CC78), depth: 1),
           child: Padding(padding: padding, child: child),
         ),
       ),
@@ -942,7 +939,7 @@ LeaveRoad leaveRoad(Map q) {
   }
 }
 
-const _roadGold = Color(0xFFDDAD40), _roadRed = Color(0xFFE5484D);
+const _roadGold = C.gold, _roadRed = C.bad;
 
 /// The road in a row: a dot for each step, joined by a line – gold as far as it has come, red where it was rejected.
 Widget leaveTrack(LeaveRoad road) {
@@ -963,7 +960,7 @@ Widget leaveTrack(LeaveRoad road) {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: x.state == 'done' ? sk.fill : null,
-                  color: x.state == 'bad' ? _roadRed : x.state == 'done' ? null : sk.card,
+                  color: x.state == 'bad' ? _roadRed : x.state == 'done' ? null : fillOf(sk.card),
                   border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? _roadRed : _roadGold, width: 2),
                   boxShadow: x.state == 'now' ? [BoxShadow(color: _roadGold.withValues(alpha: .28), spreadRadius: 4)] : null,
                 ),
@@ -979,9 +976,9 @@ Widget leaveTrack(LeaveRoad road) {
             ]),
           ),
           const SizedBox(height: 4),
-          m.Text(x.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: x.state == 'now' ? sk.link : x.state == 'bad' ? (sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B)) : x.state == 'todo' ? sk.faint : sk.ink)),
+          m.Text(x.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: x.state == 'now' ? sk.link : x.state == 'bad' ? (C.bad) : x.state == 'todo' ? sk.faint : sk.ink)),
           if (x.who.isNotEmpty)
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: m.Text(x.who, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, height: 1.2, fontWeight: x.state == 'now' || x.state == 'bad' ? FontWeight.w600 : FontWeight.w400, color: x.state == 'now' || x.state == 'bad' ? sk.ink : sk.muted))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: m.Text(x.who, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.2, fontWeight: x.state == 'now' || x.state == 'bad' ? FontWeight.w600 : FontWeight.w400, color: x.state == 'now' || x.state == 'bad' ? sk.ink : sk.muted))),
         ]),
       ),
   ]);
@@ -992,13 +989,13 @@ Widget roadFace(String who, {double size = 34}) => Container(
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF24408A), Color(0xFF0B1733)]), border: Border.all(color: _roadGold, width: 1.5)),
-      child: who.isEmpty ? Icon(Icons.person_outline_rounded, size: size * .5, color: const Color(0xFFF3D889)) : m.Text(who.startsWith('HR ') ? 'HR' : initials(who.split('(').first.split('/').first), style: TextStyle(fontFamily: 'Montserrat', fontSize: size * .35, fontWeight: FontWeight.w800, color: const Color(0xFFF3D889))),
+      decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brand]), border: Border.all(color: _roadGold, width: 1.5)),
+      child: who.isEmpty ? Icon(Icons.person_outlined, size: size * .5, color: C.goldOnBrand) : m.Text(who.startsWith('HR ') ? 'HR' : initials(who.split('(').first.split('/').first), style: TextStyle(fontFamily: 'Inter', fontSize: size * .35, fontWeight: FontWeight.w600, color: C.goldOnBrand)),
     );
 
 (Color, Color, Color) roadTone(String tone) => switch (tone) {
-      'a' => (sk.dark ? const Color(0xFF9DB4F5) : const Color(0xFF152655), const Color(0xFF152655).withValues(alpha: sk.dark ? .16 : .1), const Color(0xFF152655).withValues(alpha: .35)),
-      'x' => (sk.dark ? const Color(0xFFFF7A70) : const Color(0xFFC22A1B), const Color(0xFFC22A1B).withValues(alpha: sk.dark ? .16 : .09), const Color(0xFFC22A1B).withValues(alpha: .35)),
+      'a' => (C.brandInk, C.brandInk.withValues(alpha: sk.dark ? .16 : .1), C.brandInk.withValues(alpha: .35)),
+      'x' => (C.bad, C.bad.withValues(alpha: sk.dark ? .16 : .09), C.bad.withValues(alpha: .35)),
       's' => (sk.muted, sk.blank, sk.cardLine ?? sk.line),
       _ => (sk.link, _roadGold.withValues(alpha: .13), _roadGold.withValues(alpha: .45)),
     };
@@ -1017,8 +1014,8 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
-            if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${q['reason']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+            m.Text(leaveDays(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+            if ('${q['reason'] ?? ''}'.isNotEmpty) m.Text('${q['reason']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
           ]),
         ),
         // (3.121.0) the papers of the request – only when the server keeps them (step 13)
@@ -1030,8 +1027,8 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.attach_file_rounded, size: 15, color: sk.muted),
-                m.Text((q['files'] as num) > 0 ? _t('Attachments ${_n(q['files'])}', 'कागद ${_n(q['files'])}') : _t('+ Paper', '+ कागद'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)),
+                Icon(Icons.attach_file_outlined, size: 15, color: sk.muted),
+                m.Text((q['files'] as num) > 0 ? _t('Attachments ${_n(q['files'])}', 'कागद ${_n(q['files'])}') : _t('+ Paper', '+ कागद'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
               ]),
             ),
           ),
@@ -1041,16 +1038,16 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
       Container(
         key: Key('lv-state-${q['id']}'),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(color: tone.$2, borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.$3)),
+        decoration: BoxDecoration(color: fillOf(tone.$2), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.$3)),
         child: Row(children: [
           roadFace(road.holder),
           const SizedBox(width: 11),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(road.title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: tone.$1)),
+              m.Text(road.title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: tone.$1)),
               // (3.251.0) applying is not approval – said until the final approval
-              if ('${q['status']}' == 'pending') m.Text(_t('Pending approval', 'प्रलंबित – मंजूर नाही'), key: Key('lv-pend-${q['id']}'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink)),
-              if (road.sub.isNotEmpty) m.Text(road.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.25)),
+              if ('${q['status']}' == 'pending') m.Text(_t('Pending approval', 'प्रलंबित – मंजूर नाही'), key: Key('lv-pend-${q['id']}'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink)),
+              if (road.sub.isNotEmpty) m.Text(road.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.25)),
             ]),
           ),
         ]),
@@ -1066,7 +1063,7 @@ Widget leaveCard(Map q, {Key? key, VoidCallback? onPapers}) {
           child: Row(children: [
             Icon(Icons.chat_bubble_outline_rounded, size: 16, color: sk.link),
             const SizedBox(width: 8),
-            Expanded(child: m.Text(_t('${'${askOf(q)!['name'] ?? ''}'.isEmpty ? 'The approver' : askOf(q)!['name']} asked you – answer it', '${'${askOf(q)!['name'] ?? ''}'.isEmpty ? 'मंजुरी देणाऱ्यांनी' : askOf(q)!['name']} यांनी प्रश्न विचारला – उत्तर द्या'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.link))),
+            Expanded(child: m.Text(_t('${'${askOf(q)!['name'] ?? ''}'.isEmpty ? 'The approver' : askOf(q)!['name']} asked you – answer it', '${'${askOf(q)!['name'] ?? ''}'.isEmpty ? 'मंजुरी देणाऱ्यांनी' : askOf(q)!['name']} यांनी प्रश्न विचारला – उत्तर द्या'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.link))),
           ]),
         ),
     ]),
@@ -1180,17 +1177,17 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
         // (3.155.0) WHO IT IS WITH NOW – his name large –, and how far it has come
         leaveHero(
           key: const Key('lvd-stand'),
-          edge: bad ? const Color(0xB3E5484D) : const Color(0x8CE6B94E),
+          edge: bad ? const Color(0xB3C0332B) : const Color(0x8CF1CC78),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Container(decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _roadGold.withValues(alpha: .2), spreadRadius: 5)]), child: roadFace(road.holder, size: 54)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  m.Text(road.title.toUpperCase(), key: const Key('lvd-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: bad ? const Color(0xFFFF9A92) : const Color(0xFFF3D889))),
+                  m.Text(road.title.toUpperCase(), key: const Key('lvd-state'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.2, color: bad ? C.badOnBrand : C.goldOnBrand)),
                   const SizedBox(height: 2),
-                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('lvd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
-                  if ('${q['reason'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFC9D3EE), height: 1.3))),
+                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('lvd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
+                  if ('${q['reason'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: m.Text('${_t('Reason', 'कारण')}: ${q['reason']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.onBrandSoft, height: 1.3))),
                 ]),
               ),
             ]),
@@ -1199,11 +1196,11 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
               borderRadius: BorderRadius.circular(4),
               child: Stack(children: [
                 Container(height: 7, color: const Color(0x24FFFFFF)),
-                FractionallySizedBox(widthFactor: road.far, child: Container(height: 7, decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0xFFC9960A), bad ? _roadRed : const Color(0xFFF7DE8E)]), borderRadius: BorderRadius.circular(4)))),
+                FractionallySizedBox(widthFactor: road.far, child: Container(height: 7, decoration: BoxDecoration(gradient: LinearGradient(colors: [C.brandLift, bad ? _roadRed : C.brandLift]), borderRadius: BorderRadius.circular(4)))),
               ]),
             ),
             const SizedBox(height: 6),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final x in road.steps) m.Text(x.name, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE)))]),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final x in road.steps) m.Text(x.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.onBrandSoft))]),
           ]),
         ),
         // (3.262.0) approved with other days than he asked: given, not given, back to work, what was written
@@ -1220,27 +1217,27 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
                     width: 26,
                     height: 26,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: x.state == 'done' ? sk.fill : null, color: x.state == 'bad' ? _roadRed : x.state == 'done' ? null : sk.card, border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? _roadRed : _roadGold, width: 2)),
-                    child: Icon(x.state == 'done' ? Icons.check_rounded : x.state == 'bad' ? Icons.close_rounded : x.state == 'now' ? Icons.schedule_rounded : Icons.more_horiz_rounded, size: 14, color: x.state == 'done' ? Sk.goldInk : x.state == 'bad' ? Colors.white : x.state == 'now' ? sk.link : sk.faint),
+                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: x.state == 'done' ? sk.fill : null, color: x.state == 'bad' ? _roadRed : x.state == 'done' ? null : fillOf(sk.card), border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? _roadRed : _roadGold, width: 2)),
+                    child: Icon(x.state == 'done' ? Icons.check_rounded : x.state == 'bad' ? Icons.close_rounded : x.state == 'now' ? Icons.schedule_outlined : Icons.more_horiz_rounded, size: 14, color: x.state == 'done' ? Sk.goldInk : x.state == 'bad' ? Colors.white : x.state == 'now' ? sk.link : sk.faint),
                   ),
-                  if (i < road.steps.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: x.state == 'done' ? _roadGold.withValues(alpha: .6) : sk.hair)),
+                  if (i < road.steps.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: x.state == 'done' ? _roadGold.withValues(alpha: .6) : fillOf(sk.hair))),
                 ]),
                 const SizedBox(width: 13),
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(top: 3, bottom: i < road.steps.length - 1 ? 16 : 2),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(x.name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
+                      m.Text(x.name, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
                       if (i > 0 && x.who.isNotEmpty)
                         Container(
                           key: Key('lvd-who-$i'),
                           margin: const EdgeInsets.only(top: 7, bottom: 5),
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                          decoration: BoxDecoration(color: x.state == 'now' ? _roadGold.withValues(alpha: .1) : x.state == 'bad' ? _roadRed.withValues(alpha: .08) : sk.blank, borderRadius: BorderRadius.circular(14), border: x.state == 'now' ? Border.all(color: _roadGold.withValues(alpha: .5)) : x.state == 'bad' ? Border.all(color: _roadRed.withValues(alpha: .35)) : null),
-                          child: Row(children: [roadFace(x.who, size: 32), const SizedBox(width: 10), Expanded(child: m.Text(x.who, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)))]),
+                          decoration: BoxDecoration(color: x.state == 'now' ? _roadGold.withValues(alpha: .1) : x.state == 'bad' ? _roadRed.withValues(alpha: .08) : fillOf(sk.blank), borderRadius: BorderRadius.circular(14), border: x.state == 'now' ? Border.all(color: _roadGold.withValues(alpha: .5)) : x.state == 'bad' ? Border.all(color: _roadRed.withValues(alpha: .35)) : null),
+                          child: Row(children: [roadFace(x.who, size: 32), const SizedBox(width: 10), Expanded(child: m.Text(x.who, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)))]),
                         ),
-                      if (x.when.isNotEmpty) m.Text(i == 0 ? '${x.when} · ${_t('by you', 'तुम्ही')}' : x.when, style: TextStyle(fontSize: 12, height: 1.3, fontWeight: x.state == 'now' || x.state == 'bad' ? FontWeight.w600 : FontWeight.w400, color: x.state == 'now' ? sk.link : x.state == 'bad' ? tone.$1 : sk.muted)),
-                      if (x.state == 'bad' && '${q['note'] ?? ''}'.isNotEmpty) m.Text('“${q['note']}”', style: TextStyle(fontSize: 12.5, height: 1.3, color: tone.$1)),
+                      if (x.when.isNotEmpty) m.Text(i == 0 ? '${x.when} · ${_t('by you', 'तुम्ही')}' : x.when, style: TextStyle(fontSize: 13, height: 1.3, fontWeight: x.state == 'now' || x.state == 'bad' ? FontWeight.w600 : FontWeight.w400, color: x.state == 'now' ? sk.link : x.state == 'bad' ? tone.$1 : sk.muted)),
+                      if (x.state == 'bad' && '${q['note'] ?? ''}'.isNotEmpty) m.Text('“${q['note']}”', style: TextStyle(fontSize: 13, height: 1.3, color: tone.$1)),
                     ]),
                   ),
                 ),
@@ -1254,11 +1251,11 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
           FilledButton.icon(
             key: const Key('lvd-delete'),
             onPressed: busy ? null : _delete,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
-            icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Cancel this leave', mr: 'ही रजा Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: C.badSoft, foregroundColor: C.bad, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
+            icon: const Icon(Icons.delete_outlined),
+            label: const Text('Cancel this leave', mr: 'ही रजा Delete करा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
-        if ('${q['status']}' == 'approved' && _can['delete'] != true) Padding(padding: const EdgeInsets.only(top: 4), child: Text('The month is closed. Please contact HR.', mr: 'महिना बंद आहे – HR office ला सांगा.', style: TextStyle(fontSize: 12.5, color: sk.faint))),
+        if ('${q['status']}' == 'approved' && _can['delete'] != true) Padding(padding: const EdgeInsets.only(top: 4), child: Text('The month is closed. Please contact HR.', mr: 'महिना बंद आहे – HR office ला सांगा.', style: TextStyle(fontSize: 13, color: sk.faint))),
         if (q['files'] is num && '${q['status']}' != 'cancelled') ...[
           // (3.241.0) his papers themselves – a touch opens one in the app
           if ((q['files'] as num) > 0) PaperStrip(key: const Key('lvd-papers'), ask: widget.ask, request: q['id'], count: (q['files'] as num).toInt(), size: 96, download: true),
@@ -1400,8 +1397,8 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
           onTap: busy || !on ? null : () => _pick(isFrom),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(color: on ? sk.card : sk.line.withValues(alpha: .35), borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
-            child: Row(children: [Expanded(child: m.Text(_dmy(ymd), style: TextStyle(fontSize: 15, color: on ? sk.ink : sk.faint))), Icon(on ? Icons.calendar_month_rounded : Icons.lock_outline_rounded, size: 19, color: sk.faint)]),
+            decoration: BoxDecoration(color: on ? fillOf(sk.card) : sk.line.withValues(alpha: .35), borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
+            child: Row(children: [Expanded(child: m.Text(_dmy(ymd), style: TextStyle(fontSize: 16, color: on ? sk.ink : sk.faint))), Icon(on ? Icons.calendar_month_outlined : Icons.lock_outlined, size: 19, color: sk.faint)]),
           ),
         );
     final note = switch (k) {
@@ -1426,8 +1423,8 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
                 err = '';
               }),
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), side: BorderSide(color: sk.accent)),
-              icon: Icon(Icons.work_history_rounded, color: sk.ink),
-              label: m.Text(_t('Back at work today – leave ${_range(back.$1, back.$2, null)}', 'आज कामावर परत – रजा ${_range(back.$1, back.$2, null)}'), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink)),
+              icon: Icon(Icons.work_history_outlined, color: sk.ink),
+              label: m.Text(_t('Back at work today – leave ${_range(back.$1, back.$2, null)}', 'आज कामावर परत – रजा ${_range(back.$1, back.$2, null)}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
             ),
             const SizedBox(height: 14),
           ],
@@ -1440,7 +1437,7 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
           hrNote(note, key: const Key('lc-note'), warm: k != 'shorter'),
           if (k == 'longer') ...[
             const SizedBox(height: 14),
-            hrField('Reason for the extra days', 'वाढीव दिवसांचे कारण', TextField(key: const Key('lc-why'), controller: why, maxLines: 2, minLines: 2, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('Why', 'का')).copyWith(counterText: ''))),
+            hrField('Reason for the extra days', 'वाढीव दिवसांचे कारण', TextField(key: const Key('lc-why'), controller: why, maxLines: 2, minLines: 2, maxLength: 200, style: const TextStyle(fontSize: 16), decoration: hrInput(hint: _t('Why', 'का')).copyWith(counterText: ''))),
             if (widget.paper) ...[
               const SizedBox(height: 12),
               leavePaperBox(
@@ -1457,7 +1454,7 @@ class _LeaveChangeScreenState extends State<LeaveChangeScreen> {
                   onRemove: (i) => setState(() => papers.removeAt(i))),
             ],
           ],
-          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('lc-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
+          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('lc-err'), style: const TextStyle(color: C.red, fontSize: 14, height: 1.35))),
           const SizedBox(height: 14),
           hrButton(k == 'longer' ? 'Send the extra days' : 'Save', k == 'longer' ? 'वाढीव दिवस पाठवा' : 'Save करा', key: const Key('lc-save'), onTap: _save, busy: busy),
         ]),

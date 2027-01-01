@@ -218,7 +218,7 @@ class FakeKit implements RtcKit {
       color: face ? const Color(0xFF3B4A5A) : const Color(0xFFF4F6F8),
       alignment: Alignment.center,
       child: face
-          ? const Icon(Icons.face_rounded, size: 64, color: Color(0xFFE8C9A8))
+          ? const Icon(Icons.face_outlined, size: 64, color: Color(0xFFE8C9A8))
           : Column(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 220, height: 26, color: const Color(0xFF17803D)),
               for (var i = 0; i < 6; i++) Container(margin: const EdgeInsets.only(top: 10), width: 220, height: 12, color: const Color(0xFFD5DCE3)),

@@ -31,23 +31,24 @@ import 'attend_reqs.dart' show HrAsk;
 import 'hr_me.dart' show kMeSky;
 import 'messages.dart' show FileHold, FilesRow;
 import 'my_tasks.dart' show MyTasksScreen, taskWhen;
+import '../ui/tokens.dart';
 
-const kWorkGold = Color(0xFFF2C75C), kWorkSoft = Color(0xFFC9D3EE);
-Color get workGreen => sk.dark ? const Color(0xFF7B92D3) : const Color(0xFF152654);
-Color get workRed => sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E);
-Color get workAmber => sk.dark ? const Color(0xFFF2C75C) : const Color(0xFF8A5A00);
+const kWorkGold = C.goldOnBrand, kWorkSoft = C.onBrandSoft;
+Color get workGreen => C.brandInk;
+Color get workRed => C.bad;
+Color get workAmber => C.gold;
 
 /// the sign of a duty: what is asked – a photo, a quantity, the ERP's own, a task
 (IconData, Color, Color) workLook(Map d, {bool task = false}) => task
-    ? (Icons.task_alt_rounded, const Color(0xFFFFE6E3), const Color(0xFFB3261E))
+    ? (Icons.task_alt_outlined, C.badSoft, C.bad)
     : switch (ws(d['auto'])) {
-        'diesel' => (Icons.local_gas_station_rounded, const Color(0xFFDDE3F3), const Color(0xFF152654)),
-        'logbook' => (Icons.menu_book_rounded, const Color(0xFFDDE3F3), const Color(0xFF152654)),
+        'diesel' => (Icons.local_gas_station_outlined, C.inset, C.brandInk),
+        'logbook' => (Icons.menu_book_rounded, C.inset, C.brandInk),
         _ => ws(d['unit']).isNotEmpty
-            ? (Icons.flag_rounded, const Color(0xFFE0E9FC), const Color(0xFF1F55C4))
+            ? (Icons.flag_outlined, C.inset, C.muted)
             : wn(d['photos']) > 0
-                ? (Icons.photo_camera_rounded, const Color(0xFFE4EEF7), const Color(0xFF3F74A0))
-                : (Icons.checklist_rounded, const Color(0xFFFFF0CC), const Color(0xFF8A5A00)),
+                ? (Icons.photo_camera_outlined, C.inset, C.muted)
+                : (Icons.checklist_outlined, C.inset, C.gold),
       };
 
 Widget workSign((IconData, Color, Color) k, {double size = 42}) {
@@ -55,22 +56,22 @@ Widget workSign((IconData, Color, Color) k, {double size = 42}) {
   return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: sk.dark ? Color.alphaBlend(bg.withValues(alpha: .16), sk.card) : bg, borderRadius: BorderRadius.circular(size * .3)),
-      child: Icon(i, size: size * .54, color: sk.dark ? Color.lerp(ink, Colors.white, .55) : ink));
+      decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(size * .3)),
+      child: Icon(i, size: size * .54, color: ink));
 }
 
 /// where one duty stands, on its right: ✓ sent · ✕ not done · Auto · an empty circle
 Widget workState(Map? rep) {
-  if (rep == null) return Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: sk.dark ? const Color(0xFF6A6E7A) : const Color(0xFFC3CAD9), width: 2)));
+  if (rep == null) return Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.line, width: 2)));
   if (rep['auto'] == true) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF181E2D) : const Color(0xFFDDE3F3), borderRadius: BorderRadius.circular(99)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.bolt_rounded, size: 15, color: workGreen), const SizedBox(width: 3), m.Text('Auto', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: workGreen))]),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(99)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.bolt_outlined, size: 15, color: workGreen), const SizedBox(width: 3), m.Text('Auto', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: workGreen))]),
     );
   }
   final ok = rep['done'] == true;
-  return Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, color: ok ? const Color(0xFF182A5E) : const Color(0xFFB8860B)), child: Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 18, color: Colors.white));
+  return Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, color: ok ? C.brand : C.brandLift), child: Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 18, color: Colors.white));
 }
 
 /// what was sent, in one line: "14:20 · 120 m · 1 photo · voice · late"
@@ -99,15 +100,15 @@ Widget workRow({required Key key, required (IconData, Color, Color) look, requir
           borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Ink(
-            decoration: sk.box().copyWith(border: red ? Border.all(color: sk.dark ? const Color(0xFF8C3A34) : const Color(0xFFF2B8B2), width: 1.3) : null),
+            decoration: sk.box().copyWith(border: red ? Border.all(color: C.line, width: 1.3) : null),
             padding: const EdgeInsets.fromLTRB(DS.s3 + 2, DS.s3, DS.s3 + 2, DS.s3),
             child: Row(children: [
               workSign(look),
               const SizedBox(width: DS.s3),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  m.Text(name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
-                  if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(sub, style: TextStyle(fontSize: 12.5, color: red ? workRed : sk.muted, height: 1.3))),
+                  m.Text(name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
+                  if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(sub, style: TextStyle(fontSize: 13, color: red ? workRed : sk.muted, height: 1.3))),
                 ]),
               ),
               const SizedBox(width: DS.s3),
@@ -269,16 +270,16 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
   /// what he sent – and "Send again" (the last one counts; the earlier one is kept by HR)
   List<Widget> _sent(Map r) => [
         hrCard(key: const Key('wr-sent'), [
-          Row(children: [workState(r), const SizedBox(width: DS.s3), Expanded(child: m.Text(r['done'] == true ? wt('Done', 'झाले') : wt('Not done', 'झाले नाही'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)))]),
+          Row(children: [workState(r), const SizedBox(width: DS.s3), Expanded(child: m.Text(r['done'] == true ? wt('Done', 'झाले') : wt('Not done', 'झाले नाही'), style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)))]),
           const SizedBox(height: DS.s2),
           m.Text(repLine(w, r), style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4)),
-          if (r['auto'] != true && [ws(r['why']), ws(r['note'])].any((x) => x.isNotEmpty)) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text([ws(r['why']), ws(r['note'])].where((x) => x.isNotEmpty).join('\n'), style: TextStyle(fontSize: 15, color: sk.ink, height: 1.4))),
+          if (r['auto'] != true && [ws(r['why']), ws(r['note'])].any((x) => x.isNotEmpty)) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text([ws(r['why']), ws(r['note'])].where((x) => x.isNotEmpty).join('\n'), style: TextStyle(fontSize: 16, color: sk.ink, height: 1.4))),
         ]),
         const SizedBox(height: DS.s4),
         OutlinedButton(key: const Key('wr-again'), onPressed: () => setState(() => again = true), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)), child: Text(r['auto'] == true ? 'Add photos or a note' : 'Correct it – send again', mr: r['auto'] == true ? 'Photo किंवा माहिती जोडा' : 'दुरुस्त करून पुन्हा पाठवा')),
       ];
 
-  Widget _label(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2), child: Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.muted)));
+  Widget _label(String en, String mr) => Padding(padding: const EdgeInsets.fromLTRB(2, DS.s4, 2, DS.s2), child: Text(en, mr: mr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.muted)));
 
   Widget _pick(String k, bool v, IconData i, String en, String mr, Color on) {
     final sel = done == v;
@@ -297,8 +298,8 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
                   }),
           child: Ink(
             height: 60,
-            decoration: sel ? BoxDecoration(color: on, borderRadius: BorderRadius.circular(18)) : sk.box(radius: 18),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(i, size: 22, color: sel ? Colors.white : sk.ink), const SizedBox(width: DS.s2), Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: sel ? Colors.white : sk.ink))))]),
+            decoration: sel ? BoxDecoration(color: fillOf(on), borderRadius: BorderRadius.circular(18)) : sk.box(radius: 18),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(i, size: 22, color: sel ? Colors.white : sk.ink), const SizedBox(width: DS.s2), Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sel ? Colors.white : sk.ink))))]),
           ),
         ),
       ),
@@ -308,14 +309,14 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
   List<Widget> _form(String name) => [
         if (widget.task)
           hrCard(key: const Key('wr-what'), [
-            m.Text(name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: sk.ink, height: 1.4)),
+            m.Text(name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.4)),
             if (w['back'] is Map) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(wt('Sent back by ${wm(w['back'])['by']}: ${wm(w['back'])['why']}', '${wm(w['back'])['by']} यांनी परत पाठवले: ${wm(w['back'])['why']}'), key: const Key('wr-back'), style: TextStyle(fontSize: 14, color: workRed, height: 1.4))),
           ])
         else
-          Row(children: [_pick('wr-done', true, Icons.check_rounded, 'Done', 'झाले', const Color(0xFF182A5E)), const SizedBox(width: DS.s3), _pick('wr-not', false, Icons.close_rounded, 'Not done', 'झाले नाही', const Color(0xFFB3261E))]),
+          Row(children: [_pick('wr-done', true, Icons.check_rounded, 'Done', 'झाले', C.brandInk), const SizedBox(width: DS.s3), _pick('wr-not', false, Icons.close_rounded, 'Not done', 'झाले नाही', C.bad)]),
         if (done == true && unit.isNotEmpty) ...[
           _label('Quantity', 'किती झाले'),
-          TextField(key: const Key('wr-qty'), controller: qty, enabled: !busy, keyboardType: const TextInputType.numberWithOptions(decimal: true), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: sk.ink), decoration: InputDecoration(suffixText: unit, hintText: '0', filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
+          TextField(key: const Key('wr-qty'), controller: qty, enabled: !busy, keyboardType: const TextInputType.numberWithOptions(decimal: true), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink), decoration: InputDecoration(suffixText: unit, hintText: '0', filled: true, fillColor: sk.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
         ],
         if (done != null) ...[
           _label(widget.task ? 'Photo or PDF (optional)' : need > 0 && done == true ? (need == 1 ? 'Photo' : 'Photos ($need needed)') : 'Photo (optional)', widget.task ? 'Photo किंवा PDF (हवे असेल तर)' : need > 0 && done == true ? (need == 1 ? 'Photo' : 'Photo ($need हवेत)') : 'Photo (हवा असेल तर)'),
@@ -326,13 +327,13 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wr-err'))),
         const SizedBox(height: DS.s5),
         hrButton('Submit', 'Submit करा', key: const Key('wr-send'), busy: busy, onTap: listening || camera ? null : _submit),
-        if (widget.task) Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('The task closes after it is accepted.', mr: 'स्वीकारल्यावर काम बंद होते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted))),
+        if (widget.task) Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('The task closes after it is accepted.', mr: 'स्वीकारल्यावर काम बंद होते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: sk.muted))),
       ];
 
   Widget _photos() => Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
         for (final (i, p) in photos.indexed)
           Stack(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.memory(p.jpg, key: Key('wr-p-$i'), width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: const Color(0xFF8FA3B8)))),
+            ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.memory(p.jpg, key: Key('wr-p-$i'), width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: C.brandLift))),
             Positioned(right: 0, top: 0, child: Semantics(button: true, label: wt('Take this photo away', 'हा photo काढून टाका'), child: GestureDetector(key: Key('wr-px-$i'), behavior: HitTestBehavior.opaque, onTap: busy ? null : () => setState(() => photos.removeAt(i)), child: const Padding(padding: EdgeInsets.all(6), child: CircleAvatar(radius: 13, backgroundColor: Colors.black54, child: Icon(Icons.close_rounded, size: 16, color: Colors.white)))))),
           ]),
         if (photos.length < _max)
@@ -345,9 +346,9 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
               child: Container(
                 width: 104,
                 height: 104,
-                decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.dark ? const Color(0xFF6A6E7A) : const Color(0xFFC3CAD9), width: 1.5)),
+                decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line, width: 1.5)),
                 alignment: Alignment.center,
-                child: camera ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)) : Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.photo_camera_rounded, size: 30, color: sk.muted), const SizedBox(height: 4), Text('Camera', mr: 'Camera', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted))]),
+                child: camera ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)) : Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.photo_camera_outlined, size: 30, color: sk.muted), const SizedBox(height: 4), Text('Camera', mr: 'Camera', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))]),
               ),
             ),
           ),
@@ -362,15 +363,15 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
               key: const Key('wr-mic'),
               behavior: HitTestBehavior.opaque,
               onTap: busy ? null : _listen,
-              child: Container(width: 52, height: 52, decoration: BoxDecoration(shape: BoxShape.circle, color: listening ? const Color(0xFFC22A1B) : const Color(0xFF14224A)), child: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded, color: const Color(0xFFF3D27A), size: 26)),
+              child: Container(width: 52, height: 52, decoration: BoxDecoration(shape: BoxShape.circle, color: listening ? C.badFill : C.brand), child: Icon(listening ? Icons.stop_outlined : Icons.mic_outlined, color: C.goldOnBrand, size: 26)),
             ),
           ),
           const SizedBox(width: DS.s3),
           Expanded(child: m.Text(listening ? wt('Listening… press to stop', 'ऐकत आहे… थांबवायला दाबा') : voice != null ? wt('Your voice is kept ($secs s)', 'तुमचा आवाज ठेवला आहे ($secs s)') : wt('Press and speak', 'दाबा आणि बोला'), key: const Key('wr-voice-say'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: voice != null && !listening ? workGreen : sk.muted, height: 1.3))),
-          if (voice != null && !listening) IconButton(key: const Key('wr-voice-x'), tooltip: wt('Take the voice away', 'आवाज काढून टाका'), onPressed: busy ? null : () => setState(() => voice = null), icon: const Icon(Icons.delete_outline_rounded, size: 21)),
+          if (voice != null && !listening) IconButton(key: const Key('wr-voice-x'), tooltip: wt('Take the voice away', 'आवाज काढून टाका'), onPressed: busy ? null : () => setState(() => voice = null), icon: const Icon(Icons.delete_outlined, size: 21)),
         ]),
         const SizedBox(height: DS.s2),
-        TextField(key: const Key('wr-words'), controller: words, enabled: !busy, minLines: 1, maxLines: 6, keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline, style: TextStyle(fontSize: 15, color: sk.ink), decoration: InputDecoration(hintText: wt('…or write here', '…किंवा इथे लिहा'), border: InputBorder.none, isDense: true)),
+        TextField(key: const Key('wr-words'), controller: words, enabled: !busy, minLines: 1, maxLines: 6, keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline, style: TextStyle(fontSize: 16, color: sk.ink), decoration: InputDecoration(hintText: wt('…or write here', '…किंवा इथे लिहा'), border: InputBorder.none, isDense: true)),
       ]);
 }
 
@@ -394,20 +395,20 @@ Future<void> askWorkAfterOut(BuildContext context, HrAsk ask) async {
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF182A5E), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.check_rounded, color: Colors.white, size: 25)),
+            Container(width: 42, height: 42, decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.check_rounded, color: Colors.white, size: 25)),
             const SizedBox(width: DS.s3),
-            Expanded(child: m.Text(wt('Your OUT is saved.', 'तुमचा OUT नोंदला आहे.'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: workGreen))),
+            Expanded(child: m.Text(wt('Your OUT is saved.', 'तुमचा OUT नोंदला आहे.'), style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: workGreen))),
           ]),
           const SizedBox(height: DS.s4),
-          m.Text(left.length == 1 ? wt('1 item pending – one minute', '1 काम बाकी – एक मिनिट') : wt('${left.length} items pending – one minute', '${left.length} कामे बाकी – एक मिनिट'), key: const Key('wo-n'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
+          m.Text(left.length == 1 ? wt('1 item pending – one minute', '1 काम बाकी – एक मिनिट') : wt('${left.length} items pending – one minute', '${left.length} कामे बाकी – एक मिनिट'), key: const Key('wo-n'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(height: DS.s2),
-          for (final x in left.take(6)) Container(margin: const EdgeInsets.only(bottom: DS.s2), padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s3), decoration: BoxDecoration(color: sk.dark ? const Color(0xFF26262B) : const Color(0xFFF2F4FA), borderRadius: BorderRadius.circular(14)), child: m.Text(x, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))),
+          for (final x in left.take(6)) Container(margin: const EdgeInsets.only(bottom: DS.s2), padding: const EdgeInsets.symmetric(horizontal: DS.s4, vertical: DS.s3), decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(14)), child: m.Text(x, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
           const SizedBox(height: DS.s3),
           hrButton('Submit now', 'आता पाठवा', key: const Key('wo-now'), onTap: () => Navigator.of(c).pop(true)),
           const SizedBox(height: DS.s2 + 2),
           OutlinedButton(key: const Key('wo-later'), onPressed: () => Navigator.of(c).pop(false), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), child: const Text('Later', mr: 'नंतर')),
           const SizedBox(height: DS.s3),
-          Text('Your OUT is already marked. This does not affect your attendance or salary.', mr: 'राहिले तरी OUT कधीही थांबत नाही. हजेरी आणि पगारावर परिणाम नाही.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35)),
+          Text('Your OUT is already marked. This does not affect your attendance or salary.', mr: 'राहिले तरी OUT कधीही थांबत नाही. हजेरी आणि पगारावर परिणाम नाही.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35)),
         ]),
       ),
     ),
@@ -462,7 +463,7 @@ class _WorkScoreScreenState extends State<WorkScoreScreen> {
   Widget build(BuildContext context) {
     LangScope.of(context);
     final j = d ?? const {}, pad = DS.page(MediaQuery.sizeOf(context).width), mo = month.isEmpty ? ws(j['month']) : month, now = ws(j['today']).length >= 7 ? ws(j['today']).substring(0, 7) : '', pct = j['pct'];
-    Widget line(String en, String mr, String v, Color c, {bool last = false}) => Container(padding: const EdgeInsets.symmetric(vertical: 13), decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))), child: Row(children: [Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 14.5, color: sk.muted))), const SizedBox(width: DS.s2), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: c)))]));
+    Widget line(String en, String mr, String v, Color c, {bool last = false}) => Container(padding: const EdgeInsets.symmetric(vertical: 13), decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))), child: Row(children: [Expanded(child: Text(en, mr: mr, style: TextStyle(fontSize: 14, color: sk.muted))), const SizedBox(width: DS.s2), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: c)))]));
     return Scaffold(
       appBar: hrHead(context, sky: kMeSky, title: widget.id.isEmpty ? 'My score' : widget.name, mr: widget.id.isEmpty ? 'माझा score' : widget.name, height: 64),
       body: ListView(key: const Key('ws-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8 + MediaQuery.paddingOf(context).bottom), children: [
@@ -471,7 +472,7 @@ class _WorkScoreScreenState extends State<WorkScoreScreen> {
         if (d != null) ...[
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             IconButton(key: const Key('ws-prev'), tooltip: wt('The month before', 'मागचा महिना'), onPressed: () => _go(-1), icon: const Icon(Icons.chevron_left_rounded)),
-            Flexible(child: m.Text(mo.length < 7 ? '' : '${_mon[int.parse(mo.substring(5, 7)) - 1]} ${mo.substring(0, 4)}', key: const Key('ws-month'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))),
+            Flexible(child: m.Text(mo.length < 7 ? '' : '${_mon[int.parse(mo.substring(5, 7)) - 1]} ${mo.substring(0, 4)}', key: const Key('ws-month'), textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
             IconButton(key: const Key('ws-next'), tooltip: wt('The next month', 'पुढचा महिना'), onPressed: mo.compareTo(now) >= 0 ? null : () => _go(1), icon: const Icon(Icons.chevron_right_rounded)),
           ]),
           const SizedBox(height: DS.s2),
@@ -481,8 +482,8 @@ class _WorkScoreScreenState extends State<WorkScoreScreen> {
                 width: 168,
                 height: 168,
                 child: Stack(fit: StackFit.expand, children: [
-                  CircularProgressIndicator(value: pct == null ? 0 : (wn(pct) / 100).clamp(0, 1).toDouble(), strokeWidth: 17, strokeCap: StrokeCap.round, backgroundColor: sk.dark ? const Color(0xFF2C2C33) : const Color(0xFFE7EBF4), color: const Color(0xFFC8962B)),
-                  Center(child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text(pct == null ? '–' : '${wn(pct).round()}%', key: const Key('ws-pct'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 34, fontWeight: FontWeight.w800, color: sk.ink)), Text('on time', mr: 'वेळेत', style: TextStyle(fontSize: 13.5, color: sk.muted))])),
+                  CircularProgressIndicator(value: pct == null ? 0 : (wn(pct) / 100).clamp(0, 1).toDouble(), strokeWidth: 17, strokeCap: StrokeCap.round, backgroundColor: C.inset, color: C.gold),
+                  Center(child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text(pct == null ? '–' : '${wn(pct).round()}%', key: const Key('ws-pct'), style: TextStyle(fontFamily: 'Inter', fontSize: 32, fontWeight: FontWeight.w600, color: sk.ink)), Text('on time', mr: 'वेळेत', style: TextStyle(fontSize: 14, color: sk.muted))])),
                 ]),
               ),
             ),

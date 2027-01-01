@@ -34,8 +34,9 @@ import '../ui/ask_bot.dart';
 import '../core/applock.dart';
 import '../ui/sys_bars.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
-const _bg = Color(0xFF0B1410), _panel = Color(0xFF16231C), _btn = Color(0xFF243329), _red = Color(0xFFE53935), _blue = Color(0xFF1E88E5);
+const _bg = Color(0xFF070D24), _panel = Color(0xFF15223B), _btn = Color(0xFF1C2C48), _red = C.badFill, _blue = C.brandLift; // (UI V3) a call is on the brand navy, light and dark alike
 
 String _initials(String n) {
   // (3.92.0) a person of another site is named "Kiran Far (18B)": the site in brackets is not part of his initials
@@ -148,7 +149,7 @@ class _CallLayerState extends State<CallLayer> {
         color: n.bad ? C.red : C.ink,
         stay: Duration(seconds: n.act.isNotEmpty ? 12 : (n.text.length > 80 ? 7 : 4)),
         action: n.act.isEmpty ? null : tr(n.act),
-        actionColor: const Color(0xFF7CE495),
+        actionColor: C.okOnBrand,
         onAction: n.act.isEmpty ? null : () => launchUrl(Uri.parse(n.url), mode: LaunchMode.externalApplication));
   }
 
@@ -160,28 +161,28 @@ class _CallLayerState extends State<CallLayer> {
     return Column(children: [
       if (r != null && c != null && _callR == null)
         Material(
-          color: C.green,
+          color: C.brand,
           child: InkWell(
             key: const Key('call-bar'),
             onTap: _open,
             child: Padding(
               padding: EdgeInsets.fromLTRB(16, m.padding.top + 6, 8, 6),
               child: Row(children: [
-                const Icon(Icons.call_rounded, color: Colors.white, size: 20),
+                const Icon(Icons.call_outlined, color: Colors.white, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text('${r.people.isEmpty ? tr('Call') : r.people.join(', ')} · ${tr(r.status())} – ${tr('tap to return')}',
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
                 ),
                 IconButton(
                   key: const Key('call-bar-mic'), // (no tooltip: the bar is above the app's screens, where no tooltip can be drawn)
                   onPressed: r.toggleMic,
-                  icon: Icon(c.micOn ? Icons.mic_rounded : Icons.mic_off_rounded, color: Colors.white),
+                  icon: Icon(c.micOn ? Icons.mic_outlined : Icons.mic_off_outlined, color: Colors.white),
                 ),
                 IconButton(
                   key: const Key('call-bar-end'),
                   onPressed: () => r.end(),
-                  icon: const CircleAvatar(radius: 16, backgroundColor: _red, child: Icon(Icons.call_end_rounded, color: Colors.white, size: 18)),
+                  icon: const CircleAvatar(radius: 16, backgroundColor: _red, child: Icon(Icons.call_end_outlined, color: Colors.white, size: 18)),
                 ),
               ]),
             ),
@@ -290,7 +291,7 @@ class _CallPickScreenState extends State<CallPickScreen> {
     final list = rr == null ? <RtcUser>[] : rr.users.where((u) => (!u.far || rr.online(u.uid) || sel == u.uid) && (q.isEmpty || u.name.toLowerCase().contains(q.toLowerCase()))).toList();
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(actions: withAsk(), title: const Text('Call', mr: 'कॉल')),
+      appBar: AppBar(flexibleSpace: const BarGround(), actions: withAsk(), title: const Text('Call', mr: 'कॉल')),
       body: loading
           ? ListView(padding: const EdgeInsets.all(16), children: [Skeleton.list(rows: 4)])
           : err.isNotEmpty
@@ -298,7 +299,7 @@ class _CallPickScreenState extends State<CallPickScreen> {
               : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 120), children: [
                   if (missed.isNotEmpty) ...[
                     Row(children: [
-                      const Expanded(child: Text('Missed calls', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: C.red))),
+                      const Expanded(child: Text('Missed calls', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.red))),
                       TextButton(
                           key: const Key('call-miss-clear'),
                           onPressed: () async {
@@ -313,19 +314,19 @@ class _CallPickScreenState extends State<CallPickScreen> {
                         padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
                         decoration: BoxDecoration(color: C.redSoft, borderRadius: BorderRadius.circular(16)),
                         child: Row(children: [
-                          const Icon(Icons.phone_missed_rounded, color: C.red),
+                          const Icon(Icons.phone_missed_outlined, color: C.red),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('${m['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                              Text(_when(m['at']), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                              Text('${m['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                              Text(_when(m['at']), style: const TextStyle(fontSize: 13, color: C.muted)),
                             ]),
                           ),
                           if (m['can'] == true)
                             FilledButton.tonal(
                               key: Key('call-back-${m['from']}'),
                               // (the app's buttons are as wide as the screen: this one only as wide as its words)
-                              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 16), textStyle: const TextStyle(fontFamily: 'Rubik', fontFamilyFallback: kFonts, fontSize: 14, fontWeight: FontWeight.w700)),
+                              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 16), textStyle: const TextStyle(fontFamily: 'Inter', fontFamilyFallback: kFonts, fontSize: 14, fontWeight: FontWeight.w600)),
                               onPressed: () => setState(() => sel = '${m['from']}'),
                               child: const Text('Call back'),
                             ),
@@ -340,7 +341,7 @@ class _CallPickScreenState extends State<CallPickScreen> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: TextField(
                         key: const Key('call-q'),
-                        decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: tr('Search a name'), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
+                        decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: tr('Search a name'), filled: true, fillColor: C.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
                         onChanged: (v) => setState(() => q = v.trim()),
                       ),
                     ),
@@ -348,12 +349,12 @@ class _CallPickScreenState extends State<CallPickScreen> {
                   if (rr?.users.any((u) => u.far) ?? false)
                     const Padding(padding: EdgeInsets.only(top: 2), child: Text('Users of the other sites are shown here while they are at the app.', style: TextStyle(color: C.muted, fontSize: 13))),
                   const SizedBox(height: 14),
-                  const Text('What to show', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  const Text('What to show', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 8, children: [
-                    _mode('voice', Icons.call_rounded, 'Voice call'),
-                    _mode('video', Icons.videocam_rounded, 'Video call'),
-                    if (rr?.kit.canScreen ?? false) _mode('screen', Icons.screen_share_rounded, 'My screen'),
+                    _mode('voice', Icons.call_outlined, 'Voice call'),
+                    _mode('video', Icons.videocam_outlined, 'Video call'),
+                    if (rr?.kit.canScreen ?? false) _mode('screen', Icons.screen_share_outlined, 'My screen'),
                   ]),
                   const SizedBox(height: 8),
                   Text(
@@ -371,10 +372,10 @@ class _CallPickScreenState extends State<CallPickScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
                 child: FilledButton.icon(
                   key: const Key('call-go'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), backgroundColor: C.green),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), backgroundColor: C.brand),
                   onPressed: busy ? null : _call,
-                  icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white)) : const Icon(Icons.call_rounded),
-                  label: Text(sel.isEmpty ? 'Call' : 'Call ${rr?.nameOf(sel) ?? ''}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white)) : const Icon(Icons.call_outlined),
+                  label: Text(sel.isEmpty ? 'Call' : 'Call ${rr?.nameOf(sel) ?? ''}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),
@@ -400,20 +401,20 @@ class _CallPickScreenState extends State<CallPickScreen> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(children: [
           Stack(children: [
-            CircleAvatar(radius: 22, backgroundColor: C.greenSoft, child: Text(_initials(u.name), style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w800))),
-            Positioned(right: 0, bottom: 0, child: Container(width: 13, height: 13, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? const Color(0xFF22C55E) : bz ? C.amber : C.faint, border: Border.all(color: Colors.white, width: 2)))),
+            CircleAvatar(radius: 22, backgroundColor: C.greenSoft, child: Text(_initials(u.name), style: const TextStyle(color: C.greenDark, fontWeight: FontWeight.w600))),
+            Positioned(right: 0, bottom: 0, child: Container(width: 13, height: 13, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? C.okFill : bz ? C.brand : C.track, border: Border.all(color: C.card, width: 2)))),
           ]),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Flexible(child: Text(u.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                Flexible(child: Text(u.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
                 if (u.admin) const Padding(padding: EdgeInsets.only(left: 6), child: Pill('Admin', color: C.blue, bg: C.blueSoft)),
               ]),
-              Text(st, key: Key('call-st-${u.uid}'), style: TextStyle(fontSize: 12.5, color: on ? C.green : bz ? C.amber : C.muted)),
+              Text(st, key: Key('call-st-${u.uid}'), style: TextStyle(fontSize: 13, color: on ? C.green : bz ? C.amber : C.muted)),
             ]),
           ),
-          Icon(me ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: me ? C.green : C.faint),
+          Icon(me ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, color: me ? C.green : C.faint),
         ]),
       ),
     );
@@ -426,9 +427,9 @@ class _CallPickScreenState extends State<CallPickScreen> {
       selected: on,
       showCheckmark: false,
       avatar: Icon(ic, size: 18, color: on ? Colors.white : C.ink),
-      label: Text(label, style: TextStyle(color: on ? Colors.white : C.ink, fontWeight: FontWeight.w700)),
-      selectedColor: C.green,
-      backgroundColor: Colors.white,
+      label: Text(label, style: TextStyle(color: on ? Colors.white : C.ink, fontWeight: FontWeight.w600)),
+      selectedColor: C.brand,
+      backgroundColor: C.card,
       onSelected: (_) => setState(() => mode = k),
     );
   }
@@ -463,12 +464,12 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
         child: Scaffold(
           backgroundColor: _bg,
           body: Container(
-            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0E5A2A), _bg])),
+            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF070D24), Color(0xFF16286A), Color(0xFF24408A)])),
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 30, 24, 20),
                 child: Column(children: [
-                  const Text('Incoming call', style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: .5)),
+                  const Text('Incoming call', style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: .5)),
                   const Spacer(),
                   AnimatedBuilder(
                     animation: _pulse,
@@ -476,14 +477,14 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                       for (final k in [0.0, .5])
                         Opacity(
                           opacity: (1 - (_pulse.value + k) % 1) * .45,
-                          child: Container(width: 130 + 90 * ((_pulse.value + k) % 1), height: 130 + 90 * ((_pulse.value + k) % 1), decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF22C55E))),
+                          child: Container(width: 130 + 90 * ((_pulse.value + k) % 1), height: 130 + 90 * ((_pulse.value + k) % 1), decoration: const BoxDecoration(shape: BoxShape.circle, color: C.okFill)),
                         ),
                       child!,
                     ]),
-                    child: CircleAvatar(radius: 64, backgroundColor: Colors.white, child: Text(_initials(r.name), style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: C.greenDark))),
+                    child: CircleAvatar(radius: 64, backgroundColor: C.brand, child: Text(_initials(r.name), style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w600, color: Colors.white))),
                   ),
                   const SizedBox(height: 28),
-                  Text(r.name, key: const Key('ring-name'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
+                  Text(r.name, key: const Key('ring-name'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Text(Rtc.ringWhat(r), key: const Key('ring-what'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 16)),
                   if (r.help.isNotEmpty) ...[
@@ -514,9 +515,9 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                       ]),
                     ),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                    _round(const Key('ring-decline'), _red, Icons.call_end_rounded, 'Decline', () => widget.rtc.decline()),
-                    _round(const Key('ring-reply'), _btn, Icons.message_rounded, 'Reply', () => setState(() => _replies = !_replies)),
-                    _round(const Key('ring-accept'), const Color(0xFF22C55E), Icons.call_rounded, 'Accept', () => widget.rtc.accept()),
+                    _round(const Key('ring-decline'), _red, Icons.call_end_outlined, 'Decline', () => widget.rtc.decline()),
+                    _round(const Key('ring-reply'), _btn, Icons.message_outlined, 'Reply', () => setState(() => _replies = !_replies)),
+                    _round(const Key('ring-accept'), C.okFill, Icons.call_outlined, 'Accept', () => widget.rtc.accept()),
                   ]),
                 ]),
               ),
@@ -529,13 +530,13 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
 
   Widget _round(Key key, Color bg, IconData ic, String label, VoidCallback onTap) => Column(mainAxisSize: MainAxisSize.min, children: [
         Material(
-          color: bg,
+          color: fillOf(bg),
           shape: const CircleBorder(),
           elevation: 6,
           child: InkWell(key: key, customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 74, height: 74, child: Icon(ic, color: Colors.white, size: 34))),
         ),
         const SizedBox(height: 8),
-        Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
       ]);
 }
 
@@ -586,17 +587,17 @@ class _CallScreenState extends State<CallScreen> {
                 IconButton(key: const Key('call-min'), tooltip: tr('Back to the app – the call goes on'), onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 32)),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(names.isEmpty ? tr('Call') : names, key: const Key('call-names'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                    Text(names.isEmpty ? tr('Call') : names, key: const Key('call-names'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
                     Text(r.status(), key: const Key('call-status'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13)),
                   ]),
                 ),
-                if (c.screen != null) const _Tag(Icons.screen_share_rounded, 'Your screen is shown', _blue),
+                if (c.screen != null) const _Tag(Icons.screen_share_outlined, 'Your screen is shown', _blue),
               ]),
             ),
             if (page.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                child: Align(alignment: Alignment.centerLeft, child: Text('On the page: $page', style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5))),
+                child: Align(alignment: Alignment.centerLeft, child: Text('On the page: $page', style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13))),
               ),
             // ---------- the big picture ----------
             Expanded(
@@ -679,12 +680,12 @@ class _CallScreenState extends State<CallScreen> {
               padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
               decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(26)),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _CallBtn(key: const Key('call-mic'), icon: c.micOn ? Icons.mic_rounded : Icons.mic_off_rounded, label: c.micOn ? 'Mute' : 'Unmute', bg: c.micOn ? _btn : _red, onTap: r.toggleMic),
-                _CallBtn(key: const Key('call-cam'), icon: c.cam != null ? Icons.videocam_rounded : Icons.videocam_off_rounded, label: 'Camera', bg: c.cam != null ? _blue : _btn, onTap: r.toggleCam),
-                if (r.kit.canScreen) _CallBtn(key: const Key('call-screen'), icon: c.screen != null ? Icons.stop_screen_share_rounded : Icons.screen_share_rounded, label: c.screen != null ? 'Stop' : 'Screen', bg: c.screen != null ? _blue : _btn, onTap: r.toggleScreen),
-                _CallBtn(key: const Key('call-chat'), icon: Icons.chat_rounded, label: 'Chat', bg: _btn, badge: c.unread, onTap: () => _chat(r)),
+                _CallBtn(key: const Key('call-mic'), icon: c.micOn ? Icons.mic_outlined : Icons.mic_off_outlined, label: c.micOn ? 'Mute' : 'Unmute', bg: c.micOn ? _btn : _red, onTap: r.toggleMic),
+                _CallBtn(key: const Key('call-cam'), icon: c.cam != null ? Icons.videocam_outlined : Icons.videocam_off_outlined, label: 'Camera', bg: c.cam != null ? _blue : _btn, onTap: r.toggleCam),
+                if (r.kit.canScreen) _CallBtn(key: const Key('call-screen'), icon: c.screen != null ? Icons.stop_screen_share_outlined : Icons.screen_share_outlined, label: c.screen != null ? 'Stop' : 'Screen', bg: c.screen != null ? _blue : _btn, onTap: r.toggleScreen),
+                _CallBtn(key: const Key('call-chat'), icon: Icons.chat_outlined, label: 'Chat', bg: _btn, badge: c.unread, onTap: () => _chat(r)),
                 _CallBtn(key: const Key('call-more'), icon: Icons.more_horiz_rounded, label: 'More', bg: _btn, onTap: () => _more(r)),
-                _CallBtn(key: const Key('call-end'), icon: Icons.call_end_rounded, label: c.role == 'host' ? 'End call' : 'Leave', bg: _red, wide: true, onTap: () => r.end()),
+                _CallBtn(key: const Key('call-end'), icon: Icons.call_end_outlined, label: c.role == 'host' ? 'End call' : 'Leave', bg: _red, wide: true, onTap: () => r.end()),
               ]),
             ),
           ]),
@@ -697,12 +698,12 @@ class _CallScreenState extends State<CallScreen> {
   Widget _alone(Rtc r, RtcCall c) {
     final n = r.people.isEmpty ? '' : r.people.first;
     return Container(
-      decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF184A2C), Colors.black], radius: 1.1)),
+      decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF16286A), Color(0xFF070D24)], radius: 1.1)),
       alignment: Alignment.center,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        CircleAvatar(radius: 58, backgroundColor: C.green, child: Text(_initials(n), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, color: Colors.white))),
+        CircleAvatar(radius: 58, backgroundColor: C.brand, child: Text(_initials(n), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w600, color: Colors.white))),
         const SizedBox(height: 16),
-        Text(c.t1 == 0 ? r.status() : (c.mode == 'video' || c.cam != null ? 'Video call' : 'Voice call'), style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 15)),
+        Text(c.t1 == 0 ? r.status() : (c.mode == 'video' || c.cam != null ? 'Video call' : 'Voice call'), style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 16)),
         if (c.t1 > 0 && c.cam == null && c.screen == null)
           const Padding(
             padding: EdgeInsets.fromLTRB(30, 10, 30, 0),
@@ -723,10 +724,10 @@ class _CallScreenState extends State<CallScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 8),
           if (c.cam != null)
-            _sheetItem(ctx, const Key('call-flip'), Icons.cameraswitch_rounded, c.facing == 'user' ? 'Switch to the back camera' : 'Switch to the front camera', r.flip),
-          if (c.cam != null && c.facing != 'user') _sheetItem(ctx, const Key('call-torch'), c.torch ? Icons.flashlight_off_rounded : Icons.flashlight_on_rounded, c.torch ? 'Light off' : 'Light on', r.torch),
-          _sheetItem(ctx, const Key('call-speaker'), c.speaker ? Icons.volume_up_rounded : Icons.hearing_rounded, c.speaker ? 'Speaker on – press for the earpiece' : 'Earpiece – press for the speaker', r.toggleSpeaker),
-          _sheetItem(ctx, const Key('call-low'), Icons.network_check_rounded, c.low ? 'Low data is on – press for the best picture' : 'Low data (a weak network)', () async {
+            _sheetItem(ctx, const Key('call-flip'), Icons.cameraswitch_outlined, c.facing == 'user' ? 'Switch to the back camera' : 'Switch to the front camera', r.flip),
+          if (c.cam != null && c.facing != 'user') _sheetItem(ctx, const Key('call-torch'), c.torch ? Icons.flashlight_off_outlined : Icons.flashlight_on_outlined, c.torch ? 'Light off' : 'Light on', r.torch),
+          _sheetItem(ctx, const Key('call-speaker'), c.speaker ? Icons.volume_up_outlined : Icons.hearing_outlined, c.speaker ? 'Speaker on – press for the earpiece' : 'Earpiece – press for the speaker', r.toggleSpeaker),
+          _sheetItem(ctx, const Key('call-low'), Icons.network_check_outlined, c.low ? 'Low data is on – press for the best picture' : 'Low data (a weak network)', () async {
             r.setLow(!c.low);
           }),
           const SizedBox(height: 8),
@@ -750,7 +751,7 @@ class _CallScreenState extends State<CallScreen> {
     await showSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: C.card,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => _ChatSheet(rtc: r),
     );
@@ -766,11 +767,11 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: fillOf(color), borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, color: Colors.white, size: 16),
           const SizedBox(width: 5),
-          Text(text, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+          Text(text, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
         ]),
       );
 }
@@ -785,7 +786,7 @@ class _Label extends StatelessWidget {
       : Container(
           padding: EdgeInsets.symmetric(horizontal: small ? 6 : 10, vertical: small ? 3 : 5),
           decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(10)),
-          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: small ? 11.5 : 13, fontWeight: FontWeight.w700)),
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: small ? 13 : 13, fontWeight: FontWeight.w600)),
         );
 }
 
@@ -804,7 +805,7 @@ class _CallBtn extends StatelessWidget {
             isLabelVisible: badge > 0,
             label: Text('$badge'),
             child: Material(
-              color: bg,
+              color: fillOf(bg),
               shape: wide ? const StadiumBorder() : const CircleBorder(),
               child: InkWell(
                 customBorder: wide ? const StadiumBorder() : const CircleBorder(),
@@ -819,7 +820,7 @@ class _CallBtn extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11.5, fontWeight: FontWeight.w600)),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13, fontWeight: FontWeight.w600)),
         ]),
       );
 }
@@ -893,8 +894,8 @@ class _ChatSheetState extends State<_ChatSheet> {
         height: MediaQuery.of(context).size.height * .62,
         child: Column(children: [
           const SizedBox(height: 14),
-          const Text('Chat', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const Text('Only for this call – nothing is kept.', style: TextStyle(color: C.muted, fontSize: 12.5)),
+          const Text('Chat', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          const Text('Only for this call – nothing is kept.', style: TextStyle(color: C.muted, fontSize: 13)),
           const Divider(),
           Expanded(
             child: list.isEmpty
@@ -913,9 +914,9 @@ class _ChatSheetState extends State<_ChatSheet> {
                           padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
                           decoration: BoxDecoration(color: m.mine ? C.greenSoft : C.slateSoft, borderRadius: BorderRadius.circular(16)),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(m.mine ? tr('You') : m.name, style: const TextStyle(fontSize: 11.5, color: C.muted, fontWeight: FontWeight.w700)),
+                            Text(m.mine ? tr('You') : m.name, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 3),
-                            if (m.img != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(m.img!, fit: BoxFit.contain)) else SelectableText(m.text, style: const TextStyle(fontSize: 15)),
+                            if (m.img != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(m.img!, fit: BoxFit.contain)) else SelectableText(m.text, style: const TextStyle(fontSize: 16)),
                           ]),
                         ),
                       );
@@ -927,8 +928,8 @@ class _ChatSheetState extends State<_ChatSheet> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
               child: Row(children: [
-                IconButton(key: const Key('chat-cam'), tooltip: tr('Take a photo'), onPressed: () => _photo(true), icon: const Icon(Icons.photo_camera_rounded, color: C.green)),
-                IconButton(key: const Key('chat-pic'), tooltip: tr('A photo from the gallery'), onPressed: () => _photo(false), icon: const Icon(Icons.image_rounded, color: C.green)),
+                IconButton(key: const Key('chat-cam'), tooltip: tr('Take a photo'), onPressed: () => _photo(true), icon: const Icon(Icons.photo_camera_outlined, color: C.green)),
+                IconButton(key: const Key('chat-pic'), tooltip: tr('A photo from the gallery'), onPressed: () => _photo(false), icon: const Icon(Icons.image_outlined, color: C.green)),
                 Expanded(
                   child: TextField(
                     key: const Key('chat-txt'),
@@ -939,7 +940,7 @@ class _ChatSheetState extends State<_ChatSheet> {
                     decoration: InputDecoration(counterText: '', hintText: tr('Write a message'), filled: true, fillColor: C.bg, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none), contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
                   ),
                 ),
-                IconButton(key: const Key('chat-send'), onPressed: _send, icon: const Icon(Icons.send_rounded, color: C.green)),
+                IconButton(key: const Key('chat-send'), onPressed: _send, icon: const Icon(Icons.send_outlined, color: C.green)),
               ]),
             ),
           ),

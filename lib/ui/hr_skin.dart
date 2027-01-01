@@ -8,8 +8,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'royal.dart';
-import 'theme.dart' hide C;
-import 'blue.dart';
+import 'theme.dart';
 
 /// One look: its colours. Every HR page asks [sk] for them.
 class Sk {
@@ -45,83 +44,78 @@ class Sk {
     dark: false,
     bg: C.bg,
     bgTop: C.bg,
-    card: Colors.white,
-    cardLine: null,
+    card: C.card,
+    cardLine: C.cardEdge,
     ink: C.ink,
     muted: C.muted,
     faint: C.faint,
     line: C.line,
-    hair: Color(0xFFF3F5FA),
-    blank: Color(0xFFF3F5FA),
-    blankInk: Color(0xFFB3B9C9),
-    accent: Color(0xFF0F1F3D),
+    hair: C.inset,
+    blank: C.inset,
+    blankInk: C.faint,
+    accent: C.brandInk,
     onAccent: Colors.white,
-    link: C.blue,
-    shadowColor: Color(0x12141E3C),
+    link: C.gold,
+    shadowColor: C.shadow,
   );
 
+  /// (UI V3) the two looks are ONE page – only the mode differs; every colour is ui/tokens.dart's
   static const pearl = Sk(
     name: 'pearl',
     classic: false,
     dark: false,
-    bg: Color(0xFFF2F4FA),
-    bgTop: Color(0xFFFBF5E6),
-    card: Colors.white,
-    cardLine: Color(0xFFEDE3CB), // (3.266.0) a fine line of gold round every card
-    ink: Color(0xFF0F1830),
-    muted: Color(0xFF59647E),
-    faint: Color(0xFF98A1B8),
-    line: Color(0xFFE1E5EF),
-    hair: Color(0xFFEEF1F7),
-    blank: Color(0xFFF1F3F9),
-    blankInk: Color(0xFFAEB5C8),
-    accent: Color(0xFF0F1F3D),
+    bg: C.bg,
+    bgTop: C.bg,
+    card: C.card,
+    cardLine: C.cardEdge,
+    ink: C.ink,
+    muted: C.muted,
+    faint: C.faint,
+    line: C.line,
+    hair: C.inset,
+    blank: C.inset,
+    blankInk: C.faint,
+    accent: C.brandInk,
     onAccent: Colors.white,
-    link: Color(0xFFA9741A),
-    shadowColor: Color(0x14141E3C),
+    link: C.gold,
+    shadowColor: C.shadow,
   );
-
-  /// (3.214.0 – his words of 14-12-2026: "dark mode … buleish colour madhe jatey ti proper dark premium nahi … purn dark nahi normal
-  /// grey mix premium feel"; then "golden colour khup highlight hotoy") GRAPHITE: neutral greys – no blue – with a quiet gold. Its
-  /// name stays 'gold' (what the look is called everywhere).
   static const gold = Sk(
     name: 'gold',
     classic: false,
     dark: true,
-    bg: Color(0xFF121214),
-    bgTop: Color(0xFF1D1B18),
-    card: Color(0xFF1E1E21),
-    cardLine: Color(0x12FFFFFF),
-    ink: Color(0xFFF2F2F4),
-    muted: Color(0xFFA3A3AB),
-    faint: Color(0xFF6F6F78),
-    line: Color(0xFF2C2C31),
-    hair: Color(0xFF26262A),
-    blank: Color(0xFF2A2A2F),
-    blankInk: Color(0xFF5E5E66),
-    accent: Color(0xFFC8A664),
-    onAccent: Color(0xFF1A1406),
-    link: Color(0xFFC8A664),
-    shadowColor: Color(0x99000000),
+    bg: C.bg,
+    bgTop: C.bg,
+    card: C.card,
+    cardLine: C.cardEdge,
+    ink: C.ink,
+    muted: C.muted,
+    faint: C.faint,
+    line: C.line,
+    hair: C.inset,
+    blank: C.inset,
+    blankInk: C.faint,
+    accent: C.brandInk,
+    onAccent: Colors.white,
+    link: C.gold,
+    shadowColor: C.shadow,
   );
 
-  /// The gold of the main button and of IN; the red of OUT.
-  static const goldFill = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF7DE8E), Color(0xFFDDAD40), Color(0xFFB07C19)], stops: <double>[0, .55, 1]);
-  static const redFill = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF8E84), Color(0xFFE5484D), Color(0xFFAE241D)], stops: <double>[0, .55, 1]);
-  static const goldInk = Color(0xFF2A1D00);
+  /// The ground of a main button: the brand's blue, white words on it ([goldInk] – the name is of before: gold buttons are gone, UI V3).
+  static const goldFill = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brandLift]);
+  static const redFill = LinearGradient(colors: [C.badFill, C.badFill]);
+  static const goldInk = Colors.white;
+  static const goldQuiet = goldFill;
+  LinearGradient get fill => goldFill;
 
-  /// (3.214.0) the gold of a main button in THIS look: as it was on the light one, quieter on the dark one
-  static const goldQuiet = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFDCC48E), Color(0xFFC2A162), Color(0xFF93773D)], stops: <double>[0, .55, 1]);
-  LinearGradient get fill => dark ? goldQuiet : goldFill;
-
-  List<BoxShadow> get shadow => [BoxShadow(color: shadowColor, blurRadius: dark ? 18 : 12, offset: Offset(0, dark ? 8 : 3))];
+  List<BoxShadow> get shadow => softShadow();
 
   /// A card of this look.
   BoxDecoration box({double radius = 20, Color? color}) => BoxDecoration(color: color ?? card, borderRadius: BorderRadius.circular(radius), border: cardLine == null ? null : Border.all(color: cardLine!), boxShadow: shadow);
 
   /// A coloured sign with its soft tile: as given on a light look; on the dark one the colour is made lighter and its tile is
   /// the same colour, thin.
-  (Color, Color) tint(Color c, Color soft) => dark ? (Color.lerp(c, Colors.white, c.computeLuminance() < .12 ? .62 : .42)!, c.withValues(alpha: .26)) : (c, soft);
+  (Color, Color) tint(Color c, Color soft) => (c, soft);
 
   /// What is written on the head of a page: white on the old sky, the page's own ink on the two looks.
   /// (3.266.0) every page's head is the royal one (ui/royal.dart); a tab's own words: headInk (ui/hr_look.dart)
@@ -129,8 +123,8 @@ class Sk {
   Color get onHeadSoft => Royal.soft;
 
   /// A small box on the head (the pill, a balance box).
-  Color get headGlass => classic ? Colors.white.withValues(alpha: .2) : card;
-  Color get headGlassLine => classic ? Colors.white.withValues(alpha: .4) : (cardLine ?? line);
+  Color get headGlass => C.glass;
+  Color get headGlassLine => C.glassLine;
 
   /// The page behind everything: plain on the old pages; a soft glow from the top on the two looks.
   Gradient get pageFill => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [bgTop, bg, bg], stops: const <double>[0, .42, 1]);
@@ -195,6 +189,8 @@ class HrSkin extends ChangeNotifier with WidgetsBindingObserver {
   Sk get now => _dark ? Sk.gold : Sk.pearl;
 
   bool _watching = false;
+  /// the app is open: the phone's mode is watched for every module
+  void watch() => _watch();
   void _watch() {
     if (_watching) return;
     _watching = true;
@@ -225,46 +221,5 @@ class HrSkin extends ChangeNotifier with WidgetsBindingObserver {
   }
 }
 
-/// The app's theme under a look (dialogs, pickers, fields and plain words follow it).
-ThemeData hrTheme(Sk s, ThemeData base) {
-  TextStyle t(double size, FontWeight w, [Color? c]) => TextStyle(fontFamily: 'Rubik', fontFamilyFallback: kFonts, fontSize: size, fontWeight: w, color: c ?? s.ink, height: 1.25);
-  final scheme = ColorScheme.fromSeed(seedColor: s.dark ? const Color(0xFFDDAD40) : const Color(0xFF0F1F3D), brightness: s.dark ? Brightness.dark : Brightness.light).copyWith(primary: s.accent, onPrimary: s.onAccent, surface: s.card, onSurface: s.ink);
-  final fresh = ThemeData(useMaterial3: true, fontFamily: 'Rubik', colorScheme: scheme);
-  OutlineInputBorder edge(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: c, width: w));
-  return fresh.copyWith(
-    scaffoldBackgroundColor: s.bg,
-    splashFactory: base.splashFactory,
-    pageTransitionsTheme: base.pageTransitionsTheme,
-    textTheme: fresh.textTheme.copyWith(
-      headlineMedium: t(26, FontWeight.w700),
-      headlineSmall: t(22, FontWeight.w700),
-      titleLarge: t(19, FontWeight.w600),
-      titleMedium: t(16, FontWeight.w600),
-      bodyLarge: t(16, FontWeight.w400),
-      bodyMedium: t(14.5, FontWeight.w400),
-      bodySmall: t(12.5, FontWeight.w400, s.muted),
-      labelLarge: t(15, FontWeight.w600),
-    ),
-    tabBarTheme: const TabBarThemeData(labelColor: Royal.gold, unselectedLabelColor: Color(0xCCFFFFFF), indicatorColor: Royal.gold, dividerColor: Colors.transparent), // (every TabBar stands in the bar)
-    appBarTheme: royalBar(t(21, FontWeight.w700, Colors.white), dark: s.dark),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: s.card,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
-      border: edge(s.line),
-      enabledBorder: edge(s.line),
-      focusedBorder: edge(s.accent, 2),
-      errorBorder: edge(C.red),
-      labelStyle: t(15, FontWeight.w400, s.muted),
-      hintStyle: t(15, FontWeight.w400, s.faint),
-    ),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: s.accent, foregroundColor: s.onAccent, minimumSize: const Size.fromHeight(58), shape: const StadiumBorder(), textStyle: t(17, FontWeight.w600, s.onAccent))),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(foregroundColor: s.ink, minimumSize: const Size.fromHeight(52), shape: const StadiumBorder(), side: BorderSide(color: s.line), textStyle: t(16, FontWeight.w600))),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: s.link)),
-    dividerColor: s.line,
-    snackBarTheme: base.snackBarTheme,
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: s.card, surfaceTintColor: Colors.transparent, showDragHandle: true, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28)))),
-    dialogTheme: DialogThemeData(backgroundColor: s.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26))),
-    datePickerTheme: DatePickerThemeData(backgroundColor: s.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26))),
-  );
-}
+/// The app's theme – ONE for every module (ui/theme.dart); the look only says the mode.
+ThemeData hrTheme(Sk s, ThemeData base) => appTheme();

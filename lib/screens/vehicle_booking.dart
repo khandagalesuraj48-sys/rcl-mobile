@@ -13,6 +13,7 @@ import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 Future<void> openBooking(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BookingScreen()));
 
@@ -100,7 +101,7 @@ class _BookingScreenState extends State<BookingScreen> {
         padding: EdgeInsets.fromLTRB(Sp.edge, 6, Sp.edge, MediaQuery.of(c).viewInsets.bottom + Sp.edge),
         child: StatefulBuilder(builder: (c, set) {
           return ListView(shrinkWrap: true, children: [
-            Text('${tr('Booking')} ${b['id']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('${tr('Booking')} ${b['id']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text('${_when(b)} · ${b['byName'] ?? b['by']}', style: const TextStyle(color: C.muted)),
             const SizedBox(height: 12),
@@ -115,9 +116,9 @@ class _BookingScreenState extends State<BookingScreen> {
               border: C.line,
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                const Icon(Icons.directions_car_rounded, color: C.green),
+                const Icon(Icons.directions_car_outlined, color: C.green),
                 const SizedBox(width: 10),
-                Expanded(child: Text(no.text.isEmpty ? tr('Pick the vehicle') : no.text, style: TextStyle(fontWeight: FontWeight.w700, color: no.text.isEmpty ? C.faint : C.ink))),
+                Expanded(child: Text(no.text.isEmpty ? tr('Pick the vehicle') : no.text, style: TextStyle(fontWeight: FontWeight.w600, color: no.text.isEmpty ? C.faint : C.ink))),
                 const Icon(Icons.chevron_right_rounded, color: C.faint),
               ]),
             ),
@@ -128,7 +129,7 @@ class _BookingScreenState extends State<BookingScreen> {
             Row(children: [
               Expanded(child: FilledButton(key: const Key('vbd-ok'), style: FilledButton.styleFrom(minimumSize: const Size(0, 46)), onPressed: () => Navigator.pop(c, true), child: Text('Approve'))),
               const SizedBox(width: Sp.chips),
-              Expanded(child: OutlinedButton(key: const Key('vbd-not'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), foregroundColor: C.red), onPressed: () => Navigator.pop(c, false), child: Text('Not given'))),
+              Expanded(child: OutlinedButton(key: const Key('vbd-not'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), foregroundColor: C.bad), onPressed: () => Navigator.pop(c, false), child: Text('Not given'))),
             ]),
           ]);
         }),
@@ -151,26 +152,26 @@ class _BookingScreenState extends State<BookingScreen> {
       key: Key('vb-$id'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text(id, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+          Text(id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const Spacer(),
           Pill(tr(st), color: _tone(st), bg: _tone(st).withValues(alpha: .1)),
         ]),
         const SizedBox(height: 6),
-        Text(_when(b), style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(_when(b), style: const TextStyle(fontWeight: FontWeight.w600)),
         Row(children: [      // (the arrow drawn – the app's font has no "→")
           if ('${b['placeFrom'] ?? ''}'.isNotEmpty) ...[Flexible(child: Text('${b['placeFrom']}')), const Padding(padding: EdgeInsets.symmetric(horizontal: 5), child: Icon(Icons.arrow_forward_rounded, size: 15, color: C.muted))],
           Flexible(child: Text('${b['placeTo'] ?? ''}')),
         ]),
         Text('${b['purpose'] ?? ''}${'${b['people'] ?? ''}'.isEmpty ? '' : ' · ${b['people']} ${tr('people')}'}', style: const TextStyle(color: C.muted)),
         if (canDecide) Text('${tr('Asked by')} ${b['byName'] ?? b['by']}', style: const TextStyle(color: C.muted, fontSize: 13)),
-        if ('${b['no'] ?? ''}'.isNotEmpty) Text('${b['no']}${'${b['driver'] ?? ''}'.isEmpty ? '' : ' · ${tr('driver')} ${b['driver']}'}', style: const TextStyle(color: C.green, fontWeight: FontWeight.w700)),
+        if ('${b['no'] ?? ''}'.isNotEmpty) Text('${b['no']}${'${b['driver'] ?? ''}'.isEmpty ? '' : ' · ${tr('driver')} ${b['driver']}'}', style: const TextStyle(color: C.green, fontWeight: FontWeight.w600)),
         if ('${b['reply'] ?? ''}'.isNotEmpty) Text('${b['reply']}', style: const TextStyle(color: C.muted, fontStyle: FontStyle.italic)),
         Wrap(spacing: 4, children: [
           if (canDecide && (st == 'Requested' || (st == 'Approved' && live))) TextButton(key: Key('vb-decide-$id'), onPressed: () => _decide(b), child: Text(st == 'Requested' ? 'Decide' : 'Change vehicle')),
-          if (live && (mine || canDecide)) TextButton(key: Key('vb-cancel-$id'), style: TextButton.styleFrom(foregroundColor: C.red), onPressed: () => _cancel(b), child: Text('Cancel')),
+          if (live && (mine || canDecide)) TextButton(key: Key('vb-cancel-$id'), style: TextButton.styleFrom(foregroundColor: C.bad), onPressed: () => _cancel(b), child: Text('Cancel')),
         ]),
       ]),
     );
@@ -182,7 +183,7 @@ class _BookingScreenState extends State<BookingScreen> {
     final waiting = rows.where((b) => b['status'] == 'Requested').length;
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: Text('Vehicle Booking', style: const TextStyle(fontWeight: FontWeight.w700)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Vehicle Booking', style: const TextStyle(fontWeight: FontWeight.w600)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       floatingActionButton: s.canEdit('Vehicle Booking') && missing.isEmpty
           ? FloatingActionButton.extended(key: const Key('vb-ask'), onPressed: _ask, icon: const Icon(Icons.add_rounded), label: Text('Ask for a vehicle'))
           : null,
@@ -247,7 +248,7 @@ class _BookingFormState extends State<BookingForm> {
         shadow: false,
         border: C.line,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-        child: Row(children: [const Icon(Icons.schedule_rounded, color: C.green, size: 20), const SizedBox(width: 8), Text('${tr(label)} $v', style: const TextStyle(fontWeight: FontWeight.w700))]),
+        child: Row(children: [const Icon(Icons.schedule_outlined, color: C.green, size: 20), const SizedBox(width: 8), Text('${tr(label)} $v', style: const TextStyle(fontWeight: FontWeight.w600))]),
       ), v);      // (3.209.0) 01:30 PM under it
 
   Future<void> _send() async {
@@ -278,7 +279,7 @@ class _BookingFormState extends State<BookingForm> {
     final s = SessionScope.of(context);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: Text('Ask for a vehicle', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Ask for a vehicle', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('vbf'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         const FormHead('Needed from'),
         DateField(key: const Key('vbf-fdate'), label: 'Date', value: fDate, clear: false, first: DateTime.tryParse(s.today), onChanged: (v) => setState(() => fDate = v)),
@@ -304,9 +305,9 @@ class _BookingFormState extends State<BookingForm> {
           border: C.line,
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            const Icon(Icons.directions_car_rounded, color: C.green),
+            const Icon(Icons.directions_car_outlined, color: C.green),
             const SizedBox(width: 10),
-            Expanded(child: Text(no.isEmpty ? tr('Vehicle wanted – any') : no, style: TextStyle(fontWeight: FontWeight.w700, color: no.isEmpty ? C.faint : C.ink))),
+            Expanded(child: Text(no.isEmpty ? tr('Vehicle wanted – any') : no, style: TextStyle(fontWeight: FontWeight.w600, color: no.isEmpty ? C.faint : C.ink))),
             const Icon(Icons.chevron_right_rounded, color: C.faint),
           ]),
         ),

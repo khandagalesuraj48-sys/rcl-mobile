@@ -29,6 +29,7 @@ import '../ui/widgets.dart';
 import 'machine_form.dart';
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/royal.dart';
 
 Future<void> openAssetMaster(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AssetMasterScreen()));
 
@@ -116,8 +117,8 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
     final miss = ownersNotVendors(base);
     sel.removeWhere((id) => !all.any((m) => m['id'] == id));
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Asset Master', 'ॲसेट मास्टर', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Asset Master', 'ॲसेट मास्टर', size: 20, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('master'), 
           if (can) IconButton(key: const Key('m-add'), tooltip: tr('Add machinery'), onPressed: () => _form(null), icon: const Icon(Icons.add_circle_outline_rounded)),
           PopupMenuButton<String>(
@@ -150,7 +151,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
             Badge(
               isLabelVisible: f.count > 0,
               label: Text('${f.count}'),
-              child: IconButton.filledTonal(key: const Key('m-filters'), tooltip: tr('Filters'), onPressed: () => _filters(s), icon: const Icon(Icons.tune_rounded)),
+              child: IconButton.filledTonal(key: const Key('m-filters'), tooltip: tr('Filters'), onPressed: () => _filters(s), icon: const Icon(Icons.tune_outlined)),
             ),
           ]),
         ),
@@ -173,7 +174,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
         if (miss.isNotEmpty && s.canEdit('Vendor Master'))
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-            child: OutlinedButton.icon(key: const Key('m-mkvend'), onPressed: () => _mkVendors(miss), icon: const Icon(Icons.person_add_alt_rounded), label: Text('Create ${miss.length} vendor${miss.length == 1 ? '' : 's'} from these Owner Names')),
+            child: OutlinedButton.icon(key: const Key('m-mkvend'), onPressed: () => _mkVendors(miss), icon: const Icon(Icons.person_add_alt_outlined), label: Text('Create ${miss.length} vendor${miss.length == 1 ? '' : 's'} from these Owner Names')),
           ),
         Expanded(
           child: rows.isEmpty
@@ -196,7 +197,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
           key: Key('vc-${vc.isEmpty ? 'all' : vc}'),
           selected: f.vc == vc,
           onSelected: (_) => setState(() => f.vc = vc),
-          label: Row(mainAxisSize: MainAxisSize.min, children: [Text(label), const SizedBox(width: 6), Text('$n', style: TextStyle(fontWeight: FontWeight.w800, color: tone))]),
+          label: Row(mainAxisSize: MainAxisSize.min, children: [Text(label), const SizedBox(width: 6), Text('$n', style: TextStyle(fontWeight: FontWeight.w600, color: tone))]),
         ),
       );
 
@@ -218,7 +219,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
         }
       },
       border: on ? C.green : null,
-      color: on ? C.greenSoft : Colors.white,
+      color: on ? C.greenSoft : C.card,
       padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -239,11 +240,11 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(id, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+                Text(id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 Pill(statusText(m), color: inactive ? C.red : C.greenDark, bg: inactive ? C.redSoft : C.greenSoft),
               ]),
-              if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, color: C.muted))),
-              if (early.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(early, style: const TextStyle(fontSize: 12, color: C.faint))),
+              if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: C.muted))),
+              if (early.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(early, style: const TextStyle(fontSize: 13, color: C.faint))),
               const SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 if (fu != 'Diesel') Pill(fu, key: Key('mfuel-$id'), color: C.blue, bg: C.blueSoft),
@@ -256,7 +257,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
                 [if ('${m['owner'] ?? ''}'.isNotEmpty) '${m['owner']}' else 'Vendor not assigned', '${m['ownership'] ?? ''}', '${m['supply'] ?? ''}'].where((x) => x.isNotEmpty).join(' · '),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: vendorAssigned(m) ? C.ink : C.amber),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: vendorAssigned(m) ? C.ink : C.amber),
               ),
             ]),
           ),
@@ -268,10 +269,10 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
   Widget _selBar(List<Map<String, dynamic>> rows) => SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          decoration: BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 12, offset: const Offset(0, -4))]),
+          decoration: BoxDecoration(color: C.card, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 12, offset: const Offset(0, -4))]),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              Expanded(child: Text('${sel.length} selected', key: const Key('m-selcount'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+              Expanded(child: Text('${sel.length} selected', key: const Key('m-selcount'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
               TextButton(
                 key: const Key('m-selall'),
                 onPressed: () => setState(() {
@@ -291,7 +292,7 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
               const SizedBox(width: 8),
               Expanded(child: OutlinedButton(key: const Key('m-seledit'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: busy.isEmpty ? _editMany : null, child: Text('Edit selected'))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton(key: const Key('m-seldel'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: C.red), onPressed: busy.isEmpty ? _deleteMany : null, child: Text('Delete selected'))),
+              Expanded(child: OutlinedButton(key: const Key('m-seldel'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: C.bad), onPressed: busy.isEmpty ? _deleteMany : null, child: Text('Delete selected'))),
             ]),
           ]),
         ),
@@ -306,10 +307,10 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
       builder: (c) => SizedBox(
         height: MediaQuery.of(c).size.height * .86,
         child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(id, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+          Text(id, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text(statusText(m), style: TextStyle(fontWeight: FontWeight.w700, color: m['status'] == 'Inactive' ? C.red : C.greenDark)),
-          if (earlierText(m).isNotEmpty) Text(earlierText(m), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text(statusText(m), style: TextStyle(fontWeight: FontWeight.w600, color: m['status'] == 'Inactive' ? C.red : C.greenDark)),
+          if (earlierText(m).isNotEmpty) Text(earlierText(m), style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 10),
           InfoRow('Machinery Number', '${m['no'] ?? ''}'),
           InfoRow('Machinery Name', '${m['name'] ?? ''}'),
@@ -333,9 +334,9 @@ class _AssetMasterScreenState extends State<AssetMasterScreen> {
           InfoRow('Entered by', '${m['enteredBy'] ?? ''}${'${m['updatedBy'] ?? ''}'.isNotEmpty && m['updatedBy'] != m['enteredBy'] ? ' · edited: ${m['updatedBy']}' : ''}'),
           if (can) ...[
             const SizedBox(height: 18),
-            FilledButton.icon(key: const Key('md-edit'), onPressed: () => Navigator.pop(c, 'edit'), icon: const Icon(Icons.edit_rounded), label: Text('Edit')),
+            FilledButton.icon(key: const Key('md-edit'), onPressed: () => Navigator.pop(c, 'edit'), icon: const Icon(Icons.edit_outlined), label: Text('Edit')),
             const SizedBox(height: 10),
-            OutlinedButton.icon(key: const Key('md-del'), style: OutlinedButton.styleFrom(foregroundColor: C.red), onPressed: () => Navigator.pop(c, 'del'), icon: const Icon(Icons.delete_outline_rounded), label: Text('Delete')),
+            OutlinedButton.icon(key: const Key('md-del'), style: OutlinedButton.styleFrom(foregroundColor: C.bad), onPressed: () => Navigator.pop(c, 'del'), icon: const Icon(Icons.delete_outlined), label: Text('Delete')),
           ],
         ])),
       ),
@@ -640,9 +641,9 @@ class _QrPickState extends State<_QrPick> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const TwoLang('QR labels', 'QR लेबल', size: 20, weight: FontWeight.w700),
+            const TwoLang('QR labels', 'QR लेबल', size: 20, weight: FontWeight.w600),
             const SizedBox(height: 6),
-            Text('A label with a QR code for the machinery – stick it where the driver / operator can reach it. A scan with a phone opens this app on that machinery (after sign-in): Diesel Issue or Log Book entry.', style: const TextStyle(fontSize: 13.5, height: 1.35)),
+            Text('A label with a QR code for the machinery – stick it where the driver / operator can reach it. A scan with a phone opens this app on that machinery (after sign-in): Diesel Issue or Log Book entry.', style: const TextStyle(fontSize: 14, height: 1.35)),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               key: const Key('qr-owner'),
@@ -667,7 +668,7 @@ class _QrPickState extends State<_QrPick> {
               TextButton(key: const Key('qr-tick'), onPressed: () => setState(() => sel.addAll(list.map((m) => '${m['id']}'))), child: Text('Tick all shown')),
               TextButton(key: const Key('qr-untick'), onPressed: () => setState(() => sel.removeAll(list.map((m) => '${m['id']}'))), child: Text('Untick all shown')),
             ]),
-            Text(n == 0 ? 'Nothing ticked' : '$n ticked – $pg page${pg == 1 ? '' : 's'}', key: const Key('qr-count'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            Text(n == 0 ? 'Nothing ticked' : '$n ticked – $pg page${pg == 1 ? '' : 's'}', key: const Key('qr-count'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
           ]),
         ),
         Expanded(
@@ -680,7 +681,7 @@ class _QrPickState extends State<_QrPick> {
                       dense: true,
                       value: sel.contains('${m['id']}'),
                       onChanged: (v) => setState(() => v == true ? sel.add('${m['id']}') : sel.remove('${m['id']}')),
-                      title: Text('${m['id']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      title: Text('${m['id']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text([qrSub(m), qrOwnerOf(m)].where((e) => e.isNotEmpty).join(' · ')),
                     ),
                 ]),
@@ -689,12 +690,12 @@ class _QrPickState extends State<_QrPick> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('8 labels on an A4 page (2 × 4, portrait). Print on sticker paper, or on paper and laminate.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text('8 labels on an A4 page (2 × 4, portrait). Print on sticker paper, or on paper and laminate.', style: const TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 8),
               FilledButton.icon(
                 key: const Key('qr-make'),
                 onPressed: n == 0 ? null : () => Navigator.pop(context, ([for (final m in widget.all) if (sel.contains('${m['id']}')) m], owner)),
-                icon: const Icon(Icons.qr_code_2_rounded),
+                icon: const Icon(Icons.qr_code_2_outlined),
                 label: Text('Make the labels'),
               ),
             ]),
@@ -731,7 +732,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       child: SizedBox(
         height: MediaQuery.of(context).size.height * .82,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-          Text('Filters', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+          Text('Filters', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           PickField(label: 'Ownership', value: f.own, items: kOwnerships, blank: 'All', onChanged: (v) => setState(() => f.own = v)),
           const SizedBox(height: 10),
@@ -745,7 +746,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           const SizedBox(height: 10),
           PickField(label: 'Status', value: f.status, items: const ['Active', 'Inactive'], blank: 'All', onChanged: (v) => setState(() => f.status = v)),
           const SizedBox(height: 14),
-          Text('Machinery on site on at least one day of these dates. Empty = all machinery, also the machinery that left.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.3)),
+          Text('Machinery on site on at least one day of these dates. Empty = all machinery, also the machinery that left.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: DateField(key: const Key('mf-from'), label: 'On site from', value: f.from, onChanged: (v) => setState(() => f.from = v))),
@@ -785,7 +786,7 @@ class _AssetListAskSheetState extends State<_AssetListAskSheet> {
     return SizedBox(
       height: MediaQuery.of(context).size.height * .86,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-        Text('Asset list', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+        Text('Asset list', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         PickField(label: 'List for', value: a.kind == 'date' ? 'One date' : a.kind == 'month' ? 'A month' : 'A period (from – to)', items: const ['One date', 'A month', 'A period (from – to)'], onChanged: (v) => setState(() => a.kind = v == 'One date' ? 'date' : v == 'A month' ? 'month' : 'period')),
         const SizedBox(height: 10),
@@ -799,7 +800,7 @@ class _AssetListAskSheetState extends State<_AssetListAskSheet> {
               final d = await showDatePicker(context: context, initialDate: DateTime(int.parse(a.month.substring(0, 4)), int.parse(a.month.substring(5, 7))), firstDate: DateTime(2015), lastDate: DateTime(2035), initialDatePickerMode: DatePickerMode.year);
               if (d != null) setState(() => a.month = dateKey(d).substring(0, 7));
             },
-            child: Row(children: [const Icon(Icons.calendar_month_rounded, color: C.blue, size: 18), const SizedBox(width: 8), Text('Month: ${a.month.substring(5)}-${a.month.substring(0, 4)}', style: const TextStyle(fontWeight: FontWeight.w700))]),
+            child: Row(children: [const Icon(Icons.calendar_month_outlined, color: C.blue, size: 18), const SizedBox(width: 8), Text('Month: ${a.month.substring(5)}-${a.month.substring(0, 4)}', style: const TextStyle(fontWeight: FontWeight.w600))]),
           ),
         if (a.kind == 'period')
           Row(children: [
@@ -810,7 +811,7 @@ class _AssetListAskSheetState extends State<_AssetListAskSheet> {
         const SizedBox(height: 10),
         PickField(label: 'Ownership', value: a.own, items: kOwnerships, blank: 'All', onChanged: (v) => setState(() => a.own = v)),
         const SizedBox(height: 12),
-        Text('Also print (tick what you need):', style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text('Also print (tick what you need):', style: const TextStyle(fontWeight: FontWeight.w600)),
         tick('Standard Average', a.std, (v) => a.std = v),
         tick('Tax / PUC / Permit / Fitness / Insurance', a.papers, (v) => a.papers = v),
         tick('Make', a.make, (v) => a.make = v),
@@ -839,7 +840,7 @@ class _AssignScreenState extends State<_AssignScreen> {
   String all = '';
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('Assign vendor – ${widget.list.length} asset${widget.list.length == 1 ? '' : 's'}'), actions: withAsk([const GuideButton('master')])),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Assign vendor – ${widget.list.length} asset${widget.list.length == 1 ? '' : 's'}'), actions: withAsk([const GuideButton('master')])),
         body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Expanded(child: PickField(key: const Key('as-all'), label: 'Set all rows to', value: all, items: widget.vendors, blank: '– pick –', onChanged: (v) => setState(() => all = v))),
@@ -856,9 +857,9 @@ class _AssignScreenState extends State<_AssignScreen> {
             Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('${i + 1}. ${m['id']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                Text('${i + 1}. ${m['id']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 Text([m['type'], m['ownership'], 'Owner Name now: ${'${m['owner'] ?? ''}'.isEmpty ? '–' : m['owner']}'].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                 const SizedBox(height: 8),
                 PickField(key: Key('as-${m['id']}'), label: 'Vendor', value: pick['${m['id']}'] ?? '', items: widget.vendors, blank: '– pick –', onChanged: (v) => setState(() => pick['${m['id']}'] = v)),
@@ -925,11 +926,11 @@ class _EditManyScreenState extends State<EditManyScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(one ? 'Edit ${widget.list.first['id']}' : 'Edit ${widget.list.length} machinery'), actions: withAsk([const GuideButton('master')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(one ? 'Edit ${widget.list.first['id']}' : 'Edit ${widget.list.length} machinery'), actions: withAsk([const GuideButton('master')])),
       body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
           one ? 'Change what you need for ${widget.list.first['id']}.' : 'The ${widget.list.length} selected machinery: a value they all share is filled in – change it for all. Boxes marked "different" keep each machinery\'s own value unless you type a new one.',
-          style: const TextStyle(fontSize: 13.5, color: C.muted, height: 1.35),
+          style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35),
         ),
         const SizedBox(height: 12),
         for (final f in kMeFields) Padding(padding: const EdgeInsets.only(bottom: 10), child: box(f)),

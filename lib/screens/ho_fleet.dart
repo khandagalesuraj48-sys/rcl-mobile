@@ -94,14 +94,14 @@ class _HoFleetState extends State<HoFleet> {
     final list = [for (final m in all) if (kind.isEmpty || (m.type.isEmpty ? 'Other' : m.type) == kind) m];
     return Column(key: const Key('ho-fleet'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Expanded(child: Text('${tr('My Fleet')} (${all.length})', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+        Expanded(child: Text('${tr('My Fleet')} (${all.length})', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
         Container(
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final v in const [(false, Icons.view_agenda_rounded, 'List'), (true, Icons.grid_view_rounded, 'Gallery')])
+            for (final v in const [(false, Icons.view_agenda_outlined, 'List'), (true, Icons.grid_view_outlined, 'Gallery')])
               Material(
-                color: grid == v.$1 ? C.green : Colors.transparent,
+                color: grid == v.$1 ? C.brand : Colors.transparent,
                 borderRadius: BorderRadius.circular(11),
                 child: InkWell(
                   key: Key(v.$1 ? 'hf-view-grid' : 'hf-view-list'),
@@ -125,7 +125,7 @@ class _HoFleetState extends State<HoFleet> {
       if (all.isEmpty)
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20)),
           child: Text('No car in this site\'s Asset Master yet.', style: const TextStyle(color: C.muted)),
         )
       else if (grid)
@@ -143,7 +143,7 @@ class _HoFleetState extends State<HoFleet> {
     return Padding(
       padding: const EdgeInsets.only(right: 7),
       child: Material(
-        color: on ? C.green : Colors.white,
+        color: on ? C.brand : C.card,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           key: Key('hf-kind-${k.isEmpty ? 'all' : k}'),
@@ -173,9 +173,9 @@ String _kmNow(Map<String, dynamic>? x) => asNum(x?['kmNow']) != null ? '${fmtNum
 Widget _status(Machine m, Map<String, dynamic>? x) {
   final off = '${x?['status'] ?? m.status}' == 'Inactive';
   return Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(Icons.circle, size: 8, color: off ? C.red : C.green),
+    Icon(Icons.circle_outlined, size: 8, color: off ? C.red : C.green),
     const SizedBox(width: 4),
-    Text(off ? 'Inactive' : 'Active', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: off ? C.red : C.greenDark)),
+    Text(off ? 'Inactive' : 'Active', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: off ? C.red : C.greenDark)),
   ]);
 }
 
@@ -187,7 +187,7 @@ List<Widget> _alerts(String no, int max) {
     const SizedBox(height: 6),
     Wrap(key: Key('hf-va-$no'), children: [
       for (final a in l.take(max)) vehAlertPill(a, size: 11),
-      if (l.length > max) Padding(padding: const EdgeInsets.only(top: 3), child: Text('+${l.length - max} ${tr('more')}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: C.red))),
+      if (l.length > max) Padding(padding: const EdgeInsets.only(top: 3), child: Text('+${l.length - max} ${tr('more')}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.red))),
     ]),
   ];
 }
@@ -211,7 +211,7 @@ class _FleetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final mk = _make(m, x);
     return Material(
-      color: Colors.white,
+      color: C.card,
       borderRadius: BorderRadius.circular(20),
       elevation: 0,
       child: InkWell(
@@ -226,17 +226,17 @@ class _FleetRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ClipRRect(borderRadius: BorderRadius.circular(14), child: AspectRatio(aspectRatio: 4 / 3, child: CarPic(m.id, type: m.type, words: false))),
                 const SizedBox(height: 7),
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(m.id, key: Key('hf-no-${m.id}'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, letterSpacing: .3))),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(m.id, key: Key('hf-no-${m.id}'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: .3))),
               ]),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (mk.isNotEmpty) Text(mk, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                if (m.name.isNotEmpty) Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: mk.isEmpty ? 15 : 14, fontWeight: mk.isEmpty ? FontWeight.w800 : FontWeight.w600, color: mk.isEmpty ? C.ink : C.muted)),
+                if (mk.isNotEmpty) Text(mk, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                if (m.name.isNotEmpty) Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: mk.isEmpty ? 16 : 14, fontWeight: mk.isEmpty ? FontWeight.w600 : FontWeight.w600, color: mk.isEmpty ? C.ink : C.muted)),
                 if (m.type.isNotEmpty) _line(carIcon(m.type), m.type),
-                _line(Icons.local_gas_station_rounded, m.fuel),
-                _line(Icons.speed_rounded, _kmNow(x)),
+                _line(Icons.local_gas_station_outlined, m.fuel),
+                _line(Icons.speed_outlined, _kmNow(x)),
                 const SizedBox(height: 6),
                 _status(m, x),
                 ..._alerts(m.id, 2),
@@ -260,7 +260,7 @@ class _FleetTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final mm = [_make(m, x), m.name].where((v) => v.isNotEmpty).join(' · ');
     return Material(
-      color: Colors.white,
+      color: C.card,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -271,10 +271,10 @@ class _FleetTile extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(m.id, key: Key('hf-no-${m.id}'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: .3))),
-              if (mm.isNotEmpty) Text(mm, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(m.id, key: Key('hf-no-${m.id}'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: .3))),
+              if (mm.isNotEmpty) Text(mm, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 4),
-              Text('${m.fuel} · ${_kmNow(x)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+              Text('${m.fuel} · ${_kmNow(x)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
               const SizedBox(height: 4),
               _status(m, x),
               ..._alerts(m.id, 1),

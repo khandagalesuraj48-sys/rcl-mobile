@@ -30,9 +30,10 @@ import 'hr_me.dart' show hrFace, kMeSky;
 import 'messages.dart' show FileHold, FilesRow, askAttachAny, fileSign, saveFile;
 import 'my_docs.dart' show FileViewer, ViewFile;
 import 'my_work.dart' show WorkScoreScreen, kWorkGold, kWorkSoft, repLine, workAmber, workDay, workGreen, workLook, workRed, workSign, workState;
+import '../ui/tokens.dart';
 
 String _plus(String ymd, int n) => DateTime.parse('${ymd}T00:00:00Z').add(Duration(days: n)).toIso8601String().substring(0, 10);
-Widget _face(String name, {double size = 42}) => hrFace(name, '', size: size, radius: size / 2, bg: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFF14224A), ink: const Color(0xFFF3D889), letters: size * .34);
+Widget _face(String name, {double size = 42}) => hrFace(name, '', size: size, radius: size / 2, bg: C.brand, ink: C.goldOnBrand, letters: size * .34);
 EdgeInsets _pad(BuildContext c) {
   final p = DS.page(MediaQuery.sizeOf(c).width);
   return EdgeInsets.fromLTRB(p, DS.s3, p, DS.s8 + MediaQuery.paddingOf(c).bottom);
@@ -41,8 +42,8 @@ EdgeInsets _pad(BuildContext c) {
 Widget _small(Key key, String en, String mr, VoidCallback? on, {IconData? icon, bool navy = false}) => FilledButton(
       key: key,
       onPressed: on,
-      style: FilledButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 14), elevation: 0, backgroundColor: navy ? (sk.dark ? const Color(0xFF3A3427) : const Color(0xFF14224A)) : (sk.dark ? const Color(0xFF2A2A30) : const Color(0xFFF4F5FA)), foregroundColor: navy ? Colors.white : sk.ink, disabledBackgroundColor: sk.dark ? const Color(0xFF242428) : const Color(0xFFF1F2F6), shape: const StadiumBorder()),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 17, color: navy ? null : workAmber), const SizedBox(width: 5)], Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))]),
+      style: FilledButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 14), elevation: 0, backgroundColor: navy ? (C.brand) : (C.inset), foregroundColor: navy ? Colors.white : sk.ink, disabledBackgroundColor: C.inset, shape: const StadiumBorder()),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 17, color: navy ? null : workAmber), const SizedBox(width: 5)], Text(en, mr: mr, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))]),
     );
 
 /// a person's line in a card
@@ -57,8 +58,8 @@ Widget _line(Widget lead, String a, String b, Widget? end, {Key? key, bool last 
           const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(a, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
-              if (b.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(b, style: TextStyle(fontSize: 12.5, color: red ? workRed : sk.muted, height: 1.3))),
+              m.Text(a, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
+              if (b.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(b, style: TextStyle(fontSize: 13, color: red ? workRed : sk.muted, height: 1.3))),
             ]),
           ),
           if (end != null) ...[const SizedBox(width: DS.s2), end],
@@ -139,8 +140,8 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
             onTap: () => setState(() => only = on ? '' : k),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: DS.s3, horizontal: 4),
-              decoration: sk.box(radius: 18).copyWith(border: on ? Border.all(color: const Color(0xFFDDAD40), width: 1.6) : null),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(v).round()}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 23, fontWeight: FontWeight.w800, color: c)), FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted)))]),
+              decoration: sk.box(radius: 18).copyWith(border: on ? Border.all(color: C.track, width: 1) : null),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(v).round()}', style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: c)), FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)))]),
             ),
           ),
         ),
@@ -157,7 +158,7 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
           if (d != null) ...[
             Row(children: [
               IconButton(key: const Key('wt-prev'), tooltip: wt('The day before', 'आधीचा दिवस'), onPressed: reading ? null : () { day = _plus(day, -1); _load(); }, icon: const Icon(Icons.chevron_left_rounded)),
-              Expanded(child: m.Text(day == today ? wt('Today · ${dayName(day)}', 'आज · ${dayName(day)}') : workDay(day), key: const Key('wt-day'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink))),
+              Expanded(child: m.Text(day == today ? wt('Today · ${dayName(day)}', 'आज · ${dayName(day)}') : workDay(day), key: const Key('wt-day'), textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
               IconButton(key: const Key('wt-next'), tooltip: wt('The next day', 'पुढचा दिवस'), onPressed: reading || day.compareTo(today) >= 0 ? null : () { day = _plus(day, 1); _load(); }, icon: const Icon(Icons.chevron_right_rounded)),
             ]),
             if (j['more'] == true)
@@ -181,14 +182,14 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
                     _face(ws(p['name'])),
                     ws(p['name']),
                     [if (wn(p['before']) > 0) wt('Day ${wn(p['before']).round() + 1} in a row', 'सलग ${wn(p['before']).round() + 1} वा दिवस'), wl(p['left']).map(dutyName).join(', '), if (p['over'] != true && day == today) wt('until ${indiaTime(ws(p['by']))}', '${indiaTime(ws(p['by']))} पर्यंत वेळ', '${indiaTime(ws(p['by']))} तक समय')].join(' · '),
-                    day.compareTo(_plus(today, -1)) < 0 ? null : _small(Key('wt-r-${p['code']}'), told.contains(ws(p['id'])) ? 'Reminded' : 'Remind', told.contains(ws(p['id'])) ? 'आठवण दिली' : 'आठवण द्या', telling.isNotEmpty || told.contains(ws(p['id'])) ? null : () => _remind(p), icon: Icons.notifications_active_rounded),
+                    day.compareTo(_plus(today, -1)) < 0 ? null : _small(Key('wt-r-${p['code']}'), told.contains(ws(p['id'])) ? 'Reminded' : 'Remind', told.contains(ws(p['id'])) ? 'आठवण दिली' : 'आठवण द्या', telling.isNotEmpty || told.contains(ws(p['id'])) ? null : () => _remind(p), icon: Icons.notifications_active_outlined),
                     key: Key('wt-p-${p['code']}'),
                     red: wn(p['before']) > 0,
                     last: i == missing.length - 1,
                     onTap: () => _person(p),
                   ),
               ]),
-            if (only.isEmpty && missing.isEmpty) hrCard(key: const Key('wt-none'), [m.Text(sent.isEmpty && away.isEmpty ? wt('No work is set for your team yet. HR sets it on the web: My Work.', 'तुमच्या टीमसाठी काम अजून ठरवलेले नाही. HR ते web वर ठरवते: My Work.') : sent.isEmpty ? wt('Nobody of your team is at work yet.', 'टीममधील कोणी अजून कामावर नाही.') : wt('Everybody who is at work has sent it.', 'कामावर असलेल्या सगळ्यांनी पाठवले आहे.'), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.35))]),
+            if (only.isEmpty && missing.isEmpty) hrCard(key: const Key('wt-none'), [m.Text(sent.isEmpty && away.isEmpty ? wt('No work is set for your team yet. HR sets it on the web: My Work.', 'तुमच्या टीमसाठी काम अजून ठरवलेले नाही. HR ते web वर ठरवते: My Work.') : sent.isEmpty ? wt('Nobody of your team is at work yet.', 'टीममधील कोणी अजून कामावर नाही.') : wt('Everybody who is at work has sent it.', 'कामावर असलेल्या सगळ्यांनी पाठवले आहे.'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.35))]),
             if ((only.isEmpty || only == 'sent') && sent.isNotEmpty) ...[
               const SizedBox(height: DS.s3),
               hrCard(key: const Key('wt-sent'), [
@@ -257,7 +258,7 @@ class _WorkFilesState extends State<WorkFiles> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       if (ph.isNotEmpty)
         Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-          for (final (i, f) in ph.indexed) GestureDetector(key: Key('wf-$i'), onTap: () => _open(i), child: f['kind'] == 'pdf' ? Container(width: 104, height: 104, padding: const EdgeInsets.all(DS.s2), decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.picture_as_pdf_rounded, size: 34, color: sk.link), const SizedBox(height: 4), m.Text(ws(f['name']), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: sk.ink))])) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(ws(f['url']), width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: sk.dark ? const Color(0xFF2E2E33) : const Color(0xFFDDE3EE), child: Icon(Icons.image_outlined, color: sk.muted))))),
+          for (final (i, f) in ph.indexed) GestureDetector(key: Key('wf-$i'), onTap: () => _open(i), child: f['kind'] == 'pdf' ? Container(width: 104, height: 104, padding: const EdgeInsets.all(DS.s2), decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.picture_as_pdf_outlined, size: 34, color: sk.link), const SizedBox(height: 4), m.Text(ws(f['name']), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: sk.ink))])) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(ws(f['url']), width: 104, height: 104, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 104, height: 104, color: C.inset, child: Icon(Icons.image_outlined, color: sk.muted))))),
         ]),
       for (final (i, f) in l.where((f) => f['kind'] == 'file').indexed)
         InkWell(
@@ -271,8 +272,8 @@ class _WorkFilesState extends State<WorkFiles> {
             constraints: const BoxConstraints(minHeight: 48),
             margin: const EdgeInsets.only(top: DS.s2),
             padding: const EdgeInsets.symmetric(horizontal: DS.s3),
-            decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(fileSign('file', ws(f['name'])), size: 24, color: sk.link), const SizedBox(width: DS.s2 + 2), Flexible(child: m.Text(ws(f['name']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink))), const SizedBox(width: DS.s2 + 2), Icon(Icons.download_rounded, size: 21, color: sk.muted)]),
+            decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(14)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(fileSign('file', ws(f['name'])), size: 24, color: sk.link), const SizedBox(width: DS.s2 + 2), Flexible(child: m.Text(ws(f['name']), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))), const SizedBox(width: DS.s2 + 2), Icon(Icons.download_outlined, size: 21, color: sk.muted)]),
           ),
         ),
       for (final (i, v) in l.where((f) => f['kind'] == 'voice').indexed)
@@ -283,7 +284,7 @@ class _WorkFilesState extends State<WorkFiles> {
               await launchUrl(Uri.parse(ws(v['url'])), mode: LaunchMode.externalApplication);
             } catch (_) {/* no player on this phone */}
           },
-          icon: const Icon(Icons.play_circle_outline_rounded, size: 21),
+          icon: const Icon(Icons.play_circle_outlined, size: 21),
           label: Text('Hear the voice', mr: 'आवाज ऐका'),
         ),
       if (l.isEmpty) m.Text(wt('The files are not there any more.', 'Files आता उपलब्ध नाहीत.'), style: TextStyle(fontSize: 13, color: sk.muted)),
@@ -308,10 +309,10 @@ class PersonWorkScreen extends StatelessWidget {
           () {
             final r = i['rep'] is Map ? i['rep'] as Map : null, say = r == null ? '' : [ws(r['why']), if (r['auto'] != true) ws(r['note'])].where((x) => x.isNotEmpty).join('\n');
             return hrCard(key: Key('wp-i-${i['id']}'), [
-              Row(children: [workSign(workLook(i), size: 38), const SizedBox(width: DS.s3), Expanded(child: m.Text(dutyName(i), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25))), workState(r)]),
+              Row(children: [workSign(workLook(i), size: 38), const SizedBox(width: DS.s3), Expanded(child: m.Text(dutyName(i), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25))), workState(r)]),
               const SizedBox(height: DS.s2),
-              m.Text(r == null ? wt('Not sent', 'पाठवले नाही') : repLine(i, r), style: TextStyle(fontSize: 13, fontWeight: r == null ? FontWeight.w700 : FontWeight.w400, color: r == null ? workRed : sk.muted, height: 1.35)),
-              if (say.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(say, style: TextStyle(fontSize: 15, color: sk.ink, height: 1.4))),
+              m.Text(r == null ? wt('Not sent', 'पाठवले नाही') : repLine(i, r), style: TextStyle(fontSize: 13, fontWeight: r == null ? FontWeight.w600 : FontWeight.w400, color: r == null ? workRed : sk.muted, height: 1.35)),
+              if (say.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(say, style: TextStyle(fontSize: 16, color: sk.ink, height: 1.4))),
               if (r != null && (wn(r['photos']) > 0 || r['voice'] == true)) Padding(padding: const EdgeInsets.only(top: DS.s3), child: WorkFiles(ask: ask, of: {'report': r['id']}, title: dutyName(i))),
             ]);
           }(),
@@ -449,7 +450,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
           padding: const EdgeInsets.fromLTRB(DS.s4 - 2, DS.s2, DS.s2, DS.s2),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.line)),
           child: Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [m.Text(label, style: TextStyle(fontSize: 12.5, color: sk.muted)), m.Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [m.Text(label, style: TextStyle(fontSize: 13, color: sk.muted)), m.Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))])),
             if (off != null) IconButton(key: Key('$k-x'), tooltip: wt('Remove', 'काढा', 'हटाएँ'), onPressed: off, icon: Icon(Icons.close_rounded, size: 18, color: sk.muted)) else Padding(padding: const EdgeInsets.only(right: DS.s2), child: Icon(i, size: 20, color: waitInk())),
           ]),
         ),
@@ -463,19 +464,19 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
       backgroundColor: sk.bg,
       appBar: RoyalHead(title: edit ? wt('Edit Task', 'काम बदला', 'काम बदलें') : wt('New Task', 'नवीन काम', 'नया काम')),
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? const Color(0xFFEFE6CC)))),
+        decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? C.line))),
         padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s3 + MediaQuery.viewPaddingOf(context).bottom),
         child: ListenableBuilder(listenable: hold, builder: (_, __) => rkButton(edit ? wt('Save', 'Save करा', 'Save करें') : n > 1 ? wt('Assign To $n People', '$n जणांना द्या', '$n लोगों को दें') : wt('Assign Task', 'काम द्या', 'काम दें'), key: const Key('wg-send'), height: 52, size: 16, busy: busy, onTap: hold.busy ? null : _give)),
       ),
       body: ListView(key: const Key('wg-page'), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: EdgeInsets.fromLTRB(pad, DS.s4, pad, DS.s6), children: [
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s3), child: InfoLine(err, bad: true, help: false, key: const Key('wg-err'))),
         _card([
-          TextField(key: const Key('wg-what'), controller: what, enabled: !busy, minLines: 1, maxLines: 5, maxLength: 500, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink), decoration: hrInput(label: wt('Task', 'काम', 'काम')).copyWith(counterText: '')),
+          TextField(key: const Key('wg-what'), controller: what, enabled: !busy, minLines: 1, maxLines: 5, maxLength: 500, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink), decoration: hrInput(label: wt('Task', 'काम', 'काम')).copyWith(counterText: '')),
           const SizedBox(height: DS.s3),
-          TextField(key: const Key('wg-more'), controller: more, enabled: !busy, minLines: 2, maxLines: 8, maxLength: 2000, keyboardType: TextInputType.multiline, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 15, color: sk.ink), decoration: hrInput(label: wt('Details (optional)', 'माहिती (हवी असेल तर)', 'जानकारी (चाहें तो)')).copyWith(counterText: '')),
+          TextField(key: const Key('wg-more'), controller: more, enabled: !busy, minLines: 2, maxLines: 8, maxLength: 2000, keyboardType: TextInputType.multiline, textCapitalization: TextCapitalization.sentences, style: TextStyle(fontSize: 16, color: sk.ink), decoration: hrInput(label: wt('Details (optional)', 'माहिती (हवी असेल तर)', 'जानकारी (चाहें तो)')).copyWith(counterText: '')),
           const SizedBox(height: DS.s3),
           LayoutBuilder(builder: (_, b) {
-            final d = _pick('wg-due', wt('Last Date', 'शेवटची तारीख', 'अंतिम तारीख'), dayName(due), Icons.event_rounded, _date), c = _pick('wg-time', wt('Time', 'वेळ', 'समय'), time.isEmpty ? wt('Any time', 'कधीही', 'कभी भी') : ampm(time), Icons.schedule_rounded, _clock, off: time.isEmpty ? null : () => setState(() => time = ''));
+            final d = _pick('wg-due', wt('Last Date', 'शेवटची तारीख', 'अंतिम तारीख'), dayName(due), Icons.event_outlined, _date), c = _pick('wg-time', wt('Time', 'वेळ', 'समय'), time.isEmpty ? wt('Any time', 'कधीही', 'कभी भी') : ampm(time), Icons.schedule_outlined, _clock, off: time.isEmpty ? null : () => setState(() => time = ''));
             return b.maxWidth < 270 ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [d, const SizedBox(height: DS.s2), c]) : Row(children: [Expanded(child: d), const SizedBox(width: DS.s2), Expanded(child: c)]);
           }),
         ]),
@@ -483,16 +484,16 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
           _card([
             Row(children: [
               Expanded(child: m.Text(wt('Assign To', 'कोणाला', 'किसे'), style: royal(16.5, sk.ink))),
-              TextButton(key: const Key('wg-to'), onPressed: busy ? null : _who, style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: waitInk()), child: m.Text(wt('+ Add People', '+ लोक जोडा', '+ लोग जोड़ें'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
+              TextButton(key: const Key('wg-to'), onPressed: busy ? null : _who, style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: waitInk()), child: m.Text(wt('+ Add People', '+ लोक जोडा', '+ लोग जोड़ें'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
             ]),
-            if (to.isEmpty) m.Text(wt('One or many people', 'एक किंवा अनेक जण', 'एक या कई लोग'), style: TextStyle(fontSize: 13.5, color: sk.muted)),
+            if (to.isEmpty) m.Text(wt('One or many people', 'एक किंवा अनेक जण', 'एक या कई लोग'), style: TextStyle(fontSize: 14, color: sk.muted)),
             if (to.isNotEmpty)
               Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
                 for (final p in to)
                   Container(
                     key: Key('wg-p-${p['code']}'),
                     padding: const EdgeInsets.only(left: 4),
-                    decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(22)),
+                    decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(22)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       rkFace(ws(p['name']), ws(p['photo']), size: 34),
                       const SizedBox(width: DS.s2),
@@ -508,18 +509,18 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
           const SizedBox(height: DS.s3),
           if (rec >= 0)
             Row(children: [
-              Icon(Icons.fiber_manual_record_rounded, size: 15, color: lateInk()),
+              Icon(Icons.fiber_manual_record_outlined, size: 15, color: lateInk()),
               const SizedBox(width: DS.s2),
               Expanded(child: m.Text('${rec ~/ 60}:${(rec % 60).toString().padLeft(2, '0')}', key: const Key('wg-rec'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
-              IconButton(key: const Key('wg-mic-x'), tooltip: wt('Delete', 'काढा', 'हटाएँ'), onPressed: () => _micEnd(false), icon: Icon(Icons.delete_outline_rounded, color: lateInk())),
+              IconButton(key: const Key('wg-mic-x'), tooltip: wt('Delete', 'काढा', 'हटाएँ'), onPressed: () => _micEnd(false), icon: Icon(Icons.delete_outlined, color: lateInk())),
               const SizedBox(width: DS.s2),
               SizedBox(width: 110, child: rkButton(wt('Add', 'जोडा', 'जोड़ें'), key: const Key('wg-mic-ok'), icon: Icons.check_rounded, height: 44, size: 14, onTap: () => _micEnd(true))),
             ])
           else
             Row(children: [
-              Expanded(child: rkButton(wt('Any File', 'कोणतीही file', 'कोई भी file'), key: const Key('wg-file'), kind: RK.line, icon: Icons.attach_file_rounded, height: 48, size: 14, onTap: busy ? null : _attach)),
+              Expanded(child: rkButton(wt('Any File', 'कोणतीही file', 'कोई भी file'), key: const Key('wg-file'), kind: RK.line, icon: Icons.attach_file_outlined, height: 48, size: 14, onTap: busy ? null : _attach)),
               const SizedBox(width: DS.s2 + 2),
-              Expanded(child: rkButton(wt('Voice Note', 'आवाज', 'आवाज़'), key: const Key('wg-mic'), kind: RK.line, icon: Icons.mic_rounded, height: 48, size: 14, onTap: busy ? null : _mic)),
+              Expanded(child: rkButton(wt('Voice Note', 'आवाज', 'आवाज़'), key: const Key('wg-mic'), kind: RK.line, icon: Icons.mic_outlined, height: 48, size: 14, onTap: busy ? null : _mic)),
             ]),
         ]),
       ]),
@@ -594,7 +595,7 @@ class _PickPeopleScreenState extends State<PickPeopleScreen> {
       bottomNavigationBar: widget.one
           ? null
           : Container(
-              decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.cardLine ?? const Color(0xFFEFE6CC)))),
+              decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.cardLine ?? C.line))),
               padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s3 + MediaQuery.viewPaddingOf(context).bottom),
               child: rkButton(n == 1 ? wt('Choose 1 Person', '1 व्यक्ती निवडा', '1 व्यक्ति चुनें') : wt('Choose $n People', '$n जण निवडा', '$n लोग चुनें'), key: const Key('ww-ok'), height: 52, size: 16, onTap: n == 0 ? null : () => Navigator.of(context).pop([...on])),
             ),
@@ -639,8 +640,8 @@ class _PickPeopleScreenState extends State<PickPeopleScreen> {
                         child: Row(children: [
                           rkFace(ws(p['name']), ws(p['photo']), size: 46),
                           const SizedBox(width: DS.s3),
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(ws(p['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.6, fontWeight: FontWeight.w800, color: sk.ink)), m.Text(at.isEmpty ? ws(p['code']) : at, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, color: sk.muted, height: 1.35))])),
-                          if (!widget.one) Icon(yes ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 26, color: yes ? const Color(0xFFC08E27) : sk.faint),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(ws(p['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)), m.Text(at.isEmpty ? ws(p['code']) : at, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))])),
+                          if (!widget.one) Icon(yes ? Icons.check_circle_outlined : Icons.radio_button_unchecked_outlined, size: 26, color: yes ? C.gold : sk.faint),
                         ]),
                       ),
                     );
@@ -707,17 +708,17 @@ class _WorkSummaryScreenState extends State<WorkSummaryScreen> {
           if (d != null) ...[
             Row(children: [
               IconButton(key: const Key('wy-prev'), tooltip: wt('The day before', 'आधीचा दिवस'), onPressed: reading ? null : () { day = _plus(day, -1); _load(); }, icon: const Icon(Icons.chevron_left_rounded)),
-              Expanded(child: m.Text('${workDay(day)} · ${wt('all sites', 'सगळ्या sites')}', key: const Key('wy-day'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink))),
+              Expanded(child: m.Text('${workDay(day)} · ${wt('all sites', 'सगळ्या sites')}', key: const Key('wy-day'), textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
               IconButton(key: const Key('wy-next'), tooltip: wt('The next day', 'पुढचा दिवस'), onPressed: reading || day.compareTo(today) >= 0 ? null : () { day = _plus(day, 1); _load(); }, icon: const Icon(Icons.chevron_right_rounded)),
             ]),
             Container(
               key: const Key('wy-total'),
               padding: const EdgeInsets.symmetric(horizontal: DS.s5, vertical: DS.s4),
-              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0C1533), Color(0xFF1D3478)]), borderRadius: BorderRadius.circular(22)),
+              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brandLift]), borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [FittedBox(fit: BoxFit.scaleDown, child: m.Text(wt('${wn(t['sent']).round()} of ${wn(t['n']).round()}', '${wn(t['n']).round()} पैकी ${wn(t['sent']).round()}', '${wn(t['n']).round()} में से ${wn(t['sent']).round()}'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 26, fontWeight: FontWeight.w800, color: kWorkGold))), Text('reports submitted', mr: 'reports आले', style: const TextStyle(fontSize: 13.5, color: kWorkSoft))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [FittedBox(fit: BoxFit.scaleDown, child: m.Text(wt('${wn(t['sent']).round()} of ${wn(t['n']).round()}', '${wn(t['n']).round()} पैकी ${wn(t['sent']).round()}', '${wn(t['n']).round()} में से ${wn(t['sent']).round()}'), style: const TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: kWorkGold))), Text('reports submitted', mr: 'reports आले', style: const TextStyle(fontSize: 14, color: kWorkSoft))])),
                 const SizedBox(width: DS.s3),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(t['overdue']).round()}', style: const TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)), Text('tasks overdue', mr: 'कामांची तारीख गेली', style: const TextStyle(fontSize: 13, color: kWorkSoft))]),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [m.Text('${wn(t['overdue']).round()}', style: const TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white)), Text('tasks overdue', mr: 'कामांची तारीख गेली', style: const TextStyle(fontSize: 13, color: kWorkSoft))]),
               ]),
             ),
             const SizedBox(height: DS.s3),
@@ -730,9 +731,9 @@ class _WorkSummaryScreenState extends State<WorkSummaryScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   decoration: BoxDecoration(border: i == sites.length - 1 ? null : Border(bottom: BorderSide(color: sk.hair))),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                    Row(children: [Expanded(child: m.Text(ws(x['name']), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: sk.ink))), m.Text('${wn(x['sent']).round()}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: workGreen)), m.Text(' / ${wn(x['n']).round()}', style: TextStyle(fontSize: 14.5, color: sk.muted))]),
+                    Row(children: [Expanded(child: m.Text(ws(x['name']), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))), m.Text('${wn(x['sent']).round()}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: workGreen)), m.Text(' / ${wn(x['n']).round()}', style: TextStyle(fontSize: 14, color: sk.muted))]),
                     const SizedBox(height: 8),
-                    ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(value: wn(x['n']) == 0 ? 0 : (wn(x['sent']) / wn(x['n'])).toDouble(), minHeight: 7, backgroundColor: sk.dark ? const Color(0xFF4A2B29) : const Color(0xFFF6D5D1), color: const Color(0xFF223978))),
+                    ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(value: wn(x['n']) == 0 ? 0 : (wn(x['sent']) / wn(x['n'])).toDouble(), minHeight: 7, backgroundColor: C.badSoft, color: C.tick)),
                   ]),
                 ),
             ]),

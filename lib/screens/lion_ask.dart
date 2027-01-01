@@ -20,6 +20,8 @@ import '../ui/scope.dart';
 import '../ui/t.dart';
 import 'attendance.dart' show hrModule, hrSite;
 import 'consent_gate.dart' show aiConsent;
+import '../ui/tokens.dart';
+import '../ui/royal.dart';
 
 /// Is Lion Ask's one door on for him (the Portal asked at most once in 2 minutes, for this person and site).
 class LionDoor {
@@ -223,15 +225,14 @@ class _LionAskScreenState extends State<LionAskScreen> {
     final parts = s.split('**');
     for (var i = 0; i < parts.length; i++) {
       if (parts[i].isEmpty) continue;
-      out.add(TextSpan(text: parts[i], style: i.isOdd ? base.copyWith(fontWeight: FontWeight.w700) : base));
+      out.add(TextSpan(text: parts[i], style: i.isOdd ? base.copyWith(fontWeight: FontWeight.w600) : base));
     }
     return out;
   }
 
   Widget _bubble(_Msg x, double w) {
-    final dark = sk.dark;
-    final bg = x.me ? sk.accent : x.err ? (dark ? const Color(0xFF3A1F1D) : const Color(0xFFFDE8E6)) : sk.card;
-    final ink = x.me ? sk.onAccent : x.err ? (dark ? const Color(0xFFFF9A90) : const Color(0xFFB3261E)) : sk.ink;
+    final bg = x.me ? sk.accent : x.err ? (C.badSoft) : sk.card;
+    final ink = x.me ? sk.onAccent : x.err ? (C.bad) : sk.ink;
     final base = TextStyle(fontSize: DS.fs, height: 1.4, color: x.wait && x.text.length < 20 ? sk.faint : ink);
     return Align(
       alignment: x.me ? Alignment.centerRight : Alignment.centerLeft,
@@ -239,7 +240,7 @@ class _LionAskScreenState extends State<LionAskScreen> {
         constraints: BoxConstraints(maxWidth: w * (x.me ? .82 : .92)),
         margin: const EdgeInsets.only(bottom: DS.s2),
         padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s3),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(DS.rCard), border: x.me ? null : Border.all(color: sk.line)),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(DS.rCard), border: x.me ? null : Border.all(color: sk.line)),
         child: m.Text.rich(TextSpan(children: _spans(x.text, base))),
       ),
     );
@@ -250,7 +251,7 @@ class _LionAskScreenState extends State<LionAskScreen> {
     final w = MediaQuery.of(context).size.width, pad = DS.page(w);
     return Scaffold(
       backgroundColor: sk.bg,
-      appBar: AppBar(
+      appBar: AppBar(flexibleSpace: const BarGround(), 
         title: const Text('Ask Lion', mr: 'Lion ला विचारा'),
         actions: [
           IconButton(key: const Key('la-new'), tooltip: 'New chat', onPressed: busy ? null : _newChat, icon: const Icon(Icons.add_comment_outlined)),
@@ -283,7 +284,7 @@ class _LionAskScreenState extends State<LionAskScreen> {
           ),
           Container(
             padding: EdgeInsets.fromLTRB(pad, DS.s2, pad, DS.s2),
-            decoration: BoxDecoration(color: sk.card, border: Border(top: BorderSide(color: sk.line))),
+            decoration: BoxDecoration(color: fillOf(sk.card), border: Border(top: BorderSide(color: sk.line))),
             child: Row(children: [
               Expanded(
                 child: TextField(
@@ -306,7 +307,7 @@ class _LionAskScreenState extends State<LionAskScreen> {
               SizedBox(
                 width: DS.ctlTouch,
                 height: DS.ctlTouch,
-                child: IconButton.filled(key: const Key('la-send'), tooltip: 'Send', onPressed: busy ? null : _send, icon: const Icon(Icons.send_rounded, size: 20)),
+                child: IconButton.filled(key: const Key('la-send'), tooltip: 'Send', onPressed: busy ? null : _send, icon: const Icon(Icons.send_outlined, size: 20)),
               ),
             ]),
           ),

@@ -222,7 +222,7 @@ void main() {
             side: .07,
             bottom: (_) => SplashPanel(children: [
               const SizedBox(key: Key('card-top'), height: 200),
-              SplashButton(key: const Key('card-btn'), label: const Text('Unlock'), icon: Icons.fingerprint_rounded, onPressed: () {}),
+              SplashButton(key: const Key('card-btn'), label: const Text('Unlock'), icon: Icons.fingerprint_outlined, onPressed: () {}),
             ]),
           ),
         ),

@@ -96,10 +96,10 @@ void main() {
     expect(find.text('Happy New Year.'), findsOneWidget);
     expect(find.textContaining('Corner'), findsNothing);
     expect(k('lion-bday'), findsNothing, reason: 'nobody\'s birthday');
-    expect(find.descendant(of: k('lion-sound'), matching: find.byIcon(Icons.volume_off_rounded)), findsOneWidget, reason: 'silent until he asks');
+    expect(find.descendant(of: k('lion-sound'), matching: find.byIcon(Icons.volume_off_outlined)), findsOneWidget, reason: 'silent until he asks');
     await t.tap(k('lion-sound'));
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.descendant(of: k('lion-sound'), matching: find.byIcon(Icons.volume_up_rounded)), findsOneWidget);
+    expect(find.descendant(of: k('lion-sound'), matching: find.byIcon(Icons.volume_up_outlined)), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
     await calm(t);
     expect(find.text('New Lion.'), findsOneWidget, reason: 'by itself');

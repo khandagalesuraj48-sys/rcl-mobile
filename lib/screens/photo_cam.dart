@@ -16,7 +16,6 @@ import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../core/pop_hold.dart';
-import '../core/lang.dart' show Lang;
 import '../core/scan_rules.dart' show turnOf;
 import '../ui/t.dart';
 import '../ui/theme.dart';
@@ -244,14 +243,14 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver, PopHol
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
             child: Row(children: [
               IconButton(key: const Key('pc-close'), tooltip: tr('Close'), onPressed: _leave, icon: const Icon(Icons.close_rounded, color: Colors.white)),
-              Expanded(child: Text(widget.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700))),
-              IconButton(key: const Key('pc-light'), tooltip: tr('Light'), onPressed: c == null || done ? null : _torch, icon: Icon(torch ? Icons.flash_on_rounded : Icons.flash_off_rounded, color: done ? Colors.transparent : (torch ? C.amber : Colors.white))),
+              Expanded(child: Text(widget.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600))),
+              IconButton(key: const Key('pc-light'), tooltip: tr('Light'), onPressed: c == null || done ? null : _torch, icon: Icon(torch ? Icons.flash_on_outlined : Icons.flash_off_outlined, color: done ? Colors.transparent : (torch ? C.amber : Colors.white))),
             ]),
           ),
           Expanded(
             child: Center(
               child: done
-                  ? InteractiveViewer(maxScale: 5, child: Image.file(File(shot), key: const Key('pc-shot'), fit: BoxFit.contain, cacheWidth: 1280, errorBuilder: (_, __, ___) => const Icon(Icons.image_rounded, color: Colors.white54, size: 60)))
+                  ? InteractiveViewer(maxScale: 5, child: Image.file(File(shot), key: const Key('pc-shot'), fit: BoxFit.contain, cacheWidth: 1280, errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: Colors.white54, size: 60)))
                   : c == null || !c.value.isInitialized
                       ? const CircularProgressIndicator(color: Colors.white)
                       : CameraPreview(c, child: LayoutBuilder(builder: (context, box) {
@@ -270,7 +269,7 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver, PopHol
                                   left: 0,
                                   right: 0,
                                   bottom: 10,
-                                  child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)), child: Text('${zoom.toStringAsFixed(1)}×', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)))),
+                                  child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)), child: Text('${zoom.toStringAsFixed(1)}×', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)))),
                                 ),
                             ]),
                           );
@@ -297,7 +296,7 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver, PopHol
                         child: FilledButton.icon(
                           key: const Key('pc-use'),
                           onPressed: () => _leave(Shot(shot, shotTurn)),
-                          style: FilledButton.styleFrom(backgroundColor: C.green, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                          style: FilledButton.styleFrom(backgroundColor: C.brand, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                           icon: const Icon(Icons.check_rounded),
                           label: FittedBox(child: Text(_w('Use photo', 'हा फोटो वापरा', 'यह फोटो लें'))),
                         ),
@@ -314,9 +313,9 @@ class _PhotoCamState extends State<PhotoCam> with WidgetsBindingObserver, PopHol
                         child: Container(
                           width: 76,
                           height: 76,
-                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 4)),
+                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.card, width: 4)),
                           padding: const EdgeInsets.all(5),
-                          child: taking ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 3) : Container(decoration: BoxDecoration(shape: BoxShape.circle, color: c == null ? Colors.white38 : Colors.white)),
+                          child: taking ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 3) : Container(decoration: BoxDecoration(shape: BoxShape.circle, color: c == null ? Colors.white38 : C.card)),
                         ),
                       ),
                     ),

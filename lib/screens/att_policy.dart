@@ -33,15 +33,15 @@ String leaveFirst(Object? notice) => notice is Map && RegExp(r'^\d{4}-\d{2}-\d{2
 
 /// The words of a blocked day – both languages, always (the owner's own words come from the server).
 Widget bothWords(Object? words, {Key? key}) {
-  final w = words is Map ? words : const {}, dark = sk.dark, ink = dark ? const Color(0xFFF3E2B6) : const Color(0xFF6B4500);
+  final w = words is Map ? words : const {}, ink = C.gold;
   return Container(
     key: key,
     width: double.infinity,
     padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-    decoration: BoxDecoration(color: dark ? const Color(0xFF2A2418) : const Color(0xFFFFF6E5), borderRadius: BorderRadius.circular(16), border: Border.all(color: dark ? const Color(0xFF5A4A26) : const Color(0xFFF1D9A6))),
+    decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      if ('${w['mr'] ?? ''}'.isNotEmpty) m.Text('${w['mr']}', style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w700, color: ink)),
-      if ('${w['en'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text('${w['en']}', style: TextStyle(fontSize: 13.5, height: 1.4, color: ink))),
+      if ('${w['mr'] ?? ''}'.isNotEmpty) m.Text('${w['mr']}', style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: ink)),
+      if ('${w['en'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text('${w['en']}', style: TextStyle(fontSize: 14, height: 1.4, color: ink))),
     ]),
   );
 }
@@ -94,11 +94,11 @@ class _LeaveCalState extends State<LeaveCal> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               gradient: on ? sk.fill : null,
-              color: on ? null : off ? sk.line.withValues(alpha: .45) : sk.card,
+              color: on ? null : off ? sk.line.withValues(alpha: .45) : fillOf(sk.card),
               borderRadius: BorderRadius.circular(11),
               border: Border.all(color: on || off ? Colors.transparent : sk.line),
             ),
-            child: m.Text('$n', style: TextStyle(fontSize: 14.5, fontWeight: off ? FontWeight.w400 : FontWeight.w700, color: on ? Sk.goldInk : off ? sk.faint : sk.ink, decoration: off ? TextDecoration.lineThrough : null)),
+            child: m.Text('$n', style: TextStyle(fontSize: 14, fontWeight: off ? FontWeight.w400 : FontWeight.w600, color: on ? Sk.goldInk : off ? sk.faint : sk.ink, decoration: off ? TextDecoration.lineThrough : null)),
           ),
         ),
       );
@@ -111,14 +111,14 @@ class _LeaveCalState extends State<LeaveCal> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           arrow('lcal-prev', Icons.chevron_left_rounded, prev, -1),
-          Expanded(child: m.Text('${_mon[month.month - 1]} ${month.year}', key: const Key('lcal-month'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
+          Expanded(child: m.Text('${_mon[month.month - 1]} ${month.year}', key: const Key('lcal-month'), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
           arrow('lcal-next', Icons.chevron_right_rounded, next, 1),
         ]),
-        Row(children: [for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Expanded(child: m.Text(w, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sk.muted)))]),
+        Row(children: [for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Expanded(child: m.Text(w, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)))]),
         for (var r = 0; r * 7 < lead + days; r++) Row(children: [for (var c = 0; c < 7; c++) Expanded(child: cell(r * 7 + c - lead + 1))]),
         const SizedBox(height: 8),
-        m.Text('Earliest available leave date: ${_dmy(widget.first)}', key: const Key('lcal-first'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.ink)),
-        m.Text('${_dmy(widget.first)} पासून रजा उपलब्ध', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+        m.Text('Earliest available leave date: ${_dmy(widget.first)}', key: const Key('lcal-first'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink)),
+        m.Text('${_dmy(widget.first)} पासून रजा उपलब्ध', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: sk.muted)),
       ]),
     );
   }
@@ -133,7 +133,7 @@ Widget emergencyLink(BuildContext context, HrAsk ask, String today, {Key key = c
         if (ok) done?.call();
       },
       icon: const Icon(Icons.medical_services_outlined, size: 19),
-      label: m.Text(_t('Medical or unavoidable emergency? Ask HR', 'वैद्यकीय किंवा तातडीचे कारण? HR ला विचारा'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+      label: m.Text(_t('Medical or unavoidable emergency? Ask HR', 'वैद्यकीय किंवा तातडीचे कारण? HR ला विचारा'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
     );
 
 /// The form of a special request ([kind] 'leave' / 'day'); true = sent.
@@ -236,8 +236,8 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
             constraints: const BoxConstraints(minHeight: 44),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            decoration: BoxDecoration(color: on ? sk.blank : sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? const Color(0xFFDDAD40) : sk.line, width: on ? 1.4 : 1)),
-            child: m.Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: on ? sk.ink : sk.muted)),
+            decoration: BoxDecoration(color: on ? fillOf(sk.blank) : fillOf(sk.card), borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? C.brandInk : sk.line, width: on ? 1.4 : 1)),
+            child: m.Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? sk.ink : sk.muted)),
           ),
         );
     Widget box(String key, String text, IconData icon, VoidCallback tap) => GestureDetector(
@@ -246,8 +246,8 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
           onTap: busy ? null : tap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
-            child: Row(children: [Expanded(child: m.Text(text, style: TextStyle(fontSize: 15, color: sk.ink))), Icon(icon, size: 19, color: sk.faint)]),
+            decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
+            child: Row(children: [Expanded(child: m.Text(text, style: TextStyle(fontSize: 16, color: sk.ink))), Icon(icon, size: 19, color: sk.faint)]),
           ),
         );
     Future<void> time(bool isIn) async {
@@ -274,7 +274,7 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
           hrField('Cause', 'कारणाचा प्रकार', Row(children: [for (final (i, c) in causes.indexed) Expanded(child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : 8), child: chip('sp-c-${c.$1}', c.$2, cause == c.$1, () => cause = c.$1)))])),
           gap,
           if (_isDay) ...[
-            hrField('Day', 'दिवस', box('sp-from', _dmy(from), Icons.calendar_month_rounded, () => _pick(true))),
+            hrField('Day', 'दिवस', box('sp-from', _dmy(from), Icons.calendar_month_outlined, () => _pick(true))),
             gap,
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: hrField('IN', '', box('sp-in', tin.isEmpty ? _t('Select', 'निवडा') : hm12(tin), Icons.expand_more_rounded, () => time(true)))),
@@ -288,9 +288,9 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 child: Row(children: [
-                  Icon(next ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 22, color: next ? sk.accent : sk.faint),
+                  Icon(next ? Icons.check_box_outlined : Icons.check_box_outline_blank_outlined, size: 22, color: next ? sk.accent : sk.faint),
                   const SizedBox(width: 8),
-                  Expanded(child: m.Text(_t('OUT on the next day (night shift)', 'OUT दुसऱ्या दिवशी (रात्रपाळी)'), style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                  Expanded(child: m.Text(_t('OUT on the next day (night shift)', 'OUT दुसऱ्या दिवशी (रात्रपाळी)'), style: TextStyle(fontSize: 14, color: sk.muted))),
                 ]),
               ),
             ),
@@ -307,15 +307,15 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
             ]),
             gap,
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: hrField('From', 'पासून', box('sp-from', _dmy(from), Icons.calendar_month_rounded, () => _pick(true)))),
-              if (part == 'full') ...[const SizedBox(width: 10), Expanded(child: hrField('To', 'पर्यंत', box('sp-to', _dmy(to), Icons.calendar_month_rounded, () => _pick(false))))],
+              Expanded(child: hrField('From', 'पासून', box('sp-from', _dmy(from), Icons.calendar_month_outlined, () => _pick(true)))),
+              if (part == 'full') ...[const SizedBox(width: 10), Expanded(child: hrField('To', 'पर्यंत', box('sp-to', _dmy(to), Icons.calendar_month_outlined, () => _pick(false))))],
             ]),
             gap,
           ],
-          hrField('Reason', 'कारण', TextField(key: const Key('sp-why'), controller: why, maxLines: 4, minLines: 3, maxLength: 500, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened', 'काय झाले')).copyWith(counterText: ''))),
+          hrField('Reason', 'कारण', TextField(key: const Key('sp-why'), controller: why, maxLines: 4, minLines: 3, maxLength: 500, style: const TextStyle(fontSize: 16), decoration: hrInput(hint: _t('What happened', 'काय झाले')).copyWith(counterText: ''))),
           gap,
           leavePaperBox(papers: papers, busy: busy, onAdd: _add, onRemove: (i) => setState(() => papers.removeAt(i)), needed: _isDay, special: true),
-          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: m.Text(err, key: const Key('sp-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
+          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: m.Text(err, key: const Key('sp-err'), style: const TextStyle(color: C.red, fontSize: 14, height: 1.35))),
           gap,
           hrButton('Send to HR', 'HR कडे पाठवा', key: const Key('sp-send'), onTap: _send, busy: busy),
         ]),
@@ -337,7 +337,7 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
     padding: const EdgeInsets.only(bottom: 12),
     child: hrCard(key: Key('sp-${q['id']}'), [
       m.Text('${'${q['kind']}' == 'day' ? _t('Late correction', 'उशिरा दुरुस्ती') : _t('Emergency leave', 'तातडीची रजा')} · ${_dmy(from)}${to != from && to.isNotEmpty ? ' – ${_dmy(to)}' : ''}',
-          style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
+          style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
       const SizedBox(height: 4),
       m.Text('${q['reason'] ?? ''}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
       if (st != 'pending' && '${q['note'] ?? ''}'.isNotEmpty) m.Text('HR: ${q['note']}', style: TextStyle(fontSize: 13, height: 1.35, color: sk.muted)),
@@ -350,7 +350,7 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
           child: m.Text(
               '${_t('Pending with', 'यांच्याकडे प्रलंबित')}: ${'${q['waits']}'.replaceFirst('the HO HR', 'HO HR')}${q['flow'] is Map && ((q['flow'] as Map)['of'] as num? ?? 1) > 1 ? ' · ${_t('step', 'step')} ${((q['flow'] as Map)['step'] as num? ?? 0).toInt() + 1} / ${(q['flow'] as Map)['of']}' : ''}',
               key: Key('sp-waits-${q['id']}'),
-              style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w700, color: sk.ink)),
+              style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: sk.ink)),
         ),
       const SizedBox(height: 8),
       Row(children: [
@@ -368,7 +368,7 @@ Widget specialCard(BuildContext context, HrAsk ask, Map q, VoidCallback changed)
                 if (context.mounted) toast(context, errText(e), bad: true);
               }
             },
-            child: m.Text(_t('Take back', 'मागे घ्या'), style: TextStyle(fontWeight: FontWeight.w700, color: sk.link)),
+            child: m.Text(_t('Take back', 'मागे घ्या'), style: TextStyle(fontWeight: FontWeight.w600, color: sk.link)),
           ),
       ]),
     ]),
@@ -390,14 +390,14 @@ Widget? uaNote(Object? ua) {
     _ => '',
   };
   if (text.isEmpty) return null;
-  final tone = red ? const Color(0xFFD2001A) : const Color(0xFFDDAD40);
+  final tone = red ? C.bad : C.gold;
   return Container(
     key: const Key('att-ua'),
     width: double.infinity,
     margin: const EdgeInsets.only(top: 10),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     decoration: BoxDecoration(color: tone.withValues(alpha: sk.dark ? .18 : .09), borderRadius: BorderRadius.circular(13), border: Border.all(color: tone.withValues(alpha: .4))),
-    child: m.Text(text, style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: red ? (sk.dark ? const Color(0xFFFF9AA5) : const Color(0xFFA80015)) : sk.ink)),
+    child: m.Text(text, style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: red ? (C.bad) : sk.ink)),
   );
 }
 
@@ -440,7 +440,7 @@ class _AttPolicyScreenState extends State<AttPolicyScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 7),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(top: 7, right: 9), child: Container(width: 5, height: 5, decoration: const BoxDecoration(color: Color(0xFFDDAD40), shape: BoxShape.circle))),
+                Padding(padding: const EdgeInsets.only(top: 7, right: 9), child: Container(width: 5, height: 5, decoration: const BoxDecoration(color: C.mark, shape: BoxShape.circle))),
                 Expanded(child: m.Text('$x', style: TextStyle(fontSize: 14, height: 1.42, color: c))),
               ]),
             ),
@@ -457,7 +457,7 @@ class _AttPolicyScreenState extends State<AttPolicyScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: hrCard(key: Key('policy-${p['key']}'), [
-                      m.Text('${(p['title'] as Map?)?['mr'] ?? ''}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15.5, fontWeight: FontWeight.w800, color: sk.ink)),
+                      m.Text('${(p['title'] as Map?)?['mr'] ?? ''}', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                       m.Text('${(p['title'] as Map?)?['en'] ?? ''}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
                       if ('${p['from'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: stateChip('${_dmy('${p['from']}')} पासून · From', 'w')),
                       ...lines(p['lines'], 'mr', sk.ink),

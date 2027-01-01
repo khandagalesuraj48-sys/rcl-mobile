@@ -12,7 +12,6 @@
  *     (--dart-define=GMAPS=true, the GitHub secret MAPS_API_KEY); without it, OpenStreetMap (flutter_map, no key) exactly as before. */
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'dart:typed_data';
@@ -31,7 +30,7 @@ import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 import 'smart_logbook.dart' show slbBar, slbTime;
 
-const _purple = Color(0xFF6D2FD0), _purpleSoft = Color(0xFFEFE7FB);
+const _purple = C.muted, _purpleSoft = C.inset;
 
 Future<void> openDriverMaster(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DriverMasterScreen()));
 Future<void> openVehicleAllocation(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VehicleAllocationScreen()));
@@ -61,18 +60,18 @@ String _kind(Object? k) {
 String _read(Map? o) => [if (asNum(o?['km']) != null) '${fmtNum(asNum(o?['km']))} km', if (asNum(o?['hr']) != null) '${fmtNum(asNum(o?['hr']))} hr'].join(' · ');
 String _nowWords(DateTime t) => 'Updated ${(t.hour % 12 == 0 ? 12 : t.hour % 12).toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
 
-Widget _card(Widget child, {Key? key, Color color = Colors.white, Color? border}) => Container(
+Widget _card(Widget child, {Key? key, Color color = C.card, Color? border}) => Container(
       key: key,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18), border: border == null ? null : Border.all(color: border, width: 1.4), boxShadow: color == Colors.white ? softShadow(.05) : null),
+      decoration: BoxDecoration(color: fillOf(color), borderRadius: BorderRadius.circular(18), border: border == null ? null : Border.all(color: border, width: 1.4), boxShadow: color == C.card ? softShadow(.05) : null),
       child: child,
     );
 
 Widget _head(String en, String mr, {String count = ''}) => Padding(
       padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
       child: Row(children: [
-        Expanded(child: Text(en, mr: mr, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+        Expanded(child: Text(en, mr: mr, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
         if (count.isNotEmpty) Text(count, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
       ]),
     );
@@ -85,17 +84,17 @@ Widget _gpsLine(Map<String, dynamic> g, String today, DateTime now) {
   final at = '${g['at'] ?? ''}';
   if (at.isEmpty) return const Pill('No GPS yet', color: C.muted, bg: C.slateSoft, icon: Icons.location_off_outlined);
   final m = _minAgo(at, now) ?? 0, off = '${g['status']}' == 'off';
-  final p = off ? const Pill('GPS off', color: C.red, bg: C.redSoft, icon: Icons.location_off_rounded) : m > 10 ? Pill('Not seen ${_min(m)}', color: C.red, bg: C.redSoft, icon: Icons.schedule_rounded) : const Pill('Live', icon: Icons.my_location_rounded);
+  final p = off ? const Pill('GPS off', color: C.red, bg: C.redSoft, icon: Icons.location_off_outlined) : m > 10 ? Pill('Not seen ${_min(m)}', color: C.red, bg: C.redSoft, icon: Icons.schedule_outlined) : const Pill('Live', icon: Icons.my_location_outlined);
   final km = asNum(g['km']) ?? 0;
   return Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
     p,
-    Text('${km > 0 ? '${fmtNum(km)} km · ' : ''}${tr('last')} ${_when(at, today)}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+    Text('${km > 0 ? '${fmtNum(km)} km · ' : ''}${tr('last')} ${_when(at, today)}', style: const TextStyle(fontSize: 13, color: C.muted)),
   ]);
 }
 
 /// A reason asked before a release / a resolve (the web's slWhy): null = cancelled
 Future<String?> _why(BuildContext context, String title, String message, String ok, String hint) => askNote(context, title,
-    body: [Text(message, style: const TextStyle(fontSize: 14.5, height: 1.4))], label: 'Why / what was done', ok: ok, neededMsg: hint);
+    body: [Text(message, style: const TextStyle(fontSize: 14, height: 1.4))], label: 'Why / what was done', ok: ok, neededMsg: hint);
 
 // =====================================================================================================================================
 //  DRIVER MASTER
@@ -169,7 +168,7 @@ class _DriverMasterScreenState extends State<DriverMasterScreen> {
     return Scaffold(
       appBar: slbBar(context, 'Driver Master', bi('Drivers and operators – mobile, licence, phone sign-in', 'Drivers आणि operators – mobile, licence'), pic: 'clipboard'),
       floatingActionButton: ed
-          ? FloatingActionButton.extended(key: const Key('dm-add'), backgroundColor: _purple, foregroundColor: Colors.white, onPressed: () => _edit(null), icon: const Icon(Icons.person_add_alt_1_rounded), label: Text('Add driver', mr: 'Driver जोडा'))
+          ? FloatingActionButton.extended(key: const Key('dm-add'), backgroundColor: C.brand, foregroundColor: Colors.white, onPressed: () => _edit(null), icon: const Icon(Icons.person_add_alt_1_outlined), label: Text('Add driver', mr: 'Driver जोडा'))
           : null,
       body: RefreshIndicator(
         onRefresh: _load,
@@ -211,12 +210,12 @@ class _DriverMasterScreenState extends State<DriverMasterScreen> {
       onTap: ed ? () => _edit(d) : null,
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CircleAvatar(radius: 22, backgroundColor: on ? _purpleSoft : C.slateSoft, child: Text(name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: on ? _purple : C.muted))),
+        CircleAvatar(radius: 22, backgroundColor: on ? _purpleSoft : C.slateSoft, child: Text(name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18, color: on ? _purple : C.muted))),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
+              Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
               Pill(on ? 'Active' : 'Inactive', color: on ? C.greenDark : C.muted, bg: on ? C.greenSoft : C.slateSoft),
             ]),
             Text([d['id'], d['category'], if ('${d['mobile'] ?? ''}'.isNotEmpty) d['mobile']].join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
@@ -228,8 +227,8 @@ class _DriverMasterScreenState extends State<DriverMasterScreen> {
                   if (exp != null) exp,
                 ]),
               ),
-            if ('${d['email'] ?? ''}'.isNotEmpty) Text('📱 ${d['email']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
-            if (has.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Pill('${tr('Vehicle now')}: $has', color: _purple, bg: _purpleSoft, icon: Icons.local_shipping_rounded)),
+            if ('${d['email'] ?? ''}'.isNotEmpty) Text('📱 ${d['email']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
+            if (has.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Pill('${tr('Vehicle now')}: $has', color: _purple, bg: _purpleSoft, icon: Icons.local_shipping_outlined)),
           ]),
         ),
       ]),
@@ -325,10 +324,10 @@ class _DriverFormState extends State<DriverForm> {
             height: 54,
             child: FilledButton.icon(
               key: const Key('dmf-save'),
-              style: FilledButton.styleFrom(backgroundColor: C.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+              style: FilledButton.styleFrom(backgroundColor: C.brand, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
               onPressed: busy ? null : _save,
               icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.check_rounded),
-              label: Text(id.isEmpty ? 'Save driver' : 'Save changes', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              label: Text(id.isEmpty ? 'Save driver' : 'Save changes', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ),
             ),
           ]),
@@ -408,7 +407,7 @@ class _HrDriversScreenState extends State<HrDriversScreen> {
         onRefresh: _load,
         child: ListView(key: const Key('dmh-list'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 30), children: [
           _card(color: _purpleSoft, Text('HR is only read – nothing is written there. "Link to him": the driver here is that employee (no second driver). A change in HR (name, mobile, left) is shown here – never written over by itself.',
-              style: const TextStyle(fontSize: 13.5, height: 1.35, color: Color(0xFF4C1D95)))),
+              style: const TextStyle(fontSize: 14, height: 1.35, color: C.brandInk))),
           if (loading && list.isEmpty) Skeleton.list(rows: 4),
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (!loading && err.isEmpty && list.isEmpty) const EmptyState('No Driver / Operator of this site in HR.', '', pic: 'clipboard'),
@@ -420,7 +419,7 @@ class _HrDriversScreenState extends State<HrDriversScreen> {
                 key: Key('dmh-$hr'),
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
-                    Expanded(child: Text('${e['name']}', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
+                    Expanded(child: Text('${e['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
                     Pill(word, color: c, bg: bg),
                   ]),
                   Text([e['code'], e['category'], if ('${e['mobile'] ?? ''}'.isNotEmpty) e['mobile'], left ? '${tr('Left')}${'${e['left'] ?? ''}'.isEmpty ? '' : ' ${showDate('${e['left']}')}'}' : _kind(e['status'])].join(' · '),
@@ -432,7 +431,7 @@ class _HrDriversScreenState extends State<HrDriversScreen> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Wrap(spacing: 8, runSpacing: 6, children: [
                         if ('${e['state']}' == 'same')
-                          FilledButton(key: Key('dmh-link-$hr'), style: FilledButton.styleFrom(backgroundColor: _purple, minimumSize: const Size(0, 40)), onPressed: busy.isNotEmpty ? null : () => _do(e, '${e['driver']}'), child: Text('Link to him', mr: 'त्याच्याशी जोडा')),
+                          FilledButton(key: Key('dmh-link-$hr'), style: FilledButton.styleFrom(backgroundColor: fillOf(_purple), minimumSize: const Size(0, 40)), onPressed: busy.isNotEmpty ? null : () => _do(e, '${e['driver']}'), child: Text('Link to him', mr: 'त्याच्याशी जोडा')),
                         OutlinedButton(key: Key('dmh-add-$hr'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)), onPressed: busy.isNotEmpty ? null : () => _do(e, ''), child: Text('Add as new', mr: 'नवीन म्हणून आणा')),
                       ]),
                     ),
@@ -568,10 +567,10 @@ class _VehicleAllocationScreenState extends State<VehicleAllocationScreen> {
                   child: Container(
                     key: Key('va-kpi-$i'),
                     padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-                    decoration: BoxDecoration(color: i == 3 && k.$1 > 0 ? C.redSoft : Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(.05)),
+                    decoration: BoxDecoration(color: i == 3 && k.$1 > 0 ? C.redSoft : C.card, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(.05)),
                     child: Column(children: [
-                      Text('${k.$1}', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: i == 3 && k.$1 > 0 ? C.red : (i == 0 ? _purple : C.ink))),
-                      Text(k.$2, mr: k.$3, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: C.muted, height: 1.2)),
+                      Text('${k.$1}', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: i == 3 && k.$1 > 0 ? C.red : (i == 0 ? _purple : C.ink))),
+                      Text(k.$2, mr: k.$3, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.2)),
                     ]),
                   ),
                 ),
@@ -595,10 +594,10 @@ class _VehicleAllocationScreenState extends State<VehicleAllocationScreen> {
                     height: 50,
                     child: FilledButton.icon(
                       key: const Key('va-give'),
-                      style: FilledButton.styleFrom(backgroundColor: _purple, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                      style: FilledButton.styleFrom(backgroundColor: fillOf(_purple), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                       onPressed: giving ? null : _give,
-                      icon: const Icon(Icons.key_rounded),
-                      label: Text('Give the vehicle', mr: 'गाडी द्या', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                      icon: const Icon(Icons.key_outlined),
+                      label: Text('Give the vehicle', mr: 'गाडी द्या', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ]),
@@ -613,7 +612,7 @@ class _VehicleAllocationScreenState extends State<VehicleAllocationScreen> {
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${_kind(a['kind'])} – ${a['no']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                      Text('${_kind(a['kind'])} – ${a['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       Text([if ('${a['date'] ?? ''}'.isNotEmpty) showDate('${a['date']}'), a['shift'], a['who']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                       if ('${a['note'] ?? ''}'.isNotEmpty) Text('${a['note']}', style: const TextStyle(fontSize: 13)),
                     ]),
@@ -638,11 +637,11 @@ class _VehicleAllocationScreenState extends State<VehicleAllocationScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${x['no']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              Text([x['type'], x['name']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text('${x['no']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              Text([x['type'], x['name']].where((v) => '${v ?? ''}'.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
-          if (ed) OutlinedButton(key: Key('va-rel-${x['id']}'), style: OutlinedButton.styleFrom(foregroundColor: C.red, side: const BorderSide(color: C.red), minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: () => _release(x), child: Text('Release', mr: 'सोडा')),
+          if (ed) OutlinedButton(key: Key('va-rel-${x['id']}'), style: OutlinedButton.styleFrom(foregroundColor: C.bad, side: const BorderSide(color: C.red), minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: () => _release(x), child: Text('Release', mr: 'सोडा')),
         ]),
         const SizedBox(height: 8),
         Text('👤 ${x['driverName'] ?? x['driver'] ?? ''}${'${x['shift'] ?? ''}'.isEmpty ? '' : ' · ${tr('${x['shift']}')}'}${'${x['shiftDate'] ?? ''}'.isEmpty ? '' : ' · ${showDate('${x['shiftDate']}')}'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
@@ -650,9 +649,9 @@ class _VehicleAllocationScreenState extends State<VehicleAllocationScreen> {
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
           if (op != null)
-            Pill('${tr('Opening')} ${_read(op)}${'${op['check'] ?? ''}'.isEmpty ? '' : ' ⚠'}', color: C.blue, bg: C.blueSoft, icon: Icons.speed_rounded)
+            Pill('${tr('Opening')} ${_read(op)}${'${op['check'] ?? ''}'.isEmpty ? '' : ' ⚠'}', color: C.blue, bg: C.blueSoft, icon: Icons.speed_outlined)
           else
-            const Pill('Opening not given yet', color: C.amber, bg: C.amberSoft, icon: Icons.hourglass_top_rounded),
+            const Pill('Opening not given yet', color: C.amber, bg: C.amberSoft, icon: Icons.hourglass_top_outlined),
           if (long) const Pill('Open over 16 h – closing missing?', color: C.red, bg: C.redSoft),
         ]),
         const SizedBox(height: 6),
@@ -829,10 +828,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(10), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 4, offset: const Offset(0, 2))]),
-        child: Text('${v['no']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+        decoration: BoxDecoration(color: fillOf(c), borderRadius: BorderRadius.circular(10), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 4, offset: const Offset(0, 2))]),
+        child: Text('${v['no']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
       ),
-      Container(width: 10, height: 10, margin: const EdgeInsets.only(top: 2), decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2))),
+      Container(width: 10, height: 10, margin: const EdgeInsets.only(top: 2), decoration: BoxDecoration(color: markOf(c), shape: BoxShape.circle, border: Border.all(color: C.card, width: 2))),
     ]);
   }
 
@@ -855,7 +854,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   Future<Uint8List> _pinPng(String no, Color c) async {
     const sc = 3.0;
-    final tp = TextPainter(text: TextSpan(text: no, style: TextStyle(fontSize: 11.5 * sc, fontWeight: FontWeight.w800, color: Colors.white)), textDirection: TextDirection.ltr)..layout();
+    final tp = TextPainter(text: TextSpan(text: no, style: TextStyle(fontSize: 11.5 * sc, fontWeight: FontWeight.w600, color: Colors.white)), textDirection: TextDirection.ltr)..layout();
     final padH = 8 * sc, padV = 3 * sc, bw = tp.width + padH * 2, bh = tp.height + padV * 2, dotR = 5 * sc, w = bw, h = bh + 2 * sc + dotR * 2;
     final rec = ui.PictureRecorder(), fill = Paint()..color = c, stroke = Paint()
       ..color = Colors.white
@@ -877,11 +876,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     gmf.LatLng g(LatLng p) => gmf.LatLng(p.latitude, p.longitude);
     gmf.LatLng gm(Map<String, dynamic> m) => gmf.LatLng((asNum(m['lat']) ?? 0).toDouble(), (asNum(m['lng']) ?? 0).toDouble());
     final markers = <gmf.Marker>{}, polylines = <gmf.Polyline>{}, circles = <gmf.Circle>{};
-    if (ll.length > 1) polylines.add(gmf.Polyline(polylineId: const gmf.PolylineId('route'), points: [for (final p in ll) g(p)], color: const Color(0xFF6D28D9), width: 4));
+    if (ll.length > 1) polylines.add(gmf.Polyline(polylineId: const gmf.PolylineId('route'), points: [for (final p in ll) g(p)], color: C.muted, width: 4));
     if (ll.isNotEmpty) {
-      for (var i = 0; i < off.length; i++) circles.add(gmf.Circle(circleId: gmf.CircleId('off$i'), center: gm(off[i]), radius: 18, fillColor: const Color(0x66F59E0B), strokeColor: const Color(0xFFB45309), strokeWidth: 2));
-      circles.add(gmf.Circle(circleId: const gmf.CircleId('start'), center: g(ll.first), radius: 20, fillColor: const Color(0xCC15803D), strokeColor: Colors.white, strokeWidth: 2));
-      circles.add(gmf.Circle(circleId: const gmf.CircleId('end'), center: g(ll.last), radius: 20, fillColor: const Color(0xCCB91C1C), strokeColor: Colors.white, strokeWidth: 2));
+      for (var i = 0; i < off.length; i++) circles.add(gmf.Circle(circleId: gmf.CircleId('off$i'), center: gm(off[i]), radius: 18, fillColor: const Color(0x66F1CC78), strokeColor: C.gold, strokeWidth: 2));
+      circles.add(gmf.Circle(circleId: const gmf.CircleId('start'), center: g(ll.first), radius: 20, fillColor: const Color(0xCC0E7A50), strokeColor: Colors.white, strokeWidth: 2));
+      circles.add(gmf.Circle(circleId: const gmf.CircleId('end'), center: g(ll.last), radius: 20, fillColor: const Color(0xCCC0332B), strokeColor: Colors.white, strokeWidth: 2));
     }
     if (route == null) {
       for (final v in _placed) {
@@ -920,7 +919,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           options: MapOptions(
             initialCenter: const LatLng(19.0, 75.5),
             initialZoom: 7,
-            backgroundColor: const Color(0xFFE8ECEA),
+            backgroundColor: C.inset,
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
             onMapReady: () {
               ready = true;
@@ -929,12 +928,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ),
           children: [
             if (SlbMap.tiles) TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'si.sketchline.lion', maxZoom: 19),
-            if (ll.length > 1) PolylineLayer(polylines: [Polyline(points: ll, color: const Color(0xFF6D28D9), strokeWidth: 4)]),
+            if (ll.length > 1) PolylineLayer(polylines: [Polyline(points: ll, color: C.muted, strokeWidth: 4)]),
             if (ll.isNotEmpty)
               CircleLayer(circles: [
-                for (final o in off) CircleMarker(point: _ll(o), radius: 6, color: const Color(0xFFF59E0B), borderColor: const Color(0xFFB45309), borderStrokeWidth: 2),
-                CircleMarker(point: ll.first, radius: 7, color: const Color(0xFF15803D), borderColor: Colors.white, borderStrokeWidth: 2),
-                CircleMarker(point: ll.last, radius: 7, color: const Color(0xFFB91C1C), borderColor: Colors.white, borderStrokeWidth: 2),
+                for (final o in off) CircleMarker(point: _ll(o), radius: 6, color: C.gold, borderColor: C.gold, borderStrokeWidth: 2),
+                CircleMarker(point: ll.first, radius: 7, color: C.ok, borderColor: C.card, borderStrokeWidth: 2),
+                CircleMarker(point: ll.last, radius: 7, color: C.bad, borderColor: C.card, borderStrokeWidth: 2),
               ]),
             if (r == null) MarkerLayer(markers: [for (final v in _placed) Marker(point: _ll(_map(v['gps'])), width: 120, height: 42, alignment: Alignment.topCenter, child: GestureDetector(onTap: () => _focus(v), child: _pin(v)))]),
           ],
@@ -945,7 +944,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .85), borderRadius: BorderRadius.circular(6)),
-            child: const Text('© OpenStreetMap', style: TextStyle(fontSize: 10.5, color: C.muted)),
+            child: const Text('© OpenStreetMap', style: TextStyle(fontSize: 13, color: C.muted)),
           ),
         ),
       ]),
@@ -969,18 +968,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(vs.isNotEmpty && _placed.isEmpty ? 'No vehicle has sent its place yet – the driver\'s phone sends it while the vehicle is with him.' : '"Live": the phone sent its place in the last 10 minutes.',
-                      key: const Key('vt-note'), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                      key: const Key('vt-note'), style: const TextStyle(fontSize: 13, color: C.muted)),
                 ),
               if (route != null)
                 _card(
                   key: const Key('vt-route-note'),
                   color: _purpleSoft,
                   Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(rNote, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF4C1D95))),
+                    Text(rNote, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.brandInk)),
                     const SizedBox(height: 8),
                     Wrap(spacing: 12, runSpacing: 4, children: [
-                      for (final (c, l) in const [(Color(0xFF15803D), 'Start'), (Color(0xFFB91C1C), 'End'), (Color(0xFFF59E0B), 'GPS off')])
-                        Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle)), const SizedBox(width: 4), Text(l, style: const TextStyle(fontSize: 12.5))]),
+                      for (final (c, l) in const [(C.ok, 'Start'), (C.bad, 'End'), (C.gold, 'GPS off')])
+                        Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 10, height: 10, decoration: BoxDecoration(color: markOf(c), shape: BoxShape.circle)), const SizedBox(width: 4), Text(l, style: const TextStyle(fontSize: 13))]),
                     ]),
                     // (update-263) the closings of the day: the work written and its voice (kept 60 days)
                     for (final (i, c) in _maps(route!['closings']).indexed)
@@ -988,20 +987,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         key: Key('vt-closing-$i'),
                         margin: const EdgeInsets.only(top: 8),
                         padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14)),
                         child: Row(children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('${tr('Closing')} ${slbTime(c['at'])}${'${c['shift'] ?? ''}'.isEmpty ? '' : ' · ${tr('${c['shift']}')}'}${_read(c).isEmpty ? '' : ' · ${_read(c)}'}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                              Text('${tr('Closing')} ${slbTime(c['at'])}${'${c['shift'] ?? ''}'.isEmpty ? '' : ' · ${tr('${c['shift']}')}'}${_read(c).isEmpty ? '' : ' · ${_read(c)}'}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                               if ('${c['text'] ?? ''}'.isNotEmpty) Text('${c['text']}', style: const TextStyle(fontSize: 13)),
-                              if (c['voiceGone'] == true) Text('Its voice is gone (kept 60 days).', style: const TextStyle(fontSize: 12, color: C.muted)),
+                              if (c['voiceGone'] == true) Text('Its voice is gone (kept 60 days).', style: const TextStyle(fontSize: 13, color: C.muted)),
                             ]),
                           ),
                           if ('${c['voice'] ?? ''}'.isNotEmpty)
-                            TextButton.icon(key: Key('vt-voice-$i'), onPressed: () => launchUrl(Uri.parse('${c['voice']}'), mode: LaunchMode.externalApplication), icon: const Icon(Icons.play_circle_fill_rounded), label: Text('Voice', mr: 'आवाज')),
+                            TextButton.icon(key: Key('vt-voice-$i'), onPressed: () => launchUrl(Uri.parse('${c['voice']}'), mode: LaunchMode.externalApplication), icon: const Icon(Icons.play_circle_fill_outlined), label: Text('Voice', mr: 'आवाज')),
                         ]),
                       ),
-                    Align(alignment: Alignment.centerRight, child: TextButton.icon(key: const Key('vt-live'), onPressed: _back, icon: const Icon(Icons.my_location_rounded), label: Text('Back to live', mr: 'Live वर परत'))),
+                    Align(alignment: Alignment.centerRight, child: TextButton.icon(key: const Key('vt-live'), onPressed: _back, icon: const Icon(Icons.my_location_outlined), label: Text('Back to live', mr: 'Live वर परत'))),
                   ]),
                 ),
               if (route == null) ...[
@@ -1022,10 +1021,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     height: 48,
                     child: FilledButton.icon(
                       key: const Key('vt-route'),
-                      style: FilledButton.styleFrom(backgroundColor: _purple, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                      style: FilledButton.styleFrom(backgroundColor: fillOf(_purple), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                       onPressed: reading ? null : _route,
-                      icon: reading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.route_rounded),
-                      label: Text('Show the route', mr: 'Route दाखवा', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                      icon: reading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.route_outlined),
+                      label: Text('Show the route', mr: 'Route दाखवा', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ]),
@@ -1045,18 +1044,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       onTap: () => _focus(v),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(children: [
-        Container(width: 12, height: 12, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+        Container(width: 12, height: 12, decoration: BoxDecoration(color: markOf(c), shape: BoxShape.circle)),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${v['no']}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: rNo == '${v['no']}' ? _purple : C.ink)),
+            Text('${v['no']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: rNo == '${v['no']}' ? _purple : C.ink)),
             Text('${v['driverName'] ?? v['driver'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Pill(_kind(st), color: c, bg: bg),
           const SizedBox(height: 2),
-          Text('${sp != null && st == 'live' ? '${fmtNum((sp * 3.6).round())} km/h · ' : ''}${km > 0 ? '${fmtNum(km)} km' : _when(v['since'], today)}', style: const TextStyle(fontSize: 12, color: C.muted)),
+          Text('${sp != null && st == 'live' ? '${fmtNum((sp * 3.6).round())} km/h · ' : ''}${km > 0 ? '${fmtNum(km)} km' : _when(v['since'], today)}', style: const TextStyle(fontSize: 13, color: C.muted)),
         ]),
       ]),
     ));

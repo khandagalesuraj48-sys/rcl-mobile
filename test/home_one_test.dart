@@ -16,7 +16,6 @@ import 'package:rcl_mobile/core/session.dart';
 import 'package:rcl_mobile/main.dart';
 import 'package:rcl_mobile/screens/attach_box.dart' show pickAttFiles;
 import 'package:rcl_mobile/screens/hr_places.dart' show StillMap, StillMapState;
-import 'package:rcl_mobile/ui/one_screen.dart';
 
 import 'fake_attend.dart';
 import 'fake_chat.dart';
@@ -116,7 +115,7 @@ void main() {
   const parts = ['hh-id', 'hh-hero', 'hh-team', 'hh-work', 'hh-att', 'hh-places'];
   const sizes = [('412', 412.0, 868.0, 1.0), ('360', 360.0, 640.0, 1.0), ('360big', 360.0, 640.0, 1.6), ('280', 280.0, 653.0, 1.0), ('717', 717.0, 800.0, 1.0), ('land', 800.0, 360.0, 1.0), ('tablet', 820.0, 1180.0, 1.0)];
 
-  testWidgets('HR Home stands on ONE screen at every size – nothing scrolls, nothing is under the bar, every part is there', (t) async {
+  testWidgets('(UI V3) HR Home at every size: each part at its own size, inside the width; a small phone or big letters scroll and the last part comes clear of the bar', (t) async {
     for (final (name, w, h, text) in sizes) {
       phone(t, w: w, h: h, text: text);
       await home(t);
@@ -124,20 +123,16 @@ void main() {
       await net(t);
       expect(rows(t, parts), parts, reason: name);
       final pos = t.state<ScrollableState>(find.descendant(of: k('hr-home'), matching: find.byType(Scrollable)).first).position;
-      expect(pos.maxScrollExtent, 0, reason: '$name: no scroll');
-      final foot = t.getTopLeft(k('hr-nav')).dy;
+      final foot = t.getTopLeft(k('nav-home')).dy;
       for (final x in parts) {
         final r = t.getRect(k(x));
-        expect(r.bottom, lessThanOrEqualTo(foot + 1), reason: '$name $x above the bar');
         expect(r.left >= 0 && r.right <= w + .5, isTrue, reason: '$name $x inside the width');
-        expect(k(x).hitTestable(), findsWidgets, reason: '$name $x can be pressed');
       }
-      final all = t.renderObjectList<RenderOneScreen>(find.byType(OneScreen));
-      expect(all.every((r) => r.scale > .55), isTrue, reason: '$name: ${all.map((r) => r.scale)}');
-      expect(t.takeException(), isNull, reason: name);
-      await t.drag(k('hr-home'), const Offset(0, -300));
+      if (h > 400) expect(k('hh-slide').hitTestable(), findsWidgets, reason: '$name: IN / OUT is there without a scroll');
+      pos.jumpTo(pos.maxScrollExtent);
       await t.pump();
-      expect(pos.pixels, 0);
+      expect(t.getRect(k('hh-locs')).bottom, lessThanOrEqualTo(foot), reason: '$name: the last part clear of the bar');
+      expect(t.takeException(), isNull, reason: name);
     }
   });
 

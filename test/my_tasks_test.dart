@@ -284,6 +284,8 @@ void main() {
       await shot('chat');
       await tap(t, 'hr-back');
       await tap(t, 'hr-back');
+      await t.drag(k('mt-page').last, const Offset(0, 3000)); // (UI V3) the parts stand at the top of the page
+      for (var i = 0; i < 6; i++) { await t.pump(const Duration(milliseconds: 400)); await net(t); } // (the page settles first)
       await tap(t, 'mt-s-given');
       await shot('given');
       await tap(t, 'mate-E00033');
@@ -300,7 +302,7 @@ void main() {
       await tap(t, 'hr-back');
       await tap(t, 'hr-back');
       await t.drag(k('mt-page').last, const Offset(0, 3000));
-      await t.pump(const Duration(milliseconds: 400));
+      for (var i = 0; i < 6; i++) { await t.pump(const Duration(milliseconds: 400)); await net(t); } // (the page settles first)
       await tap(t, 'mt-s-all');
       await shot('all');
       await tap(t, 'al-S1');

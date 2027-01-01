@@ -337,15 +337,15 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
         key: Key(key),
         width: 158,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(height: 4, color: c),
+          Container(height: 4, color: fillOf(c)),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
-              Text(n, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-              Text(sub, style: const TextStyle(fontSize: 11.5, color: C.muted, height: 1.3)),
+              Text(label, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
+              Text(n, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
+              Text(sub, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
             ]),
           ),
         ]),
@@ -353,7 +353,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
 
   Widget _sec(String key, String title, int n, List<Widget> body, {bool open = false}) => Container(
         margin: const EdgeInsets.only(bottom: 10),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
         child: ExpansionTile(
           key: PageStorageKey(key),
           initiallyExpanded: open,
@@ -361,7 +361,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
           collapsedShape: const Border(),
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          title: Row(children: [Expanded(child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))), Pill(_n0(n), key: Key('$key-n'), color: n > 0 ? C.amber : C.muted, bg: n > 0 ? C.amberSoft : C.slateSoft)]),
+          title: Row(children: [Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), Pill(_n0(n), key: Key('$key-n'), color: n > 0 ? C.amber : C.muted, bg: n > 0 ? C.amberSoft : C.slateSoft)]),
           children: body,
         ),
       );
@@ -379,7 +379,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('$t – ${_n0(a)} of ${_n0(n)}', style: _muted),
             const SizedBox(height: 3),
-            ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: n == 0 ? 1 : a / n, minHeight: 8, color: C.green, backgroundColor: C.slateSoft)),
+            ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: n == 0 ? 1 : a / n, minHeight: 8, color: C.tick, backgroundColor: C.slateSoft)),
           ]),
         );
     return _card(key: const Key('rg-run'), color: C.slateSoft, children: [
@@ -389,9 +389,9 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
       bar('GRNs', r.grnDone, r.grnOf),
       const SizedBox(height: 6),
       Text('${_n0(r.sup)} supplier(s) and ${_n0(r.items)} item(s) made · ${_n0(r.saved)} GRN saved${r.skipped > 0 ? ' · ${_n0(r.skipped)} already in the Store (left out)' : ''}${r.errors.isNotEmpty ? ' · ${r.errors.length} GRN with a mistake (not saved)' : ''}',
-          key: const Key('rg-run-sum'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+          key: const Key('rg-run-sum'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       if (r.stopped.isNotEmpty) InfoLine('${r.stopped} – press Import again: what is saved already is left (never twice), the rest goes on.', bad: true),
-      for (final z in r.errors.take(50)) Text('GRN ${z['ref']}: ${z['msg']}', style: const TextStyle(fontSize: 12.5, color: C.red)),
+      for (final z in r.errors.take(50)) Text('GRN ${z['ref']}: ${z['msg']}', style: const TextStyle(fontSize: 13, color: C.red)),
       if (r.bad.isNotEmpty) Text('Items not made: ${r.bad.take(10).map((z) => '${z['name']} (${z['msg']})').join('; ')}', style: _muted),
       const SizedBox(height: 6),
     ]);
@@ -462,8 +462,8 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
         Text('Type what is missing (the row is then checked again). तपासायच्या ओळी – इथेच दुरुस्त करा, नाहीतर त्या import होणार नाहीत.', style: _muted),
         const SizedBox(height: 6),
         ..._first(look, (l) => _card(key: Key('rg-lk-${l['line']}'), children: [
-              Text('Line ${l['line']}${'${l['ref'] ?? ''}'.isNotEmpty ? ' · GRN ${l['ref']}' : ''}${'${l['date'] ?? ''}'.isNotEmpty ? ' · ${dmy(l['date'])}' : ''}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-              Text([l['party'], l['item'], if ('${l['qty'] ?? ''}'.isNotEmpty) 'Qty ${l['qty']}'].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13.5)),
+              Text('Line ${l['line']}${'${l['ref'] ?? ''}'.isNotEmpty ? ' · GRN ${l['ref']}' : ''}${'${l['date'] ?? ''}'.isNotEmpty ? ' · ${dmy(l['date'])}' : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text([l['party'], l['item'], if ('${l['qty'] ?? ''}'.isNotEmpty) 'Qty ${l['qty']}'].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 14)),
               for (final w in l['why'] as List) Padding(padding: const EdgeInsets.only(top: 2), child: Text('• $w', style: const TextStyle(fontSize: 13, color: C.red, fontWeight: FontWeight.w600, height: 1.3))),
               Align(alignment: Alignment.centerLeft, child: _act('rg-lke-${l['line']}', 'Correct this row', () => _edit(l), color: C.blue)),
             ])),
@@ -487,9 +487,9 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
         ]),
         ..._first(dups, (d) {
           final r = d['row'] as Map, gone = d['gone'] == true, line = nOf(d['line']).toInt();
-          return _card(key: Key('rg-dp-$line'), color: gone ? C.slateSoft : Colors.white, children: [
-            Text('Line $line = line ${d['first']} · GRN ${r['ref'] ?? r['refText'] ?? ''} · ${dmy(r['date'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            Text('${r['party']} · ${r['item']} · Qty ${r['qty'] is num ? q3(r['qty']) : r['qty']}${r['gross'] is num ? ' · ${rs(r['gross'])}' : ''}', style: const TextStyle(fontSize: 13.5)),
+          return _card(key: Key('rg-dp-$line'), color: gone ? C.slateSoft : C.card, children: [
+            Text('Line $line = line ${d['first']} · GRN ${r['ref'] ?? r['refText'] ?? ''} · ${dmy(r['date'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            Text('${r['party']} · ${r['item']} · Qty ${r['qty'] is num ? q3(r['qty']) : r['qty']}${r['gross'] is num ? ' · ${rs(r['gross'])}' : ''}', style: const TextStyle(fontSize: 14)),
             Row(children: [
               if (gone) const Pill('Deleted', color: C.muted, bg: C.slateSoft),
               const Spacer(),
@@ -512,7 +512,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
           Text('Lion reads the suppliers, items and categories of the file and lists the ones written differently. Tick (✓) what is the same thing – it is then saved with the right spelling. What is not ticked stays as in the file.${aiN > 0 ? ' $ticked ticked.' : ''}', style: _muted),
           const SizedBox(height: 6),
           if (aiRun.isNotEmpty)
-            Row(children: [Expanded(child: Text(aiRun, key: const Key('rg-airun'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.amber))), _act('rg-aistop', 'Stop', () => aiStop = true, color: C.red)])
+            Row(children: [Expanded(child: Text(aiRun, key: const Key('rg-airun'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.amber))), _act('rg-aistop', 'Stop', () => aiStop = true, color: C.red)])
           else
             Align(
                 alignment: Alignment.centerLeft,
@@ -525,7 +525,7 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
             if (a != null && (a[l] as List? ?? const []).isNotEmpty) ...[
               const SizedBox(height: 8),
               Row(children: [
-                Expanded(child: Text('${_regAil[l]!.$2} · ${(a[l] as List).length}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800))),
+                Expanded(child: Text('${_regAil[l]!.$2} · ${(a[l] as List).length}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                 _act('rg-aiall-$l', '✓ all', () {
                   ch.fix[l] = {for (final z in (a[l] as List).whereType<List>()) '${z[0]}': '${z[1]}'};
                   _again();
@@ -550,25 +550,25 @@ class _GrnRegScreenState extends State<GrnRegScreen> {
                     }
                     _again();
                   },
-                  title: Text('${z[0]}  →  ${z[1]}', style: const TextStyle(fontSize: 13.5)),
+                  title: Text('${z[0]}  →  ${z[1]}', style: const TextStyle(fontSize: 14)),
                   subtitle: Text('${z[2]} row(s)', style: _faint),
                 ),
             ],
         ],
       ]),
       _sec('rg-s-sup', 'New suppliers – into the Vendor Master as "Material Supplier" (GST, PAN, Aadhaar to fill later)', _l('newSup').length,
-          _first(_l('newSup'), (s) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('${s['name']} · ${s['rows']} row(s)', style: const TextStyle(fontSize: 13.5))))),
+          _first(_l('newSup'), (s) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('${s['name']} · ${s['rows']} row(s)', style: const TextStyle(fontSize: 14))))),
       _sec('rg-s-items', 'New items – into the Item Master', _l('newItems').length, [
         Text('Unit: the one most of its rows have; category: its Remark when that is used in 20 rows or more, else General; GST %: the usual one of its rows. All can be changed later in the Item Master.', style: _muted),
         const SizedBox(height: 4),
         ..._first(_l('newItems'), (i) => Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('${i['name']} · ${i['unit']} · ${i['category']}${'${i['gst']}'.isNotEmpty ? ' · GST ${i['gst'] is num ? q3(i['gst']) : i['gst']}%' : ''} · ${i['rows']} row(s)', style: const TextStyle(fontSize: 13.5)))),
+            child: Text('${i['name']} · ${i['unit']} · ${i['category']}${'${i['gst']}'.isNotEmpty ? ' · GST ${i['gst'] is num ? q3(i['gst']) : i['gst']}%' : ''} · ${i['rows']} row(s)', style: const TextStyle(fontSize: 14)))),
       ]),
       _sec('rg-s-notes', 'Notes – imported as the file has them', _l('notes').length,
-          _first(_l('notes'), (z) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('Line ${z['line']}${'${z['ref'] ?? ''}'.isNotEmpty ? ' · GRN ${z['ref']}' : ''}: ${z['msg']}', style: TextStyle(fontSize: 13, color: z['big'] == true ? C.amber : C.ink, fontWeight: z['big'] == true ? FontWeight.w700 : FontWeight.w400))))),
+          _first(_l('notes'), (z) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('Line ${z['line']}${'${z['ref'] ?? ''}'.isNotEmpty ? ' · GRN ${z['ref']}' : ''}: ${z['msg']}', style: TextStyle(fontSize: 13, color: z['big'] == true ? C.amber : C.ink, fontWeight: z['big'] == true ? FontWeight.w600 : FontWeight.w400))))),
       _sec('rg-s-have', 'Already in the Store – left out', _l('already').length,
-          _first(_l('already'), (d) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('GRN ${d['ref']} · ${dmy(d['date'])} · ${d['supplier']}', style: const TextStyle(fontSize: 13.5))))),
+          _first(_l('already'), (d) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('GRN ${d['ref']} · ${dmy(d['date'])} · ${d['supplier']}', style: const TextStyle(fontSize: 14))))),
       if (any) Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton(key: const Key('rg-close'), onPressed: () => Navigator.pop(context, true), child: Text('Show the GRNs'))),
     ]);
   }

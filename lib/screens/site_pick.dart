@@ -53,7 +53,7 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: Colors.white),
                   onPressed: () => s.signOut(),
-                  icon: const Icon(Icons.logout_rounded, size: 20),
+                  icon: const Icon(Icons.logout_outlined, size: 20),
                   label: const Text('Sign out'),
                 ),
               ]),
@@ -69,13 +69,13 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                 ),
               ),
               const SizedBox(height: 26),
-              Arrive(anim: _open, at: 0, child: Text('Namaskar${first.isNotEmpty ? ', $first' : ''}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white))),
+              Arrive(anim: _open, at: 0, child: Text('Namaskar${first.isNotEmpty ? ', $first' : ''}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white))),
               const SizedBox(height: 4),
               Arrive(
                 anim: _open,
                 at: .08,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Which site do you want to open?', style: TextStyle(fontSize: 15.5, color: Colors.white.withValues(alpha: .85))),
+                  Text('Which site do you want to open?', style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: .85))),
                   MrLine('कोणती site उघडायची?', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 14, color: Colors.white.withValues(alpha: .75))),
                 ]),
               ),
@@ -95,7 +95,7 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Material(
-                      color: Colors.white,
+                      color: C.card,
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                       clipBehavior: Clip.antiAlias,
@@ -108,12 +108,12 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                               width: 52,
                               height: 52,
                               decoration: BoxDecoration(color: C.greenSoft, borderRadius: BorderRadius.circular(16)),
-                              child: const Icon(Icons.location_on_rounded, color: C.green, size: 28),
+                              child: const Icon(Icons.location_on_outlined, color: C.green, size: 28),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(x.name, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: C.ink)),
+                                Text(x.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: C.ink)),
                                 const SizedBox(height: 2),
                                 Text([x.show, x.company].where((e) => e.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),      // (3.189.0) the site's short name (VTR), not its code (S1)
                                 const SizedBox(height: 8),
@@ -122,7 +122,7 @@ class _SitePickScreenState extends State<SitePickScreen> with SingleTickerProvid
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(color: C.greenChip, borderRadius: BorderRadius.circular(20)),
-                                      child: Text(m.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: C.greenDark)),
+                                      child: Text(m.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.greenDark)),
                                     ),
                                 ]),
                               ]),

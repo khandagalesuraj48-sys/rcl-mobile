@@ -8,7 +8,6 @@ import 'package:flutter/material.dart' hide Text;
 
 import '../core/attend_remind.dart';
 import '../core/ds.dart';
-import '../core/lang.dart';
 import '../core/note_kit.dart' show NoteKit, makerStart;
 import '../core/notes.dart';
 import '../core/remind_kit.dart';
@@ -16,6 +15,7 @@ import '../ui/design.dart' show SkeletonList;
 import '../ui/hr_look.dart';
 import '../ui/hr_skin.dart';
 import '../ui/t.dart';
+import '../ui/tokens.dart';
 
 class AttendAlertsScreen extends StatefulWidget {
   const AttendAlertsScreen({super.key});
@@ -78,7 +78,7 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
   @override
   Widget build(BuildContext context) {
     final x = h, off = x?.off ?? const <RemindNeed>[], w = MediaQuery.sizeOf(context).width, pad = DS.page(w);
-    final bad = sk.dark ? const Color(0xFFFFD98A) : const Color(0xFF7A4B00), badBack = sk.dark ? const Color(0xFF3A2C10) : const Color(0xFFFFF1D6);
+    final bad = C.gold, badBack = C.inset;
     return Scaffold(
       appBar: hrHead(context, sky: kAskSky, title: 'Attendance alerts', mr: 'हजेरीची आठवण', height: 64),
       body: x == null
@@ -93,7 +93,7 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
                     Container(
                       key: const Key('aa-state'),
                       padding: EdgeInsets.all(DS.card(w)),
-                      decoration: BoxDecoration(color: off.isEmpty ? (sk.dark ? const Color(0xFF121A30) : const Color(0xFFE3E8F6)) : badBack, borderRadius: BorderRadius.circular(DS.rCard)),
+                      decoration: BoxDecoration(color: off.isEmpty ? (C.inset) : fillOf(badBack), borderRadius: BorderRadius.circular(DS.rCard)),
                       child: Text(
                           off.isEmpty
                               ? 'Everything is on. The reminder comes with sound, also when the phone is locked.'
@@ -101,11 +101,11 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
                                   ? '1 setting is off. The reminder may not come as it should.'
                                   : '${off.length} settings are off. The reminder may not come as it should.',
                           mr: off.isEmpty ? 'सर्व चालू आहे. Phone lock असतानाही आठवण आवाजासह येईल.' : '${off.length} settings बंद आहेत. आठवण नीट येणार नाही.',
-                          style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: off.isEmpty ? (sk.dark ? const Color(0xFF8FA5E3) : const Color(0xFF142450)) : bad)),
+                          style: TextStyle(fontSize: 16, height: 1.35, fontWeight: FontWeight.w600, color: off.isEmpty ? (C.ink) : bad)),
                     ),
                   SizedBox(height: DS.gap(w)),
                   Container(
-                    decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.line)),
+                    decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.line)),
                     child: Column(children: [
                       for (final (i, n) in x.needs.where((n) => n.ok != null).indexed) ...[
                         if (i > 0) Divider(height: 1, color: sk.line),
@@ -118,7 +118,7 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
                     Container(
                       key: const Key('aa-maker'),
                       padding: EdgeInsets.all(DS.card(w)),
-                      decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.line)),
+                      decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: sk.line)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('On this phone also switch on Autostart for Sketchline Lion. The phone does not let the app check this.', mr: 'या phone वर Sketchline Lion साठी Autostart पण चालू करा. हे चालू आहे का ते phone app ला सांगत नाही.',
                             style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
@@ -135,10 +135,10 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
                   FilledButton(
                     key: const Key('aa-test'),
                     style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(54), backgroundColor: const Color(0xFFE3B64B), foregroundColor: const Color(0xFF1B1608), disabledBackgroundColor: const Color(0xFFEBD9A8), disabledForegroundColor: const Color(0xFF5C4A18),
+                        minimumSize: const Size.fromHeight(54), backgroundColor: C.brandLift, foregroundColor: Colors.white, disabledBackgroundColor: C.brandLift, disabledForegroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DS.rCard))),
                     onPressed: sent || x.raw.isEmpty ? null : _test,
-                    child: Text(sent ? 'It comes in 5 seconds – lock the phone now' : 'Send a test alert', mr: sent ? '5 सेकंदांत येईल – आता phone lock करा' : 'Test करून बघा', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    child: Text(sent ? 'It comes in 5 seconds – lock the phone now' : 'Send a test alert', mr: sent ? '5 सेकंदांत येईल – आता phone lock करा' : 'Test करून बघा', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                   const SizedBox(height: DS.s2),
                   Text('A test marks no attendance.', mr: 'Test ने हजेरी लागत नाही.', textAlign: TextAlign.center, style: TextStyle(fontSize: DS.fsSm, color: sk.muted)),
@@ -154,7 +154,7 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(n.en, mr: n.mr, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: sk.ink)),
+              Text(n.en, mr: n.mr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
               const SizedBox(height: 2),
               Text(n.ok! ? n.goodEn : n.badEn, mr: n.ok! ? n.goodMr : n.badMr, style: TextStyle(fontSize: DS.fsSm, height: 1.3, color: sk.muted)),
             ]),
@@ -163,13 +163,13 @@ class _AttendAlertsScreenState extends State<AttendAlertsScreen> with WidgetsBin
           if (n.ok!)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: 6),
-              decoration: BoxDecoration(color: sk.dark ? const Color(0xFF121A30) : const Color(0xFFDDE3F3), borderRadius: BorderRadius.circular(16)),
-              child: Text('OK', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: sk.dark ? const Color(0xFF8FA5E3) : const Color(0xFF142450))),
+              decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16)),
+              child: Text('OK', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: C.ink)),
             )
           else
             FilledButton(
               key: Key('aa-fix-${n.key}'),
-              style: FilledButton.styleFrom(minimumSize: const Size(64, DS.ctlTouch), backgroundColor: sk.dark ? const Color(0xFFDCC48E) : const Color(0xFF10203F), foregroundColor: sk.dark ? const Color(0xFF1B1608) : Colors.white, shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: DS.s4)),
+              style: FilledButton.styleFrom(minimumSize: const Size(64, DS.ctlTouch), backgroundColor: C.brand, foregroundColor: Colors.white, shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: DS.s4)),
               onPressed: () => _fix(n.key),
               child: Text('Fix now', mr: 'ठीक करा', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ),
@@ -200,23 +200,23 @@ class RemindStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = need, why = _why[n.key] ?? ('', ''), how = _how[n.key] ?? const ('Switch it ON, then come back.', 'ते ON करा, मग मागे या.');
-    final ink = sk.dark ? const Color(0xFFFFD98A) : const Color(0xFF7A4B00), text = sk.dark ? const Color(0xFFF3E6C8) : const Color(0xFF4A3300);
+    const ink = C.gold, text = C.ink;
     return Container(
       key: const Key('aa-next'),
       padding: EdgeInsets.all(DS.card(MediaQuery.sizeOf(context).width)),
-      decoration: BoxDecoration(color: sk.dark ? const Color(0xFF3A2C10) : const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(DS.rCard)),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(DS.rCard)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text('Step $step of $of', mr: 'पायरी $step / $of', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: ink)),
+        Text('Step $step of $of', mr: 'पायरी $step / $of', style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: ink)),
         const SizedBox(height: DS.s1),
-        Text(n.en, mr: n.mr, style: TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: text)),
+        Text(n.en, mr: n.mr, style: TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w600, color: text)),
         const SizedBox(height: DS.s1),
-        Text('${why.$1} ${how.$1}', mr: '${why.$2} ${how.$2}', style: TextStyle(fontSize: 14.5, height: 1.4, color: text)),
+        Text('${why.$1} ${how.$1}', mr: '${why.$2} ${how.$2}', style: TextStyle(fontSize: 14, height: 1.4, color: text)),
         const SizedBox(height: DS.s3),
         FilledButton(
           key: const Key('aa-next-go'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: sk.dark ? const Color(0xFFDCC48E) : const Color(0xFF10203F), foregroundColor: sk.dark ? const Color(0xFF1B1608) : Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DS.rCard))),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: C.brand, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DS.rCard))),
           onPressed: onOpen,
-          child: Text('Open this setting', mr: 'ही setting उघडा', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+          child: Text('Open this setting', mr: 'ही setting उघडा', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         ),
       ]),
     );
@@ -291,9 +291,9 @@ class _RemindGuideState extends State<RemindGuide> with WidgetsBindingObserver {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(DS.s4, DS.s5, DS.s4, DS.s3),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Icon(done ? Icons.check_circle_rounded : Icons.notifications_active_outlined, size: 34, color: done ? const Color(0xFF182B5F) : (sk.dark ? const Color(0xFFDCC48E) : const Color(0xFF8A6A12))),
+            Icon(done ? Icons.check_circle_outlined : Icons.notifications_active_outlined, size: 34, color: done ? C.brandInk : (C.gold)),
             const SizedBox(height: DS.s2),
-            Text(done ? 'All set' : 'Allow the attendance reminder', key: const Key('remind-title'), mr: done ? 'सर्व चालू झाले' : 'हजेरीच्या आठवणीला परवानगी द्या', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, height: 1.25, fontWeight: FontWeight.w700, color: sk.ink)),
+            Text(done ? 'All set' : 'Allow the attendance reminder', key: const Key('remind-title'), mr: done ? 'सर्व चालू झाले' : 'हजेरीच्या आठवणीला परवानगी द्या', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, height: 1.25, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(height: DS.s1),
             Text(done ? 'The reminder now opens on the screen with sound.' : 'Without this the IN / OUT reminder does not open on the screen. It is done once.',
                 mr: done ? 'आता आठवण screen वर आवाजासह उघडेल.' : 'याशिवाय IN / OUT ची आठवण screen वर उघडत नाही. एकदाच करायचे आहे.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
@@ -305,7 +305,7 @@ class _RemindGuideState extends State<RemindGuide> with WidgetsBindingObserver {
                   key: const Key('remind-later'),
                   style: TextButton.styleFrom(minimumSize: const Size.fromHeight(DS.ctlTouch), foregroundColor: sk.muted),
                   onPressed: () => Navigator.of(context).pop('later'),
-                  child: Text('Later', mr: 'नंतर', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+                  child: Text('Later', mr: 'नंतर', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
               if (widget.never)
                 TextButton(
                     key: const Key('remind-never'),

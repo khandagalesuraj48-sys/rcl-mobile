@@ -31,8 +31,8 @@ Color netColor(NetState s) => switch (s) {
       NetState.slow || NetState.weak => C.amber,
       NetState.unstable || NetState.reconnecting => C.orange,
       NetState.serverDown => C.red,
-      NetState.offline => const Color(0xFF667085),
-      NetState.checking => const Color(0xFF98A2B3),
+      NetState.offline => C.muted,
+      NetState.checking => C.faint,
     };
 
 /// The chip's words: "240 ms", "Server · 1.8 s" (our server is slow), "Weak · 1.8 s" (the internet is), "Unstable", "Reconnecting", "Server down", "Offline", "Checking".
@@ -87,7 +87,7 @@ Future<void> showNetSheet(BuildContext context) {
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: C.card,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     builder: (c) => NetSheet(site: site),
   );
@@ -174,10 +174,10 @@ class _NetSheetState extends State<NetSheet> {
                     // (3.174.1) its own size: the app's theme gives an outlined button the whole width – beside the heading that left
                     // the heading no room ("Network" letter under letter)
                     style: OutlinedButton.styleFrom(
-                        foregroundColor: C.green,
+                        foregroundColor: C.brandInk,
                         minimumSize: const Size(0, 44),
                         padding: const EdgeInsets.symmetric(horizontal: 18),
-                        side: const BorderSide(color: Color(0xFFCFD4E3), width: 1.5),
+                        side: const BorderSide(color: C.line, width: 1.5),
                         shape: const StadiumBorder(),
                         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     onPressed: _busy
@@ -196,7 +196,7 @@ class _NetSheetState extends State<NetSheet> {
                       ? const NetSpin(size: 14, color: C.orange)
                       : Container(width: 12, height: 12, decoration: BoxDecoration(color: netColor(s), shape: BoxShape.circle)),
                   const SizedBox(width: 10),
-                  Flexible(child: Text(_word(s), key: const Key('net-word'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600))),
+                  Flexible(child: Text(_word(s), key: const Key('net-word'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
                   if ((s == NetState.good || s == NetState.slow || s == NetState.weak) && mid != null) ...[
                     const SizedBox(width: 10),
                     Flexible(
@@ -206,7 +206,7 @@ class _NetSheetState extends State<NetSheet> {
                   ],
                 ]),
                 const SizedBox(height: 8),
-                Text(_why(m), style: const TextStyle(fontSize: 12.5, color: C.slate, height: 1.4)),
+                Text(_why(m), style: const TextStyle(fontSize: 13, color: C.slate, height: 1.4)),
                 if (rows.isNotEmpty) ...[
                   _sec(w3('Servers', 'Servers', 'Servers')),
                   ...rows,
@@ -255,11 +255,11 @@ class _NetSheetState extends State<NetSheet> {
             ),
         ]),
       ),
-      if (l.isEmpty) Text(w3('Nothing failed lately.', 'अलीकडे काहीही अयशस्वी झाले नाही.', 'हाल में कुछ विफल नहीं हुआ।'), key: const Key('net-events-none'), style: const TextStyle(fontSize: 12.5, color: C.slate)),
+      if (l.isEmpty) Text(w3('Nothing failed lately.', 'अलीकडे काहीही अयशस्वी झाले नाही.', 'हाल में कुछ विफल नहीं हुआ।'), key: const Key('net-events-none'), style: const TextStyle(fontSize: 13, color: C.slate)),
       for (final e in l)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Text(e.line, style: TextStyle(fontSize: 12, height: 1.3, color: e.what == 'fail' || e.what == 'offline' ? C.red : const Color(0xFF475467))),
+          child: Text(e.line, style: TextStyle(fontSize: 13, height: 1.3, color: e.what == 'fail' || e.what == 'offline' ? C.red : C.brandInk)),
         ),
     ];
   }
@@ -283,18 +283,18 @@ class _NetSheetState extends State<NetSheet> {
   Widget _row(String name, String value, Color? dot, String small, {Key? key}) => Container(
         key: key,
         padding: const EdgeInsets.symmetric(vertical: 9),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF0EEE8)))),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
         child: Row(children: [
           Expanded(child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
           const SizedBox(width: 6),
           SizedBox(
             width: 104,
             child: Row(children: [
-              if (dot != null) ...[Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)), const SizedBox(width: 6)],
+              if (dot != null) ...[Container(width: 8, height: 8, decoration: BoxDecoration(color: markOf(dot), shape: BoxShape.circle)), const SizedBox(width: 6)],
               Flexible(child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: dot == C.red ? C.red : C.ink))),
             ]),
           ),
-          SizedBox(width: 120, child: Text(small, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: Color(0xFF667085)))),
+          SizedBox(width: 120, child: Text(small, textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, color: C.muted))),
         ]),
       );
 }
@@ -391,11 +391,11 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
 
   MaterialBanner _banner(String kind) {
     final (bg, fg, icon) = switch (kind) {
-      'quiet' => (const Color(0xFFEEF0F3), const Color(0xFF344054), Icons.wifi_off_rounded),
-      'slow' => (const Color(0xFFFFF3DC), const Color(0xFF7A4A00), Icons.speed_rounded),
-      'reconnect' => (const Color(0xFFFDF5E3), const Color(0xFF9A6F12), Icons.sync_rounded),
-      'server' => (const Color(0xFFFDECEC), const Color(0xFF9F1D1D), Icons.dns_rounded),
-      _ => (const Color(0xFFEEF0F3), const Color(0xFF344054), Icons.wifi_off_rounded),
+      'quiet' => (C.inset, C.brandInk, Icons.wifi_off_outlined),
+      'slow' => (C.inset, C.gold, Icons.speed_outlined),
+      'reconnect' => (C.inset, C.gold, Icons.sync_rounded),
+      'server' => (C.inset, C.bad, Icons.dns_outlined),
+      _ => (C.inset, C.brandInk, Icons.wifi_off_outlined),
     };
     final who = serverName(NetMonitor.i.worst.$2, _site());
     final (title, body) = switch (kind) {
@@ -436,7 +436,7 @@ class _NetHostState extends State<NetHost> with WidgetsBindingObserver {
           if (c != null) showNetSheet(c);
         },
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: fg, height: 1.3)),
+          Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg, height: 1.3)),
           Text(body, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: fg, height: 1.35)),
         ]),
       ),
@@ -524,27 +524,26 @@ class _SavedLineState extends State<SavedLine> {
     if (k.isNotEmpty && !_gone && !quiet) {
       final hm = at == null ? '' : MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(at));
       final saved = hm.isEmpty ? w3('Saved copy', 'जतन केलेली प्रत', 'सहेजी गई प्रति') : '${w3('Saved', 'जतन', 'सहेजा')} $hm';
-      final dark = Theme.of(context).brightness == Brightness.dark; // (3.266.0 – a light band stood on the graphite page)
       final (bg0, fg0, icon, words) = switch (k) {
-        'live' => (const Color(0xFFEAF0FF), C.green, Icons.check_circle_outline_rounded, w3('Live · just now', 'Live · आत्ताच', 'Live · अभी')),
-        'stale' => (const Color(0xFFFFF3DC), const Color(0xFF7A4A00), Icons.schedule_rounded, '$saved · ${w3('not live', 'live नाही', 'live नहीं')}'),
-        _ => (const Color(0xFFF2F4F7), C.slate, Icons.schedule_rounded, '$saved · ${w3('refreshing…', 'नवीन आणत आहे…', 'नया ला रहा है…')}'),
+        'live' => (C.inset, C.green, Icons.check_circle_outlined, w3('Live · just now', 'Live · आत्ताच', 'Live · अभी')),
+        'stale' => (C.inset, C.gold, Icons.schedule_outlined, '$saved · ${w3('not live', 'live नाही', 'live नहीं')}'),
+        _ => (C.inset, C.slate, Icons.schedule_outlined, '$saved · ${w3('refreshing…', 'नवीन आणत आहे…', 'नया ला रहा है…')}'),
       };
-      final bg = dark ? const Color(0xFF1E1E21) : bg0, fg = dark ? (k == 'stale' ? const Color(0xFFF1D27A) : const Color(0xFFC9CCD6)) : fg0;
+      final bg = bg0, fg = fg0;
       line = Container(
         key: Key('saved-line-$k'),
         width: double.infinity,
-        color: bg,
+        color: fillOf(bg),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 7, 18, 7),
             child: Row(children: [
               Icon(icon, size: 16, color: fg),
               const SizedBox(width: 7),
-              Expanded(child: Text(words, maxLines: 2, style: TextStyle(fontFamily: 'Rubik', fontSize: 12.5, fontWeight: FontWeight.w500, color: fg, height: 1.25))),
+              Expanded(child: Text(words, maxLines: 2, style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w500, color: fg, height: 1.25))),
             ]),
           ),
-          if (k == 'saved') const SizedBox(height: 2, child: LinearProgressIndicator(minHeight: 2, color: C.green, backgroundColor: Color(0xFFE4E7EC))),
+          if (k == 'saved') const SizedBox(height: 2, child: LinearProgressIndicator(minHeight: 2, color: C.tick, backgroundColor: C.inset)),
         ]),
       );
     }

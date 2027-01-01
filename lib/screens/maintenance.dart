@@ -48,6 +48,7 @@ import 'maint_status.dart' show MaintStatusScreen;
 import 'forms.dart' show MachinePicker;
 import 'fuel_cards.dart' show rupees;
 import 'report_screen.dart' show openReport;
+import '../ui/royal.dart';
 
 /// A bill keeps at most this many files (the server's MNT_FILES_MAX_)
 const kMaintFilesMax = 10;
@@ -172,11 +173,11 @@ class _MaintScreenState extends State<MaintScreen> {
       showDragHandle: true,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: TwoLang('Import the old log book', 'जुनी log book import करा', size: 17, weight: FontWeight.w700)),
-          ListTile(key: const Key('mti-excel'), leading: const Icon(Icons.grid_on_rounded, color: C.green), title: Text('Excel file'), subtitle: Text('A sheet a machinery'), onTap: () => Navigator.pop(c, 'excel')),
-          ListTile(key: const Key('mti-pdf'), leading: const Icon(Icons.picture_as_pdf_rounded, color: C.red), title: Text('PDF – read by Lion'), subtitle: Text('Row by row'), onTap: () => Navigator.pop(c, 'pdf')),
-          ListTile(key: const Key('mti-photo'), leading: const Icon(Icons.photo_rounded, color: C.blue), title: Text('Photo of a page – read by Lion'), onTap: () => Navigator.pop(c, 'photo')),
-          ListTile(key: const Key('mti-fmt'), leading: const Icon(Icons.download_rounded, color: C.muted), title: Text('Download the format (Excel)'), subtitle: Text('A sheet for each Own machinery'), onTap: () => Navigator.pop(c, 'fmt')),
+          const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: TwoLang('Import the old log book', 'जुनी log book import करा', size: 17, weight: FontWeight.w600)),
+          ListTile(key: const Key('mti-excel'), leading: const Icon(Icons.grid_on_outlined, color: C.green), title: Text('Excel file'), subtitle: Text('A sheet a machinery'), onTap: () => Navigator.pop(c, 'excel')),
+          ListTile(key: const Key('mti-pdf'), leading: const Icon(Icons.picture_as_pdf_outlined, color: C.red), title: Text('PDF – read by Lion'), subtitle: Text('Row by row'), onTap: () => Navigator.pop(c, 'pdf')),
+          ListTile(key: const Key('mti-photo'), leading: const Icon(Icons.photo_outlined, color: C.blue), title: Text('Photo of a page – read by Lion'), onTap: () => Navigator.pop(c, 'photo')),
+          ListTile(key: const Key('mti-fmt'), leading: const Icon(Icons.download_outlined, color: C.muted), title: Text('Download the format (Excel)'), subtitle: Text('A sheet for each Own machinery'), onTap: () => Navigator.pop(c, 'fmt')),
           const SizedBox(height: 8),
         ]),
       ),
@@ -248,15 +249,15 @@ class _MaintScreenState extends State<MaintScreen> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context), can = s.canEdit('Maintenance');
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Maintenance', 'मेंटेनन्स', size: 20, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Maintenance', 'मेंटेनन्स', size: 20, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('mnt'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       ),
       floatingActionButton: can && !missing ? FloatingActionButton.extended(key: const Key('mt-add'), onPressed: () => _open(MaintForm(works: works, garages: garages)), icon: const Icon(Icons.add_rounded), label: Text('Bill')) : null,
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('mt-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 100), children: [
-          Text('One bill of a machinery: each work / part with its kind, Qty, Uom, Rate, Discount and ₹. Add the bill (PDF or photo) – Lion can read it for you; check every value, then save.', style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+          Text('One bill of a machinery: each work / part with its kind, Qty, Uom, Rate, Discount and ₹. Add the bill (PDF or photo) – Lion can read it for you; check every value, then save.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
           if (missing) const Padding(padding: EdgeInsets.only(bottom: 10), child: InfoLine('Maintenance bills cannot be kept yet. This needs one database step first: the Admin runs sql/supabase_step1zi_maintenance.sql once in Supabase → SQL Editor.', bad: true)),
           if (!can) const Padding(padding: EdgeInsets.only(bottom: 10), child: InfoLine('View only – you can see the bills, their files and the car log books here, but you cannot add or change them. Ask Admin for Edit access.', help: false)),
@@ -272,20 +273,20 @@ class _MaintScreenState extends State<MaintScreen> {
               const Icon(Icons.menu_book_rounded, color: C.blue),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Maintenance Log Book', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.blue)),
-                Text('Every bill of a machinery, line by line – party, reading, Qty, Uom, rate, GST', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text('Maintenance Log Book', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.blue)),
+                Text('Every bill of a machinery, line by line – party, reading, Qty, Uom, rate, GST', style: const TextStyle(fontSize: 13, color: C.muted)),
               ])),
               const Icon(Icons.chevron_right_rounded, color: C.blue),
             ]),
           ),
           Wrap(children: [
-            TextButton.icon(key: const Key('mt-out'), onPressed: _fetchOut, icon: const Icon(Icons.move_to_inbox_rounded, size: 18), label: Text('Fetch outward (Store)')),
+            TextButton.icon(key: const Key('mt-out'), onPressed: _fetchOut, icon: const Icon(Icons.move_to_inbox_outlined, size: 18), label: Text('Fetch outward (Store)')),
             // (3.59.0, Mechanical update-183) whose log book is in, up to which date – and whose is not added yet
-            TextButton.icon(key: const Key('mt-status'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MaintStatusScreen())), icon: const Icon(Icons.fact_check_rounded, size: 18), label: Text('Log book status')),
+            TextButton.icon(key: const Key('mt-status'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MaintStatusScreen())), icon: const Icon(Icons.fact_check_outlined, size: 18), label: Text('Log book status')),
           ]),
           if (can && !missing) ...[      // (3.53.0) the old log book's import; ("user la pn disu de") everyone with Maintenance Edit
             const SizedBox(height: 8),
-            OutlinedButton.icon(key: const Key('mt-import'), onPressed: _importChoice, icon: const Icon(Icons.upload_file_rounded), label: Text('Import the old log book (Excel or PDF)')),
+            OutlinedButton.icon(key: const Key('mt-import'), onPressed: _importChoice, icon: const Icon(Icons.upload_file_outlined), label: Text('Import the old log book (Excel or PDF)')),
           ],
           FormHead('Maintenance bills', sub: '${all ? tr('Start to end') : '${showDate(from)} – ${showDate(to)}'} · $count · ${rupees(total)}'),
           Row(children: [
@@ -303,11 +304,11 @@ class _MaintScreenState extends State<MaintScreen> {
             shadow: false,
             padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
             child: Row(children: [
-              const Icon(Icons.directions_car_rounded, color: C.blue, size: 18),
+              const Icon(Icons.directions_car_outlined, color: C.blue, size: 18),
               const SizedBox(width: 8),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Machinery', style: const TextStyle(fontSize: 12, color: C.muted)),
-                Text(no.isEmpty ? 'Blank = all machinery' : no, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: no.isEmpty ? C.faint : C.ink)),
+                Text('Machinery', style: const TextStyle(fontSize: 13, color: C.muted)),
+                Text(no.isEmpty ? 'Blank = all machinery' : no, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: no.isEmpty ? C.faint : C.ink)),
               ])),
               if (no.isNotEmpty)
                 IconButton(key: const Key('mt-car-x'), tooltip: tr('Clear'), onPressed: () { setState(() => no = ''); _load(); }, icon: const Icon(Icons.close_rounded, size: 18, color: C.muted)),
@@ -330,19 +331,19 @@ class _MaintScreenState extends State<MaintScreen> {
       onTap: () => _sheet(r, can),
       padding: const EdgeInsets.all(12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(width: 44, height: 44, decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.build_rounded, color: C.blue)),
+        Container(width: 44, height: 44, decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.build_outlined, color: C.blue)),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Flexible(child: Text('${r['no']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700))),
+            Flexible(child: Text('${r['no']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
             if (r['service'] == true) const Padding(padding: EdgeInsets.only(left: 6), child: Pill('✔ Service', color: C.blue, bg: C.blueSoft)),
           ]),
-          Text([showDate('${r['date']}'), '${r['id']}', if ('${r['garage'] ?? ''}'.isNotEmpty) '${r['garage']}', if ('${r['billNo'] ?? ''}'.isNotEmpty) 'bill ${r['billNo']}', if (files > 0) '📎 $files'].join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
-          Text(maintLinesText(r['lines']), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.ink)),
-          if (maintBillNote(r).isNotEmpty) Text(maintBillNote(r).map(tr).join(' · '), key: Key('mt-note-${r['id']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
+          Text([showDate('${r['date']}'), '${r['id']}', if ('${r['garage'] ?? ''}'.isNotEmpty) '${r['garage']}', if ('${r['billNo'] ?? ''}'.isNotEmpty) 'bill ${r['billNo']}', if (files > 0) '📎 $files'].join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
+          Text(maintLinesText(r['lines']), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.ink)),
+          if (maintBillNote(r).isNotEmpty) Text(maintBillNote(r).map(tr).join(' · '), key: Key('mt-note-${r['id']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
         ])),
         const SizedBox(width: 8),
-        Text(rupees(asNum(r['total'])), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: C.greenDark)),      // (3.49.0: what we paid)
+        Text(rupees(asNum(r['total'])), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.greenDark)),      // (3.49.0: what we paid)
       ]),
     );
   }
@@ -358,7 +359,7 @@ class _MaintScreenState extends State<MaintScreen> {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(bc).size.height * .85),
           child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${r['id']} · ${rupees(asNum(r['total']))}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('${r['id']} · ${rupees(asNum(r['total']))}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             InfoRow('Machinery', '${r['no']}'),
             InfoRow('Date', showDate('${r['date']}')),
             InfoRow('Party', '${r['garage'] ?? ''}'),
@@ -381,12 +382,12 @@ class _MaintScreenState extends State<MaintScreen> {
               InfoRow('Total', rupees(asNum(r['total'])), bold: true, tone: C.greenDark),
             if ((asNum(r['free']) ?? 0) > 0) InfoRow('Free lines worth', rupees(asNum(r['free'])), tone: C.greenDark),
             const SizedBox(height: 12),
-            if (files > 0) OutlinedButton.icon(key: const Key('mt-files'), onPressed: () => Navigator.pop(bc, 'files'), icon: const Icon(Icons.attach_file_rounded), label: Text('Bill files ($files)')),
+            if (files > 0) OutlinedButton.icon(key: const Key('mt-files'), onPressed: () => Navigator.pop(bc, 'files'), icon: const Icon(Icons.attach_file_outlined), label: Text('Bill files ($files)')),
             if (can) ...[
               const SizedBox(height: 8),
-              OutlinedButton.icon(key: const Key('mt-edit'), onPressed: () => Navigator.pop(bc, 'edit'), icon: const Icon(Icons.edit_rounded), label: Text('Change')),
+              OutlinedButton.icon(key: const Key('mt-edit'), onPressed: () => Navigator.pop(bc, 'edit'), icon: const Icon(Icons.edit_outlined), label: Text('Change')),
               const SizedBox(height: 8),
-              OutlinedButton.icon(key: const Key('mt-del'), style: OutlinedButton.styleFrom(foregroundColor: C.red), onPressed: () => Navigator.pop(bc, 'del'), icon: const Icon(Icons.delete_outline_rounded), label: Text('Delete')),
+              OutlinedButton.icon(key: const Key('mt-del'), style: OutlinedButton.styleFrom(foregroundColor: C.bad), onPressed: () => Navigator.pop(bc, 'del'), icon: const Icon(Icons.delete_outlined), label: Text('Delete')),
             ],
           ])),
         ),
@@ -755,7 +756,7 @@ class _MaintFormState extends State<MaintForm> {
     const nkb = TextInputType.numberWithOptions(decimal: true);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 8, 4, 10),
-      decoration: BoxDecoration(color: l.free ? C.greenSoft : l.type == 'By Insurance' ? const Color(0xFFEFF6FF) : null, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: l.free ? C.greenSoft : l.type == 'By Insurance' ? C.bg : null, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: TextBox(key: Key('mf-w-$i'), label: 'Work / part', controller: l.work, options: widget.works, hint: 'e.g. Engine oil, Air filter, Labour', onChanged: (_) => setState(() => l.ai = false))),
@@ -824,17 +825,17 @@ class _MaintFormState extends State<MaintForm> {
         if (!l.free && l.asIs)
           Padding(
             padding: const EdgeInsets.only(top: 4, right: 8),
-            child: Text('GST ₹ as in the old log book – a GST % typed takes its place', key: Key('mf-ga-$i'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: C.blue)),
+            child: Text('GST ₹ as in the old log book – a GST % typed takes its place', key: Key('mf-ga-$i'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, color: C.blue)),
           ),
         if (!l.free && l.amount.text.trim().isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4, right: 8),
-            child: Text('${l.gstAmt != 0 ? '${tr('GST')} ₹${fmtNum(l.gstAmt)} · ' : ''}${tr('With GST')} ₹${fmtNum(l.withGst)}', key: Key('mf-gv-$i'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
+            child: Text('${l.gstAmt != 0 ? '${tr('GST')} ₹${fmtNum(l.gstAmt)} · ' : ''}${tr('With GST')} ₹${fmtNum(l.withGst)}', key: Key('mf-gv-$i'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
           ),
         if (l.free)
           Padding(
             padding: const EdgeInsets.only(top: 4, right: 8),
-            child: Text(l.worth > 0 ? 'worth ₹${fmtNum(l.worth)}' : 'free', key: Key('mf-worth-$i'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, color: C.greenDark, fontWeight: FontWeight.w600)),
+            child: Text(l.worth > 0 ? 'worth ₹${fmtNum(l.worth)}' : 'free', key: Key('mf-worth-$i'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, color: C.greenDark, fontWeight: FontWeight.w600)),
           ),
       ]),
     );
@@ -845,7 +846,7 @@ class _MaintFormState extends State<MaintForm> {
     final s = SessionScope.of(context), e = widget.edit, rd = _readable;
     final canRead = rd != null && !reading && !busy;
     return Scaffold(
-      appBar: AppBar(title: TwoLang(e == null ? 'Maintenance bill' : 'Change bill ${e['id']}', 'मेंटेनन्स बिल', size: 18, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: TwoLang(e == null ? 'Maintenance bill' : 'Change bill ${e['id']}', 'मेंटेनन्स बिल', size: 18, weight: FontWeight.w600)),
       body: SingleChildScrollView(key: const Key('mf-list'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _blue(ai.contains('date'), DateField(key: const Key('mf-date'), label: 'Bill date', value: date, clear: false, first: s.entryFirst(page: 'Maintenance'), last: s.today.isEmpty ? null : parseKey(s.today), onChanged: (v) => setState(() {
               date = v;
@@ -862,11 +863,11 @@ class _MaintFormState extends State<MaintForm> {
             shadow: false,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Row(children: [
-              const Icon(Icons.directions_car_rounded, color: C.blue, size: 18),
+              const Icon(Icons.directions_car_outlined, color: C.blue, size: 18),
               const SizedBox(width: 8),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${tr('Machinery')} *', style: const TextStyle(fontSize: 12, color: C.muted)),
-                Text(car == null ? 'Pick the machinery of the bill.' : [car!.id, if (car!.name.isNotEmpty && car!.name != car!.id) car!.name].join(' · '), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: car == null ? C.faint : C.ink)),
+                Text('${tr('Machinery')} *', style: const TextStyle(fontSize: 13, color: C.muted)),
+                Text(car == null ? 'Pick the machinery of the bill.' : [car!.id, if (car!.name.isNotEmpty && car!.name != car!.id) car!.name].join(' · '), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: car == null ? C.faint : C.ink)),
               ])),
               const Icon(Icons.expand_more_rounded, color: C.muted),
             ]),
@@ -901,7 +902,7 @@ class _MaintFormState extends State<MaintForm> {
         OutlinedButton.icon(
           key: const Key('mf-read'),
           onPressed: canRead ? _read : null,
-          icon: reading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2)) : const Icon(Icons.auto_awesome_rounded),
+          icon: reading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2)) : const Icon(Icons.auto_awesome_outlined),
           label: Text('📄 Read the bill (Lion)'),
         ),
         if (readMsg.isNotEmpty)
@@ -911,29 +912,29 @@ class _MaintFormState extends State<MaintForm> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: C.blueSoft, borderRadius: BorderRadius.circular(14)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.auto_awesome_rounded, color: C.blue, size: 20),
+              const Icon(Icons.auto_awesome_outlined, color: C.blue, size: 20),
               const SizedBox(width: 8),
-              Expanded(child: Text(readMsg, style: const TextStyle(fontSize: 13.5, color: C.blue, height: 1.35, fontWeight: FontWeight.w500))),
+              Expanded(child: Text(readMsg, style: const TextStyle(fontSize: 14, color: C.blue, height: 1.35, fontWeight: FontWeight.w500))),
             ]),
           )
         else if (rd != null)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text('Press "Read the bill (Lion)" to fill the form from it – then check every value.', style: const TextStyle(fontSize: 12.5, color: C.muted))),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text('Press "Read the bill (Lion)" to fill the form from it – then check every value.', style: const TextStyle(fontSize: 13, color: C.muted))),
         FormHead('Work / parts of the bill', sub: 'Amount = Qty × Rate − Discount, before GST. GST % of each item (CGST and SGST half each) – no tax lines; the round-off is a line of its own; a discount on the whole bill is a minus amount. Paid by: RCL (we paid), Insurance (the insurance paid it), Warranty / FOC / Service Plan (not paid, ₹ 0).'),
         for (final (i, l) in lines.indexed) Padding(padding: const EdgeInsets.only(bottom: 10), child: _blue(l.ai, _lineCard(i, l))),
         Row(children: [
           OutlinedButton.icon(key: const Key('mf-addl'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: busy ? null : () => setState(() => lines.add(_Line())), icon: const Icon(Icons.add_rounded), label: Text('+ Line')),
           const Spacer(),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('Bill total', style: const TextStyle(fontSize: 12, color: C.muted)),
-            Text(rupees(_total), key: const Key('mf-total'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: C.greenDark)),
+            Text('Bill total', style: const TextStyle(fontSize: 13, color: C.muted)),
+            Text(rupees(_total), key: const Key('mf-total'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: C.greenDark)),
           ]),
         ]),
         if (_freeWorth > 0)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Row(children: [
-              Expanded(child: Text('Free lines (warranty / FOC / service plan) – not paid, worth', style: const TextStyle(fontSize: 12.5, color: C.greenDark))),
-              Text(rupees(_freeWorth), key: const Key('mf-free'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.greenDark)),
+              Expanded(child: Text('Free lines (warranty / FOC / service plan) – not paid, worth', style: const TextStyle(fontSize: 13, color: C.greenDark))),
+              Text(rupees(_freeWorth), key: const Key('mf-free'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.greenDark)),
             ]),
           ),
         // (3.49.0) an insurance claim: the whole bill above, what the insurance paid, we paid the rest (the car's cost)
@@ -967,10 +968,10 @@ class _MaintFormState extends State<MaintForm> {
             padding: const EdgeInsets.only(top: 10),
             child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('We paid (₹)', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                Text("– the car's cost", style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                Text('We paid (₹)', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                Text("– the car's cost", style: const TextStyle(fontSize: 13, color: C.muted)),
               ])),
-              Text(rupees(_wePaid), key: const Key('mf-wepaid'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _wePaid < 0 ? C.red : C.greenDark)),
+              Text(rupees(_wePaid), key: const Key('mf-wepaid'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _wePaid < 0 ? C.red : C.greenDark)),
             ]),
           ),
         ],

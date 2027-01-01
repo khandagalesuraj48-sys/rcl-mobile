@@ -10,6 +10,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'tokens.dart';
 
 enum CodeState { idle, checking, ok, bad }
 
@@ -17,7 +18,7 @@ enum CodeState { idle, checking, ok, bad }
 class CodeLook {
   const CodeLook({required this.card, required this.line, required this.ink, required this.focus, required this.bad, required this.badSoft});
   final Color card, line, ink, focus, bad, badSoft;
-  static const good = Color(0xFF192C63);
+  static const good = C.brandInk;
 }
 
 class CodeBoxes extends StatefulWidget {
@@ -143,8 +144,8 @@ class _CodeBoxesState extends State<CodeBoxes> with TickerProviderStateMixin {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
                           child: Stack(children: [
-                            Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: l.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: edge, width: 1.6)))),
-                            Positioned(left: 0, top: 0, bottom: 0, width: w * fill, child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF1D3474), CodeLook.good])))),
+                            Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: fillOf(l.card), borderRadius: BorderRadius.circular(16), border: Border.all(color: edge, width: 1.6)))),
+                            Positioned(left: 0, top: 0, bottom: 0, width: w * fill, child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [C.brandLift, CodeLook.good])))),
                             if (st == CodeState.checking)
                               Positioned(
                                 top: 0,
@@ -180,7 +181,7 @@ class _CodeBoxesState extends State<CodeBoxes> with TickerProviderStateMixin {
                         child: Container(
                           width: 36,
                           height: 36,
-                          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2))]),
+                          decoration: const BoxDecoration(color: C.card, shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.shadow, blurRadius: 8, offset: Offset(0, 2))]),
                           child: const Icon(Icons.check_rounded, key: Key('code-ok'), color: CodeLook.good, size: 26),
                         ),
                       ),
@@ -205,7 +206,7 @@ class _CodeBoxesState extends State<CodeBoxes> with TickerProviderStateMixin {
                 autofillHints: const [AutofillHints.oneTimeCode],
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(n)],
                 textInputAction: TextInputAction.done,
-                style: const TextStyle(fontSize: 1, color: Colors.transparent, height: 1),
+                style: const TextStyle(fontSize: 13, color: Colors.transparent, height: 1),
                 decoration: const InputDecoration(border: InputBorder.none, counterText: '', contentPadding: EdgeInsets.symmetric(vertical: 24)),
               ),
             ),
@@ -230,7 +231,7 @@ class _CodeBoxesState extends State<CodeBoxes> with TickerProviderStateMixin {
           opacity: 1 - m,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: bad ? l.badSoft : l.card,
+              color: bad ? fillOf(l.badSoft) : fillOf(l.card),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: edge, width: here || bad ? 1.8 : 1.2),
               boxShadow: here ? [BoxShadow(color: l.focus.withValues(alpha: .25), blurRadius: 10)] : null,
@@ -254,11 +255,11 @@ class _CodeBoxesState extends State<CodeBoxes> with TickerProviderStateMixin {
           ),
         )
       else if (here)
-        Center(child: Container(width: 2, height: 24, decoration: BoxDecoration(color: l.focus, borderRadius: BorderRadius.circular(1)))),
+        Center(child: Container(width: 2, height: 24, decoration: BoxDecoration(color: fillOf(l.focus), borderRadius: BorderRadius.circular(1)))),
     ]);
   }
 
-  Widget _digit(String d, Color c) => Text(d, style: TextStyle(fontFamily: 'Montserrat', fontSize: 24, fontWeight: FontWeight.w800, color: c, height: 1));
+  Widget _digit(String d, Color c) => Text(d, style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: c, height: 1));
 }
 
 /// The thin line under the boxes: it grows with the digits typed – green, red when the code was wrong.
@@ -273,14 +274,14 @@ class CodeTrack extends StatelessWidget {
         child: SizedBox(
           height: 4,
           child: Stack(children: [
-            Positioned.fill(child: ColoredBox(color: line)),
+            Positioned.fill(child: ColoredBox(color: fillOf(line))),
             AnimatedFractionallySizedBox(
               duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 220),
               curve: Curves.easeOut,
               widthFactor: (count / length).clamp(0, 1).toDouble(),
               heightFactor: 1,
               alignment: Alignment.centerLeft,
-              child: ColoredBox(color: bad ? const Color(0xFFE5484D) : CodeLook.good),
+              child: ColoredBox(color: bad ? C.badFill : fillOf(CodeLook.good)),
             ),
           ]),
         ),

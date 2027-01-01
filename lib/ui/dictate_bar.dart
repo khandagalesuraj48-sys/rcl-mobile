@@ -4,8 +4,8 @@
 import 'package:flutter/material.dart' hide Text;
 
 import '../core/dictate.dart';
-import '../core/lang.dart';
 import 't.dart';
+import 'tokens.dart';
 
 class DictateBar extends StatelessWidget {
   const DictateBar({super.key, required this.onDone, required this.onCancel, this.writing = false, this.k = 'dict'});
@@ -29,8 +29,8 @@ class DictateBar extends StatelessWidget {
           child: Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: main ? Colors.white : const Color(0xFF344054), shape: BoxShape.circle),
-            child: Icon(icon, size: 26, color: main ? const Color(0xFF101828) : Colors.white),
+            decoration: BoxDecoration(color: main ? C.card : C.brand, shape: BoxShape.circle),
+            child: Icon(icon, size: 26, color: main ? C.ink : Colors.white),
           ),
         ),
       );
@@ -42,7 +42,7 @@ class DictateBar extends StatelessWidget {
       child: Container(
         key: Key('$k-bar'),
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-        decoration: BoxDecoration(color: const Color(0xFF101828), borderRadius: BorderRadius.circular(32), boxShadow: const [BoxShadow(color: Color(0x40101828), blurRadius: 16, offset: Offset(0, 5))]),
+        decoration: BoxDecoration(color: C.brandDeep, borderRadius: BorderRadius.circular(32), boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 16, offset: Offset(0, 5))]),
         child: Row(children: [
           _round('$k-cancel', Icons.close_rounded, writing ? null : onCancel, main: false, say: bi('Cancel', 'रद्द')),
           const SizedBox(width: 10),
@@ -66,7 +66,7 @@ class DictateBar extends StatelessWidget {
                     const SizedBox(width: 10),
                     ValueListenableBuilder<Duration>(
                       valueListenable: Dictate.i.time,
-                      builder: (_, d, __) => Text(clock(d), key: Key('$k-time'), style: const TextStyle(color: Color(0xFFD0D5DD), fontSize: 13.5, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
+                      builder: (_, d, __) => Text(clock(d), key: Key('$k-time'), style: const TextStyle(color: C.onBrandSoft, fontSize: 14, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
                     ),
                   ]),
           ),

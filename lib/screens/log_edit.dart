@@ -27,6 +27,7 @@ import 'logbook.dart' show needsOf, kLogShifts;
 import '../core/dash.dart' show kDayStatus;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/royal.dart';
 
 Future<void> openLogEdit(BuildContext context, {String no = ''}) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LogEditScreen(no: no)));
 
@@ -504,9 +505,9 @@ class _LogEditScreenState extends State<LogEditScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: AppBar(flexibleSpace: const BarGround(), 
           titleSpacing: 0,
-          title: const TwoLang('Edit Log Book', 'लॉग बुक दुरुस्ती', size: 19, weight: FontWeight.w700),
+          title: const TwoLang('Edit Log Book', 'लॉग बुक दुरुस्ती', size: 19, weight: FontWeight.w600),
           actions: withAsk([const GuideButton('logedit'), 
             if (e != null || l != null)
               PopupMenuButton<String>(
@@ -594,19 +595,19 @@ class _LogEditScreenState extends State<LogEditScreen> {
             : SafeArea(
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                  decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.line))),
+                  decoration: const BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.line))),
                   child: Row(children: [
                     Expanded(
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         if (e != null && c != null) ...[
-                          Text(c.sum, key: const Key('lx-sum'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.25)),
-                          if (c.badSay.isNotEmpty) Text(c.badSay, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.red, height: 1.25)),
+                          Text(c.sum, key: const Key('lx-sum'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.25)),
+                          if (c.badSay.isNotEmpty) Text(c.badSay, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.red, height: 1.25)),
                         ],
                         if (l != null) Text(l.dirty ? 'Not saved yet' : 'No changes yet', key: const Key('lt-sum'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                         if (nSel > 0)
                           TextButton(
                             key: const Key('lx-delsel-b'),
-                            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 30), foregroundColor: C.red),
+                            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 30), foregroundColor: C.bad),
                             onPressed: _delSel,
                             child: Text('Delete selected ($nSel)'),
                           ),
@@ -630,7 +631,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
         key: key,
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: color ?? Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: edge ?? C.line, width: edge == null ? 1 : 1.6)),
+        decoration: BoxDecoration(color: color ?? C.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: edge ?? C.line, width: edge == null ? 1 : 1.6)),
         child: child,
       );
 
@@ -647,8 +648,8 @@ class _LogEditScreenState extends State<LogEditScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Machinery *', style: const TextStyle(fontSize: 12, color: C.muted)),
-                  Text(no.isEmpty ? 'Type or pick' : no, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: no.isEmpty ? C.faint : C.ink)),
+                  Text('Machinery *', style: const TextStyle(fontSize: 13, color: C.muted)),
+                  Text(no.isEmpty ? 'Type or pick' : no, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: no.isEmpty ? C.faint : C.ink)),
                 ]),
               ),
               const Icon(Icons.search_rounded, color: C.muted),
@@ -670,7 +671,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
             key: const Key('lx-load'),
             style: FilledButton.styleFrom(minimumSize: const Size(0, 50)),
             onPressed: busy ? null : () => _open(),
-            icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.folder_open_rounded),
+            icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.folder_open_outlined),
             label: Text(busy ? 'Opening…' : 'Open entries'),
           ),
           if (err.isNotEmpty) InfoLine(err, bad: true),
@@ -678,27 +679,27 @@ class _LogEditScreenState extends State<LogEditScreen> {
             const SizedBox(height: 10),
             Text('Change any reading – everything updates live. When you change a Close, the next row\'s Start follows it. Add missing dates or delete rows, then press Save changes. Nothing is saved until then.\n'
                 'A Night entry for a date that already has its entry: tick that row and press + Add row; tick ½ for a half night.',
-                style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.4)),
+                style: const TextStyle(fontSize: 13, color: C.muted, height: 1.4)),
           ],
         ]),
       );
 
   Widget _head(LogEdit e, LxCalc c) => _box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(e.title, key: const Key('lx-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(e.title, key: const Key('lx-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(e.info, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+          Text(e.info, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           for (final x in e.lockTexts)
             Container(
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(12)),
-              child: Text(x, style: const TextStyle(fontSize: 12.5, color: C.amber, height: 1.35)),
+              child: Text(x, style: const TextStyle(fontSize: 13, color: C.amber, height: 1.35)),
             ),
           const SizedBox(height: 8),
           Text(e.prevText, style: const TextStyle(fontSize: 13, height: 1.35)),
           const SizedBox(height: 6),
-          Text('Change a Close – the next row\'s Start follows it. Nothing is saved until Save changes.', style: const TextStyle(fontSize: 12, color: C.muted, height: 1.35)),
+          Text('Change a Close – the next row\'s Start follows it. Nothing is saved until Save changes.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           if (e.rows.isEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text('No entries in these dates – use "+ Add row" or "Add all missing dates".', style: const TextStyle(color: C.muted))),
         ]),
       );
@@ -711,7 +712,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
           key: const Key('lx-foot'),
           color: C.slateSoft,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Total – ${c.entries} entries${c.entries != e.rows.length ? ' (${e.rows.length} rows)' : ''}', style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text('Total – ${c.entries} entries${c.entries != e.rows.length ? ' (${e.rows.length} rows)' : ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             Wrap(spacing: 14, runSpacing: 4, children: [
               if (c.tk != 0) _fig('Work', '${fmtNum(c.tk)} km'),
@@ -726,17 +727,17 @@ class _LogEditScreenState extends State<LogEditScreen> {
       if (can)
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton(key: const Key('lx-add-b'), onPressed: _addRow, child: Text('+ Add row')),
-          OutlinedButton.icon(key: const Key('lx-fill-b'), onPressed: _fill, icon: const Icon(Icons.playlist_add_rounded), label: Text('Add all missing dates')),
-          OutlinedButton.icon(key: const Key('lx-print-b'), onPressed: _print, icon: const Icon(Icons.print_rounded), label: Text('Print Log Book')),
+          OutlinedButton.icon(key: const Key('lx-fill-b'), onPressed: _fill, icon: const Icon(Icons.playlist_add_outlined), label: Text('Add all missing dates')),
+          OutlinedButton.icon(key: const Key('lx-print-b'), onPressed: _print, icon: const Icon(Icons.print_outlined), label: Text('Print Log Book')),
         ])
       else
-        OutlinedButton.icon(key: const Key('lx-print-b'), onPressed: _print, icon: const Icon(Icons.print_rounded), label: Text('Print Log Book')),
+        OutlinedButton.icon(key: const Key('lx-print-b'), onPressed: _print, icon: const Icon(Icons.print_outlined), label: Text('Print Log Book')),
     ]);
   }
 
   Widget _fig(String l, String v, {Color tone = C.ink, Key? key}) => Column(key: key, crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(l, style: const TextStyle(fontSize: 11.5, color: C.muted)),
-        Text(v, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: tone)),
+        Text(l, style: const TextStyle(fontSize: 13, color: C.muted)),
+        Text(v, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tone)),
       ]);
 
   Widget _note(String t, {Color tone = C.red, Widget? action}) => Container(
@@ -756,7 +757,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
         onChanged: (v) => _type(r, f, v),
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: bad ? C.red : C.ink),
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: bad ? C.red : C.ink),
         decoration: InputDecoration(
           labelText: tr(label),
           hintText: hint.isEmpty ? null : hint,
@@ -780,12 +781,12 @@ class _LogEditScreenState extends State<LogEditScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         onTap: enabled ? () => _time(r, f) : null,
         child: Row(children: [
-          const Icon(Icons.schedule_rounded, size: 18, color: C.blue),
+          const Icon(Icons.schedule_outlined, size: 18, color: C.blue),
           const SizedBox(width: 6),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 11.5, color: C.muted)),
-              Text(('${r[f] ?? ''}').isEmpty ? '–' : '${r[f]}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text(label, style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text(('${r[f] ?? ''}').isEmpty ? '–' : '${r[f]}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
           ),
         ]),
@@ -799,12 +800,12 @@ class _LogEditScreenState extends State<LogEditScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         onTap: enabled ? () => _slotTime(r, j, k) : null,
         child: Row(children: [
-          const Icon(Icons.schedule_rounded, size: 18, color: C.blue),
+          const Icon(Icons.schedule_outlined, size: 18, color: C.blue),
           const SizedBox(width: 6),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 11.5, color: C.muted)),
-              Text(v.isEmpty ? '–' : v, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text(label, style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text(v.isEmpty ? '–' : v, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
           ),
         ]),
@@ -841,7 +842,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
     final on = can && r.lock == null, later = e.later(r);
     final noDsl = m.lbFormat == 'F' || m.lbFormat == 'G', onlyIss = m.lbFormat == 'H';
     final tone = f.bad ? C.red : r.isNew ? C.green : f.changed ? C.amber : null;
-    final bg = r.lock != null ? C.slateSoft : f.bad ? const Color(0xFFFFF8F7) : r.sel ? C.blueSoft : Colors.white;
+    final bg = r.lock != null ? C.slateSoft : f.bad ? C.bg : r.sel ? C.blueSoft : C.card;
     final ways = e.waysOf(r);
     return _box(
       key: ValueKey('lxr-$i'),
@@ -855,7 +856,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
             height: 34,
             child: Checkbox(key: Key('lxs-$i'), value: r.sel, onChanged: r.lock != null ? null : (v) => setState(() => r.sel = v ?? false)),
           ),
-          Text('${i + 1}', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w700)),
+          Text('${i + 1}', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
           const SizedBox(width: 8),
           Expanded(
             child: r.isNew && on
@@ -869,11 +870,11 @@ class _LogEditScreenState extends State<LogEditScreen> {
                     onChanged: (v) => _change(r, 'date', v),
                   )
                 : Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text(showDate(r.date), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                    Text(weekDays[parseKey(r.date).weekday - 1], style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Text(showDate(r.date), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text(weekDays[parseKey(r.date).weekday - 1], style: const TextStyle(fontSize: 13, color: C.muted)),
                     if (r.isNew) const Pill('NEW', color: C.greenDark, bg: C.greenChip),
                     if (!r.isNew && f.changed) const Pill('CHANGED', color: C.amber, bg: C.amberSoft),
-                    if (r.lock != null) r.lock!['ap'] != null ? Pill('✔ Approved', color: C.greenDark, bg: Colors.white) : Pill('RA Bill ${r.lock!['billNo']}', color: C.slate, bg: Colors.white),
+                    if (r.lock != null) r.lock!['ap'] != null ? Pill('✔ Approved', color: C.greenDark, bg: C.card) : Pill('RA Bill ${r.lock!['billNo']}', color: C.slate, bg: C.card),
                   ]),
           ),
           if (r.lock == null && can) IconButton(key: Key('lxd-$i'), tooltip: tr('Delete this row'), onPressed: () => _remove([r], ask: false), icon: const Icon(Icons.close_rounded, color: C.red)),
@@ -960,7 +961,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
                 icon: const Icon(Icons.close_rounded, color: C.muted),
               ),
           ]),
-          if (f.ot > 0 && e.otT(r).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4, left: 2), child: Text('= ${fmtNum(f.ot)} hr overtime', key: Key('lxot-h-$i'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.amber))),
+          if (f.ot > 0 && e.otT(r).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4, left: 2), child: Text('= ${fmtNum(f.ot)} hr overtime', key: Key('lxot-h-$i'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.amber))),
           if (f.otBad.isNotEmpty) _note(f.otBad),
         ] else if (on && e.otCan(r) && m.overtime)
           Align(
@@ -1048,7 +1049,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
             if (!noDsl && !onlyIss) _fig('Closing (est.)', fmtNum(f.close), tone: f.overCap ? C.red : C.ink, key: Key('lxcl-$i')),
           ]),
         ),
-        if (f.overCap) Padding(padding: const EdgeInsets.only(top: 4), child: Text('more than the ${fmtNum(asNum(m.m['tankCap']) ?? 0)} L tank', style: const TextStyle(fontSize: 12, color: C.red))),
+        if (f.overCap) Padding(padding: const EdgeInsets.only(top: 4), child: Text('more than the ${fmtNum(asNum(m.m['tankCap']) ?? 0)} L tank', style: const TextStyle(fontSize: 13, color: C.red))),
       ]),
     );
   }
@@ -1058,7 +1059,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(color: b.bad.isNotEmpty ? C.redSoft : C.blueSoft, borderRadius: BorderRadius.circular(14)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Items (BOQ)', style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
+          Text('Items (BOQ)', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
           for (final k in b.kinds) ...[
             if (k.group) ...[
               const SizedBox(height: 6),
@@ -1076,7 +1077,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
                           }
                         : null,
                   ),
-                if (k.say.isNotEmpty) Text(k.say, style: TextStyle(fontWeight: FontWeight.w700, color: k.need ? C.red : C.greenDark)),
+                if (k.say.isNotEmpty) Text(k.say, style: TextStyle(fontWeight: FontWeight.w600, color: k.need ? C.red : C.greenDark)),
               ]),
             ],
             if (!k.group || k.pick == '_split')
@@ -1090,7 +1091,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
                     onChanged: (v) => _type(r, 'it:$n', v),
-                    decoration: InputDecoration(labelText: n, hintText: kItemWords[k.k], isDense: true, fillColor: Colors.white, helperText: e.otAutoName(r) == n ? tr('From the overtime From – To – not typed') : null),
+                    decoration: InputDecoration(labelText: n, hintText: kItemWords[k.k], isDense: true, fillColor: C.card, helperText: e.otAutoName(r) == n ? tr('From the overtime From – To – not typed') : null),
                   ),
                 ),
             if (k.restSay.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(k.restSay, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: k.restBad ? C.red : C.ink))),
@@ -1102,25 +1103,25 @@ class _LogEditScreenState extends State<LogEditScreen> {
               _re();
             }),
           ],
-          if (b.bad.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(b.bad, style: const TextStyle(fontSize: 12.5, color: C.red, height: 1.3))),
+          if (b.bad.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(b.bad, style: const TextStyle(fontSize: 13, color: C.red, height: 1.3))),
         ]),
       );
 
   // ---------- a water tanker: one card a trip ----------
   Widget _ltHead(LtEdit l) => _box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${l.no}${machineKind(l.machine).isNotEmpty ? ' – ${machineKind(l.machine)}' : ''}', key: const Key('lt-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text('${l.no}${machineKind(l.machine).isNotEmpty ? ' – ${machineKind(l.machine)}' : ''}', key: const Key('lt-title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(l.info, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+          Text(l.info, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           for (final x in l.lockTexts)
             Container(
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(12)),
-              child: Text(x, style: const TextStyle(fontSize: 12.5, color: C.amber, height: 1.35)),
+              child: Text(x, style: const TextStyle(fontSize: 13, color: C.amber, height: 1.35)),
             ),
           const SizedBox(height: 6),
-          Text('One card a trip. + Add row = one more trip (the date and shift of the row above). Save sends all the trips of these dates.', style: const TextStyle(fontSize: 12, color: C.muted, height: 1.35)),
+          Text('One card a trip. + Add row = one more trip (the date and shift of the row above). Save sends all the trips of these dates.', style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
         ]),
       );
 
@@ -1131,12 +1132,12 @@ class _LogEditScreenState extends State<LogEditScreen> {
     final shifts = t.shift == 'Full Day' ? const ['Full Day', 'Day', 'Night'] : const ['Day', 'Night'];
     return _box(
       key: ValueKey('ltr-$i'),
-      color: lock != null ? C.slateSoft : t.sel ? C.blueSoft : Colors.white,
+      color: lock != null ? C.slateSoft : t.sel ? C.blueSoft : C.card,
       edge: t.orig.isEmpty && !t.blank ? C.green : t.changed ? C.amber : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           SizedBox(width: 34, height: 34, child: Checkbox(key: Key('lt-sel-$i'), value: t.sel, onChanged: on ? (v) => setState(() => t.sel = v ?? false) : null)),
-          Text('${i + 1}', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w700)),
+          Text('${i + 1}', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
           const SizedBox(width: 8),
           Expanded(
             child: DateField(
@@ -1152,7 +1153,7 @@ class _LogEditScreenState extends State<LogEditScreen> {
           ),
           if (on) IconButton(key: Key('lt-del-$i'), tooltip: tr('Take out this row'), onPressed: () => setState(() => l.remove([t])), icon: const Icon(Icons.close_rounded, color: C.red)),
         ]),
-        if (t.old == 1) Padding(padding: const EdgeInsets.only(top: 4), child: Text('entered before trip by trip', style: const TextStyle(fontSize: 12, color: C.muted))),
+        if (t.old == 1) Padding(padding: const EdgeInsets.only(top: 4), child: Text('entered before trip by trip', style: const TextStyle(fontSize: 13, color: C.muted))),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: PickField(key: Key('lt-shift-$i'), label: 'Shift *', value: t.shift, items: shifts, enabled: on, onChanged: (v) => setState(() => t.shift = v))),
@@ -1184,12 +1185,12 @@ class _LogEditScreenState extends State<LogEditScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         onTap: on ? () => _ltTime(t, first) : null,
         child: Row(children: [
-          const Icon(Icons.schedule_rounded, size: 18, color: C.blue),
+          const Icon(Icons.schedule_outlined, size: 18, color: C.blue),
           const SizedBox(width: 6),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(first ? 'Dispatch Time *' : 'Unload Time *', style: const TextStyle(fontSize: 11.5, color: C.muted)),
-              Text((first ? t.a : t.b).isEmpty ? '–' : (first ? t.a : t.b), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text(first ? 'Dispatch Time *' : 'Unload Time *', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text((first ? t.a : t.b).isEmpty ? '–' : (first ? t.a : t.b), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
           ),
         ]),
@@ -1208,9 +1209,9 @@ class _LogEditScreenState extends State<LogEditScreen> {
         ),
         Wrap(spacing: 8, runSpacing: 8, children: [
           if (can) OutlinedButton(key: const Key('lt-add'), onPressed: () => setState(() => l.add()), child: Text('+ Add row')),
-          OutlinedButton.icon(key: const Key('lt-export-b'), onPressed: busy ? null : _ltExport, icon: const Icon(Icons.table_view_rounded), label: Text('Export Excel')),
-          if (can) OutlinedButton.icon(key: const Key('lt-import-b'), onPressed: _ltImport, icon: const Icon(Icons.upload_file_rounded), label: Text('Import Excel')),
-          OutlinedButton.icon(key: const Key('lx-print-b'), onPressed: _print, icon: const Icon(Icons.print_rounded), label: Text('Print Log Book')),
+          OutlinedButton.icon(key: const Key('lt-export-b'), onPressed: busy ? null : _ltExport, icon: const Icon(Icons.table_view_outlined), label: Text('Export Excel')),
+          if (can) OutlinedButton.icon(key: const Key('lt-import-b'), onPressed: _ltImport, icon: const Icon(Icons.upload_file_outlined), label: Text('Import Excel')),
+          OutlinedButton.icon(key: const Key('lx-print-b'), onPressed: _print, icon: const Icon(Icons.print_outlined), label: Text('Print Log Book')),
         ]),
       ]);
 }

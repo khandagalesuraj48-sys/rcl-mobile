@@ -15,12 +15,12 @@ import 'sys_bars.dart';
 import 't.dart';
 import 'blue.dart';
 
-const kNavy = Color(0xFF0F1F3D);
-const kPurple = Color(0xFF3B5E7A);
-const kLeaveSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A4963), Color(0xFF3B5E7A), Color(0xFFC55A4E)], stops: <double>[0, .7, 1]);
-const kAskSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7A4A00), Color(0xFFD9902B), Color(0xFFF6C667)], stops: <double>[0, .75, 1]);
+const kNavy = C.ink;
+const kPurple = C.brandInk;
+const kLeaveSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brandLift, C.brandLift, C.badFill], stops: <double>[0, .7, 1]);
+const kAskSky = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.brand, C.brandLift, C.brandLift], stops: <double>[0, .75, 1]);
 final kDaySky = skyDown(Sky.day);
-const kSoftShadow = [BoxShadow(color: Color(0x12141E3C), blurRadius: 12, offset: Offset(0, 3))];
+const kSoftShadow = [BoxShadow(color: C.shadow, blurRadius: 12, offset: Offset(0, 3))];
 
 const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -61,7 +61,7 @@ PreferredSizeWidget hrHead(BuildContext context, {required Gradient sky, require
                   )
                 else
                   const SizedBox(width: 18, height: 48),
-                Expanded(child: Text(title, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: back ? Colors.white : s.ink))),
+                Expanded(child: Text(title, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: back ? Colors.white : s.ink))),
                 // (3.171.0 patch 4 – SNI picture 2) the network's chip hangs on the header's lower edge (it takes nothing from the title)
                 if (pill != null) Padding(padding: const EdgeInsets.only(right: 16), child: IconTheme.merge(data: IconThemeData(color: back ? Colors.white : s.ink), child: pill)),
               ]),
@@ -85,8 +85,8 @@ Widget _ground(Sk s, {required bool royal, required Widget child}) => AnnotatedR
 Color headInk(BuildContext c) => RoyalScope.of(c) ? Colors.white : sk.ink;
 Color headSoft(BuildContext c) => RoyalScope.of(c) ? Royal.soft : sk.muted;
 BoxDecoration headGlassBox(BuildContext c, {double radius = 14}) => RoyalScope.of(c)
-    ? BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(radius), border: Border.all(color: const Color(0x66E6B94E)))
-    : BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(radius), border: Border.all(color: sk.cardLine ?? sk.line));
+    ? BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(radius), border: Border.all(color: C.glassLine))
+    : BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(radius), border: Border.all(color: sk.cardLine ?? sk.line));
 
 /// (3.114.0) A small square box with a sign in it (the way back, the bell, refresh) – a card of the look.
 Widget hrIconBox(IconData sign, {Key? key, double size = 42, double icon = 21, String? tooltip, VoidCallback? onTap, bool dot = false}) {
@@ -101,8 +101,8 @@ Widget hrIconBox(IconData sign, {Key? key, double size = 42, double icon = 21, S
       height: size,
       decoration: royal ? headGlassBox(context, radius: size * .33) : s.box(radius: size * .33),
       child: Stack(children: [
-        Center(child: Icon(sign, size: icon, color: royal ? (s.dark ? Royal.goldDark : Royal.gold) : s.ink)),
-        if (dot) Positioned(right: size * .2, top: size * .2, child: Container(key: const Key('hh-dot'), width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xFFE5484D), shape: BoxShape.circle))),
+        Center(child: Icon(sign, size: icon, color: royal ? (Royal.gold) : s.ink)),
+        if (dot) Positioned(right: size * .2, top: size * .2, child: Container(key: const Key('hh-dot'), width: 9, height: 9, decoration: const BoxDecoration(color: C.badFill, shape: BoxShape.circle))),
       ]),
     ),
    );
@@ -111,13 +111,13 @@ Widget hrIconBox(IconData sign, {Key? key, double size = 42, double icon = 21, S
 }
 
 /// (3.265.0) a red count on a sign ("3", "99+")
-Widget countBadge(int n, {Key? key, Color color = const Color(0xFFD2342B)}) => Container(
+Widget countBadge(int n, {Key? key, Color color = C.bad}) => Container(
       constraints: const BoxConstraints(minWidth: 19),
       height: 19,
       padding: const EdgeInsets.symmetric(horizontal: 5),
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10), border: Border.all(color: sk.card, width: 1.5)),
-      child: m.Text(n > 99 ? '99+' : '$n', key: key, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+      decoration: BoxDecoration(color: fillOf(color), borderRadius: BorderRadius.circular(10), border: Border.all(color: sk.card, width: 1.5)),
+      child: m.Text(n > 99 ? '99+' : '$n', key: key, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
     );
 
 /// (3.265.0) "Monday, 28 December" – [t] already in India's time
@@ -135,7 +135,7 @@ Widget headPill(String text, {Key? key}) => Builder(
         key: key,
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
         decoration: headGlassBox(context),
-        child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: headInk(context))),
+        child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headInk(context))),
       ),
     );
 
@@ -152,8 +152,8 @@ Widget hrCard(List<Widget> children, {Key? key, EdgeInsetsGeometry padding = con
 Widget hrTitle(String en, String mr, {String side = ''}) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(children: [
-        Expanded(child: Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-        if (side.isNotEmpty) m.Text(side, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.link)),
+        Expanded(child: Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+        if (side.isNotEmpty) m.Text(side, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.link)),
       ]),
     );
 
@@ -170,12 +170,12 @@ Widget hrButton(String en, String mr, {required Key key, required VoidCallback? 
     onPressed: busy ? null : onTap,
     child: busy
         ? SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: ink, strokeWidth: 3))
-        : FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ink))),
+        : FittedBox(fit: BoxFit.scaleDown, child: Text(en, mr: mr, maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink))),
   );
   return SizedBox(
     width: double.infinity,
     height: 52,
-    child: s.classic ? btn : DecoratedBox(decoration: BoxDecoration(gradient: s.fill, borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Color(0x55C8962B), blurRadius: 16, offset: Offset(0, 6))]), child: btn),
+    child: s.classic ? btn : DecoratedBox(decoration: BoxDecoration(gradient: s.fill, borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: C.shadowDeep, blurRadius: 16, offset: Offset(0, 6))]), child: btn),
   );
 }
 
@@ -185,8 +185,8 @@ Widget stateChip(String text, String kind, {Key? key, VoidCallback? onTap}) {
   final box = Container(
     key: onTap == null ? key : null,
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(color: c.$2, borderRadius: BorderRadius.circular(10)),
-    child: Text(text, maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.$1)),
+    decoration: BoxDecoration(color: fillOf(c.$2), borderRadius: BorderRadius.circular(10)),
+    child: Text(text, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.$1)),
   );
   return onTap == null ? box : GestureDetector(key: key, behavior: HitTestBehavior.opaque, onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: box));
 }
@@ -199,8 +199,8 @@ Widget reqRow({required Key key, required String main, required String small, re
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(main, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
-            if (small.isNotEmpty) m.Text(small, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+            m.Text(main, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
+            if (small.isNotEmpty) m.Text(small, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
           ]),
         ),
         for (final c in chips) Padding(padding: const EdgeInsets.only(left: 6), child: c),
@@ -209,7 +209,7 @@ Widget reqRow({required Key key, required String main, required String small, re
 
 /// A field's small label over its box.
 Widget hrField(String en, String mr, Widget box) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Padding(padding: const EdgeInsets.only(left: 2, bottom: 5), child: Text(en, mr: mr, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted))),
+      Padding(padding: const EdgeInsets.only(left: 2, bottom: 5), child: Text(en, mr: mr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))),
       box,
     ]);
 
@@ -227,15 +227,13 @@ InputDecoration hrInput({String hint = '', String label = '', Widget? suffix}) =
 
 /// A soft note under a form (yellow: [warm]; blue otherwise).
 Widget hrNote(String text, {bool warm = true, Key? key}) {
-  final (Color ink, Color bg) = sk.dark
-      ? (warm ? const Color(0xFFF3D98F) : const Color(0xFFB9D2FF), warm ? const Color(0x33DDAD40) : const Color(0x333B7BE6))
-      : (warm ? const Color(0xFF5B4A14) : const Color(0xFF0B3A6B), warm ? const Color(0xFFFFF3D1) : C.blueSoft);
+  final (Color ink, Color bg) = (warm ? C.gold : C.ink, C.inset);
   return Container(
     key: key,
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-    child: Text(text, style: TextStyle(fontSize: 12.5, height: 1.35, color: ink)),
+    decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(14)),
+    child: Text(text, style: TextStyle(fontSize: 13, height: 1.35, color: ink)),
   );
 }
 

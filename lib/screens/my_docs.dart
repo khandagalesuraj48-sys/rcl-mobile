@@ -49,9 +49,10 @@ import 'leave.dart' show leaveHero;
 import 'lion_check.dart' show LionCard, lionWord;
 import 'not_available.dart';
 import 'messages.dart' show askAttach;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
-const _green = Color(0xFF152655), _greenSoft = Color(0xFFE3E8F7), _red = Color(0xFFC22A1B), _redSoft = Color(0xFFFFE6E3), _amber = Color(0xFF8A5A00), _amberSoft = Color(0xFFFFF3D1);
+const _green = C.brandInk, _greenSoft = C.inset, _red = C.bad, _redSoft = C.badSoft, _amber = C.gold, _amberSoft = C.inset;
 const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /// "12 Nov" (or "12 Nov 2026, 11:08 AM" with [time]) of a moment the server gave – in India's time.
@@ -67,13 +68,13 @@ IconData docSign(String key) {
   final k = key.toLowerCase();
   if (k.contains('photo')) return Icons.photo_camera_outlined;
   if (k.contains('aadhaar')) return Icons.badge_outlined;
-  if (k.contains('pan')) return Icons.credit_card_rounded;
+  if (k.contains('pan')) return Icons.credit_card_outlined;
   if (k.contains('bank') || k.contains('cheque')) return Icons.account_balance_outlined;
   if (k.contains('edu')) return Icons.school_outlined;
   if (k.contains('licen')) return Icons.directions_car_outlined;
   if (k.contains('salary')) return Icons.payments_outlined;
-  if (k.contains('exp')) return Icons.work_outline_rounded;
-  if (k.contains('insur')) return Icons.favorite_border_rounded;
+  if (k.contains('exp')) return Icons.work_outlined;
+  if (k.contains('insur')) return Icons.favorite_border_outlined;
   if (k == 'other') return Icons.folder_outlined;
   return Icons.description_outlined;
 }
@@ -155,7 +156,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: sk.ink)),
+        title: Text('Your photo is here', mr: 'तुमचा photo आहे', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
         content: Text('The phone closed the app while the camera was open. The photo you took for ${tr('${kind['name']}')} was kept – verify it now?',
             mr: 'Camera उघडा असताना phone ने app बंद केले. ${tr('${kind['name']}')} साठी काढलेला photo ठेवला आहे – आत्ता verify करायचा का?', style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
         actions: [
@@ -269,11 +270,11 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
                     if (_lion != null) LionCard(words: _lion!['words'] as Map, stop: _lion!['warned'] == true, key: const Key('docs-lion')),
                     if (data != null && total > 0) _sum(there, total, todo.length),
                     if (todo.isNotEmpty) ...[
-                      _head('todo', const Color(0xFFDDAD40), 'To verify', 'Verify करायचे', todo.length),
+                      _head('todo', C.gold, 'To verify', 'Verify करायचे', todo.length),
                       _box([for (final (i, k) in todo.indexed) _todoRow(k, i == todo.length - 1)]),
                     ],
                     if (ok.isNotEmpty) ...[
-                      _head('ok', sk.dark ? const Color(0xFF9DB4F5) : _green, ok.any(_naMine) ? 'Verified · Not available' : 'Verified', ok.any(_naMine) ? 'Verified · उपलब्ध नाही' : 'Verified', ok.length),
+                      _head('ok', _green, ok.any(_naMine) ? 'Verified · Not available' : 'Verified', ok.any(_naMine) ? 'Verified · उपलब्ध नाही' : 'Verified', ok.length),
                       _box([for (final (i, k) in ok.indexed) _okRow(k, i == ok.length - 1)]),
                     ],
                     if (also.isNotEmpty) ...[
@@ -287,7 +288,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
     );
   }
 
-  static const _sky = LinearGradient(colors: [Color(0xFF131D38), Color(0xFF1E3162)]);
+  static const _sky = LinearGradient(colors: [C.brand, C.brand]);
 
   Widget _sum(int there, int total, int left) {
     final w = MediaQuery.sizeOf(context).width;
@@ -301,17 +302,17 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
           width: 66,
           height: 66,
           child: Stack(alignment: Alignment.center, children: [
-            SizedBox(width: 66, height: 66, child: CircularProgressIndicator(value: total == 0 ? 0 : there / total, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62))),
-            m.Text('$there/$total', key: const Key('docs-ring'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
+            SizedBox(width: 66, height: 66, child: CircularProgressIndicator(value: total == 0 ? 0 : there / total, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: const Color(0x24FFFFFF), color: C.goldOnBrand)),
+            m.Text('$there/$total', key: const Key('docs-ring'), style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
           ]),
         ),
         const SizedBox(width: DS.s4),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(_t('$there of $total verified', '$total पैकी $there verified'), key: const Key('docs-sum-title'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
+            m.Text(_t('$there of $total verified', '$total पैकी $there verified'), key: const Key('docs-sum-title'), style: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
             const SizedBox(height: 2),
             m.Text(left == 0 ? _t('All your documents are verified', 'तुमची सर्व कागदपत्रे verified आहेत') : left == 1 ? _t('1 still to verify', 'अजून 1 verify करायचे') : _t('$left still to verify', 'अजून $left verify करायचे'),
-                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: left == 0 ? Royal.soft : Royal.gold)),
+                key: const Key('docs-sum-left'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: left == 0 ? Royal.soft : Royal.gold)),
           ]),
         ),
       ]),
@@ -321,11 +322,11 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   Widget _head(String key, Color dot, String en, String mr, int n) => Padding(
         padding: const EdgeInsets.fromLTRB(DS.s1, DS.s6, DS.s1, DS.s3),
         child: Row(children: [
-          Container(width: 9, height: 9, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+          Container(width: 9, height: 9, decoration: BoxDecoration(color: markOf(dot), shape: BoxShape.circle)),
           const SizedBox(width: DS.s2 + 1),
-          Text(en, mr: mr, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
+          Text(en, mr: mr, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
           const SizedBox(width: DS.s2),
-          m.Text('$n', key: Key('docs-$key-n'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.faint)),
+          m.Text('$n', key: Key('docs-$key-n'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.faint)),
         ]),
       );
 
@@ -339,13 +340,13 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
         width: 46,
         height: 46,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: bg, gradient: quiet ? null : todo ? sk.fill : (sk.dark ? Royal.graphite : Royal.blue), borderRadius: BorderRadius.circular(15)),
+        decoration: BoxDecoration(color: fillOf(bg), gradient: quiet ? null : todo ? sk.fill : (Royal.blue), borderRadius: BorderRadius.circular(15)),
         child: Icon(docSign('${k['key']}'), size: 22, color: quiet ? fg : todo ? Sk.goldInk : Royal.gold));
   }
 
   Widget _chip(String key, String text, Color c, Color soft) {
     final (Color fg, Color bg) = sk.tint(c, soft);
-    return Container(key: Key(key), margin: const EdgeInsets.only(top: DS.s1), padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)), child: m.Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: fg)));
+    return Container(key: Key(key), margin: const EdgeInsets.only(top: DS.s1), padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(99)), child: m.Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)));
   }
 
   // a paper still to verify: what it is, where it stands, why – and "Verify"
@@ -362,19 +363,19 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
       padding: const EdgeInsets.symmetric(vertical: DS.s3 + 2),
       decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
       child: Row(children: [
-        _tile(k, const Color(0xFFA9741A), const Color(0xFFFFF3D1)),
+        _tile(k, C.gold, C.inset),
         const SizedBox(width: DS.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.25)),
+            m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
             _chip('doc-st-${k['key']}', chip, c, soft),
-            if (line.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s1), child: m.Text(line, key: Key('doc-why-${k['key']}'), style: TextStyle(fontSize: 12.5, height: 1.3, color: st == 'again' ? (sk.dark ? const Color(0xFFFF7A70) : _red) : sk.muted))),
+            if (line.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s1), child: m.Text(line, key: Key('doc-why-${k['key']}'), style: TextStyle(fontSize: 13, height: 1.3, color: st == 'again' ? (_red) : sk.muted))),
             // (3.231.0) he does not have it: "Not available" – only where the server allows it and no file of it stands
             if (k['allow_na'] == true && _files(k).every((f) => f['again'] == true)) _naButton(k),
           ]),
         ),
         const SizedBox(width: DS.s2),
-        goldButton('doc-verify-${k['key']}', Icons.verified_rounded, _t('Verify', 'Verify'), () => _verify(k, replaces: st == 'again' && _files(k).isNotEmpty && _files(k).first['again'] == true ? '${_files(k).first['id']}' : '')),
+        goldButton('doc-verify-${k['key']}', Icons.verified_outlined, _t('Verify', 'Verify'), () => _verify(k, replaces: st == 'again' && _files(k).isNotEmpty && _files(k).first['again'] == true ? '${_files(k).first['id']}' : '')),
       ]),
     );
   }
@@ -386,7 +387,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
   // "Not applicable" as before
   Widget _okRow(Map k, bool last) {
     final files = _files(k), na = k['state'] == 'na', mine = _naMine(k), note = '${k['na_note'] ?? ''}'.trim();
-    final green = sk.dark ? const Color(0xFF9DB4F5) : _green;
+    final green = _green;
     return GestureDetector(
       key: Key('doc-${k['key']}'),
       behavior: HitTestBehavior.opaque,
@@ -399,22 +400,22 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
           const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(tr('${k['name']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.25)),
+              m.Text(tr('${k['name']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
               const SizedBox(height: 2),
               Row(children: [
-                Icon(na ? Icons.remove_circle_outline_rounded : Icons.verified_rounded, size: 15, color: na ? sk.muted : green),
+                Icon(na ? Icons.remove_circle_outline_rounded : Icons.verified_outlined, size: 15, color: na ? sk.muted : green),
                 const SizedBox(width: 4),
                 Flexible(
                   child: m.Text.rich(
                     TextSpan(children: [
-                      TextSpan(text: na ? (mine ? _t('Not available', 'उपलब्ध नाही') : _t('Not applicable', 'लागू नाही')) : _t('Verified', 'Verified'), style: TextStyle(fontWeight: FontWeight.w800, color: na ? sk.muted : green)),
+                      TextSpan(text: na ? (mine ? _t('Not available', 'उपलब्ध नाही') : _t('Not applicable', 'लागू नाही')) : _t('Verified', 'Verified'), style: TextStyle(fontWeight: FontWeight.w600, color: na ? sk.muted : green)),
                       if (!na && files.length > 1) TextSpan(text: ' · ${_t('${files.length} files', '${files.length} files')}'),
                       if (!na && '${k['at'] ?? ''}'.isNotEmpty) TextSpan(text: ' · ${docWhen(k['at'])}'),
                     ]),
                     key: Key('doc-ok-${k['key']}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.5, color: sk.muted),
+                    style: TextStyle(fontSize: 13, color: sk.muted),
                   ),
                 ),
               ]),
@@ -422,12 +423,12 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
               if (mine && '${k['na_until'] ?? ''}'.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text('Give it by ${naDate(k['na_until'])}', mr: '${naDate(k['na_until'])} पर्यंत द्या', key: Key('doc-na-until-${k['key']}'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFFA50016))),
+                  child: Text('Give it by ${naDate(k['na_until'])}', mr: '${naDate(k['na_until'])} पर्यंत द्या', key: Key('doc-na-until-${k['key']}'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.bad)),
                 ),
               if (mine && note.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: m.Text('“$note”', key: Key('doc-na-note-${k['key']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, height: 1.3, color: sk.muted)),
+                  child: m.Text('“$note”', key: Key('doc-na-note-${k['key']}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.3, color: sk.muted)),
                 ),
             ]),
           ),
@@ -457,7 +458,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
           const SizedBox(width: DS.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)),
+              m.Text(tr('${k['name']}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)),
               if (k['allow_na'] == true && _files(k).every((f) => f['again'] == true)) _naButton(k),
             ]),
           ),
@@ -476,7 +477,7 @@ class _MyDocsScreenState extends State<MyDocsScreen> {
             width: quiet ? 32 : DS.ctlTouch,
             height: DS.ctlTouch,
             alignment: Alignment.center,
-            decoration: quiet ? null : BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
+            decoration: quiet ? null : BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(14)),
             child: Icon(icon, size: 21, color: sk.muted),
           ),
         ),
@@ -504,11 +505,11 @@ Widget goldButton(String key, IconData icon, String text, VoidCallback? onTap) =
         child: Container(
           height: DS.ctlTouch,
           padding: const EdgeInsets.symmetric(horizontal: DS.s4),
-          decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x33B07C19), blurRadius: 12, offset: Offset(0, 5))]),
+          decoration: BoxDecoration(gradient: sk.fill, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: C.shadow, blurRadius: 12, offset: Offset(0, 5))]),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 18, color: Sk.goldInk),
             const SizedBox(width: 6),
-            Flexible(child: m.Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: Sk.goldInk))),
+            Flexible(child: m.Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: Sk.goldInk))),
           ]),
         ),
       ),
@@ -522,11 +523,11 @@ Widget quietButton(String key, IconData icon, String text, VoidCallback? onTap) 
       child: Container(
         height: DS.ctlTouch,
         padding: const EdgeInsets.symmetric(horizontal: DS.s4),
-        decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.cardLine ?? sk.line)),
+        decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.cardLine ?? sk.line)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 18, color: sk.ink),
           const SizedBox(width: 6),
-          Flexible(child: m.Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink))),
+          Flexible(child: m.Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
         ]),
       ),
     );
@@ -608,23 +609,23 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final name = tr('${widget.kind['name']}'), green = sk.dark ? const Color(0xFF9DB4F5) : _green, red = sk.dark ? const Color(0xFFFF7A70) : _red;
+    final name = tr('${widget.kind['name']}'), green = _green, red = _red;
     final w = MediaQuery.sizeOf(context).width, pad = DS.page(w) + 4;
     Widget preview(Widget chip) => Container(
           height: 190,
           width: double.infinity,
           margin: const EdgeInsets.only(top: DS.s4),
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.cardLine ?? sk.line)),
+          decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(18), border: Border.all(color: sk.cardLine ?? sk.line)),
           child: Stack(children: [
-            Positioned.fill(child: pic != null ? Image.memory(pic!, fit: BoxFit.cover, gaplessPlayback: true) : Center(child: Icon(Icons.picture_as_pdf_rounded, size: 54, color: sk.faint))),
+            Positioned.fill(child: pic != null ? Image.memory(pic!, fit: BoxFit.cover, gaplessPlayback: true) : Center(child: Icon(Icons.picture_as_pdf_outlined, size: 54, color: sk.faint))),
             Positioned(left: DS.s3, top: DS.s3, child: chip),
           ]),
         );
     Widget chip(IconData i, String t, Color c, Color bg) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 15, color: c), const SizedBox(width: 5), m.Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: c))]),
+          decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(99)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 15, color: c), const SizedBox(width: 5), m.Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c))]),
         );
     final List<Widget> body;
     switch (state) {
@@ -632,34 +633,34 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
         body = [
           const SizedBox(height: DS.s2),
           Row(children: [
-            Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: sk.tint(const Color(0xFFA9741A), _amberSoft).$2, borderRadius: BorderRadius.circular(14)), child: Icon(docSign('${widget.kind['key']}'), color: sk.tint(const Color(0xFFA9741A), _amberSoft).$1)),
+            Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.tint(C.gold, _amberSoft).$2), borderRadius: BorderRadius.circular(14)), child: Icon(docSign('${widget.kind['key']}'), color: sk.tint(C.gold, _amberSoft).$1)),
             const SizedBox(width: DS.s3),
-            Expanded(child: m.Text(name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink))),
+            Expanded(child: m.Text(name, style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink))),
           ]),
-          preview(chip(Icons.auto_awesome_rounded, _t('Lion is verifying…', 'Lion verify करत आहे…'), sk.link, sk.card)),
+          preview(chip(Icons.auto_awesome_outlined, _t('Lion is verifying…', 'Lion verify करत आहे…'), sk.link, sk.card)),
           const SizedBox(height: DS.s4),
           Row(key: const Key('lion-checking'), children: [
             SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: sk.accent)),
             const SizedBox(width: DS.s3),
-            Expanded(child: Text('Lion is checking this document. It is saved only after verification.', mr: 'हा कागद कोणता आहे ते Lion वाचत आहे. Verify होईपर्यंत काहीही save होत नाही.', style: TextStyle(fontSize: 13.5, height: 1.35, color: sk.muted))),
+            Expanded(child: Text('Lion is checking this document. It is saved only after verification.', mr: 'हा कागद कोणता आहे ते Lion वाचत आहे. Verify होईपर्यंत काहीही save होत नाही.', style: TextStyle(fontSize: 14, height: 1.35, color: sk.muted))),
           ]),
         ];
       case 'ok':
       case 'saved':
         final ok = state == 'ok';
         body = [
-          Center(child: Container(width: 78, height: 78, alignment: Alignment.center, decoration: BoxDecoration(color: sk.tint(_green, _greenSoft).$2, shape: BoxShape.circle), child: Icon(ok ? Icons.verified_rounded : Icons.check_circle_outline_rounded, size: 42, color: ok ? green : sk.muted))),
+          Center(child: Container(width: 78, height: 78, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.tint(_green, _greenSoft).$2), shape: BoxShape.circle), child: Icon(ok ? Icons.verified_outlined : Icons.check_circle_outlined, size: 42, color: ok ? green : sk.muted))),
           const SizedBox(height: DS.s3),
-          Center(child: m.Text(ok ? _t('Verified', 'Verified') : _t('Saved', 'Save झाले'), key: const Key('lion-ok'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 24, fontWeight: FontWeight.w800, color: sk.ink))),
+          Center(child: m.Text(ok ? _t('Verified', 'Verified') : _t('Saved', 'Save झाले'), key: const Key('lion-ok'), style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: sk.ink))),
           const SizedBox(height: DS.s1),
           Center(child: m.Text(ok ? _t('$name is saved in your documents.', '$name तुमच्या कागदपत्रांत save झाले.') : words, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.35, color: sk.muted))),
-          if (ok) preview(chip(Icons.verified_rounded, _t('Verified by Lion', 'Lion ने verify केले'), green, sk.tint(_green, _greenSoft).$2)),
+          if (ok) preview(chip(Icons.verified_outlined, _t('Verified by Lion', 'Lion ने verify केले'), green, sk.tint(_green, _greenSoft).$2)),
           Container(
             margin: const EdgeInsets.only(top: DS.s4),
             padding: const EdgeInsets.all(DS.s3 + 2),
-            decoration: BoxDecoration(color: sk.tint(_green, _greenSoft).$2, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: fillOf(sk.tint(_green, _greenSoft).$2), borderRadius: BorderRadius.circular(16)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.check_circle_outline_rounded, color: green, size: 22),
+              Icon(Icons.check_circle_outlined, color: green, size: 22),
               const SizedBox(width: DS.s3),
               Expanded(
                 child: m.Text(
@@ -671,7 +672,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
                                 ? _t('Verified. 1 more document is pending.', 'Verified मध्ये गेले. अजून 1 कागद verify करायचा आहे.')
                                 : _t('Verified. $left more documents are pending.', 'Verified मध्ये गेले. अजून $left कागद verify करायचे आहेत.'),
                     key: const Key('lion-left'),
-                    style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.ink)),
+                    style: TextStyle(fontSize: 14, height: 1.4, color: sk.ink)),
               ),
             ]),
           ),
@@ -680,7 +681,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
             Expanded(child: _outline('lion-done', null, _t('Done', 'झाले'), () => Navigator.pop(context, 'done'))),
             if (next.isNotEmpty) ...[
               const SizedBox(width: DS.s3),
-              Expanded(flex: 2, child: Center(child: goldButton('lion-next', Icons.verified_rounded, _t('Verify next: $next', 'पुढचे: $next'), () => Navigator.pop(context, 'next')))),
+              Expanded(flex: 2, child: Center(child: goldButton('lion-next', Icons.verified_outlined, _t('Verify next: $next', 'पुढचे: $next'), () => Navigator.pop(context, 'next')))),
             ],
           ]),
         ];
@@ -688,12 +689,12 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
         final unreadable = why == 'unreadable' || why == 'big';
         body = [
           Row(children: [
-            Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: sk.tint(_red, _redSoft).$2, borderRadius: BorderRadius.circular(14)), child: Icon(docSign('${widget.kind['key']}'), color: red)),
+            Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.tint(_red, _redSoft).$2), borderRadius: BorderRadius.circular(14)), child: Icon(docSign('${widget.kind['key']}'), color: red)),
             const SizedBox(width: DS.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
-                m.Text(_t('Not verified. Not saved.', 'Verified नाही – save झाले नाही'), key: const Key('lion-bad'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: red)),
+                m.Text(name, style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
+                m.Text(_t('Not verified. Not saved.', 'Verified नाही – save झाले नाही'), key: const Key('lion-bad'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: red)),
               ]),
             ),
           ]),
@@ -701,11 +702,11 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
           Container(
             margin: const EdgeInsets.only(top: DS.s4),
             padding: const EdgeInsets.all(DS.s3 + 2),
-            decoration: BoxDecoration(color: sk.tint(_red, _redSoft).$2, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: fillOf(sk.tint(_red, _redSoft).$2), borderRadius: BorderRadius.circular(16)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.error_outline_rounded, color: red, size: 22),
               const SizedBox(width: DS.s3),
-              Expanded(child: m.Text(words, key: const Key('lion-why'), style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.ink))),
+              Expanded(child: m.Text(words, key: const Key('lion-why'), style: TextStyle(fontSize: 14, height: 1.4, color: sk.ink))),
             ]),
           ),
           if (unreadable) ...[
@@ -714,14 +715,14 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
               for (final (en, mr) in const [('Whole page in the photo', 'पूर्ण कागद photo मध्ये'), ('Hold the phone still', 'Phone स्थिर धरा'), ('Good light, no glare', 'चांगला प्रकाश, चमक नको'), ('Front side first', 'आधी पुढची बाजू')])
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.check_rounded, size: 16, color: green), const SizedBox(width: 6), Text(en, mr: mr, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.ink))]),
+                  decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.check_rounded, size: 16, color: green), const SizedBox(width: 6), Text(en, mr: mr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.ink))]),
                 ),
             ]),
           ],
           const SizedBox(height: DS.s4),
           Row(children: [
-            Expanded(child: _outline('lion-file', Icons.folder_open_rounded, _t('Choose file', 'File निवडा'), () => Navigator.pop(context, 'gallery'))),
+            Expanded(child: _outline('lion-file', Icons.folder_open_outlined, _t('Choose file', 'File निवडा'), () => Navigator.pop(context, 'gallery'))),
             const SizedBox(width: DS.s3),
             Expanded(child: Center(child: goldButton('lion-again', Icons.photo_camera_outlined, _t('Take photo again', 'पुन्हा photo काढा'), () => Navigator.pop(context, 'camera')))),
           ]),
@@ -735,7 +736,7 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
           key: const Key('lion-sheet'),
           padding: EdgeInsets.fromLTRB(pad, DS.s4, pad, DS.s4),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Center(child: Container(width: 44, height: 4, margin: const EdgeInsets.only(bottom: DS.s3), decoration: BoxDecoration(color: sk.hair, borderRadius: BorderRadius.circular(2)))),
+            Center(child: Container(width: 44, height: 4, margin: const EdgeInsets.only(bottom: DS.s3), decoration: BoxDecoration(color: fillOf(sk.hair), borderRadius: BorderRadius.circular(2)))),
             ...body,
           ]),
         ),
@@ -751,8 +752,8 @@ class _LionVerifySheetState extends State<LionVerifySheet> {
           height: DS.ctlTouch,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: DS.s3),
-          decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.cardLine ?? sk.line)),
-          child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 18, color: sk.ink), const SizedBox(width: 6)], m.Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink))])),
+          decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.cardLine ?? sk.line)),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [if (icon != null) ...[Icon(icon, size: 18, color: sk.ink), const SizedBox(width: 6)], m.Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))])),
         ),
       );
 }
@@ -812,7 +813,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
           ListTile(key: const Key('doc-m-open'), leading: const Icon(Icons.visibility_outlined), title: const Text('View', mr: 'पहा'), onTap: () => Navigator.pop(c, 'open')),
           ListTile(key: const Key('doc-m-change'), leading: const Icon(Icons.swap_horiz_rounded), title: const Text('Replace this file', mr: 'ही file बदला'), onTap: () => Navigator.pop(c, 'change')),
           ListTile(key: const Key('doc-m-edit'), leading: const Icon(Icons.edit_outlined), title: const Text('Edit number and dates', mr: 'नंबर आणि तारखा बदला'), onTap: () => Navigator.pop(c, 'edit')),
-          ListTile(key: const Key('doc-m-delete'), leading: const Icon(Icons.delete_outline_rounded, color: _red), title: const Text('Delete', mr: 'Delete करा'), onTap: () => Navigator.pop(c, 'delete')),
+          ListTile(key: const Key('doc-m-delete'), leading: const Icon(Icons.delete_outlined, color: _red), title: const Text('Delete', mr: 'Delete करा'), onTap: () => Navigator.pop(c, 'delete')),
           const SizedBox(height: 8),
         ]),
       ),
@@ -869,7 +870,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
           child: Padding(
             padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + MediaQuery.viewInsetsOf(c).bottom),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              m.Text(tr('${k['name']}'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: sk.ink)),
+              m.Text(tr('${k['name']}'), style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
               const SizedBox(height: 12),
               TextField(key: const Key('doc-ed-number'), controller: number, maxLength: 40, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _t('Number (type again to change)', 'त्याचा नंबर (बदलायचा असेल तर पुन्हा टाइप करा)'), border: const OutlineInputBorder())),
               date('doc-ed-iss', 'Issued on', 'दिल्याची तारीख', iss, false),
@@ -896,7 +897,7 @@ class _DocKindScreenState extends State<DocKindScreen> {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width, pad = DS.page(w), files = _files(k), st = '${k['state']}';
-    final green = sk.dark ? const Color(0xFF9DB4F5) : _green, verified = st == 'verified';
+    final green = _green, verified = st == 'verified';
     final number = files.map((f) => '${f['number'] ?? ''}').firstWhere((n) => n.isNotEmpty, orElse: () => '');
     final cols = DS.columns(w - 2 * pad, min: 150).clamp(2, 4);
     return Scaffold(
@@ -907,13 +908,13 @@ class _DocKindScreenState extends State<DocKindScreen> {
         Container(
           key: const Key('dockind-state'),
           padding: EdgeInsets.all(DS.card(w) + 2),
-          decoration: BoxDecoration(color: verified ? sk.tint(_green, const Color(0xFFF0F4FF)).$2 : sk.tint(_amber, const Color(0xFFFFF8E6)).$2, borderRadius: BorderRadius.circular(22), border: Border.all(color: (verified ? green : const Color(0xFFDDAD40)).withValues(alpha: .4))),
+          decoration: BoxDecoration(color: verified ? fillOf(sk.tint(_green, C.bg).$2) : fillOf(sk.tint(_amber, C.inset).$2), borderRadius: BorderRadius.circular(22), border: Border.all(color: (verified ? green : C.gold).withValues(alpha: .4))),
           child: Row(children: [
-            Container(width: 50, height: 50, alignment: Alignment.center, decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(16)), child: Icon(verified ? Icons.verified_rounded : Icons.hourglass_top_rounded, size: 28, color: verified ? green : const Color(0xFFA9741A))),
+            Container(width: 50, height: 50, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(16)), child: Icon(verified ? Icons.verified_outlined : Icons.hourglass_top_outlined, size: 28, color: verified ? green : C.gold)),
             const SizedBox(width: DS.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                m.Text(verified ? _t('Verified', 'Verified') : st == 'again' ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 18, fontWeight: FontWeight.w800, color: verified ? green : const Color(0xFFA9741A))),
+                m.Text(verified ? _t('Verified', 'Verified') : st == 'again' ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: verified ? green : C.gold)),
                 m.Text(
                     verified
                         ? [k['by'] == 'hr' ? _t('By HR', 'HR office ने') : _t('By Lion', 'Lion ने'), if ('${k['at'] ?? ''}'.isNotEmpty) docWhen(k['at'], time: true)].join(' · ')
@@ -931,18 +932,18 @@ class _DocKindScreenState extends State<DocKindScreen> {
             padding: EdgeInsets.all(DS.card(w) + 2),
             decoration: sk.box(radius: 20),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 96, child: Text('Number', mr: 'नंबर', style: TextStyle(fontSize: 13.5, color: sk.muted))),
-              Expanded(child: m.Text('$number · ${_t('typed by you', 'तुम्ही टाइप केलेला')}', key: const Key('dockind-number'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink))),
+              SizedBox(width: 96, child: Text('Number', mr: 'नंबर', style: TextStyle(fontSize: 14, color: sk.muted))),
+              Expanded(child: m.Text('$number · ${_t('typed by you', 'तुम्ही टाइप केलेला')}', key: const Key('dockind-number'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
             ]),
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(DS.s1, DS.s6, 0, DS.s2),
           child: Row(children: [
-            Text('Files', mr: 'Files', style: TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: sk.ink)),
+            Text('Files', mr: 'Files', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink)),
             const SizedBox(width: DS.s2),
-            m.Text('${files.length}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sk.faint)),
+            m.Text('${files.length}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.faint)),
             const Spacer(),
-            TextButton.icon(key: const Key('dockind-add'), onPressed: () => _verify(), icon: Icon(Icons.add_rounded, color: sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)), label: Text('Add file', mr: 'File जोडा', style: TextStyle(fontWeight: FontWeight.w800, color: sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFFA9741A)))),
+            TextButton.icon(key: const Key('dockind-add'), onPressed: () => _verify(), icon: Icon(Icons.add_rounded, color: C.gold), label: Text('Add file', mr: 'File जोडा', style: TextStyle(fontWeight: FontWeight.w600, color: C.gold))),
           ]),
         ),
         Container(
@@ -966,9 +967,9 @@ class _DocKindScreenState extends State<DocKindScreen> {
               child: FilledButton.icon(
                 key: const Key('dockind-view'),
                 onPressed: files.isEmpty ? null : () => openDocFiles(context, widget.ask, k),
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF13203F), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+                style: FilledButton.styleFrom(backgroundColor: C.brand, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
                 icon: const Icon(Icons.visibility_outlined),
-                label: const Text('View', mr: 'पहा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                label: const Text('View', mr: 'पहा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
             ),
           ),
@@ -981,12 +982,12 @@ class _DocKindScreenState extends State<DocKindScreen> {
                 onPressed: () => _verify(replaces: files.isEmpty ? '' : '${files.first['id']}'),
                 style: OutlinedButton.styleFrom(foregroundColor: sk.ink, side: BorderSide(color: sk.cardLine ?? sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
                 icon: const Icon(Icons.swap_horiz_rounded),
-                label: const Text('Replace', mr: 'बदला', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                label: const Text('Replace', mr: 'बदला', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
             ),
           ),
         ]),
-        Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('Replace: Lion checks the new file first. The old file remains in your record.', mr: 'बदला: नवीन file आधी Lion verify करतो; जुनी तुमच्या record मध्ये राहते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.faint))),
+        Padding(padding: const EdgeInsets.only(top: DS.s3), child: Text('Replace: Lion checks the new file first. The old file remains in your record.', mr: 'बदला: नवीन file आधी Lion verify करतो; जुनी तुमच्या record मध्ये राहते.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.35, color: sk.faint))),
       ]),
     );
   }
@@ -999,16 +1000,16 @@ class _DocKindScreenState extends State<DocKindScreen> {
             onTap: () => openDocFiles(context, widget.ask, k, at: i),
             child: Container(
               width: double.infinity,
-              decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.cardLine ?? sk.line)),
+              decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(16), border: Border.all(color: sk.cardLine ?? sk.line)),
               child: Stack(children: [
-                Center(child: Icon('${f['mime']}'.contains('pdf') ? Icons.picture_as_pdf_rounded : Icons.image_outlined, size: 40, color: sk.faint)),
+                Center(child: Icon('${f['mime']}'.contains('pdf') ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 40, color: sk.faint)),
                 Positioned(
                   left: DS.s2,
                   top: DS.s2,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: const Color(0xFF13203F), borderRadius: BorderRadius.circular(99)),
-                    child: m.Text(n > 1 ? _t('File ${i + 1}', 'File ${i + 1}') : _t('File', 'File'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                    decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(99)),
+                    child: m.Text(n > 1 ? _t('File ${i + 1}', 'File ${i + 1}') : _t('File', 'File'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                   ),
                 ),
               ]),
@@ -1019,8 +1020,8 @@ class _DocKindScreenState extends State<DocKindScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(f['verified'] == true ? _t('Verified', 'Verified') : f['again'] == true ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: f['verified'] == true ? (sk.dark ? const Color(0xFF9DB4F5) : _green) : const Color(0xFFA9741A))),
-              m.Text(_t('Added ${docWhen(f['added_at'])}', '${docWhen(f['added_at'])} ला जोडले'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: sk.muted)),
+              m.Text(f['verified'] == true ? _t('Verified', 'Verified') : f['again'] == true ? _t('Upload again', 'पुन्हा upload करा') : _t('Not verified', 'Verified नाही'), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: f['verified'] == true ? (_green) : C.gold)),
+              m.Text(_t('Added ${docWhen(f['added_at'])}', '${docWhen(f['added_at'])} ला जोडले'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
             ]),
           ),
           GestureDetector(key: Key('dockind-more-${f['id']}'), behavior: HitTestBehavior.opaque, onTap: () => _more(f), child: SizedBox(width: 32, height: DS.ctlTouch, child: Icon(Icons.more_vert_rounded, color: sk.muted))),
@@ -1172,10 +1173,10 @@ class _FileViewerState extends State<FileViewer> {
   @override
   Widget build(BuildContext context) {
     final f = widget.files[at], g = _got[at];
-    const ink = Color(0xFF070B18), soft = Color(0xFF1B2236);
+    const ink = C.ink, soft = C.brand;
     Widget box(IconData i, String key, String tip, VoidCallback? onTap) => Tooltip(
           message: tip,
-          child: GestureDetector(key: Key(key), behavior: HitTestBehavior.opaque, onTap: onTap, child: Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(16)), child: Icon(i, color: onTap == null ? Colors.white38 : Colors.white))),
+          child: GestureDetector(key: Key(key), behavior: HitTestBehavior.opaque, onTap: onTap, child: Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(16)), child: Icon(i, color: onTap == null ? Colors.white38 : Colors.white))),
         );
     return Scaffold(
       key: const Key('viewer'),
@@ -1189,11 +1190,11 @@ class _FileViewerState extends State<FileViewer> {
               const SizedBox(width: DS.s3),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  m.Text(f.name, key: const Key('viewer-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
-                  m.Text(f.sub, key: const Key('viewer-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xFFB4BCD3))),
+                  m.Text(f.name, key: const Key('viewer-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
+                  m.Text(f.sub, key: const Key('viewer-sub'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.onBrandSoft)),
                 ]),
               ),
-              if (widget.download) ...[const SizedBox(width: DS.s3), box(Icons.download_rounded, 'viewer-download', _t('Download', 'Download'), g?.bytes == null ? null : _download)],
+              if (widget.download) ...[const SizedBox(width: DS.s3), box(Icons.download_outlined, 'viewer-download', _t('Download', 'Download'), g?.bytes == null ? null : _download)],
             ]),
           ),
           Expanded(
@@ -1227,8 +1228,8 @@ class _FileViewerState extends State<FileViewer> {
                         height: 46,
                         margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
                         clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(10), border: Border.all(color: i == at ? const Color(0xFFDDAD40) : Colors.transparent, width: 2)),
-                        child: _got[i]?.bytes != null && !widget.files[i].pdf ? Image.memory(_got[i]!.bytes!, fit: BoxFit.cover, gaplessPlayback: true) : Icon(widget.files[i].pdf ? Icons.picture_as_pdf_rounded : Icons.image_outlined, color: Colors.white54, size: 20),
+                        decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(10), border: Border.all(color: i == at ? C.brandInk : Colors.transparent, width: 2)),
+                        child: _got[i]?.bytes != null && !widget.files[i].pdf ? Image.memory(_got[i]!.bytes!, fit: BoxFit.cover, gaplessPlayback: true) : Icon(widget.files[i].pdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, color: Colors.white54, size: 20),
                       ),
                     ),
                 ]),
@@ -1241,11 +1242,11 @@ class _FileViewerState extends State<FileViewer> {
                 key: const Key('viewer-zoom'),
                 height: 52,
                 padding: const EdgeInsets.symmetric(horizontal: DS.s2),
-                decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(26)),
+                decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(26)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(key: const Key('viewer-out'), tooltip: _t('Zoom out', 'लहान करा'), onPressed: () => _zoomBy(1 / 1.4), icon: const Icon(Icons.zoom_out_rounded, color: Colors.white)),
-                  SizedBox(width: 58, child: m.Text('${(_zoom * 100).round()}%', key: const Key('viewer-pct'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white))),
-                  IconButton(key: const Key('viewer-in'), tooltip: _t('Zoom in', 'मोठे करा'), onPressed: () => _zoomBy(1.4), icon: const Icon(Icons.zoom_in_rounded, color: Colors.white)),
+                  IconButton(key: const Key('viewer-out'), tooltip: _t('Zoom out', 'लहान करा'), onPressed: () => _zoomBy(1 / 1.4), icon: const Icon(Icons.zoom_out_outlined, color: Colors.white)),
+                  SizedBox(width: 58, child: m.Text('${(_zoom * 100).round()}%', key: const Key('viewer-pct'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white))),
+                  IconButton(key: const Key('viewer-in'), tooltip: _t('Zoom in', 'मोठे करा'), onPressed: () => _zoomBy(1.4), icon: const Icon(Icons.zoom_in_outlined, color: Colors.white)),
                 ]),
               ),
               const Spacer(),
@@ -1254,17 +1255,17 @@ class _FileViewerState extends State<FileViewer> {
                   height: 52,
                   padding: const EdgeInsets.symmetric(horizontal: DS.s4),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(26)),
-                  child: m.Text(_t('Page ${_page + 1} / ${g!.count}', 'पान ${_page + 1} / ${g.count}'), key: const Key('viewer-page'), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
+                  decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(26)),
+                  child: m.Text(_t('Page ${_page + 1} / ${g!.count}', 'पान ${_page + 1} / ${g.count}'), key: const Key('viewer-page'), style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                 ),
             ]),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(DS.s4, DS.s1, DS.s4, DS.s3),
             child: Row(children: [
-              const Icon(Icons.lock_outline_rounded, size: 16, color: Color(0xFF8D96B8)),
+              const Icon(Icons.lock_outlined, size: 16, color: C.faint),
               const SizedBox(width: DS.s2),
-              Expanded(child: Text(f.pdf ? 'Opened securely – its link works only for you, for 5 minutes.' : 'Pinch or double-tap to zoom · swipe for the next file', mr: f.pdf ? 'सुरक्षितपणे उघडले – याची link फक्त तुमच्यासाठी, 5 मिनिटांसाठी.' : 'Zoom: दोन बोटांनी किंवा दोनदा tap · पुढची file: swipe', style: const TextStyle(fontSize: 12.5, color: Color(0xFF8D96B8)))),
+              Expanded(child: Text(f.pdf ? 'Opened securely – its link works only for you, for 5 minutes.' : 'Pinch or double-tap to zoom · swipe for the next file', mr: f.pdf ? 'सुरक्षितपणे उघडले – याची link फक्त तुमच्यासाठी, 5 मिनिटांसाठी.' : 'Zoom: दोन बोटांनी किंवा दोनदा tap · पुढची file: swipe', style: const TextStyle(fontSize: 13, color: C.onBrandSoft))),
             ]),
           ),
         ]),
@@ -1280,7 +1281,7 @@ class _FileViewerState extends State<FileViewer> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(width: 220, child: Skeleton.box(height: 290, radius: 6)),      // (3.203.0) the paper's own shape while it opens
           const SizedBox(height: DS.s4),
-          const Text('Opening securely…', mr: 'सुरक्षितपणे उघडत आहे…', style: TextStyle(fontSize: 14, color: Color(0xFFB4BCD3))),
+          const Text('Opening securely…', mr: 'सुरक्षितपणे उघडत आहे…', style: TextStyle(fontSize: 14, color: C.onBrandSoft)),
         ]),
       );
     }
@@ -1290,10 +1291,10 @@ class _FileViewerState extends State<FileViewer> {
         child: Padding(
           padding: const EdgeInsets.all(DS.s6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.broken_image_outlined, size: 46, color: Color(0xFFFF7A70)),
+            const Icon(Icons.broken_image_outlined, size: 46, color: C.bad),
             const SizedBox(height: DS.s3),
-            const Text('This file could not be opened.', mr: 'ही file उघडता आली नाही.', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
-            if (g.err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(g.err, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFFB4BCD3)))),
+            const Text('This file could not be opened.', mr: 'ही file उघडता आली नाही.', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
+            if (g.err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(g.err, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.35, color: C.onBrandSoft))),
             const SizedBox(height: DS.s4),
             OutlinedButton.icon(
               key: Key('viewer-retry-$i'),
@@ -1301,7 +1302,7 @@ class _FileViewerState extends State<FileViewer> {
                 _got.remove(i);
                 _open(i);
               },
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Color(0xFF3A4566)), minimumSize: const Size(150, DS.ctlTouch)),
+              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: C.brandInk), minimumSize: const Size(150, DS.ctlTouch)),
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Try again', mr: 'पुन्हा प्रयत्न करा'),
             ),
@@ -1318,7 +1319,7 @@ class _FileViewerState extends State<FileViewer> {
           transformationController: _ctl(i),
           minScale: 1,
           maxScale: 5,
-          child: Center(child: Image.memory(g.bytes!, fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, size: 46, color: Color(0xFFFF7A70)))),
+          child: Center(child: Image.memory(g.bytes!, fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, size: 46, color: C.bad))),
         ),
       );
     }
@@ -1329,11 +1330,11 @@ class _FileViewerState extends State<FileViewer> {
         child: Padding(
           padding: const EdgeInsets.all(DS.s6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.picture_as_pdf_rounded, size: 54, color: Color(0xFFB4BCD3)),
+            const Icon(Icons.picture_as_pdf_outlined, size: 54, color: C.onBrandSoft),
             const SizedBox(height: DS.s3),
-            const Text('This PDF cannot be shown on this phone.', mr: 'ही PDF या phone वर दाखवता येत नाही.', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
+            const Text('This PDF cannot be shown on this phone.', mr: 'ही PDF या phone वर दाखवता येत नाही.', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
             const SizedBox(height: DS.s2),
-            if (widget.download) const Text('Press Download to open it in another app.', mr: 'दुसऱ्या app मध्ये उघडण्यासाठी Download दाबा.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Color(0xFFB4BCD3))),
+            if (widget.download) const Text('Press Download to open it in another app.', mr: 'दुसऱ्या app मध्ये उघडण्यासाठी Download दाबा.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.onBrandSoft)),
           ]),
         ),
       );
@@ -1360,7 +1361,7 @@ class _FileViewerState extends State<FileViewer> {
             itemBuilder: (_, n) => Container(
               width: pw,
               constraints: BoxConstraints(minHeight: pw * 1.2),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(10)),
               clipBehavior: Clip.antiAlias,
               child: g.pages[n] == null ? Skeleton.box(height: pw * 1.3, width: pw, radius: 0) : Image.memory(g.pages[n]!, width: pw, fit: BoxFit.fitWidth, gaplessPlayback: true),
             ),

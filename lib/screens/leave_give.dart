@@ -48,7 +48,7 @@ Widget giveButton(BuildContext context, {required Key key, required HrAsk ask, r
       padding: const EdgeInsets.only(top: DS.s2),
       child: DecoratedBox(
         // [quiet]: beside a page's own gold Approve – a gold edge, so the two are never taken for each other
-        decoration: BoxDecoration(gradient: quiet ? null : sk.fill, borderRadius: BorderRadius.circular(14), border: quiet ? Border.all(color: const Color(0xFFDDAD40), width: 1.4) : null),
+        decoration: BoxDecoration(gradient: quiet ? null : sk.fill, borderRadius: BorderRadius.circular(14), border: quiet ? Border.all(color: C.track, width: 1) : null),
         child: FilledButton.icon(
           key: key,
           onPressed: busy
@@ -57,9 +57,9 @@ Widget giveButton(BuildContext context, {required Key key, required HrAsk ask, r
                   final ok = await Navigator.of(context).push<bool>(hrRoute<bool>(LeaveGiveScreen(ask: ask, id: id, name: name, code: code, send: send, special: special)));
                   if (ok == true) done?.call();
                 },
-          style: FilledButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), elevation: 0, backgroundColor: Colors.transparent, disabledBackgroundColor: Colors.transparent, shadowColor: Colors.transparent, foregroundColor: quiet ? (sk.dark ? const Color(0xFFF1D79B) : const Color(0xFF6B4500)) : Sk.goldInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-          icon: const Icon(Icons.edit_calendar_rounded, size: 18),
-          label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Change Days', mr: 'दिवस बदला', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+          style: FilledButton.styleFrom(minimumSize: Size.fromHeight(DS.ctl()), elevation: 0, backgroundColor: Colors.transparent, disabledBackgroundColor: Colors.transparent, shadowColor: Colors.transparent, foregroundColor: quiet ? (C.brandInk) : Sk.goldInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+          label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Change Days', mr: 'दिवस बदला', maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
         ),
       ),
     );
@@ -199,11 +199,11 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           gradient: given ? sk.fill : null,
-          color: given || !asks ? null : (sk.dark ? const Color(0xFF232936) : const Color(0xFFEDF1FB)),
+          color: given || !asks ? null : (C.inset),
           borderRadius: BorderRadius.circular(13),
-          border: asks && !given ? Border.all(color: sk.dark ? const Color(0xFF4A5674) : const Color(0xFFB9C5E4), width: 1.2) : null,
+          border: asks && !given ? Border.all(color: C.line, width: 1.2) : null,
         ),
-        child: m.Text('$n', style: TextStyle(fontFamily: asks ? 'Montserrat' : null, fontSize: 15.5, fontWeight: asks ? FontWeight.w800 : FontWeight.w500, color: given ? Sk.goldInk : asks ? (sk.dark ? const Color(0xFFB9C7EE) : const Color(0xFF16296B)) : sk.faint)),
+        child: m.Text('$n', style: TextStyle(fontFamily: asks ? 'Inter' : null, fontSize: 16, fontWeight: asks ? FontWeight.w600 : FontWeight.w500, color: given ? Sk.goldInk : asks ? (C.brandInk) : sk.faint)),
       );
       if (!asks) return box;
       return Semantics(
@@ -216,8 +216,8 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Padding(padding: const EdgeInsets.only(top: DS.s2, bottom: DS.s1), child: m.Text('${_mon[mo.month - 1]} ${mo.year}', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.ink))),
-      Row(children: [for (var i = 0; i < 7; i++) Expanded(child: m.Text(_t(_wdEn[i], _wdMr[i]), maxLines: 1, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sk.muted)))]),
+      Padding(padding: const EdgeInsets.only(top: DS.s2, bottom: DS.s1), child: m.Text('${_mon[mo.month - 1]} ${mo.year}', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
+      Row(children: [for (var i = 0; i < 7; i++) Expanded(child: m.Text(_t(_wdEn[i], _wdMr[i]), maxLines: 1, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)))]),
       // only the weeks he asked days in – what is counted below stays on the screen
       for (var k = 0; k * 7 < lead + days; k++)
         if ([for (var c = 0; c < 7; c++) k * 7 + c - lead + 1].any((n) => n >= 1 && n <= days && inA(_ymd(DateTime.utc(mo.year, mo.month, n))))) Row(children: [for (var c = 0; c < 7; c++) Expanded(child: cell(k * 7 + c - lead + 1))]),
@@ -228,39 +228,39 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
         padding: const EdgeInsets.symmetric(vertical: 11),
         decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: sk.hair))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(en, mr: mr, style: TextStyle(fontSize: 13.5, color: sk.muted)),
+          Text(en, mr: mr, style: TextStyle(fontSize: 14, color: sk.muted)),
           const SizedBox(width: DS.s3),
-          Expanded(child: m.Text(v, key: Key(key), textAlign: TextAlign.right, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: color ?? sk.ink, height: 1.3))),
+          Expanded(child: m.Text(v, key: Key(key), textAlign: TextAlign.right, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color ?? sk.ink, height: 1.3))),
         ]),
       );
 
   Widget _page() {
-    final a = _day('${asked['from']}'), z = _day('${asked['to']}'), ready = r.isNotEmpty, given = _n(r['days']), red = sk.dark ? const Color(0xFFFF8A80) : const Color(0xFFA3132B);
+    final a = _day('${asked['from']}'), z = _day('${asked['to']}'), ready = r.isNotEmpty, given = _n(r['days']), red = C.bad;
     final months = [for (var x = DateTime.utc(a.year, a.month); !x.isAfter(z); x = DateTime.utc(x.year, x.month + 1)) x];
     final b = balance, short = b != null && ready && b < given, nots = _spans(r['not']);
     Widget big(String k, String v, String t) => Expanded(
           child: Column(children: [
-            m.Text(v, key: Key(k), style: const TextStyle(fontFamily: 'Montserrat', fontSize: 26, fontWeight: FontWeight.w800, color: Royal.gold, height: 1.2)),
+            m.Text(v, key: Key(k), style: const TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: Royal.gold, height: 1.2)),
             m.Text(t, style: const TextStyle(fontSize: 13, color: Colors.white)),
           ]),
         );
     String days(num n) => _t('${_num(n)} day${n == 1 ? '' : 's'}', '${_num(n)} दिवस');
     Widget key(Color c, String en, String mr) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 14, height: 14, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4), border: Border.all(color: const Color(0x55A98320)))),
+          Container(width: 14, height: 14, decoration: BoxDecoration(color: fillOf(c), borderRadius: BorderRadius.circular(4), border: Border.all(color: C.glassLine))),
           const SizedBox(width: 6),
-          Text(en, mr: mr, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+          Text(en, mr: mr, style: TextStyle(fontSize: 13, color: sk.muted)),
         ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       hrCard(key: const Key('lg-cal'), padding: const EdgeInsets.fromLTRB(DS.s3, DS.s2, DS.s3, DS.s3), [
         for (final mo in months) _month(mo),
         const SizedBox(height: DS.s2),
-        Wrap(spacing: DS.s4, runSpacing: DS.s1, children: [key(const Color(0xFFE0B54A), 'You give', 'तुम्ही देता'), key(sk.dark ? const Color(0xFF232936) : const Color(0xFFEDF1FB), 'Asked, not given', 'मागितले, दिले नाही')]),
-        if (from.isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('Press the first day you give, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस दाबा.'), key: const Key('lg-hint'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink))),
+        Wrap(spacing: DS.s4, runSpacing: DS.s1, children: [key(C.goldOnBrand, 'You give', 'तुम्ही देता'), key(C.inset, 'Asked, not given', 'मागितले, दिले नाही')]),
+        if (from.isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('Press the first day you give, then the last day.', 'पहिला दिवस दाबा, मग शेवटचा दिवस दाबा.'), key: const Key('lg-hint'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
       ]),
       const SizedBox(height: DS.s3),
       Container(
         padding: const EdgeInsets.all(DS.s4),
-        decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFD9A93F), width: 1.2)),
+        decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(24), border: Border.all(color: C.track, width: 1)),
         child: Column(children: [
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             big('lg-asked', _num(_n(asked['days'])), _t('Asked', 'मागितले')),
@@ -278,7 +278,7 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
         if (b != null) _fact('lg-bal', 'Leave balance today', 'आजची रजा शिल्लक', !ready ? _num(b) : short ? _t('${_num(b < 0 ? 0 : b)} – ${days(given - (b < 0 ? 0 : b))} without balance', '${_num(b < 0 ? 0 : b)} – ${days(given - (b < 0 ? 0 : b))} balance शिवाय') : '${_num(b)} → ${_num(b - given)}', color: short ? red : null, last: true),
       ]),
       const SizedBox(height: DS.s3),
-      hrField('Why (he will see it)', 'कारण (त्याला दिसेल)', TextField(key: const Key('lg-why'), controller: why, maxLength: 200, minLines: 1, maxLines: 3, enabled: !busy, style: TextStyle(fontSize: 15, color: sk.ink), decoration: hrInput(hint: _t('e.g. 11 days are not possible, work is on', 'उदा. 11 दिवस शक्य नाही, काम चालू आहे')).copyWith(counterText: ''))),
+      hrField('Why (he will see it)', 'कारण (त्याला दिसेल)', TextField(key: const Key('lg-why'), controller: why, maxLength: 200, minLines: 1, maxLines: 3, enabled: !busy, style: TextStyle(fontSize: 16, color: sk.ink), decoration: hrInput(hint: _t('e.g. 11 days are not possible, work is on', 'उदा. 11 दिवस शक्य नाही, काम चालू आहे')).copyWith(counterText: ''))),
     ]);
   }
 
@@ -295,8 +295,8 @@ class _LeaveGiveScreenState extends State<LeaveGiveScreen> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(pad, DS.s2, pad, DS.s3 + MediaQuery.viewInsetsOf(context).bottom),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: m.Text(err, key: const Key('lg-err'), style: TextStyle(fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w600, color: sk.dark ? const Color(0xFFFF8A80) : C.red))),
-                  if (_all && from.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: m.Text(_t('These are all the days he asked – go back and press Approve.', 'हे त्याने मागितलेले सर्व दिवस आहेत – मागे जाऊन Approve दाबा.'), style: TextStyle(fontSize: 13.5, height: 1.35, color: sk.muted))),
+                  if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: m.Text(err, key: const Key('lg-err'), style: TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w600, color: C.red))),
+                  if (_all && from.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: DS.s2), child: m.Text(_t('These are all the days he asked – go back and press Approve.', 'हे त्याने मागितलेले सर्व दिवस आहेत – मागे जाऊन Approve दाबा.'), style: TextStyle(fontSize: 14, height: 1.35, color: sk.muted))),
                   Opacity(opacity: go || busy ? 1 : .5, child: hrButton(go ? 'Approve $n day${n == '1' ? '' : 's'}' : 'Approve', go ? '$n दिवस मंजूर करा' : 'मंजूर करा', key: const Key('lg-go'), onTap: go ? _send : null, busy: busy)),
                 ]),
               ),
@@ -328,26 +328,26 @@ class GivenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final g = given is Map ? given as Map : const {}, a = (g['asked'] as Map?) ?? const {}, dark = sk.dark;
+    final g = given is Map ? given as Map : const {}, a = (g['asked'] as Map?) ?? const {};
     final (bg, line, ink) = waiting
-        ? (dark ? const Color(0xFF2A2418) : const Color(0xFFFFF8E6), dark ? const Color(0xFF5A4A26) : const Color(0xFFF1D9A6), dark ? const Color(0xFFF1D79B) : const Color(0xFF6B4500))
-        : (dark ? const Color(0xFF171C28) : const Color(0xFFE9EDF7), dark ? const Color(0xFF222C47) : const Color(0xFFC6CFE7), dark ? const Color(0xFF7F98DD) : const Color(0xFF101D42));
+        ? (C.inset, C.goldOnBrand, C.gold)
+        : (C.inset, C.track, C.ink);
     Widget row(String key, String en, String mr, String v, {Color? color}) => Padding(
           padding: const EdgeInsets.only(top: DS.s2),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(en, mr: mr, style: TextStyle(fontSize: 13, color: sk.muted)),
             const SizedBox(width: DS.s3),
-            Expanded(child: m.Text(v, key: Key(key), textAlign: TextAlign.right, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: color ?? sk.ink, height: 1.3))),
+            Expanded(child: m.Text(v, key: Key(key), textAlign: TextAlign.right, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color ?? sk.ink, height: 1.3))),
           ]),
         );
     return Container(
       margin: const EdgeInsets.only(top: DS.s2 + 2),
       padding: const EdgeInsets.fromLTRB(DS.s3 + 2, DS.s3 - 2, DS.s3 + 2, DS.s3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
+      decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        m.Text(givenLine(given, waiting: waiting), key: const Key('lg-n'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 14.5, fontWeight: FontWeight.w800, color: ink)),
+        m.Text(givenLine(given, waiting: waiting), key: const Key('lg-n'), style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: ink)),
         row('lg-c-asked', 'Asked', 'मागितले', _span(a['from'], a['to'])),
-        row('lg-c-not', 'Not given', 'दिले नाही', _spans(g['not']), color: dark ? const Color(0xFFFF8A80) : const Color(0xFFA3132B)),
+        row('lg-c-not', 'Not given', 'दिले नाही', _spans(g['not']), color: C.bad),
         if ('${g['back'] ?? ''}'.isNotEmpty) row('lg-c-back', 'Back to work', 'कामावर परत', '${_wd(g['back'])} ${_dmy(g['back'])}'),
         if ('${g['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: DS.s2), child: m.Text(_t('${g['by'] ?? 'HR'} wrote: “${g['note']}”', '${g['by'] ?? 'HR'} यांनी लिहिले: “${g['note']}”'), key: const Key('lg-c-note'), style: TextStyle(fontSize: 13, color: sk.ink, height: 1.4))),
       ]),

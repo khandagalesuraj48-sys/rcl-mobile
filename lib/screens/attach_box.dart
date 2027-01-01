@@ -22,13 +22,13 @@ import '../core/api.dart';
 import '../core/attach.dart';
 import '../core/device.dart';
 import '../core/format.dart';
-import '../core/lang.dart' show Lang;
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../core/applock.dart';
 import '../core/photo.dart' show cameraSaid, kCameraNo, shootPhoto;
+import '../ui/royal.dart';
 
 /// The site's number of attachments of one entry (Settings → Rules of the site; 10 unless set).
 int attMaxOf(Map<String, dynamic> rules) {
@@ -182,7 +182,7 @@ class _AttachStripState extends State<AttachStrip> {
     final full = fs.length >= widget.max, on = widget.enabled;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Expanded(child: Text(fs.isEmpty ? 'None yet – optional.' : '${fs.length} of ${widget.max} · ${attSize(fs.fold<int>(0, (a, x) => a + x.size))}', key: const Key('att-count'), style: const TextStyle(fontSize: 12.5, color: C.muted))),
+        Expanded(child: Text(fs.isEmpty ? 'None yet – optional.' : '${fs.length} of ${widget.max} · ${attSize(fs.fold<int>(0, (a, x) => a + x.size))}', key: const Key('att-count'), style: const TextStyle(fontSize: 13, color: C.muted))),
       ]),
       if (fs.isNotEmpty)
         Padding(
@@ -191,18 +191,18 @@ class _AttachStripState extends State<AttachStrip> {
         ),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        OutlinedButton.icon(key: const Key('att-cam'), onPressed: on && !full ? () => _add('camera') : null, icon: const Icon(Icons.photo_camera_rounded, size: 18), label: const Text('Camera')),
-        OutlinedButton.icon(key: const Key('att-gal'), onPressed: on && !full ? () => _add('gallery') : null, icon: const Icon(Icons.photo_library_rounded, size: 18), label: const Text('Gallery')),
-        if (widget.photosOf.isEmpty) OutlinedButton.icon(key: const Key('att-pdf'), onPressed: on && !full ? () => _add('pdf') : null, icon: const Icon(Icons.picture_as_pdf_rounded, size: 18), label: const Text('PDF')),
+        OutlinedButton.icon(key: const Key('att-cam'), onPressed: on && !full ? () => _add('camera') : null, icon: const Icon(Icons.photo_camera_outlined, size: 18), label: const Text('Camera')),
+        OutlinedButton.icon(key: const Key('att-gal'), onPressed: on && !full ? () => _add('gallery') : null, icon: const Icon(Icons.photo_library_outlined, size: 18), label: const Text('Gallery')),
+        if (widget.photosOf.isEmpty) OutlinedButton.icon(key: const Key('att-pdf'), onPressed: on && !full ? () => _add('pdf') : null, icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: const Text('PDF')),
       ]),
-      if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg, key: const Key('att-msg'), style: TextStyle(fontSize: 12.5, color: bad ? C.red : C.muted))),
+      if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg, key: const Key('att-msg'), style: TextStyle(fontSize: 13, color: bad ? C.red : C.muted))),
     ]);
   }
 
   Widget _tile(int i, AttFile f) {
     final busy = f.state == 'make' || f.state == 'send';
     final thumb = f.pdf
-        ? Container(color: C.redSoft, alignment: Alignment.center, child: const Text('PDF', style: TextStyle(fontWeight: FontWeight.w800, color: C.red, fontSize: 18)))
+        ? Container(color: C.redSoft, alignment: Alignment.center, child: const Text('PDF', style: TextStyle(fontWeight: FontWeight.w600, color: C.red, fontSize: 18)))
         : f.bytes != null
             ? Image.memory(f.bytes!, fit: BoxFit.cover, gaplessPlayback: true)
             : f.url.isNotEmpty
@@ -224,7 +224,7 @@ class _AttachStripState extends State<AttachStrip> {
             ),
           ),
           if (f.state == 'ok' || f.state == 'err')
-            Positioned(left: 4, top: 4, child: CircleAvatar(radius: 10, backgroundColor: Colors.white, child: Text(f.state == 'ok' ? '✓' : '!', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: f.state == 'ok' ? C.green : C.red)))),
+            Positioned(left: 4, top: 4, child: CircleAvatar(radius: 10, backgroundColor: C.card, child: Text(f.state == 'ok' ? '✓' : '!', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: f.state == 'ok' ? C.green : C.red)))),
           if (widget.enabled && !busy)
             Positioned(
               right: 2,
@@ -236,20 +236,20 @@ class _AttachStripState extends State<AttachStrip> {
                   if (f.sent) _say(widget.photosOf.isEmpty ? 'Taken out of this entry when it is saved (the file itself is kept – nothing is deleted).' : 'Taken out of this ${widget.photosOf} when it is saved.');
                   widget.onChanged();
                 },
-                child: const CircleAvatar(radius: 12, backgroundColor: Color(0xB8101828), child: Icon(Icons.close_rounded, size: 15, color: Colors.white)),
+                child: const CircleAvatar(radius: 12, backgroundColor: Color(0xB80A112C), child: Icon(Icons.close_rounded, size: 15, color: Colors.white)),
               ),
             ),
           if (widget.enabled && !busy && !f.pdf && f.src != null && (f.state == 'new' || f.state == 'err'))
             Positioned(
               right: 30,
               top: 2,
-              child: InkWell(key: Key('att-fix-$i'), onTap: () => _fix(f), child: const CircleAvatar(radius: 12, backgroundColor: Color(0xB8101828), child: Icon(Icons.edit_rounded, size: 14, color: Colors.white))),
+              child: InkWell(key: Key('att-fix-$i'), onTap: () => _fix(f), child: const CircleAvatar(radius: 12, backgroundColor: Color(0xB80A112C), child: Icon(Icons.edit_outlined, size: 14, color: Colors.white))),
             ),
         ]),
         const SizedBox(height: 3),
-        Text(f.name.isEmpty ? (kAttKinds[f.mime] ?? 'file') : f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: C.muted)),
-        if (f.err.isNotEmpty) Text(f.err, maxLines: 3, style: const TextStyle(fontSize: 11, color: C.red)),
-        if (f.note.isNotEmpty) Text(f.note, maxLines: 3, style: const TextStyle(fontSize: 11, color: C.amber)),
+        Text(f.name.isEmpty ? (kAttKinds[f.mime] ?? 'file') : f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted)),
+        if (f.err.isNotEmpty) Text(f.err, maxLines: 3, style: const TextStyle(fontSize: 13, color: C.red)),
+        if (f.note.isNotEmpty) Text(f.note, maxLines: 3, style: const TextStyle(fontSize: 13, color: C.amber)),
       ]),
     );
   }
@@ -280,7 +280,7 @@ class _AttViewerState extends State<AttViewer> {
     final f = widget.files[i];
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('${i + 1} / ${widget.files.length} · ${f.name.isEmpty ? (kAttKinds[f.mime] ?? 'file') : f.name}${f.by.isNotEmpty ? ' · ${f.by}' : ''}', maxLines: 2, style: const TextStyle(fontSize: 14.5))),
+      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text('${i + 1} / ${widget.files.length} · ${f.name.isEmpty ? (kAttKinds[f.mime] ?? 'file') : f.name}${f.by.isNotEmpty ? ' · ${f.by}' : ''}', maxLines: 2, style: const TextStyle(fontSize: 14))),
       body: PageView.builder(
         key: const Key('att-view'),
         controller: pc,
@@ -291,12 +291,12 @@ class _AttViewerState extends State<AttViewer> {
           if (x.pdf) {
             return Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 72),
+                const Icon(Icons.picture_as_pdf_outlined, color: Colors.white, size: 72),
                 const SizedBox(height: 10),
                 Text(x.name, style: const TextStyle(color: Colors.white)),
                 const SizedBox(height: 14),
                 if (x.url.isNotEmpty)
-                  FilledButton.icon(onPressed: () => launchUrl(Uri.parse(x.url), mode: LaunchMode.externalApplication), icon: const Icon(Icons.open_in_new_rounded), label: const Text('Open the PDF'))
+                  FilledButton.icon(onPressed: () => launchUrl(Uri.parse(x.url), mode: LaunchMode.externalApplication), icon: const Icon(Icons.open_in_new_outlined), label: const Text('Open the PDF'))
                 else
                   Text('Sent with the entry when it is saved.', style: const TextStyle(color: Colors.white70)),
               ]),
@@ -383,7 +383,7 @@ class _AttEditorState extends State<AttEditor> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Correct the photo', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Correct the photo', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 20), children: [
         Text('Drag the 4 corners to the edges of the paper (a photo taken at an angle becomes straight).', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 10),
@@ -408,7 +408,7 @@ class _AttEditorState extends State<AttEditor> {
                           q[k] = [(q[k][0] + d.delta.dx / w).clamp(0.0, 1.0).toDouble(), (q[k][1] + d.delta.dy / h).clamp(0.0, 1.0).toDouble()];
                           msg = '';
                         }),
-                        child: Container(width: 32, height: 32, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: C.blue, width: 3), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)])),
+                        child: Container(width: 32, height: 32, decoration: BoxDecoration(color: C.card, shape: BoxShape.circle, border: Border.all(color: C.blue, width: 3), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)])),
                       ),
                     ),
               ]),
@@ -419,7 +419,7 @@ class _AttEditorState extends State<AttEditor> {
         Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           OutlinedButton(key: const Key('att-l'), onPressed: orig ? null : () => _turn(-90), child: const Text('⟲')),
           OutlinedButton(key: const Key('att-r'), onPressed: orig ? null : () => _turn(90), child: const Text('⟳')),
-          OutlinedButton.icon(key: const Key('att-auto'), onPressed: orig || prev == null ? null : _suggest, icon: const Icon(Icons.content_cut_rounded, size: 18), label: const Text('Suggest cut')),
+          OutlinedButton.icon(key: const Key('att-auto'), onPressed: orig || prev == null ? null : _suggest, icon: const Icon(Icons.content_cut_outlined, size: 18), label: const Text('Suggest cut')),
           OutlinedButton(key: const Key('att-full'), onPressed: orig ? null : () => setState(() => q = [for (final p in kAttFull) [p[0], p[1]]]), child: const Text('Whole photo')),
           OutlinedButton(
               key: const Key('att-reset'),
@@ -460,7 +460,7 @@ class _AttEditorState extends State<AttEditor> {
                   msg = v ? 'The file is sent exactly as it is (up to 3 MB) – turning and cutting are not used.' : '';
                 }),
             title: const Text('Use the original file as it is (no correction)')),
-        if (msg.isNotEmpty) Text(msg, key: const Key('att-emsg'), style: const TextStyle(fontSize: 12.5, color: C.blue)),
+        if (msg.isNotEmpty) Text(msg, key: const Key('att-emsg'), style: const TextStyle(fontSize: 13, color: C.blue)),
       ]),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -490,7 +490,7 @@ class _QuadPainter extends CustomPainter {
       path.lineTo(p[0] * size.width, p[1] * size.height);
     }
     path.close();
-    canvas.drawPath(path, Paint()..color = const Color(0x221E63D6));
+    canvas.drawPath(path, Paint()..color = const Color(0x220A112C));
     canvas.drawPath(path, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
@@ -600,7 +600,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Widget build(BuildContext context) {
     final label = '${s0?['label'] ?? ''}';
     return Scaffold(
-      appBar: AppBar(title: TwoLang('Scan with Mobile', 'मोबाइलने स्कॅन', size: 18, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: TwoLang('Scan with Mobile', 'मोबाइलने स्कॅन', size: 18, weight: FontWeight.w600)),
       body: claiming
           ? const Center(child: CircularProgressIndicator())
           : ListView(key: const Key('cap-list'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 24), children: [
@@ -609,8 +609,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 const SizedBox(height: 10),
                 Text('On the computer press "Scan with Mobile" again for a new QR code, and scan it here (signed in as the same person, at the same site).', style: const TextStyle(color: C.muted)),
               ] else ...[
-                Text('Photos for the computer', style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
-                Text(label.isEmpty ? 'Log Book entry' : label, key: const Key('cap-label'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                Text('Photos for the computer', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
+                Text(label.isEmpty ? 'Log Book entry' : label, key: const Key('cap-label'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Text('Take the photos and press Send – they show on the computer, which saves them with the entry.', style: const TextStyle(fontSize: 13, color: C.muted)),
                 const SizedBox(height: 12),
@@ -619,7 +619,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 FilledButton.icon(
                   key: const Key('cap-send'),
                   onPressed: busy ? null : _send,
-                  icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.send_rounded),
+                  icon: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.send_outlined),
                   label: Text(busy ? 'Sending…' : 'Send to the computer'),
                 ),
                 if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(msg, key: const Key('cap-msg'), style: TextStyle(color: msg.contains('✓') ? C.green : C.red, fontWeight: FontWeight.w600))),

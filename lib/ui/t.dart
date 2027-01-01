@@ -62,6 +62,11 @@ class Text extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = LangScope.of(context), f = FuelScope.of(context);
     final s0 = mr.isNotEmpty ? l.pair(data, mr) : l.tr(data), s = f.isEmpty ? s0 : fuelText(s0, f);
+    // (UI V3) the name of a page in its bar: on two lines rather than cut (a bar says "one line, no wrap" to its title)
+    final bar = style == null && maxLines == null && overflow == null && softWrap == null && !DefaultTextStyle.of(context).softWrap && s.length > 14;
+    if (bar) {
+      return m.Text(s, softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), style: DefaultTextStyle.of(context).style.copyWith(fontSize: 17, height: 1.2));
+    }
     return m.Text(s,
         style: style,
         strutStyle: strutStyle,

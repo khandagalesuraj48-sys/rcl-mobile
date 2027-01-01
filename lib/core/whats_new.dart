@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'api.dart' show Keep, apiAppTag;
 import 'iphone.dart';
 import 'lang.dart';
+import '../ui/tokens.dart';
+import '../ui/royal.dart';
 
 class News {
   const News(this.id, this.day, this.en, this.mr);
@@ -23,6 +25,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(93, '01-01-2027', [
+    'A new look for the whole app: one clear lettering, one blue, calmer cards.',
+    'Dark mode on every page, as your phone is set.',
+    'The bar at the bottom floats and is the same in every module.',
+    'Everything works as before. Only the look has changed.',
+  ], [
+    'संपूर्ण app ला नवीन रूप: एकच स्पष्ट अक्षर, एकच निळा रंग, साधी cards.',
+    'प्रत्येक page वर dark mode, तुमच्या phone च्या setting प्रमाणे.',
+    'खालचा bar सर्व modules मध्ये एकसारखा.',
+    'सगळं काम पूर्वीसारखंच. फक्त रूप बदललं आहे.',
+  ]),
   News(92, '31-12-2026', [
     'Press the Lion: posts open one after another by themselves, or slide them with a finger.',
     'Today\'s birthdays on cards with balloons and crackers. Slide, see who, send a wish.',
@@ -806,8 +819,8 @@ Widget _points(BuildContext context, News n) => Column(crossAxisAlignment: Cross
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 7, right: 10), child: Container(width: 6, height: 6, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle))),
-            Expanded(child: Text(line, style: const TextStyle(fontSize: 14.5, height: 1.35))),
+            Padding(padding: const EdgeInsets.only(top: 7, right: 10), child: Container(width: 6, height: 6, decoration: BoxDecoration(color: C.mark, shape: BoxShape.circle))),
+            Expanded(child: Text(line, style: const TextStyle(fontSize: 14, height: 1.35))),
           ]),
         ),
     ]);
@@ -819,7 +832,7 @@ Future<void> showNews(BuildContext context, News n) => showDialog<void>(
         key: const Key('news-pop'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(_t('The app was updated', 'App update झाले'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+          Text(_t('The app was updated', 'App update झाले'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
           Text(_t('What is new · ${n.day}', 'नवीन काय · ${n.day}'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Theme.of(c).hintColor)),
         ]),
@@ -839,12 +852,12 @@ class NewsScreen extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color: fillOf(Theme.of(context).colorScheme.surface),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: top ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerColor, width: top ? 1.6 : 1),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(top ? _t('Last update · ${n.day}', 'शेवटचे update · ${n.day}') : n.day, style: TextStyle(fontSize: top ? 16 : 14, fontWeight: FontWeight.w700)),
+          Text(top ? _t('Last update · ${n.day}', 'शेवटचे update · ${n.day}') : n.day, style: TextStyle(fontSize: top ? 16 : 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           _points(context, n),
         ]),
@@ -852,12 +865,12 @@ class NewsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(_t('Last update', 'शेवटचे update'))),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: Text(_t('Last update', 'शेवटचे update'))),
         body: ListView(key: const Key('news-list'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
           _card(context, newsList.first, top: true),
           if (newsList.length > 1) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text(_t('Earlier updates', 'आधीचे updates'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).hintColor))),
           for (final n in newsList.skip(1)) _card(context, n, top: false),
-          Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 0), child: Text(_t('Updates come by themselves – nothing to install.', 'Updates आपोआप येतात – काही install करावे लागत नाही.'), style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor))),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 0), child: Text(_t('Updates come by themselves – nothing to install.', 'Updates आपोआप येतात – काही install करावे लागत नाही.'), style: TextStyle(fontSize: 13, color: Theme.of(context).hintColor))),
         ]),
       );
 }

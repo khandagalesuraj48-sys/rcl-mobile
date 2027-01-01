@@ -20,6 +20,7 @@ import '../ui/mobile_ten.dart';
 import '../ui/scope.dart';
 import '../ui/t.dart';
 import '../ui/theme.dart';
+import '../ui/royal.dart';
 
 Future<void> openWaConnect(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WaConnectScreen()));
 
@@ -138,11 +139,11 @@ class _WaConnectScreenState extends State<WaConnectScreen> {
     final linked = st?['linked'] == true, days = (st?['days'] as num?)?.toInt() ?? 10;
     return Scaffold(
       backgroundColor: skApp.bg,
-      appBar: AppBar(title: const Text('Connect WhatsApp')),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const Text('Connect WhatsApp')),
       body: SafeArea(
         child: ListView(key: const Key('wa-page'), padding: const EdgeInsets.fromLTRB(Sp.edge, 16, Sp.edge, 28), children: [
-          Text('Ask LION about your ERP on WhatsApp – in Marathi, Hindi or English. Personal, KYC and bank details are never given there.', style: TextStyle(fontSize: 14.5, color: skApp.ink, height: 1.4)),
-          MrLine('WhatsApp वर ERP बद्दल विचारा – मराठी, हिंदी किंवा English मध्ये. Personal, KYC, bank माहिती तिथे कधीच दिली जात नाही.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13.5, color: skApp.muted)),
+          Text('Ask LION about your ERP on WhatsApp – in Marathi, Hindi or English. Personal, KYC and bank details are never given there.', style: TextStyle(fontSize: 14, color: skApp.ink, height: 1.4)),
+          MrLine('WhatsApp वर ERP बद्दल विचारा – मराठी, हिंदी किंवा English मध्ये. Personal, KYC, bank माहिती तिथे कधीच दिली जात नाही.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 14, color: skApp.muted)),
           const SizedBox(height: 16),
           if (_loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
           if (st != null && st['on'] != true) Text('The WhatsApp assistant is not switched on.', key: const Key('wa-off'), style: TextStyle(fontSize: 14, color: skApp.muted)),
@@ -150,10 +151,10 @@ class _WaConnectScreenState extends State<WaConnectScreen> {
             Container(
               key: Key(linked ? 'wa-linked' : 'wa-not'),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(color: linked ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: linked ? C.okSoft : C.inset, borderRadius: BorderRadius.circular(14)),
               child: Text(
                 linked ? '✓ Verified on WhatsApp until ${st['until_dmy'] ?? ''} · from ${st['mobile'] ?? ''}' : 'Not verified yet. Verify once in ${days == 1 ? 'a day' : '$days days'}.',
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: linked ? const Color(0xFF14532D) : const Color(0xFF334155)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: linked ? C.ok : C.brandInk),
               ),
             ),
             const SizedBox(height: 14),
@@ -163,7 +164,7 @@ class _WaConnectScreenState extends State<WaConnectScreen> {
                 controller: _mob,
                 keyboardType: TextInputType.phone,
                 inputFormatters: const [MobileTen()], // (05-12-2026) 10 digits – the 11th is not taken
-                decoration: InputDecoration(labelText: tr('My mobile number (the WhatsApp you will ask from)'), prefixIcon: const Icon(Icons.phone_iphone_rounded)),
+                decoration: InputDecoration(labelText: tr('My mobile number (the WhatsApp you will ask from)'), prefixIcon: const Icon(Icons.phone_iphone_outlined)),
               ),
               const SizedBox(height: 12),
               FilledButton(key: const Key('wa-mob-save'), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), onPressed: _busy ? null : _saveMobile, child: const Text('Save my number')),
@@ -185,15 +186,15 @@ class _WaConnectScreenState extends State<WaConnectScreen> {
                 key: const Key('wa-code'),
                 margin: const EdgeInsets.symmetric(vertical: 12),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF16A34A), width: 2)),
-                child: SelectableText('${c['code'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: 8, color: Color(0xFF0F172A))),
+                decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.ok, width: 2)),
+                child: SelectableText('${c['code'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600, letterSpacing: 8, color: C.ink)),
               ),
               if ('${c['link'] ?? ''}'.isNotEmpty)
                 FilledButton.icon(
                   key: const Key('wa-open'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: const Color(0xFF16A34A)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: C.okFill),
                   onPressed: () => waOpen(Uri.parse('${c['link']}')),
-                  icon: const Icon(Icons.chat_rounded),
+                  icon: const Icon(Icons.chat_outlined),
                   label: const Text('Open WhatsApp'),
                 ),
               MrLine('हा code तुमच्या WhatsApp वरून पाठवा – "Open WhatsApp" दाबा आणि Send करा.', style: TextStyle(fontFamily: 'NotoDeva', fontSize: 13, color: skApp.muted)),

@@ -288,12 +288,12 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
                       : FloatingActionButton.extended(
                           key: const Key('st-new'),
                           onPressed: () => _form(),
-                          backgroundColor: C.green,
+                          backgroundColor: C.brand,
                           foregroundColor: Colors.white,
                           elevation: 3,
                           shape: const StadiumBorder(),
                           icon: const Icon(Icons.add_rounded, size: 26),
-                          label: const Text('Add item', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                          label: const Text('Add item', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
                 );
               })
@@ -310,7 +310,7 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       child: Row(children: [
-                        Expanded(child: Text('${(me?['user'] as Map?)?['name'] ?? s.name} · ${_admin ? 'Store Admin' : 'Store User'} · ${me?['siteName'] ?? s.siteName}', style: const TextStyle(fontSize: 12.5, color: C.muted))),
+                        Expanded(child: Text('${(me?['user'] as Map?)?['name'] ?? s.name} · ${_admin ? 'Store Admin' : 'Store User'} · ${me?['siteName'] ?? s.siteName}', style: const TextStyle(fontSize: 13, color: C.muted))),
                       ]),
                     ),
                     if (err.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: InfoLine(err, bad: true)),
@@ -327,23 +327,23 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
     Widget tile(String label, int n, String sub, Color c, String pic) => Container(
           width: half,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(.06)),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(.06)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Pic(pic, size: 28),
               const SizedBox(width: 8),
-              Expanded(child: Text(label, maxLines: 2, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600, height: 1.2))),
+              Expanded(child: Text(label, maxLines: 2, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600, height: 1.2))),
             ]),
             const SizedBox(height: 6),
-            Text('$n', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: c)),
-            Text(sub, style: const TextStyle(fontSize: 12, color: C.faint)),
+            Text('$n', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: c)),
+            Text(sub, style: const TextStyle(fontSize: 13, color: C.faint)),
           ]),
         );
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(key: const Key('st-dash'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 90), children: [
         if (dashErr.isNotEmpty) InfoLine(dashErr, bad: true),
-        if (dash != null) ...[StoreDashWork(dash: dash!), const SizedBox(height: 16), Text('Item Master', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), const SizedBox(height: 6)],
+        if (dash != null) ...[StoreDashWork(dash: dash!), const SizedBox(height: 16), Text('Item Master', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)), const SizedBox(height: 6)],
         Wrap(spacing: 10, runSpacing: 10, children: [
           tile('Items', d.all, 'in the Item Master', C.ink, 'package'),
           tile('Active', d.active, 'can be used', C.greenDark, 'clipboard'),
@@ -352,27 +352,27 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
           tile('Added this month', d.newMonth, 'new items', C.amber, 'calendar'),
         ]),
         const SizedBox(height: 16),
-        Text('Recently added items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        Text('Recently added items', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         if (d.recent.isEmpty) Text('No item yet.', style: const TextStyle(color: C.muted)),
         for (final i in d.recent)
           Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: softShadow(.05)),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), boxShadow: softShadow(.05)),
             child: Row(children: [
               Container(width: 40, height: 40, decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(12)), alignment: Alignment.center, child: const Pic('package', size: 26)),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${i['code']} · ${i['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text('${i['unit']} · ${i['category']} · added ${showDate('${i['created_at'] ?? ''}'.length >= 10 ? '${i['created_at']}'.substring(0, 10) : '')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                  Text('${i['code']} · ${i['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text('${i['unit']} · ${i['category']} · added ${showDate('${i['created_at'] ?? ''}'.length >= 10 ? '${i['created_at']}'.substring(0, 10) : '')}', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
             ]),
           ),
         const SizedBox(height: 12),
-        Text('Items by category', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        Text('Items by category', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         if (d.byCat.isEmpty) Text('–', style: const TextStyle(color: C.muted)),
         for (final c in d.byCat)
@@ -395,7 +395,7 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(key: const Key('st-items'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 90), children: [
-        Text('The items of this site. A name is there once: a name that is nearly the same as one already there is asked about first.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text('The items of this site. A name is there once: a name that is nearly the same as one already there is asked about first.', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 8),
         TextField(key: const Key('st-q'), controller: qc, onChanged: (v) => setState(() => q = v.trim()), decoration: InputDecoration(hintText: tr('Item name, code, category, HSN'), prefixIcon: const Icon(Icons.search_rounded), isDense: true)),
         const SizedBox(height: 6),
@@ -406,16 +406,16 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
         ]),
         const SizedBox(height: 6),
         Row(children: [
-          Expanded(child: Text('${list.length} of ${items.length} items', key: const Key('st-count'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
-          OutlinedButton.icon(key: const Key('st-export'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 12)), onPressed: _export, icon: const Icon(Icons.table_view_rounded), label: Text('Export to Excel')),
+          Expanded(child: Text('${list.length} of ${items.length} items', key: const Key('st-count'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+          OutlinedButton.icon(key: const Key('st-export'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 12)), onPressed: _export, icon: const Icon(Icons.table_view_outlined), label: Text('Export to Excel')),
         ]),
         if (_admin)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Row(children: [
-              Expanded(child: OutlinedButton.icon(key: const Key('st-import'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 10)), onPressed: _import, icon: const Icon(Icons.upload_file_rounded), label: Text('Import from Excel'))),
+              Expanded(child: OutlinedButton.icon(key: const Key('st-import'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 10)), onPressed: _import, icon: const Icon(Icons.upload_file_outlined), label: Text('Import from Excel'))),
               const SizedBox(width: 8),
-              TextButton.icon(key: const Key('st-tpl'), style: TextButton.styleFrom(minimumSize: const Size(0, 42)), onPressed: _template, icon: const Icon(Icons.download_rounded), label: Text('Import template')),
+              TextButton.icon(key: const Key('st-tpl'), style: TextButton.styleFrom(minimumSize: const Size(0, 42)), onPressed: _template, icon: const Icon(Icons.download_outlined), label: Text('Import template')),
             ]),
           ),
         const SizedBox(height: 8),
@@ -431,18 +431,18 @@ class _StoreScreenState extends State<StoreScreen> with StoreLive<StoreScreen> {
       key: Key('st-${i['code']}'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: off ? C.slateSoft : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: off ? C.slateSoft : C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${i['name']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-              Text('${i['code']} · ${i['unit']} · ${i['category']}${'${i['hsn'] ?? ''}'.isNotEmpty ? ' · HSN ${i['hsn']}' : ''}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              Text([if (_num(i['gst_pct']).isNotEmpty) 'GST ${_num(i['gst_pct'])}%', if (_num(i['min_stock']).isNotEmpty) 'Min stock ${_num(i['min_stock'])}', if ('${i['created_by'] ?? ''}'.isNotEmpty) '${i['created_by']}'].join(' · '), style: const TextStyle(fontSize: 12, color: C.faint)),
-              if ('${i['similar_note'] ?? ''}'.isNotEmpty) Text('near another name – confirmed different', style: const TextStyle(fontSize: 12, color: C.amber)),
+              Text('${i['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text('${i['code']} · ${i['unit']} · ${i['category']}${'${i['hsn'] ?? ''}'.isNotEmpty ? ' · HSN ${i['hsn']}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text([if (_num(i['gst_pct']).isNotEmpty) 'GST ${_num(i['gst_pct'])}%', if (_num(i['min_stock']).isNotEmpty) 'Min stock ${_num(i['min_stock'])}', if ('${i['created_by'] ?? ''}'.isNotEmpty) '${i['created_by']}'].join(' · '), style: const TextStyle(fontSize: 13, color: C.faint)),
+              if ('${i['similar_note'] ?? ''}'.isNotEmpty) Text('near another name – confirmed different', style: const TextStyle(fontSize: 13, color: C.amber)),
             ]),
           ),
-          off ? Pill('Inactive', color: C.muted, bg: Colors.white) : Pill('Active', color: C.greenDark, bg: C.greenSoft),
+          off ? Pill('Inactive', color: C.muted, bg: C.card) : Pill('Active', color: C.greenDark, bg: C.greenSoft),
         ]),
         if (_admin)
           Wrap(spacing: 8, children: [
@@ -731,7 +731,7 @@ class _StoreImportScreenState extends State<StoreImportScreen> {
                 '${widget.rows.length} rows: ${_n('fresh')} new, ${_n('exists')} already there (left out), ${_n('similar')} near names to confirm, $errors with a mistake.'
                 '${errors > 0 ? ' Correct the mistakes in the file and choose it again – nothing is imported while one is left.' : ''}',
                 key: const Key('si-sum'),
-                style: TextStyle(fontSize: 13.5, color: errors > 0 ? C.red : C.muted, height: 1.35),
+                style: TextStyle(fontSize: 14, color: errors > 0 ? C.red : C.muted, height: 1.35),
               ),
               if (err.isNotEmpty) InfoLine(err, bad: true),
               const SizedBox(height: 10),
@@ -748,7 +748,7 @@ class _StoreImportScreenState extends State<StoreImportScreen> {
                   Expanded(
                     child: FilledButton(
                       key: const Key('si-go'),
-                      style: FilledButton.styleFrom(minimumSize: const Size(0, 48), backgroundColor: C.green),
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 48), backgroundColor: C.brand),
                       onPressed: busy || errors > 0 || _n('fresh') + _n('similar') == 0 ? null : _go,
                       child: Text(busy ? 'Importing…' : 'Import'),
                     ),
@@ -769,10 +769,10 @@ class _StoreImportScreenState extends State<StoreImportScreen> {
       key: Key('si-row-$line'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: x['status'] == 'error' ? C.red : C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: x['status'] == 'error' ? C.red : C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text('Line $line · ${x['name'] ?? ''}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('Line $line · ${x['name'] ?? ''}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
           Pill(st.$1, color: st.$2, bg: st.$3),
         ]),
         if (x['status'] == 'similar') ...[

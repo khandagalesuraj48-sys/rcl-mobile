@@ -208,12 +208,12 @@ Future<Uint8List> stamp(Uint8List raw, List<String> lines) async {
   c.drawRect(ui.Rect.fromLTWH(0, h.toDouble(), w.toDouble(), band.toDouble()), ui.Paint()..color = const ui.Color(0xFF111827));
   final fs = band * .32, x = fs * .6;
   void line(String t, double y, ui.FontWeight wt, double size) {
-    final tp = TextPainter(text: TextSpan(text: t, style: TextStyle(color: const ui.Color(0xFFFFFFFF), fontSize: size, fontWeight: wt, fontFamily: 'Rubik')), maxLines: 1, ellipsis: '…', textDirection: ui.TextDirection.ltr)
+    final tp = TextPainter(text: TextSpan(text: t, style: TextStyle(color: const ui.Color(0xFFFFFFFF), fontSize: size, fontWeight: wt, fontFamily: 'Inter')), maxLines: 1, ellipsis: '…', textDirection: ui.TextDirection.ltr)
       ..layout(maxWidth: w - 2 * x);
     tp.paint(c, ui.Offset(x, y - tp.height / 2));
   }
 
-  line(lines[0], h + band * .3, ui.FontWeight.w700, fs);
+  line(lines[0], h + band * .3, ui.FontWeight.w600, fs);
   line(lines[1], h + band * .72, ui.FontWeight.w400, fs * .92);
   final out = await rec.endRecording().toImage(w, h + band);
   final rgba = (await out.toByteData(format: ui.ImageByteFormat.rawRgba))!;

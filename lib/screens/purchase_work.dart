@@ -68,10 +68,10 @@ Widget _card(Widget child, {Key? key, Color? border}) => Container(
       key: key,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(), border: border == null ? null : Border.all(color: border, width: 2)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), boxShadow: softShadow(), border: border == null ? null : Border.all(color: border, width: 2)),
       child: child,
     );
-Widget _small(String t, {Color color = C.muted}) => Text(t, style: TextStyle(fontSize: 12.5, color: color, height: 1.3));
+Widget _small(String t, {Color color = C.muted}) => Text(t, style: TextStyle(fontSize: 13, color: color, height: 1.3));
 // a button beside others (a Row or a Wrap): its own width – the theme's buttons fill the width
 final _fs = FilledButton.styleFrom(minimumSize: const Size(0, 44)), _os = OutlinedButton.styleFrom(minimumSize: const Size(0, 44));
 Widget _wait() => const SkeletonList(rows: 3);      // (3.97.0, design 10) grey shapes while Purchase answers
@@ -140,7 +140,7 @@ class _PurInboxScreenState extends State<PurInboxScreen> {
     final k = '${st['site']}:${q['no']}:${l['line']}', t = l['taken'] == null ? null : _map(l['taken']), on = pick.containsKey(k);
     final spec = [_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ');
     return Opacity(
-      opacity: t == null ? 1 : .55,
+      opacity: t == null ? 1 : .8,
       child: _card(
         key: Key('pin-$k'),
         border: on ? C.green : null,
@@ -155,10 +155,10 @@ class _PurInboxScreenState extends State<PurInboxScreen> {
                     }
                   }),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (t == null) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(on ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, color: on ? C.green : C.faint)),
+            if (t == null) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(on ? Icons.check_box_outlined : Icons.check_box_outline_blank_outlined, color: on ? C.green : C.faint)),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_s(l['name']), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                Text(_s(l['name']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 if (spec.isNotEmpty) _small(spec),
                 const SizedBox(height: 4),
                 Text('${tr('To order')}: ${purQty(l['left'])} ${_s(l['unit'])}${_n(l['ordered']) > 0 ? ' (${tr('of')} ${purQty(l['qty'])} · ${tr('ordered')} ${purQty(l['ordered'])})' : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
@@ -178,14 +178,14 @@ class _PurInboxScreenState extends State<PurInboxScreen> {
     final r = data, sites = _list(r?['sites']);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: const TwoLang('Inbox – to order', 'Inbox – मागवायचे', size: 18, weight: FontWeight.w700, color: Colors.white), actions: withAsk()),
+      appBar: toneBar(Tone.purchase, title: const TwoLang('Inbox – to order', 'Inbox – मागवायचे', size: 18, weight: FontWeight.w600, color: Colors.white), actions: withAsk()),
       bottomNavigationBar: pick.isEmpty
           ? null
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 10),
                 child: Row(children: [
-                  Expanded(child: Text(tr('{0} lines ticked').replaceAll('{0}', '${pick.length}'), style: const TextStyle(fontWeight: FontWeight.w700))),
+                  Expanded(child: Text(tr('{0} lines ticked').replaceAll('{0}', '${pick.length}'), style: const TextStyle(fontWeight: FontWeight.w600))),
                   TextButton(key: const Key('pin-clear'), onPressed: () => setState(pick.clear), child: const Text('Clear')),
                   FilledButton(key: const Key('pin-make'), style: _fs, onPressed: _make, child: const Text('Make enquiry')),
                 ]),
@@ -202,7 +202,7 @@ class _PurInboxScreenState extends State<PurInboxScreen> {
           if (r != null && r['link'] == true) ...[
             if (sites.isEmpty) const EmptyState('No site', 'You have Purchase on no site with a Store.', pic: 'package'),
             for (final st in sites) ...[
-              Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Text('${_s(st['name'])} · ${siteShow(st['site'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+              Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Text('${_s(st['name'])} · ${siteShow(st['site'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
               if (st['own'] == true) _small(tr('This site buys its requirements itself – none of them comes here.')),
               if (_s(st['error']).isNotEmpty) InfoLine(_s(st['error']), bad: !_s(st['error']).startsWith('No Store'), help: false),
               if (st['own'] != true && _s(st['error']).isEmpty && _list(st['reqs']).every((q) => _list(q['lines']).isEmpty)) _small(tr('Nothing to order – every approved requirement is ordered.')),
@@ -281,16 +281,16 @@ class _PurRfqListScreenState extends State<PurRfqListScreen> {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text(_s(q['ref']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+            Text(_s(q['ref']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             const SizedBox(width: 8),
             Expanded(child: _small('${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('need by')} ${_day(q['need_by'])}' : ''}')),
             purPill(_s(q['status'])),
           ]),
           const SizedBox(height: 6),
-          Text(_s(q['items']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5), maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(_s(q['items']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14), maxLines: 2, overflow: TextOverflow.ellipsis),
           _small('${_n(q['nlines'])} ${tr('lines')} · ${(q['sites'] as List? ?? const []).map(siteShow).join(', ')}'),
           _small('${tr('Quotations')}: ${_n(q['quotes'])} ${tr('of')} ${vs.length} · ${vs.map((v) => _s(v['name'])).join(', ')}'),
-          if (cs != null) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Text('${_s(cs['ref'])}  ', style: const TextStyle(fontWeight: FontWeight.w700)), purPill(_s(cs['status'])), const SizedBox(width: 8), Text(purMoney(cs['total']), style: const TextStyle(fontWeight: FontWeight.w700))])),
+          if (cs != null) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Text('${_s(cs['ref'])}  ', style: const TextStyle(fontWeight: FontWeight.w600)), purPill(_s(cs['status'])), const SizedBox(width: 8), Text(purMoney(cs['total']), style: const TextStyle(fontWeight: FontWeight.w600))])),
         ]),
       )),
     );
@@ -301,7 +301,7 @@ class _PurRfqListScreenState extends State<PurRfqListScreen> {
     final m = widget.mode;
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: Text(m == 'cs' ? 'Comparative Statement' : m == 'quotes' ? 'Quotations' : 'Enquiries (RFQ)', style: const TextStyle(fontWeight: FontWeight.w700)), actions: withAsk()),
+      appBar: toneBar(Tone.purchase, title: Text(m == 'cs' ? 'Comparative Statement' : m == 'quotes' ? 'Quotations' : 'Enquiries (RFQ)', style: const TextStyle(fontWeight: FontWeight.w600)), actions: withAsk()),
       floatingActionButton: m == 'rfq'
           ? FloatingActionButton.extended(
               key: const Key('prq-new'),
@@ -440,7 +440,7 @@ class _PurRfqViewState extends State<PurRfqView> {
     final r = data, q = _map(r?['rfq']), may = _map(r?['may']), cs = r?['cs'] == null ? null : _map(r?['cs']), vs = _list(r?['vendors']);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: Text(r == null ? rfqRef(widget.no) : _s(q['ref']), style: const TextStyle(fontWeight: FontWeight.w700)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: toneBar(Tone.purchase, title: Text(r == null ? rfqRef(widget.no) : _s(q['ref']), style: const TextStyle(fontWeight: FontWeight.w600)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('prv-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
@@ -448,11 +448,11 @@ class _PurRfqViewState extends State<PurRfqView> {
           if (loading && r == null) _wait(),      // (3.203.0)
           if (r != null) ...[
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(q['status']))]),
+              Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))), purPill(_s(q['status']))]),
               const SizedBox(height: 4),
               _small('${tr('Date')} ${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('need by')} ${_day(q['need_by'])}' : ''} · ${tr('made by')} ${_s(q['created_name'])} · ${tr('site')} ${siteShow(q['site'])}${_s(q['sent_at']).isNotEmpty ? ' · ${tr('sent')} ${_at(q['sent_at'])}' : ''}'),
               if (_s(q['status_note']).isNotEmpty) _small(_s(q['status_note']), color: C.red),
-              if (_s(q['remark']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Remark')}: ${q['remark']}', style: const TextStyle(fontSize: 13.5))),
+              if (_s(q['remark']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Remark')}: ${q['remark']}', style: const TextStyle(fontSize: 14))),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 if (may['edit'] == true) OutlinedButton(key: const Key('prv-edit'), style: _os, onPressed: busy ? null : () => _edit(q), child: const Text('Change')),
@@ -467,7 +467,7 @@ class _PurRfqViewState extends State<PurRfqView> {
               _card(
                 key: Key('prv-line-${l['line']}'),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                   Text('${purQty(l['qty'])} ${_s(l['unit'])}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   _small('${_s(l['ref'])} · ${siteShow(l['site'])}${[_s(l['brand']), _s(l['spec'])].any((x) => x.isNotEmpty) ? ' · ${[_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ')}' : ''}'),
                 ]),
@@ -479,7 +479,7 @@ class _PurRfqViewState extends State<PurRfqView> {
                 key: Key('prv-v-${v['id']}'),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Expanded(child: Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
+                    Expanded(child: Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
                     if (v['status'] == 'Blocked') purPill('Blocked'),
                   ]),
                   _small([_s(v['phone']), _s(v['gstin'])].where((x) => x.isNotEmpty).join(' · ')),
@@ -493,7 +493,7 @@ class _PurRfqViewState extends State<PurRfqView> {
                       OutlinedButton.icon(
                           key: Key('prv-wa-${v['id']}'), style: _os,
                           onPressed: () => launchUrl(Uri.parse('https://wa.me/${v['wa']}?text=${Uri.encodeComponent(_waText(q, v))}'), mode: LaunchMode.externalApplication),
-                          icon: const Icon(Icons.chat_rounded, size: 18),
+                          icon: const Icon(Icons.chat_outlined, size: 18),
                           label: const Text('Share on WhatsApp')),
                     if (may['quote'] == true || v['quote'] != null)
                       FilledButton.tonal(
@@ -600,7 +600,7 @@ class _PurRfqFormState extends State<PurRfqForm> {
     ];
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: Text(widget.old == null ? 'New enquiry (RFQ)' : '${tr('Change')} ${widget.old!['ref']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: toneBar(Tone.purchase, title: Text(widget.old == null ? 'New enquiry (RFQ)' : '${tr('Change')} ${widget.old!['ref']}', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('prf-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         DateField(key: const Key('prf-date'), label: 'Date', value: date, clear: false, last: DateTime.tryParse(widget.today) ?? DateTime.now(), onChanged: (v) => setState(() => date = v)),
         const SizedBox(height: 8),
@@ -614,7 +614,7 @@ class _PurRfqFormState extends State<PurRfqForm> {
             key: Key('prf-line-$i'),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: Text(_s(l['name']), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
+                Expanded(child: Text(_s(l['name']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
                 IconButton(key: Key('prf-drop-$i'), tooltip: tr('Remove'), onPressed: () => setState(() {
                       lines.removeAt(i);
                       qty.removeAt(i);
@@ -626,7 +626,7 @@ class _PurRfqFormState extends State<PurRfqForm> {
               if (l['left'] != null) _small('${tr('at most')} ${purQty(l['left'])}'),
             ]),
           ),
-        SectionTitle('Suppliers to ask', mr: 'विचारायचे पुरवठादार', trailing: Text('${picked.length}', style: const TextStyle(fontWeight: FontWeight.w800, color: C.green))),
+        SectionTitle('Suppliers to ask', mr: 'विचारायचे पुरवठादार', trailing: Text('${picked.length}', style: const TextStyle(fontWeight: FontWeight.w600, color: C.green))),
         TextBox(key: const Key('prf-find'), label: 'Find a supplier (name or what he supplies)', controller: find, onChanged: (_) => setState(() {})),
         const SizedBox(height: 6),
         if (loading && shown.isEmpty) _wait(),      // (3.203.0)
@@ -751,7 +751,7 @@ class _PurQuoteFormState extends State<PurQuoteForm> {
     final hist = _list(q['history']);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: Text(r == null ? 'Quotation' : '${_s(_map(r['vendor'])['name'])} · ${_s(rfq['ref'])}', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: toneBar(Tone.purchase, title: Text(r == null ? 'Quotation' : '${_s(_map(r['vendor'])['name'])} · ${_s(rfq['ref'])}', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('pqf-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         if (err.isNotEmpty) InfoLine(err, bad: true),
         if (loading && r == null) _wait(),      // (3.203.0)
@@ -770,7 +770,7 @@ class _PurQuoteFormState extends State<PurQuoteForm> {
             _card(
               key: Key('pqf-line-${l['line']}'),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 _small('${purQty(l['qty'])} ${_s(l['unit'])}${[_s(l['brand']), _s(l['spec'])].any((x) => x.isNotEmpty) ? ' · ${[_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ')}' : ''}'),
                 const SizedBox(height: 6),
                 Row(children: [
@@ -802,7 +802,7 @@ class _PurQuoteFormState extends State<PurQuoteForm> {
             key: const Key('pqf-sum'),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _small('${tr('Lines')} ${purMoney(_r2(base))} + ${tr('freight and loading')} ${purMoney(_r2(extra))}'),
-              Text('${purMoney(_r2(base + extra))} ${tr('without GST')}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Text('${purMoney(_r2(base + extra))} ${tr('without GST')}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
               _small('${tr('GST beside')}: ${purMoney(_r2(gst))}'),
             ]),
           ),
@@ -816,10 +816,10 @@ class _PurQuoteFormState extends State<PurQuoteForm> {
                 for (final h in hist.reversed)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('${_at(h['at'])} · ${_s(h['name']).isNotEmpty ? h['name'] : h['by']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                    title: Text('${_at(h['at'])} · ${_s(h['name']).isNotEmpty ? h['name'] : h['by']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     subtitle: Text(
                         '${_list(h['lines']).map((l) => '${tr('line')} ${l['line']}: ${_s(l['rate'])}${_n(l['disc']) > 0 ? ' − ${l['disc']}%' : ''}').join(' · ')}${_n(h['freight']) + _n(h['loading']) > 0 ? ' · ${tr('freight and loading')} ${purMoney(_n(h['freight']) + _n(h['loading']))}' : ''}',
-                        style: const TextStyle(fontSize: 12.5)),
+                        style: const TextStyle(fontSize: 13)),
                   ),
               ],
             ),
@@ -973,16 +973,16 @@ class _PurCsScreenState extends State<PurCsScreen> {
       key: Key('pcs-c-$line-$id'),
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: on ? C.greenSoft : (l1 ? const Color(0xFFF3FAF5) : C.bg), borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? C.green : C.line, width: on ? 2 : 1)),
+      decoration: BoxDecoration(color: on ? C.greenSoft : (l1 ? C.bg : C.bg), borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? C.green : C.line, width: on ? 2 : 1)),
       child: Row(children: [
-        if (ed) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: on ? C.green : C.faint, size: 20)),
+        if (ed) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(on ? Icons.radio_button_checked_outlined : Icons.radio_button_off_outlined, color: on ? C.green : C.faint, size: 20)),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
+              Expanded(child: Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
               if (l1) const Pill('L1'),
             ]),
-            Text(purMoney(q['landed']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            Text(purMoney(q['landed']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             _small('${tr('rate')} ${fmtNum(_n(q['rate']))}${_n(q['disc']) > 0 ? ' − ${q['disc']}%' : ''} · ${tr('amount')} ${purMoney(q['value'])}'),
             _small('${tr('GST')} ${q['gst'] == null ? '–' : '${q['gst']}% = ${purMoney(q['gst_amt'])}'}${q['days'] != null ? ' · ${q['days']} ${tr('days')}' : ''}'),
           ]),
@@ -997,7 +997,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
     final r = data, c = r?['cs'] == null ? null : _map(r?['cs']), rq = _map(r?['rfq']);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: Text(c == null ? 'Comparative Statement' : '${_s(c['ref'])} · ${_s(c['rfq_ref'])}', style: const TextStyle(fontWeight: FontWeight.w700)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: toneBar(Tone.purchase, title: Text(c == null ? 'Comparative Statement' : '${_s(c['ref'])} · ${_s(c['rfq_ref'])}', style: const TextStyle(fontWeight: FontWeight.w600)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('pcs-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
@@ -1005,7 +1005,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
           if (loading && r == null) _wait(),      // (3.203.0)
           if (r != null && c == null)
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Expanded(child: Text(_s(rq['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(rq['status']))]),
+              Row(children: [Expanded(child: Text(_s(rq['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))), purPill(_s(rq['status']))]),
               const SizedBox(height: 6),
               Text(tr('{0} quotations entered.').replaceAll('{0}', '${_n(r['quotes'])}')),
               _small(_n(r['quotes']) > 0 ? tr('Make the CS – it is worked out from the quotations.') : tr('Enter the quotations first.')),
@@ -1032,11 +1032,11 @@ class _PurCsScreenState extends State<PurCsScreen> {
           key: Key('pcs-po-${g['vendor']}-${g['site']}'),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('${_s(g['vendor_name'])} · ${siteShow(g['site'])}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+              Expanded(child: Text('${_s(g['vendor_name'])} · ${siteShow(g['site'])}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
               if (g['po'] != null) purPill(_s(_map(g['po'])['state'])),
             ]),
             _small('${_n(g['lines'])} ${tr('lines')} · ${_s(g['items'])}'),
-            Text(purMoney(g['po'] != null ? _map(g['po'])['total'] : g['total']), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(purMoney(g['po'] != null ? _map(g['po'])['total'] : g['total']), style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             if (g['po'] != null)
               FilledButton.tonal(
@@ -1075,32 +1075,32 @@ class _PurCsScreenState extends State<PurCsScreen> {
           child: Container(
             key: key,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: softShadow()),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_small(label), Text(v, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))]),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), boxShadow: softShadow()),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_small(label), Text(v, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))]),
           ),
         );
     return [
       _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Expanded(child: Text('${_s(c['ref'])} · ${_s(c['rfq_ref'])}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))), purPill(_s(c['status']))]),
+        Row(children: [Expanded(child: Text('${_s(c['ref'])} · ${_s(c['rfq_ref'])}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))), purPill(_s(c['status']))]),
         _small('${tr('Made by')} ${_s(c['created_name'])} · ${tr('worked out')} ${_at(sh['at'])}${_s(c['sent_at']).isNotEmpty ? ' · ${tr('sent by')} ${_s(c['sent_name'])} ${_at(c['sent_at'])}' : ''}${_s(c['decided_at']).isNotEmpty ? ' · ${tr(_s(c['status']).toLowerCase())} ${tr('by')} ${_s(c['decided_name'])} ${_at(c['decided_at'])}' : ''}'),
       ])),
       Row(children: [tile(tr('Total without GST'), purMoney(tot), key: const Key('pcs-tot')), const SizedBox(width: 8), tile(tr('GST (beside)'), purMoney(gst))]),
       const SizedBox(height: 8),
-      _card(key: const Key('pcs-need'), Row(children: [const Icon(Icons.how_to_reg_rounded, color: C.blue), const SizedBox(width: 8), Expanded(child: Text('${tr('Approves it')}: $needText', style: const TextStyle(fontWeight: FontWeight.w600)))])),
+      _card(key: const Key('pcs-need'), Row(children: [const Icon(Icons.how_to_reg_outlined, color: C.blue), const SizedBox(width: 8), Expanded(child: Text('${tr('Approves it')}: $needText', style: const TextStyle(fontWeight: FontWeight.w600)))])),
       _small(bi('WITHOUT GST: landed rate = rate less discount + freight and loading spread over his quoted lines by value. L1 = the lowest. A line not given to L1 needs a reason.', 'GST शिवाय; L1 = सर्वात कमी दर; L1 ला नाही दिले तर कारण.')),
       const SizedBox(height: 6),
       for (final l in lines)
         _card(
           key: Key('pcs-line-${l['line']}'),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             _small('${purQty(l['qty'])} ${_s(l['unit'])} · ${_s(l['ref'])} · ${siteShow(l['site'])}'),
             if (_n(l['n']) < 2) Padding(padding: const EdgeInsets.only(top: 4), child: Pill(_n(l['n']) > 0 ? tr('1 quotation') : tr('no quotation'), color: C.amber, bg: C.amberSoft)),
             for (final v in vs) _vendorCell(c, l, v, ed),
             Builder(builder: (_) {
               final line = _s(l['line']), a = award[line], l1 = (l['l1'] as List? ?? const []).map((x) => _n(x).toInt()).contains(a);
               final name = vs.where((v) => _n(v['id']).toInt() == a).map((v) => _s(v['name'])).firstOrNull ?? '–';
-              if (!ed) return Padding(padding: const EdgeInsets.only(top: 8), child: Text('${tr('Given to')}: $name${_why(line).text.isNotEmpty ? ' – ${_why(line).text}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700)));
+              if (!ed) return Padding(padding: const EdgeInsets.only(top: 8), child: Text('${tr('Given to')}: $name${_why(line).text.isNotEmpty ? ' – ${_why(line).text}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600)));
               if (a == null || l1) return const SizedBox.shrink();
               return Padding(padding: const EdgeInsets.only(top: 8), child: TextBox(key: Key('pcs-why-$line'), label: 'Why not L1', controller: _why(line), onChanged: (_) => setState(() {})));
             }),
@@ -1111,8 +1111,8 @@ class _PurCsScreenState extends State<PurCsScreen> {
         _card(
           key: Key('pcs-v-${v['id']}'),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-            Text('${purMoney(v['total'])} ${tr('without GST')}', style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+            Text('${purMoney(v['total'])} ${tr('without GST')}', style: const TextStyle(fontWeight: FontWeight.w600)),
             _small('${tr('GST')} ${purMoney(v['gst'])} · ${_n(v['quoted'])} ${tr('of')} ${lines.length} ${tr('lines')} · L1 ${tr('on')} ${_n(v['l1'])}'),
             _small('${tr('Freight + loading')} ${purMoney(v['extra'])} · ${tr('on lines worth')} ${purMoney(v['base'])}'),
             if (_s(v['pay_terms']).isNotEmpty || _s(v['valid_till']).isNotEmpty) _small('${_s(v['pay_terms'])}${_s(v['valid_till']).isNotEmpty ? ' · ${tr('valid till')} ${_day(v['valid_till'])}' : ''}'),
@@ -1149,7 +1149,7 @@ class _PurCsScreenState extends State<PurCsScreen> {
         const SectionTitle('Decisions', mr: 'निर्णय'),
         for (final t in _list(c['trail']))
           _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [purPill(_s(t['act'])), const SizedBox(width: 8), Expanded(child: _small('${_s(t['name']).isNotEmpty ? t['name'] : t['by']} · ${_at(t['at'])}')), Text(purMoney(t['total']), style: const TextStyle(fontWeight: FontWeight.w700))]),
+            Row(children: [purPill(_s(t['act'])), const SizedBox(width: 8), Expanded(child: _small('${_s(t['name']).isNotEmpty ? t['name'] : t['by']} · ${_at(t['at'])}')), Text(purMoney(t['total']), style: const TextStyle(fontWeight: FontWeight.w600))]),
             if (_s(t['why']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(_s(t['why']))),
           ])),
       ],
@@ -1205,7 +1205,7 @@ class _PurApproveScreenState extends State<PurApproveScreen> {
     final l = _list(data?['list']), far = _list(data?['elsewhere']);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: const Text('Waiting for my approval', style: TextStyle(fontWeight: FontWeight.w700)), actions: withAsk()),
+      appBar: toneBar(Tone.purchase, title: const Text('Waiting for my approval', style: TextStyle(fontWeight: FontWeight.w600)), actions: withAsk()),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('pap-list'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
@@ -1225,7 +1225,7 @@ class _PurApproveScreenState extends State<PurApproveScreen> {
                   },
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [Expanded(child: Text('${_s(c['ref'])} · ${_s(c['rfq_ref'])} · ${siteShow(c['site'])}', style: const TextStyle(fontWeight: FontWeight.w800))), Text(purMoney(c['total']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))]),
+                    Row(children: [Expanded(child: Text('${_s(c['ref'])} · ${_s(c['rfq_ref'])} · ${siteShow(c['site'])}', style: const TextStyle(fontWeight: FontWeight.w600))), Text(purMoney(c['total']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))]),
                     Text(_s(c['items']), maxLines: 2, overflow: TextOverflow.ellipsis),
                     _small('${tr('GST')} ${purMoney(c['gst'])} · ${tr('sent by')} ${_s(c['sent_name'])} ${_at(c['sent_at'])}'),
                   ]),
@@ -1316,7 +1316,7 @@ class _PurVendorsScreenState extends State<PurVendorsScreen> {
     ];
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: const TwoLang('Suppliers', 'पुरवठादार', size: 18, weight: FontWeight.w700, color: Colors.white), actions: withAsk()),
+      appBar: toneBar(Tone.purchase, title: const TwoLang('Suppliers', 'पुरवठादार', size: 18, weight: FontWeight.w600, color: Colors.white), actions: withAsk()),
       floatingActionButton: FloatingActionButton.extended(key: const Key('pvn-new'), onPressed: () => _form(), icon: const Icon(Icons.add_rounded), label: const Text('Add supplier')),
       body: RefreshIndicator(
         onRefresh: _load,
@@ -1330,7 +1330,7 @@ class _PurVendorsScreenState extends State<PurVendorsScreen> {
           if (!loading && shown.isEmpty && err.isEmpty) EmptyState(rows.isEmpty ? 'No supplier yet' : 'No supplier found', rows.isEmpty ? 'Add the first one.' : 'Try another word.', pic: 'package'),
           for (final v in shown)
               Opacity(
-                opacity: v['status'] == 'Blocked' ? .6 : 1,
+                opacity: v['status'] == 'Blocked' ? .85 : 1,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Press(
@@ -1338,7 +1338,7 @@ class _PurVendorsScreenState extends State<PurVendorsScreen> {
                     onTap: () => _form(v),
                     padding: const EdgeInsets.all(14),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [Expanded(child: Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))), purPill(_s(v['status']))]),
+                      Row(children: [Expanded(child: Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))), purPill(_s(v['status']))]),
                       if (_s(v['gstin']).isNotEmpty || _s(v['pan']).isNotEmpty) _small([_s(v['gstin']), _s(v['pan'])].where((x) => x.isNotEmpty).join(' · ')),
                       if (_s(v['phone']).isNotEmpty || _s(v['email']).isNotEmpty) _small([_s(v['phone']), _s(v['email'])].where((x) => x.isNotEmpty).join(' · ')),
                       if (_s(v['address']).isNotEmpty) _small(_s(v['address'])),
@@ -1420,7 +1420,7 @@ class _PurVendorFormState extends State<PurVendorForm> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: C.bg,
-        appBar: toneBar(Tone.purchase, title: Text(widget.old == null ? 'Add a supplier' : 'Change supplier', style: const TextStyle(fontWeight: FontWeight.w700))),
+        appBar: toneBar(Tone.purchase, title: Text(widget.old == null ? 'Add a supplier' : 'Change supplier', style: const TextStyle(fontWeight: FontWeight.w600))),
         body: ListView(key: const Key('pvf-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
           TextBox(key: const Key('pvf-name'), label: 'Name', controller: name),
           TextBox(key: const Key('pvf-gst'), label: 'GST no.', controller: gstin, upper: true),
@@ -1510,7 +1510,7 @@ class _PurSettingsScreenState extends State<PurSettingsScreen> {
     final r = data;
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: const Text('CS approval limit', style: TextStyle(fontWeight: FontWeight.w700))),
+      appBar: toneBar(Tone.purchase, title: const Text('CS approval limit', style: TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('pse-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         _small(bi('Up to this amount (the CS total without GST) a Purchase Admin of its site approves a comparative statement; above it the Super Admin. Not set: every CS goes to the Super Admin.',
             'या रकमेपर्यंत Purchase Admin, त्यावर Super Admin मंजूर करतात.')),
@@ -1521,10 +1521,10 @@ class _PurSettingsScreenState extends State<PurSettingsScreen> {
           _card(
             key: const Key('pse-now'),
             r['limit'] == null
-                ? Text(tr('Not set – every CS goes to the Super Admin.'), style: const TextStyle(fontWeight: FontWeight.w700))
+                ? Text(tr('Not set – every CS goes to the Super Admin.'), style: const TextStyle(fontWeight: FontWeight.w600))
                 : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _small(tr('Now')),
-                    Text(purMoney(r['limit']), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                    Text(purMoney(r['limit']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
                     if (_s(r['by']).isNotEmpty) _small('${tr('set by')} ${r['by']} · ${_at(r['at'])}'),
                   ]),
           ),
@@ -1590,7 +1590,7 @@ class _PurPoListScreenState extends State<PurPoListScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: C.bg,
-        appBar: toneBar(Tone.purchase, title: const TwoLang('Purchase Orders', 'खरेदी आदेश (PO)', size: 18, weight: FontWeight.w700, color: Colors.white), actions: withAsk()),
+        appBar: toneBar(Tone.purchase, title: const TwoLang('Purchase Orders', 'खरेदी आदेश (PO)', size: 18, weight: FontWeight.w600, color: Colors.white), actions: withAsk()),
         body: RefreshIndicator(
           onRefresh: _load,
           child: ListView(key: const Key('ppo-list'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
@@ -1620,17 +1620,17 @@ class _PurPoListScreenState extends State<PurPoListScreen> {
                     padding: const EdgeInsets.all(14),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        Text(_s(p['ref']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        Text(_s(p['ref']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                         const SizedBox(width: 8),
                         Expanded(child: _small('${_day(p['date'])} · ${siteShow(p['site'])}${p['store_no'] != null ? ' · ${tr('its PO')} ${p['store_no']}' : ''}')),
                         purPill(_s(p['state'])),
                       ]),
                       const SizedBox(height: 4),
-                      Text(_s(p['vendor']), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Text(_s(p['items']), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5)),
+                      Text(_s(p['vendor']), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(_s(p['items']), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
                       Row(children: [
                         Expanded(child: _small('${_s(p['cs_ref'])}${_n(p['grns']) > 0 ? ' · ${_n(p['grns'])} GRN' : ''}')),
-                        Text(purMoney(p['total']), style: const TextStyle(fontWeight: FontWeight.w800)),
+                        Text(purMoney(p['total']), style: const TextStyle(fontWeight: FontWeight.w600)),
                       ]),
                       if (_s(p['send_error']).isNotEmpty) _small(_s(p['send_error']), color: C.red),
                     ]),
@@ -1736,7 +1736,7 @@ class _PurPoViewState extends State<PurPoView> {
     final came = {for (final l in _list(si?['lines'])) _s(l['line']): l}, sent = _map(q['sent']);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: Text(r == null ? 'PO' : _s(q['ref']), style: const TextStyle(fontWeight: FontWeight.w700)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
+      appBar: toneBar(Tone.purchase, title: Text(r == null ? 'PO' : _s(q['ref']), style: const TextStyle(fontWeight: FontWeight.w600)), actions: withAsk([IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))])),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('ppv-view'), padding: const EdgeInsets.fromLTRB(Sp.edge, 8, Sp.edge, 40), children: [
@@ -1744,7 +1744,7 @@ class _PurPoViewState extends State<PurPoView> {
           if (loading && r == null) _wait(),      // (3.203.0)
           if (r != null) ...[
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), purPill(_s(q['state']))]),
+              Row(children: [Expanded(child: Text(_s(q['ref']), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))), purPill(_s(q['state']))]),
               _small('${tr('Date')} ${_day(q['date'])}${_s(q['need_by']).isNotEmpty ? ' · ${tr('delivery by')} ${_day(q['need_by'])}' : ''} · ${_s(r['site_name'])} (${siteShow(q['site'])}) · ${tr('from')} ${_s(q['cs_ref'])} (${_s(q['rfq_ref'])})'),
               if (_s(_map(q['approved'])['name']).isNotEmpty) _small('${tr('Approved by')} ${_map(q['approved'])['name']} ${_at(_map(q['approved'])['at'])} – ${tr('with the CS')}'),
               const SizedBox(height: 6),
@@ -1762,7 +1762,7 @@ class _PurPoViewState extends State<PurPoView> {
                       key: const Key('ppv-wa'),
                       style: _os,
                       onPressed: () => launchUrl(Uri.parse('https://wa.me/${q['wa']}?text=${Uri.encodeComponent(_waText(r))}'), mode: LaunchMode.externalApplication),
-                      icon: const Icon(Icons.chat_rounded, size: 18),
+                      icon: const Icon(Icons.chat_outlined, size: 18),
                       label: const Text('Share on WhatsApp')),
                 if (may['send'] == true)
                   FilledButton(
@@ -1777,15 +1777,15 @@ class _PurPoViewState extends State<PurPoView> {
               key: const Key('ppv-terms'),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _small(tr('Supplier')),
-                Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                Text(_s(v['name']), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 if ([_s(v['gstin']), _s(v['phone'])].any((x) => x.isNotEmpty)) _small([_s(v['gstin']), _s(v['phone'])].where((x) => x.isNotEmpty).join(' · ')),
                 if (_s(v['address']).isNotEmpty) _small(_s(v['address'])),
                 const SizedBox(height: 8),
-                if (_s(q['pay_terms']).isNotEmpty) Text('${tr('Payment terms')}: ${q['pay_terms']}', style: const TextStyle(fontSize: 13.5)),
-                Text('${tr('Shipping address')}: ${_s(q['ship_to']).replaceAll('\n', ', ')}', style: const TextStyle(fontSize: 13.5)),
-                if (_s(q['site_contact']).isNotEmpty) Text('${tr('Site contact')}: ${q['site_contact']}', style: const TextStyle(fontSize: 13.5)),
+                if (_s(q['pay_terms']).isNotEmpty) Text('${tr('Payment terms')}: ${q['pay_terms']}', style: const TextStyle(fontSize: 14)),
+                Text('${tr('Shipping address')}: ${_s(q['ship_to']).replaceAll('\n', ', ')}', style: const TextStyle(fontSize: 14)),
+                if (_s(q['site_contact']).isNotEmpty) Text('${tr('Site contact')}: ${q['site_contact']}', style: const TextStyle(fontSize: 14)),
                 if (_s(q['terms']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: _small(_s(q['terms']))),
-                if (_s(q['remark']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Remark')}: ${q['remark']}', style: const TextStyle(fontSize: 13.5))),
+                if (_s(q['remark']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Remark')}: ${q['remark']}', style: const TextStyle(fontSize: 14))),
               ]),
             ),
             const SectionTitle('Lines – ordered · came · balance', mr: 'ओळी – मागवले · आले · शिल्लक'),
@@ -1795,16 +1795,16 @@ class _PurPoViewState extends State<PurPoView> {
                 Builder(builder: (_) {
                   final c = came[_s(l['line'])];
                   return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                     _small('${_s(l['ref'])} · ${siteShow(l['site'])}${[_s(l['brand']), _s(l['spec'])].any((x) => x.isNotEmpty) ? ' · ${[_s(l['brand']), _s(l['spec'])].where((x) => x.isNotEmpty).join(' · ')}' : ''}'),
-                    Text('${purQty(l['qty'])} ${_s(l['unit'])} @ ${purMoney(l['rate'])}${_n(l['disc_pct']) > 0 ? ' − ${l['disc_pct']}%' : ''} · GST ${_n(l['gst_pct'])}%', style: const TextStyle(fontSize: 13.5)),
+                    Text('${purQty(l['qty'])} ${_s(l['unit'])} @ ${purMoney(l['rate'])}${_n(l['disc_pct']) > 0 ? ' − ${l['disc_pct']}%' : ''} · GST ${_n(l['gst_pct'])}%', style: const TextStyle(fontSize: 14)),
                     _small('${tr('Amount')} ${purMoney(l['taxable'])} + GST ${purMoney(l['gst'])} = ${purMoney(l['total'])}'),
                     if (c != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Row(children: [
-                          Expanded(child: Text('${tr('came')} ${purQty(c['came'])}', style: const TextStyle(fontSize: 13.5))),
-                          Text('${tr('balance')} ${purQty(c['left'])}', style: TextStyle(fontWeight: FontWeight.w800, color: _n(c['left']) > 0 ? C.amber : C.greenDark)),
+                          Expanded(child: Text('${tr('came')} ${purQty(c['came'])}', style: const TextStyle(fontSize: 14))),
+                          Text('${tr('balance')} ${purQty(c['left'])}', style: TextStyle(fontWeight: FontWeight.w600, color: _n(c['left']) > 0 ? C.amber : C.greenDark)),
                         ]),
                       ),
                   ]);
@@ -1814,17 +1814,17 @@ class _PurPoViewState extends State<PurPoView> {
               key: const Key('ppv-total'),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _small('${tr('Amount')} ${purMoney(q['taxable'])} + GST ${purMoney(q['gst'])} + ${tr('freight')} ${purMoney(q['freight'])} + ${tr('loading')} ${purMoney(q['loading'])}'),
-                Text(purMoney(q['total']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                Text(purMoney(q['total']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
                 if (_s(q['words']).isNotEmpty) _small(_s(q['words'])),
               ]),
             ),
-            SectionTitle('GRNs at the site (the bills)', mr: 'site वरील GRN (बिले)', trailing: Text('${_list(si?['grns']).length}', style: const TextStyle(fontWeight: FontWeight.w800))),
+            SectionTitle('GRNs at the site (the bills)', mr: 'site वरील GRN (बिले)', trailing: Text('${_list(si?['grns']).length}', style: const TextStyle(fontWeight: FontWeight.w600))),
             if (_list(si?['grns']).isEmpty) _small(si != null ? tr('No GRN on it yet.') : '–'),
             for (final g in _list(si?['grns']))
               _card(
                 key: Key('ppv-grn-${g['no']}'),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [Expanded(child: Text('${_s(g['ref'])} · ${_day(g['date'])}', style: const TextStyle(fontWeight: FontWeight.w700))), Text(purMoney(g['gross']), style: const TextStyle(fontWeight: FontWeight.w800))]),
+                  Row(children: [Expanded(child: Text('${_s(g['ref'])} · ${_day(g['date'])}', style: const TextStyle(fontWeight: FontWeight.w600))), Text(purMoney(g['gross']), style: const TextStyle(fontWeight: FontWeight.w600))]),
                   if (_s(g['invoice_no']).isNotEmpty) _small('${tr('Bill')} ${g['invoice_no']}${_s(g['invoice_date']).isNotEmpty ? ' · ${_day(g['invoice_date'])}' : ''}'),
                   _small(_list(g['lines']).map((l) => '${l['name']} ${purQty(l['qty'])} ${_s(l['unit'])}').join(' · ')),
                   if (_map(g['check']).isNotEmpty) _small(checkWords(g['check']), color: _map(g['check'])['ok'] == true ? C.greenDark : C.red),
@@ -1935,7 +1935,7 @@ class _PurPoFormState extends State<PurPoForm> {
     final total = _r2(_r2(tx) + _r2(g) + _n(m['freight']) + _n(m['loading']));
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: toneBar(Tone.purchase, title: Text(d == null ? 'New PO' : '${tr('New PO')} – ${_s(v['name'])}', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: toneBar(Tone.purchase, title: Text(d == null ? 'New PO' : '${tr('New PO')} – ${_s(v['name'])}', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('ppf-form'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         if (err.isNotEmpty) InfoLine(err, bad: true),
         if (loading && d == null) _wait(),      // (3.203.0)
@@ -1959,9 +1959,9 @@ class _PurPoFormState extends State<PurPoForm> {
               Builder(builder: (_) {
                 final x = _line(l);
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  Text('${l['line']}. ${_s(l['name'])}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                   _small('${_s(l['ref'])} · ${siteShow(l['site'])}'),
-                  Text('${purQty(l['qty'])} ${_s(l['unit'])} @ ${purMoney(l['rate'])}${_n(l['disc_pct']) > 0 ? ' − ${l['disc_pct']}%' : ''}${l['gst_pct'] != null ? ' · GST ${_n(l['gst_pct'])}%' : ''}', style: const TextStyle(fontSize: 13.5)),
+                  Text('${purQty(l['qty'])} ${_s(l['unit'])} @ ${purMoney(l['rate'])}${_n(l['disc_pct']) > 0 ? ' − ${l['disc_pct']}%' : ''}${l['gst_pct'] != null ? ' · GST ${_n(l['gst_pct'])}%' : ''}', style: const TextStyle(fontSize: 14)),
                   if (l['gst_pct'] == null)
                     TextBox(
                         key: Key('ppf-gst-${l['cs_line']}'),
@@ -1977,7 +1977,7 @@ class _PurPoFormState extends State<PurPoForm> {
             key: const Key('ppf-sum'),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _small('${tr('Amount')} ${purMoney(_r2(tx))} + GST ${purMoney(_r2(g))} + ${tr('freight')} ${purMoney(m['freight'])} + ${tr('loading')} ${purMoney(m['loading'])}'),
-              Text(purMoney(total), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Text(purMoney(total), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
               if (miss > 0) _small(tr('Enter the GST % of {0} lines.').replaceAll('{0}', '$miss'), color: C.red),
             ]),
           ),

@@ -23,6 +23,7 @@ import '../ui/skeleton.dart';
 import '../web/print_view.dart' show PrintView;
 import 'attach_box.dart' show AttachStrip, AttViewer;
 import 'bill_print.dart' show kSmallBtn;
+import '../ui/royal.dart';
 
 const kCmpKeepDocs = ['RC Book', 'Tax Invoice'];
 String _dv(Object? v) => v == 'NA' ? 'N/A' : v == 'LIFETIME' ? 'Lifetime' : '${v ?? ''}'.isEmpty ? '–' : showDate('$v');
@@ -81,7 +82,7 @@ class _CmpFilesScreenState extends State<_CmpFilesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: AppBar(flexibleSpace: const BarGround(), title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
@@ -90,7 +91,7 @@ class _CmpFilesScreenState extends State<_CmpFilesScreen> {
           ),
         ),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 20), children: [
-          Text(widget.sub, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
+          Text(widget.sub, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.35)),
           const SizedBox(height: 10),
           AttachStrip(files: files, max: 10, enabled: !busy, onChanged: () => setState(() {})),
           if (widget.keep) ...[
@@ -187,14 +188,14 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
     final s = SessionScope.of(context), dd = d, can = s.canEdit('Vehicle Compliance') && dd?['on'] == true;
     final rows = _maps(dd?['rows']);
     return Scaffold(
-      appBar: AppBar(title: Text('Documents – ${widget.no}', maxLines: 1, overflow: TextOverflow.ellipsis), actions: [IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('Documents – ${widget.no}', maxLines: 1, overflow: TextOverflow.ellipsis), actions: [IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('cpd-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
           if (err.isNotEmpty) InfoLine(err, bad: true),
           if (dd == null && err.isEmpty) Skeleton.list(rows: 5),
           if (dd != null) ...[
-            Text([dd['type'], dd['ownership'], dd['owner']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text([dd['type'], dd['ownership'], dd['owner']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
             if (dd['on'] != true) Padding(padding: const EdgeInsets.only(top: 8), child: InfoLine('The documents cannot be kept yet at this site – the Admin runs sql/supabase_step1zl_compliance_files.sql once in Supabase → SQL Editor (in every site).', bad: true)),
             for (final k in kCmpKeepDocs) ...() {
               final l = rows.where((r) => r['doc'] == k).toList();
@@ -212,8 +213,8 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
                   _card(Key('cpd-now-$name'), [
                     Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Valid upto ${_dv(now)}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                        Text('the date now – no renewal of it in the history', style: const TextStyle(fontSize: 12, color: C.muted)),
+                        Text('Valid upto ${_dv(now)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text('the date now – no renewal of it in the history', style: const TextStyle(fontSize: 13, color: C.muted)),
                       ])),
                       if (can) _addBtn('cpd-add-$name', 'Add file', () => _add(name, '')),
                     ]),
@@ -223,7 +224,7 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
               ];
             }(),
             const SizedBox(height: 12),
-            Text('The links work for 15 minutes – open this again after that.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text('The links work for 15 minutes – open this again after that.', style: const TextStyle(fontSize: 13, color: C.muted)),
           ],
         ]),
       ),
@@ -234,8 +235,8 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
         padding: const EdgeInsets.only(top: 16, bottom: 6),
         child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 13, color: C.muted)),
           ])),
           if (btn != null) btn,
         ]),
@@ -247,7 +248,7 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
         key: key,
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 10, 8, 6),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids),
       );
 
@@ -257,13 +258,13 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
     return _card(Key('cpd-line-${r['id']}'), [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(head, style: const TextStyle(fontWeight: FontWeight.w800)),
-          if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 12, color: C.muted)),
-          Text(meta, style: const TextStyle(fontSize: 12, color: C.muted)),
+          Text(head, style: const TextStyle(fontWeight: FontWeight.w600)),
+          if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 13, color: C.muted)),
+          Text(meta, style: const TextStyle(fontSize: 13, color: C.muted)),
         ])),
         if (can) _addBtn('cpd-addto-${r['id']}', 'Add file', () => _add('${r['doc']}', '${r['id']}')),
       ]),
-      if (files.isEmpty) Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text('No file with this line.', style: const TextStyle(fontSize: 12.5, color: C.muted))),
+      if (files.isEmpty) Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text('No file with this line.', style: const TextStyle(fontSize: 13, color: C.muted))),
       for (final x in files) _file(x, files),
     ]);
   }
@@ -280,14 +281,14 @@ class _CmpDocsScreenState extends State<CmpDocsScreen> {
       padding: const EdgeInsets.only(top: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(pdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded, color: pdf ? C.red : C.blue),
+          Icon(pdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, color: pdf ? C.red : C.blue),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${x['name'] ?? ''}'.isEmpty ? (pdf ? 'PDF' : 'Photo') : '${x['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            if ('${x['by'] ?? ''}'.isNotEmpty) Text('${x['by']}${at.length >= 10 ? ' · ${showDate(at.substring(0, 10))}' : ''}', style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text('${x['name'] ?? ''}'.isEmpty ? (pdf ? 'PDF' : 'Photo') : '${x['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            if ('${x['by'] ?? ''}'.isNotEmpty) Text('${x['by']}${at.length >= 10 ? ' · ${showDate(at.substring(0, 10))}' : ''}', style: const TextStyle(fontSize: 13, color: C.muted)),
           ])),
         ]),
-        Wrap(children: [act('open', 'Open', Icons.open_in_new_rounded), act('print', 'Print', Icons.print_rounded), act('download', 'Download', Icons.download_rounded)]),
+        Wrap(children: [act('open', 'Open', Icons.open_in_new_outlined), act('print', 'Print', Icons.print_outlined), act('download', 'Download', Icons.download_outlined)]),
       ]),
     );
   }

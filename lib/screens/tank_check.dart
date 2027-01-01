@@ -17,6 +17,7 @@ import '../ui/widgets.dart';
 import 'forms.dart' show MachinePicker;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
+import '../ui/royal.dart';
 
 Future<void> openTankCheck(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TankCheckScreen()));
 
@@ -190,7 +191,7 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
     final f = x == null ? null : tankFound(method, cap, phys.text, fill.text);
     final diff = x == null || f == null ? null : tankDiff(f, asNum(x['system']) ?? 0);
     return Scaffold(
-      appBar: AppBar(title: const TwoLang('Tank Check', 'टँक तपासणी', size: 20, weight: FontWeight.w700), actions: withAsk([const GuideButton('tankcheck')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Tank Check', 'टँक तपासणी', size: 20, weight: FontWeight.w600), actions: withAsk([const GuideButton('tankcheck')])),
       body: RefreshIndicator(
         onRefresh: _list,
         child: SingleChildScrollView(
@@ -204,7 +205,7 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
           else
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   Expanded(child: DateField(key: const Key('tc-date'), label: 'Date *', value: date, clear: false, last: s.today.isEmpty ? null : parseKey(s.today), first: s.entryFirst(page: 'Log Book'), onChanged: (v) {
@@ -220,8 +221,8 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
                       padding: const EdgeInsets.all(12),
                       onTap: _pick,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Machinery *', style: const TextStyle(fontSize: 12, color: C.muted)),
-                        Text(no.isEmpty ? 'Type or pick' : no, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: no.isEmpty ? C.faint : C.ink)),
+                        Text('Machinery *', style: const TextStyle(fontSize: 13, color: C.muted)),
+                        Text(no.isEmpty ? 'Type or pick' : no, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: no.isEmpty ? C.faint : C.ink)),
                       ]),
                     ),
                   ),
@@ -293,7 +294,7 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
               }
             },
             child: Row(children: [
-              Expanded(child: Text(fNo.isEmpty ? 'Machinery: All' : 'Machinery: $fNo', style: const TextStyle(fontWeight: FontWeight.w700))),
+              Expanded(child: Text(fNo.isEmpty ? 'Machinery: All' : 'Machinery: $fNo', style: const TextStyle(fontWeight: FontWeight.w600))),
               if (fNo.isNotEmpty)
                 IconButton(
                   visualDensity: VisualDensity.compact,
@@ -319,13 +320,13 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
                   key: Key('tcr-${r['id']}'),
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: big ? C.red.withValues(alpha: .4) : C.line)),
+                  decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: big ? C.red.withValues(alpha: .4) : C.line)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Row(children: [
-                      Expanded(child: Text('${r['no']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
-                      Text(showDate('${r['date']}'), style: const TextStyle(color: C.muted, fontSize: 12.5)),
+                      Expanded(child: Text('${r['no']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
+                      Text(showDate('${r['date']}'), style: const TextStyle(color: C.muted, fontSize: 13)),
                     ]),
-                    Text('${r['id']} · ${r['method']}${'${r['toFill'] ?? ''}'.isNotEmpty ? ' (${fmtNum(asNum(r['toFill']))} L)' : ''}', style: const TextStyle(fontSize: 12, color: C.faint)),
+                    Text('${r['id']} · ${r['method']}${'${r['toFill'] ?? ''}'.isNotEmpty ? ' (${fmtNum(asNum(r['toFill']))} L)' : ''}', style: const TextStyle(fontSize: 13, color: C.faint)),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 6, children: [
                       Pill('System ${fmtNum(sv)} L', color: C.slate, bg: C.slateSoft),
@@ -333,9 +334,9 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
                       Pill('${dv > 0 ? '+' : ''}${fmtNum(dv)} L${'${r['pct'] ?? ''}'.isEmpty ? '' : ' (${(asNum(r['pct']) ?? 0) > 0 ? '+' : ''}${fmtNum(asNum(r['pct']))}%)'}', color: big ? C.red : C.greenDark, bg: big ? C.redSoft : C.greenSoft),
                     ]),
                     if ('${r['reason'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Reason: ${r['reason']}', style: const TextStyle(fontSize: 13))),
-                    Text(['Checked by ${r['by'] ?? ''}', if ('${r['enteredBy'] ?? ''}'.isNotEmpty) 'entered by ${r['enteredBy']}'].join(' · '), style: const TextStyle(fontSize: 12, color: C.muted)),
+                    Text(['Checked by ${r['by'] ?? ''}', if ('${r['enteredBy'] ?? ''}'.isNotEmpty) 'entered by ${r['enteredBy']}'].join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                     if (can)
-                      Align(alignment: Alignment.centerRight, child: TextButton(key: Key('tcd-${r['id']}'), style: TextButton.styleFrom(foregroundColor: C.red), onPressed: () => _delete(r), child: Text('Delete'))),
+                      Align(alignment: Alignment.centerRight, child: TextButton(key: Key('tcd-${r['id']}'), style: TextButton.styleFrom(foregroundColor: C.bad), onPressed: () => _delete(r), child: Text('Delete'))),
                   ]),
                 );
               })(),
@@ -345,8 +346,8 @@ class _TankCheckScreenState extends State<TankCheckScreen> {
   }
 
   Widget _cmp(String label, String value, String note, {bool over = false, bool bad = false}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
-        Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: over || bad ? C.red : C.ink)),
-        if (note.isNotEmpty) Text(note, style: const TextStyle(fontSize: 12, color: C.muted)),
+        Text(label, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
+        Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: over || bad ? C.red : C.ink)),
+        if (note.isNotEmpty) Text(note, style: const TextStyle(fontSize: 13, color: C.muted)),
       ]);
 }

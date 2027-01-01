@@ -22,6 +22,7 @@ import '../ui/scope.dart';
 import 'attend_reqs.dart' show HrAsk;
 import 'hr_shell.dart' show hrAsk;
 import 'messages.dart' show ChatFiles, FileHold, FilesRow;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -62,9 +63,9 @@ class TalkView extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: DS.s2),
             padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s2),
             decoration: BoxDecoration(
-              color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$2 : sk.tint(const Color(0xFF0D1835), const Color(0xFFE7EBF5)).$2,
+              color: '${t['who']}' == 'asked' ? fillOf(sk.tint(C.gold, C.inset).$2) : fillOf(sk.tint(C.ink, C.inset).$2),
               borderRadius: BorderRadius.circular(DS.rCtl + 4),
-              border: Border.all(color: '${t['who']}' == 'asked' ? const Color(0xFFF1DFA6) : const Color(0xFFBFC9E3)),
+              border: Border.all(color: '${t['who']}' == 'asked' ? C.line : C.line),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               m.Text(
@@ -76,7 +77,7 @@ class TalkView extends StatelessWidget {
                           : _t('${t['name'] ?? ''} answered', '${t['name'] ?? ''} यांचे उत्तर'),
                   _when(t['at']),
                 ].where((x) => x.trim().isNotEmpty).join(' · '),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: '${t['who']}' == 'asked' ? sk.tint(const Color(0xFF6B4A00), const Color(0xFFFFF6DB)).$1 : sk.tint(const Color(0xFF0D1835), const Color(0xFFE7EBF5)).$1),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: '${t['who']}' == 'asked' ? sk.tint(C.gold, C.inset).$1 : sk.tint(C.ink, C.inset).$1),
               ),
               const SizedBox(height: 2),
               _Note('${t['note'] ?? ''}', fold: fold, at: i),
@@ -86,7 +87,7 @@ class TalkView extends StatelessWidget {
         ),
       if (ask != null)
         m.Text(mine ? _t('Your reply is needed.', 'याचे उत्तर तुम्ही द्यायचे आहे.') : _t('Waiting for the reply. You can still approve or reject.', 'त्याच्या उत्तराची वाट – तरीही मंजूर / नकार करू शकता.'),
-            key: const Key('talk-wait'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1)),
+            key: const Key('talk-wait'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.tint(C.gold, C.inset).$1)),
     ]);
   }
 }
@@ -115,7 +116,7 @@ class _NoteState extends State<_Note> {
         key: Key('talk-all-${widget.at}'),
         onPressed: () => setState(() => all = !all),
         style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size(DS.ctl(), DS.ctl()), foregroundColor: sk.ink),
-        child: m.Text(all ? _t('Show less', 'कमी दाखवा') : _t('Read all', 'पूर्ण वाचा'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, decoration: TextDecoration.underline)),
+        child: m.Text(all ? _t('Show less', 'कमी दाखवा') : _t('Read all', 'पूर्ण वाचा'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, decoration: TextDecoration.underline)),
       ),
     ]);
   }
@@ -125,10 +126,10 @@ class _NoteState extends State<_Note> {
 Widget talkLine(Map q, {Key? key}) {
   final a = askOf(q), t = talkOf(q), last = t.isEmpty ? null : t.last;
   if (a != null) {
-    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('Asked: “${a['note'] ?? ''}” – waits for his answer', 'विचारले: “${a['note'] ?? ''}” – उत्तराची वाट'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF8A5A00), const Color(0xFFFFF6DB)).$1, height: 1.35)));
+    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('Asked: “${a['note'] ?? ''}” – waits for his answer', 'विचारले: “${a['note'] ?? ''}” – उत्तराची वाट'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.tint(C.gold, C.inset).$1, height: 1.35)));
   }
   if (last != null && '${last['who']}' == 'answered') {
-    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('He answered: “${last['note'] ?? ''}”', 'उत्तर: “${last['note'] ?? ''}”'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sk.tint(const Color(0xFF101C3F), const Color(0xFFE7EBF5)).$1, height: 1.35)));
+    return Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(_t('He answered: “${last['note'] ?? ''}”', 'उत्तर: “${last['note'] ?? ''}”'), key: key, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.tint(C.ink, C.inset).$1, height: 1.35)));
   }
   return const SizedBox.shrink();
 }
@@ -140,12 +141,12 @@ Future<String?> askSendBack(BuildContext context, String name, {bool files = tru
     context: context,
     builder: (d) => AlertDialog(
       scrollable: true, // the keyboard and a long question: the window scrolls, its buttons stay
-      title: m.Text(_t('Send back to $name with a question?', '$name यांना प्रश्न विचारून परत पाठवायचे?'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      title: m.Text(_t('Send back to $name with a question?', '$name यांना प्रश्न विचारून परत पाठवायचे?'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         m.Text(
           _t('$name is told at once and answers in My Requests. It keeps waiting with you – nothing is approved or refused by it. His answer comes back to you; then approve, refuse or ask again.',
               '$name यांना लगेच कळते आणि ते "माझ्या विनंत्या" मध्ये उत्तर देतात. विनंती तुमच्याकडेच थांबते – मंजूर किंवा नकार होत नाही. उत्तर तुमच्याकडे येते; मग मंजूर, नकार किंवा परत विचारा.'),
-          style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4),
+          style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4),
         ),
         const SizedBox(height: DS.s3),
         TextField(key: const Key('back-box'), controller: c, autofocus: true, minLines: 2, maxLines: 8, keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline, decoration: InputDecoration(hintText: _t('Your question', 'तुमचा प्रश्न'))),

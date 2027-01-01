@@ -7,6 +7,7 @@
 //    keeps its own slide with the swipe back from the edge.
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'tokens.dart';
 
 /// The times (his table: a box 220–350 ms, buttons 100–180 ms).
 class Mo {
@@ -249,7 +250,7 @@ Future<T?> popDialog<T>({required BuildContext context, required WidgetBuilder b
     out: still ? Duration.zero : Mo.boxOut,
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black54,
+    barrierColor: C.scrim,
     transitionDuration: still ? Duration.zero : Mo.boxIn,
     pageBuilder: (c, a1, a2) => themes.wrap(SafeArea(child: Builder(builder: builder))),
     transitionBuilder: (c, a, s, child) {

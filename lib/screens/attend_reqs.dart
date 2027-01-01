@@ -88,8 +88,8 @@ Widget regRedNote(String text, {Key? key}) => Container(
       key: key,
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: const Color(0xFFD2001A).withValues(alpha: sk.dark ? .18 : .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFD2001A).withValues(alpha: .35))),
-      child: Text(text, style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.dark ? const Color(0xFFFF9AA5) : const Color(0xFFA80015))),
+      decoration: BoxDecoration(color: C.badFill.withValues(alpha: sk.dark ? .18 : .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: C.bad.withValues(alpha: .35))),
+      child: Text(text, style: TextStyle(fontSize: 13, height: 1.35, color: C.bad)),
     );
 
 /// the row of [ymd] in a month's answer
@@ -103,7 +103,7 @@ Widget regEnded(BuildContext context, HrAsk ask, String day, String until) => Co
         style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: sk.link),
         onPressed: () => askSpecial(context, ask, kind: 'day', today: indiaDay(AttendKit.kit.now()), day: day),
         icon: const Icon(Icons.fact_check_outlined, size: 19),
-        label: m.Text(_t('Technical or unavoidable reason? Request HR with proof', 'तांत्रिक अडचण किंवा अपरिहार्य कारण? पुराव्यासह HR ला विचारा'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+        label: m.Text(_t('Technical or unavoidable reason? Request HR with proof', 'तांत्रिक अडचण किंवा अपरिहार्य कारण? पुराव्यासह HR ला विचारा'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       ),
     ]);
 
@@ -143,6 +143,7 @@ Future<String?> pickHm(BuildContext context, {required String title, required St
   String value() => '${two(pm == 1 ? (hour + 1) % 12 + 12 : (hour + 1) % 12)}:${two(minute)}';
   return showSheet<String>(
     context: context,
+    isScrollControlled: true, // (as tall as its wheels and buttons need – also with big letters)
     backgroundColor: sk.card,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
     builder: (_) => StatefulBuilder(builder: (c, set) {
@@ -159,21 +160,21 @@ Future<String?> pickHm(BuildContext context, {required String title, required St
               onSelectedItemChanged: (k) => set(() => on(k)),
               children: [
                 for (var k = 0; k < items.length; k++)
-                  Center(child: m.Text(items[k], style: TextStyle(fontSize: k == sel ? 26 : 21, fontWeight: k == sel ? FontWeight.w800 : FontWeight.w600, color: k == sel ? sk.ink : sk.faint))),
+                  Center(child: m.Text(items[k], style: TextStyle(fontSize: k == sel ? 24 : 20, fontWeight: k == sel ? FontWeight.w600 : FontWeight.w600, color: k == sel ? sk.ink : sk.faint))),
               ],
             ),
           );
-      Widget cap(String en, String mr, {int flex = 10}) => Expanded(flex: flex, child: Text(en, mr: mr, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted)));
+      Widget cap(String en, String mr, {int flex = 10}) => Expanded(flex: flex, child: Text(en, mr: mr, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)));
       return SafeArea(
         child: Padding(
           key: const Key('tm-sheet'),
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 44, height: 5, decoration: BoxDecoration(color: sk.line, borderRadius: BorderRadius.circular(9))),
+            Container(width: 44, height: 5, decoration: BoxDecoration(color: fillOf(sk.line), borderRadius: BorderRadius.circular(9))),
             const SizedBox(height: 12),
             Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Expanded(child: m.Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: sk.ink))),
-              m.Text(hm12(value()), key: const Key('tm-big'), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: sk.link)),
+              Expanded(child: m.Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.ink))),
+              m.Text(hm12(value()), key: const Key('tm-big'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: sk.link)),
             ]),
             const SizedBox(height: 8),
             SizedBox(
@@ -203,7 +204,7 @@ Future<String?> pickHm(BuildContext context, {required String title, required St
                   key: const Key('tm-clear'),
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   onPressed: () => Navigator.pop(c, ''),
-                  child: Text('Clear', mr: 'रिकामे करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+                  child: Text('Clear', mr: 'रिकामे करा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -362,13 +363,13 @@ class _RegAskScreenState extends State<RegAskScreen> {
                 }),
         child: Ink(
           padding: const EdgeInsets.fromLTRB(10, 13, 10, 13),
-          decoration: BoxDecoration(gradient: on ? (sk.dark ? Royal.graphite : Royal.blue) : null, color: on ? null : sk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? const Color(0xFFD9A93F) : sk.line, width: on ? 2 : 1.2)),
+          decoration: BoxDecoration(gradient: on ? (Royal.blue) : null, color: on ? null : fillOf(sk.card), borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? C.brandInk : sk.line, width: on ? 2 : 1.2)),
           child: Column(children: [
             Icon(i, size: 29, color: on ? Royal.gold : sk.link),
             const SizedBox(height: 5),
-            m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: on ? Colors.white : sk.ink)),
+            m.Text(t, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: on ? Colors.white : sk.ink)),
             const SizedBox(height: 3),
-            m.Text(s, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.2, color: on ? const Color(0xFFDCE4F8) : sk.muted, height: 1.35)),
+            m.Text(s, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: on ? C.onBrandSoft : sk.muted, height: 1.35)),
           ]),
         ),
       ),
@@ -391,9 +392,9 @@ class _RegAskScreenState extends State<RegAskScreen> {
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
+            decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
             child: Row(children: [
-              Expanded(child: c.text.trim().isEmpty ? Text('Select', mr: 'निवडा', style: TextStyle(fontSize: 15, color: sk.faint)) : m.Text(hm12(c.text), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink))),
+              Expanded(child: c.text.trim().isEmpty ? Text('Select', mr: 'निवडा', style: TextStyle(fontSize: 16, color: sk.faint)) : m.Text(hm12(c.text), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink))),
               Icon(Icons.expand_more_rounded, size: 22, color: sk.faint),
             ]),
           ),
@@ -414,10 +415,10 @@ class _RegAskScreenState extends State<RegAskScreen> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
+                decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(14), border: Border.all(color: sk.line)),
                 child: Row(children: [
-                  Expanded(child: d == null ? Text('Choose the day', mr: 'दिवस निवडा', style: TextStyle(fontSize: 15, color: sk.faint)) : Text('${_dmy(day)} · ${_week[d.weekday - 1]}', style: TextStyle(fontSize: 15, color: sk.ink))),
-                  if (widget.day.isEmpty) Icon(Icons.calendar_month_rounded, size: 20, color: sk.faint),
+                  Expanded(child: d == null ? Text('Choose the day', mr: 'दिवस निवडा', style: TextStyle(fontSize: 16, color: sk.faint)) : Text('${_dmy(day)} · ${_week[d.weekday - 1]}', style: TextStyle(fontSize: 16, color: sk.ink))),
+                  if (widget.day.isEmpty) Icon(Icons.calendar_month_outlined, size: 20, color: sk.faint),
                 ]),
               ),
             ),
@@ -429,9 +430,9 @@ class _RegAskScreenState extends State<RegAskScreen> {
             const SizedBox(height: DS.s2 + 2),
             IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(child: _kind(false, Icons.person_rounded, _t('Personal', 'वैयक्तिक'), limit > 0 ? _t('Counted in your $limit for the month', 'महिन्याच्या $limit मध्ये धरले जाते') : _t('Your own reason', 'तुमचे स्वतःचे कारण'))),
+                Expanded(child: _kind(false, Icons.person_outlined, _t('Personal', 'वैयक्तिक'), limit > 0 ? _t('Counted in your $limit for the month', 'महिन्याच्या $limit मध्ये धरले जाते') : _t('Your own reason', 'तुमचे स्वतःचे कारण'))),
                 const SizedBox(width: DS.s3),
-                Expanded(child: _kind(true, Icons.business_center_rounded, _t('Official', 'ऑफिस काम'), limit > 0 ? _t('Office work. Not counted in the $limit', 'ऑफिसचे काम. $limit मध्ये धरले जात नाही') : _t('Office work', 'ऑफिसचे काम'))),
+                Expanded(child: _kind(true, Icons.business_center_outlined, _t('Official', 'ऑफिस काम'), limit > 0 ? _t('Office work. Not counted in the $limit', 'ऑफिसचे काम. $limit मध्ये धरले जात नाही') : _t('Office work', 'ऑफिसचे काम'))),
               ]),
             ),
           ],
@@ -448,17 +449,17 @@ class _RegAskScreenState extends State<RegAskScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(children: [
-                Icon(next ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 22, color: next ? sk.accent : sk.faint),
+                Icon(next ? Icons.check_box_outlined : Icons.check_box_outline_blank_outlined, size: 22, color: next ? sk.accent : sk.faint),
                 const SizedBox(width: 8),
-                Expanded(child: Text('OUT on the next day (night shift)', mr: 'OUT दुसऱ्या दिवशी (रात्रपाळी)', style: TextStyle(fontSize: 13.5, color: sk.muted))),
+                Expanded(child: Text('OUT on the next day (night shift)', mr: 'OUT दुसऱ्या दिवशी (रात्रपाळी)', style: TextStyle(fontSize: 14, color: sk.muted))),
               ]),
             ),
           ),
           if (off) ...[
-            hrField('Where did you go?', 'कुठे गेला होता?', TextField(key: const Key('reg-place'), controller: place, maxLength: 120, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('For example: PWD office, Nagpur', 'उदा. PWD office, नागपूर')).copyWith(counterText: ''))),
+            hrField('Where did you go?', 'कुठे गेला होता?', TextField(key: const Key('reg-place'), controller: place, maxLength: 120, style: const TextStyle(fontSize: 16), decoration: hrInput(hint: _t('For example: PWD office, Nagpur', 'उदा. PWD office, नागपूर')).copyWith(counterText: ''))),
             const SizedBox(height: 12),
-            hrField('For what work?', 'कोणत्या कामासाठी?', TextField(key: const Key('reg-work'), controller: work, maxLength: 160, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('For example: bill submission', 'उदा. bill submission')).copyWith(counterText: ''))),
-          ] else hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 15), decoration: hrInput(hint: _t('What happened?', 'काय झाले?')).copyWith(counterText: ''))),
+            hrField('For what work?', 'कोणत्या कामासाठी?', TextField(key: const Key('reg-work'), controller: work, maxLength: 160, style: const TextStyle(fontSize: 16), decoration: hrInput(hint: _t('For example: bill submission', 'उदा. bill submission')).copyWith(counterText: ''))),
+          ] else hrField('Reason', 'कारण', TextField(key: const Key('reg-why'), controller: why, maxLines: 3, minLines: 3, maxLength: 200, style: const TextStyle(fontSize: 16), decoration: hrInput(hint: _t('What happened?', 'काय झाले?')).copyWith(counterText: ''))),
           FilesRow(hold!, button: true),
           const SizedBox(height: 12),
           // (3.251.0) till when this day can be asked for; after it: no Send – a late correction with proof
@@ -480,14 +481,14 @@ class _RegAskScreenState extends State<RegAskScreen> {
               key: const Key('reg-count'),
               margin: const EdgeInsets.only(top: DS.s3),
               padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 1, vertical: DS.s3 - 1),
-              decoration: BoxDecoration(color: off ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .12) : const Color(0xFFEAF7EF)) : (sk.dark ? const Color(0x1FC8A664) : const Color(0xFFFFFAF0)), borderRadius: BorderRadius.circular(18), border: Border.all(color: off ? (sk.dark ? const Color(0xFF35C98A).withValues(alpha: .33) : const Color(0xFFDDF3E4)) : (sk.dark ? const Color(0x55C8A664) : const Color(0xFFEBD9A6)))),
+              decoration: BoxDecoration(color: off ? (C.inset) : (C.inset), borderRadius: BorderRadius.circular(18), border: Border.all(color: off ? (C.line) : (C.line))),
               child: Row(children: [
-                Icon(off ? Icons.verified_rounded : Icons.info_rounded, size: 22, color: off ? doneInk() : waitInk()),
+                Icon(off ? Icons.verified_outlined : Icons.info_outlined, size: 22, color: off ? doneInk() : waitInk()),
                 const SizedBox(width: DS.s2 + 2),
-                Expanded(child: m.Text(off ? _t('Not counted. You still have ${limit - used < 0 ? 0 : limit - used} of $limit left.', 'धरले जाणार नाही. तुमचे $limit पैकी ${limit - used < 0 ? 0 : limit - used} बाकी आहेत.') : _t('This will be ${used + 1} of $limit for this month.', 'हे या महिन्याचे $limit पैकी ${used + 1} वे असेल.'), style: TextStyle(fontSize: 13.5, color: sk.ink, height: 1.4))),
+                Expanded(child: m.Text(off ? _t('Not counted. You still have ${limit - used < 0 ? 0 : limit - used} of $limit left.', 'धरले जाणार नाही. तुमचे $limit पैकी ${limit - used < 0 ? 0 : limit - used} बाकी आहेत.') : _t('This will be ${used + 1} of $limit for this month.', 'हे या महिन्याचे $limit पैकी ${used + 1} वे असेल.'), style: TextStyle(fontSize: 14, color: sk.ink, height: 1.4))),
               ]),
             ),
-          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 13.5, height: 1.35))),
+          if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, key: const Key('reg-err'), style: const TextStyle(color: C.red, fontSize: 14, height: 1.35))),
           if (reg['closed'] != true && !isNoFlow(flow) && one['reg_open'] != false) ...[
             const SizedBox(height: 14),
             ListenableBuilder(listenable: hold!, builder: (_, __) => rkButton(_t('Submit request', 'विनंती पाठवा'), key: const Key('reg-send'), height: 52, size: 16, onTap: hold!.busy ? null : _send, busy: busy)),
@@ -560,7 +561,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
   Widget _num(String v, String t) => Container(
         padding: const EdgeInsets.symmetric(horizontal: DS.s3, vertical: DS.s3),
         decoration: sk.box(radius: 20),
-        child: Column(children: [m.Text(v, style: royal(21, sk.ink)), FittedBox(fit: BoxFit.scaleDown, child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 12.6, color: sk.muted)))]),
+        child: Column(children: [m.Text(v, style: royal(21, sk.ink)), FittedBox(fit: BoxFit.scaleDown, child: m.Text(t, maxLines: 1, style: TextStyle(fontSize: 13, color: sk.muted)))]),
       );
 
   /// the part of the page that is open: (3.241.0) 0 pending, 1 approved, 2 rejected
@@ -587,7 +588,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(_t('Missed IN or OUT?', 'IN किंवा OUT राहिले?'), maxLines: 1, style: royal(19, Royal.gold))),
                         const SizedBox(height: 3),
-                        m.Text(_t('Send a request. It counts after approval.', 'विनंती पाठवा. मंजूर झाल्यावर धरले जाते.'), style: const TextStyle(fontSize: 13, color: Color(0xFFDCE4F8), height: 1.4)),
+                        m.Text(_t('Send a request. It counts after approval.', 'विनंती पाठवा. मंजूर झाल्यावर धरले जाते.'), style: const TextStyle(fontSize: 13, color: C.onBrandSoft, height: 1.4)),
                       ]),
                     ),
                     const SizedBox(width: DS.s3),
@@ -609,7 +610,7 @@ class _AttendRegsScreenState extends State<AttendRegsScreen> {
                   child: rkSeg([('mine', null, n > 0 ? '${_t('Pending', 'बाकी')} $n' : _t('Pending', 'बाकी')), ('ok', null, _t('Approved', 'मंजूर')), ('no', null, _t('Rejected', 'नाकारले'))], const ['mine', 'ok', 'no'][part], (k) => setState(() => part = const ['mine', 'ok', 'no'].indexOf(k)), prefix: 'regs-t-'),
                 ),
                 Column(key: const Key('regs-mine'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (shown.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved request.', 'मंजूर विनंती नाही.') : part == 2 ? _t('No rejected requests.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('regs-none'), style: TextStyle(fontSize: 13.5, color: sk.muted)))]),
+                  if (shown.isEmpty) hrCard([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: m.Text(part == 1 ? _t('No approved request.', 'मंजूर विनंती नाही.') : part == 2 ? _t('No rejected requests.', 'नाकारलेले काही नाही.') : _t('Nothing is pending.', 'काही बाकी नाही.'), key: const Key('regs-none'), style: TextStyle(fontSize: 14, color: sk.muted)))]),
                   for (final q in shown)
                     GestureDetector(
                       key: Key('reg-open-${q['id']}'),
@@ -677,7 +678,7 @@ LeaveRoad regRoad(Map q, {String? boss}) {
 }
 
 /// Personal / Official on a request (rcl-hr step 54 says `type`; a server of before: nothing)
-Widget? regTag(Map q, {Key? key}) => switch ('${q['type'] ?? ''}') { 'official' => rkTag(_t('Official', 'ऑफिस काम'), 'b', key: key, icon: Icons.business_center_rounded), 'personal' => rkTag(_t('Personal', 'वैयक्तिक'), 'y', key: key), _ => null };
+Widget? regTag(Map q, {Key? key}) => switch ('${q['type'] ?? ''}') { 'official' => rkTag(_t('Official', 'ऑफिस काम'), 'b', key: key, icon: Icons.business_center_outlined), 'personal' => rkTag(_t('Personal', 'वैयक्तिक'), 'y', key: key), _ => null };
 
 /// WHO DECIDES sees what it was for – and sets it right: "Is this office work?" (rcl-hr `regType`; Personal then counts in his month)
 class RegKind extends StatefulWidget {
@@ -708,10 +709,10 @@ class _RegKindState extends State<RegKind> {
   Widget build(BuildContext context) {
     final t = '${widget.q['type'] ?? ''}', o = widget.q['official'] is Map ? widget.q['official'] as Map : const {};
     if (t.isEmpty) return const SizedBox.shrink();
-    Widget fact(IconData i, String k, String v) => Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Icon(i, size: 18, color: waitInk()), const SizedBox(width: DS.s2), m.Text(k, style: TextStyle(fontSize: 13, color: sk.muted)), const SizedBox(width: DS.s2), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink)))]));
+    Widget fact(IconData i, String k, String v) => Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Icon(i, size: 18, color: waitInk()), const SizedBox(width: DS.s2), m.Text(k, style: TextStyle(fontSize: 13, color: sk.muted)), const SizedBox(width: DS.s2), Expanded(child: m.Text(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)))]));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if ('${o['place'] ?? ''}'.isNotEmpty) fact(Icons.location_on_rounded, _t('Went to', 'कुठे गेले'), '${o['place']}'),
-      if ('${o['work'] ?? ''}'.isNotEmpty) fact(Icons.work_rounded, _t('Work', 'काम'), '${o['work']}'),
+      if ('${o['place'] ?? ''}'.isNotEmpty) fact(Icons.location_on_outlined, _t('Went to', 'कुठे गेले'), '${o['place']}'),
+      if ('${o['work'] ?? ''}'.isNotEmpty) fact(Icons.work_outlined, _t('Work', 'काम'), '${o['work']}'),
       Padding(
         padding: const EdgeInsets.only(top: DS.s2 + 2),
         child: Row(children: [
@@ -738,8 +739,8 @@ Widget regCard(Map q, {Key? key}) {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            m.Text(dayName('${q['day']}', week: true), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 14, fontWeight: FontWeight.w800, color: sk.ink)),
-            m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
+            m.Text(dayName('${q['day']}', week: true), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)),
+            m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
           ]),
         ),
         if (regTag(q) != null) regTag(q)!,
@@ -750,20 +751,20 @@ Widget regCard(Map q, {Key? key}) {
           width: double.infinity,
           margin: const EdgeInsets.only(top: 10),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-          decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(12)),
-          child: m.Text('${q['reason']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.3)),
+          decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(12)),
+          child: m.Text('${q['reason']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.3)),
         ),
       Padding(padding: const EdgeInsets.fromLTRB(0, 12, 0, 10), child: leaveTrack(road)),
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(color: tone.$2, borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.$3)),
+        decoration: BoxDecoration(color: fillOf(tone.$2), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.$3)),
         child: Row(children: [
           roadFace(road.holder),
           const SizedBox(width: 11),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              m.Text(road.title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: tone.$1)),
-              if (road.sub.isNotEmpty) m.Text(road.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.25)),
+              m.Text(road.title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: tone.$1)),
+              if (road.sub.isNotEmpty) m.Text(road.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.25)),
             ]),
           ),
         ]),
@@ -836,23 +837,23 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final road = regRoad(q), tone = roadTone(road.tone), bad = road.tone == 'x', can = q['can'] is Map && (q['can'] as Map)['delete'] == true;
-    const gold = Color(0xFFDDAD40), red = Color(0xFFE5484D);
+    const gold = C.gold, red = C.bad;
     return Scaffold(
       appBar: hrHead(context, sky: kAskSky, title: 'Regularization', mr: 'Regularization', pill: headPill(dayName('${q['day']}', week: true)), height: 64),
       body: ListView(key: const Key('regd-page'), padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
         leaveHero(
           key: const Key('regd-stand'),
-          edge: bad ? const Color(0xB3E5484D) : const Color(0x8CE6B94E),
+          edge: bad ? const Color(0xB3C0332B) : const Color(0x8CF1CC78),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               roadFace(road.holder, size: 54),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  m.Text(road.title.toUpperCase(), key: const Key('regd-state'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: bad ? const Color(0xFFFF9A92) : const Color(0xFFF3D889))),
+                  m.Text(road.title.toUpperCase(), key: const Key('regd-state'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.2, color: bad ? C.badOnBrand : C.goldOnBrand)),
                   const SizedBox(height: 2),
-                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('regd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25)),
-                  Padding(padding: const EdgeInsets.only(top: 3), child: m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFFC9D3EE)))),
+                  m.Text(road.sub.isEmpty ? road.title : '${road.sub[0].toUpperCase()}${road.sub.substring(1)}', key: const Key('regd-waits'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
+                  Padding(padding: const EdgeInsets.only(top: 3), child: m.Text(_times(q), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.onBrandSoft))),
                 ]),
               ),
             ]),
@@ -861,11 +862,11 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
               borderRadius: BorderRadius.circular(4),
               child: Stack(children: [
                 Container(height: 7, color: const Color(0x24FFFFFF)),
-                FractionallySizedBox(widthFactor: road.far, child: Container(height: 7, decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0xFFC9960A), bad ? red : const Color(0xFFF7DE8E)]), borderRadius: BorderRadius.circular(4)))),
+                FractionallySizedBox(widthFactor: road.far, child: Container(height: 7, decoration: BoxDecoration(gradient: LinearGradient(colors: [C.brandLift, bad ? red : C.brandLift]), borderRadius: BorderRadius.circular(4)))),
               ]),
             ),
             const SizedBox(height: 6),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final x in road.steps) m.Text(x.name, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFC9D3EE)))]),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final x in road.steps) m.Text(x.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.onBrandSoft))]),
           ]),
         ),
         const SizedBox(height: 14),
@@ -879,26 +880,26 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
                     width: 26,
                     height: 26,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: x.state == 'done' ? sk.fill : null, color: x.state == 'bad' ? red : x.state == 'done' ? null : sk.card, border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? red : gold, width: 2)),
-                    child: Icon(x.state == 'done' ? Icons.check_rounded : x.state == 'bad' ? Icons.close_rounded : x.state == 'now' ? Icons.schedule_rounded : Icons.more_horiz_rounded, size: 14, color: x.state == 'done' ? Sk.goldInk : x.state == 'bad' ? Colors.white : x.state == 'now' ? sk.link : sk.faint),
+                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: x.state == 'done' ? sk.fill : null, color: x.state == 'bad' ? fillOf(red) : x.state == 'done' ? null : fillOf(sk.card), border: Border.all(color: x.state == 'todo' ? (sk.cardLine ?? sk.line) : x.state == 'bad' ? red : gold, width: 2)),
+                    child: Icon(x.state == 'done' ? Icons.check_rounded : x.state == 'bad' ? Icons.close_rounded : x.state == 'now' ? Icons.schedule_outlined : Icons.more_horiz_rounded, size: 14, color: x.state == 'done' ? Sk.goldInk : x.state == 'bad' ? Colors.white : x.state == 'now' ? sk.link : sk.faint),
                   ),
-                  if (i < road.steps.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: x.state == 'done' ? gold.withValues(alpha: .6) : sk.hair)),
+                  if (i < road.steps.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: x.state == 'done' ? gold.withValues(alpha: .6) : fillOf(sk.hair))),
                 ]),
                 const SizedBox(width: 13),
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(top: 3, bottom: i < road.steps.length - 1 ? 16 : 2),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      m.Text(x.name, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
+                      m.Text(x.name, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: x.state == 'todo' ? sk.faint : x.state == 'bad' ? tone.$1 : sk.ink)),
                       if (i > 0 && x.who.isNotEmpty)
                         Container(
                           margin: const EdgeInsets.only(top: 7, bottom: 5),
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                          decoration: BoxDecoration(color: x.state == 'now' ? gold.withValues(alpha: .1) : x.state == 'bad' ? red.withValues(alpha: .08) : sk.blank, borderRadius: BorderRadius.circular(14), border: x.state == 'now' ? Border.all(color: gold.withValues(alpha: .5)) : x.state == 'bad' ? Border.all(color: red.withValues(alpha: .35)) : null),
-                          child: Row(children: [roadFace(x.who, size: 32), const SizedBox(width: 10), Expanded(child: m.Text(x.who, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sk.ink, height: 1.25)))]),
+                          decoration: BoxDecoration(color: x.state == 'now' ? gold.withValues(alpha: .1) : x.state == 'bad' ? red.withValues(alpha: .08) : fillOf(sk.blank), borderRadius: BorderRadius.circular(14), border: x.state == 'now' ? Border.all(color: gold.withValues(alpha: .5)) : x.state == 'bad' ? Border.all(color: red.withValues(alpha: .35)) : null),
+                          child: Row(children: [roadFace(x.who, size: 32), const SizedBox(width: 10), Expanded(child: m.Text(x.who, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25)))]),
                         ),
-                      if (x.when.isNotEmpty) m.Text(i == 0 ? '${x.when} · ${_t('by you', 'तुम्ही')}' : x.when, style: TextStyle(fontSize: 12, height: 1.3, fontWeight: x.state == 'now' || x.state == 'bad' ? FontWeight.w600 : FontWeight.w400, color: x.state == 'now' ? sk.link : x.state == 'bad' ? tone.$1 : sk.muted)),
-                      if (x.state == 'bad' && _note(q).isNotEmpty) m.Text('“${_note(q)}”', style: TextStyle(fontSize: 12.5, height: 1.3, color: tone.$1)),
+                      if (x.when.isNotEmpty) m.Text(i == 0 ? '${x.when} · ${_t('by you', 'तुम्ही')}' : x.when, style: TextStyle(fontSize: 13, height: 1.3, fontWeight: x.state == 'now' || x.state == 'bad' ? FontWeight.w600 : FontWeight.w400, color: x.state == 'now' ? sk.link : x.state == 'bad' ? tone.$1 : sk.muted)),
+                      if (x.state == 'bad' && _note(q).isNotEmpty) m.Text('“${_note(q)}”', style: TextStyle(fontSize: 13, height: 1.3, color: tone.$1)),
                     ]),
                   ),
                 ),
@@ -947,9 +948,9 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
           FilledButton.icon(
             key: const Key('regd-delete'),
             onPressed: busy ? null : _delete,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: sk.dark ? const Color(0xFF2A1C1C) : const Color(0xFFFBE4E1), foregroundColor: sk.dark ? const Color(0xFFFF7A70) : C.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
-            icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Cancel this request', mr: 'ही विनंती Delete करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), elevation: 0, backgroundColor: C.badSoft, foregroundColor: C.bad, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19))),
+            icon: const Icon(Icons.delete_outlined),
+            label: const Text('Cancel this request', mr: 'ही विनंती Delete करा', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
         ],
       ]),
@@ -960,11 +961,11 @@ class _RegDetailScreenState extends State<RegDetailScreen> {
     final t = asked ? sk.tint(C.greenDark, C.greenSoft) : sk.tint(C.red, C.redSoft);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: t.$2, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: fillOf(t.$2), borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        m.Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: sk.muted)),
+        m.Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
         const SizedBox(height: 2),
-        m.Text(value, style: TextStyle(fontFamily: 'Montserrat', fontSize: 13.5, fontWeight: FontWeight.w800, color: sk.ink, height: 1.3)),
+        m.Text(value, style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
       ]),
     );
   }

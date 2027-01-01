@@ -38,7 +38,6 @@ import '../ui/royal.dart';
 import '../core/ds.dart';
 import '../ui/royal_kit.dart';
 import '../ui/theme.dart' show royal;
-import 'leave.dart' show LeaveScreen;
 import '../ui/hr_skin.dart';
 import '../ui/motion.dart';
 import '../ui/net_chip.dart' show SavedLine, afterAnswer;
@@ -839,7 +838,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
               },
               child: ListView(key: const Key('att-page'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
                 if (me != null) ...[
-                  if (offline) InfoLine(_t('No internet on this phone. Last loaded details are shown. Attendance can be marked only with internet. This page refreshes automatically when it is back.', 'या phone वर network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते. Network आले की हे page आपोआप ताजे होईल.'), icon: Icons.cloud_off_rounded, bad: true, help: false, key: const Key('att-offline')),
+                  if (offline) InfoLine(_t('No internet on this phone. Last loaded details are shown. Attendance can be marked only with internet. This page refreshes automatically when it is back.', 'या phone वर network नाही – शेवटचे वाचलेले दाखवले आहे. हजेरी फक्त network चालू असताना लागते. Network आले की हे page आपोआप ताजे होईल.'), icon: Icons.cloud_off_outlined, bad: true, help: false, key: const Key('att-offline')),
                   // ---- what stops a punch on this phone
                   // (3.227.0 – his words of 16-12-2026: "tyanch ky pending aahe tyana te fill krun submit krta yaw") what is missing – filled by himself
                   if (!may && recordMissing(me) != null) ...[
@@ -869,7 +868,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                   if (_closed.isNotEmpty)
                     InfoLine(_t('OUT was not marked. Today was closed automatically at $_closed and is counted as absent. Please send a regularization request.', 'OUT लावले नाही: आजचा दिवस $_closed ला आपोआप बंद झाला आणि गैरहजर धरला आहे. दुरुस्तीसाठी विनंती करा (Requests).'), bad: true, help: false, key: const Key('att-closed'))
                   else if (_dayDone)
-                    InfoLine(_t('Today\'s attendance is done – one IN and one OUT a day. A mistake: regularize the day (Regularization).', 'आजची हजेरी पूर्ण – दिवसात एकदाच IN आणि एकदाच OUT. चूक झाली असेल तर दुरुस्तीसाठी विनंती करा (Requests).'), icon: Icons.check_circle_rounded, help: false, key: const Key('att-once')),
+                    InfoLine(_t('Today\'s attendance is done – one IN and one OUT a day. A mistake: regularize the day (Regularization).', 'आजची हजेरी पूर्ण – दिवसात एकदाच IN आणि एकदाच OUT. चूक झाली असेल तर दुरुस्तीसाठी विनंती करा (Requests).'), icon: Icons.check_circle_outlined, help: false, key: const Key('att-once')),
                   const SizedBox(height: 4),
                   // ---- where I am and whose phone this is (3.107.0): two small chips. The place's chip is the "check" too – a tap
                   // looks where he stands; outside his place the drawing shows how far he is.
@@ -900,10 +899,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     if (phone == 'this') _chip(key: const Key('att-phone'), dot: C.green, text: _t('This phone', 'हा phone')),
                   ]),
                 ],
-                if (done.isNotEmpty) InfoLine(done, icon: Icons.check_circle_rounded, key: const Key('att-done')),
+                if (done.isNotEmpty) InfoLine(done, icon: Icons.check_circle_outlined, key: const Key('att-done')),
                 if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('att-err')),
                 // (3.263.0) OUT only so many hours after IN – from what time (rcl-hr lib/attpolicy.js min_shift; not there = no such rule)
-                if (next == 'out' && me?['out_locked'] == true && !busy) InfoLine(_t('OUT can be marked after ${me?['out_after'] ?? ''}.', '${me?['out_after'] ?? ''} नंतर OUT मारता येईल.'), icon: Icons.schedule_rounded, help: false, key: const Key('att-out-after')),
+                if (next == 'out' && me?['out_locked'] == true && !busy) InfoLine(_t('OUT can be marked after ${me?['out_after'] ?? ''}.', '${me?['out_after'] ?? ''} नंतर OUT मारता येईल.'), icon: Icons.schedule_outlined, help: false, key: const Key('att-out-after')),
                 // (3.236.0, rcl-hr lib/wfroute.js – myAttend outside_ok) nobody is set to decide a punch from outside on his site: the words, no button
                 if (outsideOffer && !busy && me?['outside_ok'] == false)
                   NoFlowCard(me?['outside_words'], key: const Key('att-outside-noflow'))
@@ -923,16 +922,16 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                   if (kept.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     _card([
-                      Text(_t('Not marked yet – waiting for HR (${kept.length})', 'अजून लागलेली नाही – HR ची वाट पाहत आहे (${kept.length})'), style: TextStyle(fontSize: 13, color: sk.muted, fontWeight: FontWeight.w700)),
-                      if (_sync.why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(_sync.why, key: const Key('att-kept-why'), style: TextStyle(fontSize: 12.5, color: sk.muted))),
+                      Text(_t('Not marked yet – waiting for HR (${kept.length})', 'अजून लागलेली नाही – HR ची वाट पाहत आहे (${kept.length})'), style: TextStyle(fontSize: 13, color: sk.muted, fontWeight: FontWeight.w600)),
+                      if (_sync.why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(_sync.why, key: const Key('att-kept-why'), style: TextStyle(fontSize: 13, color: sk.muted))),
                       for (final k in kept) _row(k.kind, indiaTime(k.atDevice), k.place, _t('Kept', 'ठेवले'), C.amber, C.amberSoft, Key('att-kept-${k.kind}')),
-                      Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('att-send'), onPressed: busy ? null : () => _load(), icon: const Icon(Icons.cloud_upload_rounded), label: Text(_t('Send now', 'आता पाठवा')))),
+                      Align(alignment: Alignment.centerLeft, child: TextButton.icon(key: const Key('att-send'), onPressed: busy ? null : () => _load(), icon: const Icon(Icons.cloud_upload_outlined), label: Text(_t('Send now', 'आता पाठवा')))),
                     ]),
                   ],
                   // ---- today's punches, in one card
                   const SizedBox(height: 14),
                   _card([
-                    Text('Today', mr: 'आज', style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: sk.classic ? null : sk.ink)),
+                    Text('Today', mr: 'आज', style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: sk.classic ? null : sk.ink)),
                     if (punches.isEmpty) Padding(padding: const EdgeInsets.only(top: 8, bottom: 6), child: Text(_t('No punch yet.', 'अजून नोंद नाही.'), style: TextStyle(fontSize: 14, color: sk.faint))),
                     for (final p in punches)
                       _row('${p['kind']}', '${p['time'] ?? ''}', _placeName('${p['place_id'] ?? ''}'), p['status'] == 'review' ? _t('To be checked', 'तपासणी') : p['offline'] == true ? _t('Sent later', 'नंतर पाठवले') : '',
@@ -943,10 +942,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(child: _tile(const Key('att-month'), '${_monthDays('${me?['day'] ?? ''}')}', C.blue, C.blueSoft, 'This month', 'हा महिना', () => Navigator.of(context).push(hrRoute<void>(AttendMonthScreen(ask: _hr, who: '${emp['name'] ?? s.name} · ${emp['code'] ?? ''}'))))),
                     const SizedBox(width: 10),
-                    Expanded(child: _tile(const Key('att-leave'), 'L', kPurple, const Color(0xFFE8F0F6), 'Leave', 'रजा', () => Navigator.of(context).push(hrRoute<void>(LeaveScreen(ask: _hr))))),
+                    Expanded(child: _tile(const Key('att-leave'), 'L', kPurple, C.inset, 'Leave', 'रजा', () => Navigator.of(context).push(hrRoute<void>(LeaveScreen(ask: _hr))))),
                     const SizedBox(width: 10),
                     Expanded(
-                        child: _tile(const Key('att-reqs'), 'R', const Color(0xFF8A5A00), const Color(0xFFFFF3D1), 'Regularization', 'Regularization', () async {
+                        child: _tile(const Key('att-reqs'), 'R', C.gold, C.inset, 'Regularization', 'Regularization', () async {
                       await Navigator.of(context).push(hrRoute<void>(AttendRegsScreen(ask: _hr)));
                     })),
                   ]),
@@ -968,13 +967,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
       decoration: BoxDecoration(color: C.amberSoft, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.amber.withValues(alpha: .5))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          const Icon(Icons.beach_access_rounded, size: 20, color: Color(0xFF8A5A00)),
+          const Icon(Icons.beach_access_outlined, size: 20, color: C.gold),
           const SizedBox(width: 8),
-          Expanded(child: m.Text(_t('You are on leave today', 'आज तुमची रजा आहे'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF5B4A14)))),
+          Expanded(child: m.Text(_t('You are on leave today', 'आज तुमची रजा आहे'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.gold))),
         ]),
         const SizedBox(height: 4),
         m.Text(_t('Leave $span${wait ? ' (waiting for approval)' : ''}. To work today, make your leave shorter – then mark IN.', 'रजा $span${wait ? ' (मंजुरीसाठी प्रलंबित)' : ''}. आज कामावर हजेरीसाठी रजेचे दिवस कमी करा – मग IN लावा.'),
-            style: const TextStyle(fontSize: 13.5, color: Color(0xFF5B4A14), height: 1.35)),
+            style: const TextStyle(fontSize: 14, color: C.gold, height: 1.35)),
         const SizedBox(height: 10),
         hrButton('Change leave days', 'रजेचे दिवस बदला', key: const Key('att-leave-change'), onTap: busy ? null : _changeLeave),
       ]),
@@ -1000,7 +999,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Container(width: 9, height: 9, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
             const SizedBox(width: 8),
-            Flexible(child: m.Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25))),
+            Flexible(child: m.Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink, height: 1.25))),
           ]),
         ),
       );
@@ -1022,11 +1021,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Stack(clipBehavior: Clip.none, children: [
-            Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(13)), child: m.Text(sign, style: TextStyle(fontFamily: 'Montserrat', fontSize: 15, fontWeight: FontWeight.w800, color: c))),
-            if (badge > 0) Positioned(right: -10, top: -6, child: Pill('$badge', color: Colors.white, bg: C.red)),
+            Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(13)), child: m.Text(sign, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, color: c))),
+            if (badge > 0) Positioned(right: -10, top: -6, child: Pill('$badge', color: Colors.white, bg: C.badFill)),
           ]),
           const SizedBox(height: 7),
-          Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.classic ? null : sk.ink)),
+          Text(en, mr: mr, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.classic ? null : sk.ink)),
         ]),
       );
   }
@@ -1063,7 +1062,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded, color: Colors.white)),
-                        const Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white))),
+                        const Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white))),
                       ]),
                       Padding(
                         padding: const EdgeInsets.only(left: 16, right: 76, top: 2),
@@ -1071,7 +1070,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                           if (who.isNotEmpty) Text(who, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: .9))),
                           const SizedBox(height: 8),
                           if (lastP == null && kept.isEmpty)
-                            const Text('Not marked yet', mr: 'अजून लावलेली नाही', key: Key('att-state'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white))
+                            const Text('Not marked yet', mr: 'अजून लावलेली नाही', key: Key('att-state'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white))
                           else
                             Text(
                                 kept.isNotEmpty
@@ -1079,9 +1078,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                                     : '${lastP!['kind'] == 'in' ? 'IN' : 'OUT'} ${lastP['time'] ?? ''}',
                                 key: const Key('att-state'),
                                 maxLines: 1,
-                                style: const TextStyle(fontFamily: 'Montserrat', fontSize: 27, fontWeight: FontWeight.w800, color: Colors.white)),
-                          if (since.isNotEmpty) Text('On duty since $since', mr: '$since पासून कामावर', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
-                          if (sky == Sky.dusk) Text('Today\'s attendance is done', mr: 'आजची हजेरी पूर्ण', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
+                                style: const TextStyle(fontFamily: 'Inter', fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white)),
+                          if (since.isNotEmpty) Text('On duty since $since', mr: '$since पासून कामावर', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
+                          if (sky == Sky.dusk) Text('Today\'s attendance is done', mr: 'आजची हजेरी पूर्ण', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .95))),
                         ]),
                       ),
                     ]),
@@ -1121,7 +1120,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   if (widget.embedded) const SizedBox(width: 18, height: 48) else Padding(padding: const EdgeInsets.fromLTRB(16, 4, 12, 4), child: hrIconBox(Icons.arrow_back_ios_new_rounded, size: 40, icon: 17, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())),
-                  Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Montserrat', fontSize: 21, fontWeight: FontWeight.w800, color: sk.ink))),
+                  Expanded(child: Text('My attendance', mr: 'माझी हजेरी', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink))),
                   Padding(padding: const EdgeInsets.only(right: 16), child: hrIconBox(Icons.refresh_rounded, size: 40, icon: 20, tooltip: tr('Refresh'), onTap: busy ? null : () => _load())),
                 ]),
                 Padding(
@@ -1132,8 +1131,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          if (who.isNotEmpty && under != who) m.Text(who, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(state, key: const Key('att-state'), maxLines: 1, style: TextStyle(fontFamily: 'Montserrat', fontSize: 25, fontWeight: FontWeight.w800, color: sk.ink, height: 1.2))),
+                          if (who.isNotEmpty && under != who) m.Text(who, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted)),
+                          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(state, key: const Key('att-state'), maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w600, color: sk.ink, height: 1.2))),
                           if (under.isNotEmpty) m.Text(under, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
                         ]),
                       ),
@@ -1182,14 +1181,14 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                 height: 58,
                 child: FilledButton(
                   key: const Key('att-punch'),
-                  style: FilledButton.styleFrom(shape: const StadiumBorder(), backgroundColor: sk.classic ? sk.accent : (sk.dark ? const Color(0xFF222226) : const Color(0xFF0F1F3D)), disabledBackgroundColor: sk.classic ? C.slateSoft : sk.blank, padding: const EdgeInsets.all(6)),
+                  style: FilledButton.styleFrom(shape: const StadiumBorder(), backgroundColor: sk.classic ? sk.accent : (C.brand), disabledBackgroundColor: sk.classic ? C.slateSoft : sk.blank, padding: const EdgeInsets.all(6)),
                   onPressed: off ? null : _punch,
                   // (24-12-2026) what is going on, in words – the ring was white on the pale bar: nobody saw that it was working
                   child: busy
                       ? Row(key: const Key('att-wait'), mainAxisAlignment: MainAxisAlignment.center, children: [
                           SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: sk.accent, strokeWidth: 3)),
                           const SizedBox(width: 12),
-                          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_waitWords, maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)))),
+                          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_waitWords, maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)))),
                         ])
                       : Stack(alignment: Alignment.centerLeft, children: [
                           Padding(
@@ -1198,7 +1197,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
                               alignment: Alignment.centerLeft,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(_held ? _t('Punch saved. It will be sent automatically.', 'तुमची हजेरी वाट पाहत आहे – आपोआप जाईल') : _dayDone ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : next == 'in' ? _t('Slide to mark IN', 'IN लावण्यासाठी सरकवा') : _t('Slide to mark OUT', 'OUT लावण्यासाठी सरकवा'), maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: blocked ? sk.faint : Colors.white)),
+                                child: Text(_held ? _t('Punch saved. It will be sent automatically.', 'तुमची हजेरी वाट पाहत आहे – आपोआप जाईल') : _dayDone ? _t('Today\'s attendance is done', 'आजची हजेरी पूर्ण') : next == 'in' ? _t('Slide to mark IN', 'IN लावण्यासाठी सरकवा') : _t('Slide to mark OUT', 'OUT लावण्यासाठी सरकवा'), maxLines: 1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: blocked ? sk.faint : Colors.white)),
                               ),
                             ),
                           ),
@@ -1227,17 +1226,17 @@ class _AttendanceScreenState extends State<AttendanceScreen> with WidgetsBinding
         child: Row(children: [
           Pill(kind == 'in' ? 'IN' : 'OUT', color: io.$1, bg: io.$2),
           const SizedBox(width: 12),
-          Text(time, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: sk.classic ? null : sk.ink)),
+          Text(time, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: sk.classic ? null : sk.ink)),
           const SizedBox(width: 12),
-          Expanded(child: Text(place, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: sk.muted))),
+          Expanded(child: Text(place, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: sk.muted))),
           // (a short note – at most 130 wide; the place's name takes the rest and is cut first)
           if (note.isNotEmpty)
             Container(
               constraints: const BoxConstraints(maxWidth: 130),
               margin: const EdgeInsets.only(left: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(30)),
-              child: Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c)),
+              decoration: BoxDecoration(color: fillOf(soft), borderRadius: BorderRadius.circular(30)),
+              child: Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c)),
             ),
         ]),
       );
@@ -1403,8 +1402,8 @@ class _SelfieScreenState extends State<SelfieScreen> with PopHold {
     if (c == null) {
       return Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(bi('Selfie: only your face', 'Selfie – फक्त चेहरा'), style: const TextStyle(color: Colors.white, fontSize: 17))),
-        body: Center(child: err.isEmpty ? const CircularProgressIndicator(color: Colors.white) : Padding(padding: const EdgeInsets.all(24), child: Text(err, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4)))),
+        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(bi('Selfie: only your face', 'Selfie – फक्त चेहरा'), style: const TextStyle(color: Colors.white, fontSize: 18))),
+        body: Center(child: err.isEmpty ? const CircularProgressIndicator(color: Colors.white) : Padding(padding: const EdgeInsets.all(24), child: Text(err, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.4)))),
       );
     }
     return SelfieView(
@@ -1573,7 +1572,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
   }
 
   static const _names = {'P': 'Present', 'HD': 'Half day', 'A': 'Absent', 'L': 'Leave', 'WO': 'Weekly off', 'H': 'Holiday', 'WOP': 'Worked on off', 'HP': 'Worked on holiday', 'IN': 'At work', 'MIS': 'No OUT'};
-  static const _green = (kPresent, kPresentSoft), _yellow = (Color(0xFF8A5A00), Color(0xFFFFF3D1)), _red = (Color(0xFFC22A1B), Color(0xFFFFE6E3)), _leave = (kPurple, Color(0xFFE8F0F6)), _off = (Color(0xFF7B839C), Color(0xFFE4E7F0));
+  static const _green = (kPresent, kPresentSoft), _yellow = (C.gold, C.inset), _red = (C.bad, C.badSoft), _leave = (kPurple, C.inset), _off = (C.muted, C.inset);
   (Color, Color) _look(String c) {
     final p = switch (c) {
       'P' || 'WOP' || 'HP' || 'IN' => _green,
@@ -1614,15 +1613,15 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     final paid = total['paid'] is num ? total['paid'] as num : null;
     final pct = paid == null || work <= 0 ? null : (paid / work).clamp(0.0, 1.0).toDouble();
     bool late(Map d) => d['late_min'] is num && (d['late_min'] as num) > 0;
-    const gold = Color(0xFFDDAD40);
+    const gold = C.gold;
 
     // a day of the calendar (3.267.0 – his approved picture Final_2): a square in the colour of what it counts as, its letters under the date; the day opened in a gold edge; a dot on a late day
     Widget cell(int n) {
       final day = '$month-${n.toString().padLeft(2, '0')}', d = byDay[day];
       if (d == null) {
-        return Container(height: 46, alignment: Alignment.center, decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: sk.hair)), child: m.Text('$n', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: sk.blankInk)));
+        return Container(height: 46, alignment: Alignment.center, decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: sk.hair)), child: m.Text('$n', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: sk.blankInk)));
       }
-      final code = '${d['code'] ?? ''}', lk = code == 'H' ? sk.tint(const Color(0xFF2B62C9), const Color(0xFFE0EAFC)) : _look(code), on = sel == day, bare = code.isEmpty || code == 'IN';
+      final code = '${d['code'] ?? ''}', lk = code == 'H' ? sk.tint(C.muted, C.inset) : _look(code), on = sel == day, bare = code.isEmpty || code == 'IN';
       final word = bare ? (day == now ? _t('Today', 'आज') : '') : switch (code) { 'WOP' || 'HP' => 'P', 'MIS' => 'A', _ => code };
       return GestureDetector(
         key: Key('att-d-$day'),
@@ -1632,15 +1631,15 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           Container(
             height: 46,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: bare ? sk.card : lk.$2, borderRadius: BorderRadius.circular(13), border: Border.all(color: on ? gold : bare ? sk.line : Colors.transparent, width: on ? 2.2 : 1), boxShadow: on ? const [BoxShadow(color: Color(0x40DDAD40), blurRadius: 9, offset: Offset(0, 3))] : null),
+            decoration: BoxDecoration(color: bare ? fillOf(sk.card) : fillOf(lk.$2), borderRadius: BorderRadius.circular(13), border: Border.all(color: on ? gold : bare ? sk.line : Colors.transparent, width: on ? 2.2 : 1), boxShadow: on ? const [BoxShadow(color: C.shadow, blurRadius: 9, offset: Offset(0, 3))] : null),
             child: FittedBox(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                m.Text('$n', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.15, color: bare ? sk.ink : lk.$1)),
-                if (word.isNotEmpty) m.Text(word, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, height: 1.2, color: bare ? sk.ink : lk.$1)),
+                m.Text('$n', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.15, color: bare ? sk.ink : lk.$1)),
+                if (word.isNotEmpty) m.Text(word, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.2, color: bare ? sk.ink : lk.$1)),
               ]),
             ),
           ),
-          if (late(d)) Positioned(right: 3, top: 3, child: Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFFE6A417), shape: BoxShape.circle))),
+          if (late(d)) Positioned(right: 3, top: 3, child: Container(width: 7, height: 7, decoration: const BoxDecoration(color: C.gold, shape: BoxShape.circle))),
         ]),
       );
     }
@@ -1651,8 +1650,8 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
       cells.add(const SizedBox(height: 46));
     }
     Widget leg(Color c, String k, String en, String mr) => Row(mainAxisSize: MainAxisSize.min, children: [
-          if (k.isEmpty) Container(width: 7, height: 7, margin: const EdgeInsets.only(right: 5), decoration: BoxDecoration(color: c, shape: BoxShape.circle)) else m.Text('$k ', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c)),
-          Text(en, mr: mr, style: TextStyle(fontSize: 11.5, color: sk.muted)),
+          if (k.isEmpty) Container(width: 7, height: 7, margin: const EdgeInsets.only(right: 5), decoration: BoxDecoration(color: c, shape: BoxShape.circle)) else m.Text('$k ', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c)),
+          Text(en, mr: mr, style: TextStyle(fontSize: 13, color: sk.muted)),
         ]);
     Widget arrow(String key, IconData icon, int by) => GestureDetector(
           key: Key(key),
@@ -1660,7 +1659,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           onTap: () => _move(by),
           child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5), child: Builder(builder: (c) => Icon(icon, size: 18, color: headInk(c)))),
         );
-    Widget chip(String text, Color fg, Color bg) => Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)), child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: fg)));
+    Widget chip(String text, Color fg, Color bg) => Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(99)), child: m.Text(text, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)));
     final open = byDay[sel];
     // THE DAY OPENED: everything the server says of it
     Widget dayCard(Map open) {
@@ -1678,22 +1677,22 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: m.Text(d == null ? sel : longDay(d), key: const Key('att-day-name'), maxLines: 1, style: royal(16, sk.ink))),
-                if (oin.isNotEmpty || oout.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Wrap(spacing: 18, runSpacing: 4, children: [at(Icons.login_rounded, oin, _green), at(Icons.logout_rounded, oout, _red)])),
-                if (line.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(line, key: Key(oin.isEmpty && oout.isEmpty ? 'att-day-none' : 'att-day-place'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.8, color: sk.muted))),
+                if (oin.isNotEmpty || oout.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Wrap(spacing: 18, runSpacing: 4, children: [at(Icons.login_outlined, oin, _green), at(Icons.logout_outlined, oout, _red)])),
+                if (line.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: m.Text(line, key: Key(oin.isEmpty && oout.isEmpty ? 'att-day-none' : 'att-day-place'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted))),
               ]),
             ),
             const SizedBox(width: DS.s2),
             if (can && missed)
               SizedBox(width: 118, child: rkButton('Regularize', key: const Key('att-ask'), height: 44, size: 14, onTap: () => _ask(open)))
             else if (late(open))
-              chip(_t('Late ${open['late_min']} min', 'उशीर ${open['late_min']} मि'), sk.dark ? const Color(0xFFD9BE7E) : const Color(0xFF9A6B00), const Color(0xFFE6A417).withValues(alpha: .18))
+              chip(_t('Late ${open['late_min']} min', 'उशीर ${open['late_min']} मि'), C.gold, C.brandLift.withValues(alpha: .18))
             else if (oc.isNotEmpty)
               chip(tr(_names[oc] ?? oc), lk.$1, lk.$2),
           ]),
-          if ((open['review'] is num) && (open['review'] as num) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [const Icon(Icons.hourglass_top_rounded, size: 16, color: C.amber), const SizedBox(width: 6), Expanded(child: Text('A punch of this day is pending with HR.', mr: 'या दिवसाची एक हजेरी HR office कडे थांबली आहे.', style: TextStyle(fontSize: 12.5, color: sk.muted)))])),
+          if ((open['review'] is num) && (open['review'] as num) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [const Icon(Icons.hourglass_top_outlined, size: 16, color: C.amber), const SizedBox(width: 6), Expanded(child: Text('A punch of this day is pending with HR.', mr: 'या दिवसाची एक हजेरी HR office कडे थांबली आहे.', style: TextStyle(fontSize: 13, color: sk.muted)))])),
           // (3.110.0) why the day counts so: closed by itself (OUT forgotten), or a half day by the late rule
-          if (open['auto'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('OUT was not marked. Closed automatically: absent.', 'OUT लावले नाही – दिवस आपोआप बंद झाला: गैरहजर.'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
-          if (open['late_half'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('Late. Counted as a half day as per your site rule.', 'उशीर – अर्धा दिवस धरला (तुमच्या site चा उशिराचा नियम).'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
+          if (open['auto'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('OUT was not marked. Closed automatically: absent.', 'OUT लावले नाही – दिवस आपोआप बंद झाला: गैरहजर.'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
+          if (open['late_half'] == true) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_t('Late. Counted as a half day as per your site rule.', 'उशीर – अर्धा दिवस धरला (तुमच्या site चा उशिराचा नियम).'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
           // (3.185.0, HR's step 23 – his words of 02-12-2026: "forcely absent lagli tr … leave pn use krta yenar nahi"; "employee la reason pn
           // disaw") ABSENT BY ORDER of the management: who ordered it and why; this day is not set right by a request
           if (open['order'] is Map)
@@ -1701,21 +1700,21 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
               key: const Key('att-day-order'),
               margin: const EdgeInsets.only(top: 10),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: const Color(0xFFD2001A).withValues(alpha: sk.dark ? .18 : .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFD2001A).withValues(alpha: .35))),
+              decoration: BoxDecoration(color: C.badFill.withValues(alpha: sk.dark ? .18 : .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: C.bad.withValues(alpha: .35))),
               child: Text(
                 _t('Absent – by order of the management (${(open['order'] as Map)['by'] ?? ''}). Reason: ${(open['order'] as Map)['reason'] ?? ''}. This day is not paid, and leave cannot be used for it.',
                     'गैरहजर – व्यवस्थापनाच्या आदेशाने (${(open['order'] as Map)['by'] ?? ''}). कारण: ${(open['order'] as Map)['reason'] ?? ''}. या दिवसाचा पगार नाही आणि या दिवसासाठी रजा वापरता येत नाही.'),
-                style: TextStyle(fontSize: 12.5, height: 1.35, color: sk.dark ? const Color(0xFFFF9AA5) : const Color(0xFFA80015)),
+                style: TextStyle(fontSize: 13, height: 1.35, color: C.bad),
               ),
             ),
           // (3.204.0) a day of a month that is closed for a request: why, in the web's words – no "Regularize"
           if (reg['closed'] == true && today.isNotEmpty && sel.compareTo(today) < 0 && open['order'] is! Map)
-            Padding(padding: const EdgeInsets.only(top: 10), child: Text(regClosedWords(reg), key: const Key('att-closed'), style: TextStyle(fontSize: 12.5, color: sk.muted, height: 1.35))),
+            Padding(padding: const EdgeInsets.only(top: 10), child: Text(regClosedWords(reg), key: const Key('att-closed'), style: TextStyle(fontSize: 13, color: sk.muted, height: 1.35))),
           // (3.251.0, rcl-hr lib/attpolicy.js) a day without an approval: what is recorded; till when it can be set right – after it, only with proof
           if (uaNote(open['ua']) case final Widget note) note,
           if (_canAsk(sel) && open['order'] is! Map && open['reg_open'] == false) Padding(padding: const EdgeInsets.only(top: 10), child: regEnded(context, widget.ask, sel, '${open['reg_until']}')),
           if (can) ...[
-            if (open['reg_until'] != null) Padding(padding: const EdgeInsets.only(top: 10), child: m.Text(_t('Regularize before ${open['reg_until']}', '${open['reg_until']} पूर्वी Regularize करा'), key: const Key('att-until'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: sk.muted))),
+            if (open['reg_until'] != null) Padding(padding: const EdgeInsets.only(top: 10), child: m.Text(_t('Regularize before ${open['reg_until']}', '${open['reg_until']} पूर्वी Regularize करा'), key: const Key('att-until'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted))),
             if (!missed) Padding(padding: const EdgeInsets.only(top: DS.s3), child: rkButton('Regularize', key: const Key('att-ask'), kind: RK.line, height: 42, size: 14, onTap: () => _ask(open))),
           ],
         ]),
@@ -1726,11 +1725,11 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
     final tabs = Padding(
       padding: const EdgeInsets.only(bottom: DS.s3),
       child: rkParts([
-        ('cal', Icons.calendar_month_rounded, _t('Calendar', 'Calendar')),
-        ('leave', Icons.event_note_rounded, _t('Leave', 'रजा')),
-        ('reg', Icons.edit_calendar_rounded, 'Regularize'),
-        ('pay', Icons.payments_rounded, _t('Salary', 'पगार')),
-        ('mine', Icons.assignment_rounded, _t('Requests', 'विनंत्या')), // (3.270.0 – his words: "my request … salary chya bajula")
+        ('cal', Icons.calendar_month_outlined, _t('Calendar', 'Calendar')),
+        ('leave', Icons.event_note_outlined, _t('Leave', 'रजा')),
+        ('reg', Icons.edit_calendar_outlined, 'Regularize'),
+        ('pay', Icons.payments_outlined, _t('Salary', 'पगार')),
+        ('mine', Icons.assignment_outlined, _t('Requests', 'विनंत्या')), // (3.270.0 – his words: "my request … salary chya bajula")
       ], view, (k) {
         setState(() => view = k);
         if (k == 'cal') _load(); // (a request sent in another part shows on its day)
@@ -1768,8 +1767,8 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                       width: 78,
                       height: 78,
                       child: Stack(alignment: Alignment.center, children: [
-                        SizedBox(width: 78, height: 78, child: CircularProgressIndicator(value: pct, strokeWidth: 9, strokeCap: StrokeCap.butt, backgroundColor: const Color(0x24FFFFFF), color: const Color(0xFFF2CC62))),
-                        m.Text('${(pct * 100).round()}%', key: const Key('att-m-pct'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                        SizedBox(width: 78, height: 78, child: CircularProgressIndicator(value: pct, strokeWidth: 9, strokeCap: StrokeCap.butt, backgroundColor: const Color(0x24FFFFFF), color: C.goldOnBrand)),
+                        m.Text('${(pct * 100).round()}%', key: const Key('att-m-pct'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
                       ]),
                     ),
                     const SizedBox(width: DS.s4),
@@ -1785,9 +1784,9 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                         ]),
                       ),
                       if (total.isNotEmpty)
-                        Text(month == now.substring(0, 7) ? _t('present out of $work working days so far', 'आतापर्यंतच्या $work कामाच्या दिवसांपैकी हजर') : _t('present out of $work working days', '$work कामाच्या दिवसांपैकी हजर'), key: const Key('att-m-work'), maxLines: 2, style: const TextStyle(fontSize: 13.5, color: Color(0xFFDCE4F8), height: 1.35))
+                        Text(month == now.substring(0, 7) ? _t('present out of $work working days so far', 'आतापर्यंतच्या $work कामाच्या दिवसांपैकी हजर') : _t('present out of $work working days', '$work कामाच्या दिवसांपैकी हजर'), key: const Key('att-m-work'), maxLines: 2, style: const TextStyle(fontSize: 14, color: C.onBrandSoft, height: 1.35))
                       else
-                        Text(_t('Days with a punch: ${days.length}', 'हजेरीचे दिवस: ${days.length}'), key: const Key('att-m-count'), maxLines: 1, style: const TextStyle(fontSize: 13.5, color: Color(0xFFDCE4F8))),
+                        Text(_t('Days with a punch: ${days.length}', 'हजेरीचे दिवस: ${days.length}'), key: const Key('att-m-count'), maxLines: 1, style: const TextStyle(fontSize: 14, color: C.onBrandSoft)),
                     ]),
                   ),
                 ]),
@@ -1795,8 +1794,8 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                   const SizedBox(height: DS.s4),
                   rkStrip([
                     (const Key('att-t-P'), n(total['P']), _t('Present', 'हजर'), kPresentOnBlue),
-                    (const Key('att-t-HD'), n(total['HD']), _t('Half day', 'अर्धा दिवस'), const Color(0xFFF7DE8E)),
-                    (const Key('att-t-A'), n(total['A']), _t('Absent', 'गैरहजर'), const Color(0xFFFF9A92)),
+                    (const Key('att-t-HD'), n(total['HD']), _t('Half day', 'अर्धा दिवस'), C.goldOnBrand),
+                    (const Key('att-t-A'), n(total['A']), _t('Absent', 'गैरहजर'), C.badOnBrand),
                     (const Key('att-t-L'), n(total['L']), _t('Leave', 'रजा'), Colors.white),
                   ], key: const Key('att-m-total')),
                 ],
@@ -1808,7 +1807,7 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
           if (!loading && err.isEmpty) ...[
             hrCard(padding: const EdgeInsets.fromLTRB(9, 14, 9, 12), [
               Row(children: [
-                for (final (i, w) in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed) Expanded(child: Center(child: FittedBox(child: m.Text(w, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: i == 6 ? sk.tint(const Color(0xFFC22A1B), const Color(0xFFFFE6E3)).$1 : sk.muted))))),
+                for (final (i, w) in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed) Expanded(child: Center(child: FittedBox(child: m.Text(w, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: i == 6 ? sk.tint(C.bad, C.badSoft).$1 : sk.muted))))),
               ]),
               const SizedBox(height: DS.s2),
               for (var r = 0; r < cells.length; r += 7) Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [for (var c = r; c < r + 7; c++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: cells[c]))])),
@@ -1817,16 +1816,16 @@ class _AttendMonthScreenState extends State<AttendMonthScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Wrap(spacing: 11, runSpacing: 5, children: [
                   for (final (c, en, mr) in const [('P', 'Present', 'हजर'), ('HD', 'Half day', 'अर्धा दिवस'), ('A', 'Absent', 'गैरहजर'), ('L', 'Leave', 'रजा'), ('WO', 'Off', 'सुट्टी')]) leg(_look(c).$1, c, en, mr),
-                  leg(sk.tint(const Color(0xFF2B62C9), const Color(0xFFE0EAFC)).$1, 'H', 'Holiday', 'Holiday'),
-                  if (days.any(late)) leg(const Color(0xFFE6A417), '', 'Late', 'उशीर'),
+                  leg(sk.tint(C.muted, C.inset).$1, 'H', 'Holiday', 'Holiday'),
+                  if (days.any(late)) leg(C.gold, '', 'Late', 'उशीर'),
                 ]),
               ),
             ]),
             if (days.isEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Center(child: Text(_t('No punch in this month.', 'या महिन्यात हजेरी नाही.'), style: TextStyle(color: sk.faint)))),
-            if (open != null) ...[const SizedBox(height: 12), dayCard(open)] else if (days.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), child: Text(_t('Tap a date to see its IN and OUT.', 'तारखेवर दाबा – त्या दिवसाचे IN आणि OUT दिसतील.'), style: TextStyle(fontSize: 12.8, color: sk.muted))),
+            if (open != null) ...[const SizedBox(height: 12), dayCard(open)] else if (days.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), child: Text(_t('Tap a date to see its IN and OUT.', 'तारखेवर दाबा – त्या दिवसाचे IN आणि OUT दिसतील.'), style: TextStyle(fontSize: 13, color: sk.muted))),
             if (every.isNotEmpty) ...[
               const SizedBox(height: 12),
-              rkButton(_t('Download PDF for ${monthName(month)}', '${monthName(month)} ची PDF घ्या'), key: const Key('att-m-pdf'), kind: RK.line, icon: Icons.download_rounded, height: 46, size: 14, busy: making, onTap: _pdf),
+              rkButton(_t('Download PDF for ${monthName(month)}', '${monthName(month)} ची PDF घ्या'), key: const Key('att-m-pdf'), kind: RK.line, icon: Icons.download_outlined, height: 46, size: 14, busy: making, onTap: _pdf),
             ],
           ],
         ],
@@ -1884,16 +1883,16 @@ class _AttendDoneState extends State<AttendDone> {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               old ? SunDisc(size: 168, tick: true, moon: !inn) : MarkDisc(size: 168, tick: true, out: !inn),
               const SizedBox(height: 30),
-              Text(inn ? bi('IN marked', 'हजेरी लागली') : bi('OUT marked', 'OUT लागले'), textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: on)),
+              Text(inn ? bi('IN marked', 'हजेरी लागली') : bi('OUT marked', 'OUT लागले'), textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: on)),
               const SizedBox(height: 4),
-              Text(widget.time, key: const Key('att-ok-time'), style: TextStyle(fontFamily: 'Montserrat', fontSize: 54, fontWeight: FontWeight.w800, color: on, height: 1.1)),
-              if (widget.place.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(widget.place, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, color: old ? Colors.white.withValues(alpha: .92) : sk.muted))),
+              Text(widget.time, key: const Key('att-ok-time'), style: TextStyle(fontFamily: 'Inter', fontSize: 54, fontWeight: FontWeight.w600, color: on, height: 1.1)),
+              if (widget.place.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(widget.place, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: old ? Colors.white.withValues(alpha: .92) : sk.muted))),
               const SizedBox(height: 34),
               FilledButton(
                 key: const Key('att-ok'),
-                style: FilledButton.styleFrom(backgroundColor: old ? Colors.white : sk.accent, foregroundColor: old ? skyInk(sky) : sk.onAccent, minimumSize: const Size(160, 52), shape: const StadiumBorder()),
+                style: FilledButton.styleFrom(backgroundColor: fillOf(old ? C.card : sk.accent), foregroundColor: old ? skyInk(sky) : sk.onAccent, minimumSize: const Size(160, 52), shape: const StadiumBorder()),
                 onPressed: _close,
-                child: Text('OK', mr: 'ठीक आहे', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: old ? skyInk(sky) : sk.onAccent)),
+                child: Text('OK', mr: 'ठीक आहे', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: old ? skyInk(sky) : sk.onAccent)),
               ),
             ]),
           ),

@@ -31,6 +31,7 @@ import 'logbook.dart' show LogCard, tripsOfRow;
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 final _sm = OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 12));
 String _today(Session s) => s.today.isNotEmpty ? s.today : dateKey(DateTime.now());
@@ -231,8 +232,8 @@ class _LogFindScreenState extends State<LogFindScreen> {
     ];
     Widget box(String label, TextEditingController c, String key, {List<String> options = const []}) => TextBox(key: Key(key), label: label, controller: c, options: options, onChanged: (_) => _soon());
     return Scaffold(
-      appBar: AppBar(
-        title: const TwoLang('Log Book – all dates', 'लॉग बुक – सर्व तारखा', size: 19, weight: FontWeight.w700),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: const TwoLang('Log Book – all dates', 'लॉग बुक – सर्व तारखा', size: 19, weight: FontWeight.w600),
         actions: withAsk([const GuideButton('log'), IconButton(key: const Key('lf-reload'), tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       ),
       body: RefreshIndicator(
@@ -249,7 +250,7 @@ class _LogFindScreenState extends State<LogFindScreen> {
             child: TextButton.icon(
               key: const Key('lf-more'),
               onPressed: () => setState(() => moreF = !moreF),
-              icon: Icon(moreF ? Icons.expand_less_rounded : Icons.tune_rounded),
+              icon: Icon(moreF ? Icons.expand_less_rounded : Icons.tune_outlined),
               label: Text(moreF ? 'Fewer filters' : (_setCount == 0 ? 'More filters' : 'More filters ($_setCount set)')),
             ),
           ),
@@ -281,13 +282,13 @@ class _LogFindScreenState extends State<LogFindScreen> {
           Wrap(spacing: 6, runSpacing: 6, children: [
             FilledButton.icon(
               key: const Key('lf-print'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), backgroundColor: C.blue),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), backgroundColor: C.brand),
               onPressed: _print,
-              icon: const Icon(Icons.print_rounded, size: 18),
+              icon: const Icon(Icons.print_outlined, size: 18),
               label: const Text('Print Log Book'),
             ),
-            OutlinedButton.icon(key: const Key('lf-exp-date'), style: _sm, onPressed: busy ? null : () => _export('date'), icon: const Icon(Icons.table_view_rounded, size: 18), label: const Text('Export: one date – many machinery')),
-            OutlinedButton.icon(key: const Key('lf-exp-mach'), style: _sm, onPressed: busy ? null : () => _export('mach'), icon: const Icon(Icons.table_view_rounded, size: 18), label: const Text('Export: one machinery – many dates')),
+            OutlinedButton.icon(key: const Key('lf-exp-date'), style: _sm, onPressed: busy ? null : () => _export('date'), icon: const Icon(Icons.table_view_outlined, size: 18), label: const Text('Export: one date – many machinery')),
+            OutlinedButton.icon(key: const Key('lf-exp-mach'), style: _sm, onPressed: busy ? null : () => _export('mach'), icon: const Icon(Icons.table_view_outlined, size: 18), label: const Text('Export: one machinery – many dates')),
           ]),
           const SizedBox(height: 12),
           if (loading && res == null)
@@ -295,16 +296,16 @@ class _LogFindScreenState extends State<LogFindScreen> {
           else if (err.isNotEmpty)
             InfoLine(err, bad: true)
           else ...[
-            Text(sum, key: const Key('lf-sum'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.blue, fontSize: 14.5)),
+            Text(sum, key: const Key('lf-sum'), style: const TextStyle(fontWeight: FontWeight.w600, color: C.blue, fontSize: 14)),
             if (multi && summary.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text('Period total – machinery-wise (${showDate(from.isNotEmpty ? from : (rows.isEmpty ? '' : '${rows.last['date']}'))} to ${showDate(to.isNotEmpty ? to : today)})',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
               const SizedBox(height: 6),
               for (final (i, x) in summary.indexed) _sumCard(i, x, s),
               _sumTotal(summary),
               const SizedBox(height: 12),
-              const Text('Day-wise entries', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+              const Text('Day-wise entries', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             ],
             const SizedBox(height: 8),
             if (view.isEmpty) const EmptyState('No Log Book entries match this filter.', 'Change the dates or the filter.', pic: 'notebook'),
@@ -312,7 +313,7 @@ class _LogFindScreenState extends State<LogFindScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Padding(padding: const EdgeInsets.only(left: 4, bottom: 3), child: Text('${showDate('${r['date']}')} · ${r['shift'] ?? ''}', style: const TextStyle(color: C.muted, fontWeight: FontWeight.w700, fontSize: 13))),
+                  Padding(padding: const EdgeInsets.only(left: 4, bottom: 3), child: Text('${showDate('${r['date']}')} · ${r['shift'] ?? ''}', style: const TextStyle(color: C.muted, fontWeight: FontWeight.w600, fontSize: 13))),
                   LogCard(r: r, onChanged: _load),
                 ]),
               ),
@@ -337,17 +338,17 @@ class _LogFindScreenState extends State<LogFindScreen> {
       key: Key('lf-sm-$i'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text('${x['no']}${jsTrue(x['type']) ? ' · ${x['type']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w800))),
-          Text('${fmt(x['days'])} ${asNum(x['days']) == 1 ? 'day' : 'days'}', style: const TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
+          Expanded(child: Text('${x['no']}${jsTrue(x['type']) ? ' · ${x['type']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600))),
+          Text('${fmt(x['days'])} ${asNum(x['days']) == 1 ? 'day' : 'days'}', style: const TextStyle(color: C.muted, fontWeight: FontWeight.w600)),
         ]),
-        Text(works.isNotEmpty ? works : unit, style: const TextStyle(color: C.muted, fontSize: 12.5)),
+        Text(works.isNotEmpty ? works : unit, style: const TextStyle(color: C.muted, fontSize: 13)),
         const SizedBox(height: 4),
         Text('Start ${two(x['okm'], x['ohr'])} (${showDate('${x['firstDate'] ?? ''}')}) → Close ${two(x['ckm'], x['chr'])} (${showDate('${x['lastDate'] ?? ''}')})', style: const TextStyle(fontSize: 13)),
         Text([if ((asNum(x['km']) ?? 0) != 0) 'KM ${fmt(x['km'])}', if ((asNum(x['hr']) ?? 0) != 0) 'Hrs ${fmt(x['hr'])}', 'Issued ${fmt(x['issued'])} L', 'As per standard ${fmt(x['consumed'])} L'].join(' · '),
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
         Text(
           'More / (Less): ${diff == '' || diff == null ? '–' : '${(asNum(diff) ?? 0) > 0 ? '+' : ''}${fmt(diff)} L'} · Average: ${jsTrue(x['average']) ? x['average'] : '–'} · Standard: ${std.isEmpty ? '–' : std}',
           style: TextStyle(fontSize: 13, color: (asNum(diff) ?? 0) > 0 ? C.red : C.ink),
@@ -360,7 +361,7 @@ class _LogFindScreenState extends State<LogFindScreen> {
     double t(String k) => r2(list.fold<num>(0, (a, x) => a + (asNum(x[k]) ?? 0)));
     final v = r2(t('issued') - t('consumed'));
     return Text('Total – ${list.length} machinery: KM ${fmt(t('km'))} · Hrs ${fmt(t('hr'))} · Issued ${fmt(t('issued'))} L · As per standard ${fmt(t('consumed'))} L · ${v > 0 ? '+' : ''}${fmt(v)} L',
-        key: const Key('lf-sum-total'), style: const TextStyle(fontWeight: FontWeight.w800));
+        key: const Key('lf-sum-total'), style: const TextStyle(fontWeight: FontWeight.w600));
   }
 }
 
@@ -545,7 +546,7 @@ class _LogImportScreenState extends State<LogImportScreen> {
     final bad = probs.where((p) => p.isNotEmpty).length;
     final stop = bad > 0 || d.tkBad.isNotEmpty;
     return Scaffold(
-      appBar: AppBar(title: Text(stop ? 'Fix the file first' : 'Import into the Log Book', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)), actions: withAsk([const GuideButton('log')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(stop ? 'Fix the file first' : 'Import into the Log Book', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)), actions: withAsk([const GuideButton('log')])),
       body: ListView(key: const Key('li-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 120), children: [
         Text(widget.file, style: const TextStyle(color: C.muted, fontSize: 13)),
         const SizedBox(height: 6),
@@ -557,7 +558,7 @@ class _LogImportScreenState extends State<LogImportScreen> {
         if (d.tkStatusNote.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: InfoLine('${d.tkStatusNote}.')),
         if (d.tkBad.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Text('Water tanker – ${d.tkBad.length} line${d.tkBad.length == 1 ? '' : 's'}:', style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text('Water tanker – ${d.tkBad.length} line${d.tkBad.length == 1 ? '' : 's'}:', style: const TextStyle(fontWeight: FontWeight.w600)),
           for (final x in d.tkBad) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Line ${x['line']}: ${x['msg']}', style: const TextStyle(color: C.red, fontWeight: FontWeight.w600))),
         ],
         const SizedBox(height: 10),
@@ -566,17 +567,17 @@ class _LogImportScreenState extends State<LogImportScreen> {
             key: Key('li-row-$i'),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: probs[i].isEmpty ? Colors.white : C.redSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: probs[i].isEmpty ? C.line : C.red.withValues(alpha: .4))),
+            decoration: BoxDecoration(color: probs[i].isEmpty ? C.card : C.redSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: probs[i].isEmpty ? C.line : C.red.withValues(alpha: .4))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Text('Line ${r['line']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text('Line ${r['line']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(width: 10),
-                Icon(probs[i].isEmpty ? Icons.check_circle_rounded : Icons.cancel_rounded, size: 20, color: probs[i].isEmpty ? C.greenDark : C.red),
+                Icon(probs[i].isEmpty ? Icons.check_circle_outlined : Icons.cancel_outlined, size: 20, color: probs[i].isEmpty ? C.greenDark : C.red),
                 const SizedBox(width: 6),
-                if (probs[i].isNotEmpty) Expanded(child: Text(probs[i].join(', '), style: const TextStyle(fontWeight: FontWeight.w700, color: C.red))),
+                if (probs[i].isNotEmpty) Expanded(child: Text(probs[i].join(', '), style: const TextStyle(fontWeight: FontWeight.w600, color: C.red))),
               ]),
               const SizedBox(height: 4),
-              Text('${RegExp(r'^\d{4}-').hasMatch('${r['date']}') ? showDate('${r['date']}') : r['date']} · ${r['shift']} · ${r['no']}${jsTrue(r['unit']) ? ' · ${r['unit']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text('${RegExp(r'^\d{4}-').hasMatch('${r['date']}') ? showDate('${r['date']}') : r['date']} · ${r['shift']} · ${r['no']}${jsTrue(r['unit']) ? ' · ${r['unit']}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(
                 [
                   if (jsTrue(r['mode'])) '${r['mode']}',
@@ -592,7 +593,7 @@ class _LogImportScreenState extends State<LogImportScreen> {
           ),
         if (d.trips.isNotEmpty) ...[
           const SizedBox(height: 6),
-          const Text('Water tanker trips', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('Water tanker trips', style: TextStyle(fontWeight: FontWeight.w600)),
           for (final t in d.trips)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -607,9 +608,9 @@ class _LogImportScreenState extends State<LogImportScreen> {
               ? FilledButton(key: const Key('li-ok'), onPressed: () => Navigator.pop(context, false), child: const Text('OK'))
               : FilledButton.icon(
                   key: const Key('li-go'),
-                  style: FilledButton.styleFrom(backgroundColor: C.blue),
+                  style: FilledButton.styleFrom(backgroundColor: C.brand),
                   onPressed: busy ? null : _go,
-                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.upload_file_rounded),
+                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.upload_file_outlined),
                   label: const Text('Import'),
                 ),
         ),

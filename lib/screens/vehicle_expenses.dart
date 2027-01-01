@@ -18,6 +18,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import '../ui/skeleton.dart';
 import 'fuel_cards.dart' show rupees;
+import '../ui/royal.dart';
 
 Future<void> openVexp(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VexpScreen()));
 
@@ -85,9 +86,9 @@ class _VexpScreenState extends State<VexpScreen> {
       useSafeArea: true,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(title: Text('${r['id']} · ${r['no']}', style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Text('${showDate('${r['date']}')} · ${r['kind']} ${r['place']} · ${rupees(asNum(r['amount']))}')),
-          ListTile(key: const Key('vx-edit'), leading: const Icon(Icons.edit_rounded), title: Text('Change'), onTap: () => Navigator.pop(c, 'e')),
-          ListTile(key: const Key('vx-del'), leading: const Icon(Icons.delete_outline_rounded, color: C.red), title: Text('Delete', style: const TextStyle(color: C.red)), onTap: () => Navigator.pop(c, 'd')),
+          ListTile(title: Text('${r['id']} · ${r['no']}', style: const TextStyle(fontWeight: FontWeight.w600)), subtitle: Text('${showDate('${r['date']}')} · ${r['kind']} ${r['place']} · ${rupees(asNum(r['amount']))}')),
+          ListTile(key: const Key('vx-edit'), leading: const Icon(Icons.edit_outlined), title: Text('Change'), onTap: () => Navigator.pop(c, 'e')),
+          ListTile(key: const Key('vx-del'), leading: const Icon(Icons.delete_outlined, color: C.red), title: Text('Delete', style: const TextStyle(color: C.red)), onTap: () => Navigator.pop(c, 'd')),
         ]),
       ),
     );
@@ -114,9 +115,9 @@ class _VexpScreenState extends State<VexpScreen> {
     final s = SessionScope.of(context), ed = s.canEdit('Vehicle Expenses') && missing.isEmpty;
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(
-        title: Text('Vehicle Expenses', style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: withAsk([if (ed) IconButton(key: const Key('vx-statement'), tooltip: tr('FASTag statement'), onPressed: _statement, icon: const Icon(Icons.receipt_long_rounded))]),
+      appBar: AppBar(flexibleSpace: const BarGround(), 
+        title: Text('Vehicle Expenses', style: const TextStyle(fontWeight: FontWeight.w600)),
+        actions: withAsk([if (ed) IconButton(key: const Key('vx-statement'), tooltip: tr('FASTag statement'), onPressed: _statement, icon: const Icon(Icons.receipt_long_outlined))]),
       ),
       floatingActionButton: ed ? FloatingActionButton.extended(key: const Key('vx-add'), onPressed: () => _form(), icon: const Icon(Icons.add_rounded), label: Text('Add')) : null,
       body: RefreshIndicator(
@@ -137,17 +138,17 @@ class _VexpScreenState extends State<VexpScreen> {
               key: const Key('vx-cars'),
               padding: const EdgeInsets.all(14),
               margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [Text('Total', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)), const Spacer(), Text(rupees(total), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: C.green))]),
+                Row(children: [Text('Total', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)), const Spacer(), Text(rupees(total), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: C.green))]),
                 const Divider(),
                 for (final c in cars)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Row(children: [
-                      Expanded(child: Text('${c['no']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                      Expanded(child: Text('${c['no']}', style: const TextStyle(fontWeight: FontWeight.w600))),
                       Text('${c['n']} · ', style: const TextStyle(color: C.muted)),
-                      Text(rupees(asNum(c['amount'])), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(rupees(asNum(c['amount'])), style: const TextStyle(fontWeight: FontWeight.w600)),
                     ]),
                   ),
               ]),
@@ -158,20 +159,20 @@ class _VexpScreenState extends State<VexpScreen> {
               onTap: () => _row(r),
               radius: 16,
               shadow: false,
-              color: Colors.white,
-              border: Colors.white,
+              color: C.card,
+              border: C.card,
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               child: Row(children: [
                 Container(width: 38, height: 38, decoration: BoxDecoration(color: r['kind'] == 'Toll' ? C.blueSoft : C.amberSoft, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(r['kind'] == 'Toll' ? Icons.toll_rounded : r['kind'] == 'Parking' ? Icons.local_parking_rounded : Icons.receipt_rounded, color: r['kind'] == 'Toll' ? C.blue : C.amber, size: 20)),
+                    child: Icon(r['kind'] == 'Toll' ? Icons.toll_outlined : r['kind'] == 'Parking' ? Icons.local_parking_outlined : Icons.receipt_outlined, color: r['kind'] == 'Toll' ? C.blue : C.amber, size: 20)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${r['no']} · ${tr('${r['kind']}')}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    Text('${r['no']} · ${tr('${r['kind']}')}', style: const TextStyle(fontWeight: FontWeight.w600)),
                     Text('${showDate('${r['date']}')}${'${r['place'] ?? ''}'.isEmpty ? '' : ' · ${r['place']}'} · ${r['paidBy']}${r['source'] == 'Statement' ? ' · ${tr('statement')}' : ''}', style: const TextStyle(color: C.muted, fontSize: 13)),
                   ]),
                 ),
-                Text(rupees(asNum(r['amount'])), style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(rupees(asNum(r['amount'])), style: const TextStyle(fontWeight: FontWeight.w600)),
               ]),
             ),
         ]),
@@ -239,7 +240,7 @@ class _VexpFormState extends State<VexpForm> {
     final s = SessionScope.of(context), fixed = '${widget.row?['txn'] ?? ''}'.isNotEmpty;
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: Text(widget.row == null ? 'New expense' : '${tr('Change')} ${widget.row!['id']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text(widget.row == null ? 'New expense' : '${tr('Change')} ${widget.row!['id']}', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('vxf'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         if (fixed) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('From the FASTag statement – its vehicle, date and ₹ stay.', style: const TextStyle(color: C.muted))),
         DateField(key: const Key('vxf-date'), label: 'Date', value: date, clear: false, enabled: !fixed, last: DateTime.tryParse(s.today), onChanged: (v) => setState(() => date = v)),
@@ -257,9 +258,9 @@ class _VexpFormState extends State<VexpForm> {
           border: C.line,
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            const Icon(Icons.directions_car_rounded, color: C.green),
+            const Icon(Icons.directions_car_outlined, color: C.green),
             const SizedBox(width: 10),
-            Expanded(child: Text(no.isEmpty ? tr('Pick the vehicle') : no, style: TextStyle(fontWeight: FontWeight.w700, color: no.isEmpty ? C.faint : C.ink))),
+            Expanded(child: Text(no.isEmpty ? tr('Pick the vehicle') : no, style: TextStyle(fontWeight: FontWeight.w600, color: no.isEmpty ? C.faint : C.ink))),
             const Icon(Icons.chevron_right_rounded, color: C.faint),
           ]),
         ),
@@ -373,11 +374,11 @@ class _StatementScreenState extends State<StatementScreen> {
     final s = SessionScope.of(context);
     return Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: Text('FASTag statement', style: const TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('FASTag statement', style: const TextStyle(fontWeight: FontWeight.w600))),
       body: ListView(key: const Key('vxs'), padding: const EdgeInsets.fromLTRB(Sp.edge, 10, Sp.edge, 30), children: [
         Text('The bank\'s statement – a PDF, a photo or the Excel file. Lion reads each toll; each goes on the vehicle of its number. You see them first; only the lines ticked are saved, a line already saved is left out.', style: const TextStyle(color: C.muted)),
         const SizedBox(height: 10),
-        OutlinedButton.icon(key: const Key('vxs-pick'), onPressed: busy ? null : _pick, icon: const Icon(Icons.upload_file_rounded), label: Text('Choose the statement')),
+        OutlinedButton.icon(key: const Key('vxs-pick'), onPressed: busy ? null : _pick, icon: const Icon(Icons.upload_file_outlined), label: Text('Choose the statement')),
         if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600))),
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(err, style: const TextStyle(color: C.red))),
         const SizedBox(height: 8),
@@ -388,13 +389,13 @@ class _StatementScreenState extends State<StatementScreen> {
               key: Key('vxs-$i'),
               padding: const EdgeInsets.only(bottom: 8),
               child: Material(
-                color: Colors.white,
+                color: C.card,
                 borderRadius: BorderRadius.circular(14),
                 clipBehavior: Clip.antiAlias,
                 child: CheckboxListTile(
                 value: ticked.contains(i),
                 onChanged: saved ? null : (v) => setState(() => v == true ? ticked.add(i) : ticked.remove(i)),
-                title: Text('${showDate('${r['date']}')} ${r['time'] ?? ''} · ${rupees(asNum(r['amount']))}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                title: Text('${showDate('${r['date']}')} ${r['time'] ?? ''} · ${rupees(asNum(r['amount']))}', style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${r['place'] ?? ''}${'${r['txn'] ?? ''}'.isEmpty ? '' : ' · ${r['txn']}'}'),
                   if (saved)
@@ -412,9 +413,9 @@ class _StatementScreenState extends State<StatementScreen> {
                         }
                       },
                       child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [      // (the arrow drawn – the app's font has no "→")
-                        Text('${r['vehicle'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700, color: C.muted)),
+                        Text('${r['vehicle'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600, color: C.muted)),
                         const Padding(padding: EdgeInsets.symmetric(horizontal: 5), child: Icon(Icons.arrow_forward_rounded, size: 15, color: C.muted)),
-                        Text('${r['no'] ?? ''}'.isEmpty ? tr('pick the vehicle') : '${r['no']}', style: TextStyle(fontWeight: FontWeight.w700, color: '${r['no'] ?? ''}'.isEmpty ? C.amber : C.green)),
+                        Text('${r['no'] ?? ''}'.isEmpty ? tr('pick the vehicle') : '${r['no']}', style: TextStyle(fontWeight: FontWeight.w600, color: '${r['no'] ?? ''}'.isEmpty ? C.amber : C.green)),
                       ]),
                     ),
                 ]),

@@ -46,8 +46,8 @@ class SysBars {
   /// a dark / coloured top (a band, a navy header) over the page of this screen's theme
   static SystemUiOverlayStyle darkTop(BuildContext context) => on(darkTop: true, darkBottom: darkPage(context));
 
-  /// a light top over the page of this screen's theme
-  static SystemUiOverlayStyle lightTop(BuildContext context) => on(darkTop: false, darkBottom: darkPage(context));
+  /// the page itself at the top (light, or dark in the dark mode) over the page of this screen's theme
+  static SystemUiOverlayStyle lightTop(BuildContext context) => on(darkTop: darkPage(context), darkBottom: darkPage(context));
 
   /// the page of this screen is dark (an HR look like Midnight Gold)
   static bool darkPage(BuildContext context) => Theme.of(context).brightness == Brightness.dark;

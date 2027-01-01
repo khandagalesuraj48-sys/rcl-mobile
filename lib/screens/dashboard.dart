@@ -34,6 +34,7 @@ import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/motion.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 Future<void> openDashboard(BuildContext context, {int tab = 0}) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DashboardScreen(tab: tab)));
 
@@ -119,12 +120,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
             child: Row(children: [
-              const Icon(Icons.warning_amber_rounded, color: C.red),
+              const Icon(Icons.warning_amber_outlined, color: C.red),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Vehicle alerts', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                  Text(parts.join(' · '), style: const TextStyle(fontSize: 12.5, color: C.ink)),
+                  Text('Vehicle alerts', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  Text(parts.join(' · '), style: const TextStyle(fontSize: 13, color: C.ink)),
                 ]),
               ),
               const Icon(Icons.chevron_right_rounded, color: C.faint),
@@ -252,7 +253,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           flex: flex,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            decoration: BoxDecoration(color: on ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(12), boxShadow: on ? softShadow(.08) : null),
+            decoration: BoxDecoration(color: on ? C.card : Colors.transparent, borderRadius: BorderRadius.circular(12), boxShadow: on ? softShadow(.08) : null),
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
@@ -261,7 +262,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onTap: tap,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Center(child: icon ?? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: on ? FontWeight.w700 : FontWeight.w600, color: on ? C.greenDark : C.muted)))),
+                  child: Center(child: icon ?? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: on ? FontWeight.w600 : FontWeight.w600, color: on ? C.greenDark : C.muted)))),
                 ),
               ),
             ),
@@ -270,13 +271,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       key: const Key('d-dates'),
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: const Color(0xFFEFEBE1), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(16)),
       child: Row(children: [
         seg('dq-today', 'Today', which == 'today', () => _range('today')),
         seg('dq-yesterday', 'Yesterday', which == 'yesterday', () => _range('yesterday'), flex: 4),
         seg('dq-month', 'This month', which == 'month', () => _range('month'), flex: 4),
         seg('dq-pick', '', custom, () => _pickDates(clear: clear), flex: 2, icon: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.calendar_month_rounded, size: 19, color: custom ? C.greenDark : C.muted),
+          Icon(Icons.calendar_month_outlined, size: 19, color: custom ? C.greenDark : C.muted),
           Icon(Icons.arrow_drop_down_rounded, size: 19, color: custom ? C.greenDark : C.muted),
         ])),
       ]),
@@ -293,7 +294,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           return Padding(
             padding: EdgeInsets.fromLTRB(Sp.edge, 0, Sp.edge, Sp.edge + MediaQuery.viewInsetsOf(c).bottom),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const TwoLang('Dates', 'तारखा', size: 19, weight: FontWeight.w700),
+              const TwoLang('Dates', 'तारखा', size: 19, weight: FontWeight.w600),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final q in const [('lastmonth', 'Last month'), ('all', 'All dates')])
@@ -346,8 +347,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       length: 2,
       initialIndex: widget.tab,
       child: Scaffold(
-        appBar: AppBar(
-          title: const TwoLang('Dashboard', 'डॅशबोर्ड', size: 20, weight: FontWeight.w700),
+        appBar: AppBar(flexibleSpace: const BarGround(), 
+          title: const TwoLang('Dashboard', 'डॅशबोर्ड', size: 20, weight: FontWeight.w600),
           actions: withAsk([const GuideButton('dash'), 
             IconButton(
               tooltip: tr('Refresh'),
@@ -362,7 +363,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onTap: (i) {
               if (i == 1 && ld == null && !lLoading) _loadLog();
             },
-            labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             tabs: [
               Tab(key: const Key('dt-diesel'), child: Text(s.cardSite ? 'Fuel cards & cars' : 'Diesel')),
               Tab(
@@ -389,7 +390,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: ListView(key: const Key('dash-cards'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
         _alertsLine(),
         Row(children: [
-          Expanded(child: Text('Fuel cards and cars', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('Fuel cards and cars', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
           Pill(rangeText(from, to), color: C.blue, bg: C.blueSoft),
         ]),
         const SizedBox(height: 10),
@@ -415,18 +416,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: TextField(
                 key: const Key('cg-q'),
                 onChanged: (v) => setState(() => cq = v),
-                decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search_rounded, size: 20), hintText: tr('Number, make or model'), filled: true, fillColor: Colors.white,
+                decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search_rounded, size: 20), hintText: tr('Number, make or model'), filled: true, fillColor: C.card,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line))),
               ),
             ),
             const SizedBox(width: 8),
             Container(
-              decoration: BoxDecoration(color: const Color(0xFFEFEADF), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.all(3),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                for (final v in const [(true, Icons.grid_view_rounded, 'Gallery'), (false, Icons.view_list_rounded, 'List')])
+                for (final v in const [(true, Icons.grid_view_outlined, 'Gallery'), (false, Icons.view_list_outlined, 'List')])
                   Material(
-                    color: gal == v.$1 ? Colors.white : Colors.transparent,
+                    color: gal == v.$1 ? C.card : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                     child: InkWell(
                       key: Key(v.$1 ? 'cg-view-gal' : 'cg-view-list'),
@@ -461,26 +462,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
             key: Key('cd-car-${c['no']}'),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Expanded(child: Text('${c['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+                Expanded(child: Text('${c['no']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
                 Pill('${c['fuel']}', color: C.greenDark, bg: C.greenSoft),
               ]),
-              if ('${c['name'] ?? ''}'.isNotEmpty) Text('${c['name']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              if ('${c['name'] ?? ''}'.isNotEmpty) Text('${c['name']}', style: const TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 6),
               Wrap(spacing: 14, runSpacing: 4, children: [
-                Text('${fmtNum(asNum(c['qty']))} ${c['unit'] == 'kg' ? 'kg' : 'L'}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(rupees(asNum(c['amount'])), style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text('${fmtNum(asNum(c['qty']))} ${c['unit'] == 'kg' ? 'kg' : 'L'}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(rupees(asNum(c['amount'])), style: const TextStyle(fontWeight: FontWeight.w600)),
                 Text('${fmtNum(asNum(c['km']))} km'),
                 Text('${fmtNum(asNum(c['fills']))} fills'),
                 if (asNum(c['avg']) != null) Text('${fmtNum(asNum(c['avg']))} km/${c['unit'] == 'kg' ? 'kg' : 'L'}${asNum(c['std']) != null ? ' (standard ${fmtNum(asNum(c['std']))})' : ''}'),
               ]),
-              if ((asNum(c['card']) ?? 0) > 0 || (asNum(c['cash']) ?? 0) > 0) Text('By card ${rupees(asNum(c['card']))} · cash ${rupees(asNum(c['cash']))}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              if ((asNum(c['card']) ?? 0) > 0 || (asNum(c['cash']) ?? 0) > 0) Text('By card ${rupees(asNum(c['card']))} · cash ${rupees(asNum(c['cash']))}', style: const TextStyle(fontSize: 13, color: C.muted)),
               if (c['last'] is Map) Builder(builder: (_) {
                 final l = (c['last'] as Map).cast<String, dynamic>();
                 return Text('Last fill ${showDate('${l['date']}')} · ${fmtNum(asNum(l['qty']))} ${c['unit'] == 'kg' ? 'kg' : 'L'} · ${rupees(asNum(l['amount']))} · ${l['paidBy']}${asNum(l['km']) != null ? ' · ${fmtNum(asNum(l['km']))} km' : ''}',
-                    style: const TextStyle(fontSize: 12.5, color: C.muted));
+                    style: const TextStyle(fontSize: 13, color: C.muted));
               }),
             ]),
           )),
@@ -498,7 +499,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: FuelScope(fuel: fuel, child: ListView(key: const Key('dash-diesel'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
         _alertsLine(),
         Row(children: [
-          Expanded(child: Text('Diesel summary – all locations', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('Diesel summary – all locations', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
           Pill(rangeText(from, to), color: C.blue, bg: C.blueSoft),
         ]),
         const SizedBox(height: 10),
@@ -509,7 +510,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           FuelScope(
             fuel: '',
             child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text('Fuel', style: const TextStyle(fontWeight: FontWeight.w700, color: C.muted)),
+              Text('Fuel', style: const TextStyle(fontWeight: FontWeight.w600, color: C.muted)),
               for (final f in s.siteFuels)
                 ChoiceChip(key: Key('dfuel-$f'), selected: fuel == f, label: Text(f), onSelected: (_) {
                   setState(() {
@@ -556,10 +557,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _panel(String title, List<Widget> kids, {Widget? trailing, Key? key, String note = ''}) => Container(
         key: key,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line), boxShadow: softShadow(.04)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.line), boxShadow: softShadow(.04)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))), if (trailing != null) trailing]),
-          if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(note, style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.3))),
+          Row(children: [Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), if (trailing != null) trailing]),
+          if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(note, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3))),
           const SizedBox(height: 10),
           ...kids,
         ]),
@@ -572,7 +573,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final entries = asNum(total['entries']) ?? 0;
     // (3.21.0, Mechanical update-126) a tap on a number: the entries behind it, in a big sheet – only shown
     Widget card(String key, String label, String value, String sub, Color fg, Color bg) => Material(
-          color: bg,
+          color: fillOf(bg),
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
             key: Key(key),
@@ -582,25 +583,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
           padding: const EdgeInsets.all(12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(label, style: TextStyle(fontSize: 12.5, color: fg, fontWeight: FontWeight.w700))),
+              Expanded(child: Text(label, style: TextStyle(fontSize: 13, color: fg, fontWeight: FontWeight.w600))),
               Icon(Icons.chevron_right_rounded, size: 18, color: fg.withValues(alpha: .7)),
             ]),
             const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: TextStyle(fontSize: 22, color: fg, fontWeight: FontWeight.w800))),
-            if (sub.isNotEmpty) Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: fg.withValues(alpha: .85))),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: TextStyle(fontSize: 20, color: fg, fontWeight: FontWeight.w600))),
+            if (sub.isNotEmpty) Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: fg)),
           ]),
             ),
           ),
         );
     final byLoc = (stock['byLoc'] as Map?) ?? const {};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 1.55,
+      EvenGrid(
         children: [
           card('k-open', 'Opening stock', '${fmtNum(sumL('opening'))} Ltr', from.isNotEmpty ? 'as on start of ${showDate(from)}' : 'at the very start', C.slate, C.slateSoft),
           card('k-in', 'Received (inward)', '${fmtNum(asNum(inward['qty']))} Ltr', inward.isEmpty ? '' : '₹${fmtNum(asNum(inward['amount']))}, ${inward['entries']} bills', C.greenDark, C.greenSoft),
@@ -621,7 +616,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           SizedBox(
             width: (MediaQuery.of(context).size.width - 32 - 8) / 2,
             child: Material(
-              color: Colors.white,
+              color: C.card,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: C.line)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -632,8 +627,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(x.$2, style: const TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
-                        Text(x.$3, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        Text(x.$2, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
+                        Text(x.$3, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ]),
                     ),
                     const Icon(Icons.chevron_right_rounded, size: 18, color: C.faint),
@@ -674,22 +669,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   width: 46,
                   height: 86,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line, width: 2)),
+                  decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line, width: 2)),
                   alignment: Alignment.bottomCenter,
                   clipBehavior: Clip.antiAlias,
                   child: FractionallySizedBox(
                     heightFactor: t.p,
                     widthFactor: 1,
-                    child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: t.low ? const [Color(0xFFFCA5A5), Color(0xFFDC2626)] : const [Color(0xFFFCD34D), Color(0xFFD97706)]))),
+                    child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: t.low ? const [C.badSoft, C.badFill] : const [C.brandLift, C.brandLift]))),
                   ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [Expanded(child: Text(l, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))), Pill(t.chip, color: fg, bg: Colors.white)]),
-                    Text('${fmtNum(t.qty)} Ltr', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: fg)),
-                    Text('${(t.p * 100).round()}% of ${fmtNum(t.cap)} Ltr', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-                    Text(t.note, style: TextStyle(fontSize: 12, color: t.low ? C.red : C.faint)),
+                    Row(children: [Expanded(child: Text(l, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))), Pill(t.chip, color: fg, bg: C.card)]),
+                    Text('${fmtNum(t.qty)} Ltr', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: fg)),
+                    Text('${(t.p * 100).round()}% of ${fmtNum(t.cap)} Ltr', style: const TextStyle(fontSize: 13, color: C.muted)),
+                    Text(t.note, style: TextStyle(fontSize: 13, color: t.low ? C.red : C.faint)),
                   ]),
                 ),
               ]),
@@ -740,12 +735,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: SizedBox(
           height: 30,
           child: filled.isEmpty
-              ? Container(color: C.slateSoft, alignment: Alignment.center, child: Text('No diesel issued in this period', style: const TextStyle(fontSize: 12.5, color: C.muted)))
+              ? Container(color: C.slateSoft, alignment: Alignment.center, child: Text('No diesel issued in this period', style: const TextStyle(fontSize: 13, color: C.muted)))
               : Row(children: [
                   for (final g in filled)
                     Expanded(
                       flex: (((asNum(g['qty']) ?? 0) / total) * 1000).round().clamp(1, 1000).toInt(),
-                      child: Container(color: ownColor('${g['ownership']}'), alignment: Alignment.center, child: ((asNum(g['qty']) ?? 0) / total) >= .09 ? Text('${g['ownership']} ${((asNum(g['qty']) ?? 0) / total * 100).round()}%', maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)) : null),
+                      child: Container(color: ownColor('${g['ownership']}'), alignment: Alignment.center, child: ((asNum(g['qty']) ?? 0) / total) >= .09 ? Text('${g['ownership']} ${((asNum(g['qty']) ?? 0) / total * 100).round()}%', maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)) : null),
                     ),
                 ]),
         ),
@@ -763,11 +758,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${g['ownership']}  ${total > 0 ? ((asNum(g['qty']) ?? 0) / total * 100).round() : 0}%', style: TextStyle(fontWeight: FontWeight.w700, color: (asNum(g['qty']) ?? 0) > 0 ? C.ink : C.faint)),
-                  Text('${g['machines']} machines, ${g['entries']} entries', style: const TextStyle(fontSize: 12, color: C.muted)),
+                  Text('${g['ownership']}  ${total > 0 ? ((asNum(g['qty']) ?? 0) / total * 100).round() : 0}%', style: TextStyle(fontWeight: FontWeight.w600, color: (asNum(g['qty']) ?? 0) > 0 ? C.ink : C.faint)),
+                  Text('${g['machines']} machines, ${g['entries']} entries', style: const TextStyle(fontSize: 13, color: C.muted)),
                 ]),
               ),
-              Text('${fmtNum(asNum(g['qty']))} Ltr', style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text('${fmtNum(asNum(g['qty']))} Ltr', style: const TextStyle(fontWeight: FontWeight.w600)),
               const Icon(Icons.chevron_right_rounded, color: C.faint),
             ]),
           ),
@@ -799,12 +794,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                        Text(when, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                        Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                        Text(when, style: const TextStyle(fontSize: 13, color: C.muted)),
                         if (big.isNotEmpty) ...[
                           const SizedBox(height: 6),
-                          Text(big, key: const Key('num-big'), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: tone)),
-                          if (bigSub.isNotEmpty) Text(bigSub, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                          Text(big, key: const Key('num-big'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: tone)),
+                          if (bigSub.isNotEmpty) Text(bigSub, style: const TextStyle(fontSize: 13, color: C.muted)),
                         ],
                       ]),
                     ),
@@ -817,7 +812,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Expanded(
                   child: Center(
                     child: snap.hasError
-                        ? Padding(padding: const EdgeInsets.all(24), child: Text('${snap.error}', key: const Key('num-err'), textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 15)))
+                        ? Padding(padding: const EdgeInsets.all(24), child: Text('${snap.error}', key: const Key('num-err'), textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 16)))
                         : Padding(padding: const EdgeInsets.all(16), child: Skeleton.list(rows: 4, lead: false)),
                   ),
                 ),
@@ -835,19 +830,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(l.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                          if (l.sub.isNotEmpty) Text(l.sub, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                          Text(l.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          if (l.sub.isNotEmpty) Text(l.sub, style: const TextStyle(fontSize: 13, color: C.muted)),
                         ]),
                       ),
-                      if (l.value.isNotEmpty) Text(l.value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: total ? tone : C.ink)),
+                      if (l.value.isNotEmpty) Text(l.value, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: total ? tone : C.ink)),
                     ]),
                     for (final (k, v) in l.lines)
                       Padding(
                         padding: const EdgeInsets.only(top: 3),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(k, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
+                          Text(k, style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600)),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5))),
+                          Expanded(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 13))),
                         ]),
                       ),
                   ]),
@@ -856,14 +851,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               head(x.title, x.when, x.big, x.bigSub),
               Expanded(
                 child: x.rows.isEmpty
-                    ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(x.none, textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 15))))
+                    ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(x.none, textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 16))))
                     : ListView(key: const Key('num-list'), padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
                         if (x.note.isNotEmpty)
                           Container(
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(12)),
-                            child: Text(x.note, style: const TextStyle(fontSize: 12.5, color: C.slate)),
+                            child: Text(x.note, style: const TextStyle(fontSize: 13, color: C.slate)),
                           ),
                         for (final l in x.rows) lineCard(l),
                       ]),
@@ -871,7 +866,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (x.total != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: lineCard(x.total!, total: true)),
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Text('Only shown here – nothing is changed. An entry is changed on its own page.', style: TextStyle(fontSize: 11.5, color: C.faint)),
+                child: Text('Only shown here – nothing is changed. An entry is changed on its own page.', style: TextStyle(fontSize: 13, color: C.faint)),
               ),
             ]);
           },
@@ -897,11 +892,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('$own – Diesel issued', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                    Text('${rangeText('${r['from'] ?? ''}', '${r['to'] ?? ''}')}, ${rows.length} machines, ${tot['entries'] ?? 0} entries', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+                    Text('$own – Diesel issued', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                    Text('${rangeText('${r['from'] ?? ''}', '${r['to'] ?? ''}')}, ${rows.length} machines, ${tot['entries'] ?? 0} entries', style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
-                IconButton(key: const Key('own-print'), tooltip: tr('Print'), onPressed: rows.isEmpty ? null : () => printDoc(c, s, fuelDoc(ownershipDoc(r), fu)), icon: const Icon(Icons.print_rounded)),
+                IconButton(key: const Key('own-print'), tooltip: tr('Print'), onPressed: rows.isEmpty ? null : () => printDoc(c, s, fuelDoc(ownershipDoc(r), fu)), icon: const Icon(Icons.print_outlined)),
               ]),
             ),
             Expanded(
@@ -916,15 +911,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: Row(children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('${i + 1}. ${x['no']}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                                Text([x['type'], x['owner']].where((y) => '${y ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12.5, color: C.muted)),
-                                Text('${x['entries']} entries · ${showDate('${x['first']}')} – ${showDate('${x['last']}')}', style: const TextStyle(fontSize: 12, color: C.faint)),
+                                Text('${i + 1}. ${x['no']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                                Text([x['type'], x['owner']].where((y) => '${y ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
+                                Text('${x['entries']} entries · ${showDate('${x['first']}')} – ${showDate('${x['last']}')}', style: const TextStyle(fontSize: 13, color: C.faint)),
                               ]),
                             ),
-                            Text('${fmtNum(asNum(x['qty']))} L', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                            Text('${fmtNum(asNum(x['qty']))} L', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                           ]),
                         ),
-                      Padding(padding: const EdgeInsets.only(top: 4), child: Text('Total: ${fmtNum(asNum(tot['qty']))} Ltr', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w800))),
+                      Padding(padding: const EdgeInsets.only(top: 4), child: Text('Total: ${fmtNum(asNum(tot['qty']))} Ltr', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600))),
                     ]),
             ),
           ]),
@@ -954,10 +949,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(children: [
-              Expanded(child: Text('${x['no']} · ${x['doc']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+              Expanded(child: Text('${x['no']} · ${x['doc']}', style: const TextStyle(fontWeight: FontWeight.w600))),
               Text(
                 '${x['s'] == 'expired' ? 'Expired on' : 'Expires on'} ${showDate('${x['v']}')} (${x['s'] == 'expired' ? '${-(x['days'] as num)} day${x['days'] == -1 ? '' : 's'} ago' : x['days'] == 0 ? 'today' : 'in ${x['days']} day${x['days'] == 1 ? '' : 's'}'})',
-                style: TextStyle(fontSize: 12.5, color: x['s'] == 'expired' ? C.red : C.amber),
+                style: TextStyle(fontSize: 13, color: x['s'] == 'expired' ? C.red : C.amber),
               ),
             ]),
           ),
@@ -968,8 +963,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _mini(String label, String n, Color fg, Color bg) => Container(
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(n, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: fg)), Text(label, style: TextStyle(fontSize: 12, color: fg))]),
+        decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(14)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(n, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: fg)), Text(label, style: TextStyle(fontSize: 13, color: fg))]),
       );
 
   Widget _locations(Session s, Map<String, dynamic> dd) {
@@ -982,21 +977,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
           decoration: BoxDecoration(color: c.title.startsWith('Combined') ? C.greenSoft : C.bg, borderRadius: BorderRadius.circular(18)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Expanded(child: Text(c.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
-              Text('Stock now ', style: const TextStyle(fontSize: 12, color: C.muted)),
-              Text('${fmtNum(c.now)} Ltr', style: const TextStyle(fontWeight: FontWeight.w800)),
+              Expanded(child: Text(c.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
+              Text('Stock now ', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text('${fmtNum(c.now)} Ltr', style: const TextStyle(fontWeight: FontWeight.w600)),
             ]),
             const SizedBox(height: 6),
             for (final l in c.lines)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: Text(l.$1, style: TextStyle(fontSize: l.$3 == 'note' ? 11.5 : 13, color: l.$3 == 'note' ? C.muted : C.ink, fontWeight: l.$3 == 'tot' ? FontWeight.w800 : FontWeight.w400))),
-                  Text('${fmtNum(l.$2)}${l.$3 == 'tot' ? ' Ltr' : ''}', style: TextStyle(fontSize: 13, fontWeight: l.$3 == 'tot' ? FontWeight.w800 : FontWeight.w600, color: l.$3 == 'plus' ? C.greenDark : l.$3 == 'minus' ? C.red : l.$3 == 'note' ? C.muted : C.ink)),
+                  Expanded(child: Text(l.$1, style: TextStyle(fontSize: l.$3 == 'note' ? 13 : 13, color: l.$3 == 'note' ? C.muted : C.ink, fontWeight: l.$3 == 'tot' ? FontWeight.w600 : FontWeight.w400))),
+                  Text('${fmtNum(l.$2)}${l.$3 == 'tot' ? ' Ltr' : ''}', style: TextStyle(fontSize: 13, fontWeight: l.$3 == 'tot' ? FontWeight.w600 : FontWeight.w600, color: l.$3 == 'plus' ? C.greenDark : l.$3 == 'minus' ? C.red : l.$3 == 'note' ? C.muted : C.ink)),
                 ]),
               ),
             const SizedBox(height: 4),
-            Text('${c.ok ? '✓ ' : ''}${c.check}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.ok ? C.greenDark : C.red)),
+            Text('${c.ok ? '✓ ' : ''}${c.check}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.ok ? C.greenDark : C.red)),
           ]),
         ),
     ]);
@@ -1008,11 +1003,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     double h(dynamic v) => mx > 0 && (asNum(v) ?? 0) > 0 ? ((asNum(v)! / mx) * 120).clamp(3, 120).toDouble() : 0;
     return _panel('Diesel in & out by day', key: const Key('d-chart'), note: days.isEmpty ? '' : '${showDate('${days.first['date']}')} to ${showDate('${days.last['date']}')}${mx > 0 ? ', highest ${fmtNum(mx)} Ltr in a day' : ''}', [
       Row(children: [
-        _legend('Inward', C.greenDark),
+        _legend('Inward', C.mark),
         const SizedBox(width: 12),
-        _legend('Issued', C.orange),
+        _legend('Issued', C.mark2),
         const SizedBox(width: 12),
-        _legend('Today', C.blue),
+        _legend('Today', C.mark3),
       ]),
       const SizedBox(height: 8),
       SizedBox(
@@ -1024,9 +1019,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Container(width: 7, height: h(x['inQty']), decoration: BoxDecoration(color: C.greenDark, borderRadius: BorderRadius.circular(3))),
+                  Container(width: 7, height: h(x['inQty']), decoration: BoxDecoration(color: C.mark, borderRadius: BorderRadius.circular(3))),
                   const SizedBox(width: 1),
-                  Container(width: 7, height: h(x['qty']), decoration: BoxDecoration(color: x['date'] == today ? C.blue : C.orange, borderRadius: BorderRadius.circular(3))),
+                  Container(width: 7, height: h(x['qty']), decoration: BoxDecoration(color: x['date'] == today ? C.mark3 : C.mark2, borderRadius: BorderRadius.circular(3))),
                 ]),
               ),
             ),
@@ -1034,13 +1029,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       if (days.isNotEmpty)
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(showDate('${days.first['date']}'), style: const TextStyle(fontSize: 11, color: C.muted)),
-          Text(showDate('${days.last['date']}'), style: const TextStyle(fontSize: 11, color: C.muted)),
+          Text(showDate('${days.first['date']}'), style: const TextStyle(fontSize: 13, color: C.muted)),
+          Text(showDate('${days.last['date']}'), style: const TextStyle(fontSize: 13, color: C.muted)),
         ]),
     ]);
   }
 
-  Widget _legend(String t, Color c) => Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 10, height: 10, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))), const SizedBox(width: 4), Text(t, style: const TextStyle(fontSize: 12, color: C.muted))]);
+  Widget _legend(String t, Color c) => Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 10, height: 10, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))), const SizedBox(width: 4), Text(t, style: const TextStyle(fontSize: 13, color: C.muted))]);
 
   Widget _top(Map<String, dynamic> dd) {
     final top = mapsOf(dd['top']);
@@ -1051,7 +1046,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [Expanded(child: Text('${m['no']}', style: const TextStyle(fontWeight: FontWeight.w700))), Text('${fmtNum(asNum(m['qty']))} Ltr', style: const TextStyle(fontWeight: FontWeight.w800))]),
+            Row(children: [Expanded(child: Text('${m['no']}', style: const TextStyle(fontWeight: FontWeight.w600))), Text('${fmtNum(asNum(m['qty']))} Ltr', style: const TextStyle(fontWeight: FontWeight.w600))]),
             const SizedBox(height: 4),
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
@@ -1070,7 +1065,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _loadLedger();
       }),
       const SizedBox(height: 6),
-      Text(ledgerHelp(ledLoc, _places(s)), style: const TextStyle(fontSize: 12, color: C.muted, height: 1.3)),
+      Text(ledgerHelp(ledLoc, _places(s)), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
       const SizedBox(height: 8),
       if (l != null) RTableView(ledgerTable(l, ledLoc, _places(s))),
     ]);
@@ -1123,7 +1118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onRefresh: _loadLog,
       child: ListView(key: const Key('dash-log'), padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
         Row(children: [
-          Expanded(child: Text('Log Book – work of the machinery', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('Log Book – work of the machinery', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
           if (dd != null) Pill('${showDate('${dd['from']}')} – ${showDate('${dd['to']}')}', color: C.blue, bg: C.blueSoft),
         ]),
         const SizedBox(height: 8),
@@ -1201,14 +1196,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Widget card(String key, String label, String big, String small, (String, bool) cmp, {bool warn = false}) => Container(
           key: Key(key),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: warn ? C.amberSoft : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: warn ? C.amber.withValues(alpha: .3) : C.line)),
+          decoration: BoxDecoration(color: warn ? C.amberSoft : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: warn ? C.amber.withValues(alpha: .3) : C.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: warn ? C.amber : C.muted)),
+            Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: warn ? C.amber : C.muted)),
             const SizedBox(height: 2),
-            Text(big, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+            Text(big, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(small, style: const TextStyle(fontSize: 12, color: C.muted, height: 1.3)),
-            if (cmp.$1.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(cmp.$1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cmp.$2 ? C.greenDark : C.red))),
+            Text(small, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
+            if (cmp.$1.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(cmp.$1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cmp.$2 ? C.greenDark : C.red))),
           ]),
         );
     final extra = asNum(k['extra']) ?? 0;
@@ -1251,33 +1246,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
             decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Expanded(child: Text('${m['no']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
-                Pill(st.$2, color: st.$3 == 'bad' ? C.red : st.$3 == 'warn' ? C.amber : C.greenDark, bg: Colors.white),
+                Expanded(child: Text('${m['no']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
+                Pill(st.$2, color: st.$3 == 'bad' ? C.red : st.$3 == 'warn' ? C.amber : C.greenDark, bg: C.card),
               ]),
-              Text([m['type'], m['ownership'], m['owner']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12, color: C.muted)),
+              Text([m['type'], m['ownership'], m['owner']].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 6),
               Row(children: [
                 Expanded(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(value: (util / 100).clamp(0.0, 1.0).toDouble(), minHeight: 8, backgroundColor: Colors.white, color: util >= 75 ? C.greenDark : util >= 50 ? C.amber : C.red),
+                    child: LinearProgressIndicator(value: (util / 100).clamp(0.0, 1.0).toDouble(), minHeight: 8, backgroundColor: C.card, color: util >= 75 ? C.greenDark : util >= 50 ? C.amber : C.red),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text('${m['workDays']} of ${m['avail']} days', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                Text('${m['workDays']} of ${m['avail']} days', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               ]),
-              if ((asNum(m['nights']) ?? 0) > 0) Text('${m['nights']} night shift${m['nights'] == 1 ? '' : 's'}', style: const TextStyle(fontSize: 11.5, color: C.muted)),
+              if ((asNum(m['nights']) ?? 0) > 0) Text('${m['nights']} night shift${m['nights'] == 1 ? '' : 's'}', style: const TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 6),
-              Text('Work done: ${lbWork(m, ' · ').isEmpty ? '–' : lbWork(m, ' · ')} · per working day ${lbPerDay(m)}', style: const TextStyle(fontSize: 12.5)),
+              Text('Work done: ${lbWork(m, ' · ').isEmpty ? '–' : lbWork(m, ' · ')} · per working day ${lbPerDay(m)}', style: const TextStyle(fontSize: 13)),
               Text(
                 (asNum(m['issued']) ?? 0) == 0
                     ? 'no diesel'
                     : (asNum(m['std']) ?? 0) == 0
                         ? '${lbN(m['issued'])} L · no standard set'
                         : '${lbN(m['issued'])} L · ${high ? 'High +${lbN(m['extraPct'])}%' : 'OK'} · average ${lbN(m['actualAvg'], 2)} ${m['avgUnit']} · standard ${lbN(m['stdAvg'], 2)}',
-                style: TextStyle(fontSize: 12.5, color: high ? C.red : C.ink, fontWeight: high ? FontWeight.w700 : FontWeight.w400),
+                style: TextStyle(fontSize: 13, color: high ? C.red : C.ink, fontWeight: high ? FontWeight.w600 : FontWeight.w400),
               ),
-              if ('${m['lastLog'] ?? ''}'.isNotEmpty) Text('last work ${showDate('${m['lastLog']}')}', style: const TextStyle(fontSize: 11.5, color: C.faint)),
+              if ('${m['lastLog'] ?? ''}'.isNotEmpty) Text('last work ${showDate('${m['lastLog']}')}', style: const TextStyle(fontSize: 13, color: C.faint)),
             ]),
           );
         })(),
@@ -1313,7 +1308,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const Spacer(),
         // (3.54.0, Mechanical update-179) Print – the list's period, its Ownership and Vendor; another can be picked there
-        TextButton.icon(key: const Key('lb-pprint'), onPressed: () => openPendPrint(context, kind: 'period', from: pFrom, to: pTo.isEmpty ? s.today : pTo, own: pOwn, vendor: lVendor), icon: const Icon(Icons.print_rounded, size: 18), label: Text('Print')),
+        TextButton.icon(key: const Key('lb-pprint'), onPressed: () => openPendPrint(context, kind: 'period', from: pFrom, to: pTo.isEmpty ? s.today : pTo, own: pOwn, vendor: lVendor), icon: const Icon(Icons.print_outlined, size: 18), label: Text('Print')),
       ]),
       TextField(key: const Key('lb-psearch'), onChanged: (v) => setState(() => pQ = v), decoration: InputDecoration(hintText: tr('Search machinery / owner…'), prefixIcon: const Icon(Icons.search_rounded), contentPadding: const EdgeInsets.symmetric(vertical: 12))),
       const SizedBox(height: 8),
@@ -1345,11 +1340,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(c.no, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                    Text([c.type, c.owner].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12, color: C.muted)),
+                    Text(c.no, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                    Text([c.type, c.owner].where((x) => x.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 13, color: C.muted)),
                   ]),
                 ),
-                Column(children: [Text('${c.dates.length}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)), Text('day${c.dates.length == 1 ? '' : 's'}', style: const TextStyle(fontSize: 11, color: C.muted))]),
+                Column(children: [Text('${c.dates.length}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 20)), Text('day${c.dates.length == 1 ? '' : 's'}', style: const TextStyle(fontSize: 13, color: C.muted))]),
               ]),
               const SizedBox(height: 6),
               Wrap(spacing: 6, runSpacing: 6, children: [
@@ -1360,11 +1355,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     label: Text(showDate(dt).substring(0, 5)),
                     onPressed: can ? () => _fill(c.no, dt) : null,
                   ),
-                if (c.dates.length > 12) Padding(padding: const EdgeInsets.only(top: 8), child: Text('+${c.dates.length - 12} more', style: const TextStyle(fontSize: 12, color: C.muted))),
+                if (c.dates.length > 12) Padding(padding: const EdgeInsets.only(top: 8), child: Text('+${c.dates.length - 12} more', style: const TextStyle(fontSize: 13, color: C.muted))),
               ]),
               const SizedBox(height: 4),
               Row(children: [
-                Expanded(child: Text(c.oldest > 0 ? 'oldest ${c.oldest} day${c.oldest == 1 ? '' : 's'} ago' : 'today', style: const TextStyle(fontSize: 12.5, color: C.muted))),
+                Expanded(child: Text(c.oldest > 0 ? 'oldest ${c.oldest} day${c.oldest == 1 ? '' : 's'} ago' : 'today', style: const TextStyle(fontSize: 13, color: C.muted))),
                 if (can) TextButton(key: Key('pfo-${c.no}'), onPressed: () => _fill(c.no, c.dates.first), child: Text('Fill oldest')),
               ]),
             ]),

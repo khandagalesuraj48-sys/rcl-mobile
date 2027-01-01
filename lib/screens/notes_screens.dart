@@ -23,7 +23,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/alerts.dart';
 import '../core/api.dart' show ApiError;
 import '../core/ds.dart';
-import '../core/lang.dart' show Lang;
 import '../core/note_kit.dart';
 import '../core/notes.dart';
 import '../core/play_update.dart' show onPlay, kPlayPage, PlayKit;
@@ -67,7 +66,7 @@ void noteOpen(NoteItem n) {
   ScanLink.i.open(PushTap('n', '${r['site'] ?? n.site}', id: '${r['id'] ?? ''}', m: '${r['m'] ?? n.module}', p: '${r['p'] ?? ''}', nid: n.id, ev: n.event));
 }
 
-const _goldLine = Color(0xFFEDE3CB);
+const _goldLine = C.inset;
 
 /// (3.269.0) What a notification is about, in one word – the tag on its card and what the choices on top go by (req · task · leave · pay).
 ({String group, String en, String mr, String hi}) noteKind(NoteItem n) {
@@ -96,37 +95,37 @@ const _goldLine = Color(0xFFEDE3CB);
 IconData noteSign(NoteItem n) {
   if (n.module == 'hr') {
     final e = n.event, p = '${n.route['p'] ?? ''}';
-    if (p == 'chat') return Icons.forum_rounded;
-    if (e.contains('regularize')) return Icons.edit_calendar_rounded;
-    if (e.contains('outside')) return Icons.where_to_vote_rounded;
-    if (e.startsWith('work') || p == 'work') return e == 'work_task_done' ? Icons.assignment_turned_in_rounded : Icons.task_alt_rounded;
-    if (e.contains('leave') || p == 'leave') return Icons.event_available_rounded;
+    if (p == 'chat') return Icons.forum_outlined;
+    if (e.contains('regularize')) return Icons.edit_calendar_outlined;
+    if (e.contains('outside')) return Icons.where_to_vote_outlined;
+    if (e.startsWith('work') || p == 'work') return e == 'work_task_done' ? Icons.assignment_turned_in_outlined : Icons.task_alt_outlined;
+    if (e.contains('leave') || p == 'leave') return Icons.event_available_outlined;
     return switch (p) {
-      'slip' || 'loan' => Icons.payments_rounded,
-      'documents' => Icons.folder_rounded,
-      'policies' => Icons.policy_rounded,
-      'assets' => Icons.inventory_2_rounded,
-      'bday' => Icons.cake_rounded,
-      'team' => Icons.groups_rounded,
-      'attendance' || 'alerts' => Icons.calendar_month_rounded,
-      'approvals' => Icons.fact_check_rounded,
-      _ => Icons.badge_rounded,
+      'slip' || 'loan' => Icons.payments_outlined,
+      'documents' => Icons.folder_outlined,
+      'policies' => Icons.policy_outlined,
+      'assets' => Icons.inventory_2_outlined,
+      'bday' => Icons.cake_outlined,
+      'team' => Icons.groups_outlined,
+      'attendance' || 'alerts' => Icons.calendar_month_outlined,
+      'approvals' => Icons.fact_check_outlined,
+      _ => Icons.badge_outlined,
     };
   }
   return switch (n.module) {
-    'mechanical' => Icons.local_shipping_rounded,
-    'store' => Icons.inventory_2_rounded,
-    'purchase' => Icons.shopping_cart_rounded,
-    'engineering' => Icons.engineering_rounded,
-    _ => Icons.notifications_rounded,
+    'mechanical' => Icons.local_shipping_outlined,
+    'store' => Icons.inventory_2_outlined,
+    'purchase' => Icons.shopping_cart_outlined,
+    'engineering' => Icons.engineering_outlined,
+    _ => Icons.notifications_outlined,
   };
 }
 
 Widget _tag(String text, Color fg, Color bg, {Key? key}) => Container(
     key: key,
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-    child: m.Text(text, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: fg)));
+    decoration: BoxDecoration(color: fillOf(bg), borderRadius: BorderRadius.circular(999)),
+    child: m.Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)));
 
 /* ---------------- the Notification Centre ---------------- */
 class NotesScreen extends StatefulWidget {
@@ -296,10 +295,10 @@ class _NotesScreenState extends State<NotesScreen> {
       backgroundColor: sk.card,
       showDragHandle: true,
       builder: (c) {
-        Widget one(String k, IconData icon, String t) => ListTile(key: Key('note-do-$k'), leading: Icon(icon, color: waitInk()), title: m.Text(t, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: sk.ink)), onTap: () => Navigator.of(c).pop(k));
+        Widget one(String k, IconData icon, String t) => ListTile(key: Key('note-do-$k'), leading: Icon(icon, color: waitInk()), title: m.Text(t, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink)), onTap: () => Navigator.of(c).pop(k));
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          if (n.unread) one('read', Icons.drafts_rounded, _t('Mark as read', 'वाचले म्हणून खूण')) else if (!n.archived) one('unread', Icons.mark_email_unread_rounded, _t('Mark as unread', 'न वाचलेले करा')),
-          one('clear', Icons.archive_rounded, _t('Clear', 'काढा')),
+          if (n.unread) one('read', Icons.drafts_outlined, _t('Mark as read', 'वाचले म्हणून खूण')) else if (!n.archived) one('unread', Icons.mark_email_unread_outlined, _t('Mark as unread', 'न वाचलेले करा')),
+          one('clear', Icons.archive_outlined, _t('Clear', 'काढा')),
           const SizedBox(height: DS.s3),
         ]);
       },
@@ -315,8 +314,8 @@ class _NotesScreenState extends State<NotesScreen> {
           alignment: a,
           margin: EdgeInsets.only(bottom: small ? 0 : DS.s3),
           padding: const EdgeInsets.symmetric(horizontal: DS.s5),
-          decoration: BoxDecoration(gradient: sk.dark ? Royal.graphite : Royal.blue, borderRadius: BorderRadius.circular(small ? 0 : 20)),
-          child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.archive_rounded, size: 22, color: Royal.gold), m.Text(_t('Clear', 'काढा'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Royal.gold))]),
+          decoration: BoxDecoration(gradient: Royal.blue, borderRadius: BorderRadius.circular(small ? 0 : 20)),
+          child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.archive_outlined, size: 22, color: Royal.gold), m.Text(_t('Clear', 'काढा'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Royal.gold))]),
         );
     return Dismissible(
       key: Key('note-swipe-${n.id}'),
@@ -337,7 +336,7 @@ class _NotesScreenState extends State<NotesScreen> {
         key: Key('note-${n.id}'),
         margin: const EdgeInsets.only(bottom: DS.s2 + 2),
         clipBehavior: Clip.antiAlias,
-        decoration: hist ? BoxDecoration(color: sk.dark ? const Color(0xFF19191C) : const Color(0xFFFAFBFD), borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.cardLine ?? _goldLine)) : sk.box(radius: 22),
+        decoration: hist ? BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(22), border: Border.all(color: sk.cardLine ?? _goldLine)) : sk.box(radius: 22),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -353,9 +352,9 @@ class _NotesScreenState extends State<NotesScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: m.Text(n.title, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: hist ? sk.muted : sk.ink, height: 1.3))),
+                        Expanded(child: m.Text(n.title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: hist ? sk.muted : sk.ink, height: 1.3))),
                         const SizedBox(width: DS.s2),
-                        Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(hist ? _short(n.at) : _hm(n.at), style: TextStyle(fontSize: 11.8, color: sk.muted))),
+                        Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(hist ? _short(n.at) : _hm(n.at), style: TextStyle(fontSize: 13, color: sk.muted))),
                       ]),
                       if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(body, key: hist ? Key('note-cleared-${n.id}') : null, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: sk.muted, height: 1.4))),
                     ]),
@@ -378,7 +377,7 @@ class _NotesScreenState extends State<NotesScreen> {
         key: Key('note-${n.id}'),
         margin: const EdgeInsets.only(bottom: DS.s3),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: sk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.dark ? const Color(0x8CC8A664) : const Color(0xFFDDB65A), width: 1.3), boxShadow: sk.shadow),
+        decoration: BoxDecoration(color: fillOf(sk.card), borderRadius: BorderRadius.circular(20), border: Border.all(color: C.track, width: 1), boxShadow: sk.shadow),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -392,13 +391,13 @@ class _NotesScreenState extends State<NotesScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Row(children: [
-                      Expanded(child: Align(alignment: Alignment.centerLeft, child: _tag(w3(k.en, k.mr, k.hi), sk.dark ? sk.link : const Color(0xFF1B2F7A), sk.dark ? const Color(0x1FFFFFFF) : const Color(0xFFDDE4F6)))),
-                      m.Text(_time(n.at), style: TextStyle(fontSize: 12.5, color: sk.muted)),
-                      if (n.unread) Container(key: Key('note-dot-${n.id}'), width: 9, height: 9, margin: const EdgeInsets.only(left: 7), decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFD93025))),
+                      Expanded(child: Align(alignment: Alignment.centerLeft, child: _tag(w3(k.en, k.mr, k.hi), C.brandInk, C.inset))),
+                      m.Text(_time(n.at), style: TextStyle(fontSize: 13, color: sk.muted)),
+                      if (n.unread) Container(key: Key('note-dot-${n.id}'), width: 9, height: 9, margin: const EdgeInsets.only(left: 7), decoration: const BoxDecoration(shape: BoxShape.circle, color: C.badFill)),
                     ]),
                     const SizedBox(height: 5),
-                    m.Text(n.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
-                    if (n.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(n.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: sk.muted, height: 1.4))),
+                    m.Text(n.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink, height: 1.3)),
+                    if (n.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: m.Text(n.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: sk.muted, height: 1.4))),
                     if (act)
                       Padding(
                         key: Key('note-act-${n.id}'),
@@ -441,13 +440,13 @@ class _NotesScreenState extends State<NotesScreen> {
           decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: sk.hair))),
           padding: const EdgeInsets.symmetric(horizontal: DS.s3 + 1, vertical: DS.s3 - 1),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: sk.dark ? const Color(0x14FFFFFF) : const Color(0xFFE2E6F0), borderRadius: BorderRadius.circular(10)), child: Icon(noteSign(n), size: 18, color: sk.muted)),
+            Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(10)), child: Icon(noteSign(n), size: 18, color: sk.muted)),
             const SizedBox(width: DS.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 m.Text(n.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: sk.muted, height: 1.3)),
                 const SizedBox(height: 1),
-                m.Text('${w3(k.en, k.mr, k.hi)}, ${_time(n.at)}', style: TextStyle(fontSize: 12, color: sk.faint)),
+                m.Text('${w3(k.en, k.mr, k.hi)}, ${_time(n.at)}', style: TextStyle(fontSize: 13, color: sk.faint)),
               ]),
             ),
             const SizedBox(width: DS.s2),
@@ -464,7 +463,7 @@ class _NotesScreenState extends State<NotesScreen> {
         padding: const EdgeInsets.fromLTRB(2, DS.s3, 2, DS.s2 + 1),
         child: Row(children: [
           Expanded(child: Row(children: [Flexible(child: m.Text(t, key: Key(key), style: royal(16.5, sk.ink))), const SizedBox(width: DS.s2 + 1), countBadge(n, key: Key('$key-n'), color: c)])),
-          if (act != null) TextButton(key: Key('$key-do'), onPressed: go, child: m.Text(act, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: waitInk()))),
+          if (act != null) TextButton(key: Key('$key-do'), onPressed: go, child: m.Text(act, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: waitInk()))),
         ]),
       );
 
@@ -478,20 +477,20 @@ class _NotesScreenState extends State<NotesScreen> {
           key: const Key('notes-done'),
           margin: const EdgeInsets.only(top: DS.s3),
           padding: const EdgeInsets.all(DS.s4),
-          decoration: BoxDecoration(color: sk.dark ? sk.card : const Color(0xFFEEF2FB), borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.cardLine ?? const Color(0xFFD5DDF0))),
+          decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(20), border: Border.all(color: sk.cardLine ?? C.line)),
           child: Row(children: [
-            Icon(Icons.verified_rounded, size: 34, color: sk.dark ? Royal.goldDark : const Color(0xFF1B2F7A)),
+            Icon(Icons.verified_outlined, size: 34, color: C.brandInk),
             const SizedBox(width: DS.s3),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_t('You have read everything', 'तुम्ही सगळे वाचले'), style: royal(16, sk.ink)), m.Text(_t('Nothing needs your action now.', 'आता कशावरही तुमची कृती नको.'), style: TextStyle(fontSize: 13.5, color: sk.muted))])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [m.Text(_t('You have read everything', 'तुम्ही सगळे वाचले'), style: royal(16, sk.ink)), m.Text(_t('Nothing needs your action now.', 'आता कशावरही तुमची कृती नको.'), style: TextStyle(fontSize: 14, color: sk.muted))])),
           ]),
         ),
-      if (act.isNotEmpty) ...[_part3('notes-act', _t('Your action needed', 'तुमची कृती हवी'), act.length, const Color(0xFFC62B1F)), for (final n in act) _row(n)],
-      if (fresh.isNotEmpty) ...[_part3('notes-new', _t('New, only to read', 'नवीन, फक्त वाचण्यासाठी'), un, const Color(0xFF1B2F7A), act: _t('Mark all read', 'सगळे वाचले'), go: () => _act('readAll')), for (final n in fresh) _row(n)],
+      if (act.isNotEmpty) ...[_part3('notes-act', _t('Your action needed', 'तुमची कृती हवी'), act.length, C.bad), for (final n in act) _row(n)],
+      if (fresh.isNotEmpty) ...[_part3('notes-new', _t('New, only to read', 'नवीन, फक्त वाचण्यासाठी'), un, C.brandInk, act: _t('Mark all read', 'सगळे वाचले'), go: () => _act('readAll')), for (final n in fresh) _row(n)],
       if (read.isNotEmpty) ...[
-        _part3('notes-read', _t('Already read', 'आधीच वाचलेले'), read.length, const Color(0xFF7D87A0), act: kind == 'all' && q.isEmpty ? _t('Clear all', 'सगळ्या काढा') : null, go: _clearRead),
+        _part3('notes-read', _t('Already read', 'आधीच वाचलेले'), read.length, C.muted, act: kind == 'all' && q.isEmpty ? _t('Clear all', 'सगळ्या काढा') : null, go: _clearRead),
         Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: sk.dark ? const Color(0xFF19191C) : const Color(0xFFEBEEF6), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: C.inset, borderRadius: BorderRadius.circular(20)),
           child: Column(children: [for (final (i, n) in read.indexed) _row(n, first: i == 0)]),
         ),
       ],
@@ -523,7 +522,7 @@ class _NotesScreenState extends State<NotesScreen> {
           prefixIcon: const Icon(Icons.search_rounded),
           suffixIcon: PopupMenuButton<String>(
             key: const Key('notes-mod'),
-            icon: Icon(Icons.tune_rounded, color: module.isEmpty ? sk.ink : waitInk()),
+            icon: Icon(Icons.tune_outlined, color: module.isEmpty ? sk.ink : waitInk()),
             tooltip: _t('Module', 'Module'),
             onSelected: (v) {
               setState(() => module = v == '-' ? '' : v);
@@ -601,12 +600,12 @@ class _NotesScreenState extends State<NotesScreen> {
           if (loading) Skeleton.list(rows: 5), // (3.203.0) only while there is nothing yet (_load: loading = rows.isEmpty)
           if (!loading && err.isEmpty && rows.isEmpty)
             _history
-                ? rkEmpty(Icons.history_rounded, q.isEmpty ? _t('History is empty', 'History रिकामी आहे') : _t('Nothing found', 'काही सापडले नाही'), _t('What you clear is kept here.', 'जे काढाल ते इथे राहील.'), key: const Key('notes-none'))
-                : rkEmpty(Icons.notifications_none_rounded, _t('You are all caught up', 'सगळे पाहून झाले'), _t('New requests, approvals and tasks will show here.', 'नवीन विनंत्या, मंजुऱ्या आणि कामे इथे दिसतील.'),
+                ? rkEmpty(Icons.history_outlined, q.isEmpty ? _t('History is empty', 'History रिकामी आहे') : _t('Nothing found', 'काही सापडले नाही'), _t('What you clear is kept here.', 'जे काढाल ते इथे राहील.'), key: const Key('notes-none'))
+                : rkEmpty(Icons.notifications_none_outlined, _t('You are all caught up', 'सगळे पाहून झाले'), _t('New requests, approvals and tasks will show here.', 'नवीन विनंत्या, मंजुऱ्या आणि कामे इथे दिसतील.'),
                     key: const Key('notes-none')),
           ...list,
           if (more) Center(child: TextButton(key: const Key('notes-older'), onPressed: () => _load(older: true), child: Text('Show older', mr: 'जुन्या दाखवा'))),
-          if (!_history && !loading && err.isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s4), child: rkButton(_t('Older notifications', 'जुन्या सूचना'), key: const Key('notes-history'), kind: RK.line, icon: Icons.history_rounded, onTap: () => _part('history'))),
+          if (!_history && !loading && err.isEmpty) Padding(padding: const EdgeInsets.only(top: DS.s4), child: rkButton(_t('Older notifications', 'जुन्या सूचना'), key: const Key('notes-history'), kind: RK.line, icon: Icons.history_outlined, onTap: () => _part('history'))),
         ]),
       ),
     ));
@@ -667,12 +666,12 @@ class _NoteWaitCardState extends State<NoteWaitCard> {
       key: const Key('note-wait'),
       margin: const EdgeInsets.only(bottom: DS.s3),
       padding: const EdgeInsets.all(DS.s4),
-      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: urgent > 0 ? const Color(0xFFF3B4AB) : C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: urgent > 0 ? C.line : C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(urgent > 0 ? Icons.priority_high_rounded : Icons.pending_actions_rounded, color: urgent > 0 ? C.red : C.amber),
+          Icon(urgent > 0 ? Icons.priority_high_outlined : Icons.pending_actions_outlined, color: urgent > 0 ? C.red : C.amber),
           const SizedBox(width: DS.s2),
-          Expanded(child: Text('Waiting for you · ${rows.length}', mr: 'तुमच्यासाठी बाकी · ${rows.length}', style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800, color: C.ink))),
+          Expanded(child: Text('Waiting for you · ${rows.length}', mr: 'तुमच्यासाठी बाकी · ${rows.length}', style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600, color: C.ink))),
           TextButton(key: const Key('note-wait-all'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen(filter: 'action'))), child: Text('See all', mr: 'सर्व पहा')),
         ]),
         Wrap(spacing: 6, runSpacing: 4, children: [for (final e in by.entries) _tag('${noteModule(e.key)} · ${e.value}', C.slate, C.slateSoft)]),
@@ -747,8 +746,8 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
 
   Widget _line(String key, String en, String mr, _St st, {String detail = '', String? fix, VoidCallback? onFix}) {
     final (icon, color, word) = switch (st) {
-      _St.ok => (Icons.check_circle_rounded, C.green, _t('Verified', 'तपासले')),
-      _St.bad => (Icons.error_rounded, C.red, _t('Needs attention', 'लक्ष द्या')),
+      _St.ok => (Icons.check_circle_outlined, C.green, _t('Verified', 'तपासले')),
+      _St.bad => (Icons.error_outline_rounded, C.red, _t('Needs attention', 'लक्ष द्या')),
       _St.unknown => (Icons.help_outline_rounded, C.faint, _t('Android does not let the app check this', 'हे app ला तपासता येत नाही (Android परवानगी देत नाही)')),
     };
     return Container(
@@ -760,7 +759,7 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
         const SizedBox(width: DS.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(en, mr: mr, style: const TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w700, color: C.ink)),
+            Text(en, mr: mr, style: const TextStyle(fontSize: DS.fs, fontWeight: FontWeight.w600, color: C.ink)),
             m.Text(detail.isEmpty ? word : '$word · $detail', style: TextStyle(fontSize: DS.fsSm, color: st == _St.bad ? C.red : C.muted)),
           ]),
         ),
@@ -796,7 +795,7 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
     final src = Notes.i.source;
     return RoyalPage(child: Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: const TwoLang('Notification settings', 'सूचनांची settings', size: 20, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Notification settings', 'सूचनांची settings', size: 20, weight: FontWeight.w600)),
       body: SafeArea(
         top: false,
         child: ListView(key: const Key('nh-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8), children: [
@@ -805,19 +804,19 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
             padding: const EdgeInsets.all(DS.s4),
             decoration: BoxDecoration(color: bad == 0 ? C.greenSoft : C.redSoft, borderRadius: BorderRadius.circular(DS.rCard)),
             child: Row(children: [
-              Icon(bad == 0 ? Icons.notifications_active_rounded : Icons.notifications_off_rounded, color: bad == 0 ? C.greenDark : C.red, size: 28),
+              Icon(bad == 0 ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, color: bad == 0 ? C.greenDark : C.red, size: 28),
               const SizedBox(width: DS.s3),
               Expanded(
                   child: busy
                       ? Text('Checking…', mr: 'तपासत आहे…')
                       : Text(bad == 0 ? 'Notifications are set up on this phone.' : '$bad setting(s) stop notifications on this phone.',
-                          mr: bad == 0 ? 'या phone वर सूचना नीट सुरू आहेत.' : 'या phone वर $bad setting मुळे सूचना थांबतात.', style: const TextStyle(fontWeight: FontWeight.w700))),
+                          mr: bad == 0 ? 'या phone वर सूचना नीट सुरू आहेत.' : 'या phone वर $bad setting मुळे सूचना थांबतात.', style: const TextStyle(fontWeight: FontWeight.w600))),
             ]),
           ),
           const SizedBox(height: DS.s3),
           Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
-            FilledButton.icon(key: const Key('nh-setup'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteSetupScreen())).then((_) => _check()), icon: const Icon(Icons.build_rounded), label: Text('Fix notification settings', mr: 'Settings नीट करा')),
-            OutlinedButton.icon(key: const Key('nh-android'), onPressed: () => NoteKit.kit.open('notifications'), icon: const Icon(Icons.settings_rounded), label: Text('Open Android settings', mr: 'Android settings उघडा')),
+            FilledButton.icon(key: const Key('nh-setup'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteSetupScreen())).then((_) => _check()), icon: const Icon(Icons.build_outlined), label: Text('Fix notification settings', mr: 'Settings नीट करा')),
+            OutlinedButton.icon(key: const Key('nh-android'), onPressed: () => NoteKit.kit.open('notifications'), icon: const Icon(Icons.settings_outlined), label: Text('Open Android settings', mr: 'Android settings उघडा')),
             OutlinedButton.icon(key: const Key('nh-refresh'), onPressed: _check, icon: const Icon(Icons.refresh_rounded), label: Text('Refresh', mr: 'पुन्हा तपासा')),
             OutlinedButton.icon(
                 key: const Key('nh-test'),
@@ -843,9 +842,9 @@ class _NoteHealthScreenState extends State<NoteHealthScreen> with WidgetsBinding
                           if (mounted) setState(() => testing = false);
                         }
                       },
-                icon: const Icon(Icons.send_rounded),
+                icon: const Icon(Icons.send_outlined),
                 label: Text('Send test notification', mr: 'Test सूचना पाठवा')),
-            OutlinedButton.icon(key: const Key('nh-help'), onPressed: () => noteTroubleshoot(context, x?.maker ?? ''), icon: const Icon(Icons.support_agent_rounded), label: Text('Troubleshoot', mr: 'अडचण सोडवा')),
+            OutlinedButton.icon(key: const Key('nh-help'), onPressed: () => noteTroubleshoot(context, x?.maker ?? ''), icon: const Icon(Icons.support_agent_outlined), label: Text('Troubleshoot', mr: 'अडचण सोडवा')),
           ]),
           const SizedBox(height: DS.s2),
           _line('perm', 'Notifications allowed', 'सूचनांना परवानगी', _b(x?.notifications), fix: _t('Allow', 'परवानगी द्या'), onFix: () async {
@@ -891,13 +890,13 @@ Future<void> noteTroubleshoot(BuildContext context, String maker) async {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(DS.s5),
         child: Column(key: const Key('nh-help-sheet'), crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text('When notifications do not come', mr: 'सूचना येत नसतील तर', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text('When notifications do not come', mr: 'सूचना येत नसतील तर', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: DS.s3),
           Text('1. Notifications allowed for Sketchline Lion, on the lock screen too.\n2. Battery: Unrestricted for Sketchline Lion.\n3. Do not "Force stop" the app – Android then holds every notification until the app is opened again.\n4. Mobile data or Wi-Fi on; Data saver off for the app.\n5. Open the app once after the phone restarted.\n6. Send a test notification from here.',
               mr: '1. Sketchline Lion साठी सूचना चालू, lock screen वर पण.\n2. Battery: Sketchline Lion साठी Unrestricted.\n3. App "Force stop" करू नका – मग app उघडेपर्यंत Android सूचना थांबवतो.\n4. Mobile data / Wi-Fi चालू; app साठी Data saver बंद.\n5. Phone restart झाल्यावर app एकदा उघडा.\n6. इथून test सूचना पाठवा.',
               style: const TextStyle(height: 1.5)),
           const SizedBox(height: DS.s3),
-          Text('Your phone ($maker)', mr: 'तुमचा phone ($maker)', style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text('Your phone ($maker)', mr: 'तुमचा phone ($maker)', style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: DS.s1),
           m.Text(Lang.i.pair(en, mr), style: const TextStyle(height: 1.5)),
           const SizedBox(height: DS.s4),
@@ -939,13 +938,13 @@ Future<void> _passStep(String step) async {
 
 /// Each step's words: title, why, the main button (English / मराठी – हिंदी from the app's words).
 const _kStep = <String, (String, String, String, String, IconData)>{
-  'perm': ('Allow notifications', 'सूचनांना परवानगी द्या', 'Approvals, tasks and reminders reach you only with it.', 'मंजुरी, कामे आणि आठवणी त्याशिवाय पोहोचत नाहीत.', Icons.notifications_active_rounded),
-  'types': ('Turn on urgent notifications', 'तातडीच्या सूचना चालू करा', 'Urgent actions or approvals are switched off or silent on this phone.', 'या phone वर तातडीची कामे किंवा मंजुरी बंद किंवा silent आहेत.', Icons.campaign_rounded),
+  'perm': ('Allow notifications', 'सूचनांना परवानगी द्या', 'Approvals, tasks and reminders reach you only with it.', 'मंजुरी, कामे आणि आठवणी त्याशिवाय पोहोचत नाहीत.', Icons.notifications_active_outlined),
+  'types': ('Turn on urgent notifications', 'तातडीच्या सूचना चालू करा', 'Urgent actions or approvals are switched off or silent on this phone.', 'या phone वर तातडीची कामे किंवा मंजुरी बंद किंवा silent आहेत.', Icons.campaign_outlined),
   'background': ('Allow the app in the background', 'App ला background मध्ये चालू द्या', 'Android has stopped the app in the background – notifications can stop.', 'Android ने app background मध्ये थांबवले आहे – सूचना थांबू शकतात.', Icons.sync_rounded),
-  'battery': ('Battery – no restrictions', 'Battery – निर्बंध नको', 'This phone stops apps to save battery – notifications can come late.', 'हा phone battery वाचवण्यासाठी apps थांबवतो – सूचना उशिरा येऊ शकतात.', Icons.battery_charging_full_rounded),
-  'maker': ('Auto-start', 'Auto-start', 'This phone has its own switch for apps that start by themselves.', 'या phone मध्ये apps आपोआप सुरू होण्यासाठी स्वतःचा switch आहे.', Icons.rocket_launch_rounded),
-  'auto': ('Automatic updates', 'आपोआप updates', 'Google Play updates the app automatically. On the Play Store page press ⋮ and tick "Enable auto update".', 'Google Play app आपोआप update ठेवते. Play Store च्या page वर ⋮ दाबा आणि "Enable auto update" टिक करा.', Icons.system_update_rounded),
-  'test': ('Test notifications', 'Test सूचना', 'A test notification is sent to this phone now.', 'आता या phone वर test सूचना पाठवली जाईल.', Icons.send_rounded),
+  'battery': ('Battery – no restrictions', 'Battery – निर्बंध नको', 'This phone stops apps to save battery – notifications can come late.', 'हा phone battery वाचवण्यासाठी apps थांबवतो – सूचना उशिरा येऊ शकतात.', Icons.battery_charging_full_outlined),
+  'maker': ('Auto-start', 'Auto-start', 'This phone has its own switch for apps that start by themselves.', 'या phone मध्ये apps आपोआप सुरू होण्यासाठी स्वतःचा switch आहे.', Icons.rocket_launch_outlined),
+  'auto': ('Automatic updates', 'आपोआप updates', 'Google Play updates the app automatically. On the Play Store page press ⋮ and tick "Enable auto update".', 'Google Play app आपोआप update ठेवते. Play Store च्या page वर ⋮ दाबा आणि "Enable auto update" टिक करा.', Icons.system_update_outlined),
+  'test': ('Test notifications', 'Test सूचना', 'A test notification is sent to this phone now.', 'आता या phone वर test सूचना पाठवली जाईल.', Icons.send_outlined),
 };
 
 class NoteSetupScreen extends StatefulWidget {
@@ -1169,25 +1168,25 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
     final d = _done(k);
     if (k == 'test') {
       return switch (test) {
-        'preparing' => (Icons.hourglass_top_rounded, C.muted, _t('Getting this phone ready…', 'हा phone तयार होत आहे…')),
+        'preparing' => (Icons.hourglass_top_outlined, C.muted, _t('Getting this phone ready…', 'हा phone तयार होत आहे…')),
         'notready' => (Icons.error_outline_rounded, C.amber, _t('This phone is not ready yet – its notification address has not reached the server', 'हा phone अजून तयार नाही – त्याचा notification पत्ता server वर पोचला नाही')),
-        'sending' => (Icons.hourglass_top_rounded, C.muted, _t('Sending…', 'पाठवत आहे…')),
-        'accepted' => (Icons.send_rounded, C.blue, _t('Sending… Google accepted it at ${_hms(_acceptedAt ?? DateTime.now())}', 'पाठवत आहे… Google ने ${_hms(_acceptedAt ?? DateTime.now())} ला स्वीकारली')),
-        'arrived' => (Icons.check_circle_rounded, C.green, _took == null ? _t('Received on this phone', 'या phone वर आली') : _t('Received on this phone in ${(_took!.inMilliseconds / 1000).toStringAsFixed(1)} s', 'या phone वर ${(_took!.inMilliseconds / 1000).toStringAsFixed(1)} s मध्ये आली')),
+        'sending' => (Icons.hourglass_top_outlined, C.muted, _t('Sending…', 'पाठवत आहे…')),
+        'accepted' => (Icons.send_outlined, C.blue, _t('Sending… Google accepted it at ${_hms(_acceptedAt ?? DateTime.now())}', 'पाठवत आहे… Google ने ${_hms(_acceptedAt ?? DateTime.now())} ला स्वीकारली')),
+        'arrived' => (Icons.check_circle_outlined, C.green, _took == null ? _t('Received on this phone', 'या phone वर आली') : _t('Received on this phone in ${(_took!.inMilliseconds / 1000).toStringAsFixed(1)} s', 'या phone वर ${(_took!.inMilliseconds / 1000).toStringAsFixed(1)} s मध्ये आली')),
         'delayed' => (Icons.error_outline_rounded, C.amber, _t('Delayed – not received after 60 s', 'उशीर – 60 s नंतरही आली नाही')),
         'sent' => (Icons.error_outline_rounded, C.amber, _t('Sent – not seen on this phone yet', 'पाठवली – या phone वर अजून दिसली नाही')),
         'nopush' => (Icons.error_outline_rounded, C.amber, _t('The Portal cannot send to phones yet', 'Portal अजून phone वर पाठवू शकत नाही')),
-        'failed' => (Icons.error_rounded, C.red, _t('Not sent – check the network and try again', 'पाठवली नाही – network तपासा आणि पुन्हा करा')),
-        _ => (Icons.radio_button_unchecked_rounded, C.faint, _t('Not yet', 'अजून नाही')),
+        'failed' => (Icons.error_outline_rounded, C.red, _t('Not sent – check the network and try again', 'पाठवली नाही – network तपासा आणि पुन्हा करा')),
+        _ => (Icons.radio_button_unchecked_outlined, C.faint, _t('Not yet', 'अजून नाही')),
       };
     }
     if (const {'maker', 'auto'}.contains(k)) {
-      return d == true ? (Icons.check_circle_outline_rounded, C.greenDark, _t('You said it is on', 'तुम्ही चालू आहे म्हणालात')) : (Icons.help_outline_rounded, C.faint, _t('Android does not let the app check this', 'हे app ला तपासता येत नाही'));
+      return d == true ? (Icons.check_circle_outlined, C.greenDark, _t('You said it is on', 'तुम्ही चालू आहे म्हणालात')) : (Icons.help_outline_rounded, C.faint, _t('Android does not let the app check this', 'हे app ला तपासता येत नाही'));
     }
     return d == true
-        ? (Icons.check_circle_rounded, C.green, _t('Done – checked on this phone', 'झाले – या phone वर तपासले'))
+        ? (Icons.check_circle_outlined, C.green, _t('Done – checked on this phone', 'झाले – या phone वर तपासले'))
         : d == false
-            ? (Icons.radio_button_unchecked_rounded, C.red, _t('Not yet', 'अजून नाही'))
+            ? (Icons.radio_button_unchecked_outlined, C.red, _t('Not yet', 'अजून नाही'))
             : (Icons.help_outline_rounded, C.faint, _t('Android does not let the app check this', 'हे app ला तपासता येत नाही'));
   }
 
@@ -1205,7 +1204,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
           Container(
               padding: const EdgeInsets.symmetric(horizontal: DS.s2, vertical: DS.s1),
               decoration: BoxDecoration(color: C.slateSoft, borderRadius: BorderRadius.circular(DS.rCtl)),
-              child: m.Text(p[i], style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: C.ink))),
+              child: m.Text(p[i], style: const TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: C.ink))),
         ],
       ]);
 
@@ -1221,7 +1220,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
         Row(children: [
           CircleAvatar(radius: 22, backgroundColor: done ? C.greenSoft : C.blueSoft, child: Icon(done ? Icons.check_rounded : w.$5, color: done ? C.greenDark : C.blue)),
           const SizedBox(width: DS.s3),
-          Expanded(child: Text(w.$1, mr: w.$2, style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800))),
+          Expanded(child: Text(w.$1, mr: w.$2, style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600))),
         ]),
         const SizedBox(height: DS.s3),
         Text(w.$3, mr: w.$4, style: const TextStyle(color: C.muted, height: 1.45)),
@@ -1249,7 +1248,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
         Row(key: Key('ns-state-$k'), children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: DS.s2),
-          Expanded(child: m.Text(word, style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w700, color: color))),
+          Expanded(child: m.Text(word, style: TextStyle(fontSize: DS.fsSm, fontWeight: FontWeight.w600, color: color))),
         ]),
         const SizedBox(height: DS.s3),
         Wrap(spacing: DS.s2, runSpacing: DS.s2, children: [
@@ -1270,7 +1269,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
         padding: EdgeInsets.all(DS.card(MediaQuery.sizeOf(context).width)),
         decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(DS.rCard), border: Border.all(color: C.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Set-up of this phone', mr: 'या phone चा set-up', style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w800)),
+          Text('Set-up of this phone', mr: 'या phone चा set-up', style: const TextStyle(fontSize: DS.fsH2, fontWeight: FontWeight.w600)),
           const SizedBox(height: DS.s2),
           for (final k in steps)
             Padding(
@@ -1281,7 +1280,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
                 const SizedBox(width: DS.s3),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_kStep[k]!.$1, mr: _kStep[k]!.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(_kStep[k]!.$1, mr: _kStep[k]!.$2, style: const TextStyle(fontWeight: FontWeight.w600)),
                   m.Text(_state(k).$3, style: TextStyle(fontSize: DS.fsSm, color: _state(k).$2)),
                 ])),
               ]),
@@ -1308,7 +1307,7 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
     }
     return RoyalPage(child: Scaffold(
       backgroundColor: C.bg,
-      appBar: AppBar(title: const TwoLang('Set up notifications', 'सूचना set up करा', size: 20, weight: FontWeight.w700)),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: const TwoLang('Set up notifications', 'सूचना set up करा', size: 20, weight: FontWeight.w600)),
       body: SafeArea(
         top: false,
         child: Center(
@@ -1316,9 +1315,9 @@ class _NoteSetupScreenState extends State<NoteSetupScreen> with WidgetsBindingOb
             constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(key: const Key('ns-page'), padding: EdgeInsets.fromLTRB(pad, DS.s3, pad, DS.s8), children: [
               if (n > 0 && k != 'finish') ...[
-                m.Text(_t('Step ${at + 1} of $n', 'पायरी ${at + 1} / $n'), key: const Key('ns-count'), style: const TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
+                m.Text(_t('Step ${at + 1} of $n', 'पायरी ${at + 1} / $n'), key: const Key('ns-count'), style: const TextStyle(color: C.muted, fontWeight: FontWeight.w600)),
                 const SizedBox(height: DS.s2),
-                ClipRRect(borderRadius: BorderRadius.circular(DS.s1), child: LinearProgressIndicator(value: (at + 1) / n, minHeight: DS.s1, backgroundColor: C.line, color: C.green)),
+                ClipRRect(borderRadius: BorderRadius.circular(DS.s1), child: LinearProgressIndicator(value: (at + 1) / n, minHeight: DS.s1, backgroundColor: C.line, color: C.tick)),
                 const SizedBox(height: DS.s4),
               ],
               if (n == 0) Skeleton.cards(count: 1) else if (k == 'finish') _summary() else _stepCard(k),      // (3.203.0) the step's shape while the phone is read

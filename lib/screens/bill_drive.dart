@@ -21,6 +21,7 @@ import 'bill_print.dart';
 import '../ui/help.dart' show GuideButton;
 import '../ui/ask_bot.dart';
 import '../ui/skeleton.dart';
+import '../ui/royal.dart';
 
 const kNoteNames = ['Rachana Construction Limited', 'Sketchline Industries'];
 
@@ -142,10 +143,10 @@ class _DriveScreenState extends State<DriveScreen> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
-          title: const TwoLang('RCL Drive', 'RCL ड्राइव्ह', size: 20, weight: FontWeight.w700),
+        appBar: AppBar(flexibleSpace: const BarGround(), 
+          title: const TwoLang('RCL Drive', 'RCL ड्राइव्ह', size: 20, weight: FontWeight.w600),
           actions: withAsk([const GuideButton('bills'), IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
-          bottom: TabBar(labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5), tabs: [
+          bottom: TabBar(labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14), tabs: [
             Tab(key: const Key('drv-bills'), child: Text('Saved Bills')),
             Tab(key: const Key('drv-dn'), child: Text('Saved Debit Notes')),
             Tab(key: const Key('drv-del'), child: Text('Deleted Bills')),
@@ -213,7 +214,7 @@ class _DriveScreenState extends State<DriveScreen> {
   Widget _bills(Session s) => RefreshIndicator(
         onRefresh: _load,
         child: ListView(key: const Key('sb-list'), padding: const EdgeInsets.fromLTRB(16, 6, 16, 30), children: [
-          Text('Everything that was submitted – shown exactly as it was saved: the Abstract, the Tax Invoice and the Debit Note of every bill.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+          Text('Everything that was submitted – shown exactly as it was saved: the Abstract, the Tax Invoice and the Debit Note of every bill.', style: const TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 8),
           if (!bills.any((b) => b['status'] != 'Deleted') && !loading) Padding(padding: const EdgeInsets.all(20), child: Text('No submitted bills for these filters.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           for (final b in bills)
@@ -240,7 +241,7 @@ class _DriveScreenState extends State<DriveScreen> {
           Padding(
             key: Key('sbx-m-$k'),
             padding: const EdgeInsets.fromLTRB(2, 8, 2, 8),
-            child: Text('${month(k)} – ${by[k]!.length} deleted bill${by[k]!.length == 1 ? '' : 's'}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.ink)),
+            child: Text('${month(k)} – ${by[k]!.length} deleted bill${by[k]!.length == 1 ? '' : 's'}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.ink)),
           ),
           for (final b in by[k]!) _billTile(s, b),
         ],
@@ -254,31 +255,31 @@ class _DriveScreenState extends State<DriveScreen> {
       key: Key('sb-${b['id']}'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: old ? C.slateSoft : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: old ? C.slateSoft : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('RA Bill ${b['billNo']}${rev != 0 ? ' rev ${b['rev']}' : ''} · ${b['vendor']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, decoration: old ? TextDecoration.lineThrough : null)),
-              Text('${b['company']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              Text('${showDate('${b['from']}')} – ${showDate('${b['to']}')} · dated ${showDate('${b['billDate']}')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              Text('Submitted by ${'${b['enteredBy'] ?? ''}'.isNotEmpty ? b['enteredBy'] : '–'}', style: const TextStyle(fontSize: 12, color: C.faint)),
-              if (gone) Text('Deleted by ${'${b['deletedBy'] ?? ''}'.isNotEmpty ? b['deletedBy'] : '–'}${'${b['deletedAt'] ?? ''}'.length >= 10 ? ' on ${showDate('${b['deletedAt']}'.substring(0, 10))}' : ''} – ${b['deleteReason'] ?? ''}', style: const TextStyle(fontSize: 12, color: C.red)),
+              Text('RA Bill ${b['billNo']}${rev != 0 ? ' rev ${b['rev']}' : ''} · ${b['vendor']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, decoration: old ? TextDecoration.lineThrough : null)),
+              Text('${b['company']}', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text('${showDate('${b['from']}')} – ${showDate('${b['to']}')} · dated ${showDate('${b['billDate']}')}', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text('Submitted by ${'${b['enteredBy'] ?? ''}'.isNotEmpty ? b['enteredBy'] : '–'}', style: const TextStyle(fontSize: 13, color: C.faint)),
+              if (gone) Text('Deleted by ${'${b['deletedBy'] ?? ''}'.isNotEmpty ? b['deletedBy'] : '–'}${'${b['deletedAt'] ?? ''}'.length >= 10 ? ' on ${showDate('${b['deletedAt']}'.substring(0, 10))}' : ''} – ${b['deleteReason'] ?? ''}', style: const TextStyle(fontSize: 13, color: C.red)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('₹${n2(b['net'])}', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+            Text('₹${n2(b['net'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             gone ? Pill('Deleted', color: C.red, bg: C.redSoft) : old ? Pill('Superseded', color: C.amber, bg: C.amberSoft) : Pill('Active', color: C.greenDark, bg: C.greenSoft),
           ]),
         ]),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
-          OutlinedButton.icon(key: Key('sbv-${b['id']}'), style: kSmallBtn, onPressed: () => viewSavedBill(context, s, '${b['id']}'), icon: const Icon(Icons.print_rounded), label: Text('View / Print')),
+          OutlinedButton.icon(key: Key('sbv-${b['id']}'), style: kSmallBtn, onPressed: () => viewSavedBill(context, s, '${b['id']}'), icon: const Icon(Icons.print_outlined), label: Text('View / Print')),
           OutlinedButton.icon(key: Key('sbl-${b['id']}'), style: kSmallBtn, onPressed: () => printSavedBillLog(context, s, '${b['id']}'), icon: const Icon(Icons.menu_book_rounded), label: Text('Log Book')),
           // (3.34.0, Mechanical update-153) the photos / PDF of its Log Book as submitted – one ZIP, each file checked
-          OutlinedButton.icon(key: Key('sbz-${b['id']}'), style: kSmallBtn, onPressed: () => billFilesZip(context, s, '${b['id']}'), icon: const Icon(Icons.attach_file_rounded), label: Text('Files')),
-          if (s.superAdmin && !gone) OutlinedButton.icon(key: Key('sbd-${b['id']}'), style: kSmallBtn, onPressed: () => _delete(b), icon: const Icon(Icons.delete_outline_rounded, color: C.red), label: Text('Delete')),
+          OutlinedButton.icon(key: Key('sbz-${b['id']}'), style: kSmallBtn, onPressed: () => billFilesZip(context, s, '${b['id']}'), icon: const Icon(Icons.attach_file_outlined), label: Text('Files')),
+          if (s.superAdmin && !gone) OutlinedButton.icon(key: Key('sbd-${b['id']}'), style: kSmallBtn, onPressed: () => _delete(b), icon: const Icon(Icons.delete_outlined, color: C.red), label: Text('Delete')),
         ]),
       ]),
     );
@@ -294,7 +295,7 @@ class _DriveScreenState extends State<DriveScreen> {
           child: FilledButton.icon(key: const Key('dn-open'), style: FilledButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: s.canEdit('Machinery Billing') ? _newNote : null, icon: const Icon(Icons.add_rounded), label: Text('New Debit Note')),
         ),
         const SizedBox(height: 4),
-        Text('For work charged to a party: pick the party in "Debit to" of the Log Book entry (with the rate), then make the note here.', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+        Text('For work charged to a party: pick the party in "Debit to" of the Log Book entry (with the rate), then make the note here.', style: const TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 8),
         if (notes.isEmpty && dnBills.isEmpty && !loading) Padding(padding: const EdgeInsets.all(20), child: Text('No debit notes for these filters.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
         for (final n in notes) _noteTile(s, n),
@@ -309,26 +310,26 @@ class _DriveScreenState extends State<DriveScreen> {
       key: Key('dnn-${n['id']}'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: off ? C.slateSoft : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: off ? C.slateSoft : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${n['no']} · ${n['vendor']}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, decoration: off ? TextDecoration.lineThrough : null)),
-              Text('${showDate('${n['date']}')} · ${n['company']} · ${n['kind']}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              Text('Against RA Bill ${billed ? n['billNo'] : '–'} · ${'${n['from'] ?? ''}'.isNotEmpty ? '${showDate('${n['from']}')} – ${showDate('${'${n['to'] ?? ''}'.isNotEmpty ? n['to'] : n['from']}')}' : '–'}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text('${n['no']} · ${n['vendor']}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, decoration: off ? TextDecoration.lineThrough : null)),
+              Text('${showDate('${n['date']}')} · ${n['company']} · ${n['kind']}', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text('Against RA Bill ${billed ? n['billNo'] : '–'} · ${'${n['from'] ?? ''}'.isNotEmpty ? '${showDate('${n['from']}')} – ${showDate('${'${n['to'] ?? ''}'.isNotEmpty ? n['to'] : n['from']}')}' : '–'}', style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('₹${n2(n['total'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text('₹${n2(n['total'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             off ? Pill('Cancelled', color: C.amber, bg: C.amberSoft) : Pill(billed ? 'Deducted in RA Bill ${n['billNo']}' : 'In the Vendor Ledger', color: C.greenDark, bg: C.greenSoft),
           ]),
         ]),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
-          OutlinedButton.icon(key: Key('dnv-${n['id']}'), style: kSmallBtn, onPressed: () => viewDebitNote(context, s, '${n['id']}'), icon: const Icon(Icons.print_rounded), label: Text('View / Print')),
-          if (s.admin && !off && !billed) OutlinedButton.icon(key: Key('dnc-${n['id']}'), style: kSmallBtn, onPressed: () => _cancel(n), icon: const Icon(Icons.block_rounded, color: C.red), label: Text('Cancel')),
+          OutlinedButton.icon(key: Key('dnv-${n['id']}'), style: kSmallBtn, onPressed: () => viewDebitNote(context, s, '${n['id']}'), icon: const Icon(Icons.print_outlined), label: Text('View / Print')),
+          if (s.admin && !off && !billed) OutlinedButton.icon(key: Key('dnc-${n['id']}'), style: kSmallBtn, onPressed: () => _cancel(n), icon: const Icon(Icons.block_outlined, color: C.red), label: Text('Cancel')),
         ]),
       ]),
     );
@@ -340,26 +341,26 @@ class _DriveScreenState extends State<DriveScreen> {
       key: Key('dnb-${b['id']}'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: old ? C.slateSoft : Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: old ? C.slateSoft : C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${'${b['dnNo'] ?? ''}'.isNotEmpty ? b['dnNo'] : '–'} · ${b['vendor']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-              Text('${showDate('${b['billDate']}')} · ${b['company']} · Diesel', style: const TextStyle(fontSize: 12.5, color: C.muted)),
-              Text('RA Bill ${b['billNo']}${rev != 0 ? ' rev ${b['rev']}' : ''} · ${showDate('${b['from']}')} – ${showDate('${b['to']}')}', style: const TextStyle(fontSize: 12.5, color: C.muted)),
+              Text('${'${b['dnNo'] ?? ''}'.isNotEmpty ? b['dnNo'] : '–'} · ${b['vendor']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text('${showDate('${b['billDate']}')} · ${b['company']} · Diesel', style: const TextStyle(fontSize: 13, color: C.muted)),
+              Text('RA Bill ${b['billNo']}${rev != 0 ? ' rev ${b['rev']}' : ''} · ${showDate('${b['from']}')} – ${showDate('${b['to']}')}', style: const TextStyle(fontSize: 13, color: C.muted)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('₹${n2(b['dnAmt'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text('₹${n2(b['dnAmt'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             old ? Pill('Superseded', color: C.amber, bg: C.amberSoft) : Pill('Deducted in the bill', color: C.greenDark, bg: C.greenSoft),
           ]),
         ]),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
-          OutlinedButton.icon(key: Key('dnbv-${b['id']}'), style: kSmallBtn, onPressed: () => viewBillDebitNote(context, s, '${b['id']}'), icon: const Icon(Icons.print_rounded), label: Text('View / Print')),
-          OutlinedButton.icon(key: Key('dnbb-${b['id']}'), style: kSmallBtn, onPressed: () => viewSavedBill(context, s, '${b['id']}'), icon: const Icon(Icons.receipt_long_rounded), label: Text('Bill')),
+          OutlinedButton.icon(key: Key('dnbv-${b['id']}'), style: kSmallBtn, onPressed: () => viewBillDebitNote(context, s, '${b['id']}'), icon: const Icon(Icons.print_outlined), label: Text('View / Print')),
+          OutlinedButton.icon(key: Key('dnbb-${b['id']}'), style: kSmallBtn, onPressed: () => viewSavedBill(context, s, '${b['id']}'), icon: const Icon(Icons.receipt_long_outlined), label: Text('Bill')),
         ]),
       ]),
     );
@@ -509,13 +510,13 @@ class _DebitNoteScreenState extends State<DebitNoteScreen> {
   Widget build(BuildContext context) {
     final t = dnTotals(lines, gst.text, tds.text);
     return Scaffold(
-      appBar: AppBar(title: Text('New Debit Note'), actions: withAsk([const GuideButton('bills')])),
+      appBar: AppBar(flexibleSpace: const BarGround(), title: Text('New Debit Note'), actions: withAsk([const GuideButton('bills')])),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.line))),
+          decoration: const BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.line))),
           child: Row(children: [
-            Expanded(child: Text(dnSumText(t), key: const Key('dn-sum'), maxLines: 2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+            Expanded(child: Text(dnSumText(t), key: const Key('dn-sum'), maxLines: 2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
             const SizedBox(width: 8),
             FilledButton(key: const Key('dn-save'), style: FilledButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: busy ? null : _save, child: Text('Save Debit Note')),
           ]),
@@ -535,7 +536,7 @@ class _DebitNoteScreenState extends State<DebitNoteScreen> {
         DateField(key: const Key('dn-date'), label: 'Date of the note', value: date, clear: false, onChanged: (v) => setState(() => date = v)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
-          FilledButton.icon(key: const Key('dn-fetch'), onPressed: busy ? null : _fetch, icon: const Icon(Icons.download_rounded), label: Text('Get Log Book entries')),
+          FilledButton.icon(key: const Key('dn-fetch'), onPressed: busy ? null : _fetch, icon: const Icon(Icons.download_outlined), label: Text('Get Log Book entries')),
           OutlinedButton(key: const Key('dn-clear'), style: kSmallBtn, onPressed: busy ? null : _clear, child: Text('Clear')),
         ]),
         const SizedBox(height: 12),
@@ -577,10 +578,10 @@ class _DebitNoteScreenState extends State<DebitNoteScreen> {
       key: Key('dnl-$i'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line)),
       child: Column(children: [
         Row(children: [
-          Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800, color: C.muted)),
+          Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w600, color: C.muted)),
           const SizedBox(width: 8),
           Expanded(child: box('machinery', 'Machinery', ro: byLog)),
           IconButton(
@@ -601,7 +602,7 @@ class _DebitNoteScreenState extends State<DebitNoteScreen> {
           const SizedBox(width: 6),
           Expanded(child: box('rate', 'Rate', isNum: true)),
         ]),
-        Align(alignment: Alignment.centerRight, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('Amount ${n2(dnLineAmt(l))}', key: Key('dnl-amt-$i'), style: const TextStyle(fontWeight: FontWeight.w800)))),
+        Align(alignment: Alignment.centerRight, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('Amount ${n2(dnLineAmt(l))}', key: Key('dnl-amt-$i'), style: const TextStyle(fontWeight: FontWeight.w600)))),
       ]),
     );
   }

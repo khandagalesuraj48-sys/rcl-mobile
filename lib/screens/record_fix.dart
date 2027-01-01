@@ -14,6 +14,7 @@ import '../ui/hr_skin.dart';
 import '../ui/t.dart';
 import '../ui/widgets.dart';
 import 'attend_reqs.dart' show HrAsk;
+import '../ui/tokens.dart';
 
 String _t(String en, String mr) => Lang.i.pair(en, mr);
 
@@ -110,7 +111,7 @@ class _RecordFixState extends State<_RecordFix> {
           key: Key(key),
           style: OutlinedButton.styleFrom(side: BorderSide(color: sk.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
           onPressed: onTap,
-          child: Text(en, mr: mr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: sk.ink)),
+          child: Text(en, mr: mr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: sk.ink)),
         ),
       );
 
@@ -123,7 +124,7 @@ class _RecordFixState extends State<_RecordFix> {
         child: Column(key: const Key('rf-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0), // (the sheet's own handle is above it)
-            child: Text('Complete your record', mr: 'तुमची माहिती पूर्ण करा', style: TextStyle(fontFamily: 'Montserrat', fontSize: 19, fontWeight: FontWeight.w800, color: sk.ink)),
+            child: Text('Complete your record', mr: 'तुमची माहिती पूर्ण करा', style: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w600, color: sk.ink)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
@@ -132,24 +133,24 @@ class _RecordFixState extends State<_RecordFix> {
                     ? _t('All details are complete. Press Submit and mark your attendance.', 'आता काही बाकी नाही – Submit दाबा आणि हजेरी लावा.')
                     : _t('Attendance cannot be marked until these details are filled. Fill them and press Submit. You can then punch in immediately.', 'हे भरल्याशिवाय हजेरी लागत नाही. भरा आणि Submit दाबा – लगेच Punch in करता येईल.'),
                 key: const Key('rf-why'),
-                style: TextStyle(fontSize: 13.5, height: 1.4, color: sk.muted)),
+                style: TextStyle(fontSize: 14, height: 1.4, color: sk.muted)),
           ),
           if (miss.isNotEmpty)
             Container(
               key: const Key('rf-missing'),
               margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: BoxDecoration(color: sk.blank, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: fillOf(sk.blank), borderRadius: BorderRadius.circular(14)),
               child: Row(children: [
                 Icon(Icons.assignment_late_outlined, size: 20, color: sk.link),
                 const SizedBox(width: 10),
-                Expanded(child: m.Text(_t('Missing: ${missingWords(miss)}', 'बाकी: ${missingWords(miss)}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sk.ink))),
+                Expanded(child: m.Text(_t('Missing: ${missingWords(miss)}', 'बाकी: ${missingWords(miss)}'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sk.ink))),
               ]),
             ),
           if (_dob) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
-              child: Text('Date of birth *', mr: 'जन्मतारीख *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sk.muted)),
+              child: Text('Date of birth *', mr: 'जन्मतारीख *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sk.muted)),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -165,14 +166,14 @@ class _RecordFixState extends State<_RecordFix> {
                 child: Row(children: [
                   Icon(Icons.cake_outlined, size: 20, color: dob == null ? sk.faint : sk.link),
                   const SizedBox(width: 10),
-                  Expanded(child: m.Text(dob == null ? _t('Select date (DD-MM-YYYY)', 'निवडा – DD-MM-YYYY') : _dmy(dob!), key: const Key('rf-dob-v'), style: TextStyle(fontSize: 16, fontWeight: dob == null ? FontWeight.w500 : FontWeight.w800, color: dob == null ? sk.faint : sk.ink))),
-                  Icon(Icons.calendar_month_rounded, size: 20, color: sk.muted),
+                  Expanded(child: m.Text(dob == null ? _t('Select date (DD-MM-YYYY)', 'निवडा – DD-MM-YYYY') : _dmy(dob!), key: const Key('rf-dob-v'), style: TextStyle(fontSize: 16, fontWeight: dob == null ? FontWeight.w500 : FontWeight.w600, color: dob == null ? sk.faint : sk.ink))),
+                  Icon(Icons.calendar_month_outlined, size: 20, color: sk.muted),
                 ]),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
-              child: Text('As on your Aadhaar. You must be 18 or more on your joining date.', mr: 'Aadhaar वर आहे तशी. Joining च्या दिवशी वय 18 किंवा जास्त हवे.', style: TextStyle(fontSize: 12, color: sk.faint)),
+              child: Text('As on your Aadhaar. You must be 18 or more on your joining date.', mr: 'Aadhaar वर आहे तशी. Joining च्या दिवशी वय 18 किंवा जास्त हवे.', style: TextStyle(fontSize: 13, color: sk.faint)),
             ),
           ],
           if (miss.contains('contact'))
