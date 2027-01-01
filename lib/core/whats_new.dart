@@ -25,6 +25,17 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(95, '01-01-2027', [
+    'What HR enters for your salary is in Salary › Salary changes: days or an amount deducted, arrears, and why.',
+    '“This is not right”: write to HR there. The answer comes in the same place.',
+    'A loan or advance entered by HR starts only after you agree with an OTP.',
+    'Approvals: see the salary before and after, and the documents.',
+  ], [
+    'HR ने पगारात केलेला बदल Salary › पगारातले बदल इथे दिसतो: कापलेले दिवस किंवा रक्कम, थकीत पगार आणि कारण.',
+    '“हे बरोबर नाही”: तिथूनच HR ला लिहा. उत्तर त्याच ठिकाणी येते.',
+    'HR ने टाकलेले loan किंवा advance तुम्ही OTP ने मान्य केल्यावरच सुरू होते.',
+    'Approvals: पगार आधी आणि नंतर किती, आणि कागद पाहता येतात.',
+  ]),
   News(94, '01-01-2027', [
     'Ask a question on every request in Approvals: emergency leave, bank change, new employee. The answer comes on the same card.',
     'A bank change shows in red when the IFSC belongs to another bank.',

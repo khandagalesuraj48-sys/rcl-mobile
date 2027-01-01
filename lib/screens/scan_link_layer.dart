@@ -32,6 +32,7 @@ import 'hr_shell.dart' show hrAsk;
 import 'leave.dart' show LeaveScreen;
 import 'my_assets.dart' show MyAssetsScreen; // (3.258.0)
 import 'my_loans.dart' show MyLoansScreen;
+import 'my_money.dart' show MyMoneyScreen;
 import 'my_tasks.dart' show MyTasksScreen; // (3.262.0)
 import 'work_team.dart' show TeamWorkScreen, WorkSummaryScreen;
 import '../ui/hr_skin.dart' show hrRoute;
@@ -235,6 +236,7 @@ class _ScanLinkLayerState extends State<ScanLinkLayer> {
           'alerts' => const AttendAlertsScreen(), // (3.256.0) what the reminder needs on this phone (HR: "Remind them to fix")
           'slip' => SalarySlipsScreen(ask: hr()),
           'assets' when ev == 'asset_given' => MyAssetsScreen(ask: hr(), openGive: t.id), // (3.258.0) given to him: "Have you received it?" (lost / not received – the HR office's, on the web)
+          'money' => MyMoneyScreen(ask: hr()), // (3.275.0) a salary adjustment, a loan HR entered – his own yes
           'loan' => MyLoansScreen(ask: hr(), openId: t.id), // (3.258.0) his loan / salary advance: a question, approved, paid …
           // (3.262.0) My Work: his duties / a task given to him · 'team' – a task done, to accept, or who is missing · 'sum' – yesterday, all sites
           'work' when ev == 'work_summary' => WorkSummaryScreen(ask: hr(), day: t.id),
