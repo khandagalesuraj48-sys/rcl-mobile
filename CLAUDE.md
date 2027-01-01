@@ -1164,3 +1164,8 @@ Store; the short version:
 * **`lib/screens/my_money.dart`**: Salary → **Salary changes** (`MoneyEntry`, only where rcl-hr `myMoney` says `ready`) – what waits for HIS yes first (a loan / advance HR entered, a change that cuts more a month: `moneyOtp` → `moneySign`, the SMS read by `SmsCode`; or "I do not agree"), every adjustment with "I have seen it" / "This is not right" and HR's answer, all entries. **His yes is never given
   for him** – only the OTP he types. `MoneyOneScreen` (Approvals, kinds `pay_adjust`, `recovery`): before → after, the papers; decided on the card. My salary, the slip and its PDF show the adjustments (`adjs`, `less`). Notification route `money`.
 * What's new 95. Test: `test/my_money_test.dart` (+ pictures `s275_*`). NOT checked on a real phone, nor a real SMS.
+
+## 3.276.0 – the diesel average on the diesel USED (01-01-2027, Mechanical update-397 – live first)
+* His approved brief: opening + issued − closing, both found at the tank checks; not known = "Estimated – Actual Tank Check Not Available", never 0. `lb_print.dart` `tankUse` / `tankUseCalc` = the web's and the server's (`web_avg.json`, `web_avg_sheets.json` – made by the web); the reports show the server's `avgNote` (`avgNoteOf` in rdoc.dart).
+  **A NEW place that shows an average** shows its note too. A saved bill without `avgTank` prints its average of before. No money reads it.
+* What's new 96. Test: `test/actual_average_test.dart`. NOT checked on a real phone.

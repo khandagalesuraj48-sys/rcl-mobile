@@ -1,0 +1,238 @@
+[
+ {
+  "x": {
+   "start": true,
+   "close": {
+    "physical": 90
+   }
+  },
+  "issued": 469.3,
+  "debit": 0,
+  "run": 0,
+  "out": {
+   "kind": "actual",
+   "open": 0,
+   "openKnown": true,
+   "close": 90,
+   "issued": 469.3,
+   "debit": 0,
+   "run": 0,
+   "net": 469.3,
+   "used": 379.3,
+   "bad": ""
+  },
+  "calc": "OPENING 0 + ISSUED 469.3 − CLOSING 90 = 379.3 L"
+ },
+ {
+  "x": {
+   "open": {
+    "physical": 90
+   },
+   "close": {
+    "physical": 123
+   }
+  },
+  "issued": 150,
+  "debit": 0,
+  "run": 0,
+  "out": {
+   "kind": "actual",
+   "open": 90,
+   "openKnown": true,
+   "close": 123,
+   "issued": 150,
+   "debit": 0,
+   "run": 0,
+   "net": 150,
+   "used": 117,
+   "bad": ""
+  },
+  "calc": "OPENING 90 + ISSUED 150 − CLOSING 123 = 117 L"
+ },
+ {
+  "x": {
+   "close": {
+    "physical": 50
+   }
+  },
+  "issued": 1030,
+  "debit": 0,
+  "run": 0,
+  "out": {
+   "kind": "est",
+   "open": 0,
+   "openKnown": false,
+   "close": 50,
+   "issued": 1030,
+   "debit": 0,
+   "run": 0,
+   "net": 1030,
+   "used": 980,
+   "bad": ""
+  },
+  "calc": "ISSUED 1,030 − CLOSING 50 = 980 L"
+ },
+ {
+  "x": {},
+  "issued": 470,
+  "debit": 0,
+  "run": 0,
+  "out": {
+   "kind": "est",
+   "open": 0,
+   "openKnown": false,
+   "close": "",
+   "issued": 470,
+   "debit": 0,
+   "run": 0,
+   "net": 470,
+   "used": 470,
+   "bad": ""
+  },
+  "calc": "ISSUED 470 L"
+ },
+ {
+  "x": null,
+  "issued": 0,
+  "debit": 0,
+  "run": 0,
+  "out": {
+   "kind": "est",
+   "open": 0,
+   "openKnown": false,
+   "close": "",
+   "issued": 0,
+   "debit": 0,
+   "run": 0,
+   "net": 0,
+   "used": 0,
+   "bad": "zero"
+  },
+  "calc": "ISSUED 0 L"
+ },
+ {
+  "x": {
+   "open": {
+    "physical": 45.8
+   }
+  },
+  "issued": 830.7,
+  "debit": 0,
+  "run": 108.65,
+  "out": {
+   "kind": "est",
+   "open": 45.8,
+   "openKnown": true,
+   "close": "",
+   "issued": 830.7,
+   "debit": 0,
+   "run": 108.65,
+   "net": 722.05,
+   "used": 722.05,
+   "bad": ""
+  },
+  "calc": "ISSUED 830.7 − RUN DEBITED 108.65 = 722.05 L"
+ },
+ {
+  "x": {
+   "start": true,
+   "close": {
+    "physical": 45.8
+   }
+  },
+  "issued": 870,
+  "debit": 0,
+  "run": 96.8,
+  "out": {
+   "kind": "actual",
+   "open": 0,
+   "openKnown": true,
+   "close": 45.8,
+   "issued": 870,
+   "debit": 0,
+   "run": 96.8,
+   "net": 773.2,
+   "used": 727.4,
+   "bad": ""
+  },
+  "calc": "OPENING 0 + ISSUED 870 − RUN DEBITED 96.8 − CLOSING 45.8 = 727.4 L"
+ },
+ {
+  "x": {
+   "open": {
+    "physical": 10
+   },
+   "close": {
+    "physical": 200
+   }
+  },
+  "issued": 100,
+  "debit": 0,
+  "run": 0,
+  "out": {
+   "kind": "actual",
+   "open": 10,
+   "openKnown": true,
+   "close": 200,
+   "issued": 100,
+   "debit": 0,
+   "run": 0,
+   "net": 100,
+   "used": -90,
+   "bad": "neg"
+  },
+  "calc": "OPENING 10 + ISSUED 100 − CLOSING 200 = -90 L"
+ },
+ {
+  "x": {
+   "open": {
+    "physical": 0
+   },
+   "close": {
+    "physical": 0
+   }
+  },
+  "issued": 100,
+  "debit": 40,
+  "run": 10,
+  "out": {
+   "kind": "actual",
+   "open": 0,
+   "openKnown": true,
+   "close": 0,
+   "issued": 100,
+   "debit": 40,
+   "run": 10,
+   "net": 50,
+   "used": 50,
+   "bad": ""
+  },
+  "calc": "OPENING 0 + ISSUED 100 − DEBIT BASIS 40 − RUN DEBITED 10 − CLOSING 0 = 50 L"
+ },
+ {
+  "x": {
+   "open": {
+    "physical": ""
+   },
+   "close": {
+    "physical": 5
+   }
+  },
+  "issued": 100,
+  "debit": 0,
+  "run": 0,
+  "out": {
+   "kind": "est",
+   "open": 0,
+   "openKnown": false,
+   "close": 5,
+   "issued": 100,
+   "debit": 0,
+   "run": 0,
+   "net": 100,
+   "used": 95,
+   "bad": ""
+  },
+  "calc": "ISSUED 100 − CLOSING 5 = 95 L"
+ }
+]

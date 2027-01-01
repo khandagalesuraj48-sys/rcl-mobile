@@ -112,6 +112,7 @@ Future<String> savedBillLogSheets(Session s, Map b, Map data, SavedLog x, {Strin
         ])) as Map? ??
         extra;
   } catch (_) {/* the bill part without debit / BOQ */}
+  if (data['avgTank'] == null) extra = {...extra}..remove('avgChecks');      // (3.276.0, update-397) a bill submitted before keeps its average
   final sheets = billLogSheets(s, bd, x.rows, '${b['from']}', '${b['to']}', extra, logo: logo);
   return sheets.isEmpty ? '' : x.note + sheets;
 }

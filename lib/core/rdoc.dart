@@ -165,6 +165,8 @@ String dmy(dynamic key) {
 }
 
 /* ---- cells ---- */
+/// (3.276.0, Mechanical update-397) under an average: how it was worked out – the server's words (opening + issued − closing, or "Estimated …").
+String avgNoteOf(Map r) => blankV(r['avgNote']) ? '' : '\n(${r['avgNote']})';
 RCell tc(dynamic v, {bool bold = false, String tone = ''}) => RCell('${v ?? ''}', bold: bold, tone: tone);
 RCell nc(dynamic v, {bool bold = false, String tone = '', String Function(dynamic)? show}) => RCell((show ?? fmt)(v), n: true, bold: bold, tone: tone, value: blankV(v) ? null : nOf(v));
 RCell mc(dynamic v, {bool bold = false}) => RCell(money(v), n: true, bold: bold, value: blankV(v) ? null : nOf(v));

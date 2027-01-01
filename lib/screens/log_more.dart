@@ -350,7 +350,7 @@ class _LogFindScreenState extends State<LogFindScreen> {
         Text([if ((asNum(x['km']) ?? 0) != 0) 'KM ${fmt(x['km'])}', if ((asNum(x['hr']) ?? 0) != 0) 'Hrs ${fmt(x['hr'])}', 'Issued ${fmt(x['issued'])} L', 'As per standard ${fmt(x['consumed'])} L'].join(' · '),
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
         Text(
-          'More / (Less): ${diff == '' || diff == null ? '–' : '${(asNum(diff) ?? 0) > 0 ? '+' : ''}${fmt(diff)} L'} · Average: ${jsTrue(x['average']) ? x['average'] : '–'} · Standard: ${std.isEmpty ? '–' : std}',
+          'More / (Less): ${diff == '' || diff == null ? '–' : '${(asNum(diff) ?? 0) > 0 ? '+' : ''}${fmt(diff)} L'} · Average: ${jsTrue(x['average']) ? x['average'] : '–'}${'${x['avgNote'] ?? ''}'.isEmpty ? '' : ' (${x['avgNote']})'} · Standard: ${std.isEmpty ? '–' : std}',
           style: TextStyle(fontSize: 13, color: (asNum(diff) ?? 0) > 0 ? C.red : C.ink),
         ),
       ]),

@@ -599,7 +599,7 @@ class _BillMakeScreenState extends State<BillMakeScreen> {
         } catch (_) {
           lb = '';
         }
-        if (lb.isEmpty) lb = l == null ? '' : billLogSheets(s, {...data, 'company': b['company']}, l.rows, l.from, l.to, l.extra, logo: logo);
+        if (lb.isEmpty) lb = l == null ? '' : billLogSheets(s, {...data, 'company': b['company']}, l.rows, l.from, l.to, data['avgTank'] == null ? ({...l.extra}..remove('avgChecks')) : l.extra, logo: logo); // (3.276.0, update-397) a bill submitted before keeps its average
         if (lb.isNotEmpty) anyLb = true;
         pages.write(billSheets(data, '', logo: logo) + lb);
       }

@@ -258,7 +258,7 @@ final kDieselReports = <ReportDef>[
             RCell(n(r['rent']), n: true, value: r['rent']), RCell(q(r['issued']), n: true, value: r['issued']), RCell(n(r['dieselCost']), n: true, value: r['dieselCost']), RCell(n(r['maint']), n: true, value: r['maint']),
             RCell(nOf(r['recover']) != 0 ? '− ${money(r['recover'])}' : '–', n: true, value: r['recover']), mc(r['net'], bold: true),
             RCell(blankV(r['perHr']) ? '–' : money(r['perHr']), n: true, value: r['perHr']), RCell(blankV(r['perKm']) ? '–' : money(r['perKm']), n: true, value: r['perKm']),
-            tc('${blankV(r['actualAvg']) ? '–' : fmt(r['actualAvg'])} / ${nOf(r['stdAvg']) != 0 ? fmt(r['stdAvg']) : '–'} ${r['avgUnit'] ?? ''}'),
+            tc('${blankV(r['actualAvg']) ? '–' : fmt(r['actualAvg'])} / ${nOf(r['stdAvg']) != 0 ? fmt(r['stdAvg']) : '–'} ${r['avgUnit'] ?? ''}${avgNoteOf(r)}'),
           ]));
           rows.add(RRow([const RCell(''), RCell(how(r), span: 15, tone: 'muted')]));
         }
@@ -714,7 +714,7 @@ final kDieselReports = <ReportDef>[
         for (final r in rs) {
           rows.add(RRow([
             sc(++no), tc(r['no'], bold: true), tc(r['type']), tc(r['unit']), nc(r['fills']), nc(r['runs']), RCell(blankV(r['km']) ? '–' : fmt(r['km']), n: true, value: r['km']), RCell(blankV(r['hr']) ? '–' : fmt(r['hr']), n: true, value: r['hr']), nc(r['used'], bold: true),
-            tc(blankV(r['actual']) ? '–' : r['actual'], bold: true), tc(blankV(r['std']) ? '–' : r['std']), RCell(blankV(r['expected']) ? '–' : fmt(r['expected']), n: true, value: r['expected']),
+            tc('${blankV(r['actual']) ? '–' : r['actual']}${avgNoteOf(r)}', bold: true), tc(blankV(r['std']) ? '–' : r['std']), RCell(blankV(r['expected']) ? '–' : fmt(r['expected']), n: true, value: r['expected']),
             RCell(blankV(r['excess']) ? '–' : signed(r['excess']), n: true, tone: nOf(r['excess']) > 0 ? 'bad' : nOf(r['excess']) < 0 ? 'good' : '', value: r['excess']), RCell(blankV(r['pct']) ? '–' : pct(r['pct']), n: true), tc(r['status'], bold: true, tone: tone['${r['statusCode']}'] ?? 'muted'),
           ]));
         }
@@ -855,7 +855,7 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', Strin
         if (withAvg) tc('${two(r['tKm'], r['tHr'], r['unit']).isEmpty && !blankV(r['mm']) ? '–' : two(r['tKm'], r['tHr'], r['unit'])}${blankV(r['mm']) ? '' : '\n${r['mm'] == 'verify' ? '⚠ ' : ''}${blankV(r['mmText']) ? 'Check reading' : r['mmText']}'}', bold: true),
         for (final v in ds) RCell(nOf(v) != 0 ? fmt(v) : '', n: true, value: nOf(v) != 0 ? nOf(v) : null),
         nc(r['total'], bold: true),
-        if (withAvg) tc(blankV(r['actual']) ? '–' : r['actual'], bold: true),
+        if (withAvg) tc('${blankV(r['actual']) ? '–' : r['actual']}${avgNoteOf(r)}', bold: true),
         if (withAvg) tc(blankV(r['standard']) ? '–' : r['standard']),
         if (withAvg) tc(blankV(r['status']) ? '–' : r['status'], bold: true, tone: tone['${r['statusCode']}'] ?? 'muted'),
       ]));
@@ -923,9 +923,9 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', Strin
         n++;
         final st = blankV(r['status']) ? (blankV(r['statusNote']) ? 'No status' : '${r['statusNote']}') : '${r['status']}';
         srows.add(RShareRow(['$n', '${r['id']}', [if (r['name'] != null && r['name'] != r['id']) '${r['name']}', if (!blankV(r['type'])) '${r['type']}'].join(' · '), '${r['ownership'] ?? ''}', fmt(r['total']),
-          blankV(r['actual']) ? '–' : '${r['actual']}', blankV(r['standard']) ? '–' : '${r['standard']}', st], tone: avgCode(r)));
+          blankV(r['actual']) ? '–' : '${r['actual']}${r['avgKind'] == 'est' ? ' (est.)' : ''}', blankV(r['standard']) ? '–' : '${r['standard']}', st], tone: avgCode(r)));
         final hot = b.$1 == 'bad' || b.$1 == 'more';
-        txt.add('$n. *${r['id']}*${blankV(r['type']) ? '' : ' (${r['type']})'} – Actual ${blankV(r['actual']) ? '–' : r['actual']} · Std ${blankV(r['standard']) ? '–' : r['standard']} – ${hot ? '*$st*' : st}');
+        txt.add('$n. *${r['id']}*${blankV(r['type']) ? '' : ' (${r['type']})'} – Actual ${blankV(r['actual']) ? '–' : '${r['actual']}${r['avgKind'] == 'est' ? ' (estimated)' : ''}'} · Std ${blankV(r['standard']) ? '–' : r['standard']} – ${hot ? '*$st*' : st}');
       }
     }
     if (shownRows.isEmpty) {
