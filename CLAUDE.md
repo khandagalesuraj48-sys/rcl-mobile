@@ -1168,4 +1168,5 @@ Store; the short version:
 ## 3.276.0 – the diesel average on the diesel USED (01-01-2027, Mechanical update-397 – live first)
 * His approved brief: opening + issued − closing, both found at the tank checks; not known = "Estimated – Actual Tank Check Not Available", never 0. `lb_print.dart` `tankUse` / `tankUseCalc` = the web's and the server's (`web_avg.json`, `web_avg_sheets.json` – made by the web); the reports show the server's `avgNote` (`avgNoteOf` in rdoc.dart).
   **A NEW place that shows an average** shows its note too. A saved bill without `avgTank` prints its average of before. No money reads it.
-* What's new 96. Test: `test/actual_average_test.dart`. NOT checked on a real phone.
+* Status (the server's `statusCode`): `est` "Estimated – Unverified" has its own card, part and tone (report_defs.dart) – never Good / Very good without both tank checks; diesel used of 0 or less = "Check reading – Invalid data"; an estimated alert says "(estimated)".
+* What's new 96. Tests: `test/actual_average_test.dart`, `test/avg_share_test.dart`. NOT checked on a real phone.

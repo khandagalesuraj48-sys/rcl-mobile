@@ -1269,7 +1269,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ? 'no diesel'
                     : (asNum(m['std']) ?? 0) == 0
                         ? '${lbN(m['issued'])} L · no standard set'
-                        : '${lbN(m['issued'])} L · ${high ? 'High +${lbN(m['extraPct'])}%' : 'OK'} · average ${'${m['actualAvg'] ?? ''}'.isEmpty ? '–' : lbN(m['actualAvg'], 2)} ${m['avgUnit']} · standard ${lbN(m['stdAvg'], 2)}${'${m['avgNote'] ?? ''}'.isEmpty ? '' : '\n${m['avgNote']}'}',
+                        : '${lbN(m['issued'])} L · ${lbDieselWord(m)} · average ${'${m['actualAvg'] ?? ''}'.isEmpty ? '–' : lbN(m['actualAvg'], 2)} ${m['avgUnit']} · standard ${lbN(m['stdAvg'], 2)}${'${m['avgNote'] ?? ''}'.isEmpty ? '' : '\n${m['avgNote']}'}',
                 style: TextStyle(fontSize: 13, color: high ? C.red : C.ink, fontWeight: high ? FontWeight.w600 : FontWeight.w400),
               ),
               if ('${m['lastLog'] ?? ''}'.isNotEmpty) Text('last work ${showDate('${m['lastLog']}')}', style: const TextStyle(fontSize: 13, color: C.faint)),

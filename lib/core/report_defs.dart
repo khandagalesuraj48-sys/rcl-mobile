@@ -702,7 +702,7 @@ final kDieselReports = <ReportDef>[
     pic: 'bar_chart',
     portrait: false,
     filters: const ['range', 'owns'],
-    note: 'For the chosen dates: all diesel issued, and all KM / Hrs from the Log Book, added up per machinery – the actual average compared with the Standard Average in Master. Within 10% of the standard = Good; 10–30% less diesel = Very good; 10–30% more = More diesel; over 30% more = Bad; over 30% less = Check reading (too good to be true – usually a reading).',
+    note: 'For the chosen dates: the diesel used – opening + issued − closing, as found at the tank checks – and all KM / Hrs from the Log Book, added up per machinery – the actual average compared with the Standard Average in Master. Within 10% of the standard = Good; 10–30% less diesel = Very good; 10–30% more = More diesel; over 30% more = Bad; over 30% less = Check reading (too good to be true – usually a reading). No tank check = Estimated – Unverified, never Good / Very good.',
     build: (d) {
       final gs = listOf(d['groups']), tot = mapOf(d['total']);
       const tone = {'bad': 'bad', 'more': 'warn', 'ok': 'good', 'less': 'good', 'check': 'info'};
@@ -725,7 +725,7 @@ final kDieselReports = <ReportDef>[
         portrait: false,
         file: _file('Actual_vs_Standard', d),
         meta: _meta(d, '${tot['machines'] ?? 0} machinery  |  ${tot['excessCount'] ?? 0} with more diesel than the standard  |  ${tot['checkCount'] ?? 0} to check'),
-        kpis: [('Diesel issued', '${fmt(tot['issuedAll'])} Ltr'), ('As per standard', '${fmt(tot['expected'])} Ltr'), ('More / (Less)', '${signed(tot['excess'])} Ltr'), ('More diesel / Bad', '${tot['excessCount'] ?? 0}'), ('Check reading', '${tot['checkCount'] ?? 0}')],
+        kpis: [('Diesel issued', '${fmt(tot['issuedAll'])} Ltr'), ('As per standard', '${fmt(tot['expected'])} Ltr'), ('More / (Less)', '${signed(tot['excess'])} Ltr'), ('More diesel / Bad', '${tot['excessCount'] ?? 0}'), ('Check reading', '${tot['checkCount'] ?? 0}'), ('Estimated – Unverified', '${tot['estCount'] ?? 0}')],
         blocks: [
           RTable(sheet: 'Average', head: const ['Sr', 'Machinery', 'Type', 'Unit', 'Diesel entries', 'Log Book days', 'KM run', 'Hrs run', 'Diesel issued (L)', 'Actual average', 'Standard', 'Diesel as per std (L)', 'More / (Less) L', '%', 'Status'], numCols: const {4, 5, 6, 7, 8, 11, 12, 13}, rows: rows, foot: [
             RRow([const RCell('Total', bold: true, span: 8), nc(tot['issuedAll']), const RCell(''), const RCell(''), nc(tot['expected']), RCell(signed(tot['excess']), n: true, value: tot['excess']), const RCell(''), const RCell('')], kind: RKind.grand),
@@ -789,10 +789,10 @@ final kDailyReport = ReportDef(
  * diesel, Good, Very good, Check reading, No status – Bad, More diesel, Good and Very good by the server's % (the litres against the standard –
  * km/L and L/hr alike), the highest first; Check reading the most doubtful first; No status as listed. The screen, Excel, the print, the PDF
  * and the WhatsApp message all take it. Nothing is asked of the server for a card. */
-const kAvgParts = [('bad', 'Bad (over 30% more diesel)'), ('more', 'More diesel (10–30%)'), ('ok', 'Good'), ('less', 'Very good'), ('check', 'Check reading'), ('na', 'No status (no readings)')];
-const kAvgCards = {'bad': ['bad'], 'more': ['more'], 'good': ['ok', 'less'], 'check': ['check'], 'na': ['na']};
-const kAvgCardT = {'bad': 'Bad (over 30% more diesel)', 'more': 'More diesel (10–30%)', 'good': 'Good / Very good', 'check': 'Check reading', 'na': 'No status (no readings)'};
-const _avgFileT = {'bad': 'Bad', 'more': 'More_diesel', 'good': 'Good', 'check': 'Check_reading', 'na': 'No_status'};
+const kAvgParts = [('bad', 'Bad (over 30% more diesel)'), ('more', 'More diesel (10–30%)'), ('ok', 'Good'), ('less', 'Very good'), ('check', 'Check reading / Invalid data'), ('est', 'Estimated – Unverified (no tank check)'), ('na', 'No status (no readings)')];
+const kAvgCards = {'bad': ['bad'], 'more': ['more'], 'good': ['ok', 'less'], 'check': ['check'], 'est': ['est'], 'na': ['na']};
+const kAvgCardT = {'bad': 'Bad (over 30% more diesel)', 'more': 'More diesel (10–30%)', 'good': 'Good / Very good', 'check': 'Check reading / Invalid data', 'est': 'Estimated – Unverified (no tank check)', 'na': 'No status (no readings)'};
+const _avgFileT = {'bad': 'Bad', 'more': 'More_diesel', 'good': 'Good', 'check': 'Check_reading', 'est': 'Estimated', 'na': 'No_status'};
 
 String avgCode(Map r) => kAvgParts.any((p) => p.$1 == '${r['statusCode'] ?? ''}') ? '${r['statusCode']}' : 'na';
 
@@ -900,7 +900,7 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', Strin
   final vTot = r2(shownRows.fold<num>(0, (a, r) => a + nOf(r['total'])));
   final label = isAll ? 'All' : kAvgCardT[picked]!;
   final order = isAll ? 'in parts, Bad first, highest % first' : picked == 'na' ? 'as listed' : picked == 'check' ? 'most doubtful first' : 'highest % first';
-  final line = isAll ? 'All ${all.length} machinery – Bad first, then More diesel, Good, Very good, Check reading, No status (highest % first)' : '${shownRows.length} of ${all.length} machinery · $order';
+  final line = isAll ? 'All ${all.length} machinery – Bad first, then More diesel, Good, Very good, Check reading, Estimated, No status (highest % first)' : '${shownRows.length} of ${all.length} machinery · $order';
   // (3.230.0) what Share carries: the PDF's lines and the WhatsApp message – the same machinery, the same order
   RShare? share;
   if (withAvg) {
@@ -958,10 +958,10 @@ RDoc monthlyDoc(Map<String, dynamic> d, bool withAvg, {String sel = 'all', Strin
     meta: '$filterText  |  Generated ${d['generated'] ?? ''}',
     kpis: [
       ('Total diesel', '${fmt(d['total'])} Ltr'), ('Machinery', '${d['machines'] ?? 0}'),
-      if (withAvg) ...[('Bad (over 30% more diesel)', '${cnt('bad')}'), ('More diesel (10–30%)', '${cnt('more')}'), ('Good / Very good', '${cnt('ok') + cnt('less')}'), ('Check reading', '${cnt('check')}'), ('No status (no readings)', '${cnt('na')}')]
+      if (withAvg) ...[('Bad (over 30% more diesel)', '${cnt('bad')}'), ('More diesel (10–30%)', '${cnt('more')}'), ('Good / Very good', '${cnt('ok') + cnt('less')}'), ('Check reading / Invalid data', '${cnt('check')}'), ('Estimated – Unverified (no tank check)', '${cnt('est')}'), ('No status (no readings)', '${cnt('na')}')]
       else ...[('Entries', '${d['entries'] ?? 0}'), for (final g in gs) ('${g['ownership']}', fmt(g['total']))],
     ],
-    kpiKeys: withAvg ? const ['all', 'all', 'bad', 'more', 'good', 'check', 'na'] : const [],
+    kpiKeys: withAvg ? const ['all', 'all', 'bad', 'more', 'good', 'check', 'est', 'na'] : const [],
     picked: withAvg ? picked : '',
     shown: withAvg && gs.isNotEmpty ? 'Showing $label – $line' : '',
     share: gs.isNotEmpty ? share : null,

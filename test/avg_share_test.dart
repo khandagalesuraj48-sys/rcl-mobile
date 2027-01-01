@@ -98,13 +98,13 @@ void main() {
       '## More diesel (10–30%) – 1', 'U359-M1',
       '## Good – 1', 'U359-G1',
       '## Very good – 1', 'U359-V1',
-      '## Check reading – 1', 'U359-C1',
+      '## Check reading / Invalid data – 1', 'U359-C1',
       '## No status (no readings) – 1', 'U359-N1',
       'Own total', 'Rental total',
       '= Day total – all machinery 341',
     ]);
-    expect(d.kpis.map((k) => k.$2).toList(), ['341 Ltr', '8', '3', '1', '2', '1', '1']);
-    expect(d.kpiKeys, ['all', 'all', 'bad', 'more', 'good', 'check', 'na']);
+    expect(d.kpis.map((k) => k.$2).toList(), ['341 Ltr', '8', '3', '1', '2', '1', '0', '1']);
+    expect(d.kpiKeys, ['all', 'all', 'bad', 'more', 'good', 'check', 'est', 'na']);
     expect(d.picked, 'all');
     expect(d.shown, startsWith('Showing All – All 8 machinery – Bad first'));
     expect(d.file, 'RCL_Diesel_Average_2026-11-01_to_2026-11-30', reason: 'the file of before for All');
@@ -125,7 +125,7 @@ void main() {
     expect(bad.file, 'RCL_Diesel_Average_Bad_2026-11-01_to_2026-11-30');
     expect(bad.kpis[2].$2, '3', reason: 'the cards still count the whole report');
     expect(lines(monthlyDoc(fx(), true, sel: 'good')), ['## Good – 1', 'U359-G1', '## Very good – 1', 'U359-V1', '= Total of these 2 machinery 46']);
-    expect(lines(monthlyDoc(fx(), true, sel: 'check')), ['## Check reading – 1', 'U359-C1', '= Total of these 1 machinery 15']);
+    expect(lines(monthlyDoc(fx(), true, sel: 'check')), ['## Check reading / Invalid data – 1', 'U359-C1', '= Total of these 1 machinery 15']);
     expect(lines(monthlyDoc(fx(), true, sel: 'nothing')).first, '## Bad (over 30% more diesel) – 3', reason: 'an unknown card = All');
   });
 
@@ -139,7 +139,7 @@ void main() {
     expect(txt.first, '*Monthly Diesel & Average – All*');
     expect(txt[1], 'Rachana Construction Limited · Site: VTR · 01-11-2026 to 30-11-2026');
     final heads = [for (final l in txt) if (l.startsWith('*') && l.contains(' – ') && !l.startsWith('*Monthly')) l];
-    expect(heads, ['*Bad (over 30% more diesel) – 3*', '*More diesel (10–30%) – 1*', '*Good – 1*', '*Very good – 1*', '*Check reading – 1*', '*No status (no readings) – 1*']);
+    expect(heads, ['*Bad (over 30% more diesel) – 3*', '*More diesel (10–30%) – 1*', '*Good – 1*', '*Very good – 1*', '*Check reading / Invalid data – 1*', '*No status (no readings) – 1*']);
     expect(txt, contains('1. *U359-B1* (Tipper) – Actual 2 km/L · Std 4 km/L – *Bad – 100% more diesel*'));
     expect(txt, contains('5. *U359-G1* (Tipper) – Actual 4 km/L · Std 4 km/L – Good'));
     expect(txt, contains('Total diesel of these: 341 Ltr'));

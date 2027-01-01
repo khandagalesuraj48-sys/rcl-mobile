@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rcl_mobile/core/dash.dart';
 import 'package:rcl_mobile/core/lb_print.dart';
+import 'package:rcl_mobile/core/report_defs.dart';
 
 void main() {
   test('tankUse = the web\'s and the server\'s', () {
@@ -37,5 +39,23 @@ void main() {
       expect(cells(rowsOf(c['rows'] as List), master, extra, '${a['from']}', '${a['to']}'), w['cells'], reason: '${w['name']} – ${w['way']}');
     }
     expect(want.length, greaterThan(20));
+  });
+
+  test('no tank check = "Estimated – Unverified": its own part and card, never under Good / Very good; the Dashboard never says OK for it', () {
+    final d = jsonDecode(File('test/fixtures/reports/avg359.json').readAsStringSync()) as Map<String, dynamic>;
+    final rows = [for (final g in d['groups'] as List) ...((g as Map)['rows'] as List).cast<Map>()];
+    for (final r in rows.where((r) => r['statusCode'] == 'ok' || r['statusCode'] == 'less')) {
+      r.addAll(<String, dynamic>{'estCode': r['statusCode'], 'statusCode': 'est', 'status': 'Estimated – Unverified', 'avgKind': 'est', 'avgNote': 'Estimated – Actual Tank Check Not Available – 25 L issued'});
+    }
+    final a = monthlyDoc(d, true);
+    String kpi(String k) => '${a.kpis[a.kpiKeys.indexOf(k)].$2}';
+    expect([kpi('good'), kpi('est'), a.kpis.length], ['0', '2', a.kpiKeys.length]);
+    final e = monthlyDoc(d, true, sel: 'est');
+    expect(e.shown, startsWith('Showing Estimated – Unverified'));
+    expect(e.share!.text, allOf(contains('*Estimated – Unverified (no tank check) – 2*'), contains('(estimated)'), isNot(contains('Very good'))));
+    expect(e.share!.file, startsWith('Diesel_Average_Estimated_'));
+    Map<String, dynamic> m(String flag, num pct, num extra) => {'avgFlag': flag, 'extraPct': pct, 'extra': extra};
+    expect([lbDieselWord(m('est', -20, -30)), lbDieselWord(m('est', 34, 60)), lbDieselWord(m('invalid', 0, 0)), lbDieselWord(m('', 34, 60)), lbDieselWord(m('', -5, -3))],
+        ['Estimated – Unverified', 'Estimated – Unverified (+34%)', 'Check reading – Invalid data', 'High +34%', 'OK']);
   });
 }

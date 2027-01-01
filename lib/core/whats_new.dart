@@ -28,12 +28,12 @@ const kNews = <News>[
   News(96, '01-01-2027', [
     'Diesel average is now on the diesel used: opening + issued − what was found in the tank at the end.',
     'The working is written under the average in the Log Book print and in the reports.',
-    'No tank check: the average is marked “Estimated – Actual Tank Check Not Available”.',
+    'No tank check: the average is “Estimated – Unverified” – never shown as Good.',
     'Bills already submitted open and print exactly as they were.',
   ], [
     'Diesel average आता वापरलेल्या diesel वर येतो: opening + दिलेले − शेवटी tank मध्ये मोजलेले.',
     'Log Book print आणि reports मध्ये average खाली त्याचा हिशोब दिसतो.',
-    'Tank check नसेल तर average खाली “Estimated” असे स्पष्ट लिहिलेले असते.',
+    'Tank check नसेल तर average “Estimated – Unverified” – तो Good म्हणून कधीच दिसत नाही.',
     'आधी submit झालेली bills जशी होती तशीच उघडतात आणि print होतात.',
   ]),
   News(95, '01-01-2027', [
