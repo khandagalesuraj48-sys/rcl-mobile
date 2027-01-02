@@ -44,7 +44,7 @@ import '../ui/t.dart';
 import '../ui/design.dart';
 import '../ui/blue.dart';
 import '../ui/widgets.dart';
-import 'att_policy.dart' show LeaveCal, askSpecial, bothWords, emergencyLink, leaveFirst, specialCard;
+import 'att_policy.dart' show LeaveCal, SpecialAskScreen, askSpecial, bothWords, emergencyLink, leaveFirst, specialCard;
 import 'attach_box.dart' show pickAttFiles;
 import 'attend_reqs.dart';
 import 'hr_me.dart' show docReady;
@@ -1095,7 +1095,7 @@ String _range(Object? from, Object? to, Object? days) {
     'refused' => _t('Rejected', 'नाकारली'),
     'shortened' => _t('Made shorter', 'दिवस कमी केले'),
     'extended' => _t('Extension requested', 'दिवस वाढवले – वाढीव दिवसांचा अर्ज'),
-    'edited' => h['give'] == true ? _t('Days changed during approval', 'मंजूर करताना दिवस बदलले') : _t('Changed by HR', 'HR office ने बदलली'),
+    'edited' => h['give'] == true ? _t('Days changed during approval', 'मंजूर करताना दिवस बदलले') : h['self'] == true ? _t('Edited', 'बदल केला') : _t('Changed by HR', 'HR office ने बदलली'),
     'deleted' => _t('Deleted', 'Delete केली'),
     _ => k,
   };
@@ -1161,6 +1161,12 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
     if (j == null || !mounted) return;
     final c = j['changed'] is Map ? j['changed'] as Map : const {};
     Navigator.of(context).pop('${c['kind']}' == 'longer' ? _t('Extension sent for approval', 'वाढीव दिवस मंजुरीसाठी पाठवले') : _t('Leave shortened', 'रजेचे दिवस कमी केले'));
+  }
+
+  // (3.278.0 – his words: "ethe delete edit cha option de") his emergency leave while it waits: everything he wrote
+  Future<void> _editSpecial() async {
+    final ok = await Navigator.of(context).push<bool>(hrRoute<bool>(SpecialAskScreen(ask: widget.ask, kind: 'leave', today: widget.today, edit: q))) ?? false;
+    if (ok && mounted) Navigator.of(context).pop(_t('Changes saved', 'बदल save झाले'));
   }
 
   Future<void> _papers() async {
@@ -1246,7 +1252,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
         ]),
         if (err.isNotEmpty) InfoLine(err, bad: true, help: false, key: const Key('lvd-err')),
         const SizedBox(height: 12),
-        if (_can['change'] == true) ...[hrButton('Change days', 'दिवस बदला', key: const Key('lvd-change'), onTap: busy ? null : _change), const SizedBox(height: 10)],
+        if (q['edit'] is Map) ...[hrButton('Edit', 'बदला', key: const Key('lvd-edit'), onTap: busy ? null : _editSpecial), const SizedBox(height: 10)] else if (_can['change'] == true) ...[hrButton('Change days', 'दिवस बदला', key: const Key('lvd-change'), onTap: busy ? null : _change), const SizedBox(height: 10)],
         if (_can['delete'] == true)
           FilledButton.icon(
             key: const Key('lvd-delete'),

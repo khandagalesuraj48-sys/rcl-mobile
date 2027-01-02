@@ -1,19 +1,16 @@
-# 3.277.0
+# 3.278.0
 <en-US>
-• Each module shows only its own notifications: HR in HR, Vehicle in Vehicle.
-• This covers the pop-up cards, the list, the bell count, "Waiting for you" and Clear all.
-• Another module's notification still comes in the phone's notification bar and opens its own page.
-• Overtime can be entered for every machinery where it is on in Asset Master – by hours too, not only by KM.
+• Emergency leave: you can now edit it (dates, full or half day, cause, reason) or delete it while it waits for approval.
+• The approver's question and your reply stand on the emergency leave too.
+• A leave can be asked on a weekly off or a holiday; your balance is not reduced for it.
 </en-US>
 <mr-IN>
-• प्रत्येक module मध्ये फक्त त्याच्याच सूचना: HR मध्ये HR च्या, Vehicle मध्ये Vehicle च्या.
-• Pop-up cards, यादी, bell वरचा आकडा, "Waiting for you" आणि Clear all – सगळीकडे.
-• दुसऱ्या module ची सूचना phone च्या notification bar मध्ये येते आणि तिचे page उघडते.
-• Asset Master मध्ये Overtime सुरू असलेल्या प्रत्येक machinery ला ओव्हरटाइम टाकता येतो.
+• तातडीची रजा: मंजुरी बाकी असेपर्यंत ती Edit (तारखा, पूर्ण/अर्धा दिवस, कारण) किंवा Delete करता येते.
+• मंजूर करणाऱ्याचा प्रश्न आणि तुमचे उत्तर तातडीच्या रजेवरही दिसते.
+• Weekly off किंवा holiday च्या दिवशीही रजेचा अर्ज करता येतो; balance कमी होत नाही.
 </mr-IN>
 <hi-IN>
-• हर module में सिर्फ उसी की सूचनाएँ: HR में HR की, Vehicle में Vehicle की.
-• Pop-up cards, सूची, bell की गिनती, "Waiting for you" और Clear all – सब जगह.
-• दूसरे module की सूचना phone के notification bar में आती है और उसका page खुलता है.
-• Asset Master में Overtime चालू हो तो हर machinery का ओवरटाइम डाला जा सकता है.
+• आपातकालीन छुट्टी: मंज़ूरी बाकी रहने तक उसे Edit (तारीखें, पूरा/आधा दिन, कारण) या Delete कर सकते हैं.
+• मंज़ूर करने वाले का सवाल और आपका जवाब आपातकालीन छुट्टी पर भी दिखता है.
+• Weekly off या holiday के दिन भी छुट्टी माँग सकते हैं; balance कम नहीं होता.
 </hi-IN>
