@@ -1902,6 +1902,50 @@ void main() {
     expect(find.text('Log Book saved'), findsOneWidget);
   });
 
+  for (final hr in [false, true]) {
+    testWidgets('(3.277.0, update-398) an excavator on Hrs with Overtime ticked: ${hr ? 'its BOQ pays per hour – no "+ Overtime"' : '"+ Overtime" – its own hours stay; its From – To is sent'}', (t) async {
+      phone(t);
+      final srv = FakeServer()
+        ..perms['Log Book'] = 'Edit'
+        ..lbBoqHr = hr;
+      srv.master[0]['overtime'] = true;
+      final s = await ready(t, srv);
+      await t.pumpWidget(RclApp(session: s));
+      await net(t);
+      await t.tap(find.text('Logbook').last);
+      await net(t);
+      await t.tap(find.text('New Entry'));
+      await net(t);
+      await t.tap(find.text('Pick the machinery'));
+      await settle(t, 800);
+      await t.tap(find.text('Sany 210 (No.1)').last);
+      await net(t);
+      await t.enterText(find.widgetWithText(TextField, 'Close'), '4708');
+      await settle(t, 300);
+      expect(find.text('Work: 8 hr'), findsOneWidget);
+      if (hr) {
+        expect(find.byKey(const Key('lg-ot-add')), findsNothing);
+        return;
+      }
+      await t.scrollUntilVisible(find.byKey(const Key('lg-ot-add')), 200, scrollable: find.byType(Scrollable).first);
+      await tapK(t, 'lg-ot-add');
+      await settle(t, 300);
+      for (final k in ['lg-ot-otA', 'lg-ot-otB']) {
+        await tapK(t, k);
+        await settle(t, 500);
+        await t.tap(find.text('OK'));
+        await settle(t, 400);
+      }
+      expect(find.text('= 2 hr overtime'), findsOneWidget);
+      await t.scrollUntilVisible(find.text('Save Log Book'), 300, scrollable: find.byType(Scrollable).first);
+      await t.tap(find.text('Save Log Book'));
+      await net(t);
+      final row = srv.logSaved.single;
+      expect([row['mode'], row['openingHr'], row['closingHr']], ['Hrs', 4700, 4708]);
+      expect(row['items'], {'_otT': '18:00-20:00'});
+    });
+  }
+
   testWidgets('(3.225.0, update-357) a car ticked whose BOQ has no works: its From – To alone is sent; × takes it off', (t) async {
     phone(t);
     final srv = FakeServer()..perms['Log Book'] = 'Edit';

@@ -77,6 +77,7 @@ class FakeServer {
   /// (3.31.2 – update-143) the date and shift asked for is already saved: the server's prefill says so (addTo) and the save adds to it
   Map<String, dynamic>? addTo;
   List<Map<String, dynamic>>? lbBoq; // (3.224.0, Mechanical update-355) the BOQ items of a new Log Book entry (none = no BOQ)
+  bool lbBoqHr = false; // (3.277.0, Mechanical update-398) the BOQ of that date pays per hour
   String newPassword = '';
   String expireOnce = ''; // an action that first answers SESSION_EXPIRED (a Mechanical sign-in that ended)
   // (3.132.0, Mechanical update-263) THE SMART LOG BOOK: on (the site's step 1zo run) or not (Unknown action – Home as before); his
@@ -3700,7 +3701,7 @@ class FakeServer {
           final no = a[0] as String, askAdd = a.length > 3 && a[3] is Map && (a[3] as Map)['add'] == 1;      // (3.31.2: the app asks for the "add" answer)
           if (addTo != null && !askAdd) throw StateError('getLogRowPrefill without {add: 1}');
           return _j({'result': {'machine': {'id': no}, 'problem': '', 'first': false, 'openingKm': no == 'MH-25-AJ-2169' ? 15230 : '', 'openingHr': no.startsWith('Sany') ? (addTo != null ? addTo!['closeHr'] : 4700) : '', 'firstKm': false, 'firstHr': false,
-            'lastDate': '2026-10-13', 'lastShift': 'Full Day', 'diesel': 80, 'dieselText': 'DI-000520', 'reads': [], 'boqItems': lbBoq ?? [], 'avgWork': {'km': 120, 'hr': '', 'src': 'own'},
+            'lastDate': '2026-10-13', 'lastShift': 'Full Day', 'diesel': 80, 'dieselText': 'DI-000520', 'reads': [], 'boqItems': lbBoq ?? [], if (lbBoqHr) 'boqHr': true, 'avgWork': {'km': 120, 'hr': '', 'src': 'own'},
             if (addTo != null) 'addTo': addTo}});
         case 'saveLogRows':
           final rows = ((a[0] as Map)['rows'] as List).map((x) => (x as Map).cast<String, dynamic>()).toList();

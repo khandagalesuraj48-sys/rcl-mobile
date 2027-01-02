@@ -371,7 +371,9 @@ class LogEdit {
   /* (3.225.0, Mechanical update-357) the overtime of a row: a row by KM of a vehicle on KM, alone in its shift (its From – To; "+ Overtime" – only
    * when "Overtime" is ticked in its Asset Master) – the web's lxOtCan; an old shift of a row by KM and ONE row by Time with nothing of its own
    * (no break, challan, chainage, work) is shown as that one row with its From – To (lxOtMerge). */
-  bool otCan(LxRow r) => way(r) == 'KM' && !ho && mach.lbFormat != 'I' && slotRows(r).length <= 1;
+  bool otCan(LxRow r) => mach.lbFormat != 'I' && slotRows(r).length <= 1 && (way(r) == 'KM' ? !ho : kOtApart.contains(way(r)) && !otHr(r)); // (3.277.0, update-398: every way, not KM only)
+  /// (update-398) the BOQ of that date pays per hour – all its hours are paid already.
+  bool otHr(LxRow r) => kOtApart.contains(way(r)) && (d['boqHr'] as Map?)?[r.date] == true;
   ({String a, String b, Map k})? otMerge(List<Map> ps) {
     if (ps.length != 2) return null;
     bool isT(Map p) => p['m'] == 'T';
@@ -385,14 +387,14 @@ class LogEdit {
   num otH(LxRow r) => otT(r).isEmpty ? 0 : r2((slotMin(r.otFrom, r.otTo) ?? 0) / 60);
   /// its ONLY work per hour fills by itself (shown, not typed) – '' = none (several: typed as shares; an entry of before: typed)
   String otAutoName(LxRow r) {
-    if (!(otCan(r) && (mach.overtime || r.otOn) && !r.otTyped)) return '';
+    if (!(way(r) == 'KM' && otCan(r) && (mach.overtime || r.otOn) && !r.otTyped)) return '';
     final hr = boqOf(r.date).where((it) => itemKind('${it['basis']}') == 'hr').toList();
     return hr.length == 1 && hr.first['qty'] != 'rest' ? '${hr.first['name']}' : '';
   }
   String otBad(LxRow r) => !r.otOn
       ? ''
       : !otCan(r)
-          ? 'Overtime is kept on an entry by KM of one row – take the overtime off (×) or the other row of this shift.'
+          ? (otHr(r) ? 'Its BOQ pays per hour – all its hours are paid already. Take the overtime off (×).' : 'Overtime is kept on an entry of one row – take the overtime off (×) or the other row of this shift.')
           : r.otFrom.isEmpty || r.otTo.isEmpty
               ? 'Overtime: type both its From and its To (or × – no overtime).'
               : r.otFrom == r.otTo
@@ -591,7 +593,8 @@ class LogEdit {
       x.otTyped = !x.otOn && _n0(x.items['_ot']) > 0;
       x.items
         ..remove('_otT')
-        ..remove('_ot');
+        ..remove('_ot')
+        ..remove('_otx');
       final ps0 = (r['itemParts'] as List?)?.whereType<Map>().toList();
       // (update-357) an entry of before: its KM and its overtime as a row by Time (update-349) – shown as ONE row with its overtime From – To; saved
       // as it is while nothing of it changes (changed: saved as the KM entry with its overtime From – To – the same hours, its Over time by itself)
@@ -912,7 +915,7 @@ class LogEdit {
       final otR = otT(r).isNotEmpty ? otHr : km && !hr && mach.otOn(w) && grp.length <= 1 && r.otTyped ? otTyped(r) : 0;
       f.ot = otR;
       if (itemCol) {
-        f.box = _box(r, {'hr': otR > 0 ? otR : (wh ?? 0), 'km': wk ?? 0, 'trip': _n0(r.trip)});
+        f.box = _box(r, {'hr': w == 'KM' && otR > 0 ? otR : (wh ?? 0), 'km': wk ?? 0, 'trip': _n0(r.trip)});
         itemBad = otB.isNotEmpty ? otB : otHint(f.box?.bad ?? '', w);
         if (f.box != null) f.box!.bad = itemBad;
         r.itemSig = sig(r);

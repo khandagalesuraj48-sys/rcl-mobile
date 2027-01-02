@@ -3,14 +3,17 @@
 • Each module shows only its own notifications: HR in HR, Vehicle in Vehicle.
 • This covers the pop-up cards, the list, the bell count, "Waiting for you" and Clear all.
 • Another module's notification still comes in the phone's notification bar and opens its own page.
+• Overtime can be entered for every machinery where it is on in Asset Master – by hours too, not only by KM.
 </en-US>
 <mr-IN>
 • प्रत्येक module मध्ये फक्त त्याच्याच सूचना: HR मध्ये HR च्या, Vehicle मध्ये Vehicle च्या.
 • Pop-up cards, यादी, bell वरचा आकडा, "Waiting for you" आणि Clear all – सगळीकडे.
 • दुसऱ्या module ची सूचना phone च्या notification bar मध्ये येते आणि तिचे page उघडते.
+• Asset Master मध्ये Overtime सुरू असलेल्या प्रत्येक machinery ला ओव्हरटाइम टाकता येतो.
 </mr-IN>
 <hi-IN>
 • हर module में सिर्फ उसी की सूचनाएँ: HR में HR की, Vehicle में Vehicle की.
 • Pop-up cards, सूची, bell की गिनती, "Waiting for you" और Clear all – सब जगह.
 • दूसरे module की सूचना phone के notification bar में आती है और उसका page खुलता है.
+• Asset Master में Overtime चालू हो तो हर machinery का ओवरटाइम डाला जा सकता है.
 </hi-IN>

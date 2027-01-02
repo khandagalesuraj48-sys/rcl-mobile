@@ -267,7 +267,7 @@ const kMeFields = [
   MeField('supply', 'Diesel Supply', 'pick', kSupplies), MeField('status', 'Status', 'pick', ['Active', 'Inactive']),
   MeField('activeFrom', 'Active From (made Active again: the day it came back)', 'date'), MeField('inactiveFrom', 'Inactive From (when Inactive)', 'date'),
   MeField('monthlyRate', 'Monthly Rate (₹) – Rental / Hired', 'number'), MeField('tdsRate', 'TDS Rate (%) – Rental / Hired', 'number'),
-  MeField('overtime', 'Overtime – its From – To on its KM entry (Yes / No)', 'pick', ['Yes', 'No']),      // (3.224.0, Mechanical update-355; 3.225.0 – the web's words)
+  MeField('overtime', 'Overtime – its From – To on its entry (Yes / No)', 'pick', ['Yes', 'No']),      // (3.224.0, Mechanical update-355; 3.225.0 – the web's words)
   MeField('mfh', 'Minimum First Hour Billing (Yes = ON / No = OFF)', 'pick', ['Yes', 'No']),      // (3.242.0, Mechanical update-361 – the web's words)
 ];
 
