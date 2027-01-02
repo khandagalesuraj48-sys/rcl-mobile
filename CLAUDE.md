@@ -1179,3 +1179,7 @@ Store; the short version:
 * **Overtime for every way of working** (Mechanical update-398): ticked in Asset Master – "+ Overtime" on an entry by Hrs, KM + Hrs, Time, Trip or Day too (`Machine.otApartOn`, `kOtApart`); kept APART (`_otx`, `otApart(r)`) – the entry's hours, diesel and average never read it; the bill pays it
   (`mbMachine`); not where the BOQ of that date pays per hour (`boqHr`). An app of before shows such an entry's overtime as an error in Edit Log Book – change it there on the web.
 * What's new 97. Test: `test/module_notes_test.dart`, `test/overtime_time_test.dart`. NOT checked on a real phone.
+
+## 3.278.0 – Edit beside Delete on his emergency leave (02-01-2027, rcl-hr step 58's version live first)
+* His words: "ethe delete edit cha option de, edit and delete krta yeil". `leave.dart` `_editSpecial` (`lvd-edit`) – only where rcl-hr `myLeave` gives the row `edit` { cause, reason } (it waits, it is his): `SpecialAskScreen(edit:)`, the form it was asked with; saved by `leaveChange { edit: true }`; its approval starts again from the first step (the server's). Another leave: "Change days" as before. A server of before: as before. What's new 98.
+  Test: `test/leave_flow_test.dart` (3.278.0). NOT checked on a real phone.

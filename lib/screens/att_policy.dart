@@ -144,9 +144,12 @@ Future<bool> askSpecial(BuildContext context, HrAsk ask, {required String kind, 
 }
 
 class SpecialAskScreen extends StatefulWidget {
-  const SpecialAskScreen({super.key, required this.ask, required this.kind, required this.today, this.day = ''});
+  const SpecialAskScreen({super.key, required this.ask, required this.kind, required this.today, this.day = '', this.edit});
   final HrAsk ask;
   final String kind, today, day;
+
+  /// (3.278.0) his own emergency leave that waits (a row of myLeave with `edit`): the same form with what he wrote – saved by `leaveChange`.
+  final Map? edit;
   @override
   State<SpecialAskScreen> createState() => _SpecialAskScreenState();
 }
@@ -154,7 +157,21 @@ class SpecialAskScreen extends StatefulWidget {
 class _SpecialAskScreenState extends State<SpecialAskScreen> {
   bool get _isDay => widget.kind == 'day';
   late String from = widget.day.isNotEmpty ? widget.day : _isDay ? _ymd(_day(widget.today).subtract(const Duration(days: 1))) : widget.today, to = from;
-  String cause = '', part = 'full', err = '', tin = '', tout = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.edit;
+    if (e == null) return;
+    from = '${e['from']}';
+    to = '${e['to'] ?? e['from']}';
+    why.text = '${_was['reason'] ?? ''}';
+  }
+
+  Map get _was => widget.edit?['edit'] is Map ? widget.edit!['edit'] as Map : const {};
+  bool get _isEdit => widget.edit != null;
+  late String cause = '${_was['cause'] ?? ''}', part = '${widget.edit?['part'] ?? 'full'}';
+  String err = '', tin = '', tout = '';
   bool busy = false, next = false;
   final why = TextEditingController();
   final papers = <LeavePaper>[];
@@ -210,6 +227,11 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
     });
     if (bad.isNotEmpty) return;
     try {
+      if (_isEdit) {
+        await widget.ask({'action': 'leaveChange', 'id': widget.edit!['id'], 'edit': true, 'from': from, 'to': part == 'full' ? to : from, 'part': part, 'cause': cause, 'reason': why.text.trim()});
+        if (mounted) Navigator.of(context).pop(true);
+        return;
+      }
       final files = await sendLeavePapers(context, widget.ask, papers, action: 'mySpecialFileUrl');
       await widget.ask({
         'action': 'mySpecialAsk', 'kind': widget.kind, 'cause': cause, 'reason': why.text.trim(), 'files': files,
@@ -260,13 +282,15 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
         : [('medical', _t('Medical', 'वैद्यकीय')), ('unavoidable', _t('Unavoidable emergency', 'अपरिहार्य कारण'))];
     const gap = SizedBox(height: 14);
     return Scaffold(
-      appBar: hrHead(context, sky: kAskSky, title: _isDay ? 'Late correction' : 'Emergency leave', mr: _isDay ? 'उशिरा दुरुस्ती' : 'तातडीची रजा', height: 64),
+      appBar: hrHead(context, sky: kAskSky, title: _isEdit ? 'Edit leave' : _isDay ? 'Late correction' : 'Emergency leave', mr: _isEdit ? 'रजा बदला' : _isDay ? 'उशिरा दुरुस्ती' : 'तातडीची रजा', height: 64),
       body: SingleChildScrollView(
         key: const Key('sp-page'),
         padding: EdgeInsets.fromLTRB(16, 12, 16, 40 + MediaQuery.paddingOf(context).bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           hrNote(
-              _isDay
+              _isEdit
+                  ? _t('Change what is wrong. The approval starts again from the first step with the new details. Your documents and answers remain.', 'जे चुकले ते बदला. नव्या माहितीसह मंजुरी पहिल्या टप्प्यापासून पुन्हा सुरू होते. तुमचे कागद आणि उत्तरे तशीच राहतात.')
+                  : _isDay
                   ? _t('Only for a technical failure or an unavoidable reason, with proof. HR gives a special approval.', 'फक्त तांत्रिक अडचण किंवा अपरिहार्य कारणासाठी, पुराव्यासह. HR विशेष मंजुरी देते.')
                   : _t('For a medical or unavoidable emergency, for today or a past date. HR gives special approval. Medical documents are visible only to them.', 'वैद्यकीय किंवा अपरिहार्य कारणासाठी – आज किंवा गेलेल्या दिवसासाठीही. HR विशेष मंजुरी देते. वैद्यकीय कागद फक्त HR पाहते.'),
               key: const Key('sp-note')),
@@ -314,10 +338,10 @@ class _SpecialAskScreenState extends State<SpecialAskScreen> {
           ],
           hrField('Reason', 'कारण', TextField(key: const Key('sp-why'), controller: why, maxLines: 4, minLines: 3, maxLength: 500, style: const TextStyle(fontSize: 16), decoration: hrInput(hint: _t('What happened', 'काय झाले')).copyWith(counterText: ''))),
           gap,
-          leavePaperBox(papers: papers, busy: busy, onAdd: _add, onRemove: (i) => setState(() => papers.removeAt(i)), needed: _isDay, special: true),
+          if (!_isEdit) leavePaperBox(papers: papers, busy: busy, onAdd: _add, onRemove: (i) => setState(() => papers.removeAt(i)), needed: _isDay, special: true),
           if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: m.Text(err, key: const Key('sp-err'), style: const TextStyle(color: C.red, fontSize: 14, height: 1.35))),
           gap,
-          hrButton('Send to HR', 'HR कडे पाठवा', key: const Key('sp-send'), onTap: _send, busy: busy),
+          hrButton(_isEdit ? 'Save changes' : 'Send to HR', _isEdit ? 'बदल save करा' : 'HR कडे पाठवा', key: const Key('sp-send'), onTap: _send, busy: busy),
         ]),
       ),
     );

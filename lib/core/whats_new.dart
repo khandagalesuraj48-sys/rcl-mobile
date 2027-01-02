@@ -25,6 +25,15 @@ class News {
 
 /// The newest first.
 const kNews = <News>[
+  News(98, '02-01-2027', [
+    'Emergency leave: “Edit” is beside Delete while it waits – the dates, full or half day, the cause and the reason. The approval starts again with the new details.',
+    'The question of the person who approves, and your reply, stand on the emergency leave too.',
+    'A leave can be asked on a weekly off or a holiday – nothing is taken from your balance for it.',
+  ], [
+    'तातडीची रजा: मंजुरी बाकी असेपर्यंत Delete सोबत “Edit” पण आहे – तारखा, पूर्ण किंवा अर्धा दिवस, कारणाचा प्रकार आणि कारण. नव्या माहितीसह मंजुरी पुन्हा सुरू होते.',
+    'मंजूर करणाऱ्याचा प्रश्न आणि तुमचे उत्तर आता तातडीच्या रजेवरही दिसते.',
+    'Weekly off किंवा holiday च्या दिवशीही रजेचा अर्ज करता येतो – त्यासाठी balance मधून काहीही कमी होत नाही.',
+  ]),
   News(97, '02-01-2027', [
     'Each module shows only its own notifications: in HR only HR\'s, in Vehicle only Vehicle\'s – the cards that open by themselves, the list, the count on the bell, “Waiting for you” and Clear all.',
     'Another module\'s notification still comes in your phone\'s notification bar; press it and its own page opens.',

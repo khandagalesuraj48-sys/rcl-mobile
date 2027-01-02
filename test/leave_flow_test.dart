@@ -46,6 +46,42 @@ void main() {
         'month': {'credit': 1, 'added': 0, 'used': 0}, 'ledger': const [], 'requests': [Map.of(waiting), Map.of(approved)],
       };
 
+  testWidgets('(3.278.0) his emergency leave that waits: Edit beside Delete – the form with what he wrote; sent by leaveChange with its own id', (t) async {
+    final sent = <Map<String, dynamic>>[];
+    final sp = {...waiting, 'id': 's7', 'emergency': true, 'from': '2026-10-13', 'to': '2026-10-14', 'days': 2, 'reason': 'Emergency leave · Medical – Fever since the morning', 'files': 0, 'edit': {'cause': 'medical', 'reason': 'Fever since the morning'}};
+    await t.pumpWidget(MaterialApp(home: LeaveScreen(ask: (b) async {
+      sent.add(b);
+      return {...leave(), 'requests': [sp]};
+    })));
+    await settle(t, 1500);
+    await t.ensureVisible(find.byKey(const Key('lv-open-s7')));
+    await settle(t, 300);
+    await t.tap(find.byKey(const Key('lv-open-s7')));
+    await settle(t, 900);
+    final page = find.descendant(of: find.byKey(const Key('lvd-page')), matching: find.byType(Scrollable)).first;
+    await t.scrollUntilVisible(find.byKey(const Key('lvd-delete')), 150, scrollable: page);
+    expect(find.byKey(const Key('lvd-edit')), findsOneWidget);
+    expect(find.byKey(const Key('lvd-change')), findsNothing);
+    await t.ensureVisible(find.byKey(const Key('lvd-edit')));
+    await settle(t, 300);
+    await t.tap(find.byKey(const Key('lvd-edit')));
+    await settle(t, 900);
+    expect(find.byKey(const Key('sp-page')), findsOneWidget);
+    expect(t.widget<TextField>(find.byKey(const Key('sp-why'))).controller!.text, 'Fever since the morning');
+    expect(find.text('13-10-2026'), findsWidgets);
+    await t.tap(find.byKey(const Key('sp-c-unavoidable')));
+    await settle(t, 200);
+    await t.tap(find.byKey(const Key('sp-p-second')));
+    await settle(t, 200);
+    await t.enterText(find.byKey(const Key('sp-why')), 'My father is in hospital');
+    await t.ensureVisible(find.byKey(const Key('sp-send')));
+    await t.tap(find.byKey(const Key('sp-send')));
+    await settle(t, 2500);
+    expect(sent.lastWhere((b) => b['action'] == 'leaveChange'), {'action': 'leaveChange', 'id': 's7', 'edit': true, 'from': '2026-10-13', 'to': '2026-10-13', 'part': 'second', 'cause': 'unavoidable', 'reason': 'My father is in hospital'});
+    expect(sent.any((b) => '${b['action']}'.startsWith('mySpecialAsk')), isFalse);
+    expect(find.byKey(const Key('sp-page')), findsNothing);
+  });
+
   // (3.169.0, asked 23-11-2026: "emplyee back dated leave pn apply krta yawa") From may be a day gone of THIS month (the server takes it
   // while the month is open); a day of the month before is not offered
   testWidgets('back-dated leave: From may be a day gone of this month – it is sent so', (t) async {
