@@ -23,6 +23,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'api.dart';
 import 'lang.dart' show Lang;
+import 'module_here.dart';
 import 'note_kit.dart';
 import 'remind_kit.dart';
 
@@ -88,8 +89,30 @@ class Notes extends ChangeNotifier {
   /// what Android lets the app read (a test puts its own)
   NoteKit kit = NoteKit.kit;
 
-  int get unread => counts['unread'] ?? 0;
-  int get pending => counts['pending'] ?? 0;
+  /* (3.277.0, 02-01-2027 – his words: "ek modual madhle gkati dusre modual madhe nko") ONLY THE OPEN MODULE'S: with a module open (core/module_here.dart) everything here – the counts, the list, what waits, Mark all read, Clear –
+   * leaves the OTHER modules' notifications out; what belongs to no module (the app, Sketchline) is shown in every one. On the site home (no module chosen) every module's. Nothing is lost: the phone's own notification of another
+   * module still comes and opens its page, and it stands in its own module's list. The Portal counts module by module (`by`); a Portal of before: one count, the list still sorted here. */
+  static const _mods = {'hr', 'mechanical', 'store', 'purchase', 'engineering', 'falcon'}, _all = {'app', 'portal'};
+  Map<String, Map<String, int>>? _by;
+
+  /// is a notification of module [m] shown where he is now
+  bool shown(String m) {
+    final h = ModuleHere.now;
+    return h.isEmpty || m == h || _all.contains(m);
+  }
+
+  List<String> get _skip => [for (final m in {..._mods, ...?_by?.keys}) if (!shown(m)) m];
+
+  int _n(String k) {
+    final b = _by;
+    return b == null || ModuleHere.now.isEmpty ? counts[k] ?? 0 : b.entries.fold(0, (n, e) => shown(e.key) ? n + (e.value[k] ?? 0) : n);
+  }
+
+  int get unread => _n('unread');
+  int get pending => _n('pending');
+
+  /// another module is open now: the counts on the pages are drawn again
+  void moved() => notifyListeners();
 
   static String _rid() {
     final r = Random.secure();
@@ -109,6 +132,8 @@ class Notes extends ChangeNotifier {
   void _counts(Object? c) {
     if (c is! Map) return;
     counts = {for (final k in const ['unread', 'pending', 'urgent']) k: (c[k] as num?)?.toInt() ?? 0};
+    final b = c['by'];
+    _by = b is! Map ? null : {for (final e in b.entries) if (e.value is Map) '${e.key}': {for (final k in const ['unread', 'pending', 'urgent']) k: ((e.value as Map)[k] as num?)?.toInt() ?? 0}};
     notifyListeners();
   }
 
@@ -133,7 +158,7 @@ class Notes extends ChangeNotifier {
       final t = await token();
       tokenSent = t != null && t.isNotEmpty;
       final r = await a.notify({
-        'action': 'register', 'install_id': iid, if (t != null && t.isNotEmpty) 'token': t, 'platform': Platform.isIOS ? 'ios' : 'android', 'app': 'lion', 'package': pkg,
+        'action': 'register', 'by': 1, 'install_id': iid, if (t != null && t.isNotEmpty) 'token': t, 'platform': Platform.isIOS ? 'ios' : 'android', 'app': 'lion', 'package': pkg,
         'version': ver, 'version_code': int.tryParse(code) ?? 0, 'source': source, 'installer': h.installer, 'os': Platform.isAndroid ? 'Android ${h.raw['release'] ?? ''}' : Platform.operatingSystem,
         'model': h.model, 'lang': Lang.i.code, 'health': {...h.forServer, ...(await RemindKit.kit.health()).forServer},
       });
@@ -171,6 +196,7 @@ class Notes extends ChangeNotifier {
     }
     email = '';
     counts = const {'unread': 0, 'pending': 0, 'urgent': 0};
+    _by = null;
     lastRegister = null;
     config = const {};
     notifyListeners();
@@ -180,7 +206,7 @@ class Notes extends ChangeNotifier {
     final a = api;
     if (a == null || email.isEmpty) return;
     try {
-      _counts(await a.notify({'action': 'counts'}));
+      _counts(await a.notify({'action': 'counts', 'by': 1}));
       there = true;
     } catch (_) {}
   }
@@ -190,20 +216,22 @@ class Notes extends ChangeNotifier {
   Future<({List<NoteItem> rows, bool more, String? next, bool saved})> list({String filter = 'all', String module = '', String q = '', String? before}) async {
     final a = api;
     if (a == null) return (rows: <NoteItem>[], more: false, next: null, saved: false);
+    final skip = _skip, here = ModuleHere.now, cache = here.isEmpty ? kNoteCache : '${kNoteCache}_$here'; // (the copy kept on the phone: each module its own)
+    bool mine(NoteItem n) => module.isNotEmpty || here.isEmpty || n.module == here || _all.contains(n.module);
     try {
-      final r = await a.notify({'action': 'list', 'filter': filter, if (module.isNotEmpty) 'module': module, if (q.isNotEmpty) 'q': q, if (before != null) 'before': before, 'limit': 30, 'install_id': installId});
+      final r = await a.notify({'action': 'list', 'filter': filter, if (module.isNotEmpty) 'module': module, if (q.isNotEmpty) 'q': q, if (before != null) 'before': before, 'limit': 30, 'install_id': installId, 'by': 1, if (module.isEmpty && skip.isNotEmpty) 'skip': skip});
       there = true;
       _counts(r['counts']);
       lastSync = DateTime.now();
-      final rows = [for (final x in (r['rows'] as List? ?? []).whereType<Map>()) NoteItem(x.cast<String, dynamic>())];
-      if (filter == 'all' && module.isEmpty && q.isEmpty && before == null) unawaited(a.keep.write(kNoteCache, jsonEncode([for (final x in rows) x.j])));
+      final rows = [for (final x in (r['rows'] as List? ?? []).whereType<Map>()) NoteItem(x.cast<String, dynamic>())].where(mine).toList();
+      if (filter == 'all' && module.isEmpty && q.isEmpty && before == null) unawaited(a.keep.write(cache, jsonEncode([for (final x in rows) x.j])));
       return (rows: rows, more: r['more'] == true, next: r['next']?.toString(), saved: false);
     } on ApiError catch (e) {
       if (e.code != 'net') rethrow;
     }
     try {
-      final j = jsonDecode(await a.keep.read(kNoteCache) ?? '[]');
-      return (rows: [for (final x in (j as List).whereType<Map>()) NoteItem(x.cast<String, dynamic>())], more: false, next: null, saved: true);
+      final j = jsonDecode(await a.keep.read(cache) ?? '[]');
+      return (rows: [for (final x in (j as List).whereType<Map>()) NoteItem(x.cast<String, dynamic>())].where(mine).toList(), more: false, next: null, saved: true);
     } catch (_) {
       return (rows: <NoteItem>[], more: false, next: null, saved: true);
     }
@@ -213,12 +241,12 @@ class Notes extends ChangeNotifier {
   Future<({List<NoteItem> rows, Map<String, int> by})> waiting() async {
     final a = api;
     if (a == null || email.isEmpty) return (rows: <NoteItem>[], by: <String, int>{});
-    final r = await a.notify({'action': 'pending'});
+    final skip = _skip, r = await a.notify({'action': 'pending', 'by': 1, if (skip.isNotEmpty) 'skip': skip});
     there = true;
     _counts(r['counts']);
     final by = <String, int>{};
-    (r['by'] as Map? ?? {}).forEach((k, v) => by['$k'] = (v as num?)?.toInt() ?? 0);
-    final rows = [for (final x in (r['rows'] as List? ?? []).whereType<Map>()) NoteItem(x.cast<String, dynamic>())]..sort((a, b) => a.rank != b.rank ? a.rank - b.rank : b.at.compareTo(a.at)); // urgent first
+    (r['by'] as Map? ?? {}).forEach((k, v) => shown('$k') ? by['$k'] = (v as num?)?.toInt() ?? 0 : 0);
+    final rows = [for (final x in (r['rows'] as List? ?? []).whereType<Map>()) NoteItem(x.cast<String, dynamic>())].where((n) => shown(n.module)).toList()..sort((a, b) => a.rank != b.rank ? a.rank - b.rank : b.at.compareTo(a.at)); // urgent first
     return (rows: rows, by: by);
   }
 
@@ -227,7 +255,8 @@ class Notes extends ChangeNotifier {
   Future<void> act(String action, [List<String> ids = const []]) async {
     final a = api;
     if (a == null) return;
-    final r = await a.notify({'action': action, if (ids.isNotEmpty) 'ids': ids});
+    final skip = ids.isEmpty ? _skip : const <String>[]; // (Mark all read, Clear all: only the open module's)
+    final r = await a.notify({'action': action, 'by': 1, if (ids.isNotEmpty) 'ids': ids, if (skip.isNotEmpty) 'skip': skip});
     _counts(r['counts']);
   }
 
@@ -236,7 +265,7 @@ class Notes extends ChangeNotifier {
     final a = api;
     if (a == null || id.isEmpty) return;
     try {
-      final r = await a.notify({'action': 'opened', 'id': id, 'install_id': installId});
+      final r = await a.notify({'action': 'opened', 'by': 1, 'id': id, 'install_id': installId});
       _counts(r['counts']);
     } catch (_) {/* read later from the list */}
   }
@@ -358,6 +387,7 @@ class Notes extends ChangeNotifier {
     api = null;
     email = '';
     counts = const {'unread': 0, 'pending': 0, 'urgent': 0};
+    _by = null;
     push = false;
     there = false;
     health = null;

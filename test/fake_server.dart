@@ -13,6 +13,7 @@ class FakeServer {
   Map<String, dynamic>? hrBind;
   /// (3.196.0, the Portal's step 24) his notifications of the one engine – null: a Portal without step 24 (404, as before)
   List<Map<String, dynamic>>? notes;
+  bool noteOld = false; // a Portal of before 02-01-2027
   /// what the Portal says of this app's version rule (config) and of sending to phones (push)
   Map<String, dynamic> noteConfig = {'update': 'none'};
   bool notePush = true;
@@ -76,6 +77,7 @@ class FakeServer {
   /// (3.31.2 – update-143) the date and shift asked for is already saved: the server's prefill says so (addTo) and the save adds to it
   Map<String, dynamic>? addTo;
   List<Map<String, dynamic>>? lbBoq; // (3.224.0, Mechanical update-355) the BOQ items of a new Log Book entry (none = no BOQ)
+  bool lbBoqHr = false; // (3.277.0, Mechanical update-398) the BOQ of that date pays per hour
   String newPassword = '';
   String expireOnce = ''; // an action that first answers SESSION_EXPIRED (a Mechanical sign-in that ended)
   // (3.132.0, Mechanical update-263) THE SMART LOG BOOK: on (the site's step 1zo run) or not (Unknown action – Home as before); his
@@ -2135,10 +2137,16 @@ class FakeServer {
       noteSent.add(x);
       final list = notes;
       if (list == null) return _j({'error': 'not found'}, 404);
-      Map<String, int> cnt() => {
-            'unread': list.where((n) => n['read_at'] == null && n['archived_at'] == null && n['cleared_at'] == null).length,
-            'pending': list.where((n) => n['action'] == 'pending' && n['cleared_at'] == null).length,
-            'urgent': list.where((n) => n['read_at'] == null && n['cleared_at'] == null && (n['priority'] == 'urgent' || n['priority'] == 'approval')).length,
+      // (3.277.0, rcl-portal of 02-01-2027) `by: 1` – each module's own counts too; `skip` – the modules this page leaves out. [noteOld]: a Portal of before – neither
+      final skip = noteOld ? const <String>{} : ((x['skip'] as List?) ?? const []).map((e) => '$e').toSet();
+      Map<String, int> cntOf(Iterable<Map<String, dynamic>> l) => {
+            'unread': l.where((n) => n['read_at'] == null && n['archived_at'] == null && n['cleared_at'] == null).length,
+            'pending': l.where((n) => n['action'] == 'pending' && n['cleared_at'] == null).length,
+            'urgent': l.where((n) => n['read_at'] == null && n['cleared_at'] == null && (n['priority'] == 'urgent' || n['priority'] == 'approval')).length,
+          };
+      Map<String, dynamic> cnt() => {
+            ...cntOf(list),
+            if (x['by'] == 1 && !noteOld) 'by': {for (final m in {for (final n in list) '${n['module']}'}) m: cntOf(list.where((n) => n['module'] == m))},
           };
       final ids = ((x['ids'] as List?) ?? const []).map((e) => '$e').toSet();
       const now = '2026-10-14T05:00:00.000Z';
@@ -2164,7 +2172,7 @@ class FakeServer {
                 'action' => n['action'] == 'pending',
                 'archived' => n['archived_at'] != null,
                 _ => n['archived_at'] == null,
-              }).where((n) => mod.isEmpty || n['module'] == mod).where((n) => q.isEmpty || '${n['title']} ${n['body']}'.toLowerCase().contains(q)).toList();
+              }).where((n) => mod.isEmpty || n['module'] == mod).where((n) => !skip.contains(n['module'])).where((n) => q.isEmpty || '${n['title']} ${n['body']}'.toLowerCase().contains(q)).toList();
           final by = <String, int>{};
           for (final n in rows) {
             by['${n['module']}'] = (by['${n['module']}'] ?? 0) + 1;
@@ -2187,17 +2195,17 @@ class FakeServer {
           }
           return _j({'ok': true, 'counts': cnt()});
         case 'readAll':
-          for (final n in list) {
+          for (final n in list.where((n) => !skip.contains(n['module']))) {
             n['read_at'] ??= now;
           }
           return _j({'ok': true, 'counts': cnt()});
         case 'clearRead':
-          for (final n in list.where((n) => n['read_at'] != null && n['action'] != 'pending')) {
+          for (final n in list.where((n) => n['read_at'] != null && n['action'] != 'pending' && !skip.contains(n['module']))) {
             n['cleared_at'] = now;
           }
           return _j({'ok': true, 'counts': cnt()});
         case 'clearAll': // (3.235.0, rcl-portal #167) every one – the work that waits for him too (it stays in its module)
-          for (final n in list.where((n) => n['cleared_at'] == null)) {
+          for (final n in list.where((n) => n['cleared_at'] == null && !skip.contains(n['module']))) {
             n['cleared_at'] = now;
           }
           return _j({'ok': true, 'counts': cnt()});
@@ -3693,7 +3701,7 @@ class FakeServer {
           final no = a[0] as String, askAdd = a.length > 3 && a[3] is Map && (a[3] as Map)['add'] == 1;      // (3.31.2: the app asks for the "add" answer)
           if (addTo != null && !askAdd) throw StateError('getLogRowPrefill without {add: 1}');
           return _j({'result': {'machine': {'id': no}, 'problem': '', 'first': false, 'openingKm': no == 'MH-25-AJ-2169' ? 15230 : '', 'openingHr': no.startsWith('Sany') ? (addTo != null ? addTo!['closeHr'] : 4700) : '', 'firstKm': false, 'firstHr': false,
-            'lastDate': '2026-10-13', 'lastShift': 'Full Day', 'diesel': 80, 'dieselText': 'DI-000520', 'reads': [], 'boqItems': lbBoq ?? [], 'avgWork': {'km': 120, 'hr': '', 'src': 'own'},
+            'lastDate': '2026-10-13', 'lastShift': 'Full Day', 'diesel': 80, 'dieselText': 'DI-000520', 'reads': [], 'boqItems': lbBoq ?? [], if (lbBoqHr) 'boqHr': true, 'avgWork': {'km': 120, 'hr': '', 'src': 'own'},
             if (addTo != null) 'addTo': addTo}});
         case 'saveLogRows':
           final rows = ((a[0] as Map)['rows'] as List).map((x) => (x as Map).cast<String, dynamic>()).toList();

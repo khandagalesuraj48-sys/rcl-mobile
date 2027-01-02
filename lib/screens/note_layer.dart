@@ -15,6 +15,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 
+import '../core/module_here.dart';
 import '../core/alerts.dart';
 import '../core/attend_remind.dart' show AttendRemind;
 import '../core/attend_send.dart' show AttendSender;
@@ -65,6 +66,8 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     Notes.i.addListener(_rule);
     Notes.i.changed.addListener(_popSoon);
+    ModuleHere.base = _module;
+    ModuleHere.moved.addListener(_moved);
     AttendRemind.on.addListener(_reminderSoon); // (3.256.0) HR switched the attendance reminder ON for him
   }
 
@@ -74,6 +77,8 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
     _remindWait?.cancel();
     _popWait?.cancel();
     Notes.i.changed.removeListener(_popSoon);
+    ModuleHere.moved.removeListener(_moved);
+    if (ModuleHere.base == _module) ModuleHere.base = null;
     WidgetsBinding.instance.removeObserver(this);
     Notes.i.removeListener(_rule);
     AppLinkPrompt.i.stop();
@@ -105,6 +110,20 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
    * a photo is taken, a policy accepted or a call is on ([PopHold]), while a sheet or a question stands open, and while he is typing (3 – 4 seconds without a letter: then it comes; his words stay). */
   Timer? _popWait;
   String _typed = '';
+  /// (3.277.0) the module on the screen: HR's pages, Vehicle's, or '' – the site home (no module chosen yet), nobody signed in
+  String _module() {
+    final s = _s;
+    return s == null || s.stage != Stage.ready || s.moduleHome ? '' : s.showHr ? 'hr' : 'mechanical';
+  }
+
+  String _here = '';
+  void _moved() {
+    if (!mounted || ModuleHere.now == _here) return;
+    _here = ModuleHere.now;
+    Notes.i.moved(); // its own counts
+    if (Notes.i.there && _here != 'hr') _popSoon(); // what waits for him in THIS module (HR's Home asks for its cards itself – hr_shell.dart; asked twice, "View later" brought the next card at once)
+  }
+
   void _popSoon() {
     _popWait?.cancel();
     _typed = '';
@@ -350,6 +369,7 @@ class _NoteLayerState extends State<NoteLayer> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final s = _s = SessionScope.of(context);
+    if (ModuleHere.now != _here) WidgetsBinding.instance.addPostFrameCallback((_) => _moved()); // (3.277.0) another module
     if (s.stage == Stage.ready && s.email.isNotEmpty && (s.email != _who || Notes.i.lastRegister == null) && !_busy) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _ready(s));
     }

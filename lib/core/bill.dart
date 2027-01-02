@@ -9,7 +9,7 @@ import 'format.dart' show showDate;
 import 'lb_print.dart' show fmt, n2, grp, r0, tankLeft, tankText, tankMonthEnd, tcText, itemDaySegs, dayPart, mfhSlabs, fhStarts, slabDay, debitAuto;
 import 'log_edit.dart' show r2, js;
 import 'print_css.dart';
-import 'session.dart' show hasKm, hasHr, kNoReading;
+import 'session.dart' show hasKm, hasHr, kNoReading, otApart;
 
 const kLogoUrl = 'https://i.ibb.co/CpSfBqXX/RCL-LOGO-PDF.png';
 const kSketchlineLogo = 'https://i.ibb.co/hF8CPrw3/sketchline.jpg';
@@ -124,7 +124,7 @@ Map<String, dynamic> mbMachine(String no, List<Map<String, dynamic>> list0, Map 
     final hrs = dayRows.fold<num>(0, (s, r) => s + _n(r['whr'])), km = dayRows.fold<num>(0, (s, r) => s + _n(r['wkm'])), trips = dayRows.fold<num>(0, (s, r) => s + _n(r['trip']));
     // (3.225.0, Mechanical update-357) OVERTIME AT ITS ASSET MASTER RATE – the web's mbMachine / the server's billMachineCalc_: the hours of its
     // entries by KM on a day whose BOQ pays no hour – a line "Overtime" of its own; a BOQ with a work per hour pays them at its own rate
-    final otH = r2(dayRows.fold<num>(0, (s, r) => s + (_mode(r) == 'KM' && _n(r['whr']) > 0 ? _n(r['whr']) : 0)));
+    final otH = r2(dayRows.fold<num>(0, (s, r) => s + (_mode(r) == 'KM' ? (_n(r['whr']) > 0 ? _n(r['whr']) : 0) : otApart(r)))); // (3.277.0, update-398: of its other entries – the overtime kept apart)
     if (otH > 0 && (b != null || _n(m['monthlyRate']) != 0) && !boqPaysHr(b)) {
       if (otRate > 0) {
         add(seg('OT', {'unit': 'Hrs', 'rate': otRate, 'item': 'Overtime', 'ot': true}), otH, otRate * otH);

@@ -1902,6 +1902,50 @@ void main() {
     expect(find.text('Log Book saved'), findsOneWidget);
   });
 
+  for (final hr in [false, true]) {
+    testWidgets('(3.277.0, update-398) an excavator on Hrs with Overtime ticked: ${hr ? 'its BOQ pays per hour – no "+ Overtime"' : '"+ Overtime" – its own hours stay; its From – To is sent'}', (t) async {
+      phone(t);
+      final srv = FakeServer()
+        ..perms['Log Book'] = 'Edit'
+        ..lbBoqHr = hr;
+      srv.master[0]['overtime'] = true;
+      final s = await ready(t, srv);
+      await t.pumpWidget(RclApp(session: s));
+      await net(t);
+      await t.tap(find.text('Logbook').last);
+      await net(t);
+      await t.tap(find.text('New Entry'));
+      await net(t);
+      await t.tap(find.text('Pick the machinery'));
+      await settle(t, 800);
+      await t.tap(find.text('Sany 210 (No.1)').last);
+      await net(t);
+      await t.enterText(find.widgetWithText(TextField, 'Close'), '4708');
+      await settle(t, 300);
+      expect(find.text('Work: 8 hr'), findsOneWidget);
+      if (hr) {
+        expect(find.byKey(const Key('lg-ot-add')), findsNothing);
+        return;
+      }
+      await t.scrollUntilVisible(find.byKey(const Key('lg-ot-add')), 200, scrollable: find.byType(Scrollable).first);
+      await tapK(t, 'lg-ot-add');
+      await settle(t, 300);
+      for (final k in ['lg-ot-otA', 'lg-ot-otB']) {
+        await tapK(t, k);
+        await settle(t, 500);
+        await t.tap(find.text('OK'));
+        await settle(t, 400);
+      }
+      expect(find.text('= 2 hr overtime'), findsOneWidget);
+      await t.scrollUntilVisible(find.text('Save Log Book'), 300, scrollable: find.byType(Scrollable).first);
+      await t.tap(find.text('Save Log Book'));
+      await net(t);
+      final row = srv.logSaved.single;
+      expect([row['mode'], row['openingHr'], row['closingHr']], ['Hrs', 4700, 4708]);
+      expect(row['items'], {'_otT': '18:00-20:00'});
+    });
+  }
+
   testWidgets('(3.225.0, update-357) a car ticked whose BOQ has no works: its From – To alone is sent; × takes it off', (t) async {
     phone(t);
     final srv = FakeServer()..perms['Log Book'] = 'Edit';
@@ -13509,16 +13553,14 @@ void main() {
     final reg = srv.noteSent.where((x) => x['action'] == 'register').toList();
     expect(reg.length, 1, reason: 'the phone registered once at the sign-in');
     expect(RegExp(r'^[A-Za-z0-9_-]{16,80}$').hasMatch('${reg.first['install_id']}'), isTrue, reason: 'its own install id');
-    expect([Notes.i.there, Notes.i.unread, Notes.i.pending], [true, 3, 2]);
+    expect([Notes.i.there, Notes.i.unread, Notes.i.pending], [true, 2, 1], reason: '(3.277.0) Vehicle is open: its own and Sketchline\'s – HR\'s two are in HR');
     // (the card is below the site's header: built, but out of sight until scrolled to)
     await t.ensureVisible(find.byKey(const Key('note-wait'), skipOffstage: false));
     await t.pump(const Duration(milliseconds: 300));
     await seen(t, find.byKey(const Key('note-wait')));
-    expect(find.byKey(const Key('note-wait')), findsOneWidget, reason: 'the Pending Action Centre: 2 waiting');
-    expect(find.textContaining('Waiting for you · 2'), findsOneWidget);
-    // the urgent one first (HR, then Vehicle)
-    final first = t.getTopLeft(find.byKey(const Key('note-wait-n2'))).dy, second = t.getTopLeft(find.byKey(const Key('note-wait-n1'))).dy;
-    expect(first < second, isTrue, reason: 'urgent first');
+    expect(find.byKey(const Key('note-wait')), findsOneWidget, reason: 'the Pending Action Centre: 1 of Vehicle');
+    expect(find.textContaining('Waiting for you · 1'), findsOneWidget);
+    expect(find.byKey(const Key('note-wait-n2')), findsNothing, reason: '(3.277.0) HR\'s waits in HR');
     await tapK(t, 'note-wait-n1');
     await net(t);
     expect(find.byType(ApprovalsScreen), findsOneWidget, reason: 'Vehicle\'s Approvals at its site');
@@ -13527,12 +13569,12 @@ void main() {
     // the list
     Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
     await net(t);
-    expect(find.byKey(const Key('note-n4'), skipOffstage: false), findsOneWidget, reason: 'all four in the list (the last below the fold)');
+    expect(find.byKey(const Key('note-n4'), skipOffstage: false), findsOneWidget, reason: 'Sketchline\'s own in every module');
     // (3.269.0) the work that waits first; the choices on top go by what it is about
-    expect(t.getTopLeft(find.byKey(const Key('notes-act'))).dy < t.getTopLeft(find.byKey(const Key('note-n2'))).dy, isTrue);
+    expect(t.getTopLeft(find.byKey(const Key('notes-act'))).dy < t.getTopLeft(find.byKey(const Key('note-n1'))).dy, isTrue);
     await tapK(t, 'notes-k-pay');
     await net(t);
-    expect(find.byKey(const Key('note-n2')), findsNothing);
+    expect(find.byKey(const Key('note-n1')), findsNothing);
     await tapK(t, 'notes-k-all');
     await net(t);
     await t.tap(find.byKey(const Key('notes-find')));
@@ -13540,16 +13582,16 @@ void main() {
     await t.enterText(find.byKey(const Key('notes-q')), 'safety');
     await t.pump(const Duration(milliseconds: 500));
     await net(t);
-    expect([find.byKey(const Key('note-n4')).evaluate().length, find.byKey(const Key('note-n2')).evaluate().length], [1, 0], reason: 'search');
+    expect([find.byKey(const Key('note-n4')).evaluate().length, find.byKey(const Key('note-n1')).evaluate().length], [1, 0], reason: 'search');
     await t.enterText(find.byKey(const Key('notes-q')), '');
     await t.pump(const Duration(milliseconds: 500));
     await net(t);
     // (3.267.0) no menu of the page: held down – read; the work that waits is left
-    await t.longPress(find.byKey(const Key('note-n2')));
+    await t.longPress(find.byKey(const Key('note-n1')));
     await settle(t, 600);
     await t.tap(find.byKey(const Key('note-do-read')).evaluate().isEmpty ? find.byKey(const Key('note-do-unread')) : find.byKey(const Key('note-do-read')));
     await net(t);
-    expect(srv.noteSent.where((x) => x['action'] == 'read' || x['action'] == 'unread').last['ids'], ['n2']);
+    expect(srv.noteSent.where((x) => x['action'] == 'read' || x['action'] == 'unread').last['ids'], ['n1']);
   });
 
   // (3.232.0) the Notification Centre: Notifications · History; (3.235.0 – his words: "Clear all ने सगळे जावे"; "action required asle tri te remove
@@ -13565,6 +13607,8 @@ void main() {
     await t.pumpWidget(RclApp(session: s));
     await net(t);
     await net(t);
+    s.pickModule(null); // (3.277.0) the site home: every module's
+    await net(t);
     Navigator.of(t.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())).ignore();
     await net(t);
     Future<void> away(String id) async {
@@ -13577,7 +13621,7 @@ void main() {
     // an ordinary one: cleared at once
     await away('n3');
     await net(t);
-    expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'ids': ['n3']});
+    expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'by': 1, 'ids': ['n3']});
     expect(find.byKey(const Key('note-n3')), findsNothing);
     // one that asks for his action: asked first – "No" keeps it
     await away('n1');
@@ -13593,7 +13637,7 @@ void main() {
     await t.tap(find.byKey(const Key('ask-yes')));
     await net(t);
     expect(find.byKey(const Key('note-n2')), findsNothing, reason: 'swiped away');
-    expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'ids': ['n2']});
+    expect(srv.noteSent.where((x) => x['action'] == 'clear').last, {'action': 'clear', 'by': 1, 'ids': ['n2']});
     expect(srv.notes!.firstWhere((n) => n['id'] == 'n2')['action'], 'pending', reason: 'the work itself is not touched');
     // (3.269.0) Clear all stands beside "Already read": what is read goes – never the work that waits
     expect(find.byKey(const Key('notes-read-do')), findsNothing, reason: 'nothing read stands there yet');

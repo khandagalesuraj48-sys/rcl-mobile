@@ -7,6 +7,7 @@
  * 'engineering'). My work, the dashboard and the strip chart stay on the web, as before. */
 import 'package:flutter/material.dart' hide Text;
 
+import '../core/module_here.dart';
 import '../core/api.dart' show ApiError;
 import '../core/format.dart';
 import '../ui/mod_switch.dart' show ModuleButton;
@@ -96,7 +97,9 @@ class EngineeringScreen extends StatefulWidget {
   State<EngineeringScreen> createState() => _EngineeringScreenState();
 }
 
-class _EngineeringScreenState extends State<EngineeringScreen> {
+class _EngineeringScreenState extends State<EngineeringScreen> with InModule<EngineeringScreen> {
+  @override
+  String get moduleKey => 'engineering';
   EngSetup? setup;
   int waiting = 0, open = 0;
   String err = '', missing = '';

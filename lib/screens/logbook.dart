@@ -568,6 +568,7 @@ String workText(Map<String, dynamic> r) {
     if (u == 'Time' && asNum(r['tHrs']) != null && asNum(r['whr']) == null) '${fmtNum(asNum(r['tHrs']))} hr',
     if ((asNum(r['trip']) ?? 0) > 0) '${fmtNum(asNum(r['trip']))} trips',
     if (u == 'Day') 'worked',
+    if (otApart(r) > 0) '+ ${fmtNum(otApart(r))} hr OT',      // (3.277.0, update-398)
   ];
   return parts.isEmpty ? u : parts.join(' · ');
 }
@@ -1324,6 +1325,8 @@ class _LogFormState extends State<LogForm> {
   /// (3.224.0, Mechanical update-355) a vehicle with "Overtime" ticked in Asset Master, by KM, alone in its shift (not added to a saved entry,
   /// not one of several rows, a reading): the hours of the entry are the overtime typed in its BOQ's works per hour – the web's otOn.
   bool get _ot => (machine?.otOn(way) ?? false) && addTo == null && !off && !_multi;
+  /// (3.277.0, Mechanical update-398) every other way (Hrs, Time, trips, day): its overtime apart from the entry's own hours.
+  bool get _otAp => (machine?.otApartOn(way, p?['boqHr'] == true) ?? false) && addTo == null && !off && !_multi;
   bool get _multi => editing && (p?['itemParts'] as List?) != null && (p!['itemParts'] as List).length > 1;
   num get _otTyped => ((_of('hr').where((i) => !i.rest).fold<num>(0, (a, i) => a + ((asNum(v('it:${i.name}')) ?? 0) > 0 ? asNum(v('it:${i.name}'))! : 0))) * 100).round() / 100;
 
@@ -1332,7 +1335,7 @@ class _LogFormState extends State<LogForm> {
    * are worked out, its BOQ's ONLY work per hour takes them by itself (shown, not typed); sent as "_otT" with its works – the server works
    * the hours out again (otByTime_). An entry saved before with its hours typed (update-355) keeps them typed until a From – To is given. */
   bool otOpen = false;
-  bool get _otShown => _ot && (otOpen || v('otA').isNotEmpty || v('otB').isNotEmpty);
+  bool get _otShown => (_ot || _otAp) && (otOpen || v('otA').isNotEmpty || v('otB').isNotEmpty);
   Map get _iw => editing ? ((p?['itemWork'] as Map?) ?? const {}) : const {};
   bool get _otOld => editing && (asNum(_iw['_ot']) ?? 0) > 0 && '${_iw['_otT'] ?? ''}'.isEmpty;
   bool get _hadOtT => editing && '${_iw['_otT'] ?? ''}'.isNotEmpty;
@@ -1379,7 +1382,7 @@ class _LogFormState extends State<LogForm> {
   }
 
   Map<String, dynamic>? _itemsOut() {
-    if (items.isEmpty) return _ot && (_otT.isNotEmpty || _hadOtT) ? {if (_otT.isNotEmpty) '_otT': _otT} : null;      // (3.225.0, update-357) a BOQ with no items: its From – To alone ({} = taken off)
+    if (items.isEmpty) return (_ot || _otAp) && (_otT.isNotEmpty || _hadOtT) ? {if (_otT.isNotEmpty) '_otT': _otT} : null;      // (3.225.0, update-357) a BOQ with no items: its From – To alone ({} = taken off)
     if (way == 'Holiday' || way == 'Breakdown') return null;
     final o = <String, dynamic>{};
     for (final k in ['hr', 'km', 'trip']) {
@@ -2030,6 +2033,7 @@ class _LogFormState extends State<LogForm> {
                 if (hasKm(way)) ...[_label('KM reading', 'KM'), _num2('okm', 'Start', 'ckm', 'Close', unit: 'km'), if (workKm != null) _work('${fmtNum(workKm)} km')],
                 if (_ot) _otBlock(),      // (3.225.0, Mechanical update-357) its overtime From – To
                 if (hasHr(way)) ...[_label('Hour meter', 'तास'), _num2('ohr', 'Start', 'chr', 'Close', unit: 'hr'), if (workHr != null) _work('${fmtNum(workHr)} hr')],
+                if (_otAp) _otBlock(),      // (3.277.0, Mechanical update-398) its overtime From – To, apart from its hours
                 if (canNewMeter)
                   CheckboxListTile(
                     value: newMeter,

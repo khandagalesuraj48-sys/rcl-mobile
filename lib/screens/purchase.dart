@@ -5,6 +5,7 @@
  * Comparative Statement, Waiting for my approval (Admin), Suppliers and the CS limit (Super Admin) – purchase_work.dart. */
 import 'package:flutter/material.dart' hide Text;
 
+import '../core/module_here.dart';
 import '../ui/mod_switch.dart' show ModuleButton;
 import '../ui/ask_bot.dart';
 import '../ui/scope.dart';
@@ -25,7 +26,9 @@ class PurchaseScreen extends StatefulWidget {
   State<PurchaseScreen> createState() => _PurchaseScreenState();
 }
 
-class _PurchaseScreenState extends State<PurchaseScreen> {
+class _PurchaseScreenState extends State<PurchaseScreen> with InModule<PurchaseScreen> {
+  @override
+  String get moduleKey => 'purchase';
   Map<String, dynamic>? me;
   String err = '';
   bool loading = true, started = false;

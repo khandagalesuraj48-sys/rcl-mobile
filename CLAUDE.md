@@ -1171,3 +1171,11 @@ Store; the short version:
 * Status (the server's `statusCode`): `est` "Estimated – Unverified" has its own card, part and tone (report_defs.dart) – never Good / Very good without both tank checks; diesel used of 0 or less = "Check reading – Invalid data"; an estimated alert says "(estimated)".
 * **Salary: last month | this month** (his words: "user la last and curent month ch pn disayla haw"): `hr_me.dart` `_months` (`slips-months`) – the same card and My salary for the month before (`myPayLive` with its month; no server change), asked only when pressed, memory only; none / a fault is said, never this month's amount under it.
 * What's new 96. Tests: `test/actual_average_test.dart`, `test/avg_share_test.dart`, `test/team_pay_test.dart` (3.276.0). NOT checked on a real phone.
+
+## 3.277.0 – each module shows only its own notifications (02-01-2027, rcl-portal's version of the same day live first)
+* His words: "approvals messges ani baki gkati hr che mechanical madhe disatat … ek modual madhle gkati dusre modual madhe nko". `lib/core/module_here.dart` says which module is open; `Notes` (`shown`, `unread`, `pending`, `list`, `waiting`, `act`) goes by it: the pop-up cards, the list, every count, "Waiting for you", Mark all read and Clear are only
+  the open module's. What belongs to no module (`app`, `portal`) in every one; on the site home (no module chosen) every module's. Another module's notification still comes in the phone's own bar and opens its page; it waits in its own module's list.
+* **A NEW module's first page** carries `with InModule` (its key). **A NEW place that shows a count or a notification** takes it from `Notes.i` – never `counts` by itself. The Portal: `by: 1`, `skip` (a Portal of before: one count, the list still sorted here).
+* **Overtime for every way of working** (Mechanical update-398): ticked in Asset Master – "+ Overtime" on an entry by Hrs, KM + Hrs, Time, Trip or Day too (`Machine.otApartOn`, `kOtApart`); kept APART (`_otx`, `otApart(r)`) – the entry's hours, diesel and average never read it; the bill pays it
+  (`mbMachine`); not where the BOQ of that date pays per hour (`boqHr`). An app of before shows such an entry's overtime as an error in Edit Log Book – change it there on the web.
+* What's new 97. Test: `test/module_notes_test.dart`, `test/overtime_time_test.dart`. NOT checked on a real phone.

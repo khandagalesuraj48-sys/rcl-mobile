@@ -277,7 +277,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
         gap(),
         TextBox(key: const Key('mf-tcap'), label: 'Tank Capacity (Ltr)', controller: t['tankCap']!, hint: 'Optional – for reference', kb: TextInputType.number),
         // (3.224.0, Mechanical update-355; 3.225.0, update-357) a vehicle read in KM: on its KM entry only its overtime From – To is typed; its rate here
-        const FormHead('Overtime', sub: 'A vehicle read in KM: on its KM entry only the overtime From – To is typed – the hours are worked out'),
+        const FormHead('Overtime', sub: 'On its Log Book entry only the overtime From – To is typed – the hours are worked out'),
         CheckboxListTile(
           key: const Key('mf-ot'),
           value: overtime,

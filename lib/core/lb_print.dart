@@ -6,7 +6,7 @@
 import 'dash.dart' show itemQtyText, kDayStatus;
 import 'format.dart' show showDate;
 import 'log_edit.dart' show r2, js, slotsParse, slotsGap, slotMin, tMin;
-import 'session.dart' show hasKm, hasHr, kNoReading;
+import 'session.dart' show hasKm, hasHr, kNoReading, otApart;
 
 /// As the web's esc(): & < > " ' only.
 String _e(Object? s) => (s == null ? '' : '$s').replaceAllMapped(RegExp('[&<>"\']'), (m) => const {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m[0]]!);
@@ -124,7 +124,10 @@ String lbMarks(Map r) {
 
 /// Start / Closed / Total of one entry, by the way it was measured.
 String lbPrintWork(Map r, String w) {
-  String c(String a, String b, String t) => '<td class="n">$a</td><td class="n">$b</td><td class="n"><b>$t</b></td>';
+  // (3.277.0, Mechanical update-398) its overtime – apart on an entry by hours / time / trips / day, the hours of an entry by KM – with its From – To, as the web
+  final xo = (_n(r['_sub']) > 0) ? 0 : w == 'KM' ? _n(r['whr']) : otApart(r), ot = _s((r['itemWork'] as Map?)?['_otT']).split('-');
+  final ox = xo > 0 ? '<br><small>+ ${fmt(xo)} HR OT${ot.length == 2 && ot[0].isNotEmpty ? ' (${_e(ot[0])} – ${_e(ot[1])})' : ''}</small>' : '';
+  String c(String a, String b, String t) => '<td class="n">$a</td><td class="n">$b</td><td class="n"><b>$t$ox</b></td>';
   if (w == 'Holiday' || w == 'Idle' || w == 'Breakdown') return c('–', '–', '<b>${w.toUpperCase()}</b>');
   if (w == 'Time') {
     final sl = slotsOf(r), br = slotsBreak(r);

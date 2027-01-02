@@ -140,6 +140,15 @@ String machineKind(Map? m) {
   return a.trim().isEmpty || b.contains(a) ? n : '$t – $n';
 }
 
+/// (3.277.0, Mechanical update-398) the ways of an entry whose overtime stands apart from its own hours (the web's OT_APART).
+const kOtApart = ['Hrs', 'KM + Hrs', 'Time', 'Trip', 'Day'];
+
+/// The overtime hours kept apart on a saved entry (its works' "_otx"), 0 = none – the web's otApart.
+num otApart(Map r) {
+  final w = r['itemWork'], v = w is Map ? asNum(w['_otx']) : null;
+  return v != null && v > 0 ? v : 0;
+}
+
 class Machine {
   Machine(this.m);
   final Map<String, dynamic> m;
@@ -230,6 +239,11 @@ class Machine {
 
   /// The hours of an entry by [way] are the overtime typed on it (the web's otOn): ticked, by KM, a KM meter, not a water tanker.
   bool otOn(String way) => overtime && way == 'KM' && modes.any(hasKm) && !waterTanker;
+
+  /// (3.277.0, Mechanical update-398 – his words: "asset madhe jr on asel tr extra takaycha option haa aahe all machinery") every other way – Hrs,
+  /// KM + Hrs, Time, Trip, Day: its overtime stands APART from the entry's own hours ("_otx"; total, diesel, average as they are); not where the
+  /// BOQ of that date pays per hour ([boqHr] – the server says it): paid already. The web's otApartOn.
+  bool otApartOn(String way, bool boqHr) => overtime && kOtApart.contains(way) && !boqHr && !waterTanker;
 
   /// (3.225.0, Mechanical update-357) its Overtime rate of Asset Master, ₹ an hour (0 = not set) – the bill's line "Overtime" where its BOQ
   /// pays no hour.
